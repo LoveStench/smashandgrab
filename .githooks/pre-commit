@@ -1,0 +1,21 @@
+#!/bin/sh
+# Formats staged GDScript files (addons excluded) with GDScript Formatter, then re-stages them.
+# Setup once per clone: git config core.hooksPath .githooks
+# and put the formatter at .tools/gdscript-formatter.exe (Windows) or .tools/gdscript-formatter (Linux).
+root="$(git rev-parse --show-toplevel)"
+fmt="$root/.tools/gdscript-formatter.exe"
+[ -x "$fmt" ] || fmt="$root/.tools/gdscript-formatter"
+
+files="$(git diff --cached --name-only --diff-filter=ACMR -- '*.gd' | grep -v '/addons/' || true)"
+[ -z "$files" ] && exit 0
+
+if [ ! -x "$fmt" ]; then
+	echo "pre-commit: GDScript Formatter not found in .tools/. See CLAUDE.md (Formatting and linting)." >&2
+	exit 1
+fi
+
+echo "$files" | while IFS= read -r f; do
+	"$fmt" "$root/$f" || { echo "pre-commit: formatter failed on $f" >&2; exit 1; }
+	git add -- "$root/$f"
+done || exit 1
+exit 0
