@@ -1,6 +1,6 @@
 # DESIGN.md (working title: TBD)
 
-Draft 8. Single source of truth for the design. Tags: [DECIDED] (owner said so), [PROPOSED] (Claude's lean, not yet approved), [OPEN] (unanswered; do not build on it).
+Draft 9. Single source of truth for the design. Tags: [DECIDED] (owner said so), [PROPOSED] (Claude's lean, not yet approved), [OPEN] (unanswered; do not build on it).
 
 ## 1. Pillars
 1. **Smash and grab.** Everything is quick. [DECIDED]
@@ -95,14 +95,15 @@ Draft 8. Single source of truth for the design. Tags: [DECIDED] (owner said so),
 - Godot 4.7, 2D, static-typed GDScript only; confirm in the perf spike. [DECIDED]
 - Top-down orthographic raid. Entry is a separate scene. [DECIDED]
 - Seeded RNG for procgen. [PROPOSED]
-- Content in `data/`. [PROPOSED] Format [OPEN]: JSON or Godot Resources.
+- Content lives in `godot/data/` as **JSON** (inside the Godot project so exports pack it), loaded into typed `RefCounted` classes and checked by a lint command. JSON over Godot Resources: diffable, lintable outside the editor, and it keeps rules in pure scripts. [DECIDED: owner delegated]
+- Renderer: Compatibility (OpenGL), for the widest Windows and Linux hardware and low 2D overhead. Revisit if the swarm perf probe needs Forward+ features. [PROPOSED]
 - **Saves:** 3 save slots. The game autosaves after every important action. Older saves cannot be reloaded. Closing the game during a run counts as a loss. [DECIDED]
 - [DECIDED] On launch, the loadout leaves the stash in the same write that sets a "run in progress" flag; extraction or death writes the result. No mid-run save is needed (you cannot resume a run), and a crash cannot duplicate items. Writes are atomic, with a rolling backup used only to recover from a corrupt file, not to roll back. Pause (Esc) is allowed in a run; quitting from the pause menu asks for confirmation and counts as a loss.
 - Free online assets are allowed; every asset is tracked in a manifest, credited in the README and listed in the art and audio bibles. The bibles are written as a replacement brief, so a human artist or audio specialist can replace everything if the game is pursued towards release. [DECIDED] Licence rules (permissive only, no NC or share-alike) are in CLAUDE.md. [PROPOSED]
 - Everything is 32px (tiles 32x32, characters and props on a 32px grid). [DECIDED]
 - Anything that must be consistent and readable (projectiles, vignette, HUD and UI icons, rarity frames, gap and bulkhead markers, effects, gameplay-critical audio cues) is generated in-house; free assets cover characters, enemies, tiles, props, ambience and music. [DECIDED]
 - A **Licences** button on the main menu and credits screen shows all credits and licence texts, generated from the manifest. [DECIDED]
-- Internal render resolution is 960x540 (30x17 tiles on screen), scaled up; 1440p uses fractional scaling. Re-check in the Stage 1 sandbox that ranged shots and swarm stay readable. [DECIDED]
+- Internal render resolution is 960x540 (30x17 tiles on screen), scaled to the largest size that fits the window and letterboxed if the aspect differs. 1080p (2x) and 4K (4x) are pixel-exact; 1440p (2.67x) uses a sharp-bilinear upscale shader so pixels stay crisp without uneven widths. The HUD renders inside the same 960x540 viewport. Re-check in the Stage 1 sandbox that ranged shots and swarm stay readable, and whether the camera needs sub-pixel smoothing. [DECIDED]
 - Save file format and versioning. [OPEN]
 - Hardest to change: item data model, level/chunk format, input scheme, backpack model, combat-lock rules, unlock-versus-item split, save format. Stop and bring options first.
 
@@ -117,9 +118,10 @@ Draft 8. Single source of truth for the design. Tags: [DECIDED] (owner said so),
 8. NPC comms, unlock trees, market, hand-built level, story, credits and Licences screens, polish.
 
 ## 12. Open questions (current)
-Consumable caps; bulkhead HP and bash timings; enemy roster; mod and tag model; buff list; save and data formats.
+Consumable caps; bulkhead HP and bash timings; enemy roster; mod and tag model; buff list; save format; palette and lighting.
 
 ## Changelog
+- Draft 9: data format is JSON in `godot/data/`; resolution scaling defined for 1080p, 1440p and 4K (sharp-bilinear at fractional scales); Compatibility renderer proposed.
 - Draft 8: free assets allowed with manifest, credits and Licences button; bibles are a replacement brief; everything 32px; readable-critical assets made in-house.
 - Draft 7: nest count fixed at generation and threat scales output per nest; no reloading; raid input map confirmed; ranged cannot cross gaps; crash-counts-as-loss accepted; save flow confirmed.
 - Draft 6: gaps (tears and water) only flyers cross; ranged hold position; nests stop when destroyed and threat sets their number; ammo capacity from gear; pistol fallback; always-on melee with knockback; 3 save slots, autosave, no reloading, closing in a run is a loss.
