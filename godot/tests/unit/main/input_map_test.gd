@@ -1,0 +1,46 @@
+extends GdUnitTestSuite
+## Guards the raid and entry input map from DESIGN.md §3 and §4.
+
+const KEY_ACTIONS := {
+	"move_up": KEY_W,
+	"move_down": KEY_S,
+	"move_left": KEY_A,
+	"move_right": KEY_D,
+	"dash": KEY_SPACE,
+	"stim": KEY_Q,
+	"grenade": KEY_G,
+	"toggle_bulkhead": KEY_F,
+	"interact": KEY_E,
+	"pause": KEY_ESCAPE,
+}
+
+const MOUSE_ACTIONS := {
+	"fire": MOUSE_BUTTON_LEFT,
+	"melee": MOUSE_BUTTON_RIGHT,
+	"entry_spread": MOUSE_BUTTON_LEFT,
+	"entry_laser": MOUSE_BUTTON_RIGHT,
+}
+
+
+func test_input_map_key_actions_use_design_keys() -> void:
+	for action: String in KEY_ACTIONS:
+		var event := InputEventKey.new()
+		event.physical_keycode = KEY_ACTIONS[action]
+		assert_bool(InputMap.event_is_action(event, action, true)) \
+				.override_failure_message("%s should be bound to %s"
+		% [action, OS.get_keycode_string(KEY_ACTIONS[action])]) \
+				.is_true()
+
+
+func test_input_map_mouse_actions_use_design_buttons() -> void:
+	for action: String in MOUSE_ACTIONS:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_ACTIONS[action]
+		assert_bool(InputMap.event_is_action(event, action, true)) \
+				.override_failure_message("%s should be bound to mouse button %d"
+		% [action, MOUSE_ACTIONS[action]]) \
+				.is_true()
+
+
+func test_input_map_has_no_reload_action() -> void:
+	assert_bool(InputMap.has_action("reload")).is_false()
