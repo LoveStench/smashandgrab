@@ -1,0 +1,99 @@
+# CLAUDE.md
+
+## Project
+Working title TBD: a single-player 2D extraction game. Launch at a ruined capital ship (space hulk) through a ~30 second DoDonPachi-style bullet-hell entry, smash into the hull, then fight a swarm in a top-down twin-stick raid, loot a limited backpack and extract through an escape pod before the oxygen runs out. Smash and grab: everything is quick. Threat rises as you kill and loot quality rises with it.
+
+Design doc: `docs/DESIGN.md` is the one source of truth. Before starting a feature, read the sections it touches, plus §1 (pillars) and §10 (technology and hard-to-change decisions). If a request conflicts with it, ask before building. When a design decision changes, update that file (and its changelog) in the same task. Tags: [DECIDED], [PROPOSED], [OPEN]. Do not build on an [OPEN] item without asking.
+
+Companion docs: `docs/build-order.md` (stages and exit criteria), `docs/art-bible.md`, `docs/audio-bible.md` (briefs for human artists and audio specialists), `docs/performance.md`, `docs/changelog.md` (milestone history).
+
+## Tech
+- **Engine:** Godot 4.7, 2D, static-typed GDScript. Godot 4 syntax only; no Godot 3 APIs. Static typing on all variables, parameters and return types. [PROPOSED: no Rust; revisit only if the swarm perf probe fails]
+- **Platforms:** Windows x86-64 and Linux x86-64. Keyboard and mouse only.
+- **Targets:** reference PC = RTX 3060 class, 6-8 core CPU, 16 GB RAM, 1440p60. The dev PC is faster than the reference, so judge performance on the throttled profile (see `docs/performance.md`).
+- **Swarm budget:** target 300 active enemies at 60fps (confirm in the first perf spike).
+- **Loot budget:** loot bursts (Diablo/PoE style) are capped on the ground and bits auto-merge; budget set in the loot perf probe.
+- **Bullet budget (entry):** bullets are pooled and drawn in bulk, not one node each; budget set in the entry perf spike.
+
+## Project structure
+- `godot/`: the Godot project (`scenes/`, `scripts/`, `assets/`, `resources/`, `autoloads/`), grouped by feature (`entry/`, `raid/`, `enemies/`, `loot/`, `ui/`, `levels/`).
+- `data/`: content the owner authors (enemies, loot tables, quests, perks, tile sets, level chunks). A lint command validates all of it with clear errors. Format: [OPEN] (JSON or Godot Resources).
+- `tools/`: dev tools (placeholder art and sound generators, lint, export smoke test, analysis scripts).
+- `godot/tests/`: `unit/`, `e2e/`, `perf/`, `helpers/`, inside the Godot project so gdUnit4 loads them as `res://tests/...`.
+- `docs/`: see above. `assets/` and `conceptArt/` are not renamed or moved without asking.
+
+## Architecture rules (these protect hard-to-change decisions; see DESIGN.md §10)
+- **Rules in data, logic in small pure scripts.** Keep game rules (threat, loot rolls, damage, quest progress) in plain `RefCounted` classes with no scene dependency so they can be unit tested. Scenes display and drive them.
+- **Seeds:** procgen uses a seeded RNG stream (never global randomness). One seed reproduces one level on Windows and Linux.
+- **Data-driven:** enemies, loot tables, quests, perks and balance numbers live in `data/`, not in code.
+- **Saves:** 3 slots, autosave after important actions, no loading older saves, and a run in progress at close counts as a loss. Writes are atomic. Tests cover each of these.
+- **Unlocks vs items:** permanent unlocks and carried items are separate systems. Never mix them in code or save data.
+- **Swarm:** shared flow fields (ground and air), no per-enemy navigation agents or per-enemy physics queries per frame. Bulkhead changes update the fields, not individual enemies. Anything on the per-frame enemy path gets a perf probe.
+- Anything on the "hardest to change" list in DESIGN.md §10: stop and bring the user the options before building.
+
+## Conventions
+- GDScript: one root script per scene, named after the scene (`raid_level.tscn` -> `raid_level.gd`). Composition over monoliths. Signals between scenes, not hardcoded paths. `@export` for tunables. `snake_case` for files, variables and functions; `PascalCase` for classes and nodes.
+- Keep every function short (over ~40 lines gets split) and every script single-purpose.
+- Input through input-map actions, never raw keys.
+
+## Scenes and the editor
+- UI follows an approved whiteboard or mockup; I author the scenes, themes and scripts, and the user reviews and adjusts them in the editor.
+- Make `.tscn` edits as small as possible and say which node or connection they affect.
+- Do not hand-edit `.import` files or anything under `.godot/`.
+
+## Art and audio
+- Free assets found online are allowed. Procedural placeholders and synthesised audio (scripts in `tools/`) fill the gaps. Each asset has a status in the manifest: `placeholder`, `free` or `custom`. Never claim a placeholder is final.
+- **Licences:** only CC0, public domain, CC-BY, and similarly permissive licences (MIT, OFL for fonts). Never CC-BY-NC, CC-BY-ND, GPL or share-alike, and never an asset with no stated licence. Stop and ask if unsure. [PROPOSED: confirm]
+- **Every asset used is recorded** in `assets/manifest.csv` (id, file, kind, source URL, author, licence, date added, status, where used), in the same task it is added. Keep a copy of the licence or attribution text in `assets/licenses/`. No asset goes in without a row.
+- **Credits:** in the same task, add the credit (author, title, link, licence) to the Credits section of `README.md`. It must match the manifest. The game has a **Licences** button (on the main menu and the credits screen) that shows every credit and licence text, generated from the manifest so it cannot drift.
+- **Bibles are the replacement brief.** If the game is taken towards release, a human artist or audio specialist must be able to replace every asset from `docs/art-bible.md` and `docs/audio-bible.md` alone. Each asset entry (by manifest id) records what it is, where it is used, size, frames and animation states (or length, loop and format for audio), behaviour and timing, and its current status. Keep them current as features add things the player sees or hears.
+- **Pixel scale: everything is 32px.** Tiles are 32x32; characters and props sit on a 32px grid (larger things in multiples of 32). Nearest-neighbour filtering. Internal render resolution is 960x540, scaled up.
+- **Made in-house:** anything that must be consistent and readable is generated by scripts in `tools/` rather than sourced: projectiles and enemy fire, the combat vignette, HUD and UI icons and frames, loot rarity frames, gap, water and bulkhead state markers, pick-up prompts, effects, and the gameplay-critical audio cues. Free assets are used for characters, enemies, tiles, props, ambience and music.
+- **Style gate:** before adding a free asset, check it against the art bible (32px, palette, perspective, mix level). If it does not fit, say so and ask instead of adding it.
+- If the session cannot download from a site, ask the user to drop the files in `assets/incoming/`; then register, move and credit them.
+- When a feature adds something the player sees or does, add a cue in the same task (a placeholder recipe in `tools/` or a registered free asset), a test that the cue fires, and list the cues in the summary.
+
+## Validation
+After any change, run the checks that apply:
+- Godot import: `& $env:GODOT_BIN --headless --path godot --import`. Check output for `ERROR` or `SCRIPT ERROR` lines, not just the exit code.
+- Unit tests (gdUnit4, headless): see Running things.
+- Data (if `data/` changed): run the lint command.
+- Performance: run the perf probes if a change touches enemies, drawing, scenes or per-frame cost.
+- UI screenshots (when `godot/` UI changed): run the screenshot suite and look at every image for clipping, overflow, overlap and unreadable text before reporting done.
+A task is not done until all of these pass.
+
+## Testing
+- **Unit tests** for every new or changed function with logic, in the same task. Bug fixes start with a failing test that reproduces the bug. One behaviour per test; cover normal, edge (zero, negative, max) and error cases. Name tests `<thing>_<behaviour>_<expected>`.
+- **Procgen tests:** a fixed seed must produce the same level; every generated level must be solvable (dock to extraction reachable, required quest items placeable). Sweep many seeds in a test.
+- **Godot tests:** gdUnit4 (`godot/addons/gdUnit4/`, do not edit it). e2e tests cover each player-facing flow using `TestInput`, input-map actions, signal/condition waits and `simulate_frames`; perf probes carry frame budgets.
+- Never delete, skip or weaken an existing test to make it pass. If a test looks wrong, say why and ask.
+- When reporting a task as done, say which tests you added and confirm they pass.
+
+## Running things (PowerShell, project root)
+The user works on two PCs with different user folders; Godot is in the home folder on both.
+- Set Godot once per session: `$env:GODOT_BIN = "$HOME\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe"` (update when upgrading).
+- Unit tests (headless, from `godot/`): `.\addons\gdUnit4\runtest.cmd -a res://tests/unit --ignoreHeadlessMode --headless`. The runner prints `Remote Debugger: Unable to connect...` at startup; this is expected, so judge by the summary.
+- Perf probes (window opens; leave the PC alone): `..\tools\throttle.ps1 addons\gdUnit4\runtest.cmd -a res://tests/perf`, then read the `PERF` lines.
+- Screenshots: `.\addons\gdUnit4\runtest.cmd -a res://tests/screenshots`, then open the PNGs in `out/screenshots/`.
+- Export and smoke-test: `& $env:GODOT_BIN --headless --path godot --export-release Windows ../build/windows/Game.exe` (needs matching export templates). Builds go to `build/` (gitignored).
+- When a gdUnit4 test fails, it skips the rest of that file; rerun after fixing and check per-file counts.
+
+## Formatting and linting
+A pre-commit hook (`.githooks/pre-commit`) runs GDScript Formatter on staged `.gd` files (`addons/` excluded), then re-stages. Set up once per clone: `git config core.hooksPath .githooks` and put the formatter at `.tools/gdscript-formatter.exe` (gitignored). Never bypass the hook.
+
+## Branches and commits
+- I break the work into **stages** (for example `stage/01-raid-sandbox`), each a branch cut from `main`, with small reviewable commits.
+- I do not push or merge to `main` unless asked. **The user signs off on everything that goes into `main`; the end of each stage is a playtest point**, so I hand over a playable build and the stage's test results first. On sign-off: merge commit (no squash, no rebase), keep the branch, tag `main`.
+- Push the stage branch at checkpoints, not after every commit.
+- One stage touches one concern.
+
+## Workflow
+- For changes that affect the design, touch more than one system, or touch a "hardest to change" item, propose a plan first and wait for approval. Small, contained changes: just do them.
+- One feature per task. Do not add plugins or addons without asking.
+- When something is unclear, ask one focused question instead of guessing.
+- Build for good performance by default. If a change would significantly affect performance, or the fastest version would be much harder, stop and bring the options.
+- Push back when a design or technical choice looks weak; explain why and offer alternatives.
+- After finishing, summarise what changed, which files were touched, and the tests added.
+
+## Status
+Design draft 8 (see DESIGN.md). No code yet. Next: close the [OPEN] items, then Stage 1 (raid sandbox). Keep this section to a few lines; milestone history goes in `docs/changelog.md`.
