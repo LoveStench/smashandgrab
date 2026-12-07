@@ -1,0 +1,33 @@
+class_name PlayerDef
+extends RefCounted
+## Player balance numbers from data/player.json.
+
+const SCHEMA := {
+	"max_health": { "type": TYPE_FLOAT, "min": 1.0 },
+	"radius": { "type": TYPE_FLOAT, "min": 1.0, "max": 16.0 },
+	"move_speed": { "type": TYPE_FLOAT, "min": 1.0 },
+	"dash_speed": { "type": TYPE_FLOAT, "min": 1.0 },
+	"dash_duration": { "type": TYPE_FLOAT, "min": 0.01, "max": 1.0 },
+	"dash_cooldown": { "type": TYPE_FLOAT, "min": 0.0 },
+	"primary_weapon": { "type": TYPE_STRING },
+	"sidearm": { "type": TYPE_STRING },
+	"starting_ammo": { "type": TYPE_INT, "min": 0.0 },
+	"melee": { "type": TYPE_STRING },
+}
+
+var max_health: float = 100.0
+var radius: float = 9.0
+var move_speed: float = 140.0
+var dash_speed: float = 420.0
+var dash_duration: float = 0.15
+var dash_cooldown: float = 0.6
+var primary_weapon: String = ""
+var sidearm: String = ""
+var starting_ammo: int = 0
+var melee: String = ""
+
+
+static func from_dict(data: Dictionary) -> PlayerDef:
+	var def := PlayerDef.new()
+	DataSchema.apply(def, data)
+	return def

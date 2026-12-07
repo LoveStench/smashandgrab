@@ -24,6 +24,14 @@ func test_game_screen_internal_viewport_is_960x540() -> void:
 	assert_vector(screen.get_node("GameViewport").size).is_equal(Vector2i(960, 540))
 
 
+## Bug: no sound was heard in game. 2D sound players inside a SubViewport
+## are silent unless that viewport has its own 2D audio listener.
+func test_game_screen_viewport_listens_for_2d_audio() -> void:
+	var screen: GameScreen = _make_screen(Vector2i(1920, 1080))
+	var viewport: SubViewport = screen.get_node("GameViewport")
+	assert_bool(viewport.audio_listener_enable_2d).is_true()
+
+
 func test_game_screen_resize_refits_and_emits_fit_changed() -> void:
 	var screen: GameScreen = _make_screen(Vector2i(1920, 1080))
 	var host: SubViewport = screen.get_parent()

@@ -1,0 +1,42 @@
+extends GdUnitTestSuite
+
+const FIXTURES := "res://tests/helpers/lint_fixtures"
+
+
+func _fixture_errors() -> String:
+	return "\n".join(DataLint.lint(FIXTURES))
+
+
+func test_lint_real_data_is_clean() -> void:
+	var errors: PackedStringArray = DataLint.lint("res://data")
+	assert_array(Array(errors)).override_failure_message("\n".join(errors)).is_empty()
+
+
+func test_lint_broken_json_reports_line() -> void:
+	assert_str(_fixture_errors()).contains("broken.json: line")
+
+
+func test_lint_id_not_matching_file_name_is_reported() -> void:
+	assert_str(_fixture_errors()).contains(
+		"wrong_id.json: id 'something_else' must match the file name"
+	)
+
+
+func test_lint_missing_field_names_file_and_field() -> void:
+	assert_str(_fixture_errors()).contains("missing_damage.json: missing field 'damage'")
+
+
+func test_lint_player_bad_reference_is_reported() -> void:
+	assert_str(_fixture_errors()).contains("primary_weapon 'laser_cannon' has no file")
+
+
+func test_lint_cue_with_missing_stream_is_reported() -> void:
+	assert_str(_fixture_errors()).contains("cue 'ghost' stream res://nope.wav does not exist")
+
+
+func test_lint_file_in_unknown_folder_is_reported() -> void:
+	assert_str(_fixture_errors()).contains("mystery/thing.json: no schema for this location")
+
+
+func test_lint_feel_out_of_range_value_is_reported() -> void:
+	assert_str(_fixture_errors()).contains("feel.json: field 'shake_fire' must be at most 1")

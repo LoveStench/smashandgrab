@@ -1,6 +1,6 @@
 # DESIGN.md (working title: TBD)
 
-Draft 9. Single source of truth for the design. Tags: [DECIDED] (owner said so), [PROPOSED] (Claude's lean, not yet approved), [OPEN] (unanswered; do not build on it).
+Draft 11. Single source of truth for the design. Tags: [DECIDED] (owner said so), [PROPOSED] (Claude's lean, not yet approved), [OPEN] (unanswered; do not build on it).
 
 ## 1. Pillars
 1. **Smash and grab.** Everything is quick. [DECIDED]
@@ -32,6 +32,7 @@ Draft 9. Single source of truth for the design. Tags: [DECIDED] (owner said so),
 
 ## 4. Raid
 - Top-down twin stick: WASD move, mouse aim. Dash to move quickly (not invincible). [DECIDED]
+- [PROPOSED] Dash goes in the movement direction, or towards the aim when standing still. Holding fire or melee repeats at the weapon's rate or cooldown. Enemies never push the player: the swarm surrounds and hurts you but cannot shove you around (revisit in playtest).
 - **Agro range** (contextualised as noise or "sense"): enemies within about one screen beeline for you and tear through anything in the way, including closed bulkheads. [DECIDED]
 - Swarm enemies (aliens, bio experiments, robots, etc.), in good-sized swarms. [DECIDED]
 - General engagement rules: **melee**, **ranged** and **flyers**. It is a spaceship, so nobody goes over walls. Rooms contain **tears in the ground and water** (gaps) that only flyers can cross. The player cannot cross gaps but can shoot over them. Ranged enemies **set up and hold**; their projectiles must be readable over the top of the swarm. [DECIDED]
@@ -48,8 +49,9 @@ Draft 9. Single source of truth for the design. Tags: [DECIDED] (owner said so),
 - Vending machines sell ammo, grenades and power-ups for bits. Special doors unlock with bits. [DECIDED]
 - **Ammo is finite**; you must equip it to bring it in. Ammo capacity comes from your gear (helmet, armour, swag bag, bandolier, mods). [DECIDED]
 - Out of ammo you fall back to a **pistol**. A **melee attack** is always available (a punch by default); melee weapons improve it. Melee knocks enemies back to make space and does damage based on the weapon, balanced between damage and knockback. [DECIDED]
-- [PROPOSED] The pistol has infinite ammo but low damage and a slow fire rate, so it is a bad plan, not a dead end. Melee has a short cooldown so it is a spacing tool, not the main attack.
+- The fallback pistol is a **revolver**: infinite ammo, slow fire, big shots that hit hard and knock back. [DECIDED] Its shots punch through a second enemy, and its damage per second stays well under the primary's (about 64 vs 150), so running dry is still a worse position, not a dead end. [PROPOSED] Melee has a short cooldown so it is a spacing tool, not the main attack. [PROPOSED]
 - Raid input map: WASD move, mouse aim, left click fire, right click melee, Space dash, Q stim, G grenade, F toggle nearest bulkhead, E pick up, Esc pause. **No reloading**: each weapon draws from an ammo pool and you only shoot. [DECIDED]
+- [PROPOSED] Swarm crowding: enemies resolve overlaps with neighbours, and an enemy packed against others slows its own walk, so a crowd forms a thick ring round the player instead of crushing into one point.
 - Swarm tech: [PROPOSED] shared grid flow fields (ground, plus air for flyers), no per-enemy navigation agents. The fields update when a bulkhead opens, closes or breaks. Target 300 active enemies at 60fps on the reference PC with both fields (confirm in the first perf spike).
 - [PROPOSED] Aggro is sticky: once awake, an enemy chases until it dies. Sleeping enemies outside range stay at their placed positions. Special (bit) doors are separate from bulkheads, indestructible and cannot be closed or opened without bits.
 - [OPEN] Enemy roster beyond "swarm and elite" (ranged, flying, enemies that cannot reach you).
@@ -97,6 +99,7 @@ Draft 9. Single source of truth for the design. Tags: [DECIDED] (owner said so),
 - Seeded RNG for procgen. [PROPOSED]
 - Content lives in `godot/data/` as **JSON** (inside the Godot project so exports pack it), loaded into typed `RefCounted` classes and checked by a lint command. JSON over Godot Resources: diffable, lintable outside the editor, and it keeps rules in pure scripts. [DECIDED: owner delegated]
 - Renderer: Compatibility (OpenGL), for the widest Windows and Linux hardware and low 2D overhead. Revisit if the swarm perf probe needs Forward+ features. [PROPOSED]
+- Stage 1 swarm probe (GDScript only): 300 enemies in a 60x34-tile room cost 4.8 ms p95 of simulation per frame on the throttled dev profile, within budget. GDScript stays for now. Headroom is moderate: per-enemy cost is about 11 us, and a flow field rebuild costs about 0.7 us per tile, so large procgen levels need a bounded or incremental field (Stage 2 or 4). If those cannot meet budget, a native swarm core (GDExtension) is the fallback, and that is a decision for the owner. [PROPOSED]
 - **Saves:** 3 save slots. The game autosaves after every important action. Older saves cannot be reloaded. Closing the game during a run counts as a loss. [DECIDED]
 - [DECIDED] On launch, the loadout leaves the stash in the same write that sets a "run in progress" flag; extraction or death writes the result. No mid-run save is needed (you cannot resume a run), and a crash cannot duplicate items. Writes are atomic, with a rolling backup used only to recover from a corrupt file, not to roll back. Pause (Esc) is allowed in a run; quitting from the pause menu asks for confirmation and counts as a loss.
 - Free online assets are allowed; every asset is tracked in a manifest, credited in the README and listed in the art and audio bibles. The bibles are written as a replacement brief, so a human artist or audio specialist can replace everything if the game is pursued towards release. [DECIDED] Licence rules (permissive only, no NC or share-alike) are in CLAUDE.md. [PROPOSED]
@@ -121,6 +124,8 @@ Draft 9. Single source of truth for the design. Tags: [DECIDED] (owner said so),
 Consumable caps; bulkhead HP and bash timings; enemy roster; mod and tag model; buff list; save format; palette and lighting.
 
 ## Changelog
+- Draft 11: feel playtest: the fallback pistol becomes a slow, hard-hitting revolver (was low damage); weapons gain pierce, hit radius and punch (feel scale).
+- Draft 10: Stage 1 notes: dash and hold-to-repeat rules, enemies do not push the player, swarm crowding, swarm perf result and the large-level flow field risk.
 - Draft 9: data format is JSON in `godot/data/`; resolution scaling defined for 1080p, 1440p and 4K (sharp-bilinear at fractional scales); Compatibility renderer proposed.
 - Draft 8: free assets allowed with manifest, credits and Licences button; bibles are a replacement brief; everything 32px; readable-critical assets made in-house.
 - Draft 7: nest count fixed at generation and threat scales output per nest; no reloading; raid input map confirmed; ranged cannot cross gaps; crash-counts-as-loss accepted; save flow confirmed.

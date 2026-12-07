@@ -1,0 +1,205 @@
+extends GdUnitTestSuite
+
+var _grid: RoomGrid
+var _field: FlowField
+
+
+func before_test() -> void:
+	_grid = TestDefs.open_grid(20, 12)
+	_field = FlowField.new(_grid)
+
+
+func _swarm(overrides: Dictionary = { }, capacity: int = 16) -> SwarmSim:
+	return SwarmSim.new(TestDefs.enemy(overrides), capacity, _grid.size_pixels())
+
+
+func _aim_field_at(pos: Vector2) -> void:
+	_field.build(RoomGrid.world_to_cell(pos))
+
+
+func test_spawn_beyond_capacity_returns_minus_one() -> void:
+	var swarm: SwarmSim = _swarm({ }, 1)
+	assert_int(swarm.spawn(Vector2(64, 64))).is_equal(0)
+	assert_int(swarm.spawn(Vector2(64, 64))).is_equal(-1)
+
+
+func test_step_enemy_moves_towards_player() -> void:
+	var swarm: SwarmSim = _swarm()
+	var player := Vector2(500, 200)
+	_aim_field_at(player)
+	swarm.spawn(Vector2(100, 200))
+	TestDefs.run_swarm(swarm, _grid, _field, player, 30)
+	assert_float(swarm.positions[0].x).is_greater(120.0)
+
+
+func test_step_enemy_does_not_overlap_player() -> void:
+	var swarm: SwarmSim = _swarm()
+	var player := Vector2(300, 200)
+	_aim_field_at(player)
+	swarm.spawn(Vector2(260, 200))
+	TestDefs.run_swarm(swarm, _grid, _field, player, 120)
+	assert_float(swarm.positions[0].distance_to(player)).is_greater_equal(8.0 + 9.0 - 0.1)
+
+
+func test_step_contact_damage_respects_cooldown() -> void:
+	var swarm: SwarmSim = _swarm(
+		{ "contact_damage": 5.0, "attack_cooldown": 1.0, "move_speed": 0.0 }
+	)
+	var player := Vector2(300, 200)
+	_aim_field_at(player)
+	swarm.spawn(player + Vector2(18, 0))
+	assert_float(TestDefs.run_swarm(swarm, _grid, _field, player, 90)).is_equal(10.0)
+
+
+func test_step_out_of_reach_deals_no_damage() -> void:
+	var swarm: SwarmSim = _swarm({ "move_speed": 0.0 })
+	var player := Vector2(300, 200)
+	_aim_field_at(player)
+	swarm.spawn(player + Vector2(100, 0))
+	assert_float(TestDefs.run_swarm(swarm, _grid, _field, player, 60)).is_equal(0.0)
+
+
+func test_damage_lethal_removes_enemy_and_records_death() -> void:
+	var swarm: SwarmSim = _swarm()
+	_aim_field_at(Vector2(500, 300))
+	swarm.spawn(Vector2(100, 100))
+	assert_bool(swarm.damage(0, 25.0)).is_true()
+	swarm.step(1.0 / 60.0, _grid, _field, Vector2(500, 300), 9.0)
+	assert_int(swarm.count).is_equal(0)
+	assert_int(swarm.deaths.size()).is_equal(1)
+
+
+func test_damage_non_lethal_keeps_enemy_and_flashes() -> void:
+	var swarm: SwarmSim = _swarm()
+	swarm.spawn(Vector2(100, 100))
+	assert_bool(swarm.damage(0, 5.0)).is_false()
+	assert_float(swarm.health[0]).is_equal(15.0)
+	assert_float(swarm.flash[0]).is_greater(0.0)
+
+
+func test_damage_already_dead_enemy_returns_false() -> void:
+	var swarm: SwarmSim = _swarm()
+	swarm.spawn(Vector2(100, 100))
+	swarm.damage(0, 50.0)
+	assert_bool(swarm.damage(0, 50.0)).is_false()
+
+
+func test_damage_bad_index_is_ignored() -> void:
+	assert_bool(_swarm().damage(5, 10.0)).is_false()
+
+
+func test_step_removing_dead_keeps_survivor_data() -> void:
+	var swarm: SwarmSim = _swarm({ "move_speed": 0.0 })
+	_aim_field_at(Vector2(500, 300))
+	swarm.spawn(Vector2(100, 100))
+	swarm.spawn(Vector2(200, 100))
+	swarm.damage(0, 50.0)
+	swarm.damage(1, 5.0)
+	swarm.step(1.0 / 60.0, _grid, _field, Vector2(500, 300), 9.0)
+	assert_int(swarm.count).is_equal(1)
+	assert_float(swarm.health[0]).is_equal(15.0)
+
+
+func test_knock_pushes_enemy_away() -> void:
+	var swarm: SwarmSim = _swarm({ "move_speed": 0.0 })
+	_aim_field_at(Vector2(500, 300))
+	swarm.spawn(Vector2(200, 200))
+	swarm.knock(0, Vector2(300, 0))
+	TestDefs.run_swarm(swarm, _grid, _field, Vector2(500, 300), 10)
+	assert_float(swarm.positions[0].x).is_greater(220.0)
+
+
+func test_knock_full_resist_does_not_move_enemy() -> void:
+	var swarm: SwarmSim = _swarm({ "move_speed": 0.0, "knockback_resist": 1.0 })
+	_aim_field_at(Vector2(500, 300))
+	swarm.spawn(Vector2(200, 200))
+	swarm.knock(0, Vector2(300, 0))
+	TestDefs.run_swarm(swarm, _grid, _field, Vector2(500, 300), 10)
+	assert_float(swarm.positions[0].x).is_equal_approx(200.0, 0.001)
+
+
+func test_step_stacked_enemies_separate() -> void:
+	var swarm: SwarmSim = _swarm({ "move_speed": 0.0 })
+	_aim_field_at(Vector2(500, 300))
+	swarm.spawn(Vector2(200, 200))
+	swarm.spawn(Vector2(201, 200))
+	TestDefs.run_swarm(swarm, _grid, _field, Vector2(500, 300), 30)
+	assert_float(swarm.positions[0].distance_to(swarm.positions[1])).is_greater(8.0)
+
+
+func test_step_enemies_never_enter_walls() -> void:
+	var swarm: SwarmSim = _swarm({ "move_speed": 0.0 })
+	_aim_field_at(Vector2(300, 200))
+	swarm.spawn(Vector2(48, 48))
+	swarm.knock(0, Vector2(-2000, -2000))
+	TestDefs.run_swarm(swarm, _grid, _field, Vector2(300, 200), 20)
+	assert_bool(_grid.is_solid_at(swarm.positions[0])).is_false()
+	assert_float(swarm.positions[0].x).is_greater_equal(32.0 + 8.0)
+
+
+func test_clear_empties_swarm() -> void:
+	var swarm: SwarmSim = _swarm()
+	swarm.spawn(Vector2(100, 100))
+	swarm.clear()
+	assert_int(swarm.count).is_equal(0)
+
+
+func test_step_crowded_enemy_walks_slower_than_lone_enemy() -> void:
+	var player := Vector2(560, 200)
+	_aim_field_at(player)
+	var lone: SwarmSim = _swarm()
+	lone.spawn(Vector2(100, 200))
+	var packed: SwarmSim = _swarm()
+	packed.spawn(Vector2(100, 200))
+	for offset: Vector2 in [Vector2(0, 6), Vector2(0, -6), Vector2(-6, 0)]:
+		packed.spawn(Vector2(100, 200) + offset)
+	TestDefs.run_swarm(lone, _grid, _field, player, 2)
+	TestDefs.run_swarm(packed, _grid, _field, player, 2)
+	var packed_lead: float = 0.0
+	for i: int in packed.count:
+		packed_lead = maxf(packed_lead, packed.positions[i].x)
+	assert_float(packed_lead - 100.0).is_less(lone.positions[0].x - 100.0 + 6.0)
+
+
+func test_step_dense_crowd_stays_mostly_unoverlapped() -> void:
+	var swarm: SwarmSim = _swarm({ }, 64)
+	var player := Vector2(320, 192)
+	_aim_field_at(player)
+	for i: int in 60:
+		swarm.spawn(player + Vector2(120, 0).rotated(i * 0.4) + Vector2(i % 5, i % 3))
+	TestDefs.run_swarm(swarm, _grid, _field, player, 300)
+	var deep: int = 0
+	for i: int in swarm.count:
+		for j: int in range(i + 1, swarm.count):
+			if swarm.positions[i].distance_to(swarm.positions[j]) < 8.0:
+				deep += 1
+	assert_int(deep).is_less(swarm.count / 4)
+
+
+func test_damage_lethal_with_direction_records_death_direction() -> void:
+	var swarm: SwarmSim = _swarm()
+	_aim_field_at(Vector2(500, 300))
+	swarm.spawn(Vector2(100, 100))
+	swarm.damage(0, 25.0, Vector2(0, -3))
+	swarm.step(1.0 / 60.0, _grid, _field, Vector2(500, 300), 9.0)
+	assert_int(swarm.death_directions.size()).is_equal(1)
+	assert_vector(swarm.death_directions[0]).is_equal_approx(Vector2.UP, Vector2(0.001, 0.001))
+
+
+func test_damage_lethal_without_direction_records_zero_direction() -> void:
+	var swarm: SwarmSim = _swarm()
+	_aim_field_at(Vector2(500, 300))
+	swarm.spawn(Vector2(100, 100))
+	swarm.damage(0, 25.0)
+	swarm.step(1.0 / 60.0, _grid, _field, Vector2(500, 300), 9.0)
+	assert_vector(swarm.death_directions[0]).is_equal(Vector2.ZERO)
+
+
+func test_clear_empties_death_directions() -> void:
+	var swarm: SwarmSim = _swarm()
+	_aim_field_at(Vector2(500, 300))
+	swarm.spawn(Vector2(100, 100))
+	swarm.damage(0, 25.0, Vector2.RIGHT)
+	swarm.step(1.0 / 60.0, _grid, _field, Vector2(500, 300), 9.0)
+	swarm.clear()
+	assert_int(swarm.death_directions.size()).is_equal(0)

@@ -1,0 +1,80 @@
+{
+	"rifle_shot": {
+		"stream": "res://assets/audio/raid/rifle_shot.wav",
+		"volume_db": -8,
+		"max_voices": 4,
+		"min_interval": 0.04
+	},
+	"revolver_shot": {
+		"stream": "res://assets/audio/raid/revolver_shot.wav",
+		"volume_db": -3,
+		"max_voices": 2,
+		"min_interval": 0.1
+	},
+	"ammo_empty": {
+		"stream": "res://assets/audio/raid/ammo_empty.wav",
+		"volume_db": -2,
+		"max_voices": 1,
+		"min_interval": 0.3
+	},
+	"melee_swing": {
+		"stream": "res://assets/audio/raid/melee_swing.wav",
+		"volume_db": -6,
+		"max_voices": 2,
+		"min_interval": 0.05
+	},
+	"melee_hit": {
+		"stream": "res://assets/audio/raid/melee_hit.wav",
+		"volume_db": -4,
+		"max_voices": 2,
+		"min_interval": 0.05
+	},
+	"dash": {
+		"stream": "res://assets/audio/raid/dash.wav",
+		"volume_db": -6,
+		"max_voices": 1,
+		"min_interval": 0.1
+	},
+	"enemy_hit": {
+		"stream": "res://assets/audio/raid/enemy_hit.wav",
+		"volume_db": -14,
+		"max_voices": 3,
+		"min_interval": 0.03
+	},
+	"enemy_death": {
+		"stream": "res://assets/audio/raid/enemy_death.wav",
+		"volume_db": -10,
+		"max_voices": 4,
+		"min_interval": 0.04
+	},
+	"player_hurt": {
+		"stream": "res://assets/audio/raid/player_hurt.wav",
+		"volume_db": -3,
+		"max_voices": 1,
+		"min_interval": 0.25
+	},
+	"player_death": {
+		"stream": "res://assets/audio/raid/player_death.wav",
+		"volume_db": 0,
+		"max_voices": 1,
+		"min_interval": 0.5
+	},
+	"bullet_wall": {
+		"stream": "res://assets/audio/raid/bullet_wall.wav",
+		"volume_db": -18,
+		"max_voices": 2,
+		"min_interval": 0.05
+	},
+	"gore_splat": {
+		"stream": "res://assets/audio/raid/gore_splat.wav",
+		"volume_db": -7,
+		"max_voices": 4,
+		"min_interval": 0.05
+	},
+	"gore_spatter": {
+		"stream": "res://assets/audio/raid/gore_spatter.wav",
+		"volume_db": -16,
+		"max_voices": 2,
+		"min_interval": 0.08
+	}
+}

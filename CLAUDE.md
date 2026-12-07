@@ -57,7 +57,7 @@ Companion docs: `docs/build-order.md` (stages and exit criteria), `docs/art-bibl
 After any change, run the checks that apply:
 - Godot import: `& $env:GODOT_BIN --headless --path godot --import`. Check output for `ERROR` or `SCRIPT ERROR` lines, not just the exit code.
 - Unit tests (gdUnit4, headless): see Running things.
-- Data (if `godot/data/` changed): run the lint command (added with the first data file in Stage 1).
+- Data (if `godot/data/` changed): `.\tools\lint.ps1` (exit 0 = clean).
 - Performance: run the perf probes if a change touches enemies, drawing, scenes or per-frame cost.
 - UI screenshots (when `godot/` UI changed): run the screenshot suite and look at every image for clipping, overflow, overlap and unreadable text before reporting done.
 A task is not done until all of these pass.
@@ -96,4 +96,4 @@ A pre-commit hook (`.githooks/pre-commit`) runs GDScript Formatter on staged `.g
 - After finishing, summarise what changed, which files were touched, and the tests added.
 
 ## Status
-Design draft 9. Stage 0 (setup: Godot project, gdUnit4, resolution scaler, input map, hook) on `stage/00-setup`. Next: Stage 1 (raid sandbox). Keep this section to a few lines; milestone history goes in `docs/changelog.md`.
+Design draft 11. Stages 0 and 1 merged (`stage-00`, `stage-01`). Next: Stage 2 (raid systems). Keep this section to a few lines; milestone history goes in `docs/changelog.md`.

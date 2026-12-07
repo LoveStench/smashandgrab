@@ -2,20 +2,40 @@
 
 ## Targets
 - Reference PC: RTX 3060 class, 6-8 core CPU, 16 GB RAM, 1440p60.
-- Raid: 300 active enemies at 60fps (16.6 ms frame) with both flow fields. Confirm in the Stage 1 perf spike.
+- Raid: 300 active enemies at 60fps (16.6 ms frame) with both flow fields.
 - Entry: bullet budget set in the entry perf spike (Stage 6).
 - Loot: ground loot cap set in the loot perf probe (Stage 3).
 
+## Budgets
+A probe budget keeps half of the 16.6 ms frame for the engine (rendering, audio, input) and for CPUs slower than the dev PC. On the throttled profile, at p95:
+- **Game CPU** (our simulation plus syncing views): at most 8 ms per frame.
+- **Simulation alone:** at most 6 ms per frame.
+
 ## Throttled profile
-The dev PC is faster than the reference, so performance is judged on a throttled profile run through `tools/throttle.ps1`. [OPEN: to be written in Stage 1 with the first perf probe. Planned approach: pin Godot to a subset of cores with lower process priority, lock the frame cap off, and report frame time percentiles rather than average fps.]
+Run probes through `tools/throttle.ps1` (from `godot/`):
+`..\tools\throttle.ps1 addons\gdUnit4\runtest.cmd -a res://tests/perf`
+It limits the process tree to 4 logical CPUs (affinity 0x55, one per physical core) at Below Normal priority. That models fewer cores and background load. It cannot lower per-core speed (the dev PC is a Ryzen 7 5800X3D), which is why budgets keep half the frame spare.
 
 ## Probes
-Perf probes live in `godot/tests/perf/`. Each probe prints `PERF <name> <metric>=<value> budget=<value>` lines and fails if over budget.
+Perf probes live in `godot/tests/perf/` and print `PERF <probe> <metric>=<value> budget=<value>` lines. They fail if over budget.
 
-| Probe | Stage | Budget | Last result |
+| Probe | Stage | Budget (p95) | Last result (throttled, dev PC) |
 |---|---|---|---|
-| (none yet) | | | |
+| `swarm_perf_test`: 300 swarmers, 60x34 room, player strafing and firing, real 960x540 screen | 1 | sim 6 ms, game CPU 8 ms | sim avg 3.3 / p95 4.8 ms; game CPU avg 3.5 / p95 5.0 ms; frames locked at 16.7 ms (2026-12-06) |
+
+## What the swarm costs (Stage 1, GDScript)
+Measured headless on the dev PC:
+- Swarm step, 300 converged enemies: about 3.5 ms (about 11 us per enemy). Separation runs for half the swarm each tick, on 16px buckets.
+- Spatial hash rebuild: about 0.08 ms. Keys are sorted natively; no per-map-cell cost.
+- Flow field rebuild: about 1.4 ms for 2,040 tiles (about 0.7 us per tile). It runs when the player changes tile, and directions are computed lazily per sampled cell.
+- Wall collision: enemies in a tile with no walls round it skip collision entirely.
+
+## Risks
+- **Flow field on large levels:** a 200x200-tile level would cost about 28 ms per rebuild. Stage 2 or 4 must bound the search (for example to agro range, about 1.5 screens) or spread it across ticks.
+- **Headroom:** 300 enemies use about 5 ms of the 8 ms game budget. Ranged enemies, flyers (second field) and nests in Stage 2 add to it. If the probe fails then, the options are: further GDScript work, fewer active enemies with sleeping ones off the hot path, or a native swarm core (GDExtension, an owner decision; see CLAUDE.md, Tech).
 
 ## Rendering notes
-- Game renders at 960x540 into one SubViewport, then one full-screen shader pass upscales it. The upscale costs one textured quad per frame at any resolution.
-- Renderer is Compatibility (OpenGL) [PROPOSED]; revisit if probes say so.
+- The game renders at 960x540 into one SubViewport, then one full-screen shader pass upscales it.
+- The swarm is one MultiMesh draw call; projectiles and effects are one `_draw` pass each.
+- Gore (feel pass): flying droplets (up to 1024) are one MultiMesh, stepped and uploaded every frame. Floor and wall stains are painted once (one `_draw` pass of only that frame's new blobs and streaks, about 80 a frame under steady rifle fire) into a room-sized render target that is never cleared, so built-up blood costs nothing per frame. A big melee wipe spreads its stains over the droplets' flight (about 0.4 s), not one frame. The canvas costs 4 bytes per room pixel (about 8 MB for the 1920x1088 sandbox); large Stage 4 levels must split it into chunk-sized canvases near the player. Gore time counts in the probe's game CPU (view) time, so `swarm_perf_test` covers it; rerun it after the feel pass.
+- Renderer is Compatibility (OpenGL) [PROPOSED].

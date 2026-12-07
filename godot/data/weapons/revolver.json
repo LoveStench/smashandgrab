@@ -1,0 +1,15 @@
+{
+	"id": "revolver",
+	"display_name": "Revolver",
+	"damage": 40,
+	"fire_rate": 1.6,
+	"projectile_speed": 900,
+	"spread_degrees": 0,
+	"max_range": 560,
+	"knockback": 260,
+	"pierce": 1,
+	"shot_radius": 6,
+	"punch": 4,
+	"ammo_per_shot": 0,
+	"fire_cue": "revolver_shot"
+}

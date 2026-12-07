@@ -44,3 +44,9 @@ func test_input_map_mouse_actions_use_design_buttons() -> void:
 
 func test_input_map_has_no_reload_action() -> void:
 	assert_bool(InputMap.has_action("reload")).is_false()
+
+
+func test_input_map_debug_tuning_is_f3() -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = KEY_F3
+	assert_bool(InputMap.event_is_action(event, "debug_tuning", true)).is_true()

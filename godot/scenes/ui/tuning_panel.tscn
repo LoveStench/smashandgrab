@@ -1,0 +1,94 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/tuning_panel.gd" id="1_script"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.06, 0.06, 0.09, 0.88)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.4, 0.42, 0.5, 1)
+content_margin_left = 6.0
+content_margin_top = 4.0
+content_margin_right = 6.0
+content_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tab_on"]
+bg_color = Color(0.22, 0.23, 0.3, 1)
+content_margin_left = 5.0
+content_margin_top = 2.0
+content_margin_right = 5.0
+content_margin_bottom = 2.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tab_off"]
+bg_color = Color(0.1, 0.1, 0.14, 1)
+content_margin_left = 5.0
+content_margin_top = 2.0
+content_margin_right = 5.0
+content_margin_bottom = 2.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tab_hover"]
+bg_color = Color(0.16, 0.17, 0.22, 1)
+content_margin_left = 5.0
+content_margin_top = 2.0
+content_margin_right = 5.0
+content_margin_bottom = 2.0
+
+[sub_resource type="Theme" id="Theme_tuning"]
+default_font_size = 10
+PanelContainer/styles/panel = SubResource("StyleBoxFlat_panel")
+TabContainer/styles/tab_selected = SubResource("StyleBoxFlat_tab_on")
+TabContainer/styles/tab_unselected = SubResource("StyleBoxFlat_tab_off")
+TabContainer/styles/tab_hovered = SubResource("StyleBoxFlat_tab_hover")
+
+[node name="TuningPanel" type="CanvasLayer"]
+process_mode = 3
+layer = 20
+script = ExtResource("1_script")
+
+[node name="Panel" type="PanelContainer" parent="."]
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -336.0
+offset_top = 6.0
+offset_right = -6.0
+offset_bottom = -30.0
+grow_horizontal = 0
+theme = SubResource("Theme_tuning")
+
+[node name="Box" type="VBoxContainer" parent="Panel"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Panel/Box"]
+layout_mode = 2
+text = "TUNING  (F3 to close)  -  changes apply live"
+
+[node name="Buttons" type="HBoxContainer" parent="Panel/Box"]
+layout_mode = 2
+
+[node name="Save" type="Button" parent="Panel/Box/Buttons"]
+layout_mode = 2
+focus_mode = 0
+text = "Save to data"
+
+[node name="Revert" type="Button" parent="Panel/Box/Buttons"]
+layout_mode = 2
+focus_mode = 0
+text = "Revert"
+
+[node name="Freeze" type="CheckBox" parent="Panel/Box/Buttons"]
+layout_mode = 2
+focus_mode = 0
+text = "Freeze game"
+
+[node name="Status" type="Label" parent="Panel/Box"]
+layout_mode = 2
+text = "Health and ammo changes apply on next spawn / respawn"
+autowrap_mode = 3
+
+[node name="Tabs" type="TabContainer" parent="Panel/Box"]
+layout_mode = 2
+size_flags_vertical = 3

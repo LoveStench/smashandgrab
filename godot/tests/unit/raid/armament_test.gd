@@ -1,0 +1,63 @@
+extends GdUnitTestSuite
+
+
+func _armament(ammo: int) -> Armament:
+	return Armament.new(
+		TestDefs.weapon({ "id": "main", "fire_rate": 10.0 }),
+		TestDefs.weapon({ "id": "side", "ammo_per_shot": 0, "fire_rate": 2.0 }),
+		ammo,
+	)
+
+
+func test_try_fire_uses_primary_and_spends_ammo() -> void:
+	var arms: Armament = _armament(5)
+	assert_str(arms.try_fire().id).is_equal("main")
+	assert_int(arms.ammo).is_equal(4)
+
+
+func test_try_fire_during_cooldown_returns_null() -> void:
+	var arms: Armament = _armament(5)
+	arms.try_fire()
+	assert_object(arms.try_fire()).is_null()
+
+
+func test_try_fire_held_for_one_second_fires_at_fire_rate() -> void:
+	var arms: Armament = _armament(100)
+	var shots: int = 0
+	for i: int in 60:
+		if arms.try_fire() != null:
+			shots += 1
+		arms.tick(1.0 / 60.0)
+	assert_int(shots).is_between(9, 10)
+
+
+func test_try_fire_last_round_switches_to_sidearm_and_flags_once() -> void:
+	var arms: Armament = _armament(1)
+	arms.try_fire()
+	assert_bool(arms.just_emptied).is_true()
+	assert_bool(arms.is_on_sidearm()).is_true()
+	arms.tick(1.0)
+	assert_str(arms.try_fire().id).is_equal("side")
+	assert_bool(arms.just_emptied).is_false()
+
+
+func test_try_fire_sidearm_never_spends_ammo() -> void:
+	var arms: Armament = _armament(0)
+	arms.try_fire()
+	assert_int(arms.ammo).is_equal(0)
+
+
+func test_add_ammo_returns_to_primary() -> void:
+	var arms: Armament = _armament(0)
+	arms.add_ammo(3)
+	assert_bool(arms.is_on_sidearm()).is_false()
+
+
+func test_add_ammo_negative_is_ignored() -> void:
+	var arms: Armament = _armament(2)
+	arms.add_ammo(-5)
+	assert_int(arms.ammo).is_equal(2)
+
+
+func test_new_negative_starting_ammo_is_zero() -> void:
+	assert_int(_armament(-4).ammo).is_equal(0)
