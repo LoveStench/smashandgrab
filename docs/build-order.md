@@ -4,9 +4,9 @@ Stages and exit criteria. Each stage is a branch `stage/NN-name` cut from `main`
 
 | # | Stage | Branch | Status |
 |---|---|---|---|
-| 0 | Setup | `stage/00-setup` | In review |
-| 1 | Raid sandbox | `stage/01-raid-sandbox` | Next |
-| 2 | Raid systems | `stage/02-raid-systems` | |
+| 0 | Setup | `stage/00-setup` | Done (`stage-00`) |
+| 1 | Raid sandbox | `stage/01-raid-sandbox` | Playtest |
+| 2 | Raid systems | `stage/02-raid-systems` | Next |
 | 3 | Combat lock and loot | `stage/03-loot` | |
 | 4 | Procgen | `stage/04-procgen` | |
 | 5 | Mothership | `stage/05-mothership` | |
