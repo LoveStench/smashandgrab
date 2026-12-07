@@ -1,0 +1,43 @@
+extends GdUnitTestSuite
+## Every cue the code plays must exist in data/cues.json with a real stream.
+
+const CUE_CALL := "CueBus\\.play\\(&\"([a-z_]+)\""
+
+
+func test_cue_table_every_stream_loads() -> void:
+	for cue: CueDef in CueDef.load_all().values():
+		assert_object(load(cue.stream)).override_failure_message(cue.stream).is_not_null()
+
+
+func test_cue_table_covers_every_cue_played_in_code() -> void:
+	var cues: Dictionary[String, CueDef] = CueDef.load_all()
+	for id: String in _cue_ids_in_code():
+		assert_bool(cues.has(id)) \
+				.override_failure_message("cue '%s' not in cues.json" % id) \
+				.is_true()
+
+
+func test_cue_table_covers_weapon_fire_cues() -> void:
+	var cues: Dictionary[String, CueDef] = CueDef.load_all()
+	for id: String in ["rifle", "pistol"]:
+		assert_bool(cues.has(GameData.weapon(id).fire_cue)).is_true()
+
+
+func _cue_ids_in_code() -> PackedStringArray:
+	var ids := PackedStringArray()
+	var regex := RegEx.create_from_string(CUE_CALL)
+	for path: String in _scripts("res://scripts"):
+		for found: RegExMatch in regex.search_all(FileAccess.get_file_as_string(path)):
+			ids.append(found.get_string(1))
+	assert_array(Array(ids)).is_not_empty()
+	return ids
+
+
+func _scripts(dir: String) -> PackedStringArray:
+	var found := PackedStringArray()
+	for file: String in DirAccess.get_files_at(dir):
+		if file.ends_with(".gd"):
+			found.append(dir.path_join(file))
+	for sub: String in DirAccess.get_directories_at(dir):
+		found.append_array(_scripts(dir.path_join(sub)))
+	return found

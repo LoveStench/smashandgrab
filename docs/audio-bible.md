@@ -30,12 +30,24 @@ These are synthesised in-house with scripts in `tools/` so they stay consistent 
 ## 4. Asset table
 | Manifest id | Cue or track | Trigger and where used | Length / loop | Format | Status | Replacement notes |
 |---|---|---|---|---|---|---|
-| (none yet) | | | | | | |
+| sfx_rifle_shot | Rifle shot | Each rifle shot (`rifle_shot`), at the muzzle | 0.12 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Punchy and short; 10 per second must not fatigue. -8 dB, 4 voices, 40 ms gap |
+| sfx_pistol_shot | Pistol shot | Each pistol shot (`pistol_shot`) | 0.18 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Thinner and slower than the rifle, so running dry is audible. -6 dB, 2 voices |
+| sfx_ammo_empty | Out of ammo | Primary ammo runs out and the pistol takes over (`ammo_empty`) | 0.07 s, two clicks | WAV 16-bit mono 44.1 kHz | placeholder | Must cut through combat: gameplay-critical feel. -2 dB, 1 voice |
+| sfx_melee_swing | Melee swing | Every melee swing (`melee_swing`) | 0.18 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Whoosh; varies with the melee weapon later |
+| sfx_melee_hit | Melee impact | Swing connects with at least one enemy (`melee_hit`) | 0.14 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Heavy thump that sells knockback |
+| sfx_dash | Dash | Player dashes (`dash`) | 0.22 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Short whoosh |
+| sfx_enemy_hit | Enemy hit | A bullet hits an enemy (`enemy_hit`) | 0.06 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Quiet tick (-14 dB, 3 voices, 30 ms gap); fires hundreds of times a minute |
+| sfx_enemy_death | Enemy death | A swarm enemy dies (`enemy_death`) | 0.3 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Squelch (-10 dB, 4 voices); swarm wipes must not clip |
+| sfx_player_hurt | Player hurt | Player takes contact damage (`player_hurt`) | 0.25 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Loud and low (-3 dB, 1 voice, 250 ms gap); top of the mix (player damage) |
+| sfx_player_death | Player death | Player goes down (`player_death`) | 0.9 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Falling tone; unmistakable |
+| sfx_bullet_wall | Bullet hits wall | Projectile stops on a wall (`bullet_wall`) | 0.05 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Very quiet tick (-18 dB) |
+
+Volumes, voice caps and minimum gaps live in `godot/data/cues.json`; the audio pool enforces them. Placeholders are synthesised by `tools/gen_placeholder_audio.gd`. Sounds are positional (AudioStreamPlayer2D, audible to 900px).
 
 Status values: `placeholder`, `free`, `custom`.
 
 ## 5. Replace later
-- (none yet)
+- Every Stage 1 sound above (all `placeholder`, synthesised).
 
 ## 6. Sourcing checklist (before adding any free asset)
 1. Licence is allowed (see CLAUDE.md) and the licence text is saved in `assets/licenses/`.
