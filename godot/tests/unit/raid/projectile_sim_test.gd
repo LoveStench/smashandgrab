@@ -1,0 +1,79 @@
+extends GdUnitTestSuite
+
+var _grid: RoomGrid
+var _swarm: SwarmSim
+
+
+func before_test() -> void:
+	_grid = TestDefs.open_grid(20, 12)
+	_swarm = SwarmSim.new(TestDefs.enemy(), 8, _grid.size_pixels())
+
+
+func _run(sim: ProjectileSim, ticks: int) -> void:
+	for i: int in ticks:
+		sim.step(1.0 / 60.0, _grid, _swarm)
+
+
+func test_fire_moves_projectile_along_direction() -> void:
+	var sim := ProjectileSim.new(4)
+	sim.fire(Vector2(100, 100), Vector2.RIGHT, TestDefs.weapon(), 0)
+	_run(sim, 6)
+	assert_float(sim.positions[0].x).is_equal_approx(160.0, 0.01)
+
+
+func test_fire_full_pool_returns_false() -> void:
+	var sim := ProjectileSim.new(1)
+	assert_bool(sim.fire(Vector2(100, 100), Vector2.RIGHT, TestDefs.weapon(), 0)).is_true()
+	assert_bool(sim.fire(Vector2(100, 100), Vector2.RIGHT, TestDefs.weapon(), 0)).is_false()
+
+
+func test_fire_zero_direction_returns_false() -> void:
+	assert_bool(ProjectileSim.new(1).fire(Vector2(100, 100), Vector2.ZERO, TestDefs.weapon(), 0)).is_false()
+
+
+func test_step_hits_enemy_damages_it_and_is_spent() -> void:
+	var sim := ProjectileSim.new(4)
+	_swarm.spawn(Vector2(160, 100))
+	_swarm.reindex()
+	sim.fire(Vector2(100, 100), Vector2.RIGHT, TestDefs.weapon({ "damage": 7.0 }), 0)
+	_run(sim, 10)
+	assert_float(_swarm.health[0]).is_equal(13.0)
+	assert_int(sim.count).is_equal(0)
+	assert_int(sim.enemy_hits.size()).is_equal(1)
+
+
+func test_step_only_first_enemy_in_line_is_hit() -> void:
+	var sim := ProjectileSim.new(4)
+	_swarm.spawn(Vector2(160, 100))
+	_swarm.spawn(Vector2(180, 100))
+	_swarm.reindex()
+	sim.fire(Vector2(100, 100), Vector2.RIGHT, TestDefs.weapon(), 0)
+	_run(sim, 10)
+	assert_float(_swarm.health[1]).is_equal(20.0)
+
+
+func test_step_skips_enemies_already_dead() -> void:
+	var sim := ProjectileSim.new(4)
+	_swarm.spawn(Vector2(160, 100))
+	_swarm.spawn(Vector2(200, 100))
+	_swarm.reindex()
+	_swarm.damage(0, 100.0)
+	sim.fire(Vector2(100, 100), Vector2.RIGHT, TestDefs.weapon(), 0)
+	_run(sim, 15)
+	assert_float(_swarm.health[1]).is_equal(10.0)
+
+
+func test_step_wall_stops_projectile_and_reports_it() -> void:
+	var sim := ProjectileSim.new(4)
+	sim.fire(Vector2(100, 100), Vector2.LEFT, TestDefs.weapon(), 0)
+	_run(sim, 20)
+	assert_int(sim.count).is_equal(0)
+	assert_int(sim.wall_hits.size()).is_equal(1)
+
+
+func test_step_projectile_expires_at_max_range() -> void:
+	var sim := ProjectileSim.new(4)
+	sim.fire(Vector2(100, 200), Vector2.RIGHT, TestDefs.weapon({ "max_range": 50.0 }), 0)
+	_run(sim, 6)
+	assert_int(sim.count).is_equal(0)
+	assert_int(sim.wall_hits.size()).is_equal(0)

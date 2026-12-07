@@ -1,0 +1,94 @@
+class_name ProjectileSim
+extends RefCounted
+## Player projectiles as packed arrays (pooled, drawn in bulk). Each step
+## moves them, stops them at walls and range, and damages the first live enemy
+## they touch. Impacts are reported in wall_hits / enemy_hits for cues.
+
+const HIT_PADDING := 2.0
+const QUERY_SLACK := 4.0
+
+var count: int = 0
+var capacity: int = 0
+var positions := PackedVector2Array()
+var velocities := PackedVector2Array()
+var styles := PackedInt32Array() ## Caller-defined look (0 primary, 1 sidearm).
+var wall_hits := PackedVector2Array() ## Filled by step(); the caller clears it.
+var enemy_hits := PackedVector2Array() ## Filled by step(); the caller clears it.
+
+var _damage := PackedFloat32Array()
+var _remaining := PackedFloat32Array()
+var _candidates := PackedInt32Array()
+
+
+func _init(max_projectiles: int) -> void:
+	capacity = max_projectiles
+	positions.resize(capacity)
+	velocities.resize(capacity)
+	styles.resize(capacity)
+	_damage.resize(capacity)
+	_remaining.resize(capacity)
+
+
+## Fires one projectile; returns false if the pool is full.
+func fire(origin: Vector2, direction: Vector2, def: WeaponDef, style: int) -> bool:
+	if count >= capacity or direction == Vector2.ZERO:
+		return false
+	positions[count] = origin
+	velocities[count] = direction.normalized() * def.projectile_speed
+	styles[count] = style
+	_damage[count] = def.damage
+	_remaining[count] = def.max_range
+	count += 1
+	return true
+
+
+func clear() -> void:
+	count = 0
+	wall_hits.clear()
+	enemy_hits.clear()
+
+
+func step(delta: float, grid: RoomGrid, swarm: SwarmSim) -> void:
+	var i: int = 0
+	while i < count:
+		if _advance(i, delta, grid, swarm):
+			i += 1
+		else:
+			_swap_remove(i)
+
+
+## Returns false if projectile i is spent.
+func _advance(i: int, delta: float, grid: RoomGrid, swarm: SwarmSim) -> bool:
+	var motion: Vector2 = velocities[i] * delta
+	positions[i] += motion
+	_remaining[i] -= motion.length()
+	if grid.is_solid_at(positions[i]):
+		wall_hits.append(positions[i])
+		return false
+	var target: int = _first_hit(positions[i], swarm)
+	if target >= 0:
+		swarm.damage(target, _damage[i])
+		enemy_hits.append(positions[i])
+		return false
+	return _remaining[i] > 0.0
+
+
+func _first_hit(pos: Vector2, swarm: SwarmSim) -> int:
+	var reach: float = swarm.enemy_def().radius + HIT_PADDING
+	_candidates.clear()
+	swarm.buckets.query(pos, reach + QUERY_SLACK, _candidates)
+	for j: int in _candidates:
+		if j < swarm.count and swarm.health[j] > 0.0:
+			if swarm.positions[j].distance_squared_to(pos) <= reach * reach:
+				return j
+	return -1
+
+
+func _swap_remove(i: int) -> void:
+	var last: int = count - 1
+	positions[i] = positions[last]
+	velocities[i] = velocities[last]
+	styles[i] = styles[last]
+	_damage[i] = _damage[last]
+	_remaining[i] = _remaining[last]
+	count -= 1

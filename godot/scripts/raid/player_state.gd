@@ -1,0 +1,64 @@
+class_name PlayerState
+extends RefCounted
+## Player health and dash rules. The dash is a short burst of speed with a
+## cooldown; it does not make the player invincible.
+
+var def: PlayerDef
+var health: float = 0.0
+var dash_direction := Vector2.ZERO
+
+var _dash_time: float = 0.0
+var _dash_cooldown: float = 0.0
+
+
+func _init(player_def: PlayerDef) -> void:
+	def = player_def
+	reset()
+
+
+func reset() -> void:
+	health = def.max_health
+	_dash_time = 0.0
+	_dash_cooldown = 0.0
+	dash_direction = Vector2.ZERO
+
+
+func is_dead() -> bool:
+	return health <= 0.0
+
+
+## Applies damage; returns the amount actually taken.
+func take_damage(amount: float) -> float:
+	if is_dead() or amount <= 0.0:
+		return 0.0
+	var taken: float = minf(amount, health)
+	health -= taken
+	return taken
+
+
+func is_dashing() -> bool:
+	return _dash_time > 0.0
+
+
+## Starts a dash towards `direction`; false if on cooldown, dead or no direction.
+func try_dash(direction: Vector2) -> bool:
+	if is_dead() or _dash_cooldown > 0.0 or direction == Vector2.ZERO:
+		return false
+	dash_direction = direction.normalized()
+	_dash_time = def.dash_duration
+	_dash_cooldown = def.dash_duration + def.dash_cooldown
+	return true
+
+
+func tick(delta: float) -> void:
+	_dash_time = maxf(_dash_time - delta, 0.0)
+	_dash_cooldown = maxf(_dash_cooldown - delta, 0.0)
+
+
+## Velocity for this tick given the move input (length is clamped to 1).
+func velocity(move_input: Vector2) -> Vector2:
+	if is_dead():
+		return Vector2.ZERO
+	if is_dashing():
+		return dash_direction * def.dash_speed
+	return move_input.limit_length(1.0) * def.move_speed
