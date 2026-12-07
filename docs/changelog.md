@@ -2,7 +2,7 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
-## Stage 1: raid sandbox (playtest)
+## Stage 1: raid sandbox (done, tag `stage-01`)
 - Raid sandbox scene: 60x34 test room, player (WASD, mouse aim, dash), rifle with an ammo pool, pistol fallback, punch with knockback, swarm of melee swarmers, HUD, debug population keys (F1/F2).
 - Swarm runs as packed arrays: shared ground flow field, sorted-key spatial hash, overlap separation with crowd damping, one MultiMesh draw.
 - Data: JSON for player, swarmer, rifle, pistol, punch and cues, with schema validation, the data lint command (`tools/lint.ps1`) and readable errors.
