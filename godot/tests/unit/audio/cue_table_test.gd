@@ -19,7 +19,7 @@ func test_cue_table_covers_every_cue_played_in_code() -> void:
 
 func test_cue_table_covers_weapon_fire_cues() -> void:
 	var cues: Dictionary[String, CueDef] = CueDef.load_all()
-	for id: String in ["rifle", "pistol"]:
+	for id: String in ["rifle", "revolver"]:
 		assert_bool(cues.has(GameData.weapon(id).fire_cue)).is_true()
 
 

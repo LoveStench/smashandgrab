@@ -77,3 +77,90 @@ func test_step_projectile_expires_at_max_range() -> void:
 	_run(sim, 6)
 	assert_int(sim.count).is_equal(0)
 	assert_int(sim.wall_hits.size()).is_equal(0)
+
+
+func test_step_hit_with_knockback_pushes_enemy_along_shot() -> void:
+	var swarm := SwarmSim.new(TestDefs.enemy({ "move_speed": 0.0 }), 8, _grid.size_pixels())
+	var field := FlowField.new(_grid)
+	field.build(Vector2i(1, 1))
+	swarm.spawn(Vector2(160, 100))
+	swarm.reindex()
+	var sim := ProjectileSim.new(4)
+	sim.fire(
+		Vector2(100, 100),
+		Vector2.RIGHT,
+		TestDefs.weapon({ "damage": 1.0, "knockback": 200.0 }),
+		0,
+	)
+	for i: int in 10:
+		sim.step(1.0 / 60.0, _grid, swarm)
+	TestDefs.run_swarm(swarm, _grid, field, Vector2(40, 40), 10)
+	assert_float(swarm.positions[0].x).is_greater(165.0)
+
+
+func test_step_hit_without_knockback_leaves_enemy_in_place() -> void:
+	var swarm := SwarmSim.new(TestDefs.enemy({ "move_speed": 0.0 }), 8, _grid.size_pixels())
+	var field := FlowField.new(_grid)
+	field.build(Vector2i(1, 1))
+	swarm.spawn(Vector2(160, 100))
+	swarm.reindex()
+	var sim := ProjectileSim.new(4)
+	sim.fire(Vector2(100, 100), Vector2.RIGHT, TestDefs.weapon({ "damage": 1.0 }), 0)
+	for i: int in 10:
+		sim.step(1.0 / 60.0, _grid, swarm)
+	TestDefs.run_swarm(swarm, _grid, field, Vector2(40, 40), 10)
+	assert_float(swarm.positions[0].x).is_equal_approx(160.0, 0.5)
+
+
+func test_step_piercing_shot_hits_enemies_in_line() -> void:
+	var sim := ProjectileSim.new(4)
+	_swarm.spawn(Vector2(160, 100))
+	_swarm.spawn(Vector2(220, 100))
+	_swarm.reindex()
+	sim.fire(Vector2(100, 100), Vector2.RIGHT, TestDefs.weapon({ "damage": 5.0, "pierce": 1 }), 0)
+	_run(sim, 20)
+	assert_float(_swarm.health[0]).is_equal(15.0)
+	assert_float(_swarm.health[1]).is_equal(15.0)
+
+
+func test_step_piercing_shot_hits_each_enemy_once() -> void:
+	var sim := ProjectileSim.new(4)
+	_swarm.spawn(Vector2(160, 100))
+	_swarm.reindex()
+	sim.fire(Vector2(100, 100), Vector2.RIGHT, TestDefs.weapon({ "damage": 5.0, "pierce": 3 }), 0)
+	_run(sim, 20)
+	assert_float(_swarm.health[0]).is_equal(15.0)
+
+
+func test_step_piercing_shot_spent_after_last_pierce() -> void:
+	var sim := ProjectileSim.new(4)
+	for x: int in [160, 220, 280]:
+		_swarm.spawn(Vector2(x, 100))
+	_swarm.reindex()
+	sim.fire(
+		Vector2(100, 100),
+		Vector2.RIGHT,
+		TestDefs.weapon({ "damage": 5.0, "pierce": 1, "max_range": 500.0 }),
+		0,
+	)
+	_run(sim, 30)
+	assert_float(_swarm.health[2]).is_equal(20.0)
+	assert_int(sim.count).is_equal(0)
+
+
+func test_step_bigger_shot_radius_hits_enemy_off_line() -> void:
+	var sim := ProjectileSim.new(4)
+	_swarm.spawn(Vector2(160, 112))
+	_swarm.reindex()
+	sim.fire(Vector2(100, 100), Vector2.RIGHT, TestDefs.weapon({ "shot_radius": 6.0 }), 0)
+	_run(sim, 10)
+	assert_float(_swarm.health[0]).is_less(20.0)
+
+
+func test_step_small_shot_radius_misses_enemy_off_line() -> void:
+	var sim := ProjectileSim.new(4)
+	_swarm.spawn(Vector2(160, 112))
+	_swarm.reindex()
+	sim.fire(Vector2(100, 100), Vector2.RIGHT, TestDefs.weapon({ "shot_radius": 2.0 }), 0)
+	_run(sim, 10)
+	assert_float(_swarm.health[0]).is_equal(20.0)

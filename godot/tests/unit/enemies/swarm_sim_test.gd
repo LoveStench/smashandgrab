@@ -174,3 +174,32 @@ func test_step_dense_crowd_stays_mostly_unoverlapped() -> void:
 			if swarm.positions[i].distance_to(swarm.positions[j]) < 8.0:
 				deep += 1
 	assert_int(deep).is_less(swarm.count / 4)
+
+
+func test_damage_lethal_with_direction_records_death_direction() -> void:
+	var swarm: SwarmSim = _swarm()
+	_aim_field_at(Vector2(500, 300))
+	swarm.spawn(Vector2(100, 100))
+	swarm.damage(0, 25.0, Vector2(0, -3))
+	swarm.step(1.0 / 60.0, _grid, _field, Vector2(500, 300), 9.0)
+	assert_int(swarm.death_directions.size()).is_equal(1)
+	assert_vector(swarm.death_directions[0]).is_equal_approx(Vector2.UP, Vector2(0.001, 0.001))
+
+
+func test_damage_lethal_without_direction_records_zero_direction() -> void:
+	var swarm: SwarmSim = _swarm()
+	_aim_field_at(Vector2(500, 300))
+	swarm.spawn(Vector2(100, 100))
+	swarm.damage(0, 25.0)
+	swarm.step(1.0 / 60.0, _grid, _field, Vector2(500, 300), 9.0)
+	assert_vector(swarm.death_directions[0]).is_equal(Vector2.ZERO)
+
+
+func test_clear_empties_death_directions() -> void:
+	var swarm: SwarmSim = _swarm()
+	_aim_field_at(Vector2(500, 300))
+	swarm.spawn(Vector2(100, 100))
+	swarm.damage(0, 25.0, Vector2.RIGHT)
+	swarm.step(1.0 / 60.0, _grid, _field, Vector2(500, 300), 9.0)
+	swarm.clear()
+	assert_int(swarm.death_directions.size()).is_equal(0)

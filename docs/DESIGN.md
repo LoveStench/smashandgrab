@@ -1,6 +1,6 @@
 # DESIGN.md (working title: TBD)
 
-Draft 10. Single source of truth for the design. Tags: [DECIDED] (owner said so), [PROPOSED] (Claude's lean, not yet approved), [OPEN] (unanswered; do not build on it).
+Draft 11. Single source of truth for the design. Tags: [DECIDED] (owner said so), [PROPOSED] (Claude's lean, not yet approved), [OPEN] (unanswered; do not build on it).
 
 ## 1. Pillars
 1. **Smash and grab.** Everything is quick. [DECIDED]
@@ -49,7 +49,7 @@ Draft 10. Single source of truth for the design. Tags: [DECIDED] (owner said so)
 - Vending machines sell ammo, grenades and power-ups for bits. Special doors unlock with bits. [DECIDED]
 - **Ammo is finite**; you must equip it to bring it in. Ammo capacity comes from your gear (helmet, armour, swag bag, bandolier, mods). [DECIDED]
 - Out of ammo you fall back to a **pistol**. A **melee attack** is always available (a punch by default); melee weapons improve it. Melee knocks enemies back to make space and does damage based on the weapon, balanced between damage and knockback. [DECIDED]
-- [PROPOSED] The pistol has infinite ammo but low damage and a slow fire rate, so it is a bad plan, not a dead end. Melee has a short cooldown so it is a spacing tool, not the main attack.
+- The fallback pistol is a **revolver**: infinite ammo, slow fire, big shots that hit hard and knock back. [DECIDED] Its shots punch through a second enemy, and its damage per second stays well under the primary's (about 64 vs 150), so running dry is still a worse position, not a dead end. [PROPOSED] Melee has a short cooldown so it is a spacing tool, not the main attack. [PROPOSED]
 - Raid input map: WASD move, mouse aim, left click fire, right click melee, Space dash, Q stim, G grenade, F toggle nearest bulkhead, E pick up, Esc pause. **No reloading**: each weapon draws from an ammo pool and you only shoot. [DECIDED]
 - [PROPOSED] Swarm crowding: enemies resolve overlaps with neighbours, and an enemy packed against others slows its own walk, so a crowd forms a thick ring round the player instead of crushing into one point.
 - Swarm tech: [PROPOSED] shared grid flow fields (ground, plus air for flyers), no per-enemy navigation agents. The fields update when a bulkhead opens, closes or breaks. Target 300 active enemies at 60fps on the reference PC with both fields (confirm in the first perf spike).
@@ -124,6 +124,7 @@ Draft 10. Single source of truth for the design. Tags: [DECIDED] (owner said so)
 Consumable caps; bulkhead HP and bash timings; enemy roster; mod and tag model; buff list; save format; palette and lighting.
 
 ## Changelog
+- Draft 11: feel playtest: the fallback pistol becomes a slow, hard-hitting revolver (was low damage); weapons gain pierce, hit radius and punch (feel scale).
 - Draft 10: Stage 1 notes: dash and hold-to-repeat rules, enemies do not push the player, swarm crowding, swarm perf result and the large-level flow field risk.
 - Draft 9: data format is JSON in `godot/data/`; resolution scaling defined for 1080p, 1440p and 4K (sharp-bilinear at fractional scales); Compatibility renderer proposed.
 - Draft 8: free assets allowed with manifest, credits and Licences button; bibles are a replacement brief; everything 32px; readable-critical assets made in-house.

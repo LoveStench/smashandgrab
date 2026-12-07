@@ -8,6 +8,7 @@ Milestone history. Design changes are in the DESIGN.md changelog.
 - Data: JSON for player, swarmer, rifle, pistol, punch and cues, with schema validation, the data lint command (`tools/lint.ps1`) and readable errors.
 - Cues: CueBus autoload, audio pool with per-cue voice caps, code-drawn effects. 11 synthesised placeholder sounds and 5 generated placeholder sprites (tools/gen_placeholder_*.gd), all in the manifest.
 - Perf probe and throttle profile: 300 enemies at 4.8 ms sim p95 (budget 6 ms).
+- Feel pass (after first playtest): swarmers faster (105) and one-shot by the rifle (health 10); rifle 15 shots/s with 16 degree spread; pistol replaced by a revolver (40 damage, 1.6 shots/s, big shots that pierce one enemy, heavy kick); starting ammo 450; bullet knockback. Game-feel data (`data/feel.json`): screen shake, camera lead and kick, recoil, bigger muzzle flash, hitstop on kills and melee hits, exaggerated back-splatter gore (blood thrown out of the back of each kill, coating the floor for good). Two new placeholder sounds (gore splat, blood spatter). F3 tuning panel: live sliders for every number in player, swarmer, rifle, pistol, punch and feel data, with save back to `godot/data/`.
 
 ## Stage 0: setup (done, tag `stage-00`)
 - Docs moved into `docs/`; build order, performance and changelog docs added.

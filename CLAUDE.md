@@ -96,4 +96,4 @@ A pre-commit hook (`.githooks/pre-commit`) runs GDScript Formatter on staged `.g
 - After finishing, summarise what changed, which files were touched, and the tests added.
 
 ## Status
-Design draft 10. Stage 0 merged (`stage-00`). Stage 1 (raid sandbox) on `stage/01-raid-sandbox`, awaiting playtest. Next: Stage 2 (raid systems). Keep this section to a few lines; milestone history goes in `docs/changelog.md`.
+Design draft 11. Stage 0 merged (`stage-00`). Stage 1 (raid sandbox) on `stage/01-raid-sandbox`, awaiting playtest. Next: Stage 2 (raid systems). Keep this section to a few lines; milestone history goes in `docs/changelog.md`.

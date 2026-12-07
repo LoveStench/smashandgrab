@@ -1,11 +1,15 @@
 {
-	"id": "pistol",
-	"display_name": "Pistol",
-	"damage": 6,
-	"fire_rate": 3,
-	"projectile_speed": 600,
-	"spread_degrees": 1,
-	"max_range": 400,
+	"id": "revolver",
+	"display_name": "Revolver",
+	"damage": 40,
+	"fire_rate": 1.6,
+	"projectile_speed": 900,
+	"spread_degrees": 0,
+	"max_range": 560,
+	"knockback": 260,
+	"pierce": 1,
+	"shot_radius": 6,
+	"punch": 4,
 	"ammo_per_shot": 0,
-	"fire_cue": "pistol_shot"
+	"fire_cue": "revolver_shot"
 }

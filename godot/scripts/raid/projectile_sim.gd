@@ -2,9 +2,11 @@ class_name ProjectileSim
 extends RefCounted
 ## Player projectiles as packed arrays (pooled, drawn in bulk). Each step
 ## moves them, stops them at walls and range, and damages the first live enemy
-## they touch. Impacts are reported in wall_hits / enemy_hits for cues.
+## they touch. A piercing shot carries on through `pierce` more enemies; after
+## each hit it passes harmlessly for long enough to clear that enemy (indices
+## are not stable across swarm steps, so it cannot remember which one it hit).
+## Impacts are reported in wall_hits / enemy_hits for cues.
 
-const HIT_PADDING := 2.0
 const QUERY_SLACK := 4.0
 
 var count: int = 0
@@ -16,6 +18,10 @@ var wall_hits := PackedVector2Array() ## Filled by step(); the caller clears it.
 var enemy_hits := PackedVector2Array() ## Filled by step(); the caller clears it.
 
 var _damage := PackedFloat32Array()
+var _knockback := PackedFloat32Array()
+var _radius := PackedFloat32Array()
+var _pierce := PackedInt32Array()
+var _ghost := PackedFloat32Array() ## Distance left before it can hit again.
 var _remaining := PackedFloat32Array()
 var _candidates := PackedInt32Array()
 
@@ -26,6 +32,10 @@ func _init(max_projectiles: int) -> void:
 	velocities.resize(capacity)
 	styles.resize(capacity)
 	_damage.resize(capacity)
+	_knockback.resize(capacity)
+	_radius.resize(capacity)
+	_pierce.resize(capacity)
+	_ghost.resize(capacity)
 	_remaining.resize(capacity)
 
 
@@ -37,6 +47,10 @@ func fire(origin: Vector2, direction: Vector2, def: WeaponDef, style: int) -> bo
 	velocities[count] = direction.normalized() * def.projectile_speed
 	styles[count] = style
 	_damage[count] = def.damage
+	_knockback[count] = def.knockback
+	_radius[count] = def.shot_radius
+	_pierce[count] = def.pierce
+	_ghost[count] = 0.0
 	_remaining[count] = def.max_range
 	count += 1
 	return true
@@ -62,19 +76,30 @@ func _advance(i: int, delta: float, grid: RoomGrid, swarm: SwarmSim) -> bool:
 	var motion: Vector2 = velocities[i] * delta
 	positions[i] += motion
 	_remaining[i] -= motion.length()
+	_ghost[i] -= motion.length()
 	if grid.is_solid_at(positions[i]):
 		wall_hits.append(positions[i])
 		return false
-	var target: int = _first_hit(positions[i], swarm)
-	if target >= 0:
-		swarm.damage(target, _damage[i])
-		enemy_hits.append(positions[i])
-		return false
+	if _ghost[i] <= 0.0:
+		var target: int = _first_hit(positions[i], _radius[i], swarm)
+		if target >= 0:
+			_hit(i, target, swarm)
+			if _pierce[i] <= 0:
+				return false
+			_pierce[i] -= 1
+			_ghost[i] = (swarm.enemy_def().radius + _radius[i]) * 2.0 + 1.0
 	return _remaining[i] > 0.0
 
 
-func _first_hit(pos: Vector2, swarm: SwarmSim) -> int:
-	var reach: float = swarm.enemy_def().radius + HIT_PADDING
+func _hit(i: int, target: int, swarm: SwarmSim) -> void:
+	var along: Vector2 = velocities[i].normalized()
+	swarm.damage(target, _damage[i], along)
+	swarm.knock(target, along * _knockback[i])
+	enemy_hits.append(positions[i])
+
+
+func _first_hit(pos: Vector2, shot_radius: float, swarm: SwarmSim) -> int:
+	var reach: float = swarm.enemy_def().radius + shot_radius
 	_candidates.clear()
 	swarm.buckets.query(pos, reach + QUERY_SLACK, _candidates)
 	for j: int in _candidates:
@@ -90,5 +115,9 @@ func _swap_remove(i: int) -> void:
 	velocities[i] = velocities[last]
 	styles[i] = styles[last]
 	_damage[i] = _damage[last]
+	_knockback[i] = _knockback[last]
+	_radius[i] = _radius[last]
+	_pierce[i] = _pierce[last]
+	_ghost[i] = _ghost[last]
 	_remaining[i] = _remaining[last]
 	count -= 1

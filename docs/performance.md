@@ -37,4 +37,5 @@ Measured headless on the dev PC:
 ## Rendering notes
 - The game renders at 960x540 into one SubViewport, then one full-screen shader pass upscales it.
 - The swarm is one MultiMesh draw call; projectiles and effects are one `_draw` pass each.
+- Gore (feel pass): flying droplets (up to 1024) are one MultiMesh, stepped and uploaded every frame. Floor and wall stains are painted once (one `_draw` pass of only that frame's new blobs and streaks, about 80 a frame under steady rifle fire) into a room-sized render target that is never cleared, so built-up blood costs nothing per frame. A big melee wipe spreads its stains over the droplets' flight (about 0.4 s), not one frame. The canvas costs 4 bytes per room pixel (about 8 MB for the 1920x1088 sandbox); large Stage 4 levels must split it into chunk-sized canvases near the player. Gore time counts in the probe's game CPU (view) time, so `swarm_perf_test` covers it; rerun it after the feel pass.
 - Renderer is Compatibility (OpenGL) [PROPOSED].

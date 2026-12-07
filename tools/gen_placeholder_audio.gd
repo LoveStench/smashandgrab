@@ -25,8 +25,11 @@ func _recipes() -> Dictionary:
 	return {
 		"rifle_shot": func() -> PackedFloat32Array:
 			return _mix(_noise(0.12, 0.03, 0.5), _sweep(0.12, 140, 60, 0.05)),
-		"pistol_shot": func() -> PackedFloat32Array:
-			return _mix(_noise(0.18, 0.05, 0.35), _sweep(0.18, 200, 80, 0.07)),
+		"revolver_shot": func() -> PackedFloat32Array:
+			return _mix(
+				_mix(_noise(0.05, 0.01, 0.95), _noise(0.6, 0.16, 0.3)),
+				_sweep(0.6, 130, 32, 0.2),
+			),
 		"ammo_empty": func() -> PackedFloat32Array:
 			return _concat(
 				[_square(0.012, 1800, 0.006), _silence(0.05), _square(0.012, 1200, 0.006)]
@@ -47,6 +50,13 @@ func _recipes() -> Dictionary:
 			return _mix(_sweep(0.9, 220, 40, 0.4), _noise(0.9, 0.35, 0.1)),
 		"bullet_wall": func() -> PackedFloat32Array:
 			return _noise(0.05, 0.008, 0.95),
+		"gore_splat": func() -> PackedFloat32Array:
+			return _mix(
+				_mix(_sweep(0.22, 170, 45, 0.05), _squelch(0.26, 0.08, 0.35, 38.0)),
+				_delay(_patter(0.25, 7, 0.5), 0.06),
+			),
+		"gore_spatter": func() -> PackedFloat32Array:
+			return _patter(0.3, 9, 0.35),
 	}
 
 
@@ -108,6 +118,43 @@ func _whoosh(length: float, start_brightness: float, end_brightness: float) -> P
 		low += (_rng.randf_range(-1.0, 1.0) - low) * lerpf(start_brightness, end_brightness, t)
 		out[i] = low * sin(PI * t)
 	return out
+
+
+## Wet squelch: decaying noise whose low-pass opens and closes at wobble_hz.
+func _squelch(
+	length: float,
+	decay: float,
+	brightness: float,
+	wobble_hz: float,
+) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	out.resize(int(length * RATE))
+	var low: float = 0.0
+	for i: int in out.size():
+		var time: float = float(i) / RATE
+		var open: float = brightness * (
+			0.15 + 0.85 * absf(sin(TAU * wobble_hz * time * (1.0 - time)))
+		)
+		low += (_rng.randf_range(-1.0, 1.0) - low) * open
+		out[i] = low * 2.5 * exp(-time / decay)
+	return out
+
+
+## Scattered droplet ticks: `drops` short noise blips at random times, fading out.
+func _patter(length: float, drops: int, brightness: float) -> PackedFloat32Array:
+	var out: PackedFloat32Array = _silence(length)
+	for k: int in drops:
+		var start: int = int(_rng.randf_range(0.0, length * 0.8) * RATE)
+		var blip: PackedFloat32Array = _noise(0.012, 0.003, brightness)
+		var gain: float = _rng.randf_range(0.3, 1.0) * (1.0 - float(start) / out.size())
+		for j: int in blip.size():
+			if start + j < out.size():
+				out[start + j] += blip[j] * gain
+	return out
+
+
+func _delay(samples: PackedFloat32Array, seconds: float) -> PackedFloat32Array:
+	return _concat([_silence(seconds), samples])
 
 
 func _silence(length: float) -> PackedFloat32Array:

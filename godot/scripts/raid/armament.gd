@@ -1,7 +1,7 @@
 class_name Armament
 extends RefCounted
 ## The player's ranged weapons: a primary that draws from an ammo pool and a
-## sidearm (the pistol) used automatically when the pool cannot pay for a
+## sidearm (the revolver) used automatically when the pool cannot pay for a
 ## shot. No reloading: holding fire shoots at the current weapon's rate.
 
 const MAX_CATCH_UP := 1.0 / 60.0

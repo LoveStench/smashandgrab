@@ -1,27 +1,29 @@
 extends Node2D
 ## Code-drawn placeholder effects for cues on CueBus: muzzle flashes, melee
-## arc, hit sparks, death splats, wall sparks and dash streaks. Capped so a
-## swarm wipe cannot flood it. See art bible (fx_* entries).
+## arc, hit sparks, wall sparks and dash streaks. Capped so a swarm wipe
+## cannot flood it. Deaths are drawn by the gore views. See art bible (fx_*
+## entries).
 
 const MAX_EFFECTS := 256
 const LIFETIMES := {
 	&"rifle_shot": 0.05,
-	&"pistol_shot": 0.07,
+	&"revolver_shot": 0.09,
 	&"melee_swing": 0.12,
 	&"enemy_hit": 0.06,
-	&"enemy_death": 0.3,
 	&"bullet_wall": 0.08,
 	&"dash": 0.15,
 }
 const FLASH := Color("fff2a8")
+## Muzzle flash size per shot cue, times feel.muzzle_flash_size.
+const FLASH_SCALE := { &"rifle_shot": 1.0, &"revolver_shot": 2.2 }
 const SPARK := Color("ffe9b0")
-const SPLAT := Color("8d4a6c")
 const SWING := Color(1, 1, 1, 0.8)
 const STREAK := Color("86a6c0")
 
-## Reach of the melee arc drawn for melee_swing; set by the raid scene.
-var melee_reach: float = 40.0
-var melee_arc_degrees: float = 110.0
+## Melee arc and muzzle flash size come from these (shared, tuned live);
+## set by the raid scene.
+var melee_def: MeleeDef
+var feel: FeelDef
 
 var _ids: Array[StringName] = []
 var _positions := PackedVector2Array()
@@ -73,14 +75,12 @@ func _draw() -> void:
 	for i: int in _ids.size():
 		var t: float = _ages[i] / LIFETIMES[_ids[i]]
 		match _ids[i]:
-			&"rifle_shot", &"pistol_shot":
-				draw_circle(_positions[i], 4.0 * (1.0 - t) + 1.0, FLASH)
+			&"rifle_shot", &"revolver_shot":
+				_draw_flash(_positions[i], _directions[i], t, FLASH_SCALE[_ids[i]])
 			&"melee_swing":
 				_draw_swing(_positions[i], _directions[i], t)
 			&"enemy_hit", &"bullet_wall":
 				draw_rect(Rect2(_positions[i] - Vector2(1, 1), Vector2(2, 2)), SPARK)
-			&"enemy_death":
-				_draw_splat(_positions[i], t)
 			&"dash":
 				draw_line(
 					_positions[i],
@@ -90,15 +90,18 @@ func _draw() -> void:
 				)
 
 
+## A disc plus a short streak along the shot, shrinking over the flash's life.
+func _draw_flash(at: Vector2, facing: Vector2, t: float, scale: float) -> void:
+	var size: float = (feel.muzzle_flash_size if feel != null else 4.0) * scale
+	var radius: float = size * 0.5 * (1.0 - t) + 1.0
+	draw_circle(at, radius, FLASH)
+	if facing != Vector2.ZERO:
+		draw_line(at, at + facing * size * 1.5 * (1.0 - t), FLASH, maxf(radius * 0.8, 1.0))
+
+
 func _draw_swing(at: Vector2, facing: Vector2, t: float) -> void:
-	var half: float = deg_to_rad(melee_arc_degrees) * 0.5
+	var reach: float = melee_def.reach if melee_def != null else 40.0
+	var arc: float = melee_def.arc_degrees if melee_def != null else 110.0
+	var half: float = deg_to_rad(arc) * 0.5
 	var angle: float = facing.angle()
-	draw_arc(at, melee_reach, angle - half, angle + half, 12, SWING * Color(1, 1, 1, 1.0 - t), 2.0)
-
-
-func _draw_splat(at: Vector2, t: float) -> void:
-	var spread: float = 4.0 + 10.0 * t
-	var colour: Color = SPLAT * Color(1, 1, 1, 1.0 - t)
-	for k: int in 6:
-		var offset: Vector2 = Vector2.RIGHT.rotated(TAU * k / 6.0 + 0.4) * spread
-		draw_rect(Rect2(at + offset - Vector2(1.5, 1.5), Vector2(3, 3)), colour)
+	draw_arc(at, reach, angle - half, angle + half, 12, SWING * Color(1, 1, 1, 1.0 - t), 2.0)

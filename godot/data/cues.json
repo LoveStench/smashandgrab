@@ -5,11 +5,11 @@
 		"max_voices": 4,
 		"min_interval": 0.04
 	},
-	"pistol_shot": {
-		"stream": "res://assets/audio/raid/pistol_shot.wav",
-		"volume_db": -6,
+	"revolver_shot": {
+		"stream": "res://assets/audio/raid/revolver_shot.wav",
+		"volume_db": -3,
 		"max_voices": 2,
-		"min_interval": 0.05
+		"min_interval": 0.1
 	},
 	"ammo_empty": {
 		"stream": "res://assets/audio/raid/ammo_empty.wav",
@@ -64,5 +64,17 @@
 		"volume_db": -18,
 		"max_voices": 2,
 		"min_interval": 0.05
+	},
+	"gore_splat": {
+		"stream": "res://assets/audio/raid/gore_splat.wav",
+		"volume_db": -7,
+		"max_voices": 4,
+		"min_interval": 0.05
+	},
+	"gore_spatter": {
+		"stream": "res://assets/audio/raid/gore_spatter.wav",
+		"volume_db": -16,
+		"max_voices": 2,
+		"min_interval": 0.08
 	}
 }

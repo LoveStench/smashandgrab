@@ -30,8 +30,11 @@ func swing(swarm: SwarmSim, origin: Vector2, facing: Vector2) -> int:
 	_cooldown = def.cooldown
 	var hits: PackedInt32Array = targets(swarm, origin, facing)
 	for i: int in hits:
-		swarm.damage(i, def.damage)
-		swarm.knock(i, origin.direction_to(swarm.positions[i]) * def.knockback)
+		var away: Vector2 = origin.direction_to(swarm.positions[i])
+		if away == Vector2.ZERO:
+			away = facing
+		swarm.damage(i, def.damage, away)
+		swarm.knock(i, away * def.knockback)
 	return hits.size()
 
 

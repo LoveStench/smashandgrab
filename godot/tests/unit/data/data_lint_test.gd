@@ -36,3 +36,7 @@ func test_lint_cue_with_missing_stream_is_reported() -> void:
 
 func test_lint_file_in_unknown_folder_is_reported() -> void:
 	assert_str(_fixture_errors()).contains("mystery/thing.json: no schema for this location")
+
+
+func test_lint_feel_out_of_range_value_is_reported() -> void:
+	assert_str(_fixture_errors()).contains("feel.json: field 'shake_fire' must be at most 1")

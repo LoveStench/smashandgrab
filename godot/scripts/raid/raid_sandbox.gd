@@ -4,6 +4,9 @@ extends Node2D
 ## shared ground flow field. Owns the simulations and steps them in a fixed
 ## order each physics tick: player, flow field, swarm, projectiles, cues.
 ## Keeps the swarm topped up to target_population from spawn points.
+## Game feel (data/feel.json): hitstop freezes the tick on kills and melee
+## hits; gore is cosmetic and stepped per frame with the views. F3 opens the
+## tuning panel.
 
 signal player_reset
 
@@ -15,6 +18,8 @@ const SPAWNS_PER_TICK := 6
 const POPULATION_STEP := 50
 const MAX_PROJECTILES := 256
 const MAX_ENEMIES := 512
+const MAX_DROPLETS := 1024
+const MAX_STAINS := 16384 ## New stains per frame, at most; painted stains stay for good.
 
 ## Dev test room. '#' wall, 'S' enemy spawn, 'P' player start. Not the chunk
 ## format (that is Stage 4); this only exists to exercise the swarm.
@@ -65,6 +70,8 @@ var grid: RoomGrid
 var field: FlowField
 var swarm: SwarmSim
 var projectiles: ProjectileSim
+var feel: FeelDef
+var gore: GoreSim
 var sim_usec: int = 0 ## Last physics tick's simulation time.
 var frame_sim_usec: int = 0 ## Simulation time of every tick in the last frame.
 var view_usec: int = 0 ## Last frame's time syncing views to the simulation.
@@ -74,6 +81,7 @@ var _spawn_points: Array[Vector2] = []
 var _player_start := Vector2.ZERO
 var _reset_timer: float = 0.0
 var _sim_accum_usec: int = 0
+var _hitstop := Hitstop.new()
 
 @onready var player: RaidPlayer = $Player
 @onready var _floor: TileMapLayer = $Floor
@@ -81,6 +89,9 @@ var _sim_accum_usec: int = 0
 @onready var _projectile_view: Node2D = $Projectiles
 @onready var _effects: Node2D = $Effects
 @onready var _hud: CanvasLayer = $Hud
+@onready var _gore_stains: Node2D = $GoreStains
+@onready var _gore_droplets: MultiMeshInstance2D = $GoreDroplets
+@onready var tuning: TuningPanel = $Tuning
 
 
 func _ready() -> void:
@@ -91,8 +102,8 @@ func _ready() -> void:
 	_swarm_view.setup(MAX_ENEMIES)
 	_connect_player()
 	player.setup(GameData.player(), _player_start, rng_seed)
-	_effects.melee_reach = player.melee.def.reach
-	_effects.melee_arc_degrees = player.melee.def.arc_degrees
+	_setup_feel()
+	_add_tuning_sources()
 	_set_camera_limits()
 	if spawn_on_ready:
 		_top_up(target_population)
@@ -106,7 +117,10 @@ func spawn_enemy(at: Vector2) -> int:
 
 
 func _physics_process(delta: float) -> void:
+	if _hitstop.tick(delta):
+		return
 	var start: int = Time.get_ticks_usec()
+	player.mouse_blocked = tuning.wants_mouse()
 	player.physics_tick(delta, grid, swarm, projectiles)
 	_update_field()
 	var dealt: float = swarm.step(delta, grid, field, player.position, player.state.def.radius)
@@ -121,15 +135,16 @@ func _physics_process(delta: float) -> void:
 	_sim_accum_usec += sim_usec
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	var start: int = Time.get_ticks_usec()
 	_swarm_view.sync(swarm)
 	_projectile_view.sync(projectiles)
+	_step_gore(delta)
 	view_usec = Time.get_ticks_usec() - start
 	frame_sim_usec = _sim_accum_usec
 	_sim_accum_usec = 0
 	_hud.set_debug(
-		"enemies %d/%d  fps %d  sim %.2f ms  [F1/F2 -/+%d]"
+		"enemies %d/%d  fps %d  sim %.2f ms  [F1/F2 -/+%d]  [F3 tuning]"
 		% [
 			swarm.count,
 			target_population,
@@ -163,6 +178,51 @@ func _build_room() -> void:
 	field.build(RoomGrid.world_to_cell(_player_start))
 
 
+func _setup_feel() -> void:
+	feel = GameData.feel()
+	player.set_feel(feel)
+	_effects.melee_def = player.melee.def
+	_effects.feel = feel
+	gore = GoreSim.new(feel, MAX_DROPLETS, MAX_STAINS, rng_seed)
+	_gore_stains.setup(grid.size_pixels())
+	_gore_droplets.setup(MAX_DROPLETS)
+
+
+## The tuning panel edits these defs in place, so the game sees changes at once.
+func _add_tuning_sources() -> void:
+	var armament: Armament = player.armament
+	tuning.add_source("Feel", "feel.json", feel, FeelDef.SCHEMA)
+	tuning.add_source("Player", "player.json", player.state.def, PlayerDef.SCHEMA)
+	tuning.add_source("Swarmer", "enemies/swarmer.json", swarm.enemy_def(), EnemyDef.SCHEMA)
+	tuning.add_source(
+		armament.primary.display_name,
+		"weapons/%s.json" % armament.primary.id,
+		armament.primary,
+		WeaponDef.SCHEMA,
+	)
+	tuning.add_source(
+		armament.sidearm.display_name,
+		"weapons/%s.json" % armament.sidearm.id,
+		armament.sidearm,
+		WeaponDef.SCHEMA,
+	)
+	tuning.add_source(
+		"Punch",
+		"melee/%s.json" % player.melee.def.id,
+		player.melee.def,
+		MeleeDef.SCHEMA,
+	)
+
+
+func _step_gore(delta: float) -> void:
+	gore.step(delta, grid)
+	for at: Vector2 in gore.landings:
+		CueBus.play(&"gore_spatter", at)
+	gore.landings.clear()
+	_gore_stains.sync(gore)
+	_gore_droplets.sync(gore)
+
+
 func _connect_player() -> void:
 	player.health_changed.connect(_hud.set_health)
 	player.weapon_changed.connect(_hud.set_weapon)
@@ -170,11 +230,11 @@ func _connect_player() -> void:
 
 
 func _enter_tree() -> void:
-	CueBus.cue.connect(_on_cue_for_hud)
+	CueBus.cue.connect(_on_cue)
 
 
 func _exit_tree() -> void:
-	CueBus.cue.disconnect(_on_cue_for_hud)
+	CueBus.cue.disconnect(_on_cue)
 
 
 func _set_camera_limits() -> void:
@@ -196,11 +256,16 @@ func _emit_cues() -> void:
 		CueBus.play(&"enemy_hit", at)
 	for at: Vector2 in projectiles.wall_hits:
 		CueBus.play(&"bullet_wall", at)
-	for at: Vector2 in swarm.deaths:
-		CueBus.play(&"enemy_death", at)
+	for k: int in swarm.deaths.size():
+		var at: Vector2 = swarm.deaths[k]
+		var direction: Vector2 = swarm.death_directions[k]
+		CueBus.play(&"enemy_death", at, direction)
+		CueBus.play(&"gore_splat", at, direction)
+		gore.burst(at, direction)
 	projectiles.enemy_hits.clear()
 	projectiles.wall_hits.clear()
 	swarm.deaths.clear()
+	swarm.death_directions.clear()
 
 
 func _top_up(max_spawns: int) -> void:
@@ -243,11 +308,22 @@ func reset_sandbox() -> void:
 	swarm.clear()
 	swarm.reindex()
 	projectiles.clear()
+	gore.clear()
 	player.respawn(_player_start)
 	field.build(RoomGrid.world_to_cell(_player_start))
 	player_reset.emit()
 
 
-func _on_cue_for_hud(id: StringName, _at: Vector2, _direction: Vector2) -> void:
-	if id == &"ammo_empty":
-		_hud.show_message("OUT OF AMMO - PISTOL", 1.5)
+func _on_cue(id: StringName, _at: Vector2, _direction: Vector2) -> void:
+	if feel == null:
+		return
+	match id:
+		&"ammo_empty":
+			_hud.show_message(
+				"OUT OF AMMO - %s" % player.armament.sidearm.display_name.to_upper(),
+				1.5,
+			)
+		&"enemy_death":
+			_hitstop.request(feel.hitstop_kill, feel.hitstop_min_interval)
+		&"melee_hit":
+			_hitstop.request(feel.hitstop_melee, 0.0)

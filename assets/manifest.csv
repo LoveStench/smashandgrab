@@ -3,9 +3,9 @@ art_raid_tiles,res://assets/art/raid/tiles.png,tileset,tools/gen_placeholder_art
 art_raid_player,res://assets/art/raid/player.png,sprite,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-06,placeholder,Raid player
 art_raid_swarmer,res://assets/art/raid/swarmer.png,sprite,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-06,placeholder,Swarmer melee enemy
 art_raid_bullet_rifle,res://assets/art/raid/bullet_rifle.png,projectile,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-06,placeholder,Rifle projectile
-art_raid_bullet_pistol,res://assets/art/raid/bullet_pistol.png,projectile,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-06,placeholder,Pistol projectile
+art_raid_bullet_revolver,res://assets/art/raid/bullet_revolver.png,projectile,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-07,placeholder,Revolver projectile
 sfx_rifle_shot,res://assets/audio/raid/rifle_shot.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-06,placeholder,Cue 'rifle_shot' (data/cues.json)
-sfx_pistol_shot,res://assets/audio/raid/pistol_shot.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-06,placeholder,Cue 'pistol_shot' (data/cues.json)
+sfx_revolver_shot,res://assets/audio/raid/revolver_shot.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-07,placeholder,Cue 'revolver_shot' (data/cues.json)
 sfx_ammo_empty,res://assets/audio/raid/ammo_empty.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-06,placeholder,Cue 'ammo_empty' (data/cues.json)
 sfx_melee_swing,res://assets/audio/raid/melee_swing.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-06,placeholder,Cue 'melee_swing' (data/cues.json)
 sfx_melee_hit,res://assets/audio/raid/melee_hit.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-06,placeholder,Cue 'melee_hit' (data/cues.json)
@@ -15,3 +15,5 @@ sfx_enemy_death,res://assets/audio/raid/enemy_death.wav,sfx,tools/gen_placeholde
 sfx_player_hurt,res://assets/audio/raid/player_hurt.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-06,placeholder,Cue 'player_hurt' (data/cues.json)
 sfx_player_death,res://assets/audio/raid/player_death.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-06,placeholder,Cue 'player_death' (data/cues.json)
 sfx_bullet_wall,res://assets/audio/raid/bullet_wall.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-06,placeholder,Cue 'bullet_wall' (data/cues.json)
+sfx_gore_splat,res://assets/audio/raid/gore_splat.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-07,placeholder,Cue 'gore_splat' (data/cues.json)
+sfx_gore_spatter,res://assets/audio/raid/gore_spatter.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-07,placeholder,Cue 'gore_spatter' (data/cues.json)

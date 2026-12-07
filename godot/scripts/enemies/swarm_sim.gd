@@ -25,10 +25,13 @@ var facings := PackedFloat32Array()
 var health := PackedFloat32Array()
 var flash := PackedFloat32Array()
 var deaths := PackedVector2Array() ## Filled by step(); the caller clears it.
+## Direction of the killing hit for each entry in deaths (zero if unknown).
+var death_directions := PackedVector2Array()
 var buckets: SpatialHash ## Index of current positions; see reindex().
 
 var _def: EnemyDef
 var _knock := PackedVector2Array()
+var _hit_dir := PackedVector2Array()
 var _attack_timer := PackedFloat32Array()
 var _neighbours := PackedInt32Array()
 var _crowd := PackedByteArray() ## Overlapping neighbours, from the last separation run.
@@ -40,6 +43,7 @@ func _init(def: EnemyDef, max_enemies: int, area: Vector2) -> void:
 	capacity = max_enemies
 	positions.resize(capacity)
 	_knock.resize(capacity)
+	_hit_dir.resize(capacity)
 	facings.resize(capacity)
 	health.resize(capacity)
 	flash.resize(capacity)
@@ -62,6 +66,7 @@ func spawn(at: Vector2) -> int:
 	health[i] = _def.max_health
 	flash[i] = 0.0
 	_knock[i] = Vector2.ZERO
+	_hit_dir[i] = Vector2.ZERO
 	_attack_timer[i] = 0.0
 	_crowd[i] = 0
 	count += 1
@@ -71,13 +76,17 @@ func spawn(at: Vector2) -> int:
 func clear() -> void:
 	count = 0
 	deaths.clear()
+	death_directions.clear()
 
 
-## Returns true if this hit killed the enemy.
-func damage(i: int, amount: float) -> bool:
+## Returns true if this hit killed the enemy. `direction` is the way the hit
+## travelled; the last one is reported with the death (for gore).
+func damage(i: int, amount: float, direction: Vector2 = Vector2.ZERO) -> bool:
 	if i < 0 or i >= count or health[i] <= 0.0:
 		return false
 	health[i] -= amount
+	if direction != Vector2.ZERO:
+		_hit_dir[i] = direction.normalized()
 	flash[i] = FLASH_TIME
 	return health[i] <= 0.0
 
@@ -200,6 +209,7 @@ func _remove_dead() -> void:
 			i += 1
 			continue
 		deaths.append(positions[i])
+		death_directions.append(_hit_dir[i])
 		_swap_remove(i)
 
 
@@ -210,6 +220,7 @@ func _swap_remove(i: int) -> void:
 	health[i] = health[last]
 	flash[i] = flash[last]
 	_knock[i] = _knock[last]
+	_hit_dir[i] = _hit_dir[last]
 	_attack_timer[i] = _attack_timer[last]
 	_crowd[i] = _crowd[last]
 	count -= 1

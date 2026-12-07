@@ -21,7 +21,7 @@ These are synthesised in-house with scripts in `tools/` so they stay consistent 
 
 ## 3. Cue list (from DESIGN.md)
 **Entry:** spread shot, laser (loop), bomb, player hit, enemy shots and deaths, power-up pickup, overdrive and smash-in cutscene.
-**Raid player:** pistol and weapon shots, empty click, melee swing and knockback, dash, stim, grenade throw and blast, damage, armour hit, death.
+**Raid player:** revolver and weapon shots, empty click, melee swing and knockback, dash, stim, grenade throw and blast, damage, armour hit, death.
 **Raid enemies:** melee, ranged, flyer and elite sounds (idle, aggro, attack, death), nest ambience, spawn, destruction.
 **Raid world:** loot burst, consumable auto-pickup, item pick-up and eject, convert to bits, vending machine purchase, bit door unlock, pod activation, extraction.
 **UI and mothership:** menu navigation, comms open and close, NPC dialogue blips, quest complete, unlock purchased, save.
@@ -30,9 +30,9 @@ These are synthesised in-house with scripts in `tools/` so they stay consistent 
 ## 4. Asset table
 | Manifest id | Cue or track | Trigger and where used | Length / loop | Format | Status | Replacement notes |
 |---|---|---|---|---|---|---|
-| sfx_rifle_shot | Rifle shot | Each rifle shot (`rifle_shot`), at the muzzle | 0.12 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Punchy and short; 10 per second must not fatigue. -8 dB, 4 voices, 40 ms gap |
-| sfx_pistol_shot | Pistol shot | Each pistol shot (`pistol_shot`) | 0.18 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Thinner and slower than the rifle, so running dry is audible. -6 dB, 2 voices |
-| sfx_ammo_empty | Out of ammo | Primary ammo runs out and the pistol takes over (`ammo_empty`) | 0.07 s, two clicks | WAV 16-bit mono 44.1 kHz | placeholder | Must cut through combat: gameplay-critical feel. -2 dB, 1 voice |
+| sfx_rifle_shot | Rifle shot | Each rifle shot (`rifle_shot`), at the muzzle | 0.12 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Punchy and short; 15 per second must not fatigue. -8 dB, 4 voices, 40 ms gap |
+| sfx_revolver_shot | Revolver shot | Each revolver shot (`revolver_shot`) | 0.6 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Big, heavy boom with a sharp crack on top and a long low tail; about 1.6 per second, so each one should feel like an event and running dry is audible. -3 dB, 2 voices, 100 ms gap |
+| sfx_ammo_empty | Out of ammo | Primary ammo runs out and the revolver takes over (`ammo_empty`) | 0.07 s, two clicks | WAV 16-bit mono 44.1 kHz | placeholder | Must cut through combat: gameplay-critical feel. -2 dB, 1 voice |
 | sfx_melee_swing | Melee swing | Every melee swing (`melee_swing`) | 0.18 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Whoosh; varies with the melee weapon later |
 | sfx_melee_hit | Melee impact | Swing connects with at least one enemy (`melee_hit`) | 0.14 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Heavy thump that sells knockback |
 | sfx_dash | Dash | Player dashes (`dash`) | 0.22 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Short whoosh |
@@ -41,6 +41,8 @@ These are synthesised in-house with scripts in `tools/` so they stay consistent 
 | sfx_player_hurt | Player hurt | Player takes contact damage (`player_hurt`) | 0.25 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Loud and low (-3 dB, 1 voice, 250 ms gap); top of the mix (player damage) |
 | sfx_player_death | Player death | Player goes down (`player_death`) | 0.9 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Falling tone; unmistakable |
 | sfx_bullet_wall | Bullet hits wall | Projectile stops on a wall (`bullet_wall`) | 0.05 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Very quiet tick (-18 dB) |
+| sfx_gore_splat | Gore burst | Every swarm death, layered on `enemy_death` (`gore_splat`) | 0.31 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Exaggerated wet burst: low thump, squelch, then a quick patter of droplets. Over the top on purpose (it sells the back-splatter). -7 dB, 4 voices, 50 ms gap; a swarm wipe must stay a wet roar, not clip |
+| sfx_gore_spatter | Blood lands | First droplet of each gore burst hits the floor, about 0.15-0.3 s after the death (`gore_spatter`) | 0.3 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Light patter of droplets; quiet bed under combat (-16 dB, 2 voices, 80 ms gap) |
 
 Volumes, voice caps and minimum gaps live in `godot/data/cues.json`; the audio pool enforces them. Placeholders are synthesised by `tools/gen_placeholder_audio.gd`. Sounds are positional (AudioStreamPlayer2D, audible to 900px).
 

@@ -50,3 +50,7 @@ static func weapon(id: String) -> WeaponDef:
 
 static func melee(id: String) -> MeleeDef:
 	return MeleeDef.from_dict(load_checked("melee/%s.json" % id, MeleeDef.SCHEMA))
+
+
+static func feel() -> FeelDef:
+	return FeelDef.from_dict(load_checked("feel.json", FeelDef.SCHEMA))

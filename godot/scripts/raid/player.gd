@@ -1,7 +1,7 @@
 class_name RaidPlayer
 extends Node2D
 ## The raid player: reads input-map actions, moves through the room grid,
-## fires (primary, then pistol when out of ammo), melees and dashes.
+## fires (primary, then the revolver when out of ammo), melees and dashes.
 ## Stepped by the raid scene each physics tick so ordering is explicit.
 
 signal health_changed(health: float, max_health: float)
@@ -11,18 +11,23 @@ signal died
 const MUZZLE_OFFSET := 14.0
 const HURT_FLASH_TIME := 0.12
 const HURT_TINT := Color(2.5, 1.2, 1.2)
+const RECOIL_RETURN := 25.0 ## Recoil eases back at this rate per second.
 
 var state: PlayerState
 var armament: Armament
 var melee: MeleeAttack
 var aim := Vector2.RIGHT
+var feel: FeelDef
+## Set by the raid scene while the mouse is over a debug panel, so clicks there do not fire.
+var mouse_blocked: bool = false
 
 var _rng := RandomNumberGenerator.new()
 var _hurt_flash: float = 0.0
 var _mouse_screen := Vector2.INF
+var _recoil: float = 0.0
 
 @onready var _sprite: Sprite2D = $Sprite
-@onready var camera: Camera2D = $Camera
+@onready var camera: RaidCamera = $Camera
 
 
 func setup(def: PlayerDef, spawn_at: Vector2, rng_seed: int) -> void:
@@ -35,6 +40,12 @@ func setup(def: PlayerDef, spawn_at: Vector2, rng_seed: int) -> void:
 	melee = MeleeAttack.new(GameData.melee(def.melee))
 	_rng.seed = rng_seed
 	respawn(spawn_at)
+
+
+## Game-feel numbers for recoil and the camera (shared, tuned live).
+func set_feel(feel_def: FeelDef) -> void:
+	feel = feel_def
+	camera.feel = feel_def
 
 
 func respawn(at: Vector2) -> void:
@@ -53,6 +64,8 @@ func physics_tick(delta: float, grid: RoomGrid, swarm: SwarmSim, shots: Projecti
 		return
 	_update_aim()
 	_move(delta, grid)
+	if mouse_blocked:
+		return
 	if Input.is_action_pressed("fire"):
 		_fire(shots)
 	if Input.is_action_pressed("melee"):
@@ -72,8 +85,11 @@ func take_hit(amount: float) -> void:
 		CueBus.play(&"player_hurt", position)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	rotation = aim.angle()
+	camera.aim = aim
+	_recoil = lerpf(_recoil, 0.0, minf(RECOIL_RETURN * delta, 1.0))
+	_sprite.position = Vector2(-roundf(_recoil), 0.0)
 	_sprite.modulate = HURT_TINT if _hurt_flash > 0.0 else Color.WHITE
 	_sprite.visible = not state.is_dead() if state != null else true
 
@@ -110,6 +126,9 @@ func _fire(shots: ProjectileSim) -> void:
 	var muzzle: Vector2 = position + aim * MUZZLE_OFFSET
 	shots.fire(muzzle, aim.rotated(spread), weapon, 1 if weapon == armament.sidearm else 0)
 	CueBus.play(StringName(weapon.fire_cue), muzzle, aim)
+	camera.shot(aim, weapon.punch)
+	if feel != null:
+		_recoil = feel.recoil_pixels * weapon.punch
 	if armament.just_emptied:
 		CueBus.play(&"ammo_empty", position)
 	_emit_weapon()

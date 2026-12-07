@@ -27,7 +27,7 @@ const CLAW := Color("c9b38a")
 const EYE := Color("ffd23f")
 const SHOT_CORE := Color("fff6c8")
 const SHOT_RIFLE := Color("ffcc33")
-const SHOT_PISTOL := Color("ff9a2e")
+const SHOT_REVOLVER := Color("ff8a1e")
 
 
 func _init() -> void:
@@ -36,7 +36,7 @@ func _init() -> void:
 	_save(_player(), "player.png")
 	_save(_swarmer(), "swarmer.png")
 	_save(_bullet(8, 4, SHOT_RIFLE), "bullet_rifle.png")
-	_save(_bullet(6, 6, SHOT_PISTOL), "bullet_pistol.png")
+	_save(_bullet(14, 8, SHOT_REVOLVER), "bullet_revolver.png")
 	print("placeholder art written to ", OUT)
 	quit()
 

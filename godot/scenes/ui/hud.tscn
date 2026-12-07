@@ -32,7 +32,7 @@ offset_left = 280.0
 offset_top = 200.0
 offset_right = 680.0
 offset_bottom = 224.0
-text = "OUT OF AMMO - PISTOL"
+text = "OUT OF AMMO - REVOLVER"
 label_settings = SubResource("LabelSettings_hud")
 horizontal_alignment = 1
 

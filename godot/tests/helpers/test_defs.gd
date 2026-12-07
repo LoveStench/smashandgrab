@@ -27,6 +27,10 @@ static func weapon(overrides: Dictionary = { }) -> WeaponDef:
 		"projectile_speed": 600.0,
 		"spread_degrees": 0.0,
 		"max_range": 300.0,
+		"knockback": 0.0,
+		"pierce": 0,
+		"shot_radius": 2.0,
+		"punch": 1.0,
 		"ammo_per_shot": 1,
 		"fire_cue": "rifle_shot",
 	}
@@ -57,7 +61,7 @@ static func player(overrides: Dictionary = { }) -> PlayerDef:
 		"dash_duration": 0.2,
 		"dash_cooldown": 0.5,
 		"primary_weapon": "rifle",
-		"sidearm": "pistol",
+		"sidearm": "revolver",
 		"starting_ammo": 10,
 		"melee": "punch",
 	}

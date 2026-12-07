@@ -67,3 +67,17 @@ func _capture(window_size: Vector2i, content: Node, path: String, frames: int) -
 	await RenderingServer.frame_post_draw
 	host.get_texture().get_image().save_png(path)
 	host.queue_free()
+
+
+func test_raid_sandbox_tuning_panel_screenshots_saved() -> void:
+	for label: String in ["1080p", "1440p"]:
+		var sandbox: RaidSandbox = SANDBOX.instantiate()
+		sandbox.invulnerable = true
+		sandbox.ready.connect(
+			func() -> void:
+				_play_ahead(sandbox, 300)
+				sandbox.tuning.toggle(),
+		)
+		var path: String = _out("raid_sandbox_tuning_%s.png" % label)
+		await _capture(SIZES[label], sandbox, path, 3)
+		assert_bool(FileAccess.file_exists(path)).is_true()
