@@ -1,0 +1,9 @@
+{
+	"id": "punch",
+	"display_name": "Punch",
+	"damage": 8,
+	"knockback": 260,
+	"reach": 40,
+	"arc_degrees": 110,
+	"cooldown": 0.45
+}

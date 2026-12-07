@@ -1,0 +1,11 @@
+{
+	"id": "pistol",
+	"display_name": "Pistol",
+	"damage": 6,
+	"fire_rate": 3,
+	"projectile_speed": 600,
+	"spread_degrees": 1,
+	"max_range": 400,
+	"ammo_per_shot": 0,
+	"fire_cue": "pistol_shot"
+}

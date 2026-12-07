@@ -1,0 +1,12 @@
+{
+	"max_health": 100,
+	"radius": 9,
+	"move_speed": 140,
+	"dash_speed": 420,
+	"dash_duration": 0.15,
+	"dash_cooldown": 0.6,
+	"primary_weapon": "rifle",
+	"sidearm": "pistol",
+	"starting_ammo": 300,
+	"melee": "punch"
+}

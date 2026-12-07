@@ -1,0 +1,11 @@
+{
+	"id": "rifle",
+	"display_name": "Rifle",
+	"damage": 10,
+	"fire_rate": 10,
+	"projectile_speed": 700,
+	"spread_degrees": 3,
+	"max_range": 520,
+	"ammo_per_shot": 1,
+	"fire_cue": "rifle_shot"
+}

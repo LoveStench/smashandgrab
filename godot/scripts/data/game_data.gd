@@ -1,0 +1,52 @@
+class_name GameData
+extends RefCounted
+## Loads and validates JSON content from res://data/. Content is validated on
+## load, so a bad file fails loudly here and in the lint rather than in play.
+
+const ROOT := "res://data/"
+
+
+## Parses a JSON file. Returns {} and fills `errors` if it cannot.
+static func read_json(path: String, errors: PackedStringArray) -> Dictionary:
+	var text: String = FileAccess.get_file_as_string(path)
+	if text.is_empty():
+		errors.append("%s: cannot read file (missing or empty)" % path)
+		return { }
+	var json := JSON.new()
+	if json.parse(text) != OK:
+		errors.append("%s: line %d: %s" % [path, json.get_error_line(), json.get_error_message()])
+		return { }
+	if typeof(json.data) != TYPE_DICTIONARY:
+		errors.append("%s: top level must be an object" % path)
+		return { }
+	return json.data
+
+
+## Reads and validates; returns {} and pushes an error if invalid.
+static func load_checked(relative_path: String, schema: Dictionary) -> Dictionary:
+	var path: String = ROOT + relative_path
+	var errors := PackedStringArray()
+	var data: Dictionary = read_json(path, errors)
+	if errors.is_empty():
+		for problem: String in DataSchema.validate(data, schema):
+			errors.append("%s: %s" % [path, problem])
+	if not errors.is_empty():
+		push_error("\n".join(errors))
+		return { }
+	return data
+
+
+static func player() -> PlayerDef:
+	return PlayerDef.from_dict(load_checked("player.json", PlayerDef.SCHEMA))
+
+
+static func enemy(id: String) -> EnemyDef:
+	return EnemyDef.from_dict(load_checked("enemies/%s.json" % id, EnemyDef.SCHEMA))
+
+
+static func weapon(id: String) -> WeaponDef:
+	return WeaponDef.from_dict(load_checked("weapons/%s.json" % id, WeaponDef.SCHEMA))
+
+
+static func melee(id: String) -> MeleeDef:
+	return MeleeDef.from_dict(load_checked("melee/%s.json" % id, MeleeDef.SCHEMA))

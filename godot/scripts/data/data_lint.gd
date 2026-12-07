@@ -1,0 +1,77 @@
+class_name DataLint
+extends RefCounted
+## Checks every JSON file under a data root: it parses, matches the schema for
+## its folder, its id matches its file name, and cross-references resolve.
+## Returns one "path: problem" line per error; empty means clean.
+
+const FOLDER_SCHEMAS := {
+	"enemies": EnemyDef.SCHEMA,
+	"weapons": WeaponDef.SCHEMA,
+	"melee": MeleeDef.SCHEMA,
+}
+
+
+static func lint(root: String) -> PackedStringArray:
+	var errors := PackedStringArray()
+	for path: String in _json_files(root):
+		_lint_file(root, path, errors)
+	return errors
+
+
+static func _lint_file(root: String, path: String, errors: PackedStringArray) -> void:
+	var data: Dictionary = GameData.read_json(path, errors)
+	if data.is_empty():
+		return
+	var relative: String = path.trim_prefix(root).trim_prefix("/")
+	var folder: String = relative.get_base_dir()
+	if relative == "player.json":
+		_add(errors, path, DataSchema.validate(data, PlayerDef.SCHEMA))
+		_check_player_refs(root, path, data, errors)
+	elif relative == "cues.json":
+		_lint_cues(path, data, errors)
+	elif FOLDER_SCHEMAS.has(folder):
+		_add(errors, path, DataSchema.validate(data, FOLDER_SCHEMAS[folder]))
+		if data.get("id", "") != relative.get_file().get_basename():
+			errors.append("%s: id '%s' must match the file name" % [path, data.get("id", "")])
+	else:
+		errors.append("%s: no schema for this location" % path)
+
+
+static func _check_player_refs(
+	root: String,
+	path: String,
+	data: Dictionary,
+	errors: PackedStringArray,
+) -> void:
+	var refs := { "primary_weapon": "weapons", "sidearm": "weapons", "melee": "melee" }
+	for field: String in refs:
+		var target: String = root.path_join(refs[field]).path_join("%s.json" % data.get(field, ""))
+		if not FileAccess.file_exists(target):
+			errors.append("%s: %s '%s' has no file %s" % [path, field, data.get(field, ""), target])
+
+
+static func _lint_cues(path: String, data: Dictionary, errors: PackedStringArray) -> void:
+	for cue_id: String in data:
+		var entry: Variant = data[cue_id]
+		if typeof(entry) != TYPE_DICTIONARY:
+			errors.append("%s: cue '%s' must be an object" % [path, cue_id])
+			continue
+		_add(errors, "%s: cue '%s'" % [path, cue_id], DataSchema.validate(entry, CueDef.SCHEMA))
+		var stream: String = entry.get("stream", "")
+		if stream != "" and not ResourceLoader.exists(stream):
+			errors.append("%s: cue '%s' stream %s does not exist" % [path, cue_id, stream])
+
+
+static func _add(errors: PackedStringArray, where: String, problems: PackedStringArray) -> void:
+	for problem: String in problems:
+		errors.append("%s: %s" % [where, problem])
+
+
+static func _json_files(dir_path: String) -> PackedStringArray:
+	var found := PackedStringArray()
+	for file: String in DirAccess.get_files_at(dir_path):
+		if file.get_extension() == "json":
+			found.append(dir_path.path_join(file))
+	for sub: String in DirAccess.get_directories_at(dir_path):
+		found.append_array(_json_files(dir_path.path_join(sub)))
+	return found
