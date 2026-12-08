@@ -104,4 +104,4 @@ A pre-commit hook (`.githooks/pre-commit`) runs GDScript Formatter on staged `.g
 - After finishing, summarise what changed, which files were touched, and the tests added.
 
 ## Status
-Design draft 15. Stages 0 and 1 merged (`stage-00`, `stage-01`). Stage 2a (raid systems) played, not yet merged; 2b (roster) on `stage/02b-roster`, starting with the 2a playtest fixes; plan in `docs/plans/stage-02-plan.html`. Keep this section to a few lines; milestone history goes in `docs/changelog.md`.
+Design draft 16. Stages 0 and 1 merged (`stage-00`, `stage-01`). Stage 2a (raid systems) played, not yet merged; 2b (roster) built on `stage/02b-roster` (playtest fixes, bloater, lasso, howler, nests, packs, variants), awaiting playtest; plan in `docs/plans/stage-02-plan.html`. Keep this section to a few lines; milestone history goes in `docs/changelog.md`.

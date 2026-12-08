@@ -7,7 +7,7 @@ Stages and exit criteria. Each stage is a branch `stage/NN-name` cut from `main`
 | 0 | Setup | `stage/00-setup` | Done (`stage-00`) |
 | 1 | Raid sandbox | `stage/01-raid-sandbox` | Done (`stage-01`) |
 | 2a | Raid systems | `stage/02a-raid-systems` | Playtest |
-| 2b | Roster | `stage/02b-roster` | |
+| 2b | Roster | `stage/02b-roster` | built, awaiting playtest |
 | 3 | Loot | `stage/03-loot` | |
 | 3b | Pod screen | `stage/03b-pod-screen` | |
 | 4 | Procgen | `stage/04-procgen` | |
