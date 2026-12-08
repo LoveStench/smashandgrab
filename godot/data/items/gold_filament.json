@@ -1,0 +1,14 @@
+{
+	"id": "gold_filament",
+	"name": "Gold filament",
+	"kind": "component",
+	"rarity": "rare",
+	"family": "precious",
+	"stack": 50,
+	"recycle_bits": 30,
+	"uses": [
+		"craft",
+		"recycle"
+	],
+	"icon": "gold_filament"
+}

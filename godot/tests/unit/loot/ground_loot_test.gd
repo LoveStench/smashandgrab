@@ -1,0 +1,215 @@
+extends GdUnitTestSuite
+
+const TICK := 1.0 / 60.0
+const SPOT := Vector2(320, 192)
+const FAR := Vector2(1000, 192)
+
+var _grid: RoomGrid
+var _catalog: ItemCatalog
+var _rules: LootRulesDef
+var _loot: GroundLoot
+
+
+func before_test() -> void:
+	_grid = TestDefs.open_grid(40, 12)
+	_catalog = ItemCatalog.new()
+	_catalog.items["bits"] = ItemDef.from_dict(
+		{ "id": "bits", "kind": "bits", "rarity": "common", "stack": 99999.0 }
+	)
+	_catalog.items["scrap"] = ItemDef.from_dict(
+		{
+			"id": "scrap",
+			"kind": "component",
+			"rarity": "common",
+			"stack": 50.0,
+			"recycle_bits": 2.0,
+		}
+	)
+	_catalog.items["gun"] = ItemDef.from_dict(
+		{ "id": "gun", "kind": "weapon", "rarity": "rare", "stack": 1.0 }
+	)
+	_rules = LootRulesDef.new()
+	_rules.ground_cap = 8
+	_loot = GroundLoot.new(_catalog, _rules, 1)
+
+
+func _run(seconds: float, player: Vector2 = FAR, magnet: float = 72.0) -> void:
+	for k: int in roundi(seconds * 60.0):
+		_loot.step(TICK, _grid, player, magnet)
+
+
+func _drop(bits: int, items: Dictionary = { }) -> LootDrop:
+	var drop := LootDrop.new()
+	drop.bits = bits
+	for id: String in items:
+		drop.add(id, items[id])
+	return drop
+
+
+func _total_value() -> int:
+	var total: int = 0
+	for i: int in _loot.count:
+		total += _loot.bits_value(_loot.item_ids[i], _loot.counts[i])
+	return total
+
+
+func test_ground_loot_burst_splits_bits_into_chips_and_items_into_stacks() -> void:
+	_loot.burst(SPOT, _drop(10, { "scrap": 2, "gun": 1 }))
+	assert_int(_loot.count).is_equal(_rules.bits_chips_max + 2)
+	var bits: int = 0
+	for i: int in _loot.count:
+		bits += _loot.counts[i] if _loot.item_ids[i] == "bits" else 0
+	assert_int(bits).is_equal(10)
+
+
+func test_ground_loot_burst_pieces_fly_outward() -> void:
+	_loot.burst(SPOT, _drop(0, { "gun": 1 }))
+	_run(0.3)
+	assert_float(_loot.positions[0].distance_to(SPOT)).is_greater(5.0)
+
+
+func test_ground_loot_magnet_waits_for_the_bounce() -> void:
+	_loot.burst(SPOT, _drop(0, { "gun": 1 }))
+	_run(0.2, SPOT)
+	assert_int(_loot.collected_ids.size()).is_equal(0)
+
+
+func test_ground_loot_magnet_collects_inside_radius() -> void:
+	_loot.add_piece(SPOT, "gun", 1)
+	_run(1.0, SPOT + Vector2(60, 0))
+	assert_array(Array(_loot.collected_ids)).is_equal(["gun"])
+	assert_int(_loot.count).is_equal(0)
+
+
+func test_ground_loot_magnet_ignores_outside_radius() -> void:
+	_loot.add_piece(SPOT, "gun", 1)
+	_run(1.0, SPOT + Vector2(90, 0))
+	assert_int(_loot.collected_ids.size()).is_equal(0)
+
+
+func test_ground_loot_zero_amount_adds_nothing() -> void:
+	assert_int(_loot.add_piece(SPOT, "gun", 0)).is_equal(-1)
+	assert_int(_loot.count).is_equal(0)
+
+
+func test_ground_loot_resting_bits_merge() -> void:
+	_loot.add_piece(SPOT, "bits", 3)
+	_loot.add_piece(SPOT + Vector2(10, 0), "bits", 4)
+	assert_int(_loot.count).is_equal(1)
+	assert_int(_loot.counts[0]).is_equal(7)
+
+
+func test_ground_loot_far_bits_do_not_merge() -> void:
+	_loot.add_piece(SPOT, "bits", 3)
+	_loot.add_piece(SPOT + Vector2(40, 0), "bits", 4)
+	assert_int(_loot.count).is_equal(2)
+
+
+func test_ground_loot_single_items_never_merge() -> void:
+	_loot.add_piece(SPOT, "gun", 1)
+	_loot.add_piece(SPOT, "gun", 1)
+	assert_int(_loot.count).is_equal(2)
+
+
+func test_ground_loot_bounced_bits_merge_when_they_settle() -> void:
+	_loot.add_piece(SPOT, "bits", 5)
+	_loot.add_piece(SPOT, "bits", 2, true)
+	_rules.bounce_speed_min = 0.0
+	_rules.bounce_speed_max = 0.0
+	_loot.add_piece(SPOT, "bits", 2, true)
+	_run(1.0)
+	assert_int(_loot.counts[0]).is_greater_equal(7)
+
+
+func test_ground_loot_cap_holds_and_keeps_value() -> void:
+	_loot.add_piece(SPOT, "bits", 1)
+	for k: int in 7:
+		_loot.add_piece(SPOT + Vector2(40 * (k + 1), 0), "scrap", 1)
+	var before: int = _total_value()
+	_loot.add_piece(Vector2(300, 300), "gun", 1)
+	assert_int(_loot.count).is_equal(_rules.ground_cap)
+	assert_int(_total_value()).is_equal(before + _loot.bits_value("gun", 1))
+
+
+func test_ground_loot_cap_merges_the_oldest_common_first() -> void:
+	_loot.add_piece(SPOT, "bits", 1)
+	for k: int in 7:
+		_loot.add_piece(SPOT + Vector2(40 * (k + 1), 0), "scrap", 1)
+		_run(0.1)
+	var oldest_at: Vector2 = SPOT + Vector2(40, 0)
+	_loot.add_piece(Vector2(300, 300), "gun", 1)
+	for i: int in _loot.count:
+		assert_bool(_loot.item_ids[i] == "scrap" and _loot.positions[i] == oldest_at).is_false()
+
+
+func test_ground_loot_cap_with_no_commons_drops_the_new_piece() -> void:
+	for k: int in 8:
+		_loot.add_piece(SPOT + Vector2(20 * k, 0), "gun", 1)
+	assert_int(_loot.add_piece(SPOT, "gun", 1)).is_equal(-1)
+	assert_int(_loot.count).is_equal(8)
+
+
+func test_ground_loot_never_rests_on_a_gap() -> void:
+	var rows := PackedStringArray(
+		["##########", "#........#", "#...~~...#", "#...~~...#", "#........#", "##########"]
+	)
+	_grid = RoomGrid.from_rows(rows)
+	for k: int in 20:
+		_loot.burst(Vector2(144, 48), _drop(3))
+		_run(0.6)
+		for i: int in _loot.count:
+			assert_bool(_grid.is_gap(RoomGrid.world_to_cell(_loot.positions[i]))).is_false()
+		_loot = GroundLoot.new(_catalog, _rules, k + 2)
+
+
+func test_ground_loot_clear_collected_empties_lists() -> void:
+	_loot.add_piece(SPOT, "gun", 1)
+	_run(1.0, SPOT)
+	_loot.clear_collected()
+	assert_int(_loot.collected_ids.size()).is_equal(0)
+
+
+func test_loot_rules_magnet_clamps_to_limits() -> void:
+	assert_float(_rules.magnet(-1000.0)).is_equal(_rules.magnet_radius_min)
+	assert_float(_rules.magnet(1000.0)).is_equal(_rules.magnet_radius_max)
+	assert_float(_rules.magnet()).is_equal(_rules.magnet_radius)
+
+
+## Moving pieces are packed at the front: each is pulled or still bouncing.
+func _assert_regions() -> void:
+	for i: int in _loot.count:
+		var active: bool = (
+			_loot.pulled[i] == 1 or _loot.ages[i] < _rules.bounce_seconds - GroundLoot.AGE_EPSILON
+		)
+		assert_bool(active).override_failure_message("piece %d of %d (moving %d)"
+		% [i, _loot.count, _loot.moving]).is_equal(i < _loot.moving)
+
+
+func test_ground_loot_burst_pieces_are_moving() -> void:
+	_loot.burst(FAR, _drop(10, { "gun": 1 }))
+	assert_int(_loot.moving).is_equal(_loot.count)
+	_assert_regions()
+
+
+func test_ground_loot_rested_pieces_leave_the_moving_region() -> void:
+	_loot.burst(SPOT, _drop(10, { "gun": 1 }))
+	_run(_rules.bounce_seconds + 0.1)
+	assert_int(_loot.moving).is_equal(0)
+	_assert_regions()
+
+
+func test_ground_loot_regions_hold_through_pulls_and_merges() -> void:
+	_loot.add_piece(SPOT + Vector2(200, 0), "bits", 3)
+	_loot.add_piece(SPOT + Vector2(40, 0), "scrap", 2)
+	_loot.burst(SPOT + Vector2(60, 0), _drop(6, { "gun": 1 }))
+	for k: int in 40:
+		_loot.step(TICK, _grid, SPOT, 72.0)
+		_assert_regions()
+
+
+func test_ground_loot_regions_hold_at_the_cap() -> void:
+	for k: int in 30:
+		_loot.add_piece(FAR + Vector2(k * 20, 0), "scrap", 1, k % 2 == 0)
+		_loot.step(TICK, _grid, FAR + Vector2(0, 300), 72.0)
+		_assert_regions()
+	assert_int(_loot.count).is_less_equal(_rules.ground_cap)

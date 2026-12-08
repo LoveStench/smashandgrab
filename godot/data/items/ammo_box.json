@@ -1,0 +1,13 @@
+{
+	"id": "ammo_box",
+	"name": "Ammo box",
+	"kind": "ammo",
+	"rarity": "common",
+	"stack": 99,
+	"recycle_bits": 0,
+	"uses": [
+		"consume"
+	],
+	"icon": "ammo_box",
+	"power": 60
+}

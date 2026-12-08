@@ -1,4 +1,4 @@
-[gd_scene load_steps=26 format=3]
+[gd_scene load_steps=27 format=3]
 
 [ext_resource type="Script" path="res://scripts/raid/raid_level.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/art/raid/tiles.png" id="2_tiles"]
@@ -20,6 +20,7 @@
 [ext_resource type="Script" path="res://scripts/raid/pod_view.gd" id="18_pods"]
 [ext_resource type="Script" path="res://scripts/enemies/lasso_view.gd" id="19_lasso"]
 [ext_resource type="Script" path="res://scripts/enemies/howler_view.gd" id="20_howlers"]
+[ext_resource type="Script" path="res://scripts/loot/loot_layer.gd" id="21_loot"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_tiles"]
 texture = ExtResource("2_tiles")
@@ -68,6 +69,9 @@ script = ExtResource("13_droplets")
 
 [node name="Gibs" type="Node2D" parent="."]
 script = ExtResource("15_gibs")
+
+[node name="Loot" type="Node2D" parent="."]
+script = ExtResource("21_loot")
 
 [node name="Lasso" type="Node2D" parent="."]
 script = ExtResource("19_lasso")

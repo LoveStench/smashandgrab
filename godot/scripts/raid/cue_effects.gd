@@ -8,6 +8,8 @@ const MAX_EFFECTS := 256
 const LIFETIMES := {
 	&"rifle_shot": 0.05,
 	&"revolver_shot": 0.09,
+	&"smg_shot": 0.04,
+	&"shotgun_shot": 0.1,
 	&"melee_swing": 0.12,
 	&"enemy_hit": 0.06,
 	&"bullet_wall": 0.08,
@@ -32,6 +34,11 @@ const LIFETIMES := {
 	&"nest_spawn": 0.3,
 	&"nest_destroyed": 0.7,
 	&"pack_alert": 0.5,
+	&"loot_burst": 0.25,
+	&"pickup_bits": 0.12,
+	&"pickup_power": 0.2,
+	&"pickup_item": 0.2,
+	&"pickup_rare": 0.4,
 }
 const BLAST := Color("e6f0a0")
 ## Reach of the bloater blast ring; set from data by the raid scene.
@@ -40,10 +47,17 @@ const DUST := Color("8a8478")
 const RING := Color(1, 1, 1, 0.8)
 const FLASH := Color("fff2a8")
 ## Muzzle flash size per shot cue, times feel.muzzle_flash_size.
-const FLASH_SCALE := { &"rifle_shot": 1.0, &"revolver_shot": 2.2 }
+const FLASH_SCALE := {
+	&"rifle_shot": 1.0,
+	&"revolver_shot": 2.2,
+	&"smg_shot": 0.8,
+	&"shotgun_shot": 2.8,
+}
 const SPARK := Color("ffe9b0")
 const SWING := Color(1, 1, 1, 0.8)
 const STREAK := Color("86a6c0")
+## Bits and loot burst effects: the bits chip colour.
+const LOOT_IVORY := Color("e8e2c8")
 
 ## Melee arc and muzzle flash size come from these (shared, tuned live);
 ## set by the raid scene.
@@ -115,7 +129,7 @@ func _draw() -> void:
 		if _draw_raid(_ids[i], _positions[i], t):
 			continue
 		match _ids[i]:
-			&"rifle_shot", &"revolver_shot":
+			&"rifle_shot", &"revolver_shot", &"smg_shot", &"shotgun_shot":
 				_draw_flash(_positions[i], _directions[i], t, FLASH_SCALE[_ids[i]])
 			&"melee_swing":
 				_draw_swing(_positions[i], _directions[i], t)
@@ -161,7 +175,10 @@ func _draw_raid(id: StringName, at: Vector2, t: float) -> bool:
 		&"enemy_shot_wall":
 			for k: int in 4:
 				var out: Vector2 = Vector2.from_angle(k * TAU / 4 + 0.6) * (2.0 + 8.0 * t)
-				draw_rect(Rect2(at + out - Vector2.ONE, Vector2(2, 2)), RaidPalette.ENEMY_FIRE * fade)
+				draw_rect(
+					Rect2(at + out - Vector2.ONE, Vector2(2, 2)),
+					RaidPalette.ENEMY_FIRE * fade,
+				)
 		&"bulkhead_hit":
 			draw_rect(Rect2(at - Vector2(2, 2), Vector2(4, 4)), SPARK)
 		&"bulkhead_break":
@@ -194,14 +211,22 @@ func _draw_roster(id: StringName, at: Vector2, t: float) -> bool:
 		&"lasso_break":
 			for k: int in 5:
 				var out: Vector2 = Vector2.from_angle(k * TAU / 5 + 0.3) * (4.0 + 14.0 * t)
-				draw_rect(Rect2(at + out - Vector2.ONE, Vector2(2, 2)), RaidPalette.ENEMY_FIRE * fade)
+				draw_rect(
+					Rect2(at + out - Vector2.ONE, Vector2(2, 2)),
+					RaidPalette.ENEMY_FIRE * fade,
+				)
 		&"howler_scream":
 			for r: int in 3:
 				var radius: float = 20.0 + (140.0 + r * 30.0) * t
 				draw_arc(at, radius, 0.0, TAU, 40, RaidPalette.THREAT_WARNING * fade, 3.0 - r)
 			for k: int in 12:
 				var out: Vector2 = Vector2.from_angle(k * TAU / 12)
-				draw_line(at + out * (24.0 + 90.0 * t), at + out * (40.0 + 120.0 * t), RaidPalette.THREAT_WARNING * fade, 2.0)
+				draw_line(
+					at + out * (24.0 + 90.0 * t),
+					at + out * (40.0 + 120.0 * t),
+					RaidPalette.THREAT_WARNING * fade,
+					2.0,
+				)
 		&"nest_wake", &"pack_alert":
 			draw_arc(at, 20.0 + 60.0 * t, 0.0, TAU, 32, RING * fade, 2.0)
 			draw_arc(at, 10.0 + 30.0 * t, 0.0, TAU, 24, RING * fade, 1.0)
@@ -209,6 +234,26 @@ func _draw_roster(id: StringName, at: Vector2, t: float) -> bool:
 			draw_arc(at, 22.0 + 10.0 * t, 0.0, TAU, 24, RaidPalette.BLOOD_CORE * fade, 2.0)
 		&"nest_destroyed":
 			draw_arc(at, 20.0 + 90.0 * t, 0.0, TAU, 40, RaidPalette.BLOOD_CORE * fade, 4.0)
+		_:
+			return _draw_loot(id, at, t)
+	return true
+
+
+## Stage 3 loot effects; returns false if `id` is not one of them.
+func _draw_loot(id: StringName, at: Vector2, t: float) -> bool:
+	var fade := Color(1, 1, 1, 1.0 - t)
+	match id:
+		&"loot_burst":
+			draw_arc(at, 8.0 + 22.0 * t, 0.0, TAU, 20, LOOT_IVORY * fade, 2.0)
+		&"pickup_bits":
+			draw_rect(
+				Rect2(at - Vector2(1, 1) - Vector2(0, 6.0 * t), Vector2(2, 2)),
+				LOOT_IVORY * fade,
+			)
+		&"pickup_power", &"pickup_item":
+			draw_arc(at, 4.0 + 8.0 * t, 0.0, TAU, 12, RING * fade, 1.5)
+		&"pickup_rare":
+			draw_arc(at, 6.0 + 26.0 * t, 0.0, TAU, 24, Rarity.COLORS[Rarity.RARE] * fade, 2.5)
 		_:
 			return false
 	return true

@@ -60,5 +60,19 @@ static func raid() -> RaidDef:
 	return RaidDef.from_dict(load_checked("raid.json", RaidDef.SCHEMA))
 
 
+static func loot_rules() -> LootRulesDef:
+	return LootRulesDef.from_dict(load_checked("loot_rules.json", LootRulesDef.SCHEMA))
+
+
 static func feel() -> FeelDef:
 	return FeelDef.from_dict(load_checked("feel.json", FeelDef.SCHEMA))
+
+
+## Every item and loot table (data/items, data/loot, crafting.json). Files are
+## checked by the lint; read errors are pushed here.
+static func catalog() -> ItemCatalog:
+	var errors := PackedStringArray()
+	var loaded: ItemCatalog = ItemCatalog.load_from(ROOT.trim_suffix("/"), errors)
+	if not errors.is_empty():
+		push_error("\n".join(errors))
+	return loaded

@@ -14,5 +14,8 @@
 	"bulkhead_bash": 0,
 	"nest_spawn": "swarmer",
 	"nest_spawn_interval": 1.6,
-	"nest_spawn_budget": 40
+	"nest_spawn_budget": 40,
+	"nest_spawn_alt": "spitter",
+	"nest_spawn_alt_every": 5,
+	"loot": "nest"
 }

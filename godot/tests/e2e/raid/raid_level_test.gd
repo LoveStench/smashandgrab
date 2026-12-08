@@ -131,7 +131,9 @@ func test_raid_level_spitter_fires_at_once_without_windup() -> void:
 func test_raid_level_fire_in_test_level_never_runs_dry() -> void:
 	await _start(CORRIDOR)
 	var ammo: int = _level.player.armament.ammo
-	_runner.simulate_mouse_move(_level.player.get_global_transform_with_canvas().origin + Vector2(100, 0))
+	_runner.simulate_mouse_move(
+		_level.player.get_global_transform_with_canvas().origin + Vector2(100, 0)
+	)
 	_runner.simulate_action_press("fire")
 	await _ticks(30)
 	_runner.simulate_action_release("fire")
@@ -201,7 +203,10 @@ func test_raid_level_oxygen_runs_out_then_suffocates() -> void:
 	_level.run.oxygen.low_seconds = 0.3
 	_level.run.oxygen.seconds_left = 0.4
 	var ended: Array[String] = []
-	_level.run_ended.connect(func(outcome: String) -> void: ended.append(outcome))
+	_level.run_ended.connect(
+		func(outcome: String) -> void:
+			ended.append(outcome),
+	)
 	await _ticks(110)
 	assert_array(_cues).contains([&"oxygen_low", &"oxygen_damage", &"player_death"])
 	assert_array(ended).is_equal(["died"])
@@ -212,11 +217,16 @@ func test_raid_level_standing_in_pod_extracts_with_alarm_cues() -> void:
 	await _start(CORRIDOR)
 	_level.raid_def.pod_seconds = 1.5
 	var ended: Array[String] = []
-	_level.run_ended.connect(func(outcome: String) -> void: ended.append(outcome))
+	_level.run_ended.connect(
+		func(outcome: String) -> void:
+			ended.append(outcome),
+	)
 	_level.player.position = _level.layout.pods[0]
 	await _ticks(30)
 	assert_str(_level.hud().pod_text()).starts_with("LAUNCH")
-	assert_float(_level.swarm.agro_radius).is_equal(_level.raid_def.agro_radius * _level.raid_def.alarm_agro_scale)
+	assert_float(_level.swarm.agro_radius).is_equal(
+		_level.raid_def.agro_radius * _level.raid_def.alarm_agro_scale
+	)
 	await _ticks(70)
 	assert_array(_cues).contains([&"pod_alarm_start", &"pod_alarm_tick", &"extraction"])
 	assert_array(ended).is_equal(["extracted"])
@@ -229,7 +239,10 @@ func test_raid_level_interact_after_run_end_requests_restart() -> void:
 	_level.player.position = _level.layout.pods[0]
 	await _ticks(70)
 	var asked: Array[bool] = []
-	_level.restart_requested.connect(func() -> void: asked.append(true))
+	_level.restart_requested.connect(
+		func() -> void:
+			asked.append(true),
+	)
 	await _press("interact")
 	assert_array(asked).is_equal([true])
 
@@ -241,7 +254,10 @@ func test_raid_level_full_raid_fight_then_extract() -> void:
 	_level.spawn_enemy(_cell(16, 2), "swarmer", false)
 	_level.spawn_enemy(_cell(18, 3), "swarmer", false)
 	var ended: Array[String] = []
-	_level.run_ended.connect(func(outcome: String) -> void: ended.append(outcome))
+	_level.run_ended.connect(
+		func(outcome: String) -> void:
+			ended.append(outcome),
+	)
 	var screen: Vector2 = _level.player.get_global_transform_with_canvas().origin
 	_runner.simulate_mouse_move(screen + Vector2(200, 0))
 	await _runner.await_input_processed()
@@ -258,3 +274,28 @@ func test_raid_level_full_raid_fight_then_extract() -> void:
 	assert_int(_level.run.kills).is_equal(2)
 	assert_array(_cues).contains([&"enemy_aggro", &"enemy_death"])
 	assert_array(ended).is_equal(["extracted"])
+
+
+func test_raid_level_dev_key_cycles_primary_with_cue() -> void:
+	await _start(CORRIDOR)
+	await _press("debug_cycle_weapon")
+	assert_str(_level.player.armament.primary.id).is_equal("smg")
+	assert_str(_level.hud().get_node("Weapon").text).starts_with("SMG")
+	assert_array(_cues).contains([&"weapon_swap"])
+	await _press("debug_cycle_weapon")
+	await _press("debug_cycle_weapon")
+	assert_str(_level.player.armament.primary.id).is_equal("rifle")
+
+
+func test_raid_level_shotgun_fires_a_spray_of_pellets() -> void:
+	await _start(CORRIDOR)
+	await _press("debug_cycle_weapon")
+	await _press("debug_cycle_weapon")
+	_runner.simulate_mouse_move(
+		_level.player.get_global_transform_with_canvas().origin + Vector2(100, 0)
+	)
+	_runner.simulate_action_press("fire")
+	await _ticks(1)
+	_runner.simulate_action_release("fire")
+	assert_int(_level.projectiles.count).is_equal(_level.player.armament.primary.pellets)
+	assert_array(_cues).contains([&"shotgun_shot"])

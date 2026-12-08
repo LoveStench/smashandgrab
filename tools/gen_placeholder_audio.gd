@@ -1,5 +1,5 @@
 extends SceneTree
-## Synthesises the Stage 1 and 2 placeholder sound effects (status: placeholder in
+## Synthesises the Stage 1-3 placeholder sound effects (status: placeholder in
 ## the manifest). 16-bit mono 44.1 kHz WAV, peak-normalised to -1 dBFS.
 ## Deterministic (fixed noise seed): rerunning gives identical files.
 ## Run from the project root:
@@ -29,6 +29,33 @@ func _recipes() -> Dictionary:
 			return _mix(
 				_mix(_noise(0.05, 0.01, 0.95), _noise(0.6, 0.16, 0.3)),
 				_sweep(0.6, 130, 32, 0.2),
+			),
+		"smg_shot": func() -> PackedFloat32Array:
+			return _mix(_noise(0.07, 0.015, 0.7), _sweep(0.07, 220, 110, 0.025)),
+		"shotgun_shot": func() -> PackedFloat32Array:
+			return _mix(
+				_mix(_noise(0.08, 0.02, 0.9), _noise(0.5, 0.14, 0.35)),
+				_sweep(0.5, 110, 30, 0.16),
+			),
+		"weapon_swap": func() -> PackedFloat32Array:
+			return _concat(
+				[
+					_square(0.02, 900, 0.01),
+					_silence(0.04),
+					_mix(_noise(0.05, 0.015, 0.8), _square(0.03, 600, 0.015)),
+				]
+			),
+		"loot_burst": func() -> PackedFloat32Array:
+			return _mix(_noise(0.12, 0.04, 0.6), _delay(_patter(0.25, 6, 0.9), 0.03)),
+		"pickup_bits": func() -> PackedFloat32Array:
+			return _square(0.04, 1600, 0.015),
+		"pickup_power": func() -> PackedFloat32Array:
+			return _concat([_square(0.03, 700, 0.015), _square(0.04, 1050, 0.02)]),
+		"pickup_item": func() -> PackedFloat32Array:
+			return _concat([_square(0.04, 880, 0.02), _square(0.06, 1320, 0.03)]),
+		"pickup_rare": func() -> PackedFloat32Array:
+			return _concat(
+				[_square(0.06, 660, 0.04), _square(0.06, 990, 0.04), _square(0.18, 1320, 0.1)]
 			),
 		"ammo_empty": func() -> PackedFloat32Array:
 			return _concat(
@@ -60,15 +87,22 @@ func _recipes() -> Dictionary:
 		"enemy_aggro": func() -> PackedFloat32Array:
 			return _mix(_squelch(0.35, 0.15, 0.4, 22.0), _sweep(0.35, 180, 320, 0.15)),
 		"bulkhead_close": func() -> PackedFloat32Array:
-			return _concat([_whoosh(0.12, 0.2, 0.5), _mix(_sweep(0.4, 70, 40, 0.12), _noise(0.06, 0.02, 0.6))]),
+			return _concat(
+				[_whoosh(0.12, 0.2, 0.5), _mix(_sweep(0.4, 70, 40, 0.12), _noise(0.06, 0.02, 0.6))]
+			),
 		"bulkhead_open": func() -> PackedFloat32Array:
-			return _concat([_mix(_noise(0.05, 0.02, 0.6), _sweep(0.08, 60, 70, 0.05)), _whoosh(0.25, 0.5, 0.2)]),
+			return _concat(
+				[_mix(_noise(0.05, 0.02, 0.6), _sweep(0.08, 60, 70, 0.05)), _whoosh(0.25, 0.5, 0.2)]
+			),
 		"bulkhead_blocked": func() -> PackedFloat32Array:
 			return _concat([_square(0.08, 220, 0.05), _silence(0.04), _square(0.08, 180, 0.05)]),
 		"bulkhead_hit": func() -> PackedFloat32Array:
 			return _mix(_sweep(0.2, 120, 90, 0.07), _noise(0.05, 0.015, 0.4)),
 		"bulkhead_break": func() -> PackedFloat32Array:
-			return _mix(_mix(_noise(0.7, 0.25, 0.5), _sweep(0.7, 110, 30, 0.3)), _delay(_patter(0.5, 12, 0.7), 0.1)),
+			return _mix(
+				_mix(_noise(0.7, 0.25, 0.5), _sweep(0.7, 110, 30, 0.3)),
+				_delay(_patter(0.5, 12, 0.7), 0.1),
+			),
 		"spitter_windup": func() -> PackedFloat32Array:
 			return _mix(_squelch(0.45, 0.4, 0.3, 9.0), _sweep(0.45, 200, 520, 0.4)),
 		"spitter_shot": func() -> PackedFloat32Array:
@@ -80,9 +114,20 @@ func _recipes() -> Dictionary:
 		"threat_warning": func() -> PackedFloat32Array:
 			return _concat([_sweep(0.25, 330, 330, 0.12), _sweep(0.35, 247, 247, 0.18)]),
 		"horde_angered": func() -> PackedFloat32Array:
-			return _mix(_mix(_sweep(1.6, 70, 140, 0.9), _sweep(1.6, 105, 200, 0.9)), _squelch(1.6, 0.8, 0.3, 6.0)),
+			return _mix(
+				_mix(_sweep(1.6, 70, 140, 0.9), _sweep(1.6, 105, 200, 0.9)),
+				_squelch(1.6, 0.8, 0.3, 6.0),
+			),
 		"oxygen_low": func() -> PackedFloat32Array:
-			return _concat([_square(0.1, 880, 0.08), _silence(0.08), _square(0.1, 880, 0.08), _silence(0.08), _square(0.1, 660, 0.08)]),
+			return _concat(
+				[
+					_square(0.1, 880, 0.08),
+					_silence(0.08),
+					_square(0.1, 880, 0.08),
+					_silence(0.08),
+					_square(0.1, 660, 0.08),
+				]
+			),
 		"oxygen_damage": func() -> PackedFloat32Array:
 			return _mix(_whoosh(0.4, 0.1, 0.3), _sweep(0.4, 160, 110, 0.2)),
 		"pod_alarm_start": func() -> PackedFloat32Array:
@@ -92,7 +137,10 @@ func _recipes() -> Dictionary:
 		"pod_alarm_end": func() -> PackedFloat32Array:
 			return _sweep(0.35, 900, 500, 0.2),
 		"bloater_burst": func() -> PackedFloat32Array:
-			return _mix(_mix(_noise(0.8, 0.25, 0.35), _sweep(0.8, 90, 25, 0.35)), _delay(_patter(0.6, 16, 0.5), 0.05)),
+			return _mix(
+				_mix(_noise(0.8, 0.25, 0.35), _sweep(0.8, 90, 25, 0.35)),
+				_delay(_patter(0.6, 16, 0.5), 0.05),
+			),
 		"lasso_throw": func() -> PackedFloat32Array:
 			return _mix(_whoosh(0.16, 0.5, 0.95), _sweep(0.16, 900, 1500, 0.1)),
 		"lasso_grab": func() -> PackedFloat32Array:
@@ -102,17 +150,30 @@ func _recipes() -> Dictionary:
 		"howler_charge": func() -> PackedFloat32Array:
 			return _mix(_sweep(1.6, 110, 330, 1.2), _squelch(1.6, 1.0, 0.25, 7.0)),
 		"howler_scream": func() -> PackedFloat32Array:
-			return _mix(_mix(_sweep(1.1, 520, 380, 0.6), _sweep(1.1, 780, 560, 0.6)), _noise(1.1, 0.5, 0.6)),
+			return _mix(
+				_mix(_sweep(1.1, 520, 380, 0.6), _sweep(1.1, 780, 560, 0.6)),
+				_noise(1.1, 0.5, 0.6),
+			),
 		"nest_wake": func() -> PackedFloat32Array:
 			return _mix(_squelch(0.7, 0.35, 0.3, 4.0), _sweep(0.7, 60, 90, 0.4)),
 		"nest_spawn": func() -> PackedFloat32Array:
 			return _mix(_squelch(0.25, 0.08, 0.5, 18.0), _sweep(0.25, 140, 80, 0.08)),
 		"nest_destroyed": func() -> PackedFloat32Array:
-			return _mix(_mix(_noise(1.0, 0.35, 0.3), _sweep(1.0, 70, 20, 0.5)), _delay(_patter(0.8, 20, 0.5), 0.1)),
+			return _mix(
+				_mix(_noise(1.0, 0.35, 0.3), _sweep(1.0, 70, 20, 0.5)),
+				_delay(_patter(0.8, 20, 0.5), 0.1),
+			),
 		"pack_alert": func() -> PackedFloat32Array:
-			return _concat([_squelch(0.15, 0.08, 0.5, 26.0), _mix(_squelch(0.3, 0.15, 0.5, 20.0), _sweep(0.3, 200, 380, 0.15))]),
+			return _concat(
+				[
+					_squelch(0.15, 0.08, 0.5, 26.0),
+					_mix(_squelch(0.3, 0.15, 0.5, 20.0), _sweep(0.3, 200, 380, 0.15)),
+				]
+			),
 		"extraction": func() -> PackedFloat32Array:
-			return _concat([_whoosh(0.3, 0.1, 0.6), _mix(_sweep(1.2, 80, 600, 0.6), _noise(1.2, 0.5, 0.3))]),
+			return _concat(
+				[_whoosh(0.3, 0.1, 0.6), _mix(_sweep(1.2, 80, 600, 0.6), _noise(1.2, 0.5, 0.3))]
+			),
 	}
 
 

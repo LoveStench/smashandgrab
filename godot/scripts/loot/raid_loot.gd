@@ -1,0 +1,95 @@
+class_name RaidLoot
+extends RefCounted
+## One raid's loot, scene-free: rolls tables into bursts on the ground, runs
+## the magnet, and applies what the player picks up. Bits go to the haul;
+## ammo, stims and grenades apply at once (run power); everything else is
+## take-home loot in the haul. Pickup events feed the cues and the HUD toast;
+## the caller clears them each tick.
+
+var catalog: ItemCatalog
+var rules: LootRulesDef
+var ground: GroundLoot
+var haul := RaidHaul.new()
+var roller: LootRoller
+var armament: Armament
+var consumables: Consumables
+## Extra magnet radius from gear and buffs (none yet).
+var magnet_bonus: float = 0.0
+var bursts := PackedVector2Array()
+var picked_bits := PackedVector2Array()
+var picked_power := PackedVector2Array()
+var picked_items := PackedVector2Array()
+var picked_rare := PackedVector2Array()
+## Rare-or-better take-home pickups this tick, for the HUD toast.
+var toasts: Array[ItemDef] = []
+
+
+func _init(item_catalog: ItemCatalog, loot_rules: LootRulesDef, rng_seed: int) -> void:
+	catalog = item_catalog
+	rules = loot_rules
+	ground = GroundLoot.new(item_catalog, loot_rules, rng_seed)
+	roller = LootRoller.new(item_catalog, rng_seed + 1)
+
+
+## Rolls `table_id` at `threat` and bursts it out at `at`. Returns the drop.
+func drop_from(table_id: String, at: Vector2, threat: float) -> LootDrop:
+	var drop: LootDrop = roller.roll(catalog.table(table_id), threat)
+	if not drop.is_empty():
+		ground.burst(at, drop)
+		bursts.append(at)
+	return drop
+
+
+func step(delta: float, grid: RoomGrid, player_pos: Vector2) -> void:
+	ground.step(delta, grid, player_pos, rules.magnet(magnet_bonus))
+	for k: int in ground.collected_ids.size():
+		_apply(ground.collected_ids[k], ground.collected_counts[k], ground.collected_at[k])
+	ground.clear_collected()
+
+
+## Total carried value for the HUD (bits plus recycle value of items).
+func haul_value() -> int:
+	return haul.value(catalog)
+
+
+func clear_events() -> void:
+	bursts.clear()
+	picked_bits.clear()
+	picked_power.clear()
+	picked_items.clear()
+	picked_rare.clear()
+	toasts.clear()
+
+
+func _apply(item_id: String, amount: int, at: Vector2) -> void:
+	var def: ItemDef = catalog.item(item_id)
+	if item_id == GroundLoot.BITS or def == null:
+		haul.add_bits(amount)
+		picked_bits.append(at)
+		return
+	if def.is_run_power():
+		_apply_power(def, amount)
+		picked_power.append(at)
+		return
+	haul.add_item(item_id, amount)
+	if def.tier >= Rarity.RARE:
+		picked_rare.append(at)
+		toasts.append(def)
+	else:
+		picked_items.append(at)
+
+
+func _apply_power(def: ItemDef, amount: int) -> void:
+	var total: int = roundi(def.power * amount)
+	match def.kind:
+		"ammo":
+			if armament != null:
+				armament.add_ammo(total)
+		"stim":
+			if consumables != null:
+				consumables.add_stims(total)
+		"grenade":
+			if consumables != null:
+				consumables.add_grenades(total)
+		"bits":
+			haul.add_bits(total)

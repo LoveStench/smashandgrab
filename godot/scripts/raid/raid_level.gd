@@ -6,7 +6,8 @@ extends Node2D
 ## thermometer and the oxygen, and extract from a pod, or die. Owns the
 ## simulations and steps them in a fixed order each physics tick; the rules
 ## live in RaidRun, Bulkheads, CreatureDirector and the sims.
-## F1/F2 change a debug population of awake mixed enemies; F3 tuning.
+## F1/F2 change a debug population of awake mixed enemies; F3 tuning; F4
+## cycles the primary between the guns (until loadouts exist).
 
 signal run_ended(outcome: String)
 signal restart_requested
@@ -24,23 +25,68 @@ const TILE_WALL := Vector2i(2, 0)
 const TILE_GAP := Vector2i(3, 0)
 ## Every creature this level can hold; type index = position here.
 const CREATURES: Array[String] = [
-	"swarmer", "spitter", "drifter", "brute", "bloater", "lasso", "howler", "nest",
+	"swarmer",
+	"spitter",
+	"drifter",
+	"brute",
+	"bloater",
+	"lasso",
+	"howler",
+	"nest",
 ]
 ## Horde angered and the debug population draw from these, by weight.
+## About 1 in 6 is a spitter (2b playtest: more shooters).
 const HORDE_MIX: Array[String] = [
-	"swarmer", "swarmer", "swarmer", "swarmer", "swarmer", "swarmer", "drifter", "drifter", "bloater",
+	"swarmer",
+	"swarmer",
+	"swarmer",
+	"swarmer",
+	"swarmer",
+	"swarmer",
+	"drifter",
+	"drifter",
+	"bloater",
+	"spitter",
+	"spitter",
 ]
 const DEBUG_MIX: Array[String] = [
-	"swarmer", "swarmer", "swarmer", "swarmer", "swarmer", "swarmer", "swarmer",
-	"swarmer", "swarmer", "swarmer", "swarmer", "spitter", "spitter", "spitter",
-	"drifter", "drifter", "drifter", "bloater", "bloater", "lasso", "howler", "brute",
+	"swarmer",
+	"swarmer",
+	"swarmer",
+	"swarmer",
+	"swarmer",
+	"swarmer",
+	"swarmer",
+	"swarmer",
+	"swarmer",
+	"swarmer",
+	"swarmer",
+	"spitter",
+	"spitter",
+	"spitter",
+	"drifter",
+	"drifter",
+	"drifter",
+	"bloater",
+	"bloater",
+	"lasso",
+	"howler",
+	"brute",
 ]
 ## Formation of a roaming pack round its start (cells), filled in order.
 const PACK_FORMATION: Array[Vector2] = [
-	Vector2(0, 0), Vector2(0.7, 0), Vector2(0, 0.7), Vector2(0.7, 0.7),
-	Vector2(-0.7, 0), Vector2(0, -0.7), Vector2(-0.7, -0.7), Vector2(0.7, -0.7),
+	Vector2(0, 0),
+	Vector2(0.7, 0),
+	Vector2(0, 0.7),
+	Vector2(0.7, 0.7),
+	Vector2(-0.7, 0),
+	Vector2(0, -0.7),
+	Vector2(-0.7, -0.7),
+	Vector2(0.7, -0.7),
 ]
 const HALF_SCREEN := Vector2(480, 270)
+## Primaries the dev key (F4) cycles through, in order.
+const DEV_PRIMARIES: Array[String] = ["rifle", "smg", "shotgun"]
 
 @export var rng_seed: int = 1
 @export var invulnerable: bool = false
@@ -66,9 +112,14 @@ var bulkheads: Bulkheads
 var run: RaidRun
 var feel: FeelDef
 var gore: GoreSim
+var loot: RaidLoot
+var consumables: Consumables
 var sim_usec: int = 0
 var frame_sim_usec: int = 0
 var view_usec: int = 0
+## Loot's share of the last physics tick (step) and frame (view sync), for the probe.
+var loot_sim_usec: int = 0
+var loot_view_usec: int = 0
 
 var _rng := RandomNumberGenerator.new()
 var _type_of: Dictionary[String, int] = { }
@@ -77,6 +128,9 @@ var _sim_accum_usec: int = 0
 var _toggle_requested: bool = false
 var _last_hurt: String = "swarm"
 var _ended: bool = false
+var _dev_weapons: Array[WeaponDef] = []
+## Haul value when the run ended (kept for the summary and log after death empties it).
+var _haul_at_end: int = 0
 
 @onready var player: RaidPlayer = $Player
 @onready var _floor: TileMapLayer = $Floor
@@ -93,13 +147,18 @@ var _ended: bool = false
 @onready var _gore_stains: Node2D = $GoreStains
 @onready var _gore_droplets: MultiMeshInstance2D = $GoreDroplets
 @onready var _gibs: GibView = $Gibs
+@onready var _loot_layer: LootLayer = $Loot
 @onready var tuning: TuningPanel = $Tuning
 
 
 func _ready() -> void:
 	_rng.seed = rng_seed
 	raid_def = GameData.raid()
-	var rows: PackedStringArray = rows_override if not rows_override.is_empty() else PackedStringArray(TestLevel.ROWS)
+	var rows: PackedStringArray = (
+		rows_override
+		if not rows_override.is_empty()
+		else PackedStringArray(TestLevel.ROWS)
+	)
 	layout = LevelLayout.parse(rows)
 	grid = layout.grid
 	_paint_floor()
@@ -107,6 +166,7 @@ func _ready() -> void:
 	_connect_player()
 	player.setup(GameData.player(), layout.player_start, rng_seed)
 	player.armament.infinite = infinite_ammo
+	_setup_loot()
 	_setup_feel()
 	_add_tuning_sources()
 	_set_camera_limits()
@@ -121,6 +181,15 @@ func spawn_enemy(at: Vector2, creature: String = "swarmer", is_awake: bool = tru
 	var index: int = swarm.spawn(at, _type_of[creature], is_awake)
 	swarm.reindex()
 	return index
+
+
+## Dev: swaps the primary to the next gun in DEV_PRIMARIES. Returns its id.
+func cycle_primary() -> String:
+	var next: int = (DEV_PRIMARIES.find(player.armament.primary.id) + 1) % DEV_PRIMARIES.size()
+	player.armament.set_primary(_dev_weapons[next])
+	player.refresh_status()
+	CueBus.play(&"weapon_swap", player.position)
+	return DEV_PRIMARIES[next]
 
 
 func type_of(creature: String) -> int:
@@ -158,6 +227,10 @@ func _physics_process(delta: float) -> void:
 	director.before_swarm(delta, player.position, run.threat)
 	_step_enemies(delta)
 	projectiles.step(delta, grid, swarm)
+	if not player.state.is_dead():
+		var loot_start: int = Time.get_ticks_usec()
+		loot.step(delta, grid, player.position)
+		loot_sim_usec = Time.get_ticks_usec() - loot_start
 	_hurt(director.on_deaths(player.position, player.state.def.radius), "bloater")
 	_hurt(run.tick(delta, player.position), "oxygen")
 	_spawn_horde(delta)
@@ -165,6 +238,7 @@ func _physics_process(delta: float) -> void:
 	_emit_combat_cues()
 	_emit_creature_cues(delta)
 	_emit_raid_cues()
+	_loot_layer.emit_cues()
 	_check_end()
 	sim_usec = Time.get_ticks_usec() - start
 	_sim_accum_usec += sim_usec
@@ -180,6 +254,9 @@ func _process(delta: float) -> void:
 	_bulkhead_view.sync(bulkheads, bulkheads.nearest(player.position, raid_def.bulkhead_reach))
 	_pod_view.sync(run.pods, raid_def.pod_radius, delta)
 	_step_gore(delta)
+	var loot_start: int = Time.get_ticks_usec()
+	_loot_layer.sync(delta)
+	loot_view_usec = Time.get_ticks_usec() - loot_start
 	view_usec = Time.get_ticks_usec() - start
 	frame_sim_usec = _sim_accum_usec
 	_sim_accum_usec = 0
@@ -195,6 +272,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_restart()
 	elif event.is_action_pressed("debug_more_enemies"):
 		debug_population = mini(debug_population + POPULATION_STEP, MAX_ENEMIES)
+	elif event.is_action_pressed("debug_cycle_weapon"):
+		cycle_primary()
 	elif event.is_action_pressed("debug_fewer_enemies"):
 		debug_population = maxi(debug_population - POPULATION_STEP, 0)
 
@@ -216,6 +295,14 @@ func _build_sims() -> void:
 	run = RaidRun.new(raid_def, layout.pods, rng_seed)
 	fields = FieldPair.new(grid, raid_def.field_box())
 	fields.build_now(RoomGrid.world_to_cell(layout.player_start))
+
+
+func _setup_loot() -> void:
+	loot = RaidLoot.new(GameData.catalog(), GameData.loot_rules(), rng_seed)
+	consumables = Consumables.new()
+	loot.armament = player.armament
+	loot.consumables = consumables
+	_loot_layer.setup(loot, _hud)
 
 
 static func _creature_texture(id: String) -> Texture2D:
@@ -257,7 +344,9 @@ func _place_sleepers() -> void:
 		if not _type_of.has(id):
 			push_error("test level places unknown creature '%s'" % id)
 			continue
-		swarm.spawn(layout.enemy_positions[k], _type_of[id], false)
+		var i: int = swarm.spawn(layout.enemy_positions[k], _type_of[id], false)
+		if i >= 0 and not swarm.def_of(i).is_anchored():
+			swarm.idles[i] = 1
 	swarm.reindex()
 
 
@@ -282,13 +371,28 @@ func _add_tuning_sources() -> void:
 	var armament: Armament = player.armament
 	tuning.add_source("Raid", "raid.json", raid_def, RaidDef.SCHEMA)
 	tuning.add_source("Feel", "feel.json", feel, FeelDef.SCHEMA)
+	tuning.add_source("Loot", "loot_rules.json", loot.rules, LootRulesDef.SCHEMA)
 	tuning.add_source("Player", "player.json", player.state.def, PlayerDef.SCHEMA)
 	for id: String in CREATURES:
 		var def: EnemyDef = swarm.def_of_type(_type_of[id])
 		tuning.add_source(id.capitalize(), "enemies/%s.json" % id, def, EnemyDef.SCHEMA)
-	for weapon: WeaponDef in [armament.primary, armament.sidearm]:
-		tuning.add_source(weapon.display_name, "weapons/%s.json" % weapon.id, weapon, WeaponDef.SCHEMA)
-	tuning.add_source("Punch", "melee/%s.json" % player.melee.def.id, player.melee.def, MeleeDef.SCHEMA)
+	for id: String in DEV_PRIMARIES:
+		_dev_weapons.append(armament.primary if armament.primary.id == id else GameData.weapon(id))
+	var weapons: Array[WeaponDef] = _dev_weapons.duplicate()
+	weapons.append(armament.sidearm)
+	for weapon: WeaponDef in weapons:
+		tuning.add_source(
+			weapon.display_name,
+			"weapons/%s.json" % weapon.id,
+			weapon,
+			WeaponDef.SCHEMA,
+		)
+	tuning.add_source(
+		"Punch",
+		"melee/%s.json" % player.melee.def.id,
+		player.melee.def,
+		MeleeDef.SCHEMA,
+	)
 
 
 func _connect_player() -> void:
@@ -326,7 +430,15 @@ func _step_enemies(delta: float) -> void:
 	swarm.agro_radius = raid_def.agro_radius * run.agro_scale()
 	var radius: float = player.state.def.radius
 	var dashing: bool = player.state.is_dashing()
-	var pull: Vector2 = director.think(delta, player.position, radius, dashing, shots, _screen_rect(), run.threat)
+	var pull: Vector2 = director.think(
+		delta,
+		player.position,
+		radius,
+		dashing,
+		shots,
+		_screen_rect(),
+		run.threat,
+	)
 	if pull != Vector2.ZERO and not player.state.is_dead():
 		player.position = GridMover.move(grid, player.position, pull, radius)
 	_hurt(swarm.step(delta, grid, fields.ground, player.position, radius, fields.air), "swarm")
@@ -391,6 +503,7 @@ func _emit_combat_cues() -> void:
 		CueBus.play(&"enemy_death", at, direction)
 		CueBus.play(&"gore_splat", at, direction)
 		gore.burst(at, direction, def.gibs, swarm.death_types[k])
+		loot.drop_from(def.loot, at, run.threat.value)
 	projectiles.enemy_hits.clear()
 	projectiles.wall_hits.clear()
 	swarm.deaths.clear()
@@ -457,6 +570,8 @@ func _step_gore(delta: float) -> void:
 
 func _on_player_died() -> void:
 	run.died(_last_hurt)
+	_haul_at_end = loot.haul_value()
+	loot.haul.lose()
 
 
 func _check_end() -> void:
@@ -466,9 +581,11 @@ func _check_end() -> void:
 	if run.outcome == "extracted":
 		player.visible = false
 	_hud.set_angered(false)
-	_hud.show_run_end(RunSummary.text(run))
+	if run.outcome == "extracted":
+		_haul_at_end = loot.haul_value()
+	_hud.show_run_end(RunSummary.text(run, loot.haul, loot.catalog, _haul_at_end))
 	if write_run_log and OS.is_debug_build():
-		RunLog.append(run.log_row())
+		RunLog.append(run.log_row(_haul_at_end))
 	run_ended.emit(run.outcome)
 
 
@@ -483,7 +600,10 @@ func _on_cue(id: StringName, _at: Vector2, _direction: Vector2) -> void:
 		return
 	match id:
 		&"ammo_empty":
-			_hud.show_message("OUT OF AMMO - %s" % player.armament.sidearm.display_name.to_upper(), 1.5)
+			_hud.show_message(
+				"OUT OF AMMO - %s" % player.armament.sidearm.display_name.to_upper(),
+				1.5,
+			)
 		&"enemy_death":
 			_hitstop.request(feel.hitstop_kill, feel.hitstop_min_interval)
 		&"melee_hit":

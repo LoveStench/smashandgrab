@@ -33,6 +33,9 @@ These are synthesised in-house with scripts in `tools/` so they stay consistent 
 | Manifest id | Cue or track | Trigger and where used | Length / loop | Format | Status | Replacement notes |
 |---|---|---|---|---|---|---|
 | sfx_rifle_shot | Rifle shot | Each rifle shot (`rifle_shot`), at the muzzle | 0.12 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Punchy and short; 15 per second must not fatigue. -8 dB, 4 voices, 40 ms gap |
+| sfx_smg_shot | SMG shot | Each SMG shot (`smg_shot`), at the muzzle | 0.07 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Light, high, rattly; 20 per second must blur into a buzz without fatigue, clearly thinner than the rifle. -11 dB, 4 voices, 30 ms gap |
+| sfx_shotgun_shot | Shotgun shot | Each shotgun blast (`shotgun_shot`) | 0.5 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Wide, chunky boom with a broad noise burst; about 1.6 per second, punchier and wider than the revolver but shorter tail. -2 dB, 2 voices, 100 ms gap |
+| sfx_weapon_swap | Weapon swap (dev) | The dev key F4 cycles the primary (`weapon_swap`) | 0.11 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Click and clack of a gun being shouldered. Dev-only until loadouts; may be reused for equipping. -8 dB, 1 voice, 100 ms gap |
 | sfx_revolver_shot | Revolver shot | Each revolver shot (`revolver_shot`) | 0.6 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Big, heavy boom with a sharp crack on top and a long low tail; about 1.6 per second, so each one should feel like an event and running dry is audible. -3 dB, 2 voices, 100 ms gap |
 | sfx_ammo_empty | Out of ammo | Primary ammo runs out and the revolver takes over (`ammo_empty`) | 0.07 s, two clicks | WAV 16-bit mono 44.1 kHz | placeholder | Must cut through combat: gameplay-critical feel. -2 dB, 1 voice |
 | sfx_melee_swing | Melee swing | Every melee swing (`melee_swing`) | 0.18 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Whoosh; varies with the melee weapon later |
@@ -73,6 +76,11 @@ These are synthesised in-house with scripts in `tools/` so they stay consistent 
 | sfx_nest_spawn | Nest spawns | A nest spits a round of creatures (`nest_spawn`) | 0.25 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Short wet pop; frequent, so quiet. -10 dB, 3 voices, 200 ms gap |
 | sfx_nest_destroyed | Nest destroyed | A nest dies (big threat bump; big loot later) (`nest_destroyed`) | 1.0 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Heavy collapse and gore patter; a reward sound. -1 dB, 1 voice, 300 ms gap |
 | sfx_pack_alert | Pack alerted | A roaming pack is alerted (and wakes nests near it) (`pack_alert`) | 0.45 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Two chittering calls, the second rising; a group has spotted you. -4 dB, 2 voices, 500 ms gap |
+| sfx_loot_burst | Loot burst | Loot bursts out of a kill, nest or container (`loot_burst`) | 0.28 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | A pop and a patter of small things landing; satisfying, not loud, since kills fire it often. -8 dB, 3 voices, 50 ms gap |
+| sfx_pickup_bits | Bits pickup | Each bits pile reaching the player (`pickup_bits`) | 0.04 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Tiny high tick; rate-limited so a burst becomes a light shimmer, never noise. -16 dB, 3 voices, 40 ms gap |
+| sfx_pickup_power | Run power pickup | Ammo box, stim or grenade picked up (`pickup_power`) | 0.07 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Two quick rising blips; practical, distinct from the bits tick. -10 dB, 2 voices, 60 ms gap |
+| sfx_pickup_item | Item pickup | A common or uncommon take-home item (`pickup_item`) | 0.1 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Two-note chime, a fifth up. -9 dB, 2 voices, 60 ms gap |
+| sfx_pickup_rare | Rare drop sting | A rare or better item reaches the player (`pickup_rare`), with the HUD toast | 0.3 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Three-note rising sting; must cut through combat and feel like a reward. -3 dB, 1 voice, 150 ms gap |
 
 Volumes, voice caps and minimum gaps live in `godot/data/cues.json`; the audio pool enforces them. Placeholders are synthesised by `tools/gen_placeholder_audio.gd`. Sounds are positional (AudioStreamPlayer2D, audible to 900px).
 

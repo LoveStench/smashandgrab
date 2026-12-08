@@ -1,0 +1,13 @@
+{
+	"id": "story_recycle",
+	"name": "story_recycle",
+	"kind": "quest_story",
+	"rarity": "common",
+	"stack": 1,
+	"recycle_bits": 1,
+	"uses": [
+		"quest",
+		"recycle"
+	],
+	"icon": "story_recycle"
+}

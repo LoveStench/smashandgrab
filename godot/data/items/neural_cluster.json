@@ -1,0 +1,14 @@
+{
+	"id": "neural_cluster",
+	"name": "Neural cluster",
+	"kind": "component",
+	"rarity": "rare",
+	"family": "organic",
+	"stack": 50,
+	"recycle_bits": 20,
+	"uses": [
+		"craft",
+		"recycle"
+	],
+	"icon": "neural_cluster"
+}

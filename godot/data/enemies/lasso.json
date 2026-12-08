@@ -16,5 +16,6 @@
 	"shot_speed": 560,
 	"fire_interval": 3.0,
 	"lasso_pull": 190,
-	"lasso_break_damage": 25
+	"lasso_break_damage": 25,
+	"loot": "medium_creature"
 }

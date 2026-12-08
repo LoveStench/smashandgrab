@@ -1,0 +1,13 @@
+{
+	"id": "grenade",
+	"name": "Frag grenade",
+	"kind": "grenade",
+	"rarity": "uncommon",
+	"stack": 9,
+	"recycle_bits": 0,
+	"uses": [
+		"consume"
+	],
+	"icon": "grenade",
+	"power": 1
+}

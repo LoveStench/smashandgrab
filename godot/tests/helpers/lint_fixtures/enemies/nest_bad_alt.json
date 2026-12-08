@@ -1,0 +1,20 @@
+{
+	"id": "nest_bad_alt",
+	"max_health": 320,
+	"radius": 20,
+	"move_speed": 0,
+	"contact_damage": 0,
+	"attack_cooldown": 1.0,
+	"knockback_resist": 1.0,
+	"field": "ground",
+	"behaviour": "nest",
+	"variants": 3,
+	"threat": 6,
+	"gibs": 8,
+	"bulkhead_bash": 0,
+	"nest_spawn": "swarmer",
+	"nest_spawn_interval": 1.6,
+	"nest_spawn_budget": 40,
+	"nest_spawn_alt": "goblin",
+	"nest_spawn_alt_every": 5
+}

@@ -1,0 +1,12 @@
+{
+	"id": "ammo_no_power",
+	"name": "ammo_no_power",
+	"kind": "ammo",
+	"rarity": "common",
+	"stack": 1,
+	"recycle_bits": 1,
+	"uses": [
+		"consume"
+	],
+	"icon": "ammo_no_power"
+}

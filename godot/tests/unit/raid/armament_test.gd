@@ -71,3 +71,22 @@ func test_armament_infinite_never_spends_ammo() -> void:
 		armament.try_fire()
 	assert_int(armament.ammo).is_equal(10)
 	assert_bool(armament.is_on_sidearm()).is_false()
+
+
+func test_armament_set_primary_swaps_and_keeps_pool() -> void:
+	var armament := Armament.new(
+		TestDefs.weapon(),
+		TestDefs.weapon({ "id": "side", "ammo_per_shot": 0 }),
+		50,
+	)
+	var other := TestDefs.weapon({ "id": "other" })
+	armament.set_primary(other)
+	assert_object(armament.primary).is_same(other)
+	assert_int(armament.ammo).is_equal(50)
+
+
+func test_armament_set_primary_null_is_ignored() -> void:
+	var first := TestDefs.weapon()
+	var armament := Armament.new(first, TestDefs.weapon({ "id": "side", "ammo_per_shot": 0 }), 50)
+	armament.set_primary(null)
+	assert_object(armament.primary).is_same(first)

@@ -1,0 +1,13 @@
+{
+	"id": "stim",
+	"name": "Stim",
+	"kind": "stim",
+	"rarity": "uncommon",
+	"stack": 9,
+	"recycle_bits": 0,
+	"uses": [
+		"consume"
+	],
+	"icon": "stim",
+	"power": 1
+}

@@ -1,0 +1,14 @@
+{
+	"id": "tissue_sample",
+	"name": "Tissue sample",
+	"kind": "component",
+	"rarity": "common",
+	"family": "organic",
+	"stack": 50,
+	"recycle_bits": 2,
+	"uses": [
+		"craft",
+		"recycle"
+	],
+	"icon": "tissue_sample"
+}

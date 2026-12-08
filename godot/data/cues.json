@@ -5,6 +5,24 @@
 		"max_voices": 4,
 		"min_interval": 0.04
 	},
+	"smg_shot": {
+		"stream": "res://assets/audio/raid/smg_shot.wav",
+		"volume_db": -11,
+		"max_voices": 4,
+		"min_interval": 0.03
+	},
+	"shotgun_shot": {
+		"stream": "res://assets/audio/raid/shotgun_shot.wav",
+		"volume_db": -2,
+		"max_voices": 2,
+		"min_interval": 0.1
+	},
+	"weapon_swap": {
+		"stream": "res://assets/audio/raid/weapon_swap.wav",
+		"volume_db": -8,
+		"max_voices": 1,
+		"min_interval": 0.1
+	},
 	"revolver_shot": {
 		"stream": "res://assets/audio/raid/revolver_shot.wav",
 		"volume_db": -3,
@@ -244,5 +262,35 @@
 		"volume_db": -4,
 		"max_voices": 2,
 		"min_interval": 0.5
+	},
+	"loot_burst": {
+		"stream": "res://assets/audio/raid/loot_burst.wav",
+		"volume_db": -8,
+		"max_voices": 3,
+		"min_interval": 0.05
+	},
+	"pickup_bits": {
+		"stream": "res://assets/audio/raid/pickup_bits.wav",
+		"volume_db": -16,
+		"max_voices": 3,
+		"min_interval": 0.04
+	},
+	"pickup_power": {
+		"stream": "res://assets/audio/raid/pickup_power.wav",
+		"volume_db": -10,
+		"max_voices": 2,
+		"min_interval": 0.06
+	},
+	"pickup_item": {
+		"stream": "res://assets/audio/raid/pickup_item.wav",
+		"volume_db": -9,
+		"max_voices": 2,
+		"min_interval": 0.06
+	},
+	"pickup_rare": {
+		"stream": "res://assets/audio/raid/pickup_rare.wav",
+		"volume_db": -3,
+		"max_voices": 1,
+		"min_interval": 0.15
 	}
 }

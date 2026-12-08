@@ -35,3 +35,40 @@ func test_game_data_feel_loads_typed_values() -> void:
 
 func test_game_data_weapons_load_knockback() -> void:
 	assert_float(GameData.weapon("rifle").knockback).is_greater(0.0)
+
+
+func test_game_data_shotgun_fires_several_pellets() -> void:
+	assert_int(GameData.weapon("shotgun").pellets).is_greater(1)
+
+
+func test_game_data_weapon_without_pellets_fires_one() -> void:
+	assert_int(GameData.weapon("rifle").pellets).is_equal(1)
+
+
+func test_game_data_smg_shorter_range_and_wider_spread_than_rifle() -> void:
+	var rifle: WeaponDef = GameData.weapon("rifle")
+	var smg: WeaponDef = GameData.weapon("smg")
+	assert_float(smg.max_range).is_less(rifle.max_range)
+	assert_float(smg.spread_degrees).is_greater(rifle.spread_degrees)
+
+
+func test_game_data_catalog_loads_items_and_tables() -> void:
+	var catalog: ItemCatalog = GameData.catalog()
+	assert_object(catalog.item("scrap_plating")).is_not_null()
+	assert_object(catalog.table("crate")).is_not_null()
+	assert_int(catalog.max_components).is_equal(4)
+
+
+func test_game_data_every_enemy_names_a_loot_table() -> void:
+	var catalog: ItemCatalog = GameData.catalog()
+	for id: String in RaidLevel.CREATURES:
+		assert_object(catalog.table(GameData.enemy(id).loot)) \
+				.override_failure_message(id) \
+				.is_not_null()
+
+
+func test_game_data_three_guns_are_take_home_weapons() -> void:
+	var catalog: ItemCatalog = GameData.catalog()
+	for id: String in ["rifle", "smg", "shotgun"]:
+		assert_str(catalog.item(id).kind).is_equal("weapon")
+		assert_object(catalog.item(catalog.item(id).blueprint)).is_not_null()

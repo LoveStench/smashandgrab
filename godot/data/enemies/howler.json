@@ -14,5 +14,6 @@
 	"bulkhead_bash": 1,
 	"scream_charge": 4.0,
 	"scream_threat": 4,
-	"scream_radius": 640
+	"scream_radius": 640,
+	"loot": "medium_creature"
 }

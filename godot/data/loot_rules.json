@@ -1,0 +1,15 @@
+{
+	"magnet_radius": 72,
+	"magnet_radius_min": 32,
+	"magnet_radius_max": 192,
+	"bounce_seconds": 0.35,
+	"bounce_speed_min": 70,
+	"bounce_speed_max": 150,
+	"bounce_drag": 6,
+	"pull_accel": 2400,
+	"pull_speed": 600,
+	"pickup_reach": 12,
+	"ground_cap": 500,
+	"merge_radius": 16,
+	"bits_chips_max": 3
+}

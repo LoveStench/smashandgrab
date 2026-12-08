@@ -1,0 +1,120 @@
+class_name ItemDef
+extends RefCounted
+## One item from data/items/<id>.json (DESIGN §9, Draft 17). Rarity is fixed
+## on the definition: stacks key on the id alone. Run power (bits, ammo,
+## stims, grenades) applies on pickup and never becomes a carried instance;
+## everything else is take-home loot sorted on the pod screen.
+
+const RUN_POWER_KINDS: Array[String] = ["bits", "ammo", "stim", "grenade"]
+const TAKE_HOME_KINDS: Array[String] = ["component", "weapon", "blueprint", "quest_story"]
+const KINDS: Array[String] = [
+	"bits",
+	"ammo",
+	"stim",
+	"grenade",
+	"component",
+	"weapon",
+	"blueprint",
+	"quest_story",
+]
+const FAMILIES: Array[String] = ["mechanical", "chemical", "organic", "precious"]
+## What the game uses an item for; every item names at least one.
+const USES: Array[String] = ["craft", "quest", "unlock", "recycle", "consume", "equip"]
+const SCHEMA := {
+	"id": { "type": TYPE_STRING },
+	"name": { "type": TYPE_STRING },
+	"kind": { "type": TYPE_STRING, "values": KINDS },
+	"rarity": { "type": TYPE_STRING, "values": Rarity.NAMES },
+	"family": { "type": TYPE_STRING, "values": FAMILIES, "optional": true },
+	"stack": { "type": TYPE_INT, "min": 1.0, "max": 99999.0 },
+	"recycle_bits": { "type": TYPE_INT, "min": 0.0, "max": 100000.0 },
+	"uses": { "type": TYPE_ARRAY, "values": USES, "min_items": 1 },
+	"icon": { "type": TYPE_STRING },
+	"power": { "type": TYPE_FLOAT, "min": 0.0, "max": 10000.0, "optional": true },
+	"weapon": { "type": TYPE_STRING, "optional": true },
+	"blueprint": { "type": TYPE_STRING, "optional": true },
+	"recipe": { "type": TYPE_DICTIONARY, "optional": true },
+	"unlocks": { "type": TYPE_STRING, "optional": true },
+}
+
+var id: String = ""
+var name: String = ""
+var kind: String = ""
+var rarity: String = "common"
+var tier: int = 0
+var family: String = ""
+var stack: int = 1
+## Bits per unit when recycled on the pod screen.
+var recycle_bits: int = 0
+var uses: PackedStringArray = PackedStringArray()
+## Icon id in the loot icon atlas.
+var icon: String = ""
+## Run power per unit: rounds per ammo box, stims, grenades, bits.
+var power: float = 0.0
+## Weapons: the data/weapons file, the blueprint item, and component id -> count.
+var weapon: String = ""
+var blueprint: String = ""
+var recipe: Dictionary = { }
+## Blueprints: the item id they let the player craft.
+var unlocks: String = ""
+
+
+static func from_dict(data: Dictionary) -> ItemDef:
+	var def := ItemDef.new()
+	var plain: Dictionary = data.duplicate()
+	def.uses = PackedStringArray(plain.get("uses", []))
+	plain.erase("uses")
+	DataSchema.apply(def, plain)
+	def.tier = maxi(Rarity.index(def.rarity), 0)
+	return def
+
+
+func is_run_power() -> bool:
+	return RUN_POWER_KINDS.has(kind)
+
+
+func recyclable() -> bool:
+	return uses.has("recycle") and kind != "quest_story"
+
+
+## Rules the schema cannot express, for one file; one message per problem.
+static func cross_check(data: Dictionary) -> PackedStringArray:
+	var problems := PackedStringArray()
+	var kind_name: String = data.get("kind", "")
+	var item_uses: Array = data.get("uses", [])
+	if RUN_POWER_KINDS.has(kind_name):
+		if float(data.get("power", 0.0)) <= 0.0:
+			problems.append("run power '%s' needs 'power' above 0" % kind_name)
+		if not item_uses.has("consume"):
+			problems.append("run power '%s' needs the use 'consume'" % kind_name)
+	elif item_uses.has("consume"):
+		problems.append("only run power can have the use 'consume'")
+	_check_kind_fields(data, kind_name, problems)
+	return problems
+
+
+static func _check_kind_fields(
+	data: Dictionary,
+	kind_name: String,
+	problems: PackedStringArray,
+) -> void:
+	if kind_name == "component" and not data.has("family"):
+		problems.append("a component needs a 'family'")
+	if kind_name == "weapon":
+		for field: String in ["weapon", "blueprint", "recipe"]:
+			if not data.has(field):
+				problems.append("a weapon needs '%s'" % field)
+		for component: Variant in (data.get("recipe", { }) as Dictionary):
+			var amount: Variant = data["recipe"][component]
+			if (
+				typeof(amount) != TYPE_FLOAT or float(amount) < 1.0
+				or float(amount) != floorf(amount)
+			):
+				problems.append(
+					"recipe count for '%s' must be a whole number of at least 1" % component
+				)
+	if kind_name == "blueprint" and not data.has("unlocks"):
+		problems.append("a blueprint needs 'unlocks' (the item it crafts)")
+	if kind_name == "quest_story":
+		if (data.get("uses", []) as Array).has("recycle") or int(data.get("recycle_bits", 0)) != 0:
+			problems.append("a story quest item cannot be recycled")

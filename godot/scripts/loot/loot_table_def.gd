@@ -1,0 +1,116 @@
+class_name LootTableDef
+extends RefCounted
+## One loot table from data/loot/<id>.json (DESIGN §9, Draft 17). Bits roll
+## on their own (every table must be able to drop them). Then `rolls` item
+## rolls, each happening with `roll_chance`: a rarity is picked from weights
+## blended between rarity_low (0% threat) and rarity_high (100% threat), then
+## an entry of that rarity by weight. `guaranteed` makes the first roll
+## always happen and be at least that rarity.
+
+const SCHEMA := {
+	"id": { "type": TYPE_STRING },
+	"bits_chance": { "type": TYPE_FLOAT, "min": 0.0, "max": 1.0 },
+	"bits_min": { "type": TYPE_INT, "min": 0.0, "max": 10000.0 },
+	"bits_max": { "type": TYPE_INT, "min": 0.0, "max": 10000.0 },
+	"rolls": { "type": TYPE_INT, "min": 0.0, "max": 20.0 },
+	"roll_chance": { "type": TYPE_FLOAT, "min": 0.0, "max": 1.0 },
+	"guaranteed": { "type": TYPE_STRING, "values": Rarity.NAMES, "optional": true },
+	"rarity_low": { "type": TYPE_DICTIONARY },
+	"rarity_high": { "type": TYPE_DICTIONARY },
+	"entries": { "type": TYPE_ARRAY, "min_items": 1 },
+}
+const ENTRY_FIELDS: Array[String] = ["item", "weight", "min", "max"]
+
+var id: String = ""
+var bits_chance: float = 1.0
+var bits_min: int = 1
+var bits_max: int = 1
+var rolls: int = 1
+var roll_chance: float = 1.0
+## Tier index of the guaranteed first roll, or -1.
+var guaranteed: int = -1
+## Weight per rarity tier (Rarity.NAMES order) at 0% and 100% threat.
+var rarity_low := PackedFloat32Array()
+var rarity_high := PackedFloat32Array()
+var entry_items := PackedStringArray()
+var entry_weights := PackedFloat32Array()
+var entry_min := PackedInt32Array()
+var entry_max := PackedInt32Array()
+
+
+static func from_dict(data: Dictionary) -> LootTableDef:
+	var def := LootTableDef.new()
+	def.id = data.get("id", "")
+	def.bits_chance = float(data.get("bits_chance", 0.0))
+	def.bits_min = int(data.get("bits_min", 0))
+	def.bits_max = int(data.get("bits_max", 0))
+	def.rolls = int(data.get("rolls", 0))
+	def.roll_chance = float(data.get("roll_chance", 0.0))
+	def.guaranteed = Rarity.index(data.get("guaranteed", ""))
+	def.rarity_low = _weights(data.get("rarity_low", { }))
+	def.rarity_high = _weights(data.get("rarity_high", { }))
+	for entry: Variant in data.get("entries", []):
+		if typeof(entry) == TYPE_DICTIONARY:
+			def.entry_items.append(str(entry.get("item", "")))
+			def.entry_weights.append(float(entry.get("weight", 0.0)))
+			def.entry_min.append(int(entry.get("min", 1)))
+			def.entry_max.append(int(entry.get("max", 1)))
+	return def
+
+
+static func _weights(by_name: Dictionary) -> PackedFloat32Array:
+	var weights := PackedFloat32Array()
+	weights.resize(Rarity.NAMES.size())
+	for tier: int in Rarity.NAMES.size():
+		weights[tier] = maxf(float(by_name.get(Rarity.NAMES[tier], 0.0)), 0.0)
+	return weights
+
+
+## Rules the schema cannot express, for one file; one message per problem.
+static func cross_check(data: Dictionary) -> PackedStringArray:
+	var problems := PackedStringArray()
+	if float(data.get("bits_chance", 0.0)) <= 0.0 or int(data.get("bits_max", 0)) < 1:
+		problems.append(
+			"every loot table must be able to drop bits (bits_chance and bits_max above 0)"
+		)
+	if int(data.get("bits_max", 0)) < int(data.get("bits_min", 0)):
+		problems.append("bits_max must be at least bits_min")
+	for field: String in ["rarity_low", "rarity_high"]:
+		_check_weights(field, data.get(field, { }), problems)
+	var entries: Variant = data.get("entries", [])
+	if typeof(entries) == TYPE_ARRAY:
+		for k: int in (entries as Array).size():
+			_check_entry(k, entries[k], problems)
+	return problems
+
+
+static func _check_weights(field: String, weights: Variant, problems: PackedStringArray) -> void:
+	if typeof(weights) != TYPE_DICTIONARY:
+		return
+	var total: float = 0.0
+	for tier_name: Variant in weights:
+		if Rarity.index(str(tier_name)) < 0:
+			problems.append("%s: unknown rarity '%s'" % [field, tier_name])
+		elif typeof(weights[tier_name]) != TYPE_FLOAT or float(weights[tier_name]) < 0.0:
+			problems.append(
+				"%s: weight for '%s' must be a number of at least 0" % [field, tier_name]
+			)
+		else:
+			total += float(weights[tier_name])
+	if total <= 0.0:
+		problems.append("%s: weights must add up to more than 0" % field)
+
+
+static func _check_entry(k: int, entry: Variant, problems: PackedStringArray) -> void:
+	if typeof(entry) != TYPE_DICTIONARY:
+		problems.append("entry %d must be an object" % k)
+		return
+	for field: Variant in entry:
+		if not ENTRY_FIELDS.has(field):
+			problems.append("entry %d: unknown field '%s'" % [k, field])
+	if str(entry.get("item", "")).is_empty():
+		problems.append("entry %d needs an 'item'" % k)
+	if float(entry.get("weight", 0.0)) <= 0.0:
+		problems.append("entry %d: weight must be above 0" % k)
+	if int(entry.get("min", 1)) < 1 or int(entry.get("max", 1)) < int(entry.get("min", 1)):
+		problems.append("entry %d: needs 1 <= min <= max" % k)

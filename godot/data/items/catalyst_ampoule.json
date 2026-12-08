@@ -1,0 +1,14 @@
+{
+	"id": "catalyst_ampoule",
+	"name": "Catalyst ampoule",
+	"kind": "component",
+	"rarity": "uncommon",
+	"family": "chemical",
+	"stack": 50,
+	"recycle_bits": 6,
+	"uses": [
+		"craft",
+		"recycle"
+	],
+	"icon": "catalyst_ampoule"
+}

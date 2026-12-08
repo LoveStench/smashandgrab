@@ -1,0 +1,74 @@
+extends GdUnitTestSuite
+
+
+func _data(overrides: Dictionary = { }) -> Dictionary:
+	var data := {
+		"id": "t",
+		"bits_chance": 1.0,
+		"bits_min": 1.0,
+		"bits_max": 3.0,
+		"rolls": 2.0,
+		"roll_chance": 0.5,
+		"rarity_low": { "common": 3.0, "rare": 1.0 },
+		"rarity_high": { "common": 1.0, "rare": 3.0 },
+		"entries": [{ "item": "a", "weight": 2.0, "min": 1.0, "max": 2.0 }],
+	}
+	data.merge(overrides, true)
+	return data
+
+
+func test_loot_table_valid_data_has_no_problems() -> void:
+	assert_array(Array(DataSchema.validate(_data(), LootTableDef.SCHEMA))).is_empty()
+	assert_array(Array(LootTableDef.cross_check(_data()))).is_empty()
+
+
+func test_loot_table_from_dict_reads_weights_by_tier() -> void:
+	var def := LootTableDef.from_dict(_data())
+	assert_float(def.rarity_low[Rarity.COMMON]).is_equal(3.0)
+	assert_float(def.rarity_low[Rarity.UNCOMMON]).is_equal(0.0)
+	assert_float(def.rarity_high[Rarity.RARE]).is_equal(3.0)
+
+
+func test_loot_table_from_dict_reads_entries() -> void:
+	var def := LootTableDef.from_dict(_data())
+	assert_array(Array(def.entry_items)).is_equal(["a"])
+	assert_int(def.entry_max[0]).is_equal(2)
+	assert_int(def.guaranteed).is_equal(-1)
+
+
+func test_loot_table_guaranteed_reads_tier() -> void:
+	assert_int(LootTableDef.from_dict(_data({ "guaranteed": "uncommon" })).guaranteed).is_equal(
+		Rarity.UNCOMMON
+	)
+
+
+func test_loot_table_zero_bits_chance_is_rejected() -> void:
+	assert_array(Array(LootTableDef.cross_check(_data({ "bits_chance": 0.0 })))).contains(
+		["every loot table must be able to drop bits (bits_chance and bits_max above 0)"]
+	)
+
+
+func test_loot_table_bits_max_below_min_is_rejected() -> void:
+	assert_array(Array(LootTableDef.cross_check(_data({ "bits_min": 5.0 })))).contains(
+		["bits_max must be at least bits_min"]
+	)
+
+
+func test_loot_table_all_zero_weights_rejected() -> void:
+	assert_array(Array(LootTableDef.cross_check(_data({ "rarity_low": { "common": 0.0 } })))).contains(
+		["rarity_low: weights must add up to more than 0"]
+	)
+
+
+func test_loot_table_entry_bad_range_rejected() -> void:
+	var entries: Array = [{ "item": "a", "weight": 1.0, "min": 3.0, "max": 2.0 }]
+	assert_array(Array(LootTableDef.cross_check(_data({ "entries": entries })))).contains(
+		["entry 0: needs 1 <= min <= max"]
+	)
+
+
+func test_loot_table_entry_unknown_field_rejected() -> void:
+	var entries: Array = [{ "item": "a", "weight": 1.0, "min": 1.0, "max": 1.0, "wieght": 2.0 }]
+	assert_array(Array(LootTableDef.cross_check(_data({ "entries": entries })))).contains(
+		["entry 0: unknown field 'wieght'"]
+	)

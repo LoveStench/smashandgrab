@@ -1,0 +1,118 @@
+class_name ItemCatalog
+extends RefCounted
+## Every item and loot table under a data root, plus the crafting limits
+## (crafting.json). check() holds the rules that span files (DESIGN §9 and
+## the CLAUDE.md craftable rule): loot entries name real items; each weapon
+## has its weapon file, a blueprint that unlocks it and a recipe of
+## min_components..max_components components; every component drops from at
+## least one loot table.
+
+const CRAFTING_SCHEMA := {
+	"min_components": { "type": TYPE_INT, "min": 1.0, "max": 16.0 },
+	"max_components": { "type": TYPE_INT, "min": 1.0, "max": 16.0 },
+}
+
+var items: Dictionary[String, ItemDef] = { }
+var tables: Dictionary[String, LootTableDef] = { }
+var min_components: int = 2
+var max_components: int = 4
+var _root: String = ""
+
+
+## Loads everything under `root` (no validation; the lint and GameData
+## validate each file). Problems reading files go into `errors`.
+static func load_from(root: String, errors: PackedStringArray) -> ItemCatalog:
+	var catalog := ItemCatalog.new()
+	catalog._root = root
+	for path: String in _json_in(root.path_join("items")):
+		var def := ItemDef.from_dict(GameData.read_json(path, errors))
+		catalog.items[def.id] = def
+	for path: String in _json_in(root.path_join("loot")):
+		var table := LootTableDef.from_dict(GameData.read_json(path, errors))
+		catalog.tables[table.id] = table
+	var crafting_path: String = root.path_join("crafting.json")
+	if FileAccess.file_exists(crafting_path):
+		var crafting: Dictionary = GameData.read_json(crafting_path, errors)
+		catalog.min_components = int(crafting.get("min_components", 2))
+		catalog.max_components = int(crafting.get("max_components", 4))
+	return catalog
+
+
+func item(item_id: String) -> ItemDef:
+	return items.get(item_id)
+
+
+func table(table_id: String) -> LootTableDef:
+	return tables.get(table_id)
+
+
+## Cross-file problems, as "items/<id>.json: ..." lines.
+func check() -> PackedStringArray:
+	var problems := PackedStringArray()
+	var dropped: Dictionary = _dropped_items(problems)
+	for def: ItemDef in items.values():
+		var where: String = "items/%s.json" % def.id
+		if def.kind == "weapon":
+			_check_weapon(def, where, dropped, problems)
+		elif def.kind == "blueprint":
+			var target: ItemDef = item(def.unlocks)
+			if target == null or target.kind != "weapon" or target.blueprint != def.id:
+				problems.append(
+					"%s: unlocks '%s', which is not a weapon naming this blueprint"
+					% [where, def.unlocks]
+				)
+		elif def.kind == "component" and not dropped.has(def.id):
+			problems.append("%s: component is in no loot table" % where)
+	return problems
+
+
+## Item ids any loot table can drop; reports entries naming unknown items.
+func _dropped_items(problems: PackedStringArray) -> Dictionary:
+	var dropped: Dictionary = { }
+	for table_def: LootTableDef in tables.values():
+		for item_id: String in table_def.entry_items:
+			if items.has(item_id):
+				dropped[item_id] = true
+			else:
+				problems.append(
+					"loot/%s.json: entry item '%s' has no item file" % [table_def.id, item_id]
+				)
+	return dropped
+
+
+func _check_weapon(
+	def: ItemDef,
+	where: String,
+	dropped: Dictionary,
+	problems: PackedStringArray,
+) -> void:
+	if not FileAccess.file_exists(_root.path_join("weapons").path_join("%s.json" % def.weapon)):
+		problems.append("%s: weapon '%s' has no weapons file" % [where, def.weapon])
+	var print_def: ItemDef = item(def.blueprint)
+	if print_def == null or print_def.kind != "blueprint" or print_def.unlocks != def.id:
+		problems.append(
+			"%s: blueprint '%s' is missing or does not unlock this weapon" % [where, def.blueprint]
+		)
+	var parts: int = def.recipe.size()
+	if parts < min_components or parts > max_components:
+		problems.append(
+			"%s: recipe has %d components (allowed %d-%d)"
+			% [where, parts, min_components, max_components]
+		)
+	for component: String in def.recipe:
+		var part: ItemDef = item(component)
+		if part == null or part.kind != "component":
+			problems.append("%s: recipe part '%s' is not a component" % [where, component])
+		elif not dropped.has(component):
+			problems.append("%s: recipe part '%s' is in no loot table" % [where, component])
+
+
+static func _json_in(folder: String) -> PackedStringArray:
+	var found := PackedStringArray()
+	var dir := DirAccess.open(folder)
+	if dir == null:
+		return found
+	for file: String in dir.get_files():
+		if file.get_extension() == "json":
+			found.append(folder.path_join(file))
+	return found

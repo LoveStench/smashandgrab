@@ -1,0 +1,14 @@
+{
+	"id": "lonely_part",
+	"name": "lonely_part",
+	"kind": "component",
+	"rarity": "common",
+	"stack": 1,
+	"recycle_bits": 1,
+	"uses": [
+		"craft",
+		"recycle"
+	],
+	"icon": "lonely_part",
+	"family": "organic"
+}

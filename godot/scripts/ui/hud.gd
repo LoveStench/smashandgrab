@@ -6,6 +6,7 @@ extends CanvasLayer
 ## final HUD art is made in-house later (see art bible).
 
 const OXYGEN_BLINK_HZ := 2.0
+const TOAST_SECONDS := 2.0
 
 @onready var _health: Label = $Health
 @onready var _weapon: Label = $Weapon
@@ -19,10 +20,15 @@ const OXYGEN_BLINK_HZ := 2.0
 @onready var _vignette: AngeredVignette = $Vignette
 @onready var _run_end: PanelContainer = $RunEnd
 @onready var _run_end_text: Label = $RunEnd/Text
+@onready var _bits: Label = $Bits
+@onready var _haul: Label = $Haul
+@onready var _toast: Label = $Toast
+@onready var _kit: Label = $Kit
 
 var _message_time: float = 0.0
 var _oxygen_low: bool = false
 var _time: float = 0.0
+var _toast_time: float = 0.0
 
 
 func set_health(health: float, max_health: float) -> void:
@@ -32,6 +38,36 @@ func set_health(health: float, max_health: float) -> void:
 func set_weapon(weapon_name: String, ammo: int, on_sidearm: bool) -> void:
 	var infinite: bool = on_sidearm or ammo < 0
 	_weapon.text = "%s  %s" % [weapon_name.to_upper(), "INF" if infinite else str(ammo)]
+
+
+## Carried bits (spendable now) and the haul's total value.
+func set_haul(bits: int, value: int) -> void:
+	_bits.visible = true
+	_haul.visible = true
+	_bits.text = "BITS %d" % bits
+	_haul.text = "HAUL %d" % value
+
+
+## Stims and grenades carried (Q and G).
+func set_kit(stims: int, grenades: int) -> void:
+	_kit.visible = true
+	_kit.text = "STIM %d   GRENADE %d" % [stims, grenades]
+
+
+## A short pickup notice ("+ GYRO CORE") in the item's rarity colour.
+func show_toast(item_name: String, colour: Color) -> void:
+	_toast.text = "+ %s" % item_name.to_upper()
+	_toast.modulate = colour
+	_toast.visible = true
+	_toast_time = TOAST_SECONDS
+
+
+func toast_text() -> String:
+	return _toast.text if _toast.visible else ""
+
+
+func haul_text() -> String:
+	return "%s  %s" % [_bits.text, _haul.text] if _haul.visible else ""
 
 
 func set_debug(text: String) -> void:
@@ -47,7 +83,11 @@ func show_message(text: String, seconds: float) -> void:
 func set_threat(value: float, warning: float, angered: float) -> void:
 	_gauge.visible = true
 	_threat_label.visible = true
-	_gauge.set_threat(value / ThreatMeter.FULL, warning / ThreatMeter.FULL, angered / ThreatMeter.FULL)
+	_gauge.set_threat(
+		value / ThreatMeter.FULL,
+		warning / ThreatMeter.FULL,
+		angered / ThreatMeter.FULL,
+	)
 
 
 func set_oxygen(seconds_left: float, low: bool) -> void:
@@ -101,6 +141,9 @@ func message_text() -> String:
 func _process(delta: float) -> void:
 	_time += delta
 	_blink_oxygen()
+	if _toast_time > 0.0:
+		_toast_time -= delta
+		_toast.visible = _toast_time > 0.0
 	if _message_time > 0.0:
 		_message_time -= delta
 		if _message_time <= 0.0:

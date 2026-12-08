@@ -9,11 +9,21 @@ var _type_of: Dictionary[String, int] = { "test_enemy": 0 }
 
 
 func before_test() -> void:
+	_type_of = { "test_enemy": 0 }
 	_swarm = SwarmSim.new(TestDefs.enemy(), 64, Vector2(4000, 4000))
-	_swarm.add_type(TestDefs.enemy({
-		"id": "nest", "behaviour": "nest", "move_speed": 0.0, "radius": 20.0,
-		"nest_spawn": "test_enemy", "nest_spawn_interval": 1.0, "nest_spawn_budget": 5,
-	}))
+	_swarm.add_type(
+		TestDefs.enemy(
+			{
+				"id": "nest",
+				"behaviour": "nest",
+				"move_speed": 0.0,
+				"radius": 20.0,
+				"nest_spawn": "test_enemy",
+				"nest_spawn_interval": 1.0,
+				"nest_spawn_budget": 5,
+			}
+		)
+	)
 	_nests = NestBehaviour.new(1)
 
 
@@ -76,7 +86,7 @@ func test_nest_spawned_creatures_are_awake() -> void:
 
 
 func test_nest_unknown_spawn_id_spawns_nothing() -> void:
-	_type_of = {}
+	_type_of = { }
 	_swarm.spawn(Vector2(500, 500), 1, true)
 	_run(Vector2(600, 500), 3.0)
 	assert_int(_spawned()).is_equal(0)
@@ -99,3 +109,52 @@ func test_nest_is_not_moved_by_the_swarm() -> void:
 	field.build(RoomGrid.world_to_cell(Vector2(600, 500)))
 	TestDefs.run_swarm(_swarm, grid, field, Vector2(600, 500), 30)
 	assert_vector(_swarm.positions[0]).is_equal(Vector2(500, 500))
+
+
+func test_nest_alt_spawn_every_fifth_is_alt() -> void:
+	var alt_type: int = _swarm.add_type(TestDefs.enemy({ "id": "alt" }))
+	var nest: int = _swarm.add_type(
+		TestDefs.enemy(
+			{
+				"id": "nest",
+				"behaviour": "nest",
+				"move_speed": 0.0,
+				"radius": 20.0,
+				"nest_spawn": "test_enemy",
+				"nest_spawn_interval": 0.1,
+				"nest_spawn_budget": 10,
+				"nest_spawn_alt": "alt",
+				"nest_spawn_alt_every": 5,
+			}
+		)
+	)
+	var types: Dictionary[String, int] = { "test_enemy": 0, "alt": alt_type }
+	_swarm.spawn(Vector2(500, 500), nest, true)
+	for k: int in 120:
+		_nests.step(_swarm, TICK, Vector2(600, 500), RANGE, 0.0, types)
+	var alts: int = 0
+	for i: int in _swarm.count:
+		alts += 1 if _swarm.types[i] == alt_type else 0
+	assert_int(_swarm.count - 1).is_equal(10)
+	assert_int(alts).is_equal(2)
+
+
+func test_nest_alt_spawn_unknown_type_falls_back_to_main() -> void:
+	var nest: int = _swarm.add_type(
+		TestDefs.enemy(
+			{
+				"id": "nest",
+				"behaviour": "nest",
+				"move_speed": 0.0,
+				"radius": 20.0,
+				"nest_spawn": "test_enemy",
+				"nest_spawn_interval": 0.1,
+				"nest_spawn_budget": 5,
+				"nest_spawn_alt": "missing",
+				"nest_spawn_alt_every": 1,
+			}
+		)
+	)
+	_swarm.spawn(Vector2(500, 500), nest, true)
+	_run(Vector2(600, 500), 2.0)
+	assert_int(_swarm.count - 1).is_equal(5)

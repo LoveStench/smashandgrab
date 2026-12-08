@@ -87,3 +87,26 @@ func test_enemy_cross_check_chase_needs_no_ranged_fields() -> void:
 
 func test_enemy_cross_check_ranged_missing_fields_reports_each() -> void:
 	assert_int(EnemyDef.cross_check({ "behaviour": "hold_at_range" }).size()).is_equal(4)
+
+
+const ARRAY_SCHEMA := { "tags": { "type": TYPE_ARRAY, "values": ["x", "y"], "min_items": 1 } }
+
+
+func test_validate_array_of_allowed_items_is_fine() -> void:
+	assert_array(Array(DataSchema.validate({ "tags": ["x", "y"] }, ARRAY_SCHEMA))).is_empty()
+
+
+func test_validate_array_not_an_array_is_rejected() -> void:
+	assert_str(DataSchema.validate({ "tags": "x" }, ARRAY_SCHEMA)[0]).contains("must be an array")
+
+
+func test_validate_array_too_few_items_is_rejected() -> void:
+	assert_str(DataSchema.validate({ "tags": [] }, ARRAY_SCHEMA)[0]).contains(
+		"needs at least 1 item"
+	)
+
+
+func test_validate_array_item_outside_values_lists_them() -> void:
+	assert_str(DataSchema.validate({ "tags": ["z"] }, ARRAY_SCHEMA)[0]).contains(
+		"items must be among x, y (got 'z')"
+	)

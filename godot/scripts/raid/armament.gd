@@ -48,5 +48,12 @@ func try_fire() -> WeaponDef:
 	return weapon
 
 
+## Swaps the primary weapon (dev cycling until loadouts exist); keeps the pool.
+func set_primary(weapon: WeaponDef) -> void:
+	if weapon != null:
+		primary = weapon
+		_cooldown = minf(_cooldown, 0.0)
+
+
 func add_ammo(amount: int) -> void:
 	ammo += maxi(amount, 0)

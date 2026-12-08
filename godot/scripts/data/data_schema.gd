@@ -2,8 +2,9 @@ class_name DataSchema
 extends RefCounted
 ## Validates a parsed JSON dictionary against a field schema.
 ## A schema maps field name -> rule: {"type": TYPE_STRING | TYPE_FLOAT | TYPE_INT
-## | TYPE_DICTIONARY, "min": float, "max": float, "optional": bool, "values":
-## Array[String] (allowed strings)}.
+## | TYPE_DICTIONARY | TYPE_ARRAY, "min": float, "max": float, "optional": bool,
+## "values": Array[String] (allowed strings, or allowed array items),
+## "min_items": int (arrays)}.
 ## JSON numbers parse as floats, so TYPE_INT accepts floats with no fraction.
 ## Unknown fields are errors, to catch typos.
 
@@ -37,9 +38,24 @@ static func _check_value(value: Variant, rule: Dictionary) -> String:
 			return ""
 		TYPE_DICTIONARY:
 			return "" if typeof(value) == TYPE_DICTIONARY else "must be an object"
+		TYPE_ARRAY:
+			return _check_array(value, rule)
 		TYPE_FLOAT, TYPE_INT:
 			return _check_number(value, rule, wanted == TYPE_INT)
 	return "has an unsupported schema type"
+
+
+static func _check_array(value: Variant, rule: Dictionary) -> String:
+	if typeof(value) != TYPE_ARRAY:
+		return "must be an array"
+	var items: Array = value
+	if items.size() < int(rule.get("min_items", 0)):
+		return "needs at least %d item(s)" % int(rule["min_items"])
+	if rule.has("values"):
+		for item: Variant in items:
+			if not (rule["values"] as Array).has(item):
+				return "items must be among %s (got '%s')" % [", ".join(rule["values"]), item]
+	return ""
 
 
 static func _check_number(value: Variant, rule: Dictionary, whole: bool) -> String:

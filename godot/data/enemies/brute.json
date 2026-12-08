@@ -11,5 +11,6 @@
 	"variants": 3,
 	"threat": 3,
 	"gibs": 6,
-	"bulkhead_bash": 4
+	"bulkhead_bash": 4,
+	"loot": "brute"
 }

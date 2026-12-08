@@ -1,0 +1,14 @@
+{
+	"id": "scrap_plating",
+	"name": "Scrap plating",
+	"kind": "component",
+	"rarity": "common",
+	"family": "mechanical",
+	"stack": 50,
+	"recycle_bits": 2,
+	"uses": [
+		"craft",
+		"recycle"
+	],
+	"icon": "scrap_plating"
+}

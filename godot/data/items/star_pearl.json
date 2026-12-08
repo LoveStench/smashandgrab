@@ -1,0 +1,14 @@
+{
+	"id": "star_pearl",
+	"name": "Star pearl",
+	"kind": "component",
+	"rarity": "epic",
+	"family": "precious",
+	"stack": 50,
+	"recycle_bits": 90,
+	"uses": [
+		"craft",
+		"recycle"
+	],
+	"icon": "star_pearl"
+}

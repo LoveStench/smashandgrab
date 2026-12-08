@@ -8,6 +8,8 @@ const FOLDER_SCHEMAS := {
 	"enemies": EnemyDef.SCHEMA,
 	"weapons": WeaponDef.SCHEMA,
 	"melee": MeleeDef.SCHEMA,
+	"items": ItemDef.SCHEMA,
+	"loot": LootTableDef.SCHEMA,
 }
 
 
@@ -15,6 +17,8 @@ static func lint(root: String) -> PackedStringArray:
 	var errors := PackedStringArray()
 	for path: String in _json_files(root):
 		_lint_file(root, path, errors)
+	if DirAccess.dir_exists_absolute(root.path_join("items")):
+		_add(errors, root, ItemCatalog.load_from(root, errors).check())
 	return errors
 
 
@@ -32,6 +36,10 @@ static func _lint_file(root: String, path: String, errors: PackedStringArray) ->
 	elif relative == "raid.json":
 		_add(errors, path, DataSchema.validate(data, RaidDef.SCHEMA))
 		_check_enemy_ref(root, path, "pack_creature", data, errors)
+	elif relative == "loot_rules.json":
+		_add(errors, path, DataSchema.validate(data, LootRulesDef.SCHEMA))
+	elif relative == "crafting.json":
+		_add(errors, path, DataSchema.validate(data, ItemCatalog.CRAFTING_SCHEMA))
 	elif relative == "cues.json":
 		_lint_cues(path, data, errors)
 	elif FOLDER_SCHEMAS.has(folder):
@@ -39,6 +47,12 @@ static func _lint_file(root: String, path: String, errors: PackedStringArray) ->
 		if folder == "enemies":
 			_add(errors, path, EnemyDef.cross_check(data))
 			_check_enemy_ref(root, path, "nest_spawn", data, errors)
+			_check_enemy_ref(root, path, "nest_spawn_alt", data, errors)
+			_check_loot_ref(root, path, data, errors)
+		elif folder == "items":
+			_add(errors, path, ItemDef.cross_check(data))
+		elif folder == "loot":
+			_add(errors, path, LootTableDef.cross_check(data))
 		if data.get("id", "") != relative.get_file().get_basename():
 			errors.append("%s: id '%s' must match the file name" % [path, data.get("id", "")])
 	else:
@@ -71,6 +85,20 @@ static func _check_enemy_ref(
 		return
 	if not FileAccess.file_exists(root.path_join("enemies").path_join("%s.json" % id)):
 		errors.append("%s: %s '%s' has no enemy file" % [path, field, id])
+
+
+## Every enemy names a loot table that exists (bits drop from every source).
+static func _check_loot_ref(
+	root: String,
+	path: String,
+	data: Dictionary,
+	errors: PackedStringArray,
+) -> void:
+	var id: String = str(data.get("loot", ""))
+	if id.is_empty():
+		errors.append("%s: enemy needs a 'loot' table (bits drop from every source)" % path)
+	elif not FileAccess.file_exists(root.path_join("loot").path_join("%s.json" % id)):
+		errors.append("%s: loot '%s' has no loot table file" % [path, id])
 
 
 static func _lint_cues(path: String, data: Dictionary, errors: PackedStringArray) -> void:

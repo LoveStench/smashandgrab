@@ -45,6 +45,12 @@ var variants := PackedByteArray()
 ## Seed for variant rolls (the level seed), so one seed gives one look.
 var variant_seed: int = 0
 var awake := PackedByteArray()
+## Where each enemy was placed, and whether it mills about there while
+## asleep (IdleBehaviour); its current idle goal and time left on it.
+var homes := PackedVector2Array()
+var idles := PackedByteArray()
+var idle_targets := PackedVector2Array()
+var idle_timers := PackedFloat32Array()
 ## Sleepers wake within this distance of the player.
 var agro_radius: float = INF
 ## Where enemies woke this step (for the aggro cue). The caller clears it.
@@ -84,6 +90,10 @@ func _init(def: EnemyDef, max_enemies: int, area: Vector2) -> void:
 	variants.resize(capacity)
 	_anchored.resize(capacity)
 	awake.resize(capacity)
+	homes.resize(capacity)
+	idles.resize(capacity)
+	idle_targets.resize(capacity)
+	idle_timers.resize(capacity)
 	ranged.resize(capacity)
 	holding.resize(capacity)
 	ability_state.resize(capacity)
@@ -147,6 +157,10 @@ func spawn(at: Vector2, type: int = 0, is_awake: bool = true) -> int:
 	_next_id += 1
 	_anchored[i] = 1 if def.is_anchored() else 0
 	awake[i] = 1 if is_awake else 0
+	homes[i] = at
+	idles[i] = 0
+	idle_targets[i] = at
+	idle_timers[i] = 0.0
 	_radius[i] = def.radius
 	_air[i] = 1 if def.flies() else 0
 	ranged[i] = 1 if def.is_ranged() else 0
@@ -233,10 +247,22 @@ func step(
 			_wake(i)
 		var def: EnemyDef = _defs[types[i]]
 		var pos: Vector2 = _move_one(
-			i, def, delta, grid, flyer_field if _air[i] == 1 else field, player_pos, player_radius
+			i,
+			def,
+			delta,
+			grid,
+			flyer_field if _air[i] == 1 else field,
+			player_pos,
+			player_radius,
 		)
 		var reach: float = def.radius + player_radius + 4.0
-		dealt += _attack_one(i, def, delta, pos.distance_squared_to(player_pos) <= reach * reach, grid)
+		dealt += _attack_one(
+			i,
+			def,
+			delta,
+			pos.distance_squared_to(player_pos) <= reach * reach,
+			grid,
+		)
 	_remove_dead()
 	reindex()
 	return dealt
@@ -344,7 +370,9 @@ func _attack_one(i: int, def: EnemyDef, delta: float, in_reach: bool, grid: Room
 		_attack_timer[i] = def.attack_cooldown
 		return def.contact_damage
 	if def.bulkhead_bash > 0.0 and holding[i] == 0:
-		var ahead: Vector2 = positions[i] + Vector2.from_angle(facings[i]) * (def.radius + BASH_PROBE)
+		var ahead: Vector2 = positions[i] + Vector2.from_angle(facings[i]) * (
+			def.radius + BASH_PROBE
+		)
 		var cell: Vector2i = RoomGrid.world_to_cell(ahead)
 		if grid.door_cost(cell) > 0:
 			_attack_timer[i] = def.attack_cooldown
@@ -373,6 +401,10 @@ func _swap_remove(i: int) -> void:
 	variants[i] = variants[last]
 	_anchored[i] = _anchored[last]
 	awake[i] = awake[last]
+	homes[i] = homes[last]
+	idles[i] = idles[last]
+	idle_targets[i] = idle_targets[last]
+	idle_timers[i] = idle_timers[last]
 	ranged[i] = ranged[last]
 	holding[i] = holding[last]
 	ability_state[i] = ability_state[last]

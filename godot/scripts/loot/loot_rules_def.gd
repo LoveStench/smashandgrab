@@ -1,0 +1,54 @@
+class_name LootRulesDef
+extends RefCounted
+## Ground loot and magnet rules from data/loot_rules.json (DESIGN §9, Draft
+## 17). Tuned live (F3). Real levels have tighter rooms than the test level,
+## so the magnet is tuned there.
+
+const SCHEMA := {
+	"magnet_radius": { "type": TYPE_FLOAT, "min": 1.0, "max": 1000.0 },
+	"magnet_radius_min": { "type": TYPE_FLOAT, "min": 1.0, "max": 1000.0 },
+	"magnet_radius_max": { "type": TYPE_FLOAT, "min": 1.0, "max": 1000.0 },
+	"bounce_seconds": { "type": TYPE_FLOAT, "min": 0.0, "max": 3.0 },
+	"bounce_speed_min": { "type": TYPE_FLOAT, "min": 0.0, "max": 1000.0 },
+	"bounce_speed_max": { "type": TYPE_FLOAT, "min": 0.0, "max": 1000.0 },
+	"bounce_drag": { "type": TYPE_FLOAT, "min": 0.0, "max": 60.0 },
+	"pull_accel": { "type": TYPE_FLOAT, "min": 1.0, "max": 20000.0 },
+	"pull_speed": { "type": TYPE_FLOAT, "min": 1.0, "max": 3000.0 },
+	"pickup_reach": { "type": TYPE_FLOAT, "min": 1.0, "max": 64.0 },
+	"ground_cap": { "type": TYPE_INT, "min": 8.0, "max": 4096.0 },
+	"merge_radius": { "type": TYPE_FLOAT, "min": 0.0, "max": 128.0 },
+	"bits_chips_max": { "type": TYPE_INT, "min": 1.0, "max": 16.0 },
+}
+
+## Pickup radius round the player (px), never below the min, never above the max.
+var magnet_radius: float = 72.0
+var magnet_radius_min: float = 32.0
+var magnet_radius_max: float = 192.0
+## Pieces fly outward this long after a burst before the magnet can take them.
+var bounce_seconds: float = 0.35
+var bounce_speed_min: float = 70.0
+var bounce_speed_max: float = 150.0
+## Bounce slows by this factor per second.
+var bounce_drag: float = 6.0
+## Pull towards the player: acceleration and top speed (px/s).
+var pull_accel: float = 2400.0
+var pull_speed: float = 600.0
+## A pulled piece is collected within this distance of the player.
+var pickup_reach: float = 12.0
+## Most pieces on the ground at once; past it the oldest common piece merges into bits.
+var ground_cap: int = 500
+## Bits and same-item stacks landing within this distance of a resting one merge.
+var merge_radius: float = 16.0
+## A burst's bits fly out as at most this many chips.
+var bits_chips_max: int = 3
+
+
+static func from_dict(data: Dictionary) -> LootRulesDef:
+	var def := LootRulesDef.new()
+	DataSchema.apply(def, data)
+	return def
+
+
+## The magnet radius after gear and buffs add `bonus`, clamped to the limits.
+func magnet(bonus: float = 0.0) -> float:
+	return clampf(magnet_radius + bonus, magnet_radius_min, magnet_radius_max)

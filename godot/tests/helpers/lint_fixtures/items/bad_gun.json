@@ -1,0 +1,17 @@
+{
+	"id": "bad_gun",
+	"name": "bad_gun",
+	"kind": "weapon",
+	"rarity": "common",
+	"stack": 1,
+	"recycle_bits": 1,
+	"uses": [
+		"equip"
+	],
+	"icon": "bad_gun",
+	"weapon": "ray_gun",
+	"blueprint": "nope_blueprint",
+	"recipe": {
+		"listed_part": 1
+	}
+}
