@@ -1,0 +1,20 @@
+{
+	"id": "rifle",
+	"name": "Rifle",
+	"kind": "weapon",
+	"rarity": "rare",
+	"stack": 1,
+	"recycle_bits": 40,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "rifle",
+	"weapon": "rifle",
+	"blueprint": "rifle_blueprint",
+	"recipe": {
+		"scrap_plating": 4,
+		"servo_motor": 2,
+		"reagent_vial": 2
+	}
+}

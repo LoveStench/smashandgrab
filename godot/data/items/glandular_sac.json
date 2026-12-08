@@ -1,0 +1,14 @@
+{
+	"id": "glandular_sac",
+	"name": "Glandular sac",
+	"kind": "component",
+	"rarity": "uncommon",
+	"family": "organic",
+	"stack": 50,
+	"recycle_bits": 6,
+	"uses": [
+		"craft",
+		"recycle"
+	],
+	"icon": "glandular_sac"
+}

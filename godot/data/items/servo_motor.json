@@ -1,0 +1,14 @@
+{
+	"id": "servo_motor",
+	"name": "Servo motor",
+	"kind": "component",
+	"rarity": "uncommon",
+	"family": "mechanical",
+	"stack": 50,
+	"recycle_bits": 6,
+	"uses": [
+		"craft",
+		"recycle"
+	],
+	"icon": "servo_motor"
+}

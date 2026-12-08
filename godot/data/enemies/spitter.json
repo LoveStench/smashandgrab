@@ -17,5 +17,6 @@
 	"shot_damage": 7,
 	"fire_interval": 0.7,
 	"windup": 0,
-	"shot_radius": 6
+	"shot_radius": 6,
+	"loot": "medium_creature"
 }

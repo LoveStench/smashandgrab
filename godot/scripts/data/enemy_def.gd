@@ -38,6 +38,7 @@ const SCHEMA := {
 	"nest_spawn_interval": { "type": TYPE_FLOAT, "min": 0.0, "max": 60.0, "optional": true },
 	"nest_spawn_budget": { "type": TYPE_INT, "min": 0.0, "max": 255.0, "optional": true },
 	"nest_spawn_alt": { "type": TYPE_STRING, "optional": true },
+	"loot": { "type": TYPE_STRING, "optional": true },
 	"nest_spawn_alt_every": { "type": TYPE_INT, "min": 0.0, "max": 255.0, "optional": true },
 }
 const RANGED_FIELDS: Array[String] = ["attack_range", "shot_speed", "shot_damage", "fire_interval"]
@@ -101,6 +102,9 @@ var nest_spawn_budget: int = 0
 ## instead (0 or empty = never), so nests put out some shooters.
 var nest_spawn_alt: String = ""
 var nest_spawn_alt_every: int = 0
+## Loot table rolled when this creature dies (data/loot/<loot>.json); the
+## lint requires one for every enemy in the game data.
+var loot: String = ""
 
 
 ## The creature id a nest spits as its `nth` spawn (counted from 1).

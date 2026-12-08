@@ -1,0 +1,20 @@
+{
+	"id": "shotgun",
+	"name": "Shotgun",
+	"kind": "weapon",
+	"rarity": "rare",
+	"stack": 1,
+	"recycle_bits": 40,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "shotgun",
+	"weapon": "shotgun",
+	"blueprint": "shotgun_blueprint",
+	"recipe": {
+		"scrap_plating": 4,
+		"gyro_core": 1,
+		"volatile_isotope": 1
+	}
+}

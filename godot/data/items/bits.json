@@ -1,0 +1,13 @@
+{
+	"id": "bits",
+	"name": "Bits",
+	"kind": "bits",
+	"rarity": "common",
+	"stack": 99999,
+	"recycle_bits": 0,
+	"uses": [
+		"consume"
+	],
+	"icon": "bits",
+	"power": 1
+}

@@ -1,0 +1,14 @@
+{
+	"id": "gyro_core",
+	"name": "Gyro core",
+	"kind": "component",
+	"rarity": "rare",
+	"family": "mechanical",
+	"stack": 50,
+	"recycle_bits": 20,
+	"uses": [
+		"craft",
+		"recycle"
+	],
+	"icon": "gyro_core"
+}

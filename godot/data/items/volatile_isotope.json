@@ -1,0 +1,14 @@
+{
+	"id": "volatile_isotope",
+	"name": "Volatile isotope",
+	"kind": "component",
+	"rarity": "rare",
+	"family": "chemical",
+	"stack": 50,
+	"recycle_bits": 20,
+	"uses": [
+		"craft",
+		"recycle"
+	],
+	"icon": "volatile_isotope"
+}

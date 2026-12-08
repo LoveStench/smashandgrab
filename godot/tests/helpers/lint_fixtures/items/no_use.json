@@ -1,0 +1,11 @@
+{
+	"id": "no_use",
+	"name": "no_use",
+	"kind": "component",
+	"rarity": "common",
+	"stack": 1,
+	"recycle_bits": 1,
+	"uses": [],
+	"icon": "no_use",
+	"family": "organic"
+}

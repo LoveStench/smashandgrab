@@ -64,3 +64,69 @@ func test_lint_nest_alt_spawn_unknown_enemy_is_reported() -> void:
 	assert_str(_fixture_errors()).contains(
 		"nest_bad_alt.json: nest_spawn_alt 'goblin' has no enemy file"
 	)
+
+
+func test_lint_item_with_no_use_is_reported() -> void:
+	assert_str(_fixture_errors()).contains("no_use.json: field 'uses' needs at least 1 item")
+
+
+func test_lint_component_in_no_loot_table_is_reported() -> void:
+	assert_str(_fixture_errors()).contains("items/lonely_part.json: component is in no loot table")
+
+
+func test_lint_component_in_a_loot_table_is_fine() -> void:
+	assert_str(_fixture_errors()).not_contains("items/listed_part.json")
+
+
+func test_lint_weapon_recipe_too_small_is_reported() -> void:
+	assert_str(_fixture_errors()).contains(
+		"items/bad_gun.json: recipe has 1 components (allowed 2-4)"
+	)
+
+
+func test_lint_weapon_without_blueprint_is_reported() -> void:
+	assert_str(_fixture_errors()).contains(
+		"items/bad_gun.json: blueprint 'nope_blueprint' is missing"
+	)
+
+
+func test_lint_weapon_without_weapon_file_is_reported() -> void:
+	assert_str(_fixture_errors()).contains(
+		"items/bad_gun.json: weapon 'ray_gun' has no weapons file"
+	)
+
+
+func test_lint_story_item_recyclable_is_reported() -> void:
+	assert_str(_fixture_errors()).contains(
+		"story_recycle.json: a story quest item cannot be recycled"
+	)
+
+
+func test_lint_run_power_without_power_is_reported() -> void:
+	assert_str(_fixture_errors()).contains(
+		"ammo_no_power.json: run power 'ammo' needs 'power' above 0"
+	)
+
+
+func test_lint_component_without_family_is_reported() -> void:
+	assert_str(_fixture_errors()).contains("part_no_family.json: a component needs a 'family'")
+
+
+func test_lint_loot_table_without_bits_is_reported() -> void:
+	assert_str(_fixture_errors()).contains(
+		"no_bits.json: every loot table must be able to drop bits"
+	)
+
+
+func test_lint_loot_table_unknown_rarity_is_reported() -> void:
+	assert_str(_fixture_errors()).contains("no_bits.json: rarity_high: unknown rarity 'shiny'")
+
+
+func test_lint_loot_entry_unknown_item_is_reported() -> void:
+	assert_str(_fixture_errors()).contains(
+		"loot/no_bits.json: entry item 'ghost_item' has no item file"
+	)
+
+
+func test_lint_enemy_without_loot_table_is_reported() -> void:
+	assert_str(_fixture_errors()).contains("bad_field.json: enemy needs a 'loot' table")

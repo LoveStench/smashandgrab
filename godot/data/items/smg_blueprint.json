@@ -1,0 +1,14 @@
+{
+	"id": "smg_blueprint",
+	"name": "SMG blueprint",
+	"kind": "blueprint",
+	"rarity": "rare",
+	"stack": 1,
+	"recycle_bits": 15,
+	"uses": [
+		"unlock",
+		"recycle"
+	],
+	"icon": "blueprint",
+	"unlocks": "smg"
+}

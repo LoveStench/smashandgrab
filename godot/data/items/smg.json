@@ -1,0 +1,19 @@
+{
+	"id": "smg",
+	"name": "SMG",
+	"kind": "weapon",
+	"rarity": "uncommon",
+	"stack": 1,
+	"recycle_bits": 15,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "smg",
+	"weapon": "smg",
+	"blueprint": "smg_blueprint",
+	"recipe": {
+		"scrap_plating": 3,
+		"servo_motor": 1
+	}
+}

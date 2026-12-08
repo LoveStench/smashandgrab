@@ -1,0 +1,12 @@
+{
+	"id": "part_no_family",
+	"name": "part_no_family",
+	"kind": "component",
+	"rarity": "common",
+	"stack": 1,
+	"recycle_bits": 1,
+	"uses": [
+		"craft"
+	],
+	"icon": "part_no_family"
+}

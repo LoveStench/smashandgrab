@@ -1,0 +1,14 @@
+{
+	"id": "reliquary_shard",
+	"name": "Reliquary shard",
+	"kind": "component",
+	"rarity": "epic",
+	"family": "precious",
+	"stack": 50,
+	"recycle_bits": 60,
+	"uses": [
+		"craft",
+		"recycle"
+	],
+	"icon": "reliquary_shard"
+}

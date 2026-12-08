@@ -1,0 +1,14 @@
+{
+	"id": "reagent_vial",
+	"name": "Reagent vial",
+	"kind": "component",
+	"rarity": "common",
+	"family": "chemical",
+	"stack": 50,
+	"recycle_bits": 2,
+	"uses": [
+		"craft",
+		"recycle"
+	],
+	"icon": "reagent_vial"
+}

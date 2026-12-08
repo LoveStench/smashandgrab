@@ -1,0 +1,14 @@
+{
+	"id": "rifle_blueprint",
+	"name": "Rifle blueprint",
+	"kind": "blueprint",
+	"rarity": "epic",
+	"stack": 1,
+	"recycle_bits": 25,
+	"uses": [
+		"unlock",
+		"recycle"
+	],
+	"icon": "blueprint",
+	"unlocks": "rifle"
+}

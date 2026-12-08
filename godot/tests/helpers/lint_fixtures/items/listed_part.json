@@ -1,0 +1,14 @@
+{
+	"id": "listed_part",
+	"name": "listed_part",
+	"kind": "component",
+	"rarity": "common",
+	"stack": 1,
+	"recycle_bits": 1,
+	"uses": [
+		"craft",
+		"recycle"
+	],
+	"icon": "listed_part",
+	"family": "organic"
+}

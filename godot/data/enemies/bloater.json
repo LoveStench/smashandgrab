@@ -14,5 +14,6 @@
 	"bulkhead_bash": 2,
 	"burst_radius": 72,
 	"burst_damage": 30,
-	"burst_enemy_damage": 60
+	"burst_enemy_damage": 60,
+	"loot": "medium_creature"
 }
