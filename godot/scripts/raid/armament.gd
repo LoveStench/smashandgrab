@@ -9,6 +9,8 @@ const MAX_CATCH_UP := 1.0 / 60.0
 var primary: WeaponDef
 var sidearm: WeaponDef
 var ammo: int = 0
+## Test scenes: the primary never runs dry (until ammo drops exist).
+var infinite: bool = false
 ## True only after the try_fire() call that spent the last primary shot.
 var just_emptied: bool = false
 
@@ -39,7 +41,8 @@ func try_fire() -> WeaponDef:
 	if _cooldown > 0.0:
 		return null
 	var weapon: WeaponDef = current()
-	ammo -= weapon.ammo_per_shot
+	if not infinite:
+		ammo -= weapon.ammo_per_shot
 	_cooldown += 1.0 / weapon.fire_rate
 	just_emptied = weapon == primary and is_on_sidearm()
 	return weapon

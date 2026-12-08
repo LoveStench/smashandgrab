@@ -2,6 +2,7 @@ extends GdUnitTestSuite
 ## Reserved colours must stay apart on the hue wheel (art bible §2).
 
 const MIN_HUE_GAP := 30.0
+const MIN_VALUE_GAP := 0.2
 
 
 func test_palette_blood_is_clear_of_player_fire() -> void:
@@ -12,8 +13,16 @@ func test_palette_blood_is_clear_of_enemy_fire() -> void:
 	assert_float(RaidPalette.hue_distance(RaidPalette.BLOOD_CORE, RaidPalette.ENEMY_FIRE)).is_greater_equal(MIN_HUE_GAP)
 
 
-func test_palette_blood_is_clear_of_vignette() -> void:
-	assert_float(RaidPalette.hue_distance(RaidPalette.BLOOD_CORE, RaidPalette.VIGNETTE)).is_greater_equal(MIN_HUE_GAP)
+## Blood went back to red (owner call, Stage 2b), sharing the vignette's hue:
+## it must stay clearly darker, and its border darker still.
+func test_palette_blood_is_darker_than_vignette() -> void:
+	assert_float(RaidPalette.VIGNETTE.v - RaidPalette.BLOOD_CORE.v).is_greater_equal(MIN_VALUE_GAP)
+	for stain: Color in RaidPalette.BLOOD_STAINS:
+		assert_float(RaidPalette.VIGNETTE.v - stain.v).is_greater_equal(MIN_VALUE_GAP)
+
+
+func test_palette_blood_border_is_darker_than_blood() -> void:
+	assert_float(RaidPalette.BLOOD_CORE.v - RaidPalette.BLOOD_RIM.v).is_greater_equal(MIN_VALUE_GAP)
 
 
 func test_palette_enemy_fire_is_clear_of_player_fire_and_vignette() -> void:

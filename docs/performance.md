@@ -21,9 +21,9 @@ Perf probes live in `godot/tests/perf/` and print `PERF <probe> <metric>=<value>
 
 | Probe | Stage | Budget (p95) | Last result (throttled, dev PC) |
 |---|---|---|---|
-| `swarm_perf_test`: 300 swarmers, 60x34 room, player strafing and firing, real 960x540 screen | 1 | sim 6 ms, game CPU 8 ms | sim avg 0.88 / p95 3.60 ms; game CPU avg 1.19 / p95 4.11 ms (2026-12-08, after the 2a type column and bounded fields) |
-| `flow_field_perf_test`: one bounded field rebuild (60x40 box) on a 200x200 level | 2a | 1.5 ms | p95 0.64-1.06 ms across runs (2026-12-08) |
-| `raid_level_perf_test`: 300 awake mixed enemies (60% swarmer, 15% spitter, 20% drifter, 5% brute) in the test level, both fields, enemy shots, bulkheads, gore and the raid HUD, player strafing and firing | 2a | sim 6 ms, game CPU 8 ms | sim avg 0.78 / p95 3.70 ms; game CPU avg 1.40 / p95 4.42 ms (2026-12-08) |
+| `swarm_perf_test`: 300 swarmers, 60x34 room, player strafing and firing, real 960x540 screen | 1 | sim 6 ms, game CPU 8 ms | sim avg 0.98 / p95 4.80 ms; game CPU avg 1.50 / p95 5.28 ms (2026-12-08, swarmers at 125 speed) |
+| `flow_field_perf_test`: one bounded field rebuild (60x40 box) on a 200x200 level | 2a | 1.5 ms | p95 0.63-1.06 ms across runs (2026-12-08) |
+| `raid_level_perf_test`: 300 awake mixed enemies, full roster (50% swarmer, 14% spitter, 14% drifter, 9% bloater, 5% lasso, 5% howler, 5% brute), in the test level with its nests and packs, both fields, enemy shots, lasso and howler views, bulkheads, gore and the raid HUD, player strafing and firing | 2a, 2b | sim 6 ms, game CPU 8 ms | 2b full roster: sim avg 0.33 / p95 2.36 ms; game CPU avg 1.10 / p95 3.24 ms (2026-12-08). 2a mix: sim p95 3.93 ms, game CPU p95 4.79 ms |
 
 ## What the swarm costs (Stage 1, GDScript)
 Measured headless on the dev PC:

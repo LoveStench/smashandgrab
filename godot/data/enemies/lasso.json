@@ -1,0 +1,20 @@
+{
+	"id": "lasso",
+	"max_health": 45,
+	"radius": 10,
+	"move_speed": 100,
+	"contact_damage": 8,
+	"attack_cooldown": 0.8,
+	"knockback_resist": 0.2,
+	"field": "ground",
+	"behaviour": "lasso",
+	"variants": 3,
+	"threat": 1,
+	"gibs": 3,
+	"bulkhead_bash": 1,
+	"attack_range": 230,
+	"shot_speed": 560,
+	"fire_interval": 3.0,
+	"lasso_pull": 190,
+	"lasso_break_damage": 25
+}

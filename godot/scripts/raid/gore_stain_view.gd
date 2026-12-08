@@ -5,7 +5,7 @@ extends Node2D
 ## the floor and walls and under the swarm. Cost depends on new stains only,
 ## however much blood has built up. Clearing the sim (sandbox reset) wipes the
 ## canvas. Landed gibs are stamped into the same canvas. A rim shader on the
-## canvas gives every pool and gib a one-pixel dark edge, so teal blood reads
+## canvas gives every pool and gib a one-pixel dark edge, so red blood reads
 ## on light and dark floors (art bible fx_gore_stain, fx_gibs).
 
 const RIM_SHADER := preload("res://resources/shaders/gore_rim.gdshader")

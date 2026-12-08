@@ -1,18 +1,21 @@
 class_name RaidPalette
 extends RefCounted
 ## Reserved gameplay colours (art bible §2). Warm is the player's fire,
-## magenta hurts you, teal is a kill, red means leave now. Code that draws
+## magenta hurts you, dark red with a black border is a kill, bright red
+## at the screen edge means leave now. Code that draws
 ## these reads them from here so they cannot drift apart.
 
 const PLAYER_FIRE := Color("ffcc33")
 const PLAYER_FIRE_REVOLVER := Color("ff8a1e")
 const ENEMY_FIRE := Color("ff3df2")
 const ENEMY_FIRE_CORE := Color("ffffff")
-## Fresh blood in flight: bright teal core, near-black rim.
-const BLOOD_CORE := Color("1fd6a6")
-const BLOOD_RIM := Color("082a24")
+## Fresh blood in flight: deep red core, near-black border. Kept clearly
+## darker than the angered vignette's red; the border makes it read on
+## light floors and on the red Flesh biome.
+const BLOOD_CORE := Color("a8121e")
+const BLOOD_RIM := Color("1c0305")
 ## Settled blood on floors and walls (darker than fresh, same family).
-const BLOOD_STAINS: Array[Color] = [Color("0f7a60"), Color("138f71"), Color("1aa886")]
+const BLOOD_STAINS: Array[Color] = [Color("6e0b14"), Color("84101a"), Color("99141f")]
 const VIGNETTE := Color("e01e2b")
 const THREAT_WARNING := Color("ffb04a")
 const OXYGEN := Color("7fe0ff")

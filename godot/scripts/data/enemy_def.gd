@@ -1,11 +1,11 @@
 class_name EnemyDef
 extends RefCounted
 ## One enemy type from data/enemies/<id>.json. Movement field and behaviour
-## pick how the swarm moves it; ranged fields are only used (and required by
-## the lint) for behaviour "hold_at_range".
+## pick how the swarm moves it; each behaviour's own fields are optional in
+## the schema and required by cross_check (the lint) when it is used.
 
 const FIELDS: Array[String] = ["ground", "air"]
-const BEHAVIOURS: Array[String] = ["chase", "hold_at_range"]
+const BEHAVIOURS: Array[String] = ["chase", "hold_at_range", "burst", "lasso", "howl", "nest"]
 const SCHEMA := {
 	"id": { "type": TYPE_STRING },
 	"max_health": { "type": TYPE_FLOAT, "min": 1.0 },
@@ -25,8 +25,28 @@ const SCHEMA := {
 	"shot_damage": { "type": TYPE_FLOAT, "min": 0.0, "max": 200.0, "optional": true },
 	"fire_interval": { "type": TYPE_FLOAT, "min": 0.1, "max": 20.0, "optional": true },
 	"windup": { "type": TYPE_FLOAT, "min": 0.0, "max": 5.0, "optional": true },
+	"shot_radius": { "type": TYPE_FLOAT, "min": 1.0, "max": 24.0, "optional": true },
+	"burst_radius": { "type": TYPE_FLOAT, "min": 0.0, "max": 320.0, "optional": true },
+	"burst_damage": { "type": TYPE_FLOAT, "min": 0.0, "max": 500.0, "optional": true },
+	"burst_enemy_damage": { "type": TYPE_FLOAT, "min": 0.0, "max": 5000.0, "optional": true },
+	"lasso_pull": { "type": TYPE_FLOAT, "min": 0.0, "max": 900.0, "optional": true },
+	"lasso_break_damage": { "type": TYPE_FLOAT, "min": 0.0, "max": 1000.0, "optional": true },
+	"scream_charge": { "type": TYPE_FLOAT, "min": 0.0, "max": 60.0, "optional": true },
+	"scream_threat": { "type": TYPE_FLOAT, "min": 0.0, "max": 100.0, "optional": true },
+	"scream_radius": { "type": TYPE_FLOAT, "min": 0.0, "max": 3200.0, "optional": true },
+	"nest_spawn": { "type": TYPE_STRING, "optional": true },
+	"nest_spawn_interval": { "type": TYPE_FLOAT, "min": 0.0, "max": 60.0, "optional": true },
+	"nest_spawn_budget": { "type": TYPE_INT, "min": 0.0, "max": 255.0, "optional": true },
 }
 const RANGED_FIELDS: Array[String] = ["attack_range", "shot_speed", "shot_damage", "fire_interval"]
+## Fields each behaviour needs above zero (cross_check).
+const REQUIRED_BY_BEHAVIOUR := {
+	"hold_at_range": RANGED_FIELDS,
+	"burst": ["burst_radius"],
+	"lasso": ["attack_range", "shot_speed", "fire_interval", "lasso_pull", "lasso_break_damage"],
+	"howl": ["scream_charge", "scream_radius"],
+	"nest": ["nest_spawn_interval", "nest_spawn_budget"],
+}
 
 var id: String = ""
 var max_health: float = 1.0
@@ -53,6 +73,28 @@ var shot_damage: float = 0.0
 var fire_interval: float = 1.0
 ## Seconds of tell before each shot.
 var windup: float = 0.0
+## Enemy shot size (hit radius, pixels); the sprite scales to match.
+var shot_radius: float = 4.0
+## Bloater ("burst"): bursts on contact or death; the blast hurts the player
+## (burst_damage) and enemies (burst_enemy_damage) within burst_radius.
+var burst_radius: float = 0.0
+var burst_damage: float = 0.0
+var burst_enemy_damage: float = 0.0
+## Lasso: throws a tendril (attack_range, shot_speed) every fire_interval;
+## a hit reels the player in at lasso_pull px/s until a dash or
+## lasso_break_damage taken breaks it.
+var lasso_pull: float = 0.0
+var lasso_break_damage: float = 0.0
+## Howler ("howl"): screams after scream_charge seconds on screen and awake,
+## adding scream_threat and waking nests within scream_radius.
+var scream_charge: float = 0.0
+var scream_threat: float = 0.0
+var scream_radius: float = 0.0
+## Nest: never moves; while active spits nest_spawn creatures every
+## nest_spawn_interval (more as threat rises), nest_spawn_budget in all.
+var nest_spawn: String = ""
+var nest_spawn_interval: float = 0.0
+var nest_spawn_budget: int = 0
 
 
 static func from_dict(data: Dictionary) -> EnemyDef:
@@ -69,11 +111,21 @@ func is_ranged() -> bool:
 	return behaviour == "hold_at_range"
 
 
+func bursts() -> bool:
+	return behaviour == "burst"
+
+
+func is_anchored() -> bool:
+	return behaviour == "nest"
+
+
 ## Rules the schema cannot express; one message per problem.
 static func cross_check(data: Dictionary) -> PackedStringArray:
 	var problems := PackedStringArray()
-	if data.get("behaviour", "") == "hold_at_range":
-		for field_name: String in RANGED_FIELDS:
-			if float(data.get(field_name, 0.0)) <= 0.0:
-				problems.append("behaviour 'hold_at_range' needs '%s' above 0" % field_name)
+	var behaviour_name: String = data.get("behaviour", "")
+	for field_name: String in REQUIRED_BY_BEHAVIOUR.get(behaviour_name, []):
+		if float(data.get(field_name, 0.0)) <= 0.0:
+			problems.append("behaviour '%s' needs '%s' above 0" % [behaviour_name, field_name])
+	if behaviour_name == "nest" and str(data.get("nest_spawn", "")).is_empty():
+		problems.append("behaviour 'nest' needs 'nest_spawn' (an enemy id)")
 	return problems

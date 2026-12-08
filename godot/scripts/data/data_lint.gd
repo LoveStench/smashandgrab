@@ -31,12 +31,14 @@ static func _lint_file(root: String, path: String, errors: PackedStringArray) ->
 		_add(errors, path, DataSchema.validate(data, FeelDef.SCHEMA))
 	elif relative == "raid.json":
 		_add(errors, path, DataSchema.validate(data, RaidDef.SCHEMA))
+		_check_enemy_ref(root, path, "pack_creature", data, errors)
 	elif relative == "cues.json":
 		_lint_cues(path, data, errors)
 	elif FOLDER_SCHEMAS.has(folder):
 		_add(errors, path, DataSchema.validate(data, FOLDER_SCHEMAS[folder]))
 		if folder == "enemies":
 			_add(errors, path, EnemyDef.cross_check(data))
+			_check_enemy_ref(root, path, "nest_spawn", data, errors)
 		if data.get("id", "") != relative.get_file().get_basename():
 			errors.append("%s: id '%s' must match the file name" % [path, data.get("id", "")])
 	else:
@@ -54,6 +56,21 @@ static func _check_player_refs(
 		var target: String = root.path_join(refs[field]).path_join("%s.json" % data.get(field, ""))
 		if not FileAccess.file_exists(target):
 			errors.append("%s: %s '%s' has no file %s" % [path, field, data.get(field, ""), target])
+
+
+## A field naming an enemy id (if present) must have a file in enemies/.
+static func _check_enemy_ref(
+	root: String,
+	path: String,
+	field: String,
+	data: Dictionary,
+	errors: PackedStringArray,
+) -> void:
+	var id: String = str(data.get(field, ""))
+	if id.is_empty():
+		return
+	if not FileAccess.file_exists(root.path_join("enemies").path_join("%s.json" % id)):
+		errors.append("%s: %s '%s' has no enemy file" % [path, field, id])
 
 
 static func _lint_cues(path: String, data: Dictionary, errors: PackedStringArray) -> void:

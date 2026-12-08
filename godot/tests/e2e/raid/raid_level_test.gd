@@ -63,7 +63,8 @@ func _press(action: String) -> void:
 
 func test_raid_level_test_level_places_sleepers_and_shows_raid_hud() -> void:
 	await _start([], true)
-	assert_int(_level.swarm.count).is_equal(_level.layout.enemy_positions.size())
+	var pack_members: int = _level.layout.pack_starts.size() * _level.raid_def.pack_size
+	assert_int(_level.swarm.count).is_equal(_level.layout.enemy_positions.size() + pack_members)
 	assert_int(_level.swarm.count).is_greater(150)
 	assert_str(_level.hud().oxygen_text()).starts_with("O2 ")
 	assert_bool(_level.hud().get_node("ThreatGauge").visible).is_true()
@@ -112,15 +113,47 @@ func test_raid_level_sleeper_out_of_range_stays_put() -> void:
 	assert_vector(_level.swarm.positions[0]).is_equal(at)
 
 
-func test_raid_level_spitter_winds_up_then_fires_magenta_shot() -> void:
+## The spitter has no wind-up (2a playtest): it fires as soon as it has a
+## line of sight in range, big fast shots, often.
+func test_raid_level_spitter_fires_at_once_without_windup() -> void:
 	await _start(CORRIDOR)
 	_level.spawn_enemy(_cell(10, 2), "spitter")
-	await _ticks(20)
-	assert_array(_cues).contains([&"spitter_windup"])
-	assert_int(_level.effects().active_of(&"spitter_windup")).is_equal(1)
-	await _ticks(25)
+	await _ticks(3)
 	assert_array(_cues).contains([&"spitter_shot"])
-	assert_int(_level.shots.count).is_equal(1)
+	assert_array(_cues).not_contains([&"spitter_windup"])
+	assert_int(_level.effects().active_of(&"spitter_shot")).is_equal(1)
+	var def: EnemyDef = _level.swarm.def_of_type(_level.type_of("spitter"))
+	assert_float(_level.shots.radii[0]).is_equal(def.shot_radius)
+	await _ticks(ceili(def.fire_interval * 60.0) + 2)
+	assert_int(_cues.count(&"spitter_shot")).is_greater_equal(2)
+
+
+func test_raid_level_fire_in_test_level_never_runs_dry() -> void:
+	await _start(CORRIDOR)
+	var ammo: int = _level.player.armament.ammo
+	_runner.simulate_mouse_move(_level.player.get_global_transform_with_canvas().origin + Vector2(100, 0))
+	_runner.simulate_action_press("fire")
+	await _ticks(30)
+	_runner.simulate_action_release("fire")
+	assert_int(_level.player.armament.ammo).is_equal(ammo)
+	assert_str(_level.hud().get_node("Weapon").text).ends_with("INF")
+	assert_array(_cues).contains([&"rifle_shot"])
+
+
+func test_raid_level_gaps_are_drawn_over_the_blood() -> void:
+	await _start([])
+	var cover: TileMapLayer = _level.get_node("GapCover")
+	assert_int(cover.get_index()).is_greater(_level.get_node("GoreStains").get_index())
+	var gaps: int = 0
+	for cell: Vector2i in cover.get_used_cells():
+		assert_bool(_level.grid.is_gap(cell)).is_true()
+		gaps += 1
+	var expected: int = 0
+	for y: int in _level.grid.height:
+		for x: int in _level.grid.width:
+			expected += 1 if _level.grid.is_gap(Vector2i(x, y)) else 0
+	assert_int(gaps).is_equal(expected)
+	assert_int(gaps).is_greater(0)
 
 
 func test_raid_level_brute_footfalls_play_on_screen() -> void:

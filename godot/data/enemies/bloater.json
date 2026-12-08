@@ -1,0 +1,18 @@
+{
+	"id": "bloater",
+	"max_health": 40,
+	"radius": 13,
+	"move_speed": 62,
+	"contact_damage": 0,
+	"attack_cooldown": 1.0,
+	"knockback_resist": 0.3,
+	"field": "ground",
+	"behaviour": "burst",
+	"variants": 3,
+	"threat": 0.6,
+	"gibs": 5,
+	"bulkhead_bash": 2,
+	"burst_radius": 72,
+	"burst_damage": 30,
+	"burst_enemy_damage": 60
+}

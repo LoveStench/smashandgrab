@@ -184,5 +184,65 @@
 		"volume_db": -2,
 		"max_voices": 1,
 		"min_interval": 1.0
+	},
+	"bloater_burst": {
+		"stream": "res://assets/audio/raid/bloater_burst.wav",
+		"volume_db": -2,
+		"max_voices": 3,
+		"min_interval": 0.06
+	},
+	"lasso_throw": {
+		"stream": "res://assets/audio/raid/lasso_throw.wav",
+		"volume_db": -4,
+		"max_voices": 2,
+		"min_interval": 0.1
+	},
+	"lasso_grab": {
+		"stream": "res://assets/audio/raid/lasso_grab.wav",
+		"volume_db": -2,
+		"max_voices": 1,
+		"min_interval": 0.2
+	},
+	"lasso_break": {
+		"stream": "res://assets/audio/raid/lasso_break.wav",
+		"volume_db": -4,
+		"max_voices": 1,
+		"min_interval": 0.2
+	},
+	"howler_charge": {
+		"stream": "res://assets/audio/raid/howler_charge.wav",
+		"volume_db": -4,
+		"max_voices": 2,
+		"min_interval": 0.3
+	},
+	"howler_scream": {
+		"stream": "res://assets/audio/raid/howler_scream.wav",
+		"volume_db": -1,
+		"max_voices": 2,
+		"min_interval": 0.3
+	},
+	"nest_wake": {
+		"stream": "res://assets/audio/raid/nest_wake.wav",
+		"volume_db": -4,
+		"max_voices": 2,
+		"min_interval": 0.5
+	},
+	"nest_spawn": {
+		"stream": "res://assets/audio/raid/nest_spawn.wav",
+		"volume_db": -10,
+		"max_voices": 3,
+		"min_interval": 0.2
+	},
+	"nest_destroyed": {
+		"stream": "res://assets/audio/raid/nest_destroyed.wav",
+		"volume_db": -1,
+		"max_voices": 1,
+		"min_interval": 0.3
+	},
+	"pack_alert": {
+		"stream": "res://assets/audio/raid/pack_alert.wav",
+		"volume_db": -4,
+		"max_voices": 2,
+		"min_interval": 0.5
 	}
 }

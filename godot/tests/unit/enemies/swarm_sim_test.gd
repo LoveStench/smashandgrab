@@ -309,3 +309,57 @@ func test_swarm_death_records_creature_type() -> void:
 	swarm.damage(0, 9999.0)
 	swarm.step(1.0 / 60.0, grid, FlowField.new(grid), Vector2(-999, -999), 9.0)
 	assert_array(Array(swarm.death_types)).is_equal([big])
+
+
+func test_swarm_roll_variant_same_seed_and_id_is_stable() -> void:
+	assert_int(SwarmSim.roll_variant(7, 12, 3)).is_equal(SwarmSim.roll_variant(7, 12, 3))
+
+
+func test_swarm_roll_variant_stays_in_range() -> void:
+	for id: int in 200:
+		var v: int = SwarmSim.roll_variant(99, id, 3)
+		assert_bool(v >= 0 and v < 3).is_true()
+
+
+func test_swarm_roll_variant_uses_every_variant() -> void:
+	var seen: Dictionary = {}
+	for id: int in 200:
+		seen[SwarmSim.roll_variant(5, id, 3)] = true
+	assert_int(seen.size()).is_equal(3)
+
+
+func test_swarm_roll_variant_one_variant_is_zero() -> void:
+	assert_int(SwarmSim.roll_variant(5, 9, 1)).is_equal(0)
+	assert_int(SwarmSim.roll_variant(5, 9, 0)).is_equal(0)
+
+
+func test_swarm_spawn_gives_unique_ids() -> void:
+	var swarm := SwarmSim.new(TestDefs.enemy(), 4, Vector2(400, 400))
+	swarm.spawn(Vector2(50, 50))
+	swarm.spawn(Vector2(80, 50))
+	assert_int(swarm.ids[0]).is_not_equal(swarm.ids[1])
+
+
+func test_swarm_index_of_id_follows_swap_remove() -> void:
+	var swarm := SwarmSim.new(TestDefs.enemy(), 4, Vector2(400, 400))
+	swarm.spawn(Vector2(50, 50))
+	swarm.spawn(Vector2(80, 50))
+	var last_id: int = swarm.ids[1]
+	swarm.health[0] = 0.0
+	var grid: RoomGrid = TestDefs.open_grid(12, 12)
+	var field := FlowField.new(grid)
+	field.build(Vector2i(10, 10))
+	swarm.step(1.0 / 60.0, grid, field, Vector2(330, 330), 9.0)
+	assert_int(swarm.index_of_id(last_id)).is_equal(0)
+
+
+func test_swarm_index_of_missing_id_is_minus_one() -> void:
+	var swarm := SwarmSim.new(TestDefs.enemy(), 4, Vector2(400, 400))
+	assert_int(swarm.index_of_id(42)).is_equal(-1)
+
+
+func test_swarm_variant_rolled_from_variant_seed() -> void:
+	var swarm := SwarmSim.new(TestDefs.enemy({ "variants": 3 }), 4, Vector2(400, 400))
+	swarm.variant_seed = 11
+	swarm.spawn(Vector2(50, 50))
+	assert_int(swarm.variants[0]).is_equal(SwarmSim.roll_variant(11, swarm.ids[0], 3))

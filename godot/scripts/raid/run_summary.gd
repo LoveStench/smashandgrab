@@ -6,6 +6,7 @@ const CAUSES := {
 	"swarm": "TORN APART BY THE SWARM",
 	"spitter": "KILLED BY SPITTER FIRE",
 	"oxygen": "SUFFOCATED",
+	"bloater": "BLOWN APART BY A BLOATER",
 }
 
 

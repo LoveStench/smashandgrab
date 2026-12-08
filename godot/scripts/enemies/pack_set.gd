@@ -1,0 +1,100 @@
+class_name PackSet
+extends RefCounted
+## Roaming packs: sleeping groups that patrol back and forth between their
+## start and a waypoint, cheaply (straight moves with wall collision, no
+## field). When any member wakes (agro range, hurt) the whole pack is
+## alerted: every member wakes and the caller wakes nests within the alert
+## radius. Members are tracked by stable swarm id.
+
+const ARRIVE := 24.0
+
+## Per pack: member ids, its two patrol points, which one it walks to, alerted.
+var members: Array[PackedInt32Array] = []
+var routes: Array[PackedVector2Array] = []
+var alerts := PackedVector2Array() ## Where packs were alerted this step (caller clears).
+
+var _offsets: Array[PackedVector2Array] = [] ## Each member's place in the formation.
+var _target := PackedInt32Array()
+var _alerted := PackedByteArray()
+
+
+## Adds a pack; `offsets` are the members' places relative to the pack
+## (kept while patrolling). Returns its index.
+func add(
+	member_ids: PackedInt32Array,
+	offsets: PackedVector2Array,
+	start: Vector2,
+	waypoint: Vector2,
+) -> int:
+	members.append(member_ids)
+	_offsets.append(offsets)
+	routes.append(PackedVector2Array([start, waypoint]))
+	_target.append(1)
+	_alerted.append(0)
+	return members.size() - 1
+
+
+func count() -> int:
+	return members.size()
+
+
+func is_alerted(pack: int) -> bool:
+	return _alerted[pack] == 1
+
+
+func step(swarm: SwarmSim, grid: RoomGrid, delta: float, patrol_speed: float) -> void:
+	for p: int in members.size():
+		if _alerted[p] == 1:
+			continue
+		var indices: PackedInt32Array = _living(swarm, p)
+		if _any_awake(swarm, indices):
+			_alert(swarm, p, indices)
+		else:
+			_patrol(swarm, grid, p, indices, delta * patrol_speed)
+
+
+## Swarm indices of the pack's living members (-1 for the dead, so the
+## list lines up with the member and offset lists).
+func _living(swarm: SwarmSim, p: int) -> PackedInt32Array:
+	var indices := PackedInt32Array()
+	for id: int in members[p]:
+		indices.append(swarm.index_of_id(id))
+	return indices
+
+
+func _any_awake(swarm: SwarmSim, indices: PackedInt32Array) -> bool:
+	for i: int in indices:
+		if i >= 0 and swarm.awake[i] == 1:
+			return true
+	return false
+
+
+func _alert(swarm: SwarmSim, p: int, indices: PackedInt32Array) -> void:
+	_alerted[p] = 1
+	var centre := Vector2.ZERO
+	var living: int = 0
+	for i: int in indices:
+		if i >= 0:
+			swarm.awake[i] = 1
+			centre += swarm.positions[i]
+			living += 1
+	alerts.append(centre / maxf(living, 1))
+
+
+func _patrol(swarm: SwarmSim, grid: RoomGrid, p: int, indices: PackedInt32Array, distance: float) -> void:
+	var goal: Vector2 = routes[p][_target[p]]
+	var arrived: bool = false
+	for k: int in indices.size():
+		var i: int = indices[k]
+		if i < 0:
+			continue
+		var pos: Vector2 = swarm.positions[i]
+		var to_goal: Vector2 = goal + _offsets[p][k] - pos
+		if to_goal.length() <= ARRIVE:
+			arrived = true
+			continue
+		var step: Vector2 = to_goal.normalized() * minf(distance, to_goal.length())
+		swarm.positions[i] = GridMover.move(grid, pos, step, swarm.radius_of(i))
+		swarm.facings[i] = step.angle()
+	if arrived:
+		_target[p] = 1 - _target[p]

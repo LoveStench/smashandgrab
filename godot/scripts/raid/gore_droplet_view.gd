@@ -1,6 +1,6 @@
 extends MultiMeshInstance2D
 ## Draws GoreSim's flying droplets in one MultiMesh, above the swarm: round
-## blobs stretched along their flight, bright teal with a dark rim (art bible
+## blobs stretched along their flight, deep red with a near-black border (art bible
 ## fx_gore_droplet).
 
 const DISC_SIZE := 16

@@ -5,14 +5,20 @@ extends RefCounted
 ##   '#' wall   '.' floor   '~' gap (tear or water)   'P' player start
 ##   'D' bulkhead cell (adjacent D cells form one bulkhead, open at start)
 ##   'O' escape pod (centre of its zone)   'S' horde / sandbox spawn point
-##   lower case: a sleeping enemy placed there (see ENEMY_CHARS)
+##   'K' roaming pack start (patrols to the nearest 'k' waypoint and back)
+##   lower case (and 'N' nest): a sleeping enemy placed there (ENEMY_CHARS)
 
-const ENEMY_CHARS := { "w": "swarmer", "r": "spitter", "f": "drifter", "b": "brute" }
+const ENEMY_CHARS := {
+	"w": "swarmer", "r": "spitter", "f": "drifter", "b": "brute",
+	"u": "bloater", "l": "lasso", "h": "howler", "N": "nest",
+}
 
 var grid: RoomGrid
 var player_start := Vector2.ZERO
 var spawn_points: Array[Vector2] = []
 var pods: Array[Vector2] = []
+var pack_starts: Array[Vector2] = []
+var pack_waypoints: Array[Vector2] = []
 ## One entry per bulkhead: its cells.
 var bulkheads: Array[Array] = []
 ## Placed enemies: world position and enemy id, in reading order.
@@ -42,6 +48,10 @@ func _read_cell(ch: String, cell: Vector2i, doors: Dictionary) -> void:
 			pods.append(at)
 		"D":
 			doors[cell] = true
+		"K":
+			pack_starts.append(at)
+		"k":
+			pack_waypoints.append(at)
 		_:
 			if ENEMY_CHARS.has(ch):
 				enemy_positions.append(at)
@@ -66,6 +76,17 @@ func _group_bulkheads(doors: Dictionary) -> void:
 					seen[next] = true
 					stack.append(next)
 		bulkheads.append(cells)
+
+
+## The waypoint nearest `start` (the pack's patrol turn point), or `start`.
+func waypoint_for(start: Vector2) -> Vector2:
+	var best: Vector2 = start
+	var best_dist: float = INF
+	for point: Vector2 in pack_waypoints:
+		if point.distance_to(start) < best_dist:
+			best = point
+			best_dist = point.distance_to(start)
+	return best
 
 
 ## Enemy ids used by the placements, each once.

@@ -47,3 +47,13 @@ func test_fire_pool_full_is_refused() -> void:
 
 func test_fire_zero_direction_is_refused() -> void:
 	assert_bool(EnemyShotSim.new(4).fire(Vector2(48, 48), Vector2.ZERO, 100.0, 1.0)).is_false()
+
+
+func test_bigger_shot_hits_player_from_further_away() -> void:
+	var small := EnemyShotSim.new(4)
+	var big := EnemyShotSim.new(4)
+	var player := Vector2(48, 48 + 9.0 + 5.0)
+	small.fire(Vector2(36, 48), Vector2.RIGHT, 300.0, 5.0, 4.0)
+	big.fire(Vector2(36, 48), Vector2.RIGHT, 300.0, 5.0, 6.0)
+	assert_float(_run(small, player, 20)).is_equal(0.0)
+	assert_float(_run(big, player, 20)).is_equal(5.0)

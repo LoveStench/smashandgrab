@@ -23,6 +23,10 @@ const SCHEMA := {
 	"pod_seconds": { "type": TYPE_FLOAT, "min": 1.0, "max": 60.0 },
 	"pod_radius": { "type": TYPE_FLOAT, "min": 16.0, "max": 256.0 },
 	"alarm_linger": { "type": TYPE_FLOAT, "min": 0.0, "max": 30.0 },
+	"pack_creature": { "type": TYPE_STRING },
+	"pack_size": { "type": TYPE_INT, "min": 1.0, "max": 24.0 },
+	"pack_patrol_speed": { "type": TYPE_FLOAT, "min": 0.0, "max": 400.0 },
+	"pack_alert_radius": { "type": TYPE_FLOAT, "min": 0.0, "max": 3200.0 },
 }
 
 ## Sleeping enemies wake within this distance (pixels); the pod alarm scales it.
@@ -54,6 +58,12 @@ var pod_seconds: float = 10.0
 var pod_radius: float = 48.0
 ## The alarm keeps going this long after you leave a pod zone.
 var alarm_linger: float = 4.0
+## Roaming packs: what they are made of, how fast they patrol, and how far an
+## alerted pack wakes nests.
+var pack_creature: String = "swarmer"
+var pack_size: int = 6
+var pack_patrol_speed: float = 45.0
+var pack_alert_radius: float = 640.0
 
 
 static func from_dict(data: Dictionary) -> RaidDef:

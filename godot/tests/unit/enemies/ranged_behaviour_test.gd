@@ -62,3 +62,23 @@ func test_ranged_without_line_of_sight_does_not_fire() -> void:
 	_swarm.spawn(RoomGrid.cell_center(Vector2i(3, 2)), 0)
 	_run(RoomGrid.cell_center(Vector2i(7, 2)), 5)
 	assert_int(_ranged.windups.size()).is_equal(0)
+
+
+func test_ranged_without_windup_fires_at_once_with_its_shot_size() -> void:
+	var def: EnemyDef = _swarm.def_of_type(0)
+	def.windup = 0.0
+	def.shot_radius = 6.0
+	_swarm.spawn(Vector2(200, 160))
+	_run(Vector2(350, 160), 2)
+	assert_int(_ranged.windups.size()).is_equal(0)
+	assert_int(_ranged.shots.size()).is_equal(1)
+	assert_float(_shots.radii[0]).is_equal(6.0)
+
+
+func test_ranged_fires_again_after_interval() -> void:
+	var def: EnemyDef = _swarm.def_of_type(0)
+	def.windup = 0.0
+	def.fire_interval = 0.5
+	_swarm.spawn(Vector2(200, 160))
+	_run(Vector2(350, 160), 32)
+	assert_int(_ranged.shots.size()).is_equal(2)

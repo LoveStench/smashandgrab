@@ -14,12 +14,12 @@ These are synthesised in-house with scripts in `tools/` so they stay consistent 
 - **Escape pod alarm start, tick and end.** [DECIDED need]
 - **Oxygen low and oxygen zero damage.** [DECIDED need]
 - **Nest activated, nest destroyed.** [DECIDED need]
-- **Ranged enemy windup and shot.** Readable over the swarm. [DECIDED need]
+- **Ranged enemy shot** (and wind-up, for ranged creatures that have one; the spitter does not). Readable over the swarm. [DECIDED need]
 - **Bulkhead close, open, hit and break.** [DECIDED need]
 - **Threat thermometer crossing the 90% line, and the horde angered state.** [DECIDED need]
 - **Bits pickup** (rate-limited so a burst does not stack into noise). [DECIDED need]
 - **Blueprint or rare drop sting.** [DECIDED need]
-- **Enemy tells:** howler scream charge (rising, matched to the ripples) and scream, lasso throw and grab (the sound is the only warning, since it has no visual wind-up), bloater about to burst, spitter wind-up. [DECIDED need]
+- **Enemy tells:** howler scream charge (rising, matched to the ripples) and scream, lasso throw and grab (the sound is the only warning, since it has no visual wind-up), bloater about to burst. [DECIDED need]
 
 ## 3. Cue list (from DESIGN.md)
 **Entry:** spread shot, laser (loop), bomb, player hit, enemy shots and deaths, power-up pickup, overdrive and smash-in cutscene.
@@ -50,8 +50,8 @@ These are synthesised in-house with scripts in `tools/` so they stay consistent 
 | sfx_bulkhead_blocked | Bulkhead refused | F pressed but something stands in the doorway (`bulkhead_blocked`) | 0.20 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Two short low beeps; reads as 'no'. -6 dB, 1 voices, 300 ms gap |
 | sfx_bulkhead_hit | Bulkhead bashed | An enemy hits a closed bulkhead (`bulkhead_hit`) | 0.20 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Metal thud; -10 dB, 3 voices, 80 ms gap. -10 dB, 3 voices, 80 ms gap |
 | sfx_bulkhead_break | Bulkhead breaks | A closed bulkhead reaches 0 HP (`bulkhead_break`) | 0.70 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Big crash and debris; gameplay-critical (the swarm is through). -2 dB, 2 voices, 100 ms gap |
-| sfx_spitter_windup | Spitter tell | Spitter starts its wind-up (lasts `windup`) (`spitter_windup`) | 0.45 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Gurgle rising in pitch; gameplay-critical tell, must cut through the swarm. -8 dB, 3 voices, 100 ms gap |
-| sfx_spitter_shot | Spitter spits | Spitter fires (`spitter_shot`) | 0.18 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Wet spit. -8 dB, 3 voices, 60 ms gap |
+| sfx_spitter_windup | Spitter tell | Spitter starts its wind-up (lasts `windup`) (`spitter_windup`) | 0.45 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Unused by the spitter since the 2a playtest (no wind-up); kept for ranged creatures with a `windup`. Gurgle rising in pitch; gameplay-critical tell, must cut through the swarm. -8 dB, 3 voices, 100 ms gap |
+| sfx_spitter_shot | Spitter spits | Spitter fires (every 0.7 s while it holds) (`spitter_shot`) | 0.18 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Wet spit. -8 dB, 3 voices, 60 ms gap |
 | sfx_enemy_shot_wall | Spit splash | Enemy shot hits a wall (`enemy_shot_wall`) | 0.12 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Quiet splat (-14 dB). -14 dB, 3 voices, 50 ms gap |
 | sfx_brute_footfall | Brute step | Each brute step while on screen (every 0.55 s) (`brute_footfall`) | 0.30 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Low thud; tells you a brute is near. -6 dB, 2 voices, 120 ms gap |
 | sfx_threat_warning | Threat warning | Threat crosses `threat_warning` (75%) (`threat_warning`) | 0.60 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Two-note alert; gameplay-critical. -4 dB, 1 voices, 1000 ms gap |
@@ -63,6 +63,16 @@ These are synthesised in-house with scripts in `tools/` so they stay consistent 
 | sfx_pod_alarm_end | Pod alarm stops | Alarm stops (lingers 4 s after leaving) (`pod_alarm_end`) | 0.35 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Falling tone. -6 dB, 1 voices, 500 ms gap |
 | sfx_extraction | Pod launch | The pod launches (raid won) (`extraction`) | 1.50 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Whoosh and rising thrust; a release. -2 dB, 1 voices, 1000 ms gap |
 | sfx_gore_spatter | Blood lands | First droplet of each gore burst hits the floor, about 0.15-0.3 s after the death (`gore_spatter`) | 0.3 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Light patter of droplets; quiet bed under combat (-16 dB, 2 voices, 80 ms gap) |
+| sfx_bloater_burst | Bloater bursts | A bloater bursts, on death or on reaching the player (`bloater_burst`) | 0.8 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Wet boom with a low drop and a long patter of gore; the blast hurts everything near, so it must be heard over a fight. -2 dB, 3 voices, 60 ms gap |
+| sfx_lasso_throw | Lasso throw | A lasso throws its tendril (the only warning: no wind-up) (`lasso_throw`) | 0.16 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Fast whip crack; gameplay-critical tell, must cut through the swarm. -4 dB, 2 voices, 100 ms gap |
+| sfx_lasso_grab | Lasso grab | A tendril catches the player (`lasso_grab`) | 0.3 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Wet slap and a falling tone; the player is being reeled in. -2 dB, 1 voice, 200 ms gap |
+| sfx_lasso_break | Grab breaks | The grab breaks (dash, enough damage, or the lasso dies) (`lasso_break`) | 0.12 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Sharp snap; a release. -4 dB, 1 voice, 200 ms gap |
+| sfx_howler_charge | Howler charging | A howler's scream passes 60% charge (on screen and awake) (`howler_charge`) | 1.6 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Rising inhale and gurgle that ends about when the scream lands; gameplay-critical (kill it now). -4 dB, 2 voices, 300 ms gap |
+| sfx_howler_scream | Howler scream | A howler screams: threat +4, nests in its radius wake (`howler_scream`) | 1.1 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Piercing two-tone shriek with breath noise; one of the loudest raid cues. -1 dB, 2 voices, 300 ms gap |
+| sfx_nest_wake | Nest wakes | A nest becomes active (player in range, or woken) (`nest_wake`) | 0.7 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Low wet throb; something nearby has started breeding. -4 dB, 2 voices, 500 ms gap |
+| sfx_nest_spawn | Nest spawns | A nest spits a round of creatures (`nest_spawn`) | 0.25 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Short wet pop; frequent, so quiet. -10 dB, 3 voices, 200 ms gap |
+| sfx_nest_destroyed | Nest destroyed | A nest dies (big threat bump; big loot later) (`nest_destroyed`) | 1.0 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Heavy collapse and gore patter; a reward sound. -1 dB, 1 voice, 300 ms gap |
+| sfx_pack_alert | Pack alerted | A roaming pack is alerted (and wakes nests near it) (`pack_alert`) | 0.45 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Two chittering calls, the second rising; a group has spotted you. -4 dB, 2 voices, 500 ms gap |
 
 Volumes, voice caps and minimum gaps live in `godot/data/cues.json`; the audio pool enforces them. Placeholders are synthesised by `tools/gen_placeholder_audio.gd`. Sounds are positional (AudioStreamPlayer2D, audible to 900px).
 

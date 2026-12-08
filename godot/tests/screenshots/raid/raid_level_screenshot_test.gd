@@ -2,7 +2,8 @@ extends GdUnitTestSuite
 ## Saves PNGs of the Stage 2a test level to out/screenshots/ for a human
 ## check of the raid HUD (threat thermometer, oxygen, pod timer, horde
 ## banner and vignette, run end panel), bulkheads, pods, mixed creatures and
-## enemy fire. Needs a real renderer: run without --headless. Gameplay is
+## enemy fire, and the 2b roster (lasso tendril, howler tell, nest, bloater,
+## looks-only variants). Needs a real renderer: run without --headless. Gameplay is
 ## advanced by stepping the level directly, then a few frames are drawn.
 
 const MAIN := preload("res://scenes/main/main.tscn")
@@ -55,6 +56,39 @@ func test_raid_level_run_end_screenshot_saved() -> void:
 		level.player.position = level.layout.pods[1]
 		_play_ahead(level, 660)), path)
 	assert_bool(FileAccess.file_exists(path)).is_true()
+
+
+## Roster arena: lasso holding the player, howler charging, nest, bloater
+## and a line of swarmers showing their variants. No firing.
+func test_raid_level_roster_screenshot_saved() -> void:
+	var rows: Array[String] = []
+	for y: int in 17:
+		var row: String = ""
+		for x: int in 30:
+			if x == 0 or y == 0 or x == 29 or y == 16:
+				row += "#"
+			elif Vector2i(x, y) == Vector2i(6, 8):
+				row += "P"
+			else:
+				row += ROSTER_PUT.get(Vector2i(x, y), ".")
+		rows.append(row)
+	var path: String = _out("raid_level_roster_1080p.png")
+	var level: RaidLevel = _level(func(lvl: RaidLevel) -> void:
+		lvl.raid_def.agro_radius = 2000.0
+		for i: int in 100:
+			lvl._physics_process(1.0 / 60.0)
+			lvl._process(1.0 / 60.0)
+			lvl.effects()._process(1.0 / 60.0))
+	level.rows_override = PackedStringArray(rows)
+	await _capture(SIZES["1080p"], level, path)
+	assert_bool(FileAccess.file_exists(path)).is_true()
+
+
+const ROSTER_PUT := {
+	Vector2i(12, 8): "l", Vector2i(20, 3): "h", Vector2i(24, 12): "N", Vector2i(18, 13): "u",
+	Vector2i(25, 3): "w", Vector2i(26, 4): "w", Vector2i(27, 5): "w", Vector2i(26, 6): "w",
+	Vector2i(27, 7): "w", Vector2i(25, 8): "w", Vector2i(3, 14): "O",
+}
 
 
 func _level(prepare: Callable) -> RaidLevel:

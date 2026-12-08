@@ -17,5 +17,9 @@
 	"oxygen_damage_per_second": 4,
 	"pod_seconds": 10,
 	"pod_radius": 48,
-	"alarm_linger": 4
+	"alarm_linger": 4,
+	"pack_creature": "swarmer",
+	"pack_size": 6,
+	"pack_patrol_speed": 45,
+	"pack_alert_radius": 640
 }

@@ -23,7 +23,19 @@ const LIFETIMES := {
 	&"pod_alarm_start": 0.6,
 	&"pod_alarm_tick": 0.4,
 	&"extraction": 0.8,
+	&"bloater_burst": 0.35,
+	&"lasso_throw": 0.12,
+	&"lasso_grab": 0.3,
+	&"lasso_break": 0.25,
+	&"howler_scream": 0.6,
+	&"nest_wake": 0.6,
+	&"nest_spawn": 0.3,
+	&"nest_destroyed": 0.7,
+	&"pack_alert": 0.5,
 }
+const BLAST := Color("e6f0a0")
+## Reach of the bloater blast ring; set from data by the raid scene.
+const DEFAULT_BLAST_RADIUS := 72.0
 const DUST := Color("8a8478")
 const RING := Color(1, 1, 1, 0.8)
 const FLASH := Color("fff2a8")
@@ -38,6 +50,7 @@ const STREAK := Color("86a6c0")
 var melee_def: MeleeDef
 var feel: FeelDef
 
+var blast_radius: float = DEFAULT_BLAST_RADIUS
 var _lifetimes: Dictionary = LIFETIMES.duplicate()
 var _ids: Array[StringName] = []
 var _positions := PackedVector2Array()
@@ -162,6 +175,40 @@ func _draw_raid(id: StringName, at: Vector2, t: float) -> bool:
 			draw_arc(at, 16.0 + 56.0 * t, 0.0, TAU, 32, RING * fade, 2.0)
 		&"extraction":
 			draw_arc(at, 16.0 + 200.0 * t, 0.0, TAU, 48, RING * fade, 4.0)
+		_:
+			return _draw_roster(id, at, t)
+	return true
+
+
+## Stage 2b effects; returns false if `id` is not one of them.
+func _draw_roster(id: StringName, at: Vector2, t: float) -> bool:
+	var fade := Color(1, 1, 1, 1.0 - t)
+	match id:
+		&"bloater_burst":
+			draw_circle(at, blast_radius * minf(t * 3.0, 1.0), Color(BLAST, 0.35 * (1.0 - t)))
+			draw_arc(at, blast_radius * minf(t * 3.0, 1.0), 0.0, TAU, 32, BLAST * fade, 3.0)
+		&"lasso_throw":
+			draw_circle(at, 5.0 * (1.0 - t) + 1.0, RaidPalette.ENEMY_FIRE)
+		&"lasso_grab":
+			draw_arc(at, 14.0 - 4.0 * t, 0.0, TAU, 16, RaidPalette.ENEMY_FIRE * fade, 2.5)
+		&"lasso_break":
+			for k: int in 5:
+				var out: Vector2 = Vector2.from_angle(k * TAU / 5 + 0.3) * (4.0 + 14.0 * t)
+				draw_rect(Rect2(at + out - Vector2.ONE, Vector2(2, 2)), RaidPalette.ENEMY_FIRE * fade)
+		&"howler_scream":
+			for r: int in 3:
+				var radius: float = 20.0 + (140.0 + r * 30.0) * t
+				draw_arc(at, radius, 0.0, TAU, 40, RaidPalette.THREAT_WARNING * fade, 3.0 - r)
+			for k: int in 12:
+				var out: Vector2 = Vector2.from_angle(k * TAU / 12)
+				draw_line(at + out * (24.0 + 90.0 * t), at + out * (40.0 + 120.0 * t), RaidPalette.THREAT_WARNING * fade, 2.0)
+		&"nest_wake", &"pack_alert":
+			draw_arc(at, 20.0 + 60.0 * t, 0.0, TAU, 32, RING * fade, 2.0)
+			draw_arc(at, 10.0 + 30.0 * t, 0.0, TAU, 24, RING * fade, 1.0)
+		&"nest_spawn":
+			draw_arc(at, 22.0 + 10.0 * t, 0.0, TAU, 24, RaidPalette.BLOOD_CORE * fade, 2.0)
+		&"nest_destroyed":
+			draw_arc(at, 20.0 + 90.0 * t, 0.0, TAU, 40, RaidPalette.BLOOD_CORE * fade, 4.0)
 		_:
 			return false
 	return true

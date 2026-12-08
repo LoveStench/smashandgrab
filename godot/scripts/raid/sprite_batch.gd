@@ -19,12 +19,38 @@ static func make(size: float) -> ArrayMesh:
 	return mesh
 
 
-## A MultiMesh of `capacity` 2D instances of a `size` quad, with colours.
-static func batch(size: float, capacity: int) -> MultiMesh:
+const VARIANT_SHADER := preload("res://resources/shaders/variant_atlas.gdshader")
+
+
+## A MultiMesh of `capacity` 2D instances of a `size` quad, with colours
+## (and per-instance custom data for the variant frame if `custom`).
+static func batch(size: float, capacity: int, custom: bool = false) -> MultiMesh:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_2D
 	mm.use_colors = true
+	mm.use_custom_data = custom
 	mm.mesh = make(size)
 	mm.instance_count = capacity
 	mm.visible_instance_count = 0
 	return mm
+
+
+## Frames in a creature atlas: square frames laid out left to right.
+static func frame_count(atlas: Texture2D) -> int:
+	return maxi(atlas.get_width() / atlas.get_height(), 1)
+
+
+## Material that shows one frame of `atlas` per instance (INSTANCE_CUSTOM.x).
+static func variant_material(atlas: Texture2D) -> ShaderMaterial:
+	var material := ShaderMaterial.new()
+	material.shader = VARIANT_SHADER
+	material.set_shader_parameter("frames", float(frame_count(atlas)))
+	return material
+
+
+## The first (base) frame of a creature atlas, for gibs.
+static func base_frame(atlas: Texture2D) -> Texture2D:
+	var frame := AtlasTexture.new()
+	frame.atlas = atlas
+	frame.region = Rect2(0, 0, atlas.get_height(), atlas.get_height())
+	return frame
