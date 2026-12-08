@@ -2,7 +2,10 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
-## Stage 2a: raid systems (playtest pending, branch `stage/02a-raid-systems`)
+## Stage 2b: roster (in progress, branch `stage/02b-roster`)
+- 2a playtest fixes: blood back to red with a near-black border, and gaps drawn over the blood; enemies about 15-20% faster (swarmer 125, drifter 155, spitter 95, brute 68); test level sleepers up from 185 to 289; spitter with no wind-up, shots 12px and 260 px/s, every 0.7 s, range 260; drifter redrawn as a manta ray; infinite ammo in the test level (HUD shows INF).
+
+## Stage 2a: raid systems (played, branch `stage/02a-raid-systems`)
 - Teal two-tone blood and creature gibs; reserved raid palette (magenta enemy fire, red angered vignette, amber threat warning, cyan oxygen, teal bulkheads) with hue-gap tests.
 - One swarm with a creature type column; spitter (holds at range, line of sight, 0.5 s wind-up tell, slow magenta shot), drifter (flyer on the air field, crosses gaps, floor shadow) and brute (64px, 400 HP, bashes bulkheads x4, footfalls). Each creature draws as one MultiMesh.
 - Ground and air flow fields bounded to a 60x40 box (data), rebuilt on different ticks; gaps block walkers only; closed bulkheads are costed field cells.

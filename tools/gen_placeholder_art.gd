@@ -153,18 +153,43 @@ func _spitter() -> Image:
 	return image
 
 
-## Flyer facing +x: small body between two wide membrane wings.
+## Flyer facing +x, a manta ray seen from above: a rounded head with two
+## cephalic lobes, wide wings whose tips sweep back and curl, a notched
+## trailing edge, a whip tail; dark rim, pale spine, gill spots. Fleshy,
+## not mechanical.
 func _drifter() -> Image:
 	var image := _blank(32, 32)
+	for y: int in 32:
+		var off: float = absf(y - 15.5)
+		if off > 14.0:
+			continue
+		var front: float = _manta_front(off)
+		var rear: float = _manta_rear(off)
+		for x: int in 32:
+			if x < rear or x > front:
+				continue
+			var edge: bool = x < rear + 1.0 or x > front - 1.2 or off > 13.0
+			var shade: float = clampf(1.0 - off / 9.0, 0.0, 1.0)
+			image.set_pixel(x, y, DRIFTER_DARK if edge else DRIFTER.lerp(DRIFTER_LIGHT, shade * 0.8))
 	for side: int in [-1, 1]:
-		for i: int in 10:
-			var y: int = 15 + side * (3 + i) + (1 if side > 0 else 0)
-			image.fill_rect(Rect2i(9 + i / 3, y, 10 - i / 2, 1), MEMBRANE)
-		image.set_pixel(19, 15 + side * 2 + (1 if side > 0 else 0), EYE)
-	_disc(image, Vector2(15.5, 15.5), 5.0, DRIFTER_DARK)
-	_disc(image, Vector2(15.5, 15.5), 4.0, DRIFTER)
-	_disc(image, Vector2(14.5, 15.5), 2.0, DRIFTER_LIGHT)
+		var row: int = 15 + side * 3 + (1 if side > 0 else 0)
+		image.fill_rect(Rect2i(24, row, 4, 1), DRIFTER_DARK)
+		image.set_pixel(27, row - side, DRIFTER_DARK)
+		image.set_pixel(22, 15 + side * 2 + (1 if side > 0 else 0), EYE)
+		for k: int in 3:
+			image.set_pixel(17 - k * 2, 15 + side * 2 + (1 if side > 0 else 0), DRIFTER_DARK)
+	image.fill_rect(Rect2i(0, 15, 7, 2), DRIFTER_DARK)
 	return image
+
+
+## Leading edge: x of the wing's front at `off` pixels from the spine.
+func _manta_front(off: float) -> float:
+	return lerpf(25.0, 5.0, pow(off / 14.0, 2.0))
+
+
+## Trailing edge: notched in between the body and the swept-back tips.
+func _manta_rear(off: float) -> float:
+	return 8.0 + 3.0 * sin(PI * off / 14.0) - off * 0.25
 
 
 ## Heavy creature facing +x, 64x64: big hunched body, armour plates, fists.
@@ -185,11 +210,12 @@ func _brute() -> Image:
 	return image
 
 
-## Enemy shot, 8x8: reserved magenta glow round a white core.
+## Enemy shot, 12x12 (scaled to each shot's radius): reserved magenta glow
+## round a white core.
 func _enemy_shot() -> Image:
-	var image := _blank(8, 8)
-	_disc(image, Vector2(3.5, 3.5), 3.6, ENEMY_FIRE)
-	_disc(image, Vector2(3.5, 3.5), 1.6, ENEMY_FIRE_CORE)
+	var image := _blank(12, 12)
+	_disc(image, Vector2(5.5, 5.5), 5.6, ENEMY_FIRE)
+	_disc(image, Vector2(5.5, 5.5), 2.6, ENEMY_FIRE_CORE)
 	return image
 
 

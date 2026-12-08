@@ -36,6 +36,6 @@ sfx_pod_alarm_tick,res://assets/audio/raid/pod_alarm_tick.wav,sfx,tools/gen_plac
 sfx_pod_alarm_end,res://assets/audio/raid/pod_alarm_end.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'pod_alarm_end' (data/cues.json): pod alarm stops
 sfx_extraction,res://assets/audio/raid/extraction.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'extraction' (data/cues.json): pod launches
 art_raid_spitter,res://assets/art/raid/spitter.png,sprite,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-08,placeholder,Spitter creature (raid)
-art_raid_drifter,res://assets/art/raid/drifter.png,sprite,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-08,placeholder,Drifter flyer creature and its shadow (raid)
+art_raid_drifter,res://assets/art/raid/drifter.png,sprite,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-08,placeholder,Drifter flyer creature (manta ray) and its shadow (raid)
 art_raid_brute,res://assets/art/raid/brute.png,sprite,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-08,placeholder,Brute creature 64x64 (raid)
 art_raid_enemy_shot,res://assets/art/raid/enemy_shot.png,projectile,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-08,placeholder,Enemy shot in reserved magenta (raid)

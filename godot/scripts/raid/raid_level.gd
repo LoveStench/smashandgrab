@@ -34,6 +34,8 @@ const HALF_SCREEN := Vector2(480, 270)
 
 @export var rng_seed: int = 1
 @export var invulnerable: bool = false
+## The test level fires forever until ammo drops exist (Stage 3).
+@export var infinite_ammo: bool = true
 @export var place_sleepers: bool = true
 ## Awake mixed enemies kept topped up (debug and perf probe); 0 = off.
 @export var debug_population: int = 0
@@ -69,6 +71,7 @@ var _ended: bool = false
 
 @onready var player: RaidPlayer = $Player
 @onready var _floor: TileMapLayer = $Floor
+@onready var _gap_cover: TileMapLayer = $GapCover
 @onready var _swarm_view: SwarmTypeViews = $Swarm
 @onready var _projectile_view: Node2D = $Projectiles
 @onready var _enemy_shot_view: EnemyShotView = $EnemyShots
@@ -92,6 +95,7 @@ func _ready() -> void:
 	_build_sims()
 	_connect_player()
 	player.setup(GameData.player(), layout.player_start, rng_seed)
+	player.armament.infinite = infinite_ammo
 	_setup_feel()
 	_add_tuning_sources()
 	_set_camera_limits()
@@ -200,6 +204,7 @@ func _paint_floor() -> void:
 			var tile: Vector2i = TILE_FLOOR_A if (x + y) % 2 == 0 else TILE_FLOOR_B
 			if grid.is_gap(cell):
 				tile = TILE_GAP
+				_gap_cover.set_cell(cell, 0, TILE_GAP)
 			elif grid.is_solid(cell):
 				tile = TILE_WALL
 			_floor.set_cell(cell, 0, tile)

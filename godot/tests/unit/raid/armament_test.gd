@@ -61,3 +61,13 @@ func test_add_ammo_negative_is_ignored() -> void:
 
 func test_new_negative_starting_ammo_is_zero() -> void:
 	assert_int(_armament(-4).ammo).is_equal(0)
+
+
+func test_armament_infinite_never_spends_ammo() -> void:
+	var armament := Armament.new(TestDefs.weapon(), TestDefs.weapon({ "id": "side" }), 10)
+	armament.infinite = true
+	for i: int in 50:
+		armament.tick(1.0)
+		armament.try_fire()
+	assert_int(armament.ammo).is_equal(10)
+	assert_bool(armament.is_on_sidearm()).is_false()

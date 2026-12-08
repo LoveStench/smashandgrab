@@ -30,7 +30,8 @@ func set_health(health: float, max_health: float) -> void:
 
 
 func set_weapon(weapon_name: String, ammo: int, on_sidearm: bool) -> void:
-	_weapon.text = "%s  %s" % [weapon_name.to_upper(), "INF" if on_sidearm else str(ammo)]
+	var infinite: bool = on_sidearm or ammo < 0
+	_weapon.text = "%s  %s" % [weapon_name.to_upper(), "INF" if infinite else str(ammo)]
 
 
 func set_debug(text: String) -> void:

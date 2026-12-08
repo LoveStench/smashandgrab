@@ -2,7 +2,7 @@
 	"id": "swarmer",
 	"max_health": 10,
 	"radius": 8,
-	"move_speed": 105,
+	"move_speed": 125,
 	"contact_damage": 5,
 	"attack_cooldown": 0.8,
 	"knockback_resist": 0.0,

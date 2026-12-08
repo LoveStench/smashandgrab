@@ -1,8 +1,9 @@
 class_name RangedBehaviour
 extends RefCounted
 ## Behaviour for ranged enemies (hold_at_range, the spitter): approach on the
-## ground field, stop at attack range with line of sight, wind up (the tell),
-## then fire a slow shot at the player; repeat every fire_interval. Line of
+## ground field, stop at attack range with line of sight and fire at the
+## player every fire_interval. With a windup above zero it winds up first
+## (the tell); the spitter has none. Line of
 ## sight is rechecked every few ticks per enemy, staggered, not every frame.
 ## Uses SwarmSim's ability_* arrays. Events are cleared by the caller.
 
@@ -55,16 +56,23 @@ func _advance(
 	swarm.ability_timer[i] = maxf(swarm.ability_timer[i] - delta, 0.0)
 	var winding: bool = swarm.ability_state[i] == State.WINDUP
 	if winding and swarm.ability_timer[i] <= 0.0:
-		var pos: Vector2 = swarm.positions[i]
-		var aim: Vector2 = pos.direction_to(player_pos)
-		fire.fire(pos + aim * def.radius, aim, def.shot_speed, def.shot_damage)
-		shots.append(pos)
-		swarm.ability_state[i] = State.READY
-		swarm.ability_timer[i] = def.fire_interval
+		_fire(swarm, i, def, player_pos, fire)
 		winding = false
 	elif not winding and can_fire and swarm.ability_timer[i] <= 0.0:
-		swarm.ability_state[i] = State.WINDUP
-		swarm.ability_timer[i] = def.windup
-		windups.append(swarm.positions[i])
-		winding = true
+		if def.windup <= 0.0:
+			_fire(swarm, i, def, player_pos, fire)
+		else:
+			swarm.ability_state[i] = State.WINDUP
+			swarm.ability_timer[i] = def.windup
+			windups.append(swarm.positions[i])
+			winding = true
 	swarm.holding[i] = 1 if can_fire or winding else 0
+
+
+func _fire(swarm: SwarmSim, i: int, def: EnemyDef, player_pos: Vector2, fire: EnemyShotSim) -> void:
+	var pos: Vector2 = swarm.positions[i]
+	var aim: Vector2 = pos.direction_to(player_pos)
+	fire.fire(pos + aim * def.radius, aim, def.shot_speed, def.shot_damage, def.shot_radius)
+	shots.append(pos)
+	swarm.ability_state[i] = State.READY
+	swarm.ability_timer[i] = def.fire_interval

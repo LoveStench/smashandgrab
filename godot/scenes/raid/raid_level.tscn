@@ -40,6 +40,9 @@ tile_set = SubResource("TileSet_raid")
 [node name="GoreStains" type="Node2D" parent="."]
 script = ExtResource("12_stains")
 
+[node name="GapCover" type="TileMapLayer" parent="."]
+tile_set = SubResource("TileSet_raid")
+
 [node name="Pods" type="Node2D" parent="."]
 script = ExtResource("18_pods")
 

@@ -25,6 +25,7 @@ const SCHEMA := {
 	"shot_damage": { "type": TYPE_FLOAT, "min": 0.0, "max": 200.0, "optional": true },
 	"fire_interval": { "type": TYPE_FLOAT, "min": 0.1, "max": 20.0, "optional": true },
 	"windup": { "type": TYPE_FLOAT, "min": 0.0, "max": 5.0, "optional": true },
+	"shot_radius": { "type": TYPE_FLOAT, "min": 1.0, "max": 24.0, "optional": true },
 }
 const RANGED_FIELDS: Array[String] = ["attack_range", "shot_speed", "shot_damage", "fire_interval"]
 
@@ -53,6 +54,8 @@ var shot_damage: float = 0.0
 var fire_interval: float = 1.0
 ## Seconds of tell before each shot.
 var windup: float = 0.0
+## Enemy shot size (hit radius, pixels); the sprite scales to match.
+var shot_radius: float = 4.0
 
 
 static func from_dict(data: Dictionary) -> EnemyDef:

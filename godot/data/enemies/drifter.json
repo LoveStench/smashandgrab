@@ -2,7 +2,7 @@
 	"id": "drifter",
 	"max_health": 6,
 	"radius": 7,
-	"move_speed": 130,
+	"move_speed": 155,
 	"contact_damage": 4,
 	"attack_cooldown": 0.7,
 	"knockback_resist": 0.0,

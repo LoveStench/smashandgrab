@@ -150,4 +150,5 @@ func _emit_status() -> void:
 
 func _emit_weapon() -> void:
 	var weapon: WeaponDef = armament.current()
-	weapon_changed.emit(weapon.display_name, armament.ammo, armament.is_on_sidearm())
+	var ammo: int = -1 if armament.infinite else armament.ammo
+	weapon_changed.emit(weapon.display_name, ammo, armament.is_on_sidearm())

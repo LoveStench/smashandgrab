@@ -25,11 +25,11 @@ Player (WASD, mouse aim, dash), one weapon with an ammo pool, pistol fallback, m
 **Exit:** 300 swarm enemies at 60fps on the throttled profile (or a measured fallback plan); feel playtest; readability of the swarm at 960x540 confirmed at 1080p and 1440p.
 
 ## 2a. Raid systems
-Teal blood and gibs, magenta enemy fire, swarm type column, bounded ground and air fields (60x40, rebuilt on different frames), agro and sleepers, throwaway test level scene, bulkheads, gaps and drifter, spitter, brute, threat thermometer and horde angered, oxygen, escape pods and alarm, run end and dev run log. Plan: `docs/plans/stage-02-plan.html`.
+Blood and gibs, magenta enemy fire, swarm type column, bounded ground and air fields (60x40, rebuilt on different frames), agro and sleepers, throwaway test level scene, bulkheads, gaps and drifter, spitter, brute, threat thermometer and horde angered, oxygen, escape pods and alarm, run end and dev run log. Plan: `docs/plans/stage-02-plan.html`.
 **Exit:** one full raid (in, fight, extract or die) in the test level; thermometer angered-state test; swarm perf probe with 300 mixed enemies, both fields and gore within budget.
 
 ## 2b. Roster
-Bloater (blast hurts enemies), lasso (no telegraph, breakable), howler (on-screen screams, wakes nests, shouting ripples), nests and roaming packs, three visual variants per creature.
+Bloater (blast hurts enemies), lasso (no telegraph, breakable), howler (on-screen screams, wakes nests, shouting ripples), nests and roaming packs, three visual variants per creature. First, the 2a playtest fixes: red bordered blood kept off gaps, faster enemies, denser test level, aggressive spitter, manta drifter, infinite ammo in the test level.
 **Exit:** each creature playtested for its tell and counter; perf probe with the full roster within budget.
 
 ## 3. Loot

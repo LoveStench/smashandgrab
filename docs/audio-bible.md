@@ -14,12 +14,12 @@ These are synthesised in-house with scripts in `tools/` so they stay consistent 
 - **Escape pod alarm start, tick and end.** [DECIDED need]
 - **Oxygen low and oxygen zero damage.** [DECIDED need]
 - **Nest activated, nest destroyed.** [DECIDED need]
-- **Ranged enemy windup and shot.** Readable over the swarm. [DECIDED need]
+- **Ranged enemy shot** (and wind-up, for ranged creatures that have one; the spitter does not). Readable over the swarm. [DECIDED need]
 - **Bulkhead close, open, hit and break.** [DECIDED need]
 - **Threat thermometer crossing the 90% line, and the horde angered state.** [DECIDED need]
 - **Bits pickup** (rate-limited so a burst does not stack into noise). [DECIDED need]
 - **Blueprint or rare drop sting.** [DECIDED need]
-- **Enemy tells:** howler scream charge (rising, matched to the ripples) and scream, lasso throw and grab (the sound is the only warning, since it has no visual wind-up), bloater about to burst, spitter wind-up. [DECIDED need]
+- **Enemy tells:** howler scream charge (rising, matched to the ripples) and scream, lasso throw and grab (the sound is the only warning, since it has no visual wind-up), bloater about to burst. [DECIDED need]
 
 ## 3. Cue list (from DESIGN.md)
 **Entry:** spread shot, laser (loop), bomb, player hit, enemy shots and deaths, power-up pickup, overdrive and smash-in cutscene.
@@ -50,8 +50,8 @@ These are synthesised in-house with scripts in `tools/` so they stay consistent 
 | sfx_bulkhead_blocked | Bulkhead refused | F pressed but something stands in the doorway (`bulkhead_blocked`) | 0.20 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Two short low beeps; reads as 'no'. -6 dB, 1 voices, 300 ms gap |
 | sfx_bulkhead_hit | Bulkhead bashed | An enemy hits a closed bulkhead (`bulkhead_hit`) | 0.20 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Metal thud; -10 dB, 3 voices, 80 ms gap. -10 dB, 3 voices, 80 ms gap |
 | sfx_bulkhead_break | Bulkhead breaks | A closed bulkhead reaches 0 HP (`bulkhead_break`) | 0.70 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Big crash and debris; gameplay-critical (the swarm is through). -2 dB, 2 voices, 100 ms gap |
-| sfx_spitter_windup | Spitter tell | Spitter starts its wind-up (lasts `windup`) (`spitter_windup`) | 0.45 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Gurgle rising in pitch; gameplay-critical tell, must cut through the swarm. -8 dB, 3 voices, 100 ms gap |
-| sfx_spitter_shot | Spitter spits | Spitter fires (`spitter_shot`) | 0.18 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Wet spit. -8 dB, 3 voices, 60 ms gap |
+| sfx_spitter_windup | Spitter tell | Spitter starts its wind-up (lasts `windup`) (`spitter_windup`) | 0.45 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Unused by the spitter since the 2a playtest (no wind-up); kept for ranged creatures with a `windup`. Gurgle rising in pitch; gameplay-critical tell, must cut through the swarm. -8 dB, 3 voices, 100 ms gap |
+| sfx_spitter_shot | Spitter spits | Spitter fires (every 0.7 s while it holds) (`spitter_shot`) | 0.18 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Wet spit. -8 dB, 3 voices, 60 ms gap |
 | sfx_enemy_shot_wall | Spit splash | Enemy shot hits a wall (`enemy_shot_wall`) | 0.12 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Quiet splat (-14 dB). -14 dB, 3 voices, 50 ms gap |
 | sfx_brute_footfall | Brute step | Each brute step while on screen (every 0.55 s) (`brute_footfall`) | 0.30 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Low thud; tells you a brute is near. -6 dB, 2 voices, 120 ms gap |
 | sfx_threat_warning | Threat warning | Threat crosses `threat_warning` (75%) (`threat_warning`) | 0.60 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Two-note alert; gameplay-critical. -4 dB, 1 voices, 1000 ms gap |

@@ -2,7 +2,7 @@
 	"id": "brute",
 	"max_health": 400,
 	"radius": 20,
-	"move_speed": 55,
+	"move_speed": 68,
 	"contact_damage": 25,
 	"attack_cooldown": 1.2,
 	"knockback_resist": 1.0,
