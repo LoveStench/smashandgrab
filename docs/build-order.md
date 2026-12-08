@@ -6,7 +6,8 @@ Stages and exit criteria. Each stage is a branch `stage/NN-name` cut from `main`
 |---|---|---|---|
 | 0 | Setup | `stage/00-setup` | Done (`stage-00`) |
 | 1 | Raid sandbox | `stage/01-raid-sandbox` | Done (`stage-01`) |
-| 2 | Raid systems | `stage/02-raid-systems` | Next |
+| 2a | Raid systems | `stage/02a-raid-systems` | Next |
+| 2b | Roster | `stage/02b-roster` | |
 | 3 | Loot | `stage/03-loot` | |
 | 3b | Pod screen | `stage/03b-pod-screen` | |
 | 4 | Procgen | `stage/04-procgen` | |
@@ -23,9 +24,13 @@ Godot project, gdUnit4, input map, 960x540 game screen with scaling for 1080p, 1
 Player (WASD, mouse aim, dash), one weapon with an ammo pool, pistol fallback, melee knockback, 100+ melee swarm enemies on a ground flow field, a test room, first data files and the data lint command, perf probe.
 **Exit:** 300 swarm enemies at 60fps on the throttled profile (or a measured fallback plan); feel playtest; readability of the swarm at 960x540 confirmed at 1080p and 1440p.
 
-## 2. Raid systems
-Agro range, bulkheads, the first enemy roster (spitter, drifter, brute, bloater, lasso, howler, with a few visual variants each; air field, gaps), nests and roaming packs, threat thermometer and horde angered, oxygen timer, escape pods and alarm, new blood colour.
-**Exit:** one full raid (in, fight, extract or die) in a hand-made test level; thermometer angered-state test; swarm perf probe with both fields, the full roster and gore within budget.
+## 2a. Raid systems
+Teal blood and gibs, magenta enemy fire, swarm type column, bounded ground and air fields (60x40, rebuilt on different frames), agro and sleepers, throwaway test level scene, bulkheads, gaps and drifter, spitter, brute, threat thermometer and horde angered, oxygen, escape pods and alarm, run end and dev run log. Plan: `docs/plans/stage-02-plan.html`.
+**Exit:** one full raid (in, fight, extract or die) in the test level; thermometer angered-state test; swarm perf probe with 300 mixed enemies, both fields and gore within budget.
+
+## 2b. Roster
+Bloater (blast hurts enemies), lasso (no telegraph, breakable), howler (on-screen screams, wakes nests, shouting ripples), nests and roaming packs, three visual variants per creature.
+**Exit:** each creature playtested for its tell and counter; perf probe with the full roster within budget.
 
 ## 3. Loot
 Item model, containers, drop bursts, magnet pick-up, bits in every loot table, unlimited carry, loot value HUD, vending machine.

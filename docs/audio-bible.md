@@ -19,7 +19,7 @@ These are synthesised in-house with scripts in `tools/` so they stay consistent 
 - **Threat thermometer crossing the 90% line, and the horde angered state.** [DECIDED need]
 - **Bits pickup** (rate-limited so a burst does not stack into noise). [DECIDED need]
 - **Blueprint or rare drop sting.** [DECIDED need]
-- **Enemy tells:** howler scream wind-up and scream, lasso throw, bloater about to burst. [PROPOSED]
+- **Enemy tells:** howler scream charge (rising, matched to the ripples) and scream, lasso throw and grab (the sound is the only warning, since it has no visual wind-up), bloater about to burst, spitter wind-up. [DECIDED need]
 
 ## 3. Cue list (from DESIGN.md)
 **Entry:** spread shot, laser (loop), bomb, player hit, enemy shots and deaths, power-up pickup, overdrive and smash-in cutscene.
