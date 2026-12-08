@@ -1,14 +1,56 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/ui/threat_gauge.gd" id="2_gauge"]
+[ext_resource type="Script" path="res://scripts/ui/angered_vignette.gd" id="3_vignette"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_hud"]
 font_size = 16
 outline_size = 4
 outline_color = Color(0, 0, 0, 1)
 
+[sub_resource type="LabelSettings" id="LabelSettings_oxygen"]
+font_size = 16
+font_color = Color(0.498, 0.878, 1, 1)
+outline_size = 4
+outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_banner"]
+font_size = 24
+font_color = Color(0.878, 0.118, 0.169, 1)
+outline_size = 6
+outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_small"]
+font_size = 10
+outline_size = 3
+outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_run_end"]
+bg_color = Color(0.05, 0.055, 0.07, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.54, 0.56, 0.6, 1)
+content_margin_left = 16.0
+content_margin_top = 12.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
+
 [node name="Hud" type="CanvasLayer"]
 script = ExtResource("1_script")
+
+[node name="Vignette" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("3_vignette")
 
 [node name="Health" type="Label" parent="."]
 offset_left = 8.0
@@ -43,3 +85,70 @@ offset_right = 952.0
 offset_bottom = 536.0
 text = "debug"
 label_settings = SubResource("LabelSettings_hud")
+
+[node name="ThreatLabel" type="Label" parent="."]
+visible = false
+offset_left = 906.0
+offset_top = 40.0
+offset_right = 958.0
+offset_bottom = 54.0
+text = "THREAT"
+label_settings = SubResource("LabelSettings_small")
+horizontal_alignment = 1
+
+[node name="ThreatGauge" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 0
+offset_left = 924.0
+offset_top = 58.0
+offset_right = 940.0
+offset_bottom = 298.0
+mouse_filter = 2
+script = ExtResource("2_gauge")
+
+[node name="Oxygen" type="Label" parent="."]
+visible = false
+offset_left = 760.0
+offset_top = 6.0
+offset_right = 900.0
+offset_bottom = 28.0
+text = "O2 6:00"
+label_settings = SubResource("LabelSettings_oxygen")
+horizontal_alignment = 2
+
+[node name="Pod" type="Label" parent="."]
+visible = false
+offset_left = 380.0
+offset_top = 300.0
+offset_right = 580.0
+offset_bottom = 322.0
+text = "LAUNCH 10.0"
+label_settings = SubResource("LabelSettings_hud")
+horizontal_alignment = 1
+
+[node name="Banner" type="Label" parent="."]
+visible = false
+offset_left = 280.0
+offset_top = 44.0
+offset_right = 680.0
+offset_bottom = 76.0
+text = "HORDE ANGERED"
+label_settings = SubResource("LabelSettings_banner")
+horizontal_alignment = 1
+
+[node name="RunEnd" type="PanelContainer" parent="."]
+visible = false
+offset_left = 300.0
+offset_top = 150.0
+offset_right = 660.0
+offset_bottom = 390.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_run_end")
+
+[node name="Text" type="Label" parent="RunEnd"]
+layout_mode = 2
+text = "EXTRACTED"
+label_settings = SubResource("LabelSettings_hud")
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2

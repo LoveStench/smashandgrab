@@ -21,7 +21,9 @@ Perf probes live in `godot/tests/perf/` and print `PERF <probe> <metric>=<value>
 
 | Probe | Stage | Budget (p95) | Last result (throttled, dev PC) |
 |---|---|---|---|
-| `swarm_perf_test`: 300 swarmers, 60x34 room, player strafing and firing, real 960x540 screen | 1 | sim 6 ms, game CPU 8 ms | sim avg 3.3 / p95 4.8 ms; game CPU avg 3.5 / p95 5.0 ms; frames locked at 16.7 ms (2026-12-06) |
+| `swarm_perf_test`: 300 swarmers, 60x34 room, player strafing and firing, real 960x540 screen | 1 | sim 6 ms, game CPU 8 ms | sim avg 0.88 / p95 3.60 ms; game CPU avg 1.19 / p95 4.11 ms (2026-12-08, after the 2a type column and bounded fields) |
+| `flow_field_perf_test`: one bounded field rebuild (60x40 box) on a 200x200 level | 2a | 1.5 ms | p95 0.64-1.06 ms across runs (2026-12-08) |
+| `raid_level_perf_test`: 300 awake mixed enemies (60% swarmer, 15% spitter, 20% drifter, 5% brute) in the test level, both fields, enemy shots, bulkheads, gore and the raid HUD, player strafing and firing | 2a | sim 6 ms, game CPU 8 ms | sim avg 0.78 / p95 3.70 ms; game CPU avg 1.40 / p95 4.42 ms (2026-12-08) |
 
 ## What the swarm costs (Stage 1, GDScript)
 Measured headless on the dev PC:
@@ -32,7 +34,7 @@ Measured headless on the dev PC:
 
 ## Risks
 - **Flow field on large levels:** a 200x200-tile level would cost about 28 ms per rebuild. Decided for Stage 2a: both fields are bounded to a 60x40-tile box round the player (about 1.7 ms per rebuild; size is data), and the ground and air fields rebuild on different frames so no frame pays for both. Awake enemies outside the box head straight for the player.
-- **Headroom:** 300 enemies use about 5 ms of the 8 ms game budget. Ranged enemies, flyers (second field), nests, gibs and enemy projectiles in Stage 2 add to it (plan estimate: about 5.55 ms p95). If the probe fails then, the options are: further GDScript work, fewer active enemies with sleeping ones off the hot path, or a native swarm core (GDExtension, an owner decision; see CLAUDE.md, Tech).
+- **Headroom:** after 2a, 300 mixed enemies with both fields, enemy shots and gibs use about 4.4 ms p95 of the 8 ms game budget, under the plan estimate of 5.55 ms. Sleepers are skipped on the hot path; the ground and air fields rebuild on different ticks; spitters check line of sight every 6th tick, staggered. 2b (bloater, lasso, howler, nests) adds to it. If a probe fails then, the options are: further GDScript work, fewer active enemies with sleeping ones off the hot path, or a native swarm core (GDExtension, an owner decision; see CLAUDE.md, Tech).
 
 ## Rendering notes
 - The game renders at 960x540 into one SubViewport, then one full-screen shader pass upscales it.

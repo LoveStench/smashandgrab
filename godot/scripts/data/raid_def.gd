@@ -13,6 +13,7 @@ const SCHEMA := {
 	"bulkhead_reach": { "type": TYPE_FLOAT, "min": 16.0, "max": 256.0 },
 	"threat_start": { "type": TYPE_FLOAT, "min": 0.0, "max": 100.0 },
 	"threat_angered": { "type": TYPE_FLOAT, "min": 1.0, "max": 100.0 },
+	"threat_warning": { "type": TYPE_FLOAT, "min": 0.0, "max": 100.0 },
 	"horde_spawn_rate": { "type": TYPE_FLOAT, "min": 0.0, "max": 60.0 },
 	"horde_ramp_seconds": { "type": TYPE_FLOAT, "min": 1.0, "max": 120.0 },
 	"horde_max_rate": { "type": TYPE_FLOAT, "min": 0.0, "max": 120.0 },
@@ -39,6 +40,8 @@ var bulkhead_reach: float = 64.0
 var threat_start: float = 25.0
 ## Past this fill the horde is angered.
 var threat_angered: float = 90.0
+## Crossing this fill plays the warning cue once (the line drawn on the meter is threat_angered).
+var threat_warning: float = 75.0
 ## Horde angered spawns per second at first, doubling every ramp seconds, up to the max.
 var horde_spawn_rate: float = 2.0
 var horde_ramp_seconds: float = 15.0

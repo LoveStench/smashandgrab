@@ -275,6 +275,7 @@ func _emit_cues() -> void:
 	projectiles.wall_hits.clear()
 	swarm.deaths.clear()
 	swarm.death_directions.clear()
+	swarm.death_types.clear()
 
 
 func _top_up(max_spawns: int) -> void:

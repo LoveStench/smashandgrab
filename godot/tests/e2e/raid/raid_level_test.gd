@@ -1,0 +1,227 @@
+extends GdUnitTestSuite
+## Player-facing flows in the Stage 2a test level, through input-map actions.
+## Most tests use a small corridor level (no sleepers) and place what they
+## need; the horde test uses the real test level.
+
+const LEVEL := preload("res://scenes/raid/raid_level.tscn")
+## Corridor: bulkhead at x = 8, pod at x = 26.
+const CORRIDOR: Array[String] = [
+	"#############################",
+	"#.......#...................#",
+	"#..P....D................O..#",
+	"#.......D...................#",
+	"#.......#...................#",
+	"#############################",
+]
+
+var _cues: Array[StringName] = []
+var _runner: GdUnitSceneRunner
+var _level: RaidLevel
+
+
+func before_test() -> void:
+	_cues.clear()
+	CueBus.cue.connect(_record_cue)
+
+
+func after_test() -> void:
+	CueBus.cue.disconnect(_record_cue)
+	for action: String in ["fire", "move_right", "toggle_bulkhead", "interact"]:
+		Input.action_release(action)
+
+
+func _start(rows: Array[String], sleepers: bool = false) -> void:
+	_level = auto_free(LEVEL.instantiate())
+	if not rows.is_empty():
+		_level.rows_override = PackedStringArray(rows)
+	_level.place_sleepers = sleepers
+	_level.invulnerable = true
+	_level.write_run_log = false
+	_level.restart_on_interact = false
+	_runner = scene_runner(_level)
+	await _ticks(2)
+
+
+func _record_cue(id: StringName, _at: Vector2, _direction: Vector2) -> void:
+	_cues.append(id)
+
+
+func _ticks(count: int) -> void:
+	for i: int in count:
+		await get_tree().physics_frame
+
+
+func _cell(x: int, y: int) -> Vector2:
+	return RoomGrid.cell_center(Vector2i(x, y))
+
+
+func _press(action: String) -> void:
+	_runner.simulate_action_pressed(action)
+	await _runner.await_input_processed()
+	await _ticks(2)
+
+
+func test_raid_level_test_level_places_sleepers_and_shows_raid_hud() -> void:
+	await _start([], true)
+	assert_int(_level.swarm.count).is_equal(_level.layout.enemy_positions.size())
+	assert_int(_level.swarm.count).is_greater(150)
+	assert_str(_level.hud().oxygen_text()).starts_with("O2 ")
+	assert_bool(_level.hud().get_node("ThreatGauge").visible).is_true()
+
+
+func test_raid_level_toggle_bulkhead_closes_then_opens_with_cues() -> void:
+	await _start(CORRIDOR)
+	_level.player.position = _cell(6, 2)
+	await _press("toggle_bulkhead")
+	assert_int(_level.bulkheads.states[0]).is_equal(Bulkheads.State.CLOSED)
+	assert_bool(_level.grid.is_solid(Vector2i(8, 2))).is_true()
+	assert_array(_cues).contains([&"bulkhead_close"])
+	await _press("toggle_bulkhead")
+	assert_int(_level.bulkheads.states[0]).is_equal(Bulkheads.State.OPEN)
+	assert_array(_cues).contains([&"bulkhead_open"])
+
+
+func test_raid_level_enemies_bash_closed_bulkhead_until_it_breaks() -> void:
+	await _start(CORRIDOR)
+	_level.player.position = _cell(6, 2)
+	await _press("toggle_bulkhead")
+	_level.player.position = _cell(3, 2)
+	_level.bulkheads.hp[0] = 20.0
+	for y: int in [1, 2, 3, 4]:
+		_level.spawn_enemy(_cell(11, y))
+	await _ticks(180)
+	assert_array(_cues).contains([&"bulkhead_hit", &"bulkhead_break"])
+	assert_int(_level.bulkheads.states[0]).is_equal(Bulkheads.State.BROKEN)
+
+
+func test_raid_level_sleeper_in_agro_range_wakes_with_cue() -> void:
+	await _start(CORRIDOR)
+	var near: int = _level.spawn_enemy(_cell(10, 2), "swarmer", false)
+	await _ticks(3)
+	assert_int(_level.swarm.awake[near]).is_equal(1)
+	assert_array(_cues).contains([&"enemy_aggro"])
+
+
+func test_raid_level_sleeper_out_of_range_stays_put() -> void:
+	await _start(CORRIDOR)
+	_level.raid_def.agro_radius = 200.0
+	var at: Vector2 = _cell(24, 2)
+	_level.spawn_enemy(at, "swarmer", false)
+	await _ticks(30)
+	assert_int(_level.swarm.awake[0]).is_equal(0)
+	assert_vector(_level.swarm.positions[0]).is_equal(at)
+
+
+func test_raid_level_spitter_winds_up_then_fires_magenta_shot() -> void:
+	await _start(CORRIDOR)
+	_level.spawn_enemy(_cell(10, 2), "spitter")
+	await _ticks(20)
+	assert_array(_cues).contains([&"spitter_windup"])
+	assert_int(_level.effects().active_of(&"spitter_windup")).is_equal(1)
+	await _ticks(25)
+	assert_array(_cues).contains([&"spitter_shot"])
+	assert_int(_level.shots.count).is_equal(1)
+
+
+func test_raid_level_brute_footfalls_play_on_screen() -> void:
+	await _start(CORRIDOR)
+	_level.spawn_enemy(_cell(14, 2), "brute")
+	await _ticks(45)
+	assert_array(_cues).contains([&"brute_footfall"])
+
+
+func test_raid_level_drifter_draws_on_its_own_layer() -> void:
+	await _start(CORRIDOR)
+	_level.spawn_enemy(_cell(14, 2), "drifter")
+	_level.spawn_enemy(_cell(15, 2), "swarmer")
+	await _runner.simulate_frames(2)
+	assert_int(_level.swarm_view().drawn(_level.type_of("drifter"))).is_equal(1)
+	assert_int(_level.swarm_view().drawn(_level.type_of("swarmer"))).is_equal(1)
+
+
+func test_raid_level_kill_past_angered_line_starts_horde_with_banner_and_vignette() -> void:
+	await _start([])
+	_level.run.threat.value = _level.raid_def.threat_angered - 0.01
+	var near: int = _level.spawn_enemy(_level.player.position + Vector2(200, 0))
+	_level.swarm.damage(near, 9999.0)
+	await _ticks(2)
+	assert_array(_cues).contains([&"horde_angered"])
+	assert_bool(_level.hud().banner_visible()).is_true()
+	assert_bool(_level.hud().vignette_active()).is_true()
+	await _ticks(90)
+	assert_int(_level.swarm.count).is_greater(1)
+
+
+func test_raid_level_threat_warning_cue_plays_at_warning_line() -> void:
+	await _start(CORRIDOR)
+	_level.run.threat.value = _level.raid_def.threat_warning - 0.01
+	var near: int = _level.spawn_enemy(_cell(12, 2))
+	_level.swarm.damage(near, 9999.0)
+	await _ticks(2)
+	assert_array(_cues).contains([&"threat_warning"])
+
+
+func test_raid_level_oxygen_runs_out_then_suffocates() -> void:
+	await _start(CORRIDOR)
+	_level.invulnerable = false
+	_level.player.state.health = 1.0
+	_level.run.oxygen.low_seconds = 0.3
+	_level.run.oxygen.seconds_left = 0.4
+	var ended: Array[String] = []
+	_level.run_ended.connect(func(outcome: String) -> void: ended.append(outcome))
+	await _ticks(110)
+	assert_array(_cues).contains([&"oxygen_low", &"oxygen_damage", &"player_death"])
+	assert_array(ended).is_equal(["died"])
+	assert_str(_level.hud().run_end_text()).starts_with("SUFFOCATED")
+
+
+func test_raid_level_standing_in_pod_extracts_with_alarm_cues() -> void:
+	await _start(CORRIDOR)
+	_level.raid_def.pod_seconds = 1.5
+	var ended: Array[String] = []
+	_level.run_ended.connect(func(outcome: String) -> void: ended.append(outcome))
+	_level.player.position = _level.layout.pods[0]
+	await _ticks(30)
+	assert_str(_level.hud().pod_text()).starts_with("LAUNCH")
+	assert_float(_level.swarm.agro_radius).is_equal(_level.raid_def.agro_radius * _level.raid_def.alarm_agro_scale)
+	await _ticks(70)
+	assert_array(_cues).contains([&"pod_alarm_start", &"pod_alarm_tick", &"extraction"])
+	assert_array(ended).is_equal(["extracted"])
+	assert_str(_level.hud().run_end_text()).starts_with("EXTRACTED")
+
+
+func test_raid_level_interact_after_run_end_requests_restart() -> void:
+	await _start(CORRIDOR)
+	_level.raid_def.pod_seconds = 1.0
+	_level.player.position = _level.layout.pods[0]
+	await _ticks(70)
+	var asked: Array[bool] = []
+	_level.restart_requested.connect(func() -> void: asked.append(true))
+	await _press("interact")
+	assert_array(asked).is_equal([true])
+
+
+## One full raid: walk in through the bulkhead, shoot what wakes, extract.
+func test_raid_level_full_raid_fight_then_extract() -> void:
+	await _start(CORRIDOR)
+	_level.raid_def.pod_seconds = 1.0
+	_level.spawn_enemy(_cell(16, 2), "swarmer", false)
+	_level.spawn_enemy(_cell(18, 3), "swarmer", false)
+	var ended: Array[String] = []
+	_level.run_ended.connect(func(outcome: String) -> void: ended.append(outcome))
+	var screen: Vector2 = _level.player.get_global_transform_with_canvas().origin
+	_runner.simulate_mouse_move(screen + Vector2(200, 0))
+	await _runner.await_input_processed()
+	_runner.simulate_action_press("fire")
+	_runner.simulate_action_press("move_right")
+	for i: int in 600:
+		await get_tree().physics_frame
+		if _level.run.pods.pod_at(_level.player.position) >= 0:
+			_runner.simulate_action_release("move_right")
+		if not ended.is_empty():
+			break
+	_runner.simulate_action_release("move_right")
+	_runner.simulate_action_release("fire")
+	assert_int(_level.run.kills).is_equal(2)
+	assert_array(_cues).contains([&"enemy_aggro", &"enemy_death"])
+	assert_array(ended).is_equal(["extracted"])

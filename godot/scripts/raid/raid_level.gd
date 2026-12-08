@@ -1,0 +1,446 @@
+class_name RaidLevel
+extends Node2D
+## Stage 2a test level: one full raid in the hand-made TestLevel (throwaway;
+## real levels come from chunks in Stage 4). Walk in from the dock, fight,
+## close bulkheads, watch the threat thermometer and the oxygen, and extract
+## from a pod, or die. Owns the simulations and steps them in a fixed order
+## each physics tick; the rules live in RaidRun, Bulkheads and the sims.
+## F1/F2 change a debug population of awake mixed enemies; F3 tuning.
+
+signal run_ended(outcome: String)
+signal restart_requested
+
+const MAX_ENEMIES := 640
+const MAX_PROJECTILES := 256
+const MAX_ENEMY_SHOTS := 256
+const MAX_DROPLETS := 1024
+const MAX_STAINS := 16384
+const POPULATION_STEP := 50
+const SPAWNS_PER_TICK := 8
+const TILE_FLOOR_A := Vector2i(0, 0)
+const TILE_FLOOR_B := Vector2i(1, 0)
+const TILE_WALL := Vector2i(2, 0)
+const TILE_GAP := Vector2i(3, 0)
+## Every creature this level can hold; type index = position here.
+const CREATURES: Array[String] = ["swarmer", "spitter", "drifter", "brute"]
+## Horde angered and the debug population draw from these, by weight.
+const HORDE_MIX: Array[String] = ["swarmer", "swarmer", "swarmer", "swarmer", "drifter"]
+const DEBUG_MIX: Array[String] = [
+	"swarmer", "swarmer", "swarmer", "swarmer", "swarmer", "swarmer", "swarmer",
+	"swarmer", "swarmer", "swarmer", "swarmer", "swarmer", "spitter", "spitter",
+	"spitter", "drifter", "drifter", "drifter", "drifter", "brute",
+]
+const HALF_SCREEN := Vector2(480, 270)
+
+@export var rng_seed: int = 1
+@export var invulnerable: bool = false
+@export var place_sleepers: bool = true
+## Awake mixed enemies kept topped up (debug and perf probe); 0 = off.
+@export var debug_population: int = 0
+@export var restart_on_interact: bool = true
+@export var write_run_log: bool = true
+## Tests can swap in a small level (same legend as TestLevel.ROWS).
+@export var rows_override: PackedStringArray = PackedStringArray()
+
+var layout: LevelLayout
+var grid: RoomGrid
+var fields: FieldPair
+var raid_def: RaidDef
+var swarm: SwarmSim
+var projectiles: ProjectileSim
+var shots: EnemyShotSim
+var ranged: RangedBehaviour
+var bulkheads: Bulkheads
+var run: RaidRun
+var feel: FeelDef
+var gore: GoreSim
+var sim_usec: int = 0
+var frame_sim_usec: int = 0
+var view_usec: int = 0
+
+var _rng := RandomNumberGenerator.new()
+var _type_of: Dictionary[String, int] = { }
+var _footfalls := Footfalls.new()
+var _hitstop := Hitstop.new()
+var _sim_accum_usec: int = 0
+var _toggle_requested: bool = false
+var _last_hurt: String = "swarm"
+var _ended: bool = false
+
+@onready var player: RaidPlayer = $Player
+@onready var _floor: TileMapLayer = $Floor
+@onready var _swarm_view: SwarmTypeViews = $Swarm
+@onready var _projectile_view: Node2D = $Projectiles
+@onready var _enemy_shot_view: EnemyShotView = $EnemyShots
+@onready var _bulkhead_view: BulkheadView = $Bulkheads
+@onready var _pod_view: PodView = $Pods
+@onready var _effects: Node2D = $Effects
+@onready var _hud: CanvasLayer = $Hud
+@onready var _gore_stains: Node2D = $GoreStains
+@onready var _gore_droplets: MultiMeshInstance2D = $GoreDroplets
+@onready var _gibs: GibView = $Gibs
+@onready var tuning: TuningPanel = $Tuning
+
+
+func _ready() -> void:
+	_rng.seed = rng_seed
+	raid_def = GameData.raid()
+	var rows: PackedStringArray = rows_override if not rows_override.is_empty() else PackedStringArray(TestLevel.ROWS)
+	layout = LevelLayout.parse(rows)
+	grid = layout.grid
+	_paint_floor()
+	_build_sims()
+	_connect_player()
+	player.setup(GameData.player(), layout.player_start, rng_seed)
+	_setup_feel()
+	_add_tuning_sources()
+	_set_camera_limits()
+	if place_sleepers:
+		_place_sleepers()
+	_update_hud()
+
+
+## Adds one enemy (tests and debug). Returns its index, or -1 if full.
+func spawn_enemy(at: Vector2, creature: String = "swarmer", is_awake: bool = true) -> int:
+	var index: int = swarm.spawn(at, _type_of[creature], is_awake)
+	swarm.reindex()
+	return index
+
+
+func type_of(creature: String) -> int:
+	return _type_of[creature]
+
+
+func hud() -> CanvasLayer:
+	return _hud
+
+
+func effects() -> Node2D:
+	return _effects
+
+
+func swarm_view() -> SwarmTypeViews:
+	return _swarm_view
+
+
+func _physics_process(delta: float) -> void:
+	if _hitstop.tick(delta) or _ended:
+		return
+	var start: int = Time.get_ticks_usec()
+	player.mouse_blocked = tuning.wants_mouse()
+	player.physics_tick(delta, grid, swarm, projectiles)
+	_tick_bulkheads()
+	fields.update(RoomGrid.world_to_cell(player.position))
+	_step_enemies(delta)
+	projectiles.step(delta, grid, swarm)
+	_hurt(run.tick(delta, player.position), "oxygen")
+	_spawn_horde(delta)
+	_top_up_debug()
+	_emit_combat_cues()
+	_emit_creature_cues(delta)
+	_emit_raid_cues()
+	_check_end()
+	sim_usec = Time.get_ticks_usec() - start
+	_sim_accum_usec += sim_usec
+
+
+func _process(delta: float) -> void:
+	var start: int = Time.get_ticks_usec()
+	_swarm_view.sync(swarm)
+	_projectile_view.sync(projectiles)
+	_enemy_shot_view.sync(shots)
+	_bulkhead_view.sync(bulkheads, bulkheads.nearest(player.position, raid_def.bulkhead_reach))
+	_pod_view.sync(run.pods, raid_def.pod_radius, delta)
+	_step_gore(delta)
+	view_usec = Time.get_ticks_usec() - start
+	frame_sim_usec = _sim_accum_usec
+	_sim_accum_usec = 0
+	_update_hud()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("toggle_bulkhead"):
+		_toggle_requested = true
+	elif event.is_action_pressed("interact") and _ended:
+		restart_requested.emit()
+		if restart_on_interact:
+			_restart()
+	elif event.is_action_pressed("debug_more_enemies"):
+		debug_population = mini(debug_population + POPULATION_STEP, MAX_ENEMIES)
+	elif event.is_action_pressed("debug_fewer_enemies"):
+		debug_population = maxi(debug_population - POPULATION_STEP, 0)
+
+
+func _build_sims() -> void:
+	swarm = SwarmSim.new(GameData.enemy(CREATURES[0]), MAX_ENEMIES, grid.size_pixels())
+	_type_of[CREATURES[0]] = 0
+	var textures: Array[Texture2D] = [_creature_texture(CREATURES[0])]
+	for id: String in CREATURES.slice(1):
+		_type_of[id] = swarm.add_type(GameData.enemy(id))
+		textures.append(_creature_texture(id))
+	_swarm_view.setup(swarm, textures, MAX_ENEMIES)
+	projectiles = ProjectileSim.new(MAX_PROJECTILES)
+	shots = EnemyShotSim.new(MAX_ENEMY_SHOTS)
+	_enemy_shot_view.setup(MAX_ENEMY_SHOTS)
+	ranged = RangedBehaviour.new()
+	bulkheads = Bulkheads.new(grid, raid_def, layout.bulkheads)
+	run = RaidRun.new(raid_def, layout.pods, rng_seed)
+	fields = FieldPair.new(grid, raid_def.field_box())
+	fields.build_now(RoomGrid.world_to_cell(layout.player_start))
+
+
+static func _creature_texture(id: String) -> Texture2D:
+	return load("res://assets/art/raid/%s.png" % id)
+
+
+func _paint_floor() -> void:
+	for y: int in grid.height:
+		for x: int in grid.width:
+			var cell := Vector2i(x, y)
+			var tile: Vector2i = TILE_FLOOR_A if (x + y) % 2 == 0 else TILE_FLOOR_B
+			if grid.is_gap(cell):
+				tile = TILE_GAP
+			elif grid.is_solid(cell):
+				tile = TILE_WALL
+			_floor.set_cell(cell, 0, tile)
+
+
+func _place_sleepers() -> void:
+	for k: int in layout.enemy_positions.size():
+		var id: String = layout.enemy_ids[k]
+		if not _type_of.has(id):
+			push_error("test level places unknown creature '%s'" % id)
+			continue
+		swarm.spawn(layout.enemy_positions[k], _type_of[id], false)
+	swarm.reindex()
+
+
+func _setup_feel() -> void:
+	feel = GameData.feel()
+	player.set_feel(feel)
+	_effects.melee_def = player.melee.def
+	_effects.feel = feel
+	_effects.set_lifetime(&"spitter_windup", swarm.def_of_type(_type_of["spitter"]).windup)
+	gore = GoreSim.new(feel, MAX_DROPLETS, MAX_STAINS, rng_seed)
+	_gore_stains.setup(grid.size_pixels())
+	_gore_droplets.setup(MAX_DROPLETS)
+	var gib_textures: Array[Texture2D] = []
+	for t: int in swarm.type_count():
+		gib_textures.append(_swarm_view.texture_of(t))
+	_gibs.textures = gib_textures
+	_gore_stains.gib_textures = gib_textures
+
+
+func _add_tuning_sources() -> void:
+	var armament: Armament = player.armament
+	tuning.add_source("Raid", "raid.json", raid_def, RaidDef.SCHEMA)
+	tuning.add_source("Feel", "feel.json", feel, FeelDef.SCHEMA)
+	tuning.add_source("Player", "player.json", player.state.def, PlayerDef.SCHEMA)
+	for id: String in CREATURES:
+		var def: EnemyDef = swarm.def_of_type(_type_of[id])
+		tuning.add_source(id.capitalize(), "enemies/%s.json" % id, def, EnemyDef.SCHEMA)
+	for weapon: WeaponDef in [armament.primary, armament.sidearm]:
+		tuning.add_source(weapon.display_name, "weapons/%s.json" % weapon.id, weapon, WeaponDef.SCHEMA)
+	tuning.add_source("Punch", "melee/%s.json" % player.melee.def.id, player.melee.def, MeleeDef.SCHEMA)
+
+
+func _connect_player() -> void:
+	player.health_changed.connect(_hud.set_health)
+	player.weapon_changed.connect(_hud.set_weapon)
+	player.died.connect(_on_player_died)
+
+
+func _enter_tree() -> void:
+	CueBus.cue.connect(_on_cue)
+
+
+func _exit_tree() -> void:
+	CueBus.cue.disconnect(_on_cue)
+
+
+func _set_camera_limits() -> void:
+	var size: Vector2 = grid.size_pixels()
+	player.camera.limit_left = 0
+	player.camera.limit_top = 0
+	player.camera.limit_right = int(size.x)
+	player.camera.limit_bottom = int(size.y)
+
+
+func _tick_bulkheads() -> void:
+	if _toggle_requested:
+		_toggle_requested = false
+		bulkheads.toggle_nearest(player.position, swarm, player.position, player.state.def.radius)
+	if bulkheads.changed:
+		bulkheads.changed = false
+		fields.invalidate()
+
+
+func _step_enemies(delta: float) -> void:
+	swarm.agro_radius = raid_def.agro_radius * run.agro_scale()
+	ranged.step(swarm, grid, delta, player.position, shots)
+	var radius: float = player.state.def.radius
+	_hurt(swarm.step(delta, grid, fields.ground, player.position, radius, fields.air), "swarm")
+	for k: int in swarm.bash_cells.size():
+		bulkheads.damage(bulkheads.index_at(swarm.bash_cells[k]), swarm.bash_damage[k])
+	_hurt(shots.step(delta, grid, player.position, radius), "spitter")
+
+
+func _hurt(amount: float, cause: String) -> void:
+	if amount <= 0.0 or invulnerable or player.state.is_dead():
+		return
+	_last_hurt = cause
+	if cause == "oxygen":
+		CueBus.play(&"oxygen_damage", player.position)
+	player.take_hit(amount)
+
+
+## The visible screen in cells (centred on the camera).
+func _screen_cells() -> Rect2i:
+	var centre: Vector2 = player.camera.get_screen_center_position()
+	var top_left: Vector2i = RoomGrid.world_to_cell(centre - HALF_SCREEN)
+	return Rect2i(top_left, RoomGrid.world_to_cell(centre + HALF_SCREEN) - top_left + Vector2i.ONE)
+
+
+func _screen_rect() -> Rect2:
+	return Rect2(player.camera.get_screen_center_position() - HALF_SCREEN, HALF_SCREEN * 2.0)
+
+
+func _spawn_horde(delta: float) -> void:
+	var due: int = run.horde_due(delta)
+	if due > 0:
+		_spawn_mixed(due, HORDE_MIX)
+
+
+func _top_up_debug() -> void:
+	var awake_now: int = swarm.count
+	if debug_population > awake_now:
+		_spawn_mixed(mini(debug_population - awake_now, SPAWNS_PER_TICK), DEBUG_MIX)
+
+
+## Spawns awake enemies off screen inside the field box, drawn from `mix`.
+func _spawn_mixed(amount: int, mix: Array[String]) -> void:
+	var screen: Rect2i = _screen_cells()
+	for k: int in amount:
+		var at: Vector2 = run.horde.pick_cell(grid, fields.ground, screen)
+		if at == Vector2.INF:
+			continue
+		swarm.spawn(at, _type_of[mix[_rng.randi_range(0, mix.size() - 1)]], true)
+	swarm.reindex()
+
+
+func _emit_combat_cues() -> void:
+	for at: Vector2 in projectiles.enemy_hits:
+		CueBus.play(&"enemy_hit", at)
+	for at: Vector2 in projectiles.wall_hits:
+		CueBus.play(&"bullet_wall", at)
+	for k: int in swarm.deaths.size():
+		var at: Vector2 = swarm.deaths[k]
+		var direction: Vector2 = swarm.death_directions[k]
+		var def: EnemyDef = swarm.def_of_type(swarm.death_types[k])
+		run.on_kill(def)
+		CueBus.play(&"enemy_death", at, direction)
+		CueBus.play(&"gore_splat", at, direction)
+		gore.burst(at, direction, def.gibs, swarm.death_types[k])
+	projectiles.enemy_hits.clear()
+	projectiles.wall_hits.clear()
+	swarm.deaths.clear()
+	swarm.death_directions.clear()
+	swarm.death_types.clear()
+
+
+func _emit_creature_cues(delta: float) -> void:
+	for at: Vector2 in swarm.woke:
+		CueBus.play(&"enemy_aggro", at)
+	for at: Vector2 in ranged.windups:
+		CueBus.play(&"spitter_windup", at)
+	for at: Vector2 in ranged.shots:
+		CueBus.play(&"spitter_shot", at)
+	for at: Vector2 in shots.wall_hits:
+		CueBus.play(&"enemy_shot_wall", at)
+	for at: Vector2 in _footfalls.tick(delta, swarm, _type_of["brute"], _screen_rect()):
+		CueBus.play(&"brute_footfall", at)
+	swarm.woke.clear()
+	ranged.clear_events()
+	shots.wall_hits.clear()
+	shots.player_hits.clear()
+
+
+func _emit_raid_cues() -> void:
+	for k: int in bulkheads.event_ids.size():
+		CueBus.play(bulkheads.event_ids[k], bulkheads.event_positions[k])
+	bulkheads.clear_events()
+	for k: int in run.pods.event_ids.size():
+		CueBus.play(run.pods.event_ids[k], run.pods.event_positions[k])
+	run.pods.clear_events()
+	if run.threat.just_warned:
+		run.threat.just_warned = false
+		CueBus.play(&"threat_warning", player.position)
+	if run.threat.just_angered:
+		run.threat.just_angered = false
+		CueBus.play(&"horde_angered", player.position)
+		_hud.set_angered(true)
+	if run.oxygen.just_low:
+		run.oxygen.just_low = false
+		CueBus.play(&"oxygen_low", player.position)
+
+
+func _update_hud() -> void:
+	_hud.set_threat(run.threat.value, raid_def.threat_warning, raid_def.threat_angered)
+	_hud.set_oxygen(run.oxygen.seconds_left, run.oxygen.is_low())
+	_hud.set_pod(-1.0 if _ended else run.pods.seconds_left())
+	_hud.set_debug(
+		"enemies %d  fps %d  sim %.2f ms  threat %d%%  [F1/F2 debug -/+%d: %d]  [F3 tuning]"
+		% [
+			swarm.count,
+			Engine.get_frames_per_second(),
+			sim_usec / 1000.0,
+			roundi(run.threat.value),
+			POPULATION_STEP,
+			debug_population,
+		]
+	)
+
+
+func _step_gore(delta: float) -> void:
+	gore.step(delta, grid)
+	for at: Vector2 in gore.landings:
+		CueBus.play(&"gore_spatter", at)
+	gore.landings.clear()
+	_gibs.sync(gore)
+	_gore_stains.sync(gore)
+	_gore_droplets.sync(gore)
+
+
+func _on_player_died() -> void:
+	run.died(_last_hurt)
+
+
+func _check_end() -> void:
+	if not run.is_over() or _ended:
+		return
+	_ended = true
+	if run.outcome == "extracted":
+		player.visible = false
+	_hud.set_angered(false)
+	_hud.show_run_end(RunSummary.text(run))
+	if write_run_log and OS.is_debug_build():
+		RunLog.append(run.log_row())
+	run_ended.emit(run.outcome)
+
+
+func _restart() -> void:
+	var fresh: Node = load(scene_file_path).instantiate()
+	get_parent().add_child(fresh)
+	queue_free()
+
+
+func _on_cue(id: StringName, _at: Vector2, _direction: Vector2) -> void:
+	if feel == null:
+		return
+	match id:
+		&"ammo_empty":
+			_hud.show_message("OUT OF AMMO - %s" % player.armament.sidearm.display_name.to_upper(), 1.5)
+		&"enemy_death":
+			_hitstop.request(feel.hitstop_kill, feel.hitstop_min_interval)
+		&"melee_hit":
+			_hitstop.request(feel.hitstop_melee, 0.0)

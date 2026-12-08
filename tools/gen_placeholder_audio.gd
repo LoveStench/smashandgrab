@@ -1,5 +1,5 @@
 extends SceneTree
-## Synthesises the Stage 1 placeholder sound effects (status: placeholder in
+## Synthesises the Stage 1 and 2a placeholder sound effects (status: placeholder in
 ## the manifest). 16-bit mono 44.1 kHz WAV, peak-normalised to -1 dBFS.
 ## Deterministic (fixed noise seed): rerunning gives identical files.
 ## Run from the project root:
@@ -57,6 +57,42 @@ func _recipes() -> Dictionary:
 			),
 		"gore_spatter": func() -> PackedFloat32Array:
 			return _patter(0.3, 9, 0.35),
+		"enemy_aggro": func() -> PackedFloat32Array:
+			return _mix(_squelch(0.35, 0.15, 0.4, 22.0), _sweep(0.35, 180, 320, 0.15)),
+		"bulkhead_close": func() -> PackedFloat32Array:
+			return _concat([_whoosh(0.12, 0.2, 0.5), _mix(_sweep(0.4, 70, 40, 0.12), _noise(0.06, 0.02, 0.6))]),
+		"bulkhead_open": func() -> PackedFloat32Array:
+			return _concat([_mix(_noise(0.05, 0.02, 0.6), _sweep(0.08, 60, 70, 0.05)), _whoosh(0.25, 0.5, 0.2)]),
+		"bulkhead_blocked": func() -> PackedFloat32Array:
+			return _concat([_square(0.08, 220, 0.05), _silence(0.04), _square(0.08, 180, 0.05)]),
+		"bulkhead_hit": func() -> PackedFloat32Array:
+			return _mix(_sweep(0.2, 120, 90, 0.07), _noise(0.05, 0.015, 0.4)),
+		"bulkhead_break": func() -> PackedFloat32Array:
+			return _mix(_mix(_noise(0.7, 0.25, 0.5), _sweep(0.7, 110, 30, 0.3)), _delay(_patter(0.5, 12, 0.7), 0.1)),
+		"spitter_windup": func() -> PackedFloat32Array:
+			return _mix(_squelch(0.45, 0.4, 0.3, 9.0), _sweep(0.45, 200, 520, 0.4)),
+		"spitter_shot": func() -> PackedFloat32Array:
+			return _mix(_squelch(0.18, 0.06, 0.6, 30.0), _sweep(0.18, 500, 180, 0.06)),
+		"enemy_shot_wall": func() -> PackedFloat32Array:
+			return _mix(_squelch(0.12, 0.04, 0.5, 40.0), _patter(0.12, 3, 0.6)),
+		"brute_footfall": func() -> PackedFloat32Array:
+			return _mix(_sweep(0.3, 55, 35, 0.1), _noise(0.08, 0.03, 0.15)),
+		"threat_warning": func() -> PackedFloat32Array:
+			return _concat([_sweep(0.25, 330, 330, 0.12), _sweep(0.35, 247, 247, 0.18)]),
+		"horde_angered": func() -> PackedFloat32Array:
+			return _mix(_mix(_sweep(1.6, 70, 140, 0.9), _sweep(1.6, 105, 200, 0.9)), _squelch(1.6, 0.8, 0.3, 6.0)),
+		"oxygen_low": func() -> PackedFloat32Array:
+			return _concat([_square(0.1, 880, 0.08), _silence(0.08), _square(0.1, 880, 0.08), _silence(0.08), _square(0.1, 660, 0.08)]),
+		"oxygen_damage": func() -> PackedFloat32Array:
+			return _mix(_whoosh(0.4, 0.1, 0.3), _sweep(0.4, 160, 110, 0.2)),
+		"pod_alarm_start": func() -> PackedFloat32Array:
+			return _concat([_sweep(0.3, 600, 900, 0.3), _sweep(0.3, 600, 900, 0.3)]),
+		"pod_alarm_tick": func() -> PackedFloat32Array:
+			return _mix(_square(0.06, 1000, 0.03), _sweep(0.06, 2000, 2000, 0.02)),
+		"pod_alarm_end": func() -> PackedFloat32Array:
+			return _sweep(0.35, 900, 500, 0.2),
+		"extraction": func() -> PackedFloat32Array:
+			return _concat([_whoosh(0.3, 0.1, 0.6), _mix(_sweep(1.2, 80, 600, 0.6), _noise(1.2, 0.5, 0.3))]),
 	}
 
 

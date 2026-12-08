@@ -299,3 +299,13 @@ func test_step_flyer_does_not_separate_from_walker() -> void:
 	swarm.spawn(Vector2(201, 200), flyer)
 	TestDefs.run_swarm(swarm, _grid, _field, Vector2(500, 300), 10)
 	assert_float(swarm.positions[0].distance_to(swarm.positions[1])).is_less(2.0)
+
+
+func test_swarm_death_records_creature_type() -> void:
+	var grid: RoomGrid = TestDefs.open_grid(10, 10)
+	var swarm := SwarmSim.new(TestDefs.enemy(), 8, grid.size_pixels())
+	var big: int = swarm.add_type(TestDefs.enemy({ "id": "big" }))
+	swarm.spawn(Vector2(100, 100), big)
+	swarm.damage(0, 9999.0)
+	swarm.step(1.0 / 60.0, grid, FlowField.new(grid), Vector2(-999, -999), 9.0)
+	assert_array(Array(swarm.death_types)).is_equal([big])

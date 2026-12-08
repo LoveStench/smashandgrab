@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/main/main.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://scenes/main/game_screen.tscn" id="2_screen"]
-[ext_resource type="PackedScene" path="res://scenes/raid/raid_sandbox.tscn" id="3_pattern"]
+[ext_resource type="PackedScene" path="res://scenes/raid/raid_level.tscn" id="3_pattern"]
 
 [node name="Main" type="Node"]
 script = ExtResource("1_script")

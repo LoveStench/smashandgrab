@@ -74,6 +74,14 @@ func test_damage_to_zero_breaks_and_opens_for_good() -> void:
 	assert_bool(_close()).is_false()
 
 
+func test_damage_lowers_field_cost_as_hp_drops() -> void:
+	_close()
+	_doors.changed = false
+	_doors.damage(0, 50.0)
+	assert_int(_grid.door_cost(Vector2i(4, 1))).is_equal(6)
+	assert_bool(_doors.changed).is_true()
+
+
 func test_damage_open_bulkhead_is_ignored() -> void:
 	_doors.damage(0, 30.0)
 	assert_float(_doors.hp[0]).is_equal(100.0)
@@ -95,3 +103,10 @@ func test_swarm_enemy_pressing_closed_bulkhead_bashes_it() -> void:
 		swarm.step(1.0 / 60.0, _grid, field, player, 9.0)
 	assert_array(swarm.bash_cells).contains([Vector2i(4, 1)])
 	assert_float(swarm.bash_damage[0]).is_equal(20.0)
+
+
+func test_bounds_covers_every_cell_of_a_bulkhead() -> void:
+	var grid := RoomGrid.from_rows(PackedStringArray(["####", "#..#", "#..#", "####"]))
+	var groups: Array[Array] = [[Vector2i(1, 1), Vector2i(1, 2)]]
+	var doors := Bulkheads.new(grid, _def, groups)
+	assert_that(doors.bounds(0)).is_equal(Rect2(32, 32, 32, 64))

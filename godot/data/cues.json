@@ -76,5 +76,113 @@
 		"volume_db": -16,
 		"max_voices": 2,
 		"min_interval": 0.08
+	},
+	"enemy_aggro": {
+		"stream": "res://assets/audio/raid/enemy_aggro.wav",
+		"volume_db": -10,
+		"max_voices": 2,
+		"min_interval": 0.15
+	},
+	"bulkhead_close": {
+		"stream": "res://assets/audio/raid/bulkhead_close.wav",
+		"volume_db": -4,
+		"max_voices": 2,
+		"min_interval": 0.1
+	},
+	"bulkhead_open": {
+		"stream": "res://assets/audio/raid/bulkhead_open.wav",
+		"volume_db": -6,
+		"max_voices": 2,
+		"min_interval": 0.1
+	},
+	"bulkhead_blocked": {
+		"stream": "res://assets/audio/raid/bulkhead_blocked.wav",
+		"volume_db": -6,
+		"max_voices": 1,
+		"min_interval": 0.3
+	},
+	"bulkhead_hit": {
+		"stream": "res://assets/audio/raid/bulkhead_hit.wav",
+		"volume_db": -10,
+		"max_voices": 3,
+		"min_interval": 0.08
+	},
+	"bulkhead_break": {
+		"stream": "res://assets/audio/raid/bulkhead_break.wav",
+		"volume_db": -2,
+		"max_voices": 2,
+		"min_interval": 0.1
+	},
+	"spitter_windup": {
+		"stream": "res://assets/audio/raid/spitter_windup.wav",
+		"volume_db": -8,
+		"max_voices": 3,
+		"min_interval": 0.1
+	},
+	"spitter_shot": {
+		"stream": "res://assets/audio/raid/spitter_shot.wav",
+		"volume_db": -8,
+		"max_voices": 3,
+		"min_interval": 0.06
+	},
+	"enemy_shot_wall": {
+		"stream": "res://assets/audio/raid/enemy_shot_wall.wav",
+		"volume_db": -14,
+		"max_voices": 3,
+		"min_interval": 0.05
+	},
+	"brute_footfall": {
+		"stream": "res://assets/audio/raid/brute_footfall.wav",
+		"volume_db": -6,
+		"max_voices": 2,
+		"min_interval": 0.12
+	},
+	"threat_warning": {
+		"stream": "res://assets/audio/raid/threat_warning.wav",
+		"volume_db": -4,
+		"max_voices": 1,
+		"min_interval": 1.0
+	},
+	"horde_angered": {
+		"stream": "res://assets/audio/raid/horde_angered.wav",
+		"volume_db": -2,
+		"max_voices": 1,
+		"min_interval": 1.0
+	},
+	"oxygen_low": {
+		"stream": "res://assets/audio/raid/oxygen_low.wav",
+		"volume_db": -4,
+		"max_voices": 1,
+		"min_interval": 1.0
+	},
+	"oxygen_damage": {
+		"stream": "res://assets/audio/raid/oxygen_damage.wav",
+		"volume_db": -6,
+		"max_voices": 1,
+		"min_interval": 0.5
+	},
+	"pod_alarm_start": {
+		"stream": "res://assets/audio/raid/pod_alarm_start.wav",
+		"volume_db": -4,
+		"max_voices": 1,
+		"min_interval": 0.5
+	},
+	"pod_alarm_tick": {
+		"stream": "res://assets/audio/raid/pod_alarm_tick.wav",
+		"volume_db": -8,
+		"max_voices": 1,
+		"min_interval": 0.2
+	},
+	"pod_alarm_end": {
+		"stream": "res://assets/audio/raid/pod_alarm_end.wav",
+		"volume_db": -6,
+		"max_voices": 1,
+		"min_interval": 0.5
+	},
+	"extraction": {
+		"stream": "res://assets/audio/raid/extraction.wav",
+		"volume_db": -2,
+		"max_voices": 1,
+		"min_interval": 1.0
 	}
 }

@@ -12,7 +12,20 @@ const LIFETIMES := {
 	&"enemy_hit": 0.06,
 	&"bullet_wall": 0.08,
 	&"dash": 0.15,
+	&"enemy_aggro": 0.3,
+	&"spitter_windup": 0.5,
+	&"spitter_shot": 0.1,
+	&"enemy_shot_wall": 0.15,
+	&"bulkhead_hit": 0.08,
+	&"bulkhead_break": 0.4,
+	&"bulkhead_blocked": 0.4,
+	&"brute_footfall": 0.3,
+	&"pod_alarm_start": 0.6,
+	&"pod_alarm_tick": 0.4,
+	&"extraction": 0.8,
 }
+const DUST := Color("8a8478")
+const RING := Color(1, 1, 1, 0.8)
 const FLASH := Color("fff2a8")
 ## Muzzle flash size per shot cue, times feel.muzzle_flash_size.
 const FLASH_SCALE := { &"rifle_shot": 1.0, &"revolver_shot": 2.2 }
@@ -25,6 +38,7 @@ const STREAK := Color("86a6c0")
 var melee_def: MeleeDef
 var feel: FeelDef
 
+var _lifetimes: Dictionary = LIFETIMES.duplicate()
 var _ids: Array[StringName] = []
 var _positions := PackedVector2Array()
 var _directions := PackedVector2Array()
@@ -43,8 +57,19 @@ func active_count() -> int:
 	return _ids.size()
 
 
+## Effects currently showing for cue `id` (tests).
+func active_of(id: StringName) -> int:
+	return _ids.count(id)
+
+
+## Matches an effect's length to data (the spitter tell lasts its wind-up).
+func set_lifetime(id: StringName, seconds: float) -> void:
+	if _lifetimes.has(id):
+		_lifetimes[id] = maxf(seconds, 0.01)
+
+
 func _on_cue(id: StringName, at: Vector2, direction: Vector2) -> void:
-	if not LIFETIMES.has(id):
+	if not _lifetimes.has(id):
 		return
 	if _ids.size() >= MAX_EFFECTS:
 		_remove(0)
@@ -58,7 +83,7 @@ func _process(delta: float) -> void:
 	var i: int = _ids.size() - 1
 	while i >= 0:
 		_ages[i] += delta
-		if _ages[i] >= LIFETIMES[_ids[i]]:
+		if _ages[i] >= _lifetimes[_ids[i]]:
 			_remove(i)
 		i -= 1
 	queue_redraw()
@@ -73,7 +98,9 @@ func _remove(i: int) -> void:
 
 func _draw() -> void:
 	for i: int in _ids.size():
-		var t: float = _ages[i] / LIFETIMES[_ids[i]]
+		var t: float = _ages[i] / _lifetimes[_ids[i]]
+		if _draw_raid(_ids[i], _positions[i], t):
+			continue
 		match _ids[i]:
 			&"rifle_shot", &"revolver_shot":
 				_draw_flash(_positions[i], _directions[i], t, FLASH_SCALE[_ids[i]])
@@ -105,3 +132,36 @@ func _draw_swing(at: Vector2, facing: Vector2, t: float) -> void:
 	var half: float = deg_to_rad(arc) * 0.5
 	var angle: float = facing.angle()
 	draw_arc(at, reach, angle - half, angle + half, 12, SWING * Color(1, 1, 1, 1.0 - t), 2.0)
+
+
+## Stage 2a effects; returns false if `id` is not one of them.
+func _draw_raid(id: StringName, at: Vector2, t: float) -> bool:
+	var fade := Color(1, 1, 1, 1.0 - t)
+	match id:
+		&"enemy_aggro":
+			draw_arc(at, 6.0 + 10.0 * t, 0.0, TAU, 12, RING * fade, 1.5)
+		&"spitter_windup":
+			draw_arc(at, 20.0 - 12.0 * t, 0.0, TAU, 16, RaidPalette.ENEMY_FIRE, 2.0)
+			draw_circle(at, 2.0 + 3.0 * t, RaidPalette.ENEMY_FIRE)
+		&"spitter_shot":
+			draw_circle(at, 6.0 * (1.0 - t) + 1.0, RaidPalette.ENEMY_FIRE)
+		&"enemy_shot_wall":
+			for k: int in 4:
+				var out: Vector2 = Vector2.from_angle(k * TAU / 4 + 0.6) * (2.0 + 8.0 * t)
+				draw_rect(Rect2(at + out - Vector2.ONE, Vector2(2, 2)), RaidPalette.ENEMY_FIRE * fade)
+		&"bulkhead_hit":
+			draw_rect(Rect2(at - Vector2(2, 2), Vector2(4, 4)), SPARK)
+		&"bulkhead_break":
+			draw_arc(at, 8.0 + 40.0 * t, 0.0, TAU, 24, RaidPalette.BULKHEAD * fade, 3.0)
+		&"bulkhead_blocked":
+			draw_line(at + Vector2(-6, -6), at + Vector2(6, 6), RING * fade, 2.0)
+			draw_line(at + Vector2(-6, 6), at + Vector2(6, -6), RING * fade, 2.0)
+		&"brute_footfall":
+			draw_arc(at, 10.0 + 18.0 * t, 0.0, TAU, 16, DUST * fade, 2.0)
+		&"pod_alarm_start", &"pod_alarm_tick":
+			draw_arc(at, 16.0 + 56.0 * t, 0.0, TAU, 32, RING * fade, 2.0)
+		&"extraction":
+			draw_arc(at, 16.0 + 200.0 * t, 0.0, TAU, 48, RING * fade, 4.0)
+		_:
+			return false
+	return true

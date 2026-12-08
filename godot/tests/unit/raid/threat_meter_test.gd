@@ -41,6 +41,23 @@ func test_threat_past_line_angers_horde_once() -> void:
 	assert_bool(meter.just_angered).is_false()
 
 
+func test_threat_past_warning_line_warns_once() -> void:
+	var meter := ThreatMeter.new(70.0, 90.0, 75.0)
+	meter.add(4.0)
+	assert_bool(meter.just_warned).is_false()
+	meter.add(2.0)
+	assert_bool(meter.just_warned).is_true()
+	meter.just_warned = false
+	meter.add(2.0)
+	assert_bool(meter.just_warned).is_false()
+
+
+func test_threat_starting_past_warning_line_does_not_warn() -> void:
+	var meter := ThreatMeter.new(80.0, 90.0, 75.0)
+	meter.add(1.0)
+	assert_bool(meter.just_warned).is_false()
+
+
 func test_threat_never_decays() -> void:
 	var run := RaidRun.new(_def(), [], 1)
 	run.threat.add(10.0)

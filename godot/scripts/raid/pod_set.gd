@@ -24,6 +24,10 @@ func _init(pod_positions: Array[Vector2], raid_def: RaidDef) -> void:
 	progress.resize(positions.size())
 
 
+func launch_seconds() -> float:
+	return _def.pod_seconds
+
+
 func alarm_active() -> bool:
 	return _alarm_on
 

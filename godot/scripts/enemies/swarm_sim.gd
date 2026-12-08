@@ -34,6 +34,8 @@ var flash := PackedFloat32Array()
 var deaths := PackedVector2Array() ## Filled by step(); the caller clears it.
 ## Direction of the killing hit for each entry in deaths (zero if unknown).
 var death_directions := PackedVector2Array()
+## Creature type of each entry in deaths.
+var death_types := PackedByteArray()
 var buckets: SpatialHash ## Index of current positions; see reindex().
 var types := PackedByteArray()
 var awake := PackedByteArray()
@@ -152,6 +154,7 @@ func clear() -> void:
 	count = 0
 	deaths.clear()
 	death_directions.clear()
+	death_types.clear()
 	woke.clear()
 	bash_cells.clear()
 	bash_damage.clear()
@@ -322,6 +325,7 @@ func _remove_dead() -> void:
 			continue
 		deaths.append(positions[i])
 		death_directions.append(_hit_dir[i])
+		death_types.append(types[i])
 		_swap_remove(i)
 
 

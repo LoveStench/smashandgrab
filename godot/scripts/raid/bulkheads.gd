@@ -33,6 +33,10 @@ func _init(grid: RoomGrid, raid_def: RaidDef, cell_groups: Array[Array]) -> void
 	hp.fill(raid_def.bulkhead_hp)
 
 
+func max_hp() -> float:
+	return _def.bulkhead_hp
+
+
 func count() -> int:
 	return _cells.size()
 
@@ -51,6 +55,14 @@ func centre(i: int) -> Vector2:
 	for cell: Vector2i in _cells[i]:
 		sum += RoomGrid.cell_center(cell)
 	return sum / _cells[i].size()
+
+
+## World rectangle covering all of bulkhead i's cells.
+func bounds(i: int) -> Rect2:
+	var rect := Rect2(Vector2(_cells[i][0]) * RoomGrid.TILE, Vector2.ONE * RoomGrid.TILE)
+	for cell: Vector2i in _cells[i]:
+		rect = rect.merge(Rect2(Vector2(cell) * RoomGrid.TILE, Vector2.ONE * RoomGrid.TILE))
+	return rect
 
 
 ## Nearest bulkhead that is not broken and whose centre is within `reach`, or -1.
@@ -87,12 +99,17 @@ func toggle_nearest(at: Vector2, swarm: SwarmSim, player_pos: Vector2, player_ra
 func damage(i: int, amount: float) -> void:
 	if i < 0 or i >= _cells.size() or states[i] != State.CLOSED or amount <= 0.0:
 		return
+	var cost_before: int = _def.bulkhead_cost(hp[i])
 	hp[i] -= amount
 	if hp[i] <= 0.0:
 		hp[i] = 0.0
 		_set_state(i, State.BROKEN, &"bulkhead_break")
-	else:
-		_event(&"bulkhead_hit", centre(i))
+		return
+	_event(&"bulkhead_hit", centre(i))
+	if _def.bulkhead_cost(hp[i]) != cost_before:
+		for cell: Vector2i in _cells[i]:
+			_grid.set_door(cell, true, _def.bulkhead_cost(hp[i]))
+		changed = true
 
 
 func clear_events() -> void:

@@ -8,6 +8,7 @@
 	"bulkhead_reach": 64,
 	"threat_start": 25,
 	"threat_angered": 90,
+	"threat_warning": 75,
 	"horde_spawn_rate": 2,
 	"horde_ramp_seconds": 15,
 	"horde_max_rate": 24,

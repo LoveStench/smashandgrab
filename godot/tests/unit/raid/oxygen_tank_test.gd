@@ -20,7 +20,16 @@ func test_oxygen_out_flags_once_then_deals_damage_per_second() -> void:
 	var tank := OxygenTank.new(1.0, 0.5, 4.0)
 	tank.tick(1.0)
 	assert_bool(tank.just_out).is_true()
-	assert_float(tank.tick(0.5)).is_equal(2.0)
+	assert_float(tank.tick(0.5)).is_equal(0.0)
+	assert_float(tank.tick(0.5)).is_equal(4.0)
+
+
+func test_oxygen_out_total_damage_matches_rate() -> void:
+	var tank := OxygenTank.new(0.0, 0.0, 4.0)
+	var total: float = 0.0
+	for i: int in 300:
+		total += tank.tick(1.0 / 60.0)
+	assert_float(total).is_equal(20.0)
 
 
 func test_oxygen_never_goes_negative() -> void:
