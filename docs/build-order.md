@@ -5,9 +5,10 @@ Stages and exit criteria. Each stage is a branch `stage/NN-name` cut from `main`
 | # | Stage | Branch | Status |
 |---|---|---|---|
 | 0 | Setup | `stage/00-setup` | Done (`stage-00`) |
-| 1 | Raid sandbox | `stage/01-raid-sandbox` | Playtest |
+| 1 | Raid sandbox | `stage/01-raid-sandbox` | Done (`stage-01`) |
 | 2 | Raid systems | `stage/02-raid-systems` | Next |
-| 3 | Combat lock and loot | `stage/03-loot` | |
+| 3 | Loot | `stage/03-loot` | |
+| 3b | Pod screen | `stage/03b-pod-screen` | |
 | 4 | Procgen | `stage/04-procgen` | |
 | 5 | Mothership | `stage/05-mothership` | |
 | 6 | Entry | `stage/06-entry` | |
@@ -23,15 +24,19 @@ Player (WASD, mouse aim, dash), one weapon with an ammo pool, pistol fallback, m
 **Exit:** 300 swarm enemies at 60fps on the throttled profile (or a measured fallback plan); feel playtest; readability of the swarm at 960x540 confirmed at 1080p and 1440p.
 
 ## 2. Raid systems
-Agro range, bulkheads, ranged and flying enemies (air field, gaps), nests and roaming packs, threat meter, oxygen timer, escape pods and alarm.
-**Exit:** one full raid (in, fight, extract or die) in a hand-made test level.
+Agro range, bulkheads, the first enemy roster (spitter, drifter, brute, bloater, lasso, howler, with a few visual variants each; air field, gaps), nests and roaming packs, threat thermometer and horde angered, oxygen timer, escape pods and alarm, new blood colour.
+**Exit:** one full raid (in, fight, extract or die) in a hand-made test level; thermometer angered-state test; swarm perf probe with both fields, the full roster and gore within budget.
 
-## 3. Combat lock and loot
-Combat state and vignette, loot drops, item model, pick-up, backpack, bits, vending machine.
-**Exit:** fight-then-loot rhythm playtested; ground loot perf probe within budget.
+## 3. Loot
+Item model, containers, drop bursts, magnet pick-up, bits in every loot table, unlimited carry, loot value HUD, vending machine.
+**Exit:** looting-while-fighting playtested; tests that bits drop from every source and death loses everything carried; ground loot perf probe within budget.
+
+## 3b. Pod screen
+Capacity and stash gate, inventory and recycler grids, multi-select, lock, finite stash.
+**Exit:** tests that the limit is the smaller of pod capacity and free stash space and that story quest items take capacity and cannot be recycled; screenshots checked.
 
 ## 4. Procgen
-Generation from authored chunks with one tile set; seed sweep tests for reproducibility and solvability.
+Generation from authored chunks with one tile set; biome and room tags (Industrial, Science, Flesh); seed sweep tests for reproducibility, solvability and the biome guarantee (the three procgen hulks cover every implemented biome; every active quest's room exists in one).
 
 ## 5. Mothership
 Freebie kit, stash, bit pool, loadout, one quest, saves (3 slots, atomic, run-in-progress loss).
@@ -43,4 +48,4 @@ Bullet-hell entry and the smash-in cutscene; bullet pool perf probe.
 Map screen, a second tile set and blends.
 
 ## 8. NPCs, unlocks, polish
-NPC comms, unlock trees, market, hand-built level, story, credits and Licences screens.
+NPC comms, unlock trees, crafting, blueprints and the component pool (after crafting is designed), market, hand-built level, story, credits and Licences screens.

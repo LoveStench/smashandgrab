@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 ## Project
-Working title TBD: a single-player 2D extraction game. Launch at a ruined capital ship (space hulk) through a ~30 second DoDonPachi-style bullet-hell entry, smash into the hull, then fight a swarm in a top-down twin-stick raid, loot a limited backpack and extract through an escape pod before the oxygen runs out. Smash and grab: everything is quick. Threat rises as you kill and loot quality rises with it.
+Working title TBD: a single-player 2D extraction game. Launch at a ruined capital ship (space hulk) through a ~30 second DoDonPachi-style bullet-hell entry, smash into the hull, then fight a swarm in a top-down twin-stick raid, hoover up loot automatically and extract through an escape pod before the oxygen runs out, then sort what fits the pod and stash. Smash and grab: everything is quick. Threat rises as you kill and loot quality rises with it.
 
 Design doc: `docs/DESIGN.md` is the one source of truth. Before starting a feature, read the sections it touches, plus §1 (pillars) and §10 (technology and hard-to-change decisions). If a request conflicts with it, ask before building. When a design decision changes, update that file (and its changelog) in the same task. Tags: [DECIDED], [PROPOSED], [OPEN]. Do not build on an [OPEN] item without asking.
 
@@ -12,7 +12,8 @@ Companion docs: `docs/build-order.md` (stages and exit criteria), `docs/art-bibl
 - **Platforms:** Windows x86-64 and Linux x86-64. Keyboard and mouse only.
 - **Targets:** reference PC = RTX 3060 class, 6-8 core CPU, 16 GB RAM, 1440p60. The dev PC is faster than the reference, so judge performance on the throttled profile (see `docs/performance.md`).
 - **Swarm budget:** target 300 active enemies at 60fps (confirm in the first perf spike).
-- **Loot budget:** loot bursts (Diablo/PoE style) are capped on the ground and bits auto-merge; budget set in the loot perf probe.
+- **Loot budget:** loot bursts, magnet pulls and containers are capped (ground loot capped, bits and stackables merge); budget set in the loot perf probe.
+- **Gore budget:** kill gore (particles and decals) is capped and pooled, drawn beneath enemy fire and loot; budget set in the swarm perf probe.
 - **Bullet budget (entry):** bullets are pooled and drawn in bulk, not one node each; budget set in the entry perf spike.
 
 ## Project structure
@@ -29,6 +30,11 @@ Companion docs: `docs/build-order.md` (stages and exit criteria), `docs/art-bibl
 - **Saves:** 3 slots, autosave after important actions, no loading older saves, and a run in progress at close counts as a loss. Writes are atomic. Tests cover each of these.
 - **Unlocks vs items:** permanent unlocks and carried items are separate systems. Never mix them in code or save data.
 - **Swarm:** shared flow fields (ground and air), no per-enemy navigation agents or per-enemy physics queries per frame. Bulkhead changes update the fields, not individual enemies. Anything on the per-frame enemy path gets a perf probe.
+- **Loot flow:** loot is picked up automatically; the raid has no inventory UI. Sorting only happens on the pod screen and at the mothership. Every item definition names at least one use (craft input, quest requirement, unlock cost, or recycle); the data lint enforces it. [PROPOSED]
+- **Craftables:** whenever you add a craftable (gun, gear, consumable), also add its authored recipe of 2-4 components of varying rarities (scaled by the craftable's rarity, power, strength and game impact) and add those components to the loot tables. Reuse components from the shared pool where possible. The data lint checks the component count (2-4 now; the maximum is a data constant so bigger crafts can be added later), that every component appears in a loot table, and that a blueprint exists. [DECIDED rule; lint PROPOSED]
+- **Biome content:** level chunks carry biome and room-type tags. The seven biomes are Industrial, Science, Flesh, Church, Biodome (bio terraforming), Broken cryolab and Mycelium outbreak; the first version implements Industrial, Science and Flesh and the biome list is data. Quest rooms are tied to biomes; the generator must place them. One big hulk and three small hulks are available at a time, and every biome must exist among them. [PROPOSED tags; DECIDED biomes and hulk counts]
+- **Enemies:** all biological (cyborgs allowed), all burst into gore. Each base creature has a few visual variants, drawn from one atlas per creature so the swarm stays one draw.
+- **Dev run log:** a dev-only CSV records outcome, death cause, threat percentage at death, oxygen left, loot value and run length for balancing. [PROPOSED]
 - Anything on the "hardest to change" list in DESIGN.md §10: stop and bring the user the options before building.
 
 ## Conventions
@@ -48,7 +54,8 @@ Companion docs: `docs/build-order.md` (stages and exit criteria), `docs/art-bibl
 - **Credits:** in the same task, add the credit (author, title, link, licence) to the Credits section of `README.md`. It must match the manifest. The game has a **Licences** button (on the main menu and the credits screen) that shows every credit and licence text, generated from the manifest so it cannot drift.
 - **Bibles are the replacement brief.** If the game is taken towards release, a human artist or audio specialist must be able to replace every asset from `docs/art-bible.md` and `docs/audio-bible.md` alone. Each asset entry (by manifest id) records what it is, where it is used, size, frames and animation states (or length, loop and format for audio), behaviour and timing, and its current status. Keep them current as features add things the player sees or hears.
 - **Pixel scale: everything is 32px.** Tiles are 32x32; characters and props sit on a 32px grid (larger things in multiples of 32). Nearest-neighbour filtering. Internal render resolution is 960x540; `GameScreen` (`godot/scenes/main/game_screen.tscn`) scales it to the window (exact at 1080p and 4K, sharp-bilinear at 1440p). All game content, HUD included, goes inside its viewport.
-- **Made in-house:** anything that must be consistent and readable is generated by scripts in `tools/` rather than sourced: projectiles and enemy fire, the combat vignette, HUD and UI icons and frames, loot rarity frames, gap, water and bulkhead state markers, pick-up prompts, effects, and the gameplay-critical audio cues. Free assets are used for characters, enemies, tiles, props, ambience and music.
+- **Made in-house:** anything that must be consistent and readable is generated by scripts in `tools/` rather than sourced: projectiles and enemy fire, the horde angered vignette, HUD and UI icons and frames, loot rarity frames, loot beams, the magnet effect and the threat thermometer, gap, water and bulkhead state markers, effects, and the gameplay-critical audio cues. Free assets are used for characters, enemies, tiles, props, ambience and music.
+- Every new component or craftable adds a row to the art bible (icon) and the manifest; reuse shared component icons where possible.
 - **Style gate:** before adding a free asset, check it against the art bible (32px, palette, perspective, mix level). If it does not fit, say so and ask instead of adding it.
 - If the session cannot download from a site, ask the user to drop the files in `assets/incoming/`; then register, move and credit them.
 - When a feature adds something the player sees or does, add a cue in the same task (a placeholder recipe in `tools/` or a registered free asset), a test that the cue fires, and list the cues in the summary.
@@ -66,6 +73,7 @@ A task is not done until all of these pass.
 - **Unit tests** for every new or changed function with logic, in the same task. Bug fixes start with a failing test that reproduces the bug. One behaviour per test; cover normal, edge (zero, negative, max) and error cases. Name tests `<thing>_<behaviour>_<expected>`.
 - **Procgen tests:** a fixed seed must produce the same level; every generated level must be solvable (dock to extraction reachable, required quest items placeable). Sweep many seeds in a test.
 - **Godot tests:** gdUnit4 (`godot/addons/gdUnit4/`, do not edit it). e2e tests cover each player-facing flow using `TestInput`, input-map actions, signal/condition waits and `simulate_frames`; perf probes carry frame budgets.
+- **Loot tests** cover: the pod screen limit is the smaller of pod capacity and free stash space, story quest items take pod capacity and cannot be recycled, bits drop from every source, the threat thermometer enters the angered state past the top 10%, and death loses everything carried. **Procgen sweep tests** cover: every biome is present among the available hulks, and every active quest's room exists in at least one.
 - Never delete, skip or weaken an existing test to make it pass. If a test looks wrong, say why and ask.
 - When reporting a task as done, say which tests you added and confirm they pass.
 
@@ -96,4 +104,4 @@ A pre-commit hook (`.githooks/pre-commit`) runs GDScript Formatter on staged `.g
 - After finishing, summarise what changed, which files were touched, and the tests added.
 
 ## Status
-Design draft 11. Stages 0 and 1 merged (`stage-00`, `stage-01`). Next: Stage 2 (raid systems). Keep this section to a few lines; milestone history goes in `docs/changelog.md`.
+Design draft 12 (loot redesign). Stages 0 and 1 merged (`stage-00`, `stage-01`). Next: Stage 2 (raid systems). Keep this section to a few lines; milestone history goes in `docs/changelog.md`.
