@@ -103,3 +103,9 @@ func test_is_clear_gap_next_door_is_not_clear_for_walker_but_clear_for_flyer() -
 	var grid := RoomGrid.from_rows(PackedStringArray([".....", ".....", "..~..", ".....", "....."]))
 	assert_bool(grid.is_clear(Vector2i(2, 1), true)).is_false()
 	assert_bool(grid.is_clear(Vector2i(2, 1), false)).is_true()
+
+
+func test_line_clear_blocked_by_wall_not_by_gap() -> void:
+	var grid := RoomGrid.from_rows(PackedStringArray(["#######", "#..~..#", "#..#..#", "#######"]))
+	assert_bool(grid.line_clear(RoomGrid.cell_center(Vector2i(1, 1)), RoomGrid.cell_center(Vector2i(5, 1)))).is_true()
+	assert_bool(grid.line_clear(RoomGrid.cell_center(Vector2i(1, 2)), RoomGrid.cell_center(Vector2i(5, 2)))).is_false()

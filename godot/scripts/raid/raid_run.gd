@@ -1,0 +1,80 @@
+class_name RaidRun
+extends RefCounted
+## One raid's rules, scene-free: the threat thermometer, horde angered, the
+## oxygen countdown, escape pods and the outcome. The raid scene feeds it
+## kills, damage sources and the player's position, and reads back damage,
+## horde spawns and events.
+
+var def: RaidDef
+var threat: ThreatMeter
+var oxygen: OxygenTank
+var pods: PodSet
+var horde: HordeSpawner
+## "" while running, then "extracted" or "died".
+var outcome: String = ""
+var cause: String = ""
+var seconds: float = 0.0
+var kills: int = 0
+
+
+func _init(raid_def: RaidDef, pod_positions: Array[Vector2], rng_seed: int) -> void:
+	def = raid_def
+	threat = ThreatMeter.new(raid_def.threat_start, raid_def.threat_angered)
+	oxygen = OxygenTank.new(
+		raid_def.oxygen_seconds, raid_def.oxygen_low_seconds, raid_def.oxygen_damage_per_second
+	)
+	pods = PodSet.new(pod_positions, raid_def)
+	horde = HordeSpawner.new(raid_def, rng_seed)
+
+
+func is_over() -> bool:
+	return outcome != ""
+
+
+func on_kill(enemy: EnemyDef) -> void:
+	kills += 1
+	threat.add(enemy.threat)
+
+
+## Advances the clock, pods and oxygen. Returns oxygen damage for this tick.
+func tick(delta: float, player_pos: Vector2) -> float:
+	if is_over():
+		return 0.0
+	seconds += delta
+	pods.tick(delta, player_pos)
+	if pods.launched >= 0:
+		outcome = "extracted"
+		return 0.0
+	return oxygen.tick(delta)
+
+
+## Horde spawns due this tick (zero until the horde is angered).
+func horde_due(delta: float) -> int:
+	if is_over() or not threat.is_angered():
+		return 0
+	return horde.tick(delta)
+
+
+## Agro range multiplier: wider while a pod alarm sounds.
+func agro_scale() -> float:
+	return def.alarm_agro_scale if pods.alarm_active() else 1.0
+
+
+func died(death_cause: String) -> void:
+	if not is_over():
+		outcome = "died"
+		cause = death_cause
+
+
+## The dev run log row for this raid.
+func log_row(loot_value: int = 0) -> Dictionary:
+	return {
+		"finished_at": Time.get_datetime_string_from_system(),
+		"outcome": outcome,
+		"cause": cause,
+		"threat_pct": roundi(threat.value),
+		"oxygen_left_s": roundi(oxygen.seconds_left),
+		"loot_value": loot_value,
+		"run_s": snappedf(seconds, 0.1),
+		"kills": kills,
+	}

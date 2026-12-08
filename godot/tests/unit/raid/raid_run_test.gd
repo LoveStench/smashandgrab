@@ -1,0 +1,61 @@
+extends GdUnitTestSuite
+
+const POD := Vector2(500, 500)
+
+
+func _run() -> RaidRun:
+	var def := RaidDef.new()
+	def.threat_start = 80.0
+	def.threat_angered = 90.0
+	def.pod_seconds = 2.0
+	var pods: Array[Vector2] = [POD]
+	return RaidRun.new(def, pods, 1)
+
+
+func test_kill_adds_enemy_threat_weight_and_counts() -> void:
+	var run: RaidRun = _run()
+	run.on_kill(TestDefs.enemy({ "threat": 3.0 }))
+	assert_float(run.threat.value).is_equal(83.0)
+	assert_int(run.kills).is_equal(1)
+
+
+func test_horde_due_zero_until_angered() -> void:
+	var run: RaidRun = _run()
+	assert_int(run.horde_due(5.0)).is_equal(0)
+	run.threat.add(20.0)
+	assert_int(run.horde_due(5.0)).is_greater(0)
+
+
+func test_standing_in_pod_extracts() -> void:
+	var run: RaidRun = _run()
+	for i: int in 130:
+		run.tick(1.0 / 60.0, POD)
+	assert_str(run.outcome).is_equal("extracted")
+
+
+func test_died_records_cause_once() -> void:
+	var run: RaidRun = _run()
+	run.died("oxygen")
+	run.died("swarm")
+	assert_str(run.outcome).is_equal("died")
+	assert_str(run.cause).is_equal("oxygen")
+
+
+func test_agro_scale_widens_while_alarm_sounds() -> void:
+	var run: RaidRun = _run()
+	assert_float(run.agro_scale()).is_equal(1.0)
+	run.tick(0.1, POD)
+	assert_float(run.agro_scale()).is_equal(run.def.alarm_agro_scale)
+
+
+func test_log_row_has_every_column() -> void:
+	var row: Dictionary = _run().log_row()
+	for column: String in RunLog.COLUMNS:
+		assert_bool(row.has(column)).is_true()
+
+
+func test_tick_after_outcome_deals_no_oxygen_damage() -> void:
+	var run: RaidRun = _run()
+	run.oxygen.seconds_left = 0.0
+	run.died("swarm")
+	assert_float(run.tick(1.0, Vector2.ZERO)).is_equal(0.0)

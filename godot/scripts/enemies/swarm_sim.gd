@@ -22,6 +22,8 @@ const CROWD_DAMPING := 0.35
 const KNOCKBACK_DECAY := 8.0
 const FLASH_TIME := 0.08
 const DIRECT_CHASE_CELLS := 1
+## How far past its body an enemy feels for a closed bulkhead to bash (pixels).
+const BASH_PROBE := 6.0
 
 var count: int = 0
 var capacity: int = 0
@@ -39,6 +41,16 @@ var awake := PackedByteArray()
 var agro_radius: float = INF
 ## Where enemies woke this step (for the aggro cue). The caller clears it.
 var woke := PackedVector2Array()
+## Ranged enemies (behaviour hold_at_range), and whether each is holding its ground.
+var ranged := PackedByteArray()
+var holding := PackedByteArray()
+## Per-enemy state and timer owned by behaviour scripts (RangedBehaviour).
+var ability_state := PackedByteArray()
+var ability_timer := PackedFloat32Array()
+var ability_flags := PackedByteArray()
+## Closed bulkhead cells bashed this step and the damage dealt (caller clears).
+var bash_cells: Array[Vector2i] = []
+var bash_damage := PackedFloat32Array()
 
 var _defs: Array[EnemyDef] = []
 var _radius := PackedFloat32Array()
@@ -58,6 +70,11 @@ func _init(def: EnemyDef, max_enemies: int, area: Vector2) -> void:
 	capacity = max_enemies
 	types.resize(capacity)
 	awake.resize(capacity)
+	ranged.resize(capacity)
+	holding.resize(capacity)
+	ability_state.resize(capacity)
+	ability_timer.resize(capacity)
+	ability_flags.resize(capacity)
 	_radius.resize(capacity)
 	_air.resize(capacity)
 	positions.resize(capacity)
@@ -114,6 +131,11 @@ func spawn(at: Vector2, type: int = 0, is_awake: bool = true) -> int:
 	awake[i] = 1 if is_awake else 0
 	_radius[i] = def.radius
 	_air[i] = 1 if def.flies() else 0
+	ranged[i] = 1 if def.is_ranged() else 0
+	holding[i] = 0
+	ability_state[i] = 0
+	ability_timer[i] = 0.0
+	ability_flags[i] = 0
 	positions[i] = at
 	facings[i] = 0.0
 	health[i] = def.max_health
@@ -131,6 +153,8 @@ func clear() -> void:
 	deaths.clear()
 	death_directions.clear()
 	woke.clear()
+	bash_cells.clear()
+	bash_damage.clear()
 
 
 ## Returns true if this hit killed the enemy. `direction` is the way the hit
@@ -176,7 +200,7 @@ func step(
 			i, def, delta, grid, flyer_field if _air[i] == 1 else field, player_pos, player_radius
 		)
 		var reach: float = def.radius + player_radius + 4.0
-		dealt += _attack_one(i, def, delta, pos.distance_squared_to(player_pos) <= reach * reach)
+		dealt += _attack_one(i, def, delta, pos.distance_squared_to(player_pos) <= reach * reach, grid)
 	_remove_dead()
 	reindex()
 	return dealt
@@ -206,7 +230,9 @@ func _move_one(
 ) -> Vector2:
 	var pos: Vector2 = positions[i]
 	var push: Vector2 = _separation(i, pos) if (i + _tick) & 1 == 0 else Vector2.ZERO
-	var heading: Vector2 = field.heading(pos, player_pos, DIRECT_CHASE_CELLS)
+	var heading: Vector2 = Vector2.ZERO
+	if holding[i] == 0:
+		heading = field.heading(pos, player_pos, DIRECT_CHASE_CELLS)
 	var speed: float = def.move_speed / (1.0 + _crowd[i] * CROWD_DAMPING)
 	var knock: Vector2 = _knock[i]
 	var walker: bool = _air[i] == 0
@@ -220,6 +246,8 @@ func _move_one(
 	positions[i] = pos
 	if heading != Vector2.ZERO:
 		facings[i] = heading.angle()
+	elif holding[i] == 1:
+		facings[i] = (player_pos - pos).angle()
 	return pos
 
 
@@ -266,15 +294,24 @@ func _keep_off_player(
 	return GridMover.move(grid, pos, offset / dist * (min_dist - dist), radius, walker)
 
 
-func _attack_one(i: int, def: EnemyDef, delta: float, in_reach: bool) -> float:
+## Contact attack on the player when in reach; otherwise, a walker pressing
+## against a closed bulkhead bashes it on the same cooldown.
+func _attack_one(i: int, def: EnemyDef, delta: float, in_reach: bool, grid: RoomGrid) -> float:
 	var timer: float = _attack_timer[i]
 	if timer > 0.0:
 		_attack_timer[i] = maxf(0.0, timer - delta)
 		return 0.0
-	if not in_reach:
-		return 0.0
-	_attack_timer[i] = def.attack_cooldown
-	return def.contact_damage
+	if in_reach:
+		_attack_timer[i] = def.attack_cooldown
+		return def.contact_damage
+	if def.bulkhead_bash > 0.0 and holding[i] == 0:
+		var ahead: Vector2 = positions[i] + Vector2.from_angle(facings[i]) * (def.radius + BASH_PROBE)
+		var cell: Vector2i = RoomGrid.world_to_cell(ahead)
+		if grid.door_cost(cell) > 0:
+			_attack_timer[i] = def.attack_cooldown
+			bash_cells.append(cell)
+			bash_damage.append(def.contact_damage * def.bulkhead_bash)
+	return 0.0
 
 
 func _remove_dead() -> void:
@@ -293,6 +330,11 @@ func _swap_remove(i: int) -> void:
 	positions[i] = positions[last]
 	types[i] = types[last]
 	awake[i] = awake[last]
+	ranged[i] = ranged[last]
+	holding[i] = holding[last]
+	ability_state[i] = ability_state[last]
+	ability_timer[i] = ability_timer[last]
+	ability_flags[i] = ability_flags[last]
 	_radius[i] = _radius[last]
 	_air[i] = _air[last]
 	facings[i] = facings[last]

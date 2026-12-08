@@ -7,6 +7,7 @@ extends RefCounted
 ## through it at a price (enemies then bash it).
 
 const TILE := 32
+const LINE_STEP := 8.0
 
 var width: int = 0
 var height: int = 0
@@ -150,6 +151,17 @@ func walkable_mask() -> PackedByteArray:
 	if _walkable_dirty:
 		_rebuild_costs()
 	return _walkable
+
+
+## True if a straight line from `a` to `b` crosses no solid cell (gaps do
+## not block sight or shots). Samples every LINE_STEP pixels.
+func line_clear(a: Vector2, b: Vector2) -> bool:
+	var length: float = a.distance_to(b)
+	var steps: int = maxi(ceili(length / LINE_STEP), 1)
+	for k: int in range(1, steps):
+		if is_solid_at(a.lerp(b, float(k) / steps)):
+			return false
+	return true
 
 
 func is_solid_at(world: Vector2) -> bool:
