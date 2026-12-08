@@ -91,6 +91,7 @@ var _hitstop := Hitstop.new()
 @onready var _hud: CanvasLayer = $Hud
 @onready var _gore_stains: Node2D = $GoreStains
 @onready var _gore_droplets: MultiMeshInstance2D = $GoreDroplets
+@onready var _gibs: GibView = $Gibs
 @onready var tuning: TuningPanel = $Tuning
 
 
@@ -186,6 +187,9 @@ func _setup_feel() -> void:
 	gore = GoreSim.new(feel, MAX_DROPLETS, MAX_STAINS, rng_seed)
 	_gore_stains.setup(grid.size_pixels())
 	_gore_droplets.setup(MAX_DROPLETS)
+	var gib_textures: Array[Texture2D] = [_swarm_view.texture]
+	_gibs.textures = gib_textures
+	_gore_stains.gib_textures = gib_textures
 
 
 ## The tuning panel edits these defs in place, so the game sees changes at once.
@@ -219,6 +223,7 @@ func _step_gore(delta: float) -> void:
 	for at: Vector2 in gore.landings:
 		CueBus.play(&"gore_spatter", at)
 	gore.landings.clear()
+	_gibs.sync(gore)
 	_gore_stains.sync(gore)
 	_gore_droplets.sync(gore)
 
@@ -261,7 +266,7 @@ func _emit_cues() -> void:
 		var direction: Vector2 = swarm.death_directions[k]
 		CueBus.play(&"enemy_death", at, direction)
 		CueBus.play(&"gore_splat", at, direction)
-		gore.burst(at, direction)
+		gore.burst(at, direction, swarm.enemy_def().gibs)
 	projectiles.enemy_hits.clear()
 	projectiles.wall_hits.clear()
 	swarm.deaths.clear()

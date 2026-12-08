@@ -40,3 +40,13 @@ func test_lint_file_in_unknown_folder_is_reported() -> void:
 
 func test_lint_feel_out_of_range_value_is_reported() -> void:
 	assert_str(_fixture_errors()).contains("feel.json: field 'shake_fire' must be at most 1")
+
+
+func test_lint_ranged_enemy_without_range_is_reported() -> void:
+	assert_str(_fixture_errors()).contains(
+		"spitter_no_range.json: behaviour 'hold_at_range' needs 'attack_range' above 0"
+	)
+
+
+func test_lint_enemy_unknown_field_value_is_reported() -> void:
+	assert_str(_fixture_errors()).contains("bad_field.json: field 'field' must be one of ground, air")

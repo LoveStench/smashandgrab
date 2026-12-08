@@ -4,9 +4,14 @@ extends Node2D
 ## a room-sized render target that is never cleared, shown as one sprite over
 ## the floor and walls and under the swarm. Cost depends on new stains only,
 ## however much blood has built up. Clearing the sim (sandbox reset) wipes the
-## canvas. Placeholder look: three blood shades (art bible fx_gore_stain).
+## canvas. Landed gibs are stamped into the same canvas. A rim shader on the
+## canvas gives every pool and gib a one-pixel dark edge, so teal blood reads
+## on light and dark floors (art bible fx_gore_stain, fx_gibs).
 
-const SHADES: Array[Color] = [Color("4a0d26"), Color("62142f"), Color("7a1d3b")]
+const RIM_SHADER := preload("res://resources/shaders/gore_rim.gdshader")
+
+## Sprite per gib source, as in GibView.
+var gib_textures: Array[Texture2D] = []
 
 var _viewport: SubViewport
 var _brush: Node2D
@@ -15,6 +20,10 @@ var _pending_from := PackedVector2Array()
 var _pending_to := PackedVector2Array()
 var _pending_size := PackedFloat32Array()
 var _pending_shade := PackedByteArray()
+var _gib_at := PackedVector2Array()
+var _gib_angle := PackedFloat32Array()
+var _gib_source := PackedByteArray()
+var _gib_region := PackedByteArray()
 var _painted_last_frame: bool = false
 
 
@@ -33,6 +42,11 @@ func setup(area: Vector2) -> void:
 	var canvas := Sprite2D.new()
 	canvas.centered = false
 	canvas.texture = _viewport.get_texture()
+	canvas.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var rim := ShaderMaterial.new()
+	rim.shader = RIM_SHADER
+	rim.set_shader_parameter("rim_colour", RaidPalette.BLOOD_RIM)
+	canvas.material = rim
 	add_child(canvas)
 
 
@@ -52,11 +66,17 @@ func sync(gore: GoreSim) -> void:
 		_pending_size.append(gore.stain_sizes[slot])
 		_pending_shade.append(gore.stain_shades[slot])
 	_synced = gore.stains_written
+	_gib_at = gore.gib_landed_positions.duplicate()
+	_gib_angle = gore.gib_landed_angles.duplicate()
+	_gib_source = gore.gib_landed_sources.duplicate()
+	_gib_region = gore.gib_landed_regions.duplicate()
+	gore.clear_gib_landings()
+	var has_new: bool = not _pending_from.is_empty() or not _gib_at.is_empty()
 	# Redraw when there is something new, and once more after, so last
 	# frame's strokes are not painted again every frame.
-	if not _pending_from.is_empty() or _painted_last_frame:
+	if has_new or _painted_last_frame:
 		_brush.queue_redraw()
-	_painted_last_frame = not _pending_from.is_empty()
+	_painted_last_frame = has_new
 
 
 ## Called while the brush draws: paints this frame's new stains.
@@ -65,8 +85,12 @@ func _paint() -> void:
 		var from: Vector2 = _pending_from[n].round()
 		var to: Vector2 = _pending_to[n].round()
 		var radius: float = maxf(_pending_size[n] * 0.5, 0.75)
-		var colour: Color = SHADES[_pending_shade[n]]
+		var colour: Color = RaidPalette.BLOOD_STAINS[_pending_shade[n]]
 		_brush.draw_circle(from, radius, colour)
 		if to != from:
 			_brush.draw_line(from, to, colour, radius * 2.0)
 			_brush.draw_circle(to, radius, colour)
+	for n: int in _gib_at.size():
+		if _gib_source[n] < gib_textures.size():
+			GibView.draw_gib(_brush, gib_textures[_gib_source[n]], _gib_at[n], _gib_angle[n], _gib_region[n])
+	_brush.draw_set_transform(Vector2.ZERO)

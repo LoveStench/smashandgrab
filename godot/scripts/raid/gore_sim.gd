@@ -7,14 +7,20 @@ extends RefCounted
 ## that hits a wall coats the wall: a big blob on the wall plus smears along
 ## its face. Each stain is a blob (end == position) or a streak from position
 ## to end. New stains go in a ring buffer that the stain view stamps onto a
-## permanent canvas each frame. Numbers come from a FeelDef, read live so the
-## tuning panel applies at once.
+## permanent canvas each frame. Gibs (chunks of the creature) fly out along
+## the shot, spin, and settle; each landing is reported for the canvas to
+## stamp (gib_landed_*). Numbers come from a FeelDef, read live so the tuning
+## panel applies at once.
 
 const SHADES := 3
 ## A droplet that hits a wall leaves a blob this much bigger on the wall.
 const WALL_SPLASH := 1.6
 ## How far into the wall the coat is painted, in pixels.
 const WALL_DEPTH := 3.0
+## Distinct chunks cut from a creature's sprite (see gib_region()).
+const GIB_REGIONS := 4
+const GIB_SPEED_SCALE := Vector2(0.25, 0.6)
+const GIB_SPIN := 14.0
 
 var feel: FeelDef
 var droplet_count: int = 0
@@ -32,17 +38,46 @@ var stain_shades := PackedByteArray()
 ## Where the first droplet of each burst landed (for the spatter cue). The caller clears it.
 var landings := PackedVector2Array()
 
+var gib_count: int = 0
+var gib_capacity: int = 0
+var gib_positions := PackedVector2Array()
+var gib_velocities := PackedVector2Array()
+var gib_angles := PackedFloat32Array()
+var gib_sources := PackedByteArray() ## Which creature's sprite (caller-defined).
+var gib_regions := PackedByteArray() ## Which chunk of it (0..GIB_REGIONS-1).
+## Gibs that settled since the caller last cleared these.
+var gib_landed_positions := PackedVector2Array()
+var gib_landed_angles := PackedFloat32Array()
+var gib_landed_sources := PackedByteArray()
+var gib_landed_regions := PackedByteArray()
+
 var _life := PackedFloat32Array()
+var _gib_life := PackedFloat32Array()
+var _gib_spin := PackedFloat32Array()
 var _trail := PackedFloat32Array()
 var _trail_from := PackedVector2Array()
 var _loud := PackedByteArray()
 var _rng := RandomNumberGenerator.new()
 
 
-func _init(feel_def: FeelDef, max_droplets: int, max_stains: int, rng_seed: int = 0) -> void:
+func _init(
+	feel_def: FeelDef,
+	max_droplets: int,
+	max_stains: int,
+	rng_seed: int = 0,
+	max_gibs: int = 128,
+) -> void:
 	feel = feel_def
 	droplet_capacity = max_droplets
 	stain_capacity = max_stains
+	gib_capacity = max_gibs
+	gib_positions.resize(max_gibs)
+	gib_velocities.resize(max_gibs)
+	gib_angles.resize(max_gibs)
+	gib_sources.resize(max_gibs)
+	gib_regions.resize(max_gibs)
+	_gib_life.resize(max_gibs)
+	_gib_spin.resize(max_gibs)
 	_rng.seed = rng_seed
 	drop_positions.resize(max_droplets)
 	drop_velocities.resize(max_droplets)
@@ -60,7 +95,16 @@ func _init(feel_def: FeelDef, max_droplets: int, max_stains: int, rng_seed: int 
 func clear() -> void:
 	droplet_count = 0
 	stains_written = 0
+	gib_count = 0
 	landings.clear()
+	clear_gib_landings()
+
+
+func clear_gib_landings() -> void:
+	gib_landed_positions.clear()
+	gib_landed_angles.clear()
+	gib_landed_sources.clear()
+	gib_landed_regions.clear()
 
 
 ## Live stains (up to the capacity).
@@ -68,9 +112,19 @@ func stain_count() -> int:
 	return mini(stains_written, stain_capacity)
 
 
+## The chunk of a creature sprite of `size` pixels that gib region `region` shows.
+static func gib_region(size: Vector2, region: int) -> Rect2:
+	var chunk: Vector2 = (size * 0.3).round()
+	var corner := Vector2(0.3 + 0.15 * (region % 2), 0.3 + 0.15 * (region / 2 % 2))
+	return Rect2((size * corner).round(), chunk)
+
+
 ## A death at `at`; `direction` is the killing hit's direction (zero = none).
-func burst(at: Vector2, direction: Vector2) -> void:
+## Throws `gibs` chunks of creature `source` as well as the blood.
+func burst(at: Vector2, direction: Vector2, gibs: int = 0, source: int = 0) -> void:
 	_burst_stains(at, direction)
+	for k: int in gibs:
+		_add_gib(at, direction, source, k % GIB_REGIONS)
 	var total: int = feel.gore_droplets
 	var dir: Vector2 = direction.normalized()
 	var back: int = roundi(total * feel.gore_back_fraction) if dir != Vector2.ZERO else 0
@@ -88,9 +142,10 @@ func burst(at: Vector2, direction: Vector2) -> void:
 		_add_droplet(at, velocity, k == 0)
 
 
-## Moves droplets; ones that hit a wall or run out of flight time land.
+## Moves droplets and gibs; ones that hit a wall or run out of flight time land.
 func step(delta: float, grid: RoomGrid) -> void:
 	var slow: float = maxf(0.0, 1.0 - feel.gore_drag * delta)
+	_step_gibs(delta, slow, grid)
 	var i: int = 0
 	while i < droplet_count:
 		if _advance(i, delta, slow, grid):
@@ -98,6 +153,57 @@ func step(delta: float, grid: RoomGrid) -> void:
 		else:
 			_land(i)
 			_swap_remove(i)
+
+
+func _add_gib(at: Vector2, direction: Vector2, source: int, region: int) -> void:
+	if gib_count >= gib_capacity:
+		return
+	var dir: Vector2 = direction.normalized()
+	if dir == Vector2.ZERO:
+		dir = Vector2.from_angle(_rng.randf() * TAU)
+	var angle: float = dir.angle() + _rng.randf_range(-0.7, 0.7)
+	var speed: float = feel.gore_speed * _rng.randf_range(GIB_SPEED_SCALE.x, GIB_SPEED_SCALE.y)
+	var i: int = gib_count
+	gib_positions[i] = at
+	gib_velocities[i] = Vector2.from_angle(angle) * speed
+	gib_angles[i] = _rng.randf() * TAU
+	_gib_spin[i] = _rng.randf_range(-GIB_SPIN, GIB_SPIN)
+	gib_sources[i] = source
+	gib_regions[i] = region
+	_gib_life[i] = feel.gore_flight_time * _rng.randf_range(0.9, 1.4)
+	gib_count += 1
+
+
+func _step_gibs(delta: float, slow: float, grid: RoomGrid) -> void:
+	var i: int = 0
+	while i < gib_count:
+		gib_velocities[i] *= slow
+		var next: Vector2 = gib_positions[i] + gib_velocities[i] * delta
+		var hit_wall: bool = grid != null and grid.is_solid_at(next)
+		if not hit_wall:
+			gib_positions[i] = next
+		gib_angles[i] += _gib_spin[i] * delta
+		_gib_life[i] -= delta
+		if hit_wall or _gib_life[i] <= 0.0:
+			_land_gib(i)
+		else:
+			i += 1
+
+
+func _land_gib(i: int) -> void:
+	gib_landed_positions.append(gib_positions[i])
+	gib_landed_angles.append(gib_angles[i])
+	gib_landed_sources.append(gib_sources[i])
+	gib_landed_regions.append(gib_regions[i])
+	var last: int = gib_count - 1
+	gib_positions[i] = gib_positions[last]
+	gib_velocities[i] = gib_velocities[last]
+	gib_angles[i] = gib_angles[last]
+	_gib_spin[i] = _gib_spin[last]
+	gib_sources[i] = gib_sources[last]
+	gib_regions[i] = gib_regions[last]
+	_gib_life[i] = _gib_life[last]
+	gib_count -= 1
 
 
 func _burst_stains(at: Vector2, direction: Vector2) -> void:

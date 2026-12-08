@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://scripts/raid/raid_sandbox.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/art/raid/tiles.png" id="2_tiles"]
@@ -14,6 +14,7 @@
 [ext_resource type="Script" path="res://scripts/raid/gore_stain_view.gd" id="12_stains"]
 [ext_resource type="Script" path="res://scripts/raid/gore_droplet_view.gd" id="13_droplets"]
 [ext_resource type="PackedScene" path="res://scenes/ui/tuning_panel.tscn" id="14_tuning"]
+[ext_resource type="Script" path="res://scripts/raid/gib_view.gd" id="15_gibs"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_tiles"]
 texture = ExtResource("2_tiles")
@@ -47,6 +48,9 @@ style_textures = Array[Texture2D]([ExtResource("6_rifle"), ExtResource("7_revolv
 
 [node name="GoreDroplets" type="MultiMeshInstance2D" parent="."]
 script = ExtResource("13_droplets")
+
+[node name="Gibs" type="Node2D" parent="."]
+script = ExtResource("15_gibs")
 
 [node name="Effects" type="Node2D" parent="."]
 script = ExtResource("9_effects")

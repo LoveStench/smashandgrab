@@ -1,14 +1,19 @@
 extends MultiMeshInstance2D
 ## Draws GoreSim's flying droplets in one MultiMesh, above the swarm: round
-## blobs stretched along their flight (art bible fx_gore_droplet).
+## blobs stretched along their flight, bright teal with a dark rim (art bible
+## fx_gore_droplet).
 
-const DROPLET := Color("9a2448")
 const DISC_SIZE := 16
+const RIM_SHADER := preload("res://resources/shaders/droplet_rim.gdshader")
 
 
 func setup(capacity: int) -> void:
 	multimesh = GoreQuad.multimesh(capacity)
 	texture = GoreQuad.disc_texture(DISC_SIZE)
+	var rim := ShaderMaterial.new()
+	rim.shader = RIM_SHADER
+	rim.set_shader_parameter("rim_colour", RaidPalette.BLOOD_RIM)
+	material = rim
 
 
 func sync(gore: GoreSim) -> void:
@@ -20,4 +25,4 @@ func sync(gore: GoreSim) -> void:
 			gore.drop_sizes[i],
 		)
 		multimesh.set_instance_transform_2d(i, shape)
-		multimesh.set_instance_color(i, DROPLET)
+		multimesh.set_instance_color(i, RaidPalette.BLOOD_CORE)

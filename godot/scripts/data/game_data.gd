@@ -41,7 +41,11 @@ static func player() -> PlayerDef:
 
 
 static func enemy(id: String) -> EnemyDef:
-	return EnemyDef.from_dict(load_checked("enemies/%s.json" % id, EnemyDef.SCHEMA))
+	var data: Dictionary = load_checked("enemies/%s.json" % id, EnemyDef.SCHEMA)
+	var problems: PackedStringArray = EnemyDef.cross_check(data)
+	if not problems.is_empty():
+		push_error("enemies/%s.json: %s" % [id, "; ".join(problems)])
+	return EnemyDef.from_dict(data)
 
 
 static func weapon(id: String) -> WeaponDef:
