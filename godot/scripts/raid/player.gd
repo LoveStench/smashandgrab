@@ -122,9 +122,11 @@ func _fire(shots: ProjectileSim) -> void:
 	var weapon: WeaponDef = armament.try_fire()
 	if weapon == null:
 		return
-	var spread: float = deg_to_rad(_rng.randf_range(-0.5, 0.5) * weapon.spread_degrees)
 	var muzzle: Vector2 = position + aim * MUZZLE_OFFSET
-	shots.fire(muzzle, aim.rotated(spread), weapon, 1 if weapon == armament.sidearm else 0)
+	var style: int = 1 if weapon == armament.sidearm else 0
+	for k: int in weapon.pellets:
+		var spread: float = deg_to_rad(_rng.randf_range(-0.5, 0.5) * weapon.spread_degrees)
+		shots.fire(muzzle, aim.rotated(spread), weapon, style)
 	CueBus.play(StringName(weapon.fire_cue), muzzle, aim)
 	camera.shot(aim, weapon.punch)
 	if feel != null:
@@ -141,6 +143,11 @@ func _melee(swarm: SwarmSim) -> void:
 	CueBus.play(&"melee_swing", position, aim)
 	if hits > 0:
 		CueBus.play(&"melee_hit", position + aim * melee.def.reach * 0.5, aim)
+
+
+## Re-sends health and weapon status (after the weapon is swapped).
+func refresh_status() -> void:
+	_emit_status()
 
 
 func _emit_status() -> void:

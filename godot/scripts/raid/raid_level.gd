@@ -6,7 +6,8 @@ extends Node2D
 ## thermometer and the oxygen, and extract from a pod, or die. Owns the
 ## simulations and steps them in a fixed order each physics tick; the rules
 ## live in RaidRun, Bulkheads, CreatureDirector and the sims.
-## F1/F2 change a debug population of awake mixed enemies; F3 tuning.
+## F1/F2 change a debug population of awake mixed enemies; F3 tuning; F4
+## cycles the primary between the guns (until loadouts exist).
 
 signal run_ended(outcome: String)
 signal restart_requested
@@ -84,6 +85,8 @@ const PACK_FORMATION: Array[Vector2] = [
 	Vector2(0.7, -0.7),
 ]
 const HALF_SCREEN := Vector2(480, 270)
+## Primaries the dev key (F4) cycles through, in order.
+const DEV_PRIMARIES: Array[String] = ["rifle", "smg", "shotgun"]
 
 @export var rng_seed: int = 1
 @export var invulnerable: bool = false
@@ -120,6 +123,7 @@ var _sim_accum_usec: int = 0
 var _toggle_requested: bool = false
 var _last_hurt: String = "swarm"
 var _ended: bool = false
+var _dev_weapons: Array[WeaponDef] = []
 
 @onready var player: RaidPlayer = $Player
 @onready var _floor: TileMapLayer = $Floor
@@ -142,8 +146,10 @@ var _ended: bool = false
 func _ready() -> void:
 	_rng.seed = rng_seed
 	raid_def = GameData.raid()
-	var rows: PackedStringArray = rows_override if not rows_override.is_empty() else PackedStringArray(
-		TestLevel.ROWS
+	var rows: PackedStringArray = (
+		rows_override
+		if not rows_override.is_empty()
+		else PackedStringArray(TestLevel.ROWS)
 	)
 	layout = LevelLayout.parse(rows)
 	grid = layout.grid
@@ -166,6 +172,15 @@ func spawn_enemy(at: Vector2, creature: String = "swarmer", is_awake: bool = tru
 	var index: int = swarm.spawn(at, _type_of[creature], is_awake)
 	swarm.reindex()
 	return index
+
+
+## Dev: swaps the primary to the next gun in DEV_PRIMARIES. Returns its id.
+func cycle_primary() -> String:
+	var next: int = (DEV_PRIMARIES.find(player.armament.primary.id) + 1) % DEV_PRIMARIES.size()
+	player.armament.set_primary(_dev_weapons[next])
+	player.refresh_status()
+	CueBus.play(&"weapon_swap", player.position)
+	return DEV_PRIMARIES[next]
 
 
 func type_of(creature: String) -> int:
@@ -240,6 +255,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_restart()
 	elif event.is_action_pressed("debug_more_enemies"):
 		debug_population = mini(debug_population + POPULATION_STEP, MAX_ENEMIES)
+	elif event.is_action_pressed("debug_cycle_weapon"):
+		cycle_primary()
 	elif event.is_action_pressed("debug_fewer_enemies"):
 		debug_population = maxi(debug_population - POPULATION_STEP, 0)
 
@@ -333,7 +350,11 @@ func _add_tuning_sources() -> void:
 	for id: String in CREATURES:
 		var def: EnemyDef = swarm.def_of_type(_type_of[id])
 		tuning.add_source(id.capitalize(), "enemies/%s.json" % id, def, EnemyDef.SCHEMA)
-	for weapon: WeaponDef in [armament.primary, armament.sidearm]:
+	for id: String in DEV_PRIMARIES:
+		_dev_weapons.append(armament.primary if armament.primary.id == id else GameData.weapon(id))
+	var weapons: Array[WeaponDef] = _dev_weapons.duplicate()
+	weapons.append(armament.sidearm)
+	for weapon: WeaponDef in weapons:
 		tuning.add_source(
 			weapon.display_name,
 			"weapons/%s.json" % weapon.id,

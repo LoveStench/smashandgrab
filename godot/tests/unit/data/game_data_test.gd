@@ -35,3 +35,18 @@ func test_game_data_feel_loads_typed_values() -> void:
 
 func test_game_data_weapons_load_knockback() -> void:
 	assert_float(GameData.weapon("rifle").knockback).is_greater(0.0)
+
+
+func test_game_data_shotgun_fires_several_pellets() -> void:
+	assert_int(GameData.weapon("shotgun").pellets).is_greater(1)
+
+
+func test_game_data_weapon_without_pellets_fires_one() -> void:
+	assert_int(GameData.weapon("rifle").pellets).is_equal(1)
+
+
+func test_game_data_smg_shorter_range_and_wider_spread_than_rifle() -> void:
+	var rifle: WeaponDef = GameData.weapon("rifle")
+	var smg: WeaponDef = GameData.weapon("smg")
+	assert_float(smg.max_range).is_less(rifle.max_range)
+	assert_float(smg.spread_degrees).is_greater(rifle.spread_degrees)

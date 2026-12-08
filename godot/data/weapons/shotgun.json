@@ -1,0 +1,16 @@
+{
+	"id": "shotgun",
+	"display_name": "Shotgun",
+	"damage": 9,
+	"fire_rate": 1.6,
+	"projectile_speed": 640,
+	"spread_degrees": 34,
+	"max_range": 220,
+	"knockback": 140,
+	"pierce": 0,
+	"shot_radius": 3,
+	"punch": 2.2,
+	"ammo_per_shot": 4,
+	"fire_cue": "shotgun_shot",
+	"pellets": 9
+}

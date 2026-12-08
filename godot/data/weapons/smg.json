@@ -1,0 +1,15 @@
+{
+	"id": "smg",
+	"display_name": "SMG",
+	"damage": 7,
+	"fire_rate": 20,
+	"projectile_speed": 620,
+	"spread_degrees": 30,
+	"max_range": 300,
+	"knockback": 50,
+	"pierce": 0,
+	"shot_radius": 2,
+	"punch": 0.7,
+	"ammo_per_shot": 1,
+	"fire_cue": "smg_shot"
+}

@@ -5,6 +5,7 @@ Milestone history. Design changes are in the DESIGN.md changelog.
 ## Stage 3: loot (in progress, `stage/03-loot`)
 - 2b playtest fixes: a lot more shooters (test level spitters 8 to 32; nests spit a spitter every 5th creature via `nest_spawn_alt`; about 1 in 6 horde spawns is a spitter); sleepers mill about their placed spot (IdleBehaviour: slow drift within 1.5 tiles, turns and pauses, seeded, only within half the field box of the player, a quarter of them per tick).
 - Design: Draft 17 with the Stage 3 plan answers.
+- Guns: SMG (20 shots/s, 30 degree spread, 300 range) and shotgun (9 pellets per shot, 34 degree spray, 220 range, 4 ammo per shot, heavy knockback) beside the rifle; weapons gain `pellets`. Dev key F4 cycles the primary (rifle, SMG, shotgun) until loadouts exist. Three placeholder sounds (SMG shot, shotgun shot, weapon swap).
 
 ## Stage 2b: roster (merged, tag `stage-02b`; playtested)
 - 2a playtest fixes: blood back to red with a near-black border, and gaps drawn over the blood; enemies about 15-20% faster (swarmer 125, drifter 155, spitter 95, brute 68); test level sleepers up from 185 to 289; spitter with no wind-up, shots 12px and 260 px/s, every 0.7 s, range 260; drifter redrawn as a manta ray; infinite ammo in the test level (HUD shows INF).
