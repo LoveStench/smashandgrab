@@ -39,6 +39,7 @@ static func _lint_file(root: String, path: String, errors: PackedStringArray) ->
 		if folder == "enemies":
 			_add(errors, path, EnemyDef.cross_check(data))
 			_check_enemy_ref(root, path, "nest_spawn", data, errors)
+			_check_enemy_ref(root, path, "nest_spawn_alt", data, errors)
 		if data.get("id", "") != relative.get_file().get_basename():
 			errors.append("%s: id '%s' must match the file name" % [path, data.get("id", "")])
 	else:

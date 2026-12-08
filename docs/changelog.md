@@ -2,7 +2,11 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
-## Stage 2b: roster (merged, tag `stage-02b`; playtest before Stage 3)
+## Stage 3: loot (in progress, `stage/03-loot`)
+- 2b playtest fixes: a lot more shooters (test level spitters 8 to 32; nests spit a spitter every 5th creature via `nest_spawn_alt`; about 1 in 6 horde spawns is a spitter); sleepers mill about their placed spot (IdleBehaviour: slow drift within 1.5 tiles, turns and pauses, seeded, only within half the field box of the player, a quarter of them per tick).
+- Design: Draft 17 with the Stage 3 plan answers.
+
+## Stage 2b: roster (merged, tag `stage-02b`; playtested)
 - 2a playtest fixes: blood back to red with a near-black border, and gaps drawn over the blood; enemies about 15-20% faster (swarmer 125, drifter 155, spitter 95, brute 68); test level sleepers up from 185 to 289; spitter with no wind-up, shots 12px and 260 px/s, every 0.7 s, range 260; drifter redrawn as a manta ray; infinite ammo in the test level (HUD shows INF).
 - Roster: bloater (bursts on death or contact; the blast hurts the player and enemies, so blasts chain), lasso (fast visible tendril with no wind-up, reels the player in, broken by a dash, 25 damage or its death, one holder at a time, 3 s cooldown), howler (scream charges only while awake and on screen, shown by amber ripples and force lines; a scream adds 4 threat and wakes nests within 640px), nests (anchored, 320 HP, spawn rounds that grow with threat up to a budget of 40, active in agro range or for good once woken; +6 threat when destroyed) and roaming packs (6 swarmers patrolling in formation; one alerted member alerts the pack and wakes nests within 640px). CreatureDirector runs them in a fixed order.
 - Three looks-only variants per creature (base, plated cyborg, blistered experiment) in one atlas each, picked per enemy by a shader from the level seed; still one draw per creature.

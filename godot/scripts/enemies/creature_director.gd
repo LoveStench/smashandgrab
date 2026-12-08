@@ -11,6 +11,7 @@ var howler := HowlerBehaviour.new()
 var nests: NestBehaviour
 var packs := PackSet.new()
 var footfalls := Footfalls.new()
+var idle: IdleBehaviour
 ## Bloater bursts and nests destroyed this tick (caller-visible; cleared by emit_cues).
 var bursts := PackedVector2Array()
 var nests_destroyed := PackedVector2Array()
@@ -33,10 +34,13 @@ func _init(
 	_raid_def = raid_def
 	_type_of = type_of
 	nests = NestBehaviour.new(rng_seed)
+	idle = IdleBehaviour.new(rng_seed)
 
 
-## Packs patrol (and alert nests), nests spawn.
+## Sleepers mill about, packs patrol (and alert nests), nests spawn.
 func before_swarm(delta: float, player_pos: Vector2, threat: ThreatMeter) -> void:
+	var idle_reach: float = _raid_def.field_box_width * RoomGrid.TILE * 0.5
+	idle.step(_swarm, _grid, delta, player_pos, idle_reach)
 	var first_new: int = packs.alerts.size()
 	packs.step(_swarm, _grid, delta, _raid_def.pack_patrol_speed)
 	for k: int in range(first_new, packs.alerts.size()):

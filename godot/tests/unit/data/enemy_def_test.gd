@@ -7,24 +7,29 @@ func test_enemy_def_burst_without_radius_reports_it() -> void:
 
 
 func test_enemy_def_lasso_missing_pull_reports_it() -> void:
-	var problems: PackedStringArray = EnemyDef.cross_check({
-		"behaviour": "lasso", "attack_range": 200.0, "shot_speed": 500.0, "fire_interval": 2.0,
-		"lasso_break_damage": 20.0,
-	})
+	var problems: PackedStringArray = EnemyDef.cross_check(
+		{
+			"behaviour": "lasso",
+			"attack_range": 200.0,
+			"shot_speed": 500.0,
+			"fire_interval": 2.0,
+			"lasso_break_damage": 20.0,
+		}
+	)
 	assert_array(Array(problems)).is_equal(["behaviour 'lasso' needs 'lasso_pull' above 0"])
 
 
 func test_enemy_def_howl_zero_charge_reports_it() -> void:
-	var problems: PackedStringArray = EnemyDef.cross_check({
-		"behaviour": "howl", "scream_charge": 0.0, "scream_radius": 300.0,
-	})
+	var problems: PackedStringArray = EnemyDef.cross_check(
+		{ "behaviour": "howl", "scream_charge": 0.0, "scream_radius": 300.0 }
+	)
 	assert_array(Array(problems)).is_equal(["behaviour 'howl' needs 'scream_charge' above 0"])
 
 
 func test_enemy_def_nest_without_spawn_id_reports_it() -> void:
-	var problems: PackedStringArray = EnemyDef.cross_check({
-		"behaviour": "nest", "nest_spawn_interval": 1.0, "nest_spawn_budget": 5,
-	})
+	var problems: PackedStringArray = EnemyDef.cross_check(
+		{ "behaviour": "nest", "nest_spawn_interval": 1.0, "nest_spawn_budget": 5 }
+	)
 	assert_array(Array(problems)).is_equal(["behaviour 'nest' needs 'nest_spawn' (an enemy id)"])
 
 
@@ -42,3 +47,24 @@ func test_enemy_def_bursts_and_anchored_flags() -> void:
 func test_game_data_full_roster_loads() -> void:
 	for id: String in RaidLevel.CREATURES:
 		assert_object(GameData.enemy(id)).is_not_null()
+
+
+func test_enemy_def_nest_spawn_for_no_alt_is_main() -> void:
+	var def := TestDefs.enemy({ "nest_spawn": "a" })
+	assert_str(def.nest_spawn_for(5)).is_equal("a")
+
+
+func test_enemy_def_nest_spawn_for_every_nth_is_alt() -> void:
+	var def := TestDefs.enemy(
+		{ "nest_spawn": "a", "nest_spawn_alt": "b", "nest_spawn_alt_every": 3 }
+	)
+	assert_array(
+		[def.nest_spawn_for(1), def.nest_spawn_for(2), def.nest_spawn_for(3), def.nest_spawn_for(6)]
+	).is_equal(["a", "a", "b", "b"])
+
+
+func test_enemy_def_nest_spawn_for_zero_every_is_main() -> void:
+	var def := TestDefs.enemy(
+		{ "nest_spawn": "a", "nest_spawn_alt": "b", "nest_spawn_alt_every": 0 }
+	)
+	assert_str(def.nest_spawn_for(5)).is_equal("a")

@@ -84,6 +84,9 @@ func _tick_spawns(
 	var at: Vector2 = swarm.positions[i]
 	for k: int in amount:
 		var out: Vector2 = Vector2.from_angle(_rng.randf() * TAU) * (def.radius + SPAWN_GAP)
-		if swarm.spawn(at + out, type_of[def.nest_spawn], true) >= 0:
+		var creature: String = def.nest_spawn_for(swarm.ability_state[i] + 1)
+		if not type_of.has(creature):
+			creature = def.nest_spawn
+		if swarm.spawn(at + out, type_of[creature], true) >= 0:
 			swarm.ability_state[i] += 1
 	spawn_rounds.append(at)

@@ -24,21 +24,64 @@ const TILE_WALL := Vector2i(2, 0)
 const TILE_GAP := Vector2i(3, 0)
 ## Every creature this level can hold; type index = position here.
 const CREATURES: Array[String] = [
-	"swarmer", "spitter", "drifter", "brute", "bloater", "lasso", "howler", "nest",
+	"swarmer",
+	"spitter",
+	"drifter",
+	"brute",
+	"bloater",
+	"lasso",
+	"howler",
+	"nest",
 ]
 ## Horde angered and the debug population draw from these, by weight.
+## About 1 in 6 is a spitter (2b playtest: more shooters).
 const HORDE_MIX: Array[String] = [
-	"swarmer", "swarmer", "swarmer", "swarmer", "swarmer", "swarmer", "drifter", "drifter", "bloater",
+	"swarmer",
+	"swarmer",
+	"swarmer",
+	"swarmer",
+	"swarmer",
+	"swarmer",
+	"drifter",
+	"drifter",
+	"bloater",
+	"spitter",
+	"spitter",
 ]
 const DEBUG_MIX: Array[String] = [
-	"swarmer", "swarmer", "swarmer", "swarmer", "swarmer", "swarmer", "swarmer",
-	"swarmer", "swarmer", "swarmer", "swarmer", "spitter", "spitter", "spitter",
-	"drifter", "drifter", "drifter", "bloater", "bloater", "lasso", "howler", "brute",
+	"swarmer",
+	"swarmer",
+	"swarmer",
+	"swarmer",
+	"swarmer",
+	"swarmer",
+	"swarmer",
+	"swarmer",
+	"swarmer",
+	"swarmer",
+	"swarmer",
+	"spitter",
+	"spitter",
+	"spitter",
+	"drifter",
+	"drifter",
+	"drifter",
+	"bloater",
+	"bloater",
+	"lasso",
+	"howler",
+	"brute",
 ]
 ## Formation of a roaming pack round its start (cells), filled in order.
 const PACK_FORMATION: Array[Vector2] = [
-	Vector2(0, 0), Vector2(0.7, 0), Vector2(0, 0.7), Vector2(0.7, 0.7),
-	Vector2(-0.7, 0), Vector2(0, -0.7), Vector2(-0.7, -0.7), Vector2(0.7, -0.7),
+	Vector2(0, 0),
+	Vector2(0.7, 0),
+	Vector2(0, 0.7),
+	Vector2(0.7, 0.7),
+	Vector2(-0.7, 0),
+	Vector2(0, -0.7),
+	Vector2(-0.7, -0.7),
+	Vector2(0.7, -0.7),
 ]
 const HALF_SCREEN := Vector2(480, 270)
 
@@ -99,7 +142,9 @@ var _ended: bool = false
 func _ready() -> void:
 	_rng.seed = rng_seed
 	raid_def = GameData.raid()
-	var rows: PackedStringArray = rows_override if not rows_override.is_empty() else PackedStringArray(TestLevel.ROWS)
+	var rows: PackedStringArray = rows_override if not rows_override.is_empty() else PackedStringArray(
+		TestLevel.ROWS
+	)
 	layout = LevelLayout.parse(rows)
 	grid = layout.grid
 	_paint_floor()
@@ -257,7 +302,9 @@ func _place_sleepers() -> void:
 		if not _type_of.has(id):
 			push_error("test level places unknown creature '%s'" % id)
 			continue
-		swarm.spawn(layout.enemy_positions[k], _type_of[id], false)
+		var i: int = swarm.spawn(layout.enemy_positions[k], _type_of[id], false)
+		if i >= 0 and not swarm.def_of(i).is_anchored():
+			swarm.idles[i] = 1
 	swarm.reindex()
 
 
@@ -287,8 +334,18 @@ func _add_tuning_sources() -> void:
 		var def: EnemyDef = swarm.def_of_type(_type_of[id])
 		tuning.add_source(id.capitalize(), "enemies/%s.json" % id, def, EnemyDef.SCHEMA)
 	for weapon: WeaponDef in [armament.primary, armament.sidearm]:
-		tuning.add_source(weapon.display_name, "weapons/%s.json" % weapon.id, weapon, WeaponDef.SCHEMA)
-	tuning.add_source("Punch", "melee/%s.json" % player.melee.def.id, player.melee.def, MeleeDef.SCHEMA)
+		tuning.add_source(
+			weapon.display_name,
+			"weapons/%s.json" % weapon.id,
+			weapon,
+			WeaponDef.SCHEMA,
+		)
+	tuning.add_source(
+		"Punch",
+		"melee/%s.json" % player.melee.def.id,
+		player.melee.def,
+		MeleeDef.SCHEMA,
+	)
 
 
 func _connect_player() -> void:
@@ -326,7 +383,15 @@ func _step_enemies(delta: float) -> void:
 	swarm.agro_radius = raid_def.agro_radius * run.agro_scale()
 	var radius: float = player.state.def.radius
 	var dashing: bool = player.state.is_dashing()
-	var pull: Vector2 = director.think(delta, player.position, radius, dashing, shots, _screen_rect(), run.threat)
+	var pull: Vector2 = director.think(
+		delta,
+		player.position,
+		radius,
+		dashing,
+		shots,
+		_screen_rect(),
+		run.threat,
+	)
 	if pull != Vector2.ZERO and not player.state.is_dead():
 		player.position = GridMover.move(grid, player.position, pull, radius)
 	_hurt(swarm.step(delta, grid, fields.ground, player.position, radius, fields.air), "swarm")
@@ -483,7 +548,10 @@ func _on_cue(id: StringName, _at: Vector2, _direction: Vector2) -> void:
 		return
 	match id:
 		&"ammo_empty":
-			_hud.show_message("OUT OF AMMO - %s" % player.armament.sidearm.display_name.to_upper(), 1.5)
+			_hud.show_message(
+				"OUT OF AMMO - %s" % player.armament.sidearm.display_name.to_upper(),
+				1.5,
+			)
 		&"enemy_death":
 			_hitstop.request(feel.hitstop_kill, feel.hitstop_min_interval)
 		&"melee_hit":

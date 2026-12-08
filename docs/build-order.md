@@ -6,9 +6,9 @@ Stages and exit criteria. Each stage is a branch `stage/NN-name` cut from `main`
 |---|---|---|---|
 | 0 | Setup | `stage/00-setup` | Done (`stage-00`) |
 | 1 | Raid sandbox | `stage/01-raid-sandbox` | Done (`stage-01`) |
-| 2a | Raid systems | `stage/02a-raid-systems` | Playtest |
-| 2b | Roster | `stage/02b-roster` | merged; playtest before Stage 3 |
-| 3 | Loot | `stage/03-loot` | |
+| 2a | Raid systems | `stage/02a-raid-systems` | Done (`stage-02a`) |
+| 2b | Roster | `stage/02b-roster` | Done (`stage-02b`); playtested, fixes folded into 3 |
+| 3 | Loot | `stage/03-loot` | In progress (plan: `docs/plans/stage-03-plan.html`) |
 | 3b | Pod screen | `stage/03b-pod-screen` | |
 | 4 | Procgen | `stage/04-procgen` | |
 | 5 | Mothership | `stage/05-mothership` | |
@@ -33,7 +33,7 @@ Bloater (blast hurts enemies), lasso (no telegraph, breakable), howler (on-scree
 **Exit:** each creature playtested for its tell and counter; perf probe with the full roster within budget.
 
 ## 3. Loot
-Item model, containers, drop bursts, magnet pick-up, bits in every loot table, unlimited carry, loot value HUD, vending machine.
+First, the 2b playtest fixes: a lot more shooters (spitters 4x, in nest output and horde spawns) and sleepers that mill about. Then: item model, containers, drop bursts, magnet pick-up, bits in every loot table, unlimited carry, loot value HUD (BITS and HAUL), finite ammo, stims and grenades, one-product vending machines, solid containers that fragment, rifle, SMG and shotgun as take-home items with recipes and blueprints.
 **Exit:** looting-while-fighting playtested; tests that bits drop from every source and death loses everything carried; ground loot perf probe within budget.
 
 ## 3b. Pod screen

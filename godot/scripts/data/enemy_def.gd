@@ -37,6 +37,8 @@ const SCHEMA := {
 	"nest_spawn": { "type": TYPE_STRING, "optional": true },
 	"nest_spawn_interval": { "type": TYPE_FLOAT, "min": 0.0, "max": 60.0, "optional": true },
 	"nest_spawn_budget": { "type": TYPE_INT, "min": 0.0, "max": 255.0, "optional": true },
+	"nest_spawn_alt": { "type": TYPE_STRING, "optional": true },
+	"nest_spawn_alt_every": { "type": TYPE_INT, "min": 0.0, "max": 255.0, "optional": true },
 }
 const RANGED_FIELDS: Array[String] = ["attack_range", "shot_speed", "shot_damage", "fire_interval"]
 ## Fields each behaviour needs above zero (cross_check).
@@ -95,6 +97,17 @@ var scream_radius: float = 0.0
 var nest_spawn: String = ""
 var nest_spawn_interval: float = 0.0
 var nest_spawn_budget: int = 0
+## Every nest_spawn_alt_every-th creature a nest spits is nest_spawn_alt
+## instead (0 or empty = never), so nests put out some shooters.
+var nest_spawn_alt: String = ""
+var nest_spawn_alt_every: int = 0
+
+
+## The creature id a nest spits as its `nth` spawn (counted from 1).
+func nest_spawn_for(nth: int) -> String:
+	if nest_spawn_alt.is_empty() or nest_spawn_alt_every <= 0:
+		return nest_spawn
+	return nest_spawn_alt if nth % nest_spawn_alt_every == 0 else nest_spawn
 
 
 static func from_dict(data: Dictionary) -> EnemyDef:

@@ -49,8 +49,18 @@ func test_lint_ranged_enemy_without_range_is_reported() -> void:
 
 
 func test_lint_enemy_unknown_field_value_is_reported() -> void:
-	assert_str(_fixture_errors()).contains("bad_field.json: field 'field' must be one of ground, air")
+	assert_str(_fixture_errors()).contains(
+		"bad_field.json: field 'field' must be one of ground, air"
+	)
 
 
 func test_lint_nest_spawning_unknown_enemy_is_reported() -> void:
-	assert_str(_fixture_errors()).contains("nest_bad_spawn.json: nest_spawn 'gremlin' has no enemy file")
+	assert_str(_fixture_errors()).contains(
+		"nest_bad_spawn.json: nest_spawn 'gremlin' has no enemy file"
+	)
+
+
+func test_lint_nest_alt_spawn_unknown_enemy_is_reported() -> void:
+	assert_str(_fixture_errors()).contains(
+		"nest_bad_alt.json: nest_spawn_alt 'goblin' has no enemy file"
+	)
