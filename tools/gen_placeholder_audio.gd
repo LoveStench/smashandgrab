@@ -45,6 +45,18 @@ func _recipes() -> Dictionary:
 					_mix(_noise(0.05, 0.015, 0.8), _square(0.03, 600, 0.015)),
 				]
 			),
+		"loot_burst": func() -> PackedFloat32Array:
+			return _mix(_noise(0.12, 0.04, 0.6), _delay(_patter(0.25, 6, 0.9), 0.03)),
+		"pickup_bits": func() -> PackedFloat32Array:
+			return _square(0.04, 1600, 0.015),
+		"pickup_power": func() -> PackedFloat32Array:
+			return _concat([_square(0.03, 700, 0.015), _square(0.04, 1050, 0.02)]),
+		"pickup_item": func() -> PackedFloat32Array:
+			return _concat([_square(0.04, 880, 0.02), _square(0.06, 1320, 0.03)]),
+		"pickup_rare": func() -> PackedFloat32Array:
+			return _concat(
+				[_square(0.06, 660, 0.04), _square(0.06, 990, 0.04), _square(0.18, 1320, 0.1)]
+			),
 		"ammo_empty": func() -> PackedFloat32Array:
 			return _concat(
 				[_square(0.012, 1800, 0.006), _silence(0.05), _square(0.012, 1200, 0.006)]

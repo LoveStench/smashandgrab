@@ -23,39 +23,122 @@ func after() -> void:
 func test_raid_level_hall_screenshots_saved() -> void:
 	for label: String in SIZES:
 		var path: String = _out("raid_level_hall_%s.png" % label)
-		await _capture(SIZES[label], _level(func(level: RaidLevel) -> void:
-			level.player.position = RoomGrid.cell_center(Vector2i(19, 28))
-			level.bulkheads.toggle_nearest(level.player.position, level.swarm, Vector2(-999, -999), 1.0)
-			level.run.threat.value = 80.0
-			level.raid_def.agro_radius = 300.0
-			_play_ahead(level, 30)), path)
+		await _capture(
+			SIZES[label],
+			_level(
+				func(level: RaidLevel) -> void:
+					level.player.position = RoomGrid.cell_center(Vector2i(19, 28))
+					level.bulkheads.toggle_nearest(
+						level.player.position,
+						level.swarm,
+						Vector2(-999, -999),
+						1.0,
+					)
+					level.run.threat.value = 80.0
+					level.raid_def.agro_radius = 300.0
+					_play_ahead(level, 30),
+			),
+			path,
+		)
 		assert_bool(FileAccess.file_exists(path)).is_true()
 
 
 func test_raid_level_angered_screenshot_saved() -> void:
 	var path: String = _out("raid_level_angered_1080p.png")
-	await _capture(SIZES["1080p"], _level(func(level: RaidLevel) -> void:
-		level.player.position = RoomGrid.cell_center(Vector2i(28, 26))
-		level.run.threat.add(70.0)
-		_play_ahead(level, 240)), path)
+	await _capture(
+		SIZES["1080p"],
+		_level(
+			func(level: RaidLevel) -> void:
+				level.player.position = RoomGrid.cell_center(Vector2i(28, 26))
+				level.run.threat.add(70.0)
+				_play_ahead(level, 240),
+		),
+		path,
+	)
 	assert_bool(FileAccess.file_exists(path)).is_true()
 
 
 func test_raid_level_pod_screenshot_saved() -> void:
 	var path: String = _out("raid_level_pod_1080p.png")
-	await _capture(SIZES["1080p"], _level(func(level: RaidLevel) -> void:
-		level.player.position = level.layout.pods[0]
-		level.run.oxygen.seconds_left = 45.0
-		_play_ahead(level, 240)), path)
+	await _capture(
+		SIZES["1080p"],
+		_level(
+			func(level: RaidLevel) -> void:
+				level.player.position = level.layout.pods[0]
+				level.run.oxygen.seconds_left = 45.0
+				_play_ahead(level, 240),
+		),
+		path,
+	)
 	assert_bool(FileAccess.file_exists(path)).is_true()
 
 
 func test_raid_level_run_end_screenshot_saved() -> void:
 	var path: String = _out("raid_level_run_end_1080p.png")
-	await _capture(SIZES["1080p"], _level(func(level: RaidLevel) -> void:
-		level.player.position = level.layout.pods[1]
-		_play_ahead(level, 660)), path)
+	await _capture(
+		SIZES["1080p"],
+		_level(
+			func(level: RaidLevel) -> void:
+				level.player.position = level.layout.pods[1]
+				for id: String in [
+					"volatile_isotope",
+					"neural_cluster",
+					"reliquary_shard",
+					"smg_blueprint",
+					"scrap_plating",
+				]:
+					level.loot.haul.add_item(id, 12)
+				_play_ahead(level, 660),
+		),
+		path,
+	)
 	assert_bool(FileAccess.file_exists(path)).is_true()
+
+
+## Ground loot of every tier just outside the magnet (beams, frames, bits),
+## a haul on the HUD and a rare pickup toast.
+func test_raid_level_loot_screenshot_saved() -> void:
+	var path: String = _out("raid_level_loot_1080p.png")
+	await _capture(
+		SIZES["1080p"],
+		_level(
+			func(level: RaidLevel) -> void:
+				level.player.position = RoomGrid.cell_center(Vector2i(28, 26))
+				var ground: GroundLoot = level.loot.ground
+				var k: int = 0
+				for id: String in LOOT_SHOWN:
+					var at: Vector2 = level.player.position + Vector2.from_angle(
+						k * TAU / LOOT_SHOWN.size()
+					) * 130.0
+					ground.add_piece(at, id, 3)
+					k += 1
+				level.loot.haul.add_bits(148)
+				level.loot.haul.add_item("gyro_core", 1)
+				level.hud().show_toast("Gyro core", Rarity.color(Rarity.RARE))
+				level.set_physics_process(false)
+				for i: int in 20:
+					level._process(1.0 / 60.0)
+				level.set_physics_process(true),
+		),
+		path,
+	)
+	assert_bool(FileAccess.file_exists(path)).is_true()
+
+
+const LOOT_SHOWN: Array[String] = [
+	"bits",
+	"scrap_plating",
+	"ammo_box",
+	"reagent_vial",
+	"gyro_core",
+	"stim",
+	"neural_cluster",
+	"bits",
+	"star_pearl",
+	"grenade",
+	"smg_blueprint",
+	"volatile_isotope",
+]
 
 
 ## Roster arena: lasso holding the player, howler charging, nest, bloater
@@ -73,21 +156,31 @@ func test_raid_level_roster_screenshot_saved() -> void:
 				row += ROSTER_PUT.get(Vector2i(x, y), ".")
 		rows.append(row)
 	var path: String = _out("raid_level_roster_1080p.png")
-	var level: RaidLevel = _level(func(lvl: RaidLevel) -> void:
-		lvl.raid_def.agro_radius = 2000.0
-		for i: int in 100:
-			lvl._physics_process(1.0 / 60.0)
-			lvl._process(1.0 / 60.0)
-			lvl.effects()._process(1.0 / 60.0))
+	var level: RaidLevel = _level(
+		func(lvl: RaidLevel) -> void:
+			lvl.raid_def.agro_radius = 2000.0
+			for i: int in 100:
+				lvl._physics_process(1.0 / 60.0)
+				lvl._process(1.0 / 60.0)
+				lvl.effects()._process(1.0 / 60.0),
+	)
 	level.rows_override = PackedStringArray(rows)
 	await _capture(SIZES["1080p"], level, path)
 	assert_bool(FileAccess.file_exists(path)).is_true()
 
 
 const ROSTER_PUT := {
-	Vector2i(12, 8): "l", Vector2i(20, 3): "h", Vector2i(24, 12): "N", Vector2i(18, 13): "u",
-	Vector2i(25, 3): "w", Vector2i(26, 4): "w", Vector2i(27, 5): "w", Vector2i(26, 6): "w",
-	Vector2i(27, 7): "w", Vector2i(25, 8): "w", Vector2i(3, 14): "O",
+	Vector2i(12, 8): "l",
+	Vector2i(20, 3): "h",
+	Vector2i(24, 12): "N",
+	Vector2i(18, 13): "u",
+	Vector2i(25, 3): "w",
+	Vector2i(26, 4): "w",
+	Vector2i(27, 5): "w",
+	Vector2i(26, 6): "w",
+	Vector2i(27, 7): "w",
+	Vector2i(25, 8): "w",
+	Vector2i(3, 14): "O",
 }
 
 
@@ -95,7 +188,10 @@ func _level(prepare: Callable) -> RaidLevel:
 	var level: RaidLevel = LEVEL.instantiate()
 	level.invulnerable = true
 	level.write_run_log = false
-	level.ready.connect(func() -> void: prepare.call(level))
+	level.ready.connect(
+		func() -> void:
+			prepare.call(level),
+	)
 	return level
 
 

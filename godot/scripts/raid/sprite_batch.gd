@@ -4,11 +4,16 @@ extends RefCounted
 
 
 static func make(size: float) -> ArrayMesh:
-	var h: float = size * 0.5
+	return make_rect(Vector2(size, size))
+
+
+## A centred `size` rectangle mesh with 0-1 UVs.
+static func make_rect(size: Vector2) -> ArrayMesh:
+	var h: Vector2 = size * 0.5
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = PackedVector2Array(
-		[Vector2(-h, -h), Vector2(h, -h), Vector2(h, h), Vector2(-h, h)]
+		[Vector2(-h.x, -h.y), Vector2(h.x, -h.y), Vector2(h.x, h.y), Vector2(-h.x, h.y)]
 	)
 	arrays[Mesh.ARRAY_TEX_UV] = PackedVector2Array(
 		[Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]
@@ -25,11 +30,16 @@ const VARIANT_SHADER := preload("res://resources/shaders/variant_atlas.gdshader"
 ## A MultiMesh of `capacity` 2D instances of a `size` quad, with colours
 ## (and per-instance custom data for the variant frame if `custom`).
 static func batch(size: float, capacity: int, custom: bool = false) -> MultiMesh:
+	return batch_rect(Vector2(size, size), capacity, custom)
+
+
+## As batch(), for a `size` rectangle.
+static func batch_rect(size: Vector2, capacity: int, custom: bool = false) -> MultiMesh:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_2D
 	mm.use_colors = true
 	mm.use_custom_data = custom
-	mm.mesh = make(size)
+	mm.mesh = make_rect(size)
 	mm.instance_count = capacity
 	mm.visible_instance_count = 0
 	return mm

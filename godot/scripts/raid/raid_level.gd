@@ -112,9 +112,14 @@ var bulkheads: Bulkheads
 var run: RaidRun
 var feel: FeelDef
 var gore: GoreSim
+var loot: RaidLoot
+var consumables: Consumables
 var sim_usec: int = 0
 var frame_sim_usec: int = 0
 var view_usec: int = 0
+## Loot's share of the last physics tick (step) and frame (view sync), for the probe.
+var loot_sim_usec: int = 0
+var loot_view_usec: int = 0
 
 var _rng := RandomNumberGenerator.new()
 var _type_of: Dictionary[String, int] = { }
@@ -124,6 +129,8 @@ var _toggle_requested: bool = false
 var _last_hurt: String = "swarm"
 var _ended: bool = false
 var _dev_weapons: Array[WeaponDef] = []
+## Haul value when the run ended (kept for the summary and log after death empties it).
+var _haul_at_end: int = 0
 
 @onready var player: RaidPlayer = $Player
 @onready var _floor: TileMapLayer = $Floor
@@ -140,6 +147,7 @@ var _dev_weapons: Array[WeaponDef] = []
 @onready var _gore_stains: Node2D = $GoreStains
 @onready var _gore_droplets: MultiMeshInstance2D = $GoreDroplets
 @onready var _gibs: GibView = $Gibs
+@onready var _loot_layer: LootLayer = $Loot
 @onready var tuning: TuningPanel = $Tuning
 
 
@@ -158,6 +166,7 @@ func _ready() -> void:
 	_connect_player()
 	player.setup(GameData.player(), layout.player_start, rng_seed)
 	player.armament.infinite = infinite_ammo
+	_setup_loot()
 	_setup_feel()
 	_add_tuning_sources()
 	_set_camera_limits()
@@ -218,6 +227,10 @@ func _physics_process(delta: float) -> void:
 	director.before_swarm(delta, player.position, run.threat)
 	_step_enemies(delta)
 	projectiles.step(delta, grid, swarm)
+	if not player.state.is_dead():
+		var loot_start: int = Time.get_ticks_usec()
+		loot.step(delta, grid, player.position)
+		loot_sim_usec = Time.get_ticks_usec() - loot_start
 	_hurt(director.on_deaths(player.position, player.state.def.radius), "bloater")
 	_hurt(run.tick(delta, player.position), "oxygen")
 	_spawn_horde(delta)
@@ -225,6 +238,7 @@ func _physics_process(delta: float) -> void:
 	_emit_combat_cues()
 	_emit_creature_cues(delta)
 	_emit_raid_cues()
+	_loot_layer.emit_cues()
 	_check_end()
 	sim_usec = Time.get_ticks_usec() - start
 	_sim_accum_usec += sim_usec
@@ -240,6 +254,9 @@ func _process(delta: float) -> void:
 	_bulkhead_view.sync(bulkheads, bulkheads.nearest(player.position, raid_def.bulkhead_reach))
 	_pod_view.sync(run.pods, raid_def.pod_radius, delta)
 	_step_gore(delta)
+	var loot_start: int = Time.get_ticks_usec()
+	_loot_layer.sync(delta)
+	loot_view_usec = Time.get_ticks_usec() - loot_start
 	view_usec = Time.get_ticks_usec() - start
 	frame_sim_usec = _sim_accum_usec
 	_sim_accum_usec = 0
@@ -278,6 +295,14 @@ func _build_sims() -> void:
 	run = RaidRun.new(raid_def, layout.pods, rng_seed)
 	fields = FieldPair.new(grid, raid_def.field_box())
 	fields.build_now(RoomGrid.world_to_cell(layout.player_start))
+
+
+func _setup_loot() -> void:
+	loot = RaidLoot.new(GameData.catalog(), GameData.loot_rules(), rng_seed)
+	consumables = Consumables.new()
+	loot.armament = player.armament
+	loot.consumables = consumables
+	_loot_layer.setup(loot, _hud)
 
 
 static func _creature_texture(id: String) -> Texture2D:
@@ -346,6 +371,7 @@ func _add_tuning_sources() -> void:
 	var armament: Armament = player.armament
 	tuning.add_source("Raid", "raid.json", raid_def, RaidDef.SCHEMA)
 	tuning.add_source("Feel", "feel.json", feel, FeelDef.SCHEMA)
+	tuning.add_source("Loot", "loot_rules.json", loot.rules, LootRulesDef.SCHEMA)
 	tuning.add_source("Player", "player.json", player.state.def, PlayerDef.SCHEMA)
 	for id: String in CREATURES:
 		var def: EnemyDef = swarm.def_of_type(_type_of[id])
@@ -477,6 +503,7 @@ func _emit_combat_cues() -> void:
 		CueBus.play(&"enemy_death", at, direction)
 		CueBus.play(&"gore_splat", at, direction)
 		gore.burst(at, direction, def.gibs, swarm.death_types[k])
+		loot.drop_from(def.loot, at, run.threat.value)
 	projectiles.enemy_hits.clear()
 	projectiles.wall_hits.clear()
 	swarm.deaths.clear()
@@ -543,6 +570,8 @@ func _step_gore(delta: float) -> void:
 
 func _on_player_died() -> void:
 	run.died(_last_hurt)
+	_haul_at_end = loot.haul_value()
+	loot.haul.lose()
 
 
 func _check_end() -> void:
@@ -552,9 +581,11 @@ func _check_end() -> void:
 	if run.outcome == "extracted":
 		player.visible = false
 	_hud.set_angered(false)
-	_hud.show_run_end(RunSummary.text(run))
+	if run.outcome == "extracted":
+		_haul_at_end = loot.haul_value()
+	_hud.show_run_end(RunSummary.text(run, loot.haul, loot.catalog, _haul_at_end))
 	if write_run_log and OS.is_debug_build():
-		RunLog.append(run.log_row())
+		RunLog.append(run.log_row(_haul_at_end))
 	run_ended.emit(run.outcome)
 
 

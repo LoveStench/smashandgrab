@@ -56,3 +56,14 @@ art_raid_nest,res://assets/art/raid/nest.png,sprite,tools/gen_placeholder_art.gd
 sfx_smg_shot,res://assets/audio/raid/smg_shot.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'smg_shot' (data/cues.json)
 sfx_shotgun_shot,res://assets/audio/raid/shotgun_shot.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'shotgun_shot' (data/cues.json)
 sfx_weapon_swap,res://assets/audio/raid/weapon_swap.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'weapon_swap' (data/cues.json): dev weapon cycle (F4)
+sfx_loot_burst,res://assets/audio/raid/loot_burst.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'loot_burst' (data/cues.json): loot bursts from a kill or container
+sfx_pickup_bits,res://assets/audio/raid/pickup_bits.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'pickup_bits' (data/cues.json)
+sfx_pickup_power,res://assets/audio/raid/pickup_power.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'pickup_power' (data/cues.json): ammo box or stim or grenade picked up
+sfx_pickup_item,res://assets/audio/raid/pickup_item.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'pickup_item' (data/cues.json): common or uncommon take-home item
+sfx_pickup_rare,res://assets/audio/raid/pickup_rare.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'pickup_rare' (data/cues.json): rare or better item (the rare drop sting)
+art_loot_icons,res://assets/art/loot/loot_icons.png,icon,tools/gen_loot_art.gd,in-house (generated),project,2026-12-08,placeholder,Loot icon atlas: ground loot (GroundLootView) and later the pod screen
+art_loot_frame,res://assets/art/loot/loot_frame.png,effect,tools/gen_loot_art.gd,in-house (generated),project,2026-12-08,placeholder,Rarity frame behind item icons on the ground
+art_loot_beam,res://assets/art/loot/loot_beam.png,effect,tools/gen_loot_art.gd,in-house (generated),project,2026-12-08,placeholder,Rarity beam over rare and better ground loot
+art_crate,res://assets/art/loot/crate.png,sprite,tools/gen_loot_art.gd,in-house (generated),project,2026-12-08,placeholder,Crate container and its debris
+art_locker,res://assets/art/loot/locker.png,sprite,tools/gen_loot_art.gd,in-house (generated),project,2026-12-08,placeholder,Locker container and its debris
+art_vending_machine,res://assets/art/loot/vending_machine.png,sprite,tools/gen_loot_art.gd,in-house (generated),project,2026-12-08,placeholder,Vending machine body (product icon and price drawn on its screen)

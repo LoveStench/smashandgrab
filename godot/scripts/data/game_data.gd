@@ -60,6 +60,10 @@ static func raid() -> RaidDef:
 	return RaidDef.from_dict(load_checked("raid.json", RaidDef.SCHEMA))
 
 
+static func loot_rules() -> LootRulesDef:
+	return LootRulesDef.from_dict(load_checked("loot_rules.json", LootRulesDef.SCHEMA))
+
+
 static func feel() -> FeelDef:
 	return FeelDef.from_dict(load_checked("feel.json", FeelDef.SCHEMA))
 
