@@ -1,0 +1,20 @@
+{
+	"agro_radius": 480,
+	"alarm_agro_scale": 1.5,
+	"field_box_width": 60,
+	"field_box_height": 40,
+	"bulkhead_hp": 300,
+	"bulkhead_cost_per_hp": 0.04,
+	"bulkhead_reach": 64,
+	"threat_start": 25,
+	"threat_angered": 90,
+	"horde_spawn_rate": 2,
+	"horde_ramp_seconds": 15,
+	"horde_max_rate": 24,
+	"oxygen_seconds": 360,
+	"oxygen_low_seconds": 60,
+	"oxygen_damage_per_second": 4,
+	"pod_seconds": 10,
+	"pod_radius": 48,
+	"alarm_linger": 4
+}

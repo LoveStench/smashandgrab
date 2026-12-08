@@ -61,3 +61,12 @@ func test_move_large_step_skips_fast_path_and_still_stops_at_wall() -> void:
 	var grid: RoomGrid = TestDefs.open_grid(6, 6)
 	var to: Vector2 = GridMover.move(grid, Vector2(80, 80), Vector2(-30, 0), 8.0)
 	assert_float(to.x).is_greater_equal(32.0 + 8.0)
+
+
+func test_move_walker_stops_at_gap_flyer_crosses() -> void:
+	var grid := RoomGrid.from_rows(PackedStringArray(["#####", "#.~.#", "#####"]))
+	var start := Vector2(48, 48)
+	var walker: Vector2 = GridMover.move(grid, start, Vector2(20, 0), 8.0, true)
+	var flyer: Vector2 = GridMover.move(grid, start, Vector2(20, 0), 8.0, false)
+	assert_float(walker.x).is_less_equal(64.0 - 8.0)
+	assert_float(flyer.x).is_equal_approx(68.0, 0.001)

@@ -1,6 +1,11 @@
 class_name SwarmSim
 extends RefCounted
-## All swarm enemies as packed arrays, stepped once per physics tick.
+## All swarm enemies as packed arrays, stepped once per physics tick. Every
+## creature type shares the arrays (a type id per enemy, its EnemyDef by
+## type), so mixed crowds share one spatial hash. Walkers follow the ground
+## field; flyers the air field and do not jostle walkers. Sleeping enemies
+## stay put until the player comes within agro_radius or they are hurt; once
+## awake they chase until they die (sticky).
 ## Movement: shared flow field + decaying knockback, then overlap correction
 ## against neighbours (positional, so crowd density stays bounded and the
 ## neighbour checks stay cheap), with wall sliding. Enemies never push the player. Dead enemies are removed at
@@ -28,8 +33,17 @@ var deaths := PackedVector2Array() ## Filled by step(); the caller clears it.
 ## Direction of the killing hit for each entry in deaths (zero if unknown).
 var death_directions := PackedVector2Array()
 var buckets: SpatialHash ## Index of current positions; see reindex().
+var types := PackedByteArray()
+var awake := PackedByteArray()
+## Sleepers wake within this distance of the player.
+var agro_radius: float = INF
+## Where enemies woke this step (for the aggro cue). The caller clears it.
+var woke := PackedVector2Array()
 
-var _def: EnemyDef
+var _defs: Array[EnemyDef] = []
+var _radius := PackedFloat32Array()
+var _air := PackedByteArray()
+var _max_radius: float = 0.0
 var _knock := PackedVector2Array()
 var _hit_dir := PackedVector2Array()
 var _attack_timer := PackedFloat32Array()
@@ -39,8 +53,13 @@ var _tick: int = 0
 
 
 func _init(def: EnemyDef, max_enemies: int, area: Vector2) -> void:
-	_def = def
+	_defs.append(def)
+	_max_radius = def.radius
 	capacity = max_enemies
+	types.resize(capacity)
+	awake.resize(capacity)
+	_radius.resize(capacity)
+	_air.resize(capacity)
 	positions.resize(capacity)
 	_knock.resize(capacity)
 	_hit_dir.resize(capacity)
@@ -52,18 +71,52 @@ func _init(def: EnemyDef, max_enemies: int, area: Vector2) -> void:
 	buckets = SpatialHash.new(area, BUCKET_SIZE)
 
 
+## The first type's def (the swarmer in a raid).
 func enemy_def() -> EnemyDef:
-	return _def
+	return _defs[0]
+
+
+## Registers another creature type; returns its type id.
+func add_type(def: EnemyDef) -> int:
+	_defs.append(def)
+	_max_radius = maxf(_max_radius, def.radius)
+	return _defs.size() - 1
+
+
+func type_count() -> int:
+	return _defs.size()
+
+
+func def_of_type(type: int) -> EnemyDef:
+	return _defs[type]
+
+
+func def_of(i: int) -> EnemyDef:
+	return _defs[types[i]]
+
+
+func radius_of(i: int) -> float:
+	return _radius[i]
+
+
+## Largest body radius of any type (for query reach).
+func max_radius() -> float:
+	return _max_radius
 
 
 ## Adds an enemy; returns its index, or -1 if the swarm is full.
-func spawn(at: Vector2) -> int:
-	if count >= capacity:
+func spawn(at: Vector2, type: int = 0, is_awake: bool = true) -> int:
+	if count >= capacity or type < 0 or type >= _defs.size():
 		return -1
+	var def: EnemyDef = _defs[type]
 	var i: int = count
+	types[i] = type
+	awake[i] = 1 if is_awake else 0
+	_radius[i] = def.radius
+	_air[i] = 1 if def.flies() else 0
 	positions[i] = at
 	facings[i] = 0.0
-	health[i] = _def.max_health
+	health[i] = def.max_health
 	flash[i] = 0.0
 	_knock[i] = Vector2.ZERO
 	_hit_dir[i] = Vector2.ZERO
@@ -77,6 +130,7 @@ func clear() -> void:
 	count = 0
 	deaths.clear()
 	death_directions.clear()
+	woke.clear()
 
 
 ## Returns true if this hit killed the enemy. `direction` is the way the hit
@@ -85,6 +139,7 @@ func damage(i: int, amount: float, direction: Vector2 = Vector2.ZERO) -> bool:
 	if i < 0 or i >= count or health[i] <= 0.0:
 		return false
 	health[i] -= amount
+	_wake(i)
 	if direction != Vector2.ZERO:
 		_hit_dir[i] = direction.normalized()
 	flash[i] = FLASH_TIME
@@ -93,32 +148,44 @@ func damage(i: int, amount: float, direction: Vector2 = Vector2.ZERO) -> bool:
 
 func knock(i: int, impulse: Vector2) -> void:
 	if i >= 0 and i < count:
-		_knock[i] += impulse * (1.0 - _def.knockback_resist)
+		_knock[i] += impulse * (1.0 - def_of(i).knockback_resist)
 
 
 ## Moves every enemy and resolves contact attacks. Returns damage dealt to
-## the player this step.
+## the player this step. Flyers use `air_field` (the ground field if null).
 func step(
 	delta: float,
 	grid: RoomGrid,
 	field: FlowField,
 	player_pos: Vector2,
 	player_radius: float,
+	air_field: FlowField = null,
 ) -> float:
 	reindex()
 	_tick += 1
 	var dealt: float = 0.0
-	var attack_reach: float = _def.radius + player_radius + 4.0
+	var agro_sq: float = agro_radius * agro_radius
+	var flyer_field: FlowField = air_field if air_field != null else field
 	for i: int in count:
-		var pos: Vector2 = _move_one(i, delta, grid, field, player_pos, player_radius)
-		dealt += _attack_one(
-			i,
-			delta,
-			pos.distance_squared_to(player_pos) <= attack_reach * attack_reach,
+		if awake[i] == 0:
+			if positions[i].distance_squared_to(player_pos) > agro_sq:
+				continue
+			_wake(i)
+		var def: EnemyDef = _defs[types[i]]
+		var pos: Vector2 = _move_one(
+			i, def, delta, grid, flyer_field if _air[i] == 1 else field, player_pos, player_radius
 		)
+		var reach: float = def.radius + player_radius + 4.0
+		dealt += _attack_one(i, def, delta, pos.distance_squared_to(player_pos) <= reach * reach)
 	_remove_dead()
 	reindex()
 	return dealt
+
+
+func _wake(i: int) -> void:
+	if awake[i] == 0:
+		awake[i] = 1
+		woke.append(positions[i])
 
 
 ## Rebuilds the bucket index from current positions. step() does this itself;
@@ -130,6 +197,7 @@ func reindex() -> void:
 ## Moves enemy i one tick and returns its new position.
 func _move_one(
 	i: int,
+	def: EnemyDef,
 	delta: float,
 	grid: RoomGrid,
 	field: FlowField,
@@ -139,33 +207,38 @@ func _move_one(
 	var pos: Vector2 = positions[i]
 	var push: Vector2 = _separation(i, pos) if (i + _tick) & 1 == 0 else Vector2.ZERO
 	var heading: Vector2 = field.heading(pos, player_pos, DIRECT_CHASE_CELLS)
-	var speed: float = _def.move_speed / (1.0 + _crowd[i] * CROWD_DAMPING)
+	var speed: float = def.move_speed / (1.0 + _crowd[i] * CROWD_DAMPING)
 	var knock: Vector2 = _knock[i]
-	pos = GridMover.move(grid, pos, (heading * speed + knock) * delta + push, _def.radius)
+	var walker: bool = _air[i] == 0
+	pos = GridMover.move(grid, pos, (heading * speed + knock) * delta + push, def.radius, walker)
 	if knock != Vector2.ZERO:
 		_knock[i] = knock * maxf(0.0, 1.0 - KNOCKBACK_DECAY * delta) if knock.length_squared() > 1.0 else Vector2.ZERO
 	if flash[i] > 0.0:
 		flash[i] = maxf(0.0, flash[i] - delta)
-	if pos.distance_squared_to(player_pos) < (_def.radius + player_radius) ** 2:
-		pos = _keep_off_player(pos, grid, player_pos, player_radius)
+	if pos.distance_squared_to(player_pos) < (def.radius + player_radius) ** 2:
+		pos = _keep_off_player(pos, def.radius, walker, grid, player_pos, player_radius)
 	positions[i] = pos
 	if heading != Vector2.ZERO:
 		facings[i] = heading.angle()
 	return pos
 
 
-## Displacement that resolves part of this enemy's overlap with neighbours.
+## Displacement that resolves part of this enemy's overlap with neighbours
+## on the same layer (walkers with walkers, flyers with flyers).
 func _separation(i: int, pos: Vector2) -> Vector2:
 	var push := Vector2.ZERO
-	var reach: float = _def.radius * 2.0
-	var reach_sq: float = reach * reach
+	var own: float = _radius[i]
+	var layer: int = _air[i]
 	var crowd: int = 0
 	_neighbours.clear()
-	buckets.query(pos, reach, _neighbours)
+	buckets.query(pos, own + _max_radius, _neighbours)
 	for j: int in _neighbours:
+		if j == i or _air[j] != layer:
+			continue
+		var reach: float = own + _radius[j]
 		var away: Vector2 = pos - positions[j]
 		var dist_sq: float = away.length_squared()
-		if dist_sq >= reach_sq or j == i:
+		if dist_sq >= reach * reach:
 			continue
 		crowd += 1
 		if dist_sq < 0.0001:
@@ -179,27 +252,29 @@ func _separation(i: int, pos: Vector2) -> Vector2:
 
 func _keep_off_player(
 	pos: Vector2,
+	radius: float,
+	walker: bool,
 	grid: RoomGrid,
 	player_pos: Vector2,
 	player_radius: float,
 ) -> Vector2:
-	var min_dist: float = _def.radius + player_radius
+	var min_dist: float = radius + player_radius
 	var offset: Vector2 = pos - player_pos
 	var dist: float = offset.length()
 	if dist >= min_dist or dist < 0.001:
 		return pos
-	return GridMover.move(grid, pos, offset / dist * (min_dist - dist), _def.radius)
+	return GridMover.move(grid, pos, offset / dist * (min_dist - dist), radius, walker)
 
 
-func _attack_one(i: int, delta: float, in_reach: bool) -> float:
+func _attack_one(i: int, def: EnemyDef, delta: float, in_reach: bool) -> float:
 	var timer: float = _attack_timer[i]
 	if timer > 0.0:
 		_attack_timer[i] = maxf(0.0, timer - delta)
 		return 0.0
 	if not in_reach:
 		return 0.0
-	_attack_timer[i] = _def.attack_cooldown
-	return _def.contact_damage
+	_attack_timer[i] = def.attack_cooldown
+	return def.contact_damage
 
 
 func _remove_dead() -> void:
@@ -216,6 +291,10 @@ func _remove_dead() -> void:
 func _swap_remove(i: int) -> void:
 	var last: int = count - 1
 	positions[i] = positions[last]
+	types[i] = types[last]
+	awake[i] = awake[last]
+	_radius[i] = _radius[last]
+	_air[i] = _air[last]
 	facings[i] = facings[last]
 	health[i] = health[last]
 	flash[i] = flash[last]

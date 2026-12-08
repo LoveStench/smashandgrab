@@ -40,14 +40,14 @@ func swing(swarm: SwarmSim, origin: Vector2, facing: Vector2) -> int:
 
 ## Live enemies whose centre is within reach (plus their radius) and inside the arc.
 func targets(swarm: SwarmSim, origin: Vector2, facing: Vector2) -> PackedInt32Array:
-	var reach: float = def.reach + swarm.enemy_def().radius
 	var half_arc: float = deg_to_rad(def.arc_degrees) * 0.5
 	var hits := PackedInt32Array()
 	_candidates.clear()
-	swarm.buckets.query(origin, reach + QUERY_SLACK, _candidates)
+	swarm.buckets.query(origin, def.reach + swarm.max_radius() + QUERY_SLACK, _candidates)
 	for i: int in _candidates:
 		if i >= swarm.count or swarm.health[i] <= 0.0:
 			continue
+		var reach: float = def.reach + swarm.radius_of(i)
 		var offset: Vector2 = swarm.positions[i] - origin
 		if offset.length_squared() > reach * reach:
 			continue

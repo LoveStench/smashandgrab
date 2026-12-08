@@ -29,6 +29,8 @@ static func _lint_file(root: String, path: String, errors: PackedStringArray) ->
 		_check_player_refs(root, path, data, errors)
 	elif relative == "feel.json":
 		_add(errors, path, DataSchema.validate(data, FeelDef.SCHEMA))
+	elif relative == "raid.json":
+		_add(errors, path, DataSchema.validate(data, RaidDef.SCHEMA))
 	elif relative == "cues.json":
 		_lint_cues(path, data, errors)
 	elif FOLDER_SCHEMAS.has(folder):

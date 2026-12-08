@@ -64,3 +64,42 @@ func test_walkable_mask_updates_after_set_solid() -> void:
 	assert_int(grid.walkable_mask()[1 * 4 + 1]).is_equal(1)
 	grid.set_solid(Vector2i(1, 1), true)
 	assert_int(grid.walkable_mask()[1 * 4 + 1]).is_equal(0)
+
+
+func test_from_rows_tilde_is_gap_not_solid() -> void:
+	var grid := RoomGrid.from_rows(PackedStringArray(["#~#"]))
+	assert_bool(grid.is_gap(Vector2i(1, 0))).is_true()
+	assert_bool(grid.is_solid(Vector2i(1, 0))).is_false()
+
+
+func test_blocks_gap_blocks_walker_not_flyer() -> void:
+	var grid := RoomGrid.from_rows(PackedStringArray([".~."]))
+	assert_bool(grid.blocks(Vector2i(1, 0), true)).is_true()
+	assert_bool(grid.blocks(Vector2i(1, 0), false)).is_false()
+
+
+func test_set_door_closed_is_solid_with_cost() -> void:
+	var grid := RoomGrid.from_rows(PackedStringArray(["..."]))
+	grid.set_door(Vector2i(1, 0), true, 9)
+	assert_bool(grid.is_solid(Vector2i(1, 0))).is_true()
+	assert_int(grid.field_costs(true)[1]).is_equal(9)
+
+
+func test_set_door_open_clears_solid_and_cost() -> void:
+	var grid := RoomGrid.from_rows(PackedStringArray(["..."]))
+	grid.set_door(Vector2i(1, 0), true, 9)
+	grid.set_door(Vector2i(1, 0), false, 9)
+	assert_bool(grid.is_solid(Vector2i(1, 0))).is_false()
+	assert_int(grid.field_costs(true)[1]).is_equal(1)
+
+
+func test_field_costs_gap_blocks_ground_but_not_air() -> void:
+	var grid := RoomGrid.from_rows(PackedStringArray(["#~."]))
+	assert_array(Array(grid.field_costs(true))).is_equal([0, 0, 1])
+	assert_array(Array(grid.field_costs(false))).is_equal([0, 1, 1])
+
+
+func test_is_clear_gap_next_door_is_not_clear_for_walker_but_clear_for_flyer() -> void:
+	var grid := RoomGrid.from_rows(PackedStringArray([".....", ".....", "..~..", ".....", "....."]))
+	assert_bool(grid.is_clear(Vector2i(2, 1), true)).is_false()
+	assert_bool(grid.is_clear(Vector2i(2, 1), false)).is_true()

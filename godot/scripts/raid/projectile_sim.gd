@@ -87,7 +87,7 @@ func _advance(i: int, delta: float, grid: RoomGrid, swarm: SwarmSim) -> bool:
 			if _pierce[i] <= 0:
 				return false
 			_pierce[i] -= 1
-			_ghost[i] = (swarm.enemy_def().radius + _radius[i]) * 2.0 + 1.0
+			_ghost[i] = (swarm.radius_of(target) + _radius[i]) * 2.0 + 1.0
 	return _remaining[i] > 0.0
 
 
@@ -99,11 +99,11 @@ func _hit(i: int, target: int, swarm: SwarmSim) -> void:
 
 
 func _first_hit(pos: Vector2, shot_radius: float, swarm: SwarmSim) -> int:
-	var reach: float = swarm.enemy_def().radius + shot_radius
 	_candidates.clear()
-	swarm.buckets.query(pos, reach + QUERY_SLACK, _candidates)
+	swarm.buckets.query(pos, swarm.max_radius() + shot_radius + QUERY_SLACK, _candidates)
 	for j: int in _candidates:
 		if j < swarm.count and swarm.health[j] > 0.0:
+			var reach: float = swarm.radius_of(j) + shot_radius
 			if swarm.positions[j].distance_squared_to(pos) <= reach * reach:
 				return j
 	return -1

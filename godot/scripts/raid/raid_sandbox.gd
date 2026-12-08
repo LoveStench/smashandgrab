@@ -67,7 +67,8 @@ const ROOM: Array[String] = [
 @export var rng_seed: int = 1
 
 var grid: RoomGrid
-var field: FlowField
+var fields: FieldPair
+var raid_def: RaidDef
 var swarm: SwarmSim
 var projectiles: ProjectileSim
 var feel: FeelDef
@@ -97,6 +98,7 @@ var _hitstop := Hitstop.new()
 
 func _ready() -> void:
 	_rng.seed = rng_seed
+	raid_def = GameData.raid()
 	_build_room()
 	swarm = SwarmSim.new(GameData.enemy("swarmer"), MAX_ENEMIES, grid.size_pixels())
 	projectiles = ProjectileSim.new(MAX_PROJECTILES)
@@ -124,7 +126,10 @@ func _physics_process(delta: float) -> void:
 	player.mouse_blocked = tuning.wants_mouse()
 	player.physics_tick(delta, grid, swarm, projectiles)
 	_update_field()
-	var dealt: float = swarm.step(delta, grid, field, player.position, player.state.def.radius)
+	swarm.agro_radius = raid_def.agro_radius
+	var dealt: float = swarm.step(
+		delta, grid, fields.ground, player.position, player.state.def.radius, fields.air
+	)
 	if dealt > 0.0 and not invulnerable:
 		player.take_hit(dealt)
 	projectiles.step(delta, grid, swarm)
@@ -175,8 +180,8 @@ func _build_room() -> void:
 					_player_start = RoomGrid.cell_center(cell)
 			var floor_tile: Vector2i = TILE_FLOOR_A if (x + y) % 2 == 0 else TILE_FLOOR_B
 			_floor.set_cell(cell, 0, TILE_WALL if grid.is_solid(cell) else floor_tile)
-	field = FlowField.new(grid)
-	field.build(RoomGrid.world_to_cell(_player_start))
+	fields = FieldPair.new(grid, raid_def.field_box())
+	fields.build_now(RoomGrid.world_to_cell(_player_start))
 
 
 func _setup_feel() -> void:
@@ -196,6 +201,7 @@ func _setup_feel() -> void:
 func _add_tuning_sources() -> void:
 	var armament: Armament = player.armament
 	tuning.add_source("Feel", "feel.json", feel, FeelDef.SCHEMA)
+	tuning.add_source("Raid", "raid.json", raid_def, RaidDef.SCHEMA)
 	tuning.add_source("Player", "player.json", player.state.def, PlayerDef.SCHEMA)
 	tuning.add_source("Swarmer", "enemies/swarmer.json", swarm.enemy_def(), EnemyDef.SCHEMA)
 	tuning.add_source(
@@ -251,9 +257,7 @@ func _set_camera_limits() -> void:
 
 
 func _update_field() -> void:
-	var cell: Vector2i = RoomGrid.world_to_cell(player.position)
-	if cell != field.target_cell:
-		field.build(cell)
+	fields.update(RoomGrid.world_to_cell(player.position))
 
 
 func _emit_cues() -> void:
@@ -315,7 +319,7 @@ func reset_sandbox() -> void:
 	projectiles.clear()
 	gore.clear()
 	player.respawn(_player_start)
-	field.build(RoomGrid.world_to_cell(_player_start))
+	fields.build_now(RoomGrid.world_to_cell(_player_start))
 	player_reset.emit()
 
 
