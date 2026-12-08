@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage 2 raid plan</title>
+<meta name="claude:search" content="A planning document for stage 2 of a top-down twin-stick extraction game: raid systems and the first enemy roster. It shows a hand-made test level map, a decision board with recommended options to pick and copy, creature cards, a blood colour checker across seven biomes, a threat thermometer calculator and a commit-by-commit build order. Also a game design doc, milestone plan or sprint plan.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a design and build plan the owner decides from
+   IDEA the mission briefing pinned up in the hulk's ready room: a map of the test level, then the calls to make
+   PICTURE the hand-made test level drawn top-down with bulkheads, gap, nests and pods, beside the threat thermometer and oxygen
+   COLOUR hull steel ground, bone ink, teal for recommendations, flesh pink for calls the owner must make
+   TYPE Saira Condensed for headings (stencilled ship lettering), IBM Plex Sans for text
+   LAYOUT title and finding across the top, map full width under it with gauges on its right; phone stacks map then gauges */
+:root{color-scheme:light dark;--bg:light-dark(#f2f1ec,#141519);--panel:light-dark(#ffffff,#1c1e24);--ink:light-dark(#17181c,#ebe7de);--mute:light-dark(#585a62,#a29e95);--line:light-dark(#d8d6ce,#30333c);--rec:light-dark(#08775d,#35d6a9);--ask:light-dark(#b3124f,#ff6b9a);--soft:light-dark(#e8e7e1,#22252c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Saira Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:10px}
+h3{font-size:22px;margin-bottom:4px}
+p{margin:0 0 12px;max-width:72ch}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:#101116;color:#ebe7de}
+.hero .lede{font-size:18px;max-width:64ch;color:#cfcac0;margin-top:12px}
+.hero .lede b{color:#fff}
+.heroGrid{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:20px;margin-top:22px;align-items:stretch}
+.map{width:100%;height:auto;display:block;background:#17181e;border:1px solid #2c2f38;border-radius:6px}
+.gauges{display:grid;grid-template-rows:auto auto;gap:14px;background:#17181e;border:1px solid #2c2f38;border-radius:6px;padding:14px}
+.gauges h3{font-size:18px;color:#ebe7de}
+.small{font-size:13px;color:var(--mute)}
+.hero .small{color:#a29e95}
+.tally{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:16px}
+.tally div{font-size:14px;color:#cfcac0}
+.tally b{font-family:"Saira Condensed",sans-serif;font-size:30px;color:#fff;display:block;line-height:1}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px);display:flex;gap:6px 18px;flex-wrap:wrap;font-size:15px}
+.nav a{color:var(--ink);text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}
+.nav a:hover,.nav a:focus-visible{border-color:var(--rec)}
+@media(max-width:900px){.nav{position:static}}
+.chip{display:inline-block;font-size:13px;padding:1px 8px;border-radius:99px;border:1px solid currentColor;white-space:nowrap;vertical-align:middle}
+.ask{color:var(--ask)}.rec{color:var(--rec)}
+.dec{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px;margin-bottom:14px}
+.dec header{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:baseline;margin-bottom:6px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin-top:10px}
+.opt{position:relative;display:block;border:1px solid var(--line);border-radius:6px;padding:12px 12px 12px 40px;cursor:pointer;min-height:44px;background:var(--bg)}
+.opt input{position:absolute;left:12px;top:14px;width:18px;height:18px;accent-color:var(--rec)}
+.opt:has(input:checked){border-color:var(--rec);box-shadow:inset 0 0 0 1px var(--rec)}
+.opt:has(input:focus-visible){outline:2px solid var(--rec);outline-offset:2px}
+.opt b{display:block}
+.opt span{font-size:14px;color:var(--mute);display:block}
+.opt i{font-style:normal;font-size:12px;color:var(--rec);font-weight:600}
+textarea{width:100%;font:16px/1.4 inherit;font-family:inherit;margin-top:10px;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-height:44px}
+button{font:600 16px "IBM Plex Sans",sans-serif;min-height:44px;padding:0 18px;border-radius:6px;border:1px solid var(--rec);background:var(--rec);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+@media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}.heroGrid{grid-template-columns:minmax(0,1fr)}.gauges{grid-template-columns:1fr 1fr;grid-template-rows:auto}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}
+.beast{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:start}
+.beast svg{width:120px;height:120px;background:#1b1d23;border-radius:6px}
+.beast dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;margin:8px 0 0;font-size:14px}
+.beast dt{color:var(--mute)}.beast dd{margin:0}
+.beast .push{grid-column:1/-1;font-size:14px;border-top:1px solid var(--line);padding-top:8px;margin:0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+.swatches{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.biomes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px}
+.biome{border-radius:6px;overflow:hidden;border:1px solid var(--line);background:var(--panel)}
+.biome svg{display:block;width:100%;height:auto}
+.biome p{margin:0;padding:6px 8px;font-size:13px}
+.v-strong{color:var(--rec);font-weight:600}.v-ok{color:var(--mute);font-weight:600}.v-weak{color:var(--ask);font-weight:600}
+.fig{position:relative;min-height:300px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{paint-order:stroke;stroke:var(--panel);stroke-width:3px}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;margin-bottom:10px;font-size:15px}
+.ctl output{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.ctl input{grid-column:1/-1;width:100%;accent-color:var(--rec);height:28px}
+.big{font-family:"Saira Condensed",sans-serif;font-size:clamp(30px,4vw,44px);line-height:1}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.steps li::before{counter-increment:s;content:counter(s);font:700 24px "Saira Condensed",sans-serif;color:var(--mute);grid-row:span 2}
+.steps .meta{font-size:14px;color:var(--mute)}
+.steps .perf{color:var(--ask);font-weight:600}
+.phase{font-family:"Saira Condensed",sans-serif;font-size:24px;margin:22px 0 4px}
+.meter{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:14px;margin:6px 0}
+.meter .track{height:14px;background:var(--soft);border-radius:3px;position:relative;overflow:hidden}
+.meter .fill{position:absolute;inset:0 auto 0 0;background:var(--rec)}
+.meter .est{background:repeating-linear-gradient(45deg,var(--ask) 0 4px,transparent 4px 8px);position:absolute;top:0;bottom:0}
+.meter .val{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+footer{font-size:14px;color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute);flex:none}.beast{grid-template-columns:minmax(0,1fr)}.meter{grid-template-columns:minmax(0,1fr) 5em}.meter .track{grid-column:1/-1;grid-row:2}}
+@media(prefers-reduced-motion:no-preference){.pulse{animation:p 1.6s ease-in-out infinite}@keyframes p{50%{opacity:.35}}}
+</style>
+</head>
+<body>
+
+<section class="band hero">
+<div class="wrap">
+<h1>Stage 2: one full raid, in and out</h1>
+<p class="lede">Stage 2 turns the sandbox into a raid you can win or lose: agro, bulkheads, gaps, seven creatures, nests, the threat thermometer with horde angered, oxygen and escape pods, all in one hand-made test level. <b>I recommend splitting it into 2a and 2b with a playtest between</b>, and I need your call on the items marked in pink before I start. Everything else is a recommendation you can accept in one go.</p>
+<div class="heroGrid">
+<figure style="margin:0">
+<svg class="map" viewBox="0 0 960 460" role="img" aria-label="Top-down map of the Stage 2 test level: dock, corridor and bulkhead into a main hall split by a flesh tear with spitters behind it, a nest room north, a gallery east to pod A and a second nest, and a den south-west to pod B.">
+<defs>
+<pattern id="tear" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="8" height="8" fill="#3a0b1f"/><rect width="3" height="8" fill="#5c1430"/></pattern>
+<marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8a8fa0"/></marker>
+</defs>
+<g fill="#262832" stroke="#5a5f6d" stroke-width="3">
+<rect x="20" y="170" width="120" height="100"/>
+<rect x="140" y="200" width="90" height="40"/>
+<rect x="230" y="90" width="300" height="260"/>
+<rect x="300" y="12" width="170" height="78"/>
+<rect x="530" y="185" width="170" height="70"/>
+<rect x="700" y="170" width="120" height="110"/>
+<rect x="700" y="30" width="120" height="100"/>
+<rect x="190" y="350" width="230" height="95"/>
+<rect x="40" y="350" width="150" height="95"/>
+</g>
+<g fill="#262832"><rect x="138" y="203" width="6" height="34"/><rect x="228" y="203" width="6" height="34"/><rect x="363" y="86" width="44" height="8"/><rect x="527" y="190" width="6" height="60"/><rect x="697" y="190" width="6" height="60"/><rect x="740" y="127" width="40" height="46"/><rect x="250" y="347" width="60" height="6"/><rect x="187" y="380" width="6" height="40"/></g>
+<path d="M392 132 L404 160 L388 190 L408 222 L390 256 L406 288 L394 312 L420 312 L432 286 L414 254 L434 222 L414 190 L430 160 L418 132Z" fill="url(#tear)" stroke="#7a1d3b" stroke-width="2"/>
+<g stroke="#35d6a9" stroke-width="7" stroke-linecap="round"><line x1="230" y1="204" x2="230" y2="236"/><line x1="366" y1="90" x2="404" y2="90"/><line x1="700" y1="194" x2="700" y2="246"/></g>
+<circle cx="262" cy="220" r="150" fill="none" stroke="#ffd23f" stroke-width="1.5" stroke-dasharray="6 6" opacity=".7"/>
+<circle cx="262" cy="220" r="7" fill="#7fe0ff"/>
+<path d="M60 220 L250 220" stroke="#7fe0ff" stroke-width="2" stroke-dasharray="2 6" marker-end="url(#ar)"/>
+<g fill="#b05a7a"><circle cx="300" cy="140" r="3"/><circle cx="312" cy="150" r="3"/><circle cx="295" cy="158" r="3"/><circle cx="320" cy="132" r="3"/><circle cx="330" cy="160" r="3"/><circle cx="305" cy="300" r="3"/><circle cx="318" cy="290" r="3"/><circle cx="330" cy="305" r="3"/><circle cx="345" cy="292" r="3"/><circle cx="560" cy="210" r="3"/><circle cx="575" cy="226" r="3"/><circle cx="590" cy="212" r="3"/></g>
+<g fill="#ff3df2"><circle cx="470" cy="175" r="5"/><circle cx="485" cy="250" r="5"/></g>
+<g fill="#9fd3ff"><path d="M455 120 l8 -4 l8 4 l-8 3z"/><path d="M475 300 l8 -4 l8 4 l-8 3z"/></g>
+<circle cx="640" cy="220" r="14" fill="#8a5a3a"/><circle cx="610" cy="236" r="9" fill="#a3b14a"/>
+<circle cx="280" cy="400" r="6" fill="#c38bff"/><path d="M280 400 C320 380 350 420 380 395" stroke="#c38bff" stroke-width="2" fill="none"/>
+<circle cx="380" cy="420" r="6" fill="#ffb04a"/><circle cx="380" cy="420" r="13" fill="none" stroke="#ffb04a" stroke-width="1.5" class="pulse"/>
+<g fill="#7a1d3b" stroke="#e05080" stroke-width="2"><circle cx="385" cy="48" r="14"/><circle cx="760" cy="78" r="14"/></g>
+<g fill="#20313a" stroke="#7fe0ff" stroke-width="2"><rect x="740" y="205" width="40" height="40" rx="12"/><rect x="85" y="378" width="40" height="40" rx="12"/></g>
+<path d="M260 130 C430 70 520 140 600 200 C650 240 520 330 400 330 C300 330 250 260 260 130" fill="none" stroke="#8a8fa0" stroke-width="1.5" stroke-dasharray="3 7"/>
+<g font-size="15" fill="#ebe7de" font-family="IBM Plex Sans,sans-serif" style="stroke:#17181e">
+<text x="30" y="192">Dock</text>
+<text x="150" y="194">B1</text>
+<text x="242" y="112">Hall</text>
+<text x="440" y="142">Tear (gap)</text>
+<text x="312" y="34">Nest room</text>
+<text x="405" y="80">B2</text>
+<text x="545" y="178">Gallery</text>
+<text x="706" y="296">B3</text>
+<text x="790" y="298">Pod A</text>
+<text x="710" y="150">Nest 2</text>
+<text x="200" y="372">Den</text>
+<text x="96" y="438">Pod B</text>
+<text x="470" y="210" font-size="13">spitters</text>
+<text x="490" y="300" font-size="13">drifters</text>
+<text x="590" y="268" font-size="13">brute, bloater</text>
+<text x="296" y="432" font-size="13">lasso</text>
+<text x="398" y="428" font-size="13">howler</text>
+<text x="560" y="345" font-size="13">roaming pack</text>
+<text x="40" y="160" font-size="13" fill="#ffd23f">agro range, about one screen</text>
+</g>
+</svg>
+<figcaption class="small" style="margin-top:6px">Test level, drawn to rough scale. Teal bars are bulkheads (F toggles the nearest). The tear is a gap only drifters cross; spitters hold behind it so you must shoot over or go round. Two pods in opposite corners make the "abandon a pod" choice real.</figcaption>
+</figure>
+<div class="gauges">
+<div>
+<h3>Threat</h3>
+<svg viewBox="0 0 160 200" width="100%" role="img" aria-label="Threat thermometer starting at the target's base fill, with the 90 percent angered line marked.">
+<rect x="40" y="10" width="34" height="170" rx="6" fill="#262832" stroke="#5a5f6d" stroke-width="2"/>
+<rect x="43" y="113" width="28" height="64" rx="3" fill="#8a8fa0"/>
+<rect x="43" y="64" width="28" height="49" fill="#ffb04a"/>
+<rect x="43" y="13" width="28" height="17" fill="#e01e2b" opacity=".85"/>
+<line x1="34" y1="30" x2="80" y2="30" stroke="#ebe7de" stroke-width="2"/>
+<g font-size="13" fill="#ebe7de" font-family="IBM Plex Sans,sans-serif" style="stroke:#17181e">
+<text x="84" y="34">90% angered</text>
+<text x="84" y="117">base fill</text>
+<text x="84" y="70">kills</text>
+</g>
+</svg>
+</div>
+<div>
+<h3>Oxygen</h3>
+<p class="small" style="margin:0">A fixed countdown per target. At zero, damage over time you can heal through with stims. Whichever of threat and oxygen runs out first ends a greedy run.</p>
+</div>
+</div>
+</div>
+<div class="tally" id="tally"></div>
+</div>
+</section>
+
+<nav class="nav scroll" aria-label="Sections">
+<a href="#calls">Decisions</a><a href="#roster">Roster</a><a href="#colour">Blood and fire colour</a><a href="#threat">Threat</a><a href="#systems">Systems</a><a href="#build">Build order</a><a href="#proof">Tests and perf</a>
+</nav>
+
+<section class="band" id="calls">
+<div class="wrap">
+<h2>Decisions</h2>
+<p>Pick an option for each, add a note if you want, then press <b>Copy my answers</b> and paste the text back to me. The recommended option is preselected. Pink items need your call; teal items are proposals I will build as written unless you change them. Your picks are remembered in this browser only.</p>
+<div class="bar"><button id="copy" type="button">Copy my answers</button><button id="reset" class="ghost" type="button">Reset to recommendations</button><span id="copied" class="small" role="status"></span></div>
+<textarea id="copyOut" readonly hidden aria-label="Your answers as text"></textarea>
+<div id="decs"></div>
+</div>
+</section>
+
+<section class="band" id="roster" style="background:var(--soft)">
+<div class="wrap">
+<h2>Roster: seven creatures, each with a job</h2>
+<p>Every creature should force a different answer from the player, so a mixed swarm asks for decisions rather than more bullets. Drawings are at true relative size on the 32px grid. Numbers are first-pass data for <code>godot/data/enemies/</code>, to be tuned with the F3 panel. Threat values are points on a 100-point thermometer.</p>
+<div class="grid3" id="beasts"></div>
+<h3 style="margin-top:28px">Visual variants</h3>
+<p>Each base creature gets three looks. They change markings, growths and tint, never size or silhouette, so a variant never lies about what it does. All three sit in one atlas per creature, and the swarm's MultiMesh picks one with a per-instance UV offset, so it stays one draw call. Variant is rolled from the level seed.</p>
+<svg viewBox="0 0 600 120" width="100%" style="max-width:600px;background:#1b1d23;border-radius:6px" role="img" aria-label="Three swarmer variants with the same silhouette but different markings: base, plated cyborg crew, and blistered experiment.">
+<g id="vv"></g>
+<g font-size="13" fill="#ebe7de" font-family="IBM Plex Sans,sans-serif" style="stroke:#1b1d23" text-anchor="middle"><text x="100" y="108">base</text><text x="300" y="108">plated (cyborg crew)</text><text x="500" y="108">blistered (experiment)</text></g>
+</svg>
+</div>
+</section>
+
+<section class="band" id="colour">
+<div class="wrap">
+<h2>Blood and enemy fire: one colour can't win everywhere, so the gore brings its own edge</h2>
+<p>The seven biomes cover nearly the whole colour wheel: red and purple Flesh, green Biodome, ice-blue Cryolab, gold Church, amber Industrial. Any single hue clashes somewhere. So I recommend <b>two-tone gore</b>: a bright core with a dark rim, which keeps contrast on light floors (Science, Cryolab) and dark ones alike. Gore can still be nudged per biome (the art bible requires it), but the base colour has to survive all seven. Pick a candidate to see it splattered on each biome. The verdicts are computed from luminance contrast and hue distance against each biome's placeholder palette.</p>
+<div class="bar" id="bloodPick" role="radiogroup" aria-label="Blood candidate"></div>
+<p id="bloodSum" class="small"></p>
+<div class="biomes" id="biomes"></div>
+<h3 style="margin-top:28px">Reserved colours, side by side</h3>
+<p>Enemy fire also needs its colour this stage (the art bible deferred it to Stage 2). It must differ from player fire, blood and the angered vignette. With teal gore, hot magenta with a white core is the clean pairing: warm is yours, magenta hurts you, teal is a kill, red means leave now.</p>
+<div class="swatches" id="reserved"></div>
+</div>
+</section>
+
+<section class="band" id="threat" style="background:var(--soft)">
+<div class="wrap">
+<h2>Threat versus oxygen: which one ends your run?</h2>
+<p>The thermometer only works if an aggressive player can reach 90% before the oxygen runs out, and a careful one can't. Move the sliders to see when the horde is angered for a given play style. The kill weights are my starting proposal (kill weights are [OPEN] in the design); nests add a one-off bump not modelled here.</p>
+<div class="grid2">
+<div class="card">
+<div class="ctl"><label for="base">Base threat (starting fill)</label><output id="baseO"></output><input id="base" type="range" min="0" max="60" value="25"></div>
+<div class="ctl"><label for="sw">Swarmers and drifters killed per minute</label><output id="swO"></output><input id="sw" type="range" min="0" max="150" value="60"></div>
+<div class="ctl"><label for="sp">Specials killed per minute</label><output id="spO"></output><input id="sp" type="range" min="0" max="12" step="0.5" value="3"></div>
+<div class="ctl"><label for="sc">Howler screams per minute</label><output id="scO"></output><input id="sc" type="range" min="0" max="3" step="0.25" value="0.5"></div>
+<div class="ctl"><label for="ox">Oxygen (minutes)</label><output id="oxO"></output><input id="ox" type="range" min="3" max="10" step="0.5" value="6"></div>
+<p class="small">Weights per kill: swarmer and drifter 0.15; spitter and bloater 0.6, lasso and howler 1, brute 3 (the specials slider uses their average, 0.8); each howler scream 4; nest destroyed 6.</p>
+</div>
+<div class="card">
+<div class="big" id="verdict"></div>
+<p id="verdict2" class="small" style="margin-top:6px"></p>
+<div class="fig" id="tfig" style="min-height:260px"><svg id="tsvg" role="img" aria-label="Threat over time against the 90 percent line and the oxygen deadline."></svg></div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="systems">
+<div class="wrap">
+<h2>Systems: the rules I'll build as proposed</h2>
+<div class="grid2">
+<div>
+<h3>Two flow fields, one grid</h3>
+<p>The ground field treats a gap as a wall; the air field lets drifters straight across it. A closed bulkhead is not a wall to either field: it is passable at a cost tied to its HP, so the swarm takes the open route unless the detour is much longer, and otherwise queues up and bashes through. Both fields run the same search on the same grid, so the second field roughly doubles field cost, which is why I want them bounded to the agro area now (decision D9).</p>
+<div class="fig" id="ffig" style="min-height:220px"><svg id="fsvg" role="img" aria-label="Two small grids side by side: ground arrows route around a gap and through a costly bulkhead, air arrows cross the gap directly towards the player."></svg></div>
+<p class="small">Computed live: dark cells are walls, striped cells a gap, the teal bar a closed bulkhead, the circle the player.</p>
+</div>
+<div>
+<h3>Rules confirmed from the design</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>System</th><th>Rule</th><th class="n">Start value</th></tr></thead>
+<tbody id="rules"></tbody>
+</table></div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="build" style="background:var(--soft)">
+<div class="wrap">
+<h2>Build order: two playtests, not one</h2>
+<p>As written, Stage 2 now holds eleven systems and six new creatures. That is too much to tune in one playtest: if the raid feels wrong you won't know whether it's the threat curve, the lasso or the bulkheads. I recommend <b>2a: a full raid with the systems and three creatures</b> (spitter, drifter, brute), then <b>2b: bloater, lasso, howler, nests and packs, and variants</b>. Each ends with a playable build. Every step adds its cues (sound and visual) and their tests in the same commit, as CLAUDE.md requires.</p>
+<div id="steps"></div>
+</div>
+</section>
+
+<section class="band" id="proof">
+<div class="wrap">
+<h2>Tests and performance</h2>
+<div class="grid2">
+<div>
+<h3>Frame budget, simulation (p95, throttled)</h3>
+<p class="small">Measured at Stage 1, plus my estimates for Stage 2 (hatched). Budget is 6 ms.</p>
+<div id="perf"></div>
+<p class="small">If the estimate comes true, 300 mixed enemies fit with about 0.5 ms to spare: tight, and the reason the perf probe runs at step 2 rather than at the end. If it fails, the fallbacks are in DESIGN.md §10: more GDScript work, fewer active enemies with sleepers off the hot path, or a native swarm core (your call).</p>
+</div>
+<div>
+<h3>New tests</h3>
+<ul id="tests" style="padding-left:20px;margin:0"></ul>
+</div>
+</div>
+<footer style="margin-top:28px">Design Draft 12 (loot redesign brief applied on branch <code>design/draft-12-loot-redesign</code>). Stats, weights, biome palettes and perf estimates on this page are first-pass proposals, not measurements, except the Stage 1 row.</footer>
+</div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const DECS=[
+{id:"D1",ask:1,t:"Split Stage 2 into 2a and 2b",why:"Eleven systems and six creatures in one playtest makes feedback hard to act on.",o:[["2a then 2b","Systems plus spitter, drifter, brute, then a playtest; then bloater, lasso, howler, nests, packs and variants.",1],["One stage","Everything, then one playtest at the end."],["Three stages","2a systems only with swarmers; 2b ranged and flyers; 2c the rest."]]},
+{id:"D2",ask:1,t:"Blood colour",why:"The current crimson-magenta disappears on Flesh and is too close to the angered vignette. See the checker below.",o:[["Teal ichor, two-tone","Bright teal core, near-black rim. Reads on light and dark floors; weakest on ice.",1],["Acid chartreuse, two-tone","Classic alien acid. Close to player fire yellow and Biodome green."],["Violet ink, two-tone","Reads on light floors, sinks on dark ones."],["Crimson with a rim","Keeps today's look; still fights Flesh and the vignette."]]},
+{id:"D3",ask:1,t:"Enemy fire colour",why:"Deferred to Stage 2 by the art bible. Must differ from player fire, blood and the vignette.",o:[["Hot magenta, white core","Pairs with teal gore; nothing else on screen is magenta.",1],["Cyan-green, white core","Clashes with teal gore, the player's visor and Cryolab."],["Decide after the blood colour is in","Build with a placeholder and pick in the 2a playtest."]]},
+{id:"D4",ask:1,t:"Lasso: how hard does the grab bite?",why:"A pull into a swarm can be an instant death spiral. It must be readable and escapable or it will feel unfair.",o:[["Telegraphed and breakable","0.8 s wind-up with a visible line, pull stops 1.5 tiles short of the lasso, dash or 25 damage breaks it, one lasso holds you at a time, 5 s cooldown.",1],["Hard grab","Pulls you all the way in; only killing it frees you."],["Slow, not pull","The tendril roots you briefly instead of dragging you."]]},
+{id:"D5",ask:1,t:"Howler: when does the scream count?",why:"A scream past 89% triggers sudden death. If an off-screen howler can do that, deaths feel random.",o:[["Only when on screen","Its scream timer runs only while visible and aggroed; a growing ring shows the charge; +4 threat per scream, repeats every 6 s.",1],["Whenever aggroed","Off-screen howlers scream too; scarier, less fair."],["Scream also wakes nests","As option 1, and each scream wakes nests within its radius."]]},
+{id:"D6",ask:1,t:"Bloater explosion: does it hurt the swarm?",why:"Friendly fire turns bloaters into a tool as well as a threat.",o:[["Hurts everyone","Damages enemies and player alike; chain reactions reward good positioning.",1],["Player only","Simpler and harsher; no chain reactions."],["Enemies take half","A middle ground."]]},
+{id:"D7",ask:1,t:"Keep E as a use key",why:"The brief removes \"E pick up\", but vending machines and bit doors (Stage 3) still need a key. The input map already has interact on E, with a test.",o:[["Keep interact on E","For vending machines and bit doors only; pods stay proximity-based.",1],["Remove E","Vending machines and doors trigger on touch."],["Remove now, revisit in Stage 3","Delete the action and its test now."]]},
+{id:"D8",ask:1,t:"How the test level is built",why:"The level and chunk format is on the hardest-to-change list and belongs to Stage 4.",o:[["Throwaway Godot scene","TileMapLayer plus marker nodes (nests, pods, bulkheads, spawns). Stage 4 designs the real chunk format.",1],["Draft the chunk format now","JSON chunks from day one; earlier lock-in, more work now."]]},
+{id:"D9",ask:1,t:"Bound the flow fields now",why:"The air field doubles field cost, and the Stage 1 probe flagged large levels as a risk.",o:[["Bound now","Search limited to about 1.5 screens around the player; cells outside fall back to a cheap direct heading.",1],["Wait for Stage 4","Test level is small; defer until procgen makes large levels."]]},
+{id:"D10",ask:0,t:"Swarm architecture for many creature types",why:"The Stage 1 swarm holds one enemy type in packed arrays.",o:[["One swarm, type column","One set of arrays with a type id per enemy; per-type data from JSON; small behaviour scripts (spit, lasso, howl) run on index lists of their type. Everyone shares one spatial hash, so mixed crowds jostle naturally.",1],["One swarm per type","Simpler per type, but cross-type crowding needs every hash queried."],["Swarm plus node specials","Specials as scenes; easy to write, breaks the no-per-enemy-node rule."]]},
+{id:"D11",ask:0,t:"Variants",why:"You asked for visual variety; it must not cost a draw call or change readability.",o:[["Three per creature, looks only","Same silhouette, size and stats; one atlas; rolled from the seed.",1],["Tint only","Cheapest; reads as one creature in different paint."],["Stat variants too","Tougher or faster versions; adds a read problem and balance work."]]},
+{id:"D12",ask:0,t:"Bulkheads",why:"Confirms the [PROPOSED] model; HP and bash timing are hardest-to-change, so they start as data.",o:[["As proposed","F toggles the nearest; closed has HP; enemies can only break it; fields treat it as a costed cell; brutes bash four times faster.",1],["Wall until broken","Fields ignore closed bulkheads until they break; enemies pile up and bash."]]},
+{id:"D13",ask:0,t:"Horde angered",why:"Sudden death has to be survivable for a few seconds, then not.",o:[["Ramp","Continuous off-screen spawns that double every 15 s; red vignette pulse plus a banner; pods still work.",1],["Flat flood","Fixed high spawn rate from the moment it triggers."]]},
+{id:"D14",ask:0,t:"Agro, nests and alarm",why:"Confirms the [PROPOSED] agro, nest and alarm rules.",o:[["As proposed","Agro about one screen, sticky once awake; nests run in range and pause out of range; packs wake nests nearby; the pod alarm widens agro by 1.5x and lingers 4 s.",1],["Nests never pause","More pressure; the level floods while you're elsewhere."]]}
+];
+const KEY="sg-stage2-answers-v1";
+let ans={};try{ans=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){ans={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ans))}catch(e){}};
+const recOf=d=>d.o.findIndex(o=>o[2]);
+const pick=d=>ans[d.id]&&Number.isInteger(ans[d.id].i)?ans[d.id].i:recOf(d);
+function renderDecs(){
+$("decs").innerHTML=DECS.map(d=>`<article class="dec"><header><span class="chip ${d.ask?"ask":"rec"}">${d.id} ${d.ask?"needs your call":"proposal"}</span><h3>${esc(d.t)}</h3></header><p class="small" style="margin:0">${esc(d.why)}</p><div class="opts" role="radiogroup" aria-label="${esc(d.t)}">${d.o.map((o,i)=>`<label class="opt"><input type="radio" name="${d.id}" value="${i}" ${pick(d)===i?"checked":""}><b>${esc(o[0])}</b><span>${esc(o[1])}</span>${o[2]?"<i>Recommended</i>":""}</label>`).join("")}</div><textarea id="n-${d.id}" placeholder="Notes (optional)" aria-label="Notes for ${esc(d.t)}">${esc(ans[d.id]?.n||"")}</textarea></article>`).join("");
+}
+renderDecs();
+$("decs").addEventListener("change",e=>{const t=e.target;if(t.type==="radio"){ans[t.name]={...(ans[t.name]||{}),i:+t.value};save()}});
+$("decs").addEventListener("input",e=>{const t=e.target;if(t.tagName==="TEXTAREA"){const id=t.id.slice(2);ans[id]={...(ans[id]||{}),n:t.value};save()}});
+$("reset").addEventListener("click",()=>{ans={};save();renderDecs();$("copied").textContent="Reset to the recommendations."});
+$("copy").addEventListener("click",()=>{
+const lines=DECS.map(d=>{const i=pick(d),o=d.o[i],n=(ans[d.id]?.n||"").trim();return `${d.id} ${d.t}: ${o[0]}${o[2]?" (recommended)":" (changed)"}${n?` - note: ${n}`:""}`});
+const txt="Stage 2 plan answers\n"+lines.join("\n");
+const out=$("copyOut");out.value=txt;
+const done=m=>{$("copied").textContent=m};
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(()=>done("Copied. Paste it into the chat."),()=>{out.hidden=false;out.select();done("Copy blocked here: select the text below and copy it.")})}else{out.hidden=false;out.select();done("Select the text below and copy it.")}
+});
+
+/* roster */
+const B=[
+{n:"Swarmer",r:"The bulk of the swarm (exists)",hp:10,sp:105,rad:8,th:0.15,f:"Ground",tell:"None; numbers are the threat",ctr:"Anything; melee to make space",note:"Unchanged from Stage 1.",draw:(g)=>blob(48,48,8,"#6b2f4f",2)},
+{n:"Spitter",r:"Ranged bio experiment; sets up and holds",hp:30,sp:70,rad:10,th:0.6,f:"Ground, stops at range with line of sight",tell:"0.5 s sac swell before each shot",ctr:"Shoot over gaps, close the distance, break line of sight",note:"Shots travel at 140 px/s, slower than your dash, on the top layer in the enemy-fire colour. Range 220 px, one shot every 1.6 s.",draw:()=>blob(48,48,10,"#4f6b3a",2)+`<ellipse cx="38" cy="48" rx="7" ry="6" fill="#a3d36a"/>`},
+{n:"Drifter",r:"Alien flyer; fragile, fast, crosses gaps",hp:6,sp:130,rad:7,th:0.15,f:"Air (ignores gaps, not walls)",tell:"Wing flicker; casts a shadow below it",ctr:"Spread fire; they die to one hit",note:"Drawn above the swarm with a ground shadow so height reads in top-down.",draw:()=>`<ellipse cx="50" cy="56" rx="9" ry="4" fill="#000" opacity=".45"/><path d="M48 44 l-14 -8 l6 10 l-6 10 z M48 44 l14 -8 l-6 10 l6 10z" fill="#9fd3ff" opacity=".8"/>`+blob(48,46,6,"#3d5a7a",2)},
+{n:"Brute",r:"Big, slow, takes a lot of damage",hp:400,sp:55,rad:24,th:3,f:"Ground",tell:"Heavy footfalls, screen shake when near",ctr:"Kite it, keep the swarm between you; it breaks bulkheads 4x faster",note:"Knockback-immune, so melee will not save you. A bulkhead buys seconds, not safety. 25 contact damage.",draw:()=>blob(48,48,24,"#7a4a33",3)+`<rect x="58" y="34" width="10" height="28" rx="4" fill="#5a3322"/>`},
+{n:"Bloater",r:"Fat and waddling; explodes on death or contact",hp:40,sp:45,rad:16,th:0.6,f:"Ground",tell:"Swells and glows for 0.4 s before bursting on contact",ctr:"Pop it at range, ideally inside the swarm",note:"Burst radius 72 px, 35 to the player. Friendly fire is decision D6. Biggest gore event in the game, so it gets its own gore cap line.",draw:()=>blob(48,48,16,"#8a9a3a",2)+`<circle cx="44" cy="44" r="4" fill="#d6e870"/><circle cx="54" cy="54" r="3" fill="#d6e870"/>`},
+{n:"Lasso",r:"Grabs you from range and pulls you in",hp:60,sp:75,rad:11,th:1,f:"Ground, holds at range with line of sight",tell:"0.8 s wind-up with a visible aim line",ctr:"Dash out of the line, or break the tendril (25 damage)",note:"Pull range 200 px. Rules are decision D4: the risk is a pull into the swarm that you can't escape.",draw:()=>blob(48,48,11,"#5b3a7a",2)+`<path d="M58 48 C72 38 80 60 92 50" stroke="#c38bff" stroke-width="3" fill="none"/>`},
+{n:"Howler",r:"Screams if not killed fast; each scream raises threat",hp:50,sp:60,rad:11,th:1,f:"Ground, keeps about 250 px away",tell:"A ring grows round it as the scream charges (5 s)",ctr:"Priority target: it runs, so you have to chase",note:"Each scream adds 4 threat and repeats every 6 s. Whether off-screen screams count is decision D5.",draw:()=>blob(48,48,11,"#7a5a2a",2)+`<circle cx="56" cy="48" r="4" fill="#1a0a05"/><circle cx="48" cy="48" r="20" fill="none" stroke="#ffb04a" stroke-width="2" stroke-dasharray="3 4"/>`}
+];
+function blob(cx,cy,r,c,eyes){return `<ellipse cx="${cx+2}" cy="${cy+r*0.5}" rx="${r}" ry="${r*0.45}" fill="#000" opacity=".4"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="${c}"/><path d="M${cx-r*0.7} ${cy-r*0.4} a${r} ${r} 0 0 1 ${r*1.2} ${-r*0.45}" stroke="#fff" stroke-opacity=".25" stroke-width="2" fill="none"/>${eyes?`<circle cx="${cx+r*0.45}" cy="${cy-r*0.3}" r="${Math.max(1.5,r*0.13)}" fill="#ffd23f"/><circle cx="${cx+r*0.45}" cy="${cy+r*0.3}" r="${Math.max(1.5,r*0.13)}" fill="#ffd23f"/>`:""}`}
+const grid=`<g stroke="#2c2f38" stroke-width="1">${[32,64].map(v=>`<line x1="${v}" y1="0" x2="${v}" y2="96"/><line x1="0" y1="${v}" x2="96" y2="${v}"/>`).join("")}</g>`;
+$("beasts").innerHTML=B.map(b=>`<article class="card beast"><svg viewBox="0 0 96 96" role="img" aria-label="${esc(b.n)} drawn at relative size on a 32 pixel grid">${grid}${b.draw()}</svg><div><h3>${esc(b.n)}</h3><p class="small" style="margin:0">${esc(b.r)}</p><dl><dt>Health</dt><dd>${b.hp}</dd><dt>Speed</dt><dd>${b.sp} px/s</dd><dt>Radius</dt><dd>${b.rad} px</dd><dt>Threat</dt><dd>${b.th} per kill</dd><dt>Field</dt><dd>${esc(b.f)}</dd><dt>Tell</dt><dd>${esc(b.tell)}</dd><dt>Counter</dt><dd>${esc(b.ctr)}</dd></dl></div><p class="push">${esc(b.note)}</p></article>`).join("");
+$("vv").innerHTML=[100,300,500].map((x,i)=>blob(x,52,30,["#6b2f4f","#5f4a5a","#7a2f4a"][i],1)+(i===1?`<rect x="${x-22}" y="30" width="16" height="10" fill="#8a8fa0"/><rect x="${x-26}" y="62" width="12" height="8" fill="#8a8fa0"/>`:"")+(i===2?`<circle cx="${x-12}" cy="40" r="6" fill="#c46a8a"/><circle cx="${x-4}" cy="68" r="5" fill="#c46a8a"/><circle cx="${x-20}" cy="58" r="4" fill="#c46a8a"/>`:"")).join("");
+
+/* colour */
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const lin=c=>{c/=255;return c<=0.03928?c/12.92:((c+0.055)/1.055)**2.4};
+const L=h=>{const[r,g,b]=hex(h).map(lin);return 0.2126*r+0.7152*g+0.0722*b};
+const con=(a,b)=>{const x=L(a),y=L(b);return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05)};
+const hsl=h=>{const[r,g,b]=hex(h).map(v=>v/255),mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn,l=(mx+mn)/2;let hu=0;if(d){if(mx===r)hu=60*(((g-b)/d)%6);else if(mx===g)hu=60*((b-r)/d+2);else hu=60*((r-g)/d+4)}if(hu<0)hu+=360;const s=d?d/(1-Math.abs(2*l-1)):0;return[hu,s,l]};
+const hd=(a,b)=>{const d=Math.abs(hsl(a)[0]-hsl(b)[0]);return Math.min(d,360-d)};
+const BIOMES=[["Industrial","#2b2d31","#4d5159","#d08a2e",1],["Science","#dfe3e6","#b9c2c9","#39a0ff",1],["Flesh","#3b1424","#6e1f3d","#e3b53c",1],["Church","#2a1d14","#6b4a1f","#e8c45a",0],["Biodome","#1f3a1e","#2f6b2a","#8fe36a",0],["Cryolab","#c9e3ef","#8fb6c9","#e9f7ff",0],["Mycelium","#2e2a26","#5a5146","#b8a98a",0]];
+const BLOOD=[["Teal ichor","#1fd6a6","#082a24"],["Acid chartreuse","#b8f22c","#253300"],["Violet ink","#6a4cff","#120a33"],["Crimson with rim","#9a2448","#2a0612"]];
+const RES=[["Player fire","#ffcc33"],["Player fire (revolver)","#ff8a1e"],["Player visor","#7fe0ff"],["Angered vignette","#e01e2b"],["Enemy fire (proposed)","#ff3df2"]];
+let bi=0;
+function judge(core,rim,b){const sep=Math.max(con(core,b[1]),con(rim,b[1]));const sat=[b[1],b[2],b[3]].filter(c=>hsl(c)[1]>=0.25);const h=sat.length?Math.min(...sat.map(c=>hd(core,c))):180;let v="weak";if(sep>=4.5&&h>=40)v="strong";else if(sep>=4.5||(sep>=3&&h>=25))v="ok";return{v,sep,h}}
+function splat(core,rim,seed){let s=seed,out="";const r=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<14;i++){const x=70+(r()-0.3)*90,y=40+(r()-0.5)*50,rr=1.5+r()*5;out+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(rr+1.2).toFixed(1)}" fill="${rim}"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rr.toFixed(1)}" fill="${core}"/>`}return `<circle cx="62" cy="40" r="13" fill="${rim}"/><circle cx="62" cy="40" r="11" fill="${core}"/>`+out}
+function drawBlood(){const[name,core,rim]=BLOOD[bi];const res=BIOMES.map(b=>({b,...judge(core,rim,b)}));
+$("biomes").innerHTML=res.map((x,i)=>`<div class="biome"><svg viewBox="0 0 160 80" role="img" aria-label="${esc(name)} on ${esc(x.b[0])}"><rect width="160" height="80" fill="${x.b[1]}"/><rect width="160" height="12" fill="${x.b[2]}"/><rect x="128" y="50" width="20" height="20" fill="${x.b[3]}"/>${splat(core,rim,7+i*31)}</svg><p><b>${esc(x.b[0])}</b>${x.b[4]?"":" (later)"}<br><span class="v-${x.v}">${x.v}</span> · contrast ${x.sep.toFixed(1)} · hue gap ${Math.round(x.h)}°</p></div>`).join("");
+const c={strong:0,ok:0,weak:0};res.forEach(x=>c[x.v]++);const first=res.filter(x=>x.b[4]&&x.v==="weak").map(x=>x.b[0]);
+const clash=RES.filter(r=>hd(core,r[1])<30).map(r=>r[0]);
+$("bloodSum").textContent=`${name}: strong in ${c.strong}, OK in ${c.ok}, weak in ${c.weak} of 7 biomes. ${first.length?"Weak in a first-version biome: "+first.join(", ")+".":"No weak result in the first three biomes (Industrial, Science, Flesh)."} ${clash.length?"Within 30° of a reserved colour: "+clash.join(", ")+".":"Clear of every reserved colour by 30° or more."}`;
+$("reserved").innerHTML=[...RES,["Blood: "+name,core]].map(r=>`<span class="chip" style="color:var(--ink);border-color:var(--line);padding:4px 10px"><span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:${r[1]};vertical-align:-2px;margin-right:6px"></span>${esc(r[0])}</span>`).join("");
+document.querySelectorAll("#bloodPick button").forEach((b,i)=>{b.className=i===bi?"":"ghost";b.setAttribute("aria-checked",i===bi)})}
+$("bloodPick").innerHTML=BLOOD.map((b,i)=>`<button type="button" role="radio" data-i="${i}"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${b[1]};box-shadow:0 0 0 2px ${b[2]};margin-right:8px"></span>${esc(b[0])}</button>`).join("");
+$("bloodPick").addEventListener("click",e=>{const b=e.target.closest("button");if(b){bi=+b.dataset.i;drawBlood()}});
+$("bloodPick").addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){bi=(bi+(e.key==="ArrowRight"?1:BLOOD.length-1))%BLOOD.length;drawBlood();$("bloodPick").children[bi].focus()}});
+drawBlood();
+
+/* threat */
+const tsvg=$("tsvg");
+function threat(){const base=+$("base").value,sw=+$("sw").value,sp=+$("sp").value,sc=+$("sc").value,ox=+$("ox").value;
+$("baseO").textContent=base+"%";$("swO").textContent=sw;$("spO").textContent=sp;$("scO").textContent=sc;$("oxO").textContent=ox+" min";
+const rate=sw*0.15+sp*0.8+sc*4;const t90=rate>0?(90-base)/rate:Infinity;
+const first=t90<ox?"Angered first":"Oxygen first";
+$("verdict").textContent=isFinite(t90)?`${first}: ${t90<ox?t90.toFixed(1):ox} min`:"Never angered";
+$("verdict2").textContent=isFinite(t90)?`Threat rises ${rate.toFixed(1)} points a minute and reaches 90% at ${t90.toFixed(1)} min; oxygen runs out at ${ox} min.${t90<ox?" Greedy play like this ends in sudden death unless you head for a pod.":" At this pace the oxygen, not the horde, sends you home."}`:"No kills, no threat: the oxygen decides.";
+const W=tsvg.clientWidth,H=tsvg.clientHeight,ml=36,mr=12,mt=10,mb=28;if(!W||!H)return;
+const tm=Math.min(15,Math.max(ox,isFinite(t90)?t90:0)*1.2+0.5);const x=t=>ml+(W-ml-mr)*t/tm,y=v=>mt+(H-mt-mb)*(1-v/100);
+const pts=[];for(let i=0;i<=40;i++){const t=tm*i/40;pts.push(`${x(t).toFixed(1)},${y(Math.min(100,base+rate*t)).toFixed(1)}`)}
+const tick=[];for(let t=0;t<=tm;t+=tm>8?2:1)tick.push(`<text x="${x(t)}" y="${H-8}" text-anchor="middle" font-size="13" fill="currentColor">${t}</text>`);
+tsvg.innerHTML=`<rect x="${ml}" y="${y(100)}" width="${W-ml-mr}" height="${y(90)-y(100)}" fill="#e01e2b" opacity=".18"/><line x1="${ml}" x2="${W-mr}" y1="${y(90)}" y2="${y(90)}" stroke="#e01e2b" stroke-width="1.5"/><text x="${ml+4}" y="${y(90)+16}" font-size="13" fill="currentColor">90% angered</text><line x1="${x(ox)}" x2="${x(ox)}" y1="${mt}" y2="${H-mb}" stroke="var(--rec)" stroke-width="2" stroke-dasharray="5 4"/><text x="${x(ox)-4}" y="${mt+14}" text-anchor="end" font-size="13" fill="currentColor">oxygen out</text><polyline points="${pts.join(" ")}" fill="none" stroke="var(--ask)" stroke-width="3"/><line x1="${ml}" x2="${W-mr}" y1="${H-mb}" y2="${H-mb}" stroke="var(--line)"/>${tick.join("")}<text x="${ml-6}" y="${y(0)}" text-anchor="end" font-size="13" fill="currentColor">0</text><text x="${ml-6}" y="${y(100)+10}" text-anchor="end" font-size="13" fill="currentColor">100</text><text x="${W-mr}" y="${H-8}" text-anchor="end" font-size="13" fill="currentColor">min</text>`}
+["base","sw","sp","sc","ox"].forEach(id=>$(id).addEventListener("input",threat));
+const tro=new ResizeObserver(threat);tro.observe(tsvg);
+
+/* flow fields */
+const fsvg=$("fsvg");
+const FG=["##########","#........#","#..~~....#","#..~~.|..#","#..~~....#","#.....#..#","##########"];
+function field(air){const h=FG.length,w=FG[0].length,tx=8,ty=3,dist=Array.from({length:h},()=>Array(w).fill(1e9));const cost=(r,c)=>{const ch=FG[r][c];if(ch==="#")return-1;if(ch==="~")return air?1:-1;if(ch==="|")return 6;return 1};
+dist[ty][tx]=0;const q=[[ty,tx]];while(q.length){q.sort((a,b)=>dist[a[0]][a[1]]-dist[b[0]][b[1]]);const[r,c]=q.shift();for(const[dr,dc]of[[1,0],[-1,0],[0,1],[0,-1]]){const nr=r+dr,nc=c+dc;const k=cost(nr,nc);if(k<0)continue;const nd=dist[r][c]+k;if(nd<dist[nr][nc]){dist[nr][nc]=nd;q.push([nr,nc])}}}return dist}
+function drawF(){const W=fsvg.clientWidth,H=fsvg.clientHeight;if(!W||!H)return;const h=FG.length,w=FG[0].length,gap=16,lab=22;const cs=Math.min((W-gap)/2/w,(H-lab)/h);let out="";
+[0,1].forEach(p=>{const ox=p*(w*cs+gap),oy=lab,d=field(p===1);out+=`<text x="${ox}" y="15" font-size="14" fill="currentColor" font-weight="600">${p?"Air field (drifters)":"Ground field"}</text>`;
+for(let r=0;r<h;r++)for(let c=0;c<w;c++){const ch=FG[r][c],X=ox+c*cs,Y=oy+r*cs;out+=`<rect x="${X}" y="${Y}" width="${cs}" height="${cs}" fill="${ch==="#"?"#3a3d47":ch==="~"?"#5c1430":"var(--soft)"}" stroke="var(--panel)" stroke-width="1"/>`;if(ch==="|")out+=`<rect x="${X+cs*0.38}" y="${Y}" width="${cs*0.24}" height="${cs}" fill="var(--rec)"/>`;
+if(ch==="#"||(ch==="~"&&!p)||d[r][c]>=1e9||d[r][c]===0)continue;let best=null,bd=d[r][c];for(const[dr,dc]of[[1,0],[-1,0],[0,1],[0,-1]]){const v=d[r+dr]?.[c+dc];if(v!==undefined&&v<bd){bd=v;best=[dr,dc]}}if(!best)continue;const cx=X+cs/2,cy=Y+cs/2,l=cs*0.3;out+=`<line x1="${cx-best[1]*l}" y1="${cy-best[0]*l}" x2="${cx+best[1]*l}" y2="${cy+best[0]*l}" stroke="currentColor" stroke-width="1.5" marker-end="url(#fa)"/>`}
+out+=`<circle cx="${ox+8.5*cs}" cy="${oy+3.5*cs}" r="${cs*0.32}" fill="#7fe0ff" stroke="currentColor"/>`});
+fsvg.innerHTML=`<defs><marker id="fa" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>`+out}
+const fro=new ResizeObserver(drawF);fro.observe(fsvg);
+
+$("rules").innerHTML=[["Agro","Enemies within range wake and chase until they die (sticky).","about 1 screen (480 px)"],["Sleepers","Outside range, enemies stay put and cost almost nothing per frame.","no field sampling"],["Bulkheads","F toggles the nearest. Closed: HP, costed cell in both fields; enemies break, never open.","HP 300, brute x4"],["Gaps","Tears and water: only drifters cross; everyone can shoot over.","flesh tear first"],["Spitters","Approach on the ground field, stop at range, need line of sight (checked a few times a second, not every frame).","range 220 px"],["Nests","Wake when you enter range, pause when you leave; output grows with threat; destroying one stops it.","+6 threat, loot later"],["Roaming packs","Patrol a loop; once alerted, wake nests within a radius.","radius 12 tiles"],["Threat","Thermometer; kills fill it by weight; no decay; 90% line marked.","base 25%"],["Horde angered","Past 90%: continuous off-screen spawns that ramp; red vignette pulse plus banner.","x2 every 15 s"],["Oxygen","Countdown set by the target; at zero, damage over time you can stim through.","6 min, 4 HP/s"],["Pods","Stand in the zone: alarm and a 10 s timer; leaving pauses it; alarm lingers and widens agro.","10 s, linger 4 s, x1.5"],["Run end","Extract or die writes a result; a minimal result screen until Stage 3b.","run log CSV (dev)"]].map(r=>`<tr><td data-l="System"><b>${r[0]}</b></td><td data-l="Rule">${r[1]}</td><td data-l="Start value" class="n">${r[2]}</td></tr>`).join("");
+
+const STEPS=[
+{p:"2a: a full raid",s:[
+["Colours and data groundwork","Blood and enemy-fire colours applied to gore and the art bible; enemy JSON grows a type, behaviour and variant fields; lint updated.","Cues: gore recoloured. Tests: schema and lint for new enemy fields."],
+["Swarm type column and bounded fields","One swarm with a type id per enemy; per-type stats; flow-field search bounded around the player; air field added.","Tests: mixed-type step, bounded field matches unbounded inside range.","Perf probe: 300 mixed, both fields"],
+["Agro and sleepers","Wake by range, sticky aggro, sleepers off the hot path.","Cue: aggro chitter. Tests: wake at range, stay awake, sleepers do not move."],
+["Test level scene","Hand-made level (rooms, tear, markers) replacing the open test room; F1/F2 debug spawns kept.","Tests: level loads, markers registered, dock-to-pod reachable."],
+["Bulkheads","F toggle, HP, costed cells, break state; field refresh on change.","Cues: close, open, hit, break. Tests: toggle nearest, break at zero HP, field cost and refresh."],
+["Gaps and drifter","Tear tiles block player and ground field; drifter on the air field with a shadow.","Cues: drifter wings and death. Tests: player cannot cross, drifter can, bullets pass over."],
+["Spitter and enemy fire","Hold-at-range behaviour, line of sight, pooled enemy projectiles on the top layer.","Cues: wind-up and shot. Tests: holds at range, no shot without line of sight, shot hurts player."],
+["Brute","Heavy, knockback-immune, fast bulkhead bashing.","Cues: footfalls, bash. Tests: ignores knockback, bash multiplier."],
+["Threat thermometer and horde angered","Pure ThreatMeter class; HUD thermometer with 90% line; angered spawner and vignette.","Cues: 90% line crossed, angered start. Tests: weights, start fill, angered past 90, no decay, cue fires."],
+["Oxygen","Countdown, HUD, damage over time at zero.","Cues: oxygen low, oxygen damage. Tests: countdown, DoT at zero, stims heal through."],
+["Pods, alarm and run end","Pod zones, 10 s timer, pause, lingering alarm widening agro; extract and death results; dev run log.","Cues: alarm start, tick, end; extraction. Tests: timer pauses, alarm lingers, agro widens, e2e full raid.","Perf probe and screenshots; playtest build 2a"]]},
+{p:"2b: the rest of the roster",s:[
+["Bloater","Waddle, contact fuse, burst with friendly fire per D6, gore cap line.","Cues: swell, burst. Tests: fuse on contact, burst on death, damage per D6."],
+["Lasso","Wind-up line, pull, break rules per D4.","Cues: throw, pull, snap. Tests: dash breaks it, damage breaks it, one hold at a time."],
+["Howler","Keep-away, visible charge ring, scream adds threat per D5.","Cues: charge, scream. Tests: timer only when on screen (if D5 option 1), threat added."],
+["Nests and roaming packs","Range wake and pause, threat-scaled output, destroy; packs on a loop that wake nests.","Cues: nest active, destroyed; pack alert. Tests: pause out of range, output scales with threat, pack wakes nests."],
+["Variants","Three looks per creature in one atlas, rolled from the seed.","Tests: same seed gives same variants; atlas UV per instance.","Perf probe full roster; playtest build 2b"]]}
+];
+$("steps").innerHTML=STEPS.map(p=>`<div class="phase">${esc(p.p)}</div><ol class="steps" start="1">${p.s.map(s=>`<li><div><b>${esc(s[0])}</b>: ${esc(s[1])}</div><div class="meta">${esc(s[2])}${s[3]?` <span class="perf">${esc(s[3])}</span>`:""}</div></li>`).join("")}</ol>`).join("");
+$("tally").innerHTML=[[DECS.filter(d=>d.ask).length,"calls for you"],[DECS.filter(d=>!d.ask).length,"proposals to confirm"],[7,"creatures, 3 looks each"],[2,"playtests (2a, 2b)"],[STEPS.reduce((a,p)=>a+p.s.length,0),"commit-sized steps"]].map(x=>`<div><b>${x[0]}</b>${x[1]}</div>`).join("");
+
+$("perf").innerHTML=[["Stage 1 swarm (measured)",4.8,0],["Air field, bounded",0.3,1],["Type column and behaviours",0.25,1],["Enemy projectiles",0.15,1],["Line-of-sight checks",0.05,1]].reduce((a,r)=>{const start=a.t;a.t+=r[1];a.h+=`<div class="meter"><span>${r[0]}</span><span class="track">${r[2]?`<span class="est" style="left:${start/6*100}%;width:${r[1]/6*100}%"></span>`:`<span class="fill" style="width:${r[1]/6*100}%"></span>`}</span><span class="val">${r[2]?"+":""}${r[1].toFixed(2)} ms</span></div>`;return a},{t:0,h:""}).h+`<div class="meter"><span><b>Total estimate</b></span><span class="track"><span class="fill" style="width:${5.55/6*100}%;opacity:.5"></span></span><span class="val"><b>5.55 ms</b></span></div>`;
+
+$("tests").innerHTML=["Threat: weights per type, starting fill from base threat, angered past 90%, no decay, scream adds threat.","Oxygen: countdown, damage over time at zero, stims heal through it.","Pods: 10 s timer, pause on leaving, alarm lingers, agro widens while it sounds.","Bulkheads: toggle nearest, HP and break, field cost and refresh, brute multiplier.","Fields: ground blocks gaps, air crosses them, bounded field agrees with full field inside range.","Agro: wake at range, sticky, sleepers stay put.","Each creature: its tell, its counter, its cue fires (one test file per creature).","Variants: same seed gives same looks.","e2e: dock to pod extraction, and death by horde angered.","Perf: 300 mixed enemies with both fields and gore, p95 sim within 6 ms on the throttled profile."].map(t=>`<li style="margin-bottom:6px">${esc(t)}</li>`).join("");
+}
+</script>
+</body>
+</html>
