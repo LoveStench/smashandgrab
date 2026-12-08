@@ -2,14 +2,14 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
-## Stage 2b: roster (in progress, branch `stage/02b-roster`)
+## Stage 2b: roster (merged, tag `stage-02b`; playtest before Stage 3)
 - 2a playtest fixes: blood back to red with a near-black border, and gaps drawn over the blood; enemies about 15-20% faster (swarmer 125, drifter 155, spitter 95, brute 68); test level sleepers up from 185 to 289; spitter with no wind-up, shots 12px and 260 px/s, every 0.7 s, range 260; drifter redrawn as a manta ray; infinite ammo in the test level (HUD shows INF).
 - Roster: bloater (bursts on death or contact; the blast hurts the player and enemies, so blasts chain), lasso (fast visible tendril with no wind-up, reels the player in, broken by a dash, 25 damage or its death, one holder at a time, 3 s cooldown), howler (scream charges only while awake and on screen, shown by amber ripples and force lines; a scream adds 4 threat and wakes nests within 640px), nests (anchored, 320 HP, spawn rounds that grow with threat up to a budget of 40, active in agro range or for good once woken; +6 threat when destroyed) and roaming packs (6 swarmers patrolling in formation; one alerted member alerts the pack and wakes nests within 640px). CreatureDirector runs them in a fixed order.
 - Three looks-only variants per creature (base, plated cyborg, blistered experiment) in one atlas each, picked per enemy by a shader from the level seed; still one draw per creature.
 - Threat: swarmer and drifter kills 0.25 (was 0.15) so the test level reaches the angered line. The test level has 3 nests, 3 roaming packs, 6 bloaters, 4 lassos and 3 howlers. Lint now checks that `nest_spawn` and `pack_creature` name an enemy file.
 - Design: level design direction added (tight corridors, swarm-only vents, plenty of chances to get cornered); DESIGN Draft 16.
 
-## Stage 2a: raid systems (played, branch `stage/02a-raid-systems`)
+## Stage 2a: raid systems (played and merged, tag `stage-02a`)
 - Teal two-tone blood and creature gibs; reserved raid palette (magenta enemy fire, red angered vignette, amber threat warning, cyan oxygen, teal bulkheads) with hue-gap tests.
 - One swarm with a creature type column; spitter (holds at range, line of sight, 0.5 s wind-up tell, slow magenta shot), drifter (flyer on the air field, crosses gaps, floor shadow) and brute (64px, 400 HP, bashes bulkheads x4, footfalls). Each creature draws as one MultiMesh.
 - Ground and air flow fields bounded to a 60x40 box (data), rebuilt on different ticks; gaps block walkers only; closed bulkheads are costed field cells.
