@@ -11,20 +11,22 @@ Style rules, cue list and a record of every sound and music asset used. **This f
 ## 2. Gameplay-critical cues (must be distinct at a glance)
 These are synthesised in-house with scripts in `tools/` so they stay consistent and readable. Free assets cover ambience, music and most other effects. [DECIDED]
 
-- **Combat lock on and off** (looting disabled, then enabled). [DECIDED need]
 - **Escape pod alarm start, tick and end.** [DECIDED need]
 - **Oxygen low and oxygen zero damage.** [DECIDED need]
 - **Nest activated, nest destroyed.** [DECIDED need]
 - **Ranged enemy windup and shot.** Readable over the swarm. [DECIDED need]
 - **Bulkhead close, open, hit and break.** [DECIDED need]
-- **Threat milestones.** [PROPOSED]
+- **Threat thermometer crossing the 90% line, and the horde angered state.** [DECIDED need]
+- **Bits pickup** (rate-limited so a burst does not stack into noise). [DECIDED need]
+- **Blueprint or rare drop sting.** [DECIDED need]
+- **Enemy tells:** howler scream charge (rising, matched to the ripples) and scream, lasso throw and grab (the sound is the only warning, since it has no visual wind-up), bloater about to burst, spitter wind-up. [DECIDED need]
 
 ## 3. Cue list (from DESIGN.md)
 **Entry:** spread shot, laser (loop), bomb, player hit, enemy shots and deaths, power-up pickup, overdrive and smash-in cutscene.
 **Raid player:** revolver and weapon shots, empty click, melee swing and knockback, dash, stim, grenade throw and blast, damage, armour hit, death.
-**Raid enemies:** melee, ranged, flyer and elite sounds (idle, aggro, attack, death), nest ambience, spawn, destruction.
-**Raid world:** loot burst, consumable auto-pickup, item pick-up and eject, convert to bits, vending machine purchase, bit door unlock, pod activation, extraction.
-**UI and mothership:** menu navigation, comms open and close, NPC dialogue blips, quest complete, unlock purchased, save.
+**Raid enemies:** swarmer, spitter, drifter, brute, bloater, lasso, howler and elite sounds (idle, aggro, attack, death), nest ambience, spawn, destruction.
+**Raid world:** container hit and burst, loot burst, gore burst (pooled and rate-limited), magnet pull, rarity sting on a rare drop, bits pickup, consumable auto-pickup, vending machine purchase, bit door unlock, pod activation, extraction.
+**UI and mothership:** pod screen open, recycle confirm, blocked-slot denied click, slot counter over-limit warning, menu navigation, comms open and close, NPC dialogue blips, quest complete, unlock purchased, save.
 **Music:** mothership, map, entry, raid (low and high threat), extraction, death.
 
 ## 4. Asset table

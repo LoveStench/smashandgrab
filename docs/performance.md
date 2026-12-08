@@ -31,8 +31,8 @@ Measured headless on the dev PC:
 - Wall collision: enemies in a tile with no walls round it skip collision entirely.
 
 ## Risks
-- **Flow field on large levels:** a 200x200-tile level would cost about 28 ms per rebuild. Stage 2 or 4 must bound the search (for example to agro range, about 1.5 screens) or spread it across ticks.
-- **Headroom:** 300 enemies use about 5 ms of the 8 ms game budget. Ranged enemies, flyers (second field) and nests in Stage 2 add to it. If the probe fails then, the options are: further GDScript work, fewer active enemies with sleeping ones off the hot path, or a native swarm core (GDExtension, an owner decision; see CLAUDE.md, Tech).
+- **Flow field on large levels:** a 200x200-tile level would cost about 28 ms per rebuild. Decided for Stage 2a: both fields are bounded to a 60x40-tile box round the player (about 1.7 ms per rebuild; size is data), and the ground and air fields rebuild on different frames so no frame pays for both. Awake enemies outside the box head straight for the player.
+- **Headroom:** 300 enemies use about 5 ms of the 8 ms game budget. Ranged enemies, flyers (second field), nests, gibs and enemy projectiles in Stage 2 add to it (plan estimate: about 5.55 ms p95). If the probe fails then, the options are: further GDScript work, fewer active enemies with sleeping ones off the hot path, or a native swarm core (GDExtension, an owner decision; see CLAUDE.md, Tech).
 
 ## Rendering notes
 - The game renders at 960x540 into one SubViewport, then one full-screen shader pass upscales it.
