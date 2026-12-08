@@ -192,7 +192,7 @@ func _setup_feel() -> void:
 	gore = GoreSim.new(feel, MAX_DROPLETS, MAX_STAINS, rng_seed)
 	_gore_stains.setup(grid.size_pixels())
 	_gore_droplets.setup(MAX_DROPLETS)
-	var gib_textures: Array[Texture2D] = [_swarm_view.texture]
+	var gib_textures: Array[Texture2D] = [SpriteBatch.base_frame(_swarm_view.texture)]
 	_gibs.textures = gib_textures
 	_gore_stains.gib_textures = gib_textures
 

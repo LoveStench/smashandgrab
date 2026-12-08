@@ -38,6 +38,12 @@ var death_directions := PackedVector2Array()
 var death_types := PackedByteArray()
 var buckets: SpatialHash ## Index of current positions; see reindex().
 var types := PackedByteArray()
+## Stable id per enemy (indices move on swap-remove; ids never do).
+var ids := PackedInt32Array()
+## Looks-only variant per enemy (0..def.variants-1), rolled from variant_seed.
+var variants := PackedByteArray()
+## Seed for variant rolls (the level seed), so one seed gives one look.
+var variant_seed: int = 0
 var awake := PackedByteArray()
 ## Sleepers wake within this distance of the player.
 var agro_radius: float = INF
@@ -55,6 +61,9 @@ var bash_cells: Array[Vector2i] = []
 var bash_damage := PackedFloat32Array()
 
 var _defs: Array[EnemyDef] = []
+var _next_id: int = 1
+## 1 for creatures that never move or attack (nests); behaviours drive them.
+var _anchored := PackedByteArray()
 var _radius := PackedFloat32Array()
 var _air := PackedByteArray()
 var _max_radius: float = 0.0
@@ -71,6 +80,9 @@ func _init(def: EnemyDef, max_enemies: int, area: Vector2) -> void:
 	_max_radius = def.radius
 	capacity = max_enemies
 	types.resize(capacity)
+	ids.resize(capacity)
+	variants.resize(capacity)
+	_anchored.resize(capacity)
 	awake.resize(capacity)
 	ranged.resize(capacity)
 	holding.resize(capacity)
@@ -130,6 +142,10 @@ func spawn(at: Vector2, type: int = 0, is_awake: bool = true) -> int:
 	var def: EnemyDef = _defs[type]
 	var i: int = count
 	types[i] = type
+	ids[i] = _next_id
+	variants[i] = roll_variant(variant_seed, _next_id, def.variants)
+	_next_id += 1
+	_anchored[i] = 1 if def.is_anchored() else 0
 	awake[i] = 1 if is_awake else 0
 	_radius[i] = def.radius
 	_air[i] = 1 if def.flies() else 0
@@ -148,6 +164,21 @@ func spawn(at: Vector2, type: int = 0, is_awake: bool = true) -> int:
 	_crowd[i] = 0
 	count += 1
 	return i
+
+
+## Looks-only variant for the enemy with stable id `id` (deterministic).
+static func roll_variant(seed_value: int, id: int, variant_count: int) -> int:
+	if variant_count <= 1:
+		return 0
+	return posmod(hash(Vector2i(seed_value, id)), variant_count)
+
+
+## Index of the enemy with stable id `id`, or -1 if it is gone.
+func index_of_id(id: int) -> int:
+	for i: int in count:
+		if ids[i] == id:
+			return i
+	return -1
 
 
 func clear() -> void:
@@ -194,6 +225,8 @@ func step(
 	var agro_sq: float = agro_radius * agro_radius
 	var flyer_field: FlowField = air_field if air_field != null else field
 	for i: int in count:
+		if _anchored[i] == 1:
+			continue
 		if awake[i] == 0:
 			if positions[i].distance_squared_to(player_pos) > agro_sq:
 				continue
@@ -305,6 +338,9 @@ func _attack_one(i: int, def: EnemyDef, delta: float, in_reach: bool, grid: Room
 		_attack_timer[i] = maxf(0.0, timer - delta)
 		return 0.0
 	if in_reach:
+		if def.bursts():
+			health[i] = 0.0
+			return 0.0
 		_attack_timer[i] = def.attack_cooldown
 		return def.contact_damage
 	if def.bulkhead_bash > 0.0 and holding[i] == 0:
@@ -333,6 +369,9 @@ func _swap_remove(i: int) -> void:
 	var last: int = count - 1
 	positions[i] = positions[last]
 	types[i] = types[last]
+	ids[i] = ids[last]
+	variants[i] = variants[last]
+	_anchored[i] = _anchored[last]
 	awake[i] = awake[last]
 	ranged[i] = ranged[last]
 	holding[i] = holding[last]

@@ -1,4 +1,4 @@
-[gd_scene load_steps=24 format=3]
+[gd_scene load_steps=26 format=3]
 
 [ext_resource type="Script" path="res://scripts/raid/raid_level.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/art/raid/tiles.png" id="2_tiles"]
@@ -18,6 +18,8 @@
 [ext_resource type="Script" path="res://scripts/enemies/enemy_shot_view.gd" id="16_shot_view"]
 [ext_resource type="Script" path="res://scripts/raid/bulkhead_view.gd" id="17_bulkheads"]
 [ext_resource type="Script" path="res://scripts/raid/pod_view.gd" id="18_pods"]
+[ext_resource type="Script" path="res://scripts/enemies/lasso_view.gd" id="19_lasso"]
+[ext_resource type="Script" path="res://scripts/enemies/howler_view.gd" id="20_howlers"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_tiles"]
 texture = ExtResource("2_tiles")
@@ -52,6 +54,9 @@ script = ExtResource("17_bulkheads")
 [node name="Swarm" type="Node2D" parent="."]
 script = ExtResource("3_swarm")
 
+[node name="Howlers" type="Node2D" parent="."]
+script = ExtResource("20_howlers")
+
 [node name="Projectiles" type="Node2D" parent="."]
 script = ExtResource("5_proj_view")
 style_textures = Array[Texture2D]([ExtResource("6_rifle"), ExtResource("7_revolver")])
@@ -63,6 +68,9 @@ script = ExtResource("13_droplets")
 
 [node name="Gibs" type="Node2D" parent="."]
 script = ExtResource("15_gibs")
+
+[node name="Lasso" type="Node2D" parent="."]
+script = ExtResource("19_lasso")
 
 [node name="EnemyShots" type="MultiMeshInstance2D" parent="."]
 texture = ExtResource("4_enemy_shot")

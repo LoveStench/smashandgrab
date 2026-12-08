@@ -8,8 +8,8 @@
 	"knockback_resist": 0.0,
 	"field": "ground",
 	"behaviour": "chase",
-	"variants": 1,
-	"threat": 0.15,
+	"variants": 3,
+	"threat": 0.25,
 	"gibs": 3,
 	"bulkhead_bash": 1
 }

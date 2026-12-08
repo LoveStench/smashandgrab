@@ -43,3 +43,30 @@ func test_test_level_enemies_all_have_data() -> void:
 	var layout := LevelLayout.parse(PackedStringArray(TestLevel.ROWS))
 	for id: String in layout.used_enemy_ids():
 		assert_bool(FileAccess.file_exists("res://data/enemies/%s.json" % id)).is_true()
+
+
+func test_parse_reads_pack_starts_and_waypoints() -> void:
+	var layout: LevelLayout = LevelLayout.parse(PackedStringArray(["#######", "#PK..k#", "#######"]))
+	assert_int(layout.pack_starts.size()).is_equal(1)
+	assert_vector(layout.waypoint_for(layout.pack_starts[0])).is_equal(RoomGrid.cell_center(Vector2i(5, 1)))
+
+
+func test_waypoint_for_without_waypoints_is_start() -> void:
+	var layout: LevelLayout = LevelLayout.parse(PackedStringArray(["#####", "#PK.#", "#####"]))
+	assert_vector(layout.waypoint_for(layout.pack_starts[0])).is_equal(layout.pack_starts[0])
+
+
+func test_waypoint_for_picks_nearest() -> void:
+	var layout: LevelLayout = LevelLayout.parse(PackedStringArray(["##########", "#Pk.K...k#", "##########"]))
+	assert_vector(layout.waypoint_for(layout.pack_starts[0])).is_equal(RoomGrid.cell_center(Vector2i(2, 1)))
+
+
+func test_parse_reads_new_roster_placements() -> void:
+	var layout: LevelLayout = LevelLayout.parse(PackedStringArray(["#######", "#PulhN#", "#######"]))
+	assert_array(Array(layout.used_enemy_ids())).contains_exactly_in_any_order(["bloater", "lasso", "howler", "nest"])
+
+
+func test_test_level_has_nests_packs_and_full_roster() -> void:
+	var layout: LevelLayout = LevelLayout.parse(PackedStringArray(TestLevel.ROWS))
+	assert_int(layout.pack_starts.size()).is_greater_equal(2)
+	assert_array(Array(layout.used_enemy_ids())).contains(["bloater", "lasso", "howler", "nest"])

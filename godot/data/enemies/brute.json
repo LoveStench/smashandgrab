@@ -8,7 +8,7 @@
 	"knockback_resist": 1.0,
 	"field": "ground",
 	"behaviour": "chase",
-	"variants": 1,
+	"variants": 3,
 	"threat": 3,
 	"gibs": 6,
 	"bulkhead_bash": 4

@@ -1,0 +1,44 @@
+extends GdUnitTestSuite
+
+
+func test_enemy_def_burst_without_radius_reports_it() -> void:
+	var problems: PackedStringArray = EnemyDef.cross_check({ "behaviour": "burst" })
+	assert_array(Array(problems)).contains(["behaviour 'burst' needs 'burst_radius' above 0"])
+
+
+func test_enemy_def_lasso_missing_pull_reports_it() -> void:
+	var problems: PackedStringArray = EnemyDef.cross_check({
+		"behaviour": "lasso", "attack_range": 200.0, "shot_speed": 500.0, "fire_interval": 2.0,
+		"lasso_break_damage": 20.0,
+	})
+	assert_array(Array(problems)).is_equal(["behaviour 'lasso' needs 'lasso_pull' above 0"])
+
+
+func test_enemy_def_howl_zero_charge_reports_it() -> void:
+	var problems: PackedStringArray = EnemyDef.cross_check({
+		"behaviour": "howl", "scream_charge": 0.0, "scream_radius": 300.0,
+	})
+	assert_array(Array(problems)).is_equal(["behaviour 'howl' needs 'scream_charge' above 0"])
+
+
+func test_enemy_def_nest_without_spawn_id_reports_it() -> void:
+	var problems: PackedStringArray = EnemyDef.cross_check({
+		"behaviour": "nest", "nest_spawn_interval": 1.0, "nest_spawn_budget": 5,
+	})
+	assert_array(Array(problems)).is_equal(["behaviour 'nest' needs 'nest_spawn' (an enemy id)"])
+
+
+func test_enemy_def_chase_needs_nothing_extra() -> void:
+	assert_array(Array(EnemyDef.cross_check({ "behaviour": "chase" }))).is_empty()
+
+
+func test_enemy_def_bursts_and_anchored_flags() -> void:
+	assert_bool(TestDefs.enemy({ "behaviour": "burst" }).bursts()).is_true()
+	assert_bool(TestDefs.enemy({ "behaviour": "nest" }).is_anchored()).is_true()
+	assert_bool(TestDefs.enemy().bursts()).is_false()
+	assert_bool(TestDefs.enemy().is_anchored()).is_false()
+
+
+func test_game_data_full_roster_loads() -> void:
+	for id: String in RaidLevel.CREATURES:
+		assert_object(GameData.enemy(id)).is_not_null()

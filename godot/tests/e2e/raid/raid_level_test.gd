@@ -63,7 +63,8 @@ func _press(action: String) -> void:
 
 func test_raid_level_test_level_places_sleepers_and_shows_raid_hud() -> void:
 	await _start([], true)
-	assert_int(_level.swarm.count).is_equal(_level.layout.enemy_positions.size())
+	var pack_members: int = _level.layout.pack_starts.size() * _level.raid_def.pack_size
+	assert_int(_level.swarm.count).is_equal(_level.layout.enemy_positions.size() + pack_members)
 	assert_int(_level.swarm.count).is_greater(150)
 	assert_str(_level.hud().oxygen_text()).starts_with("O2 ")
 	assert_bool(_level.hud().get_node("ThreatGauge").visible).is_true()

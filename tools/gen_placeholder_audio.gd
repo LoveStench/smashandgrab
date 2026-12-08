@@ -1,5 +1,5 @@
 extends SceneTree
-## Synthesises the Stage 1 and 2a placeholder sound effects (status: placeholder in
+## Synthesises the Stage 1 and 2 placeholder sound effects (status: placeholder in
 ## the manifest). 16-bit mono 44.1 kHz WAV, peak-normalised to -1 dBFS.
 ## Deterministic (fixed noise seed): rerunning gives identical files.
 ## Run from the project root:
@@ -91,6 +91,26 @@ func _recipes() -> Dictionary:
 			return _mix(_square(0.06, 1000, 0.03), _sweep(0.06, 2000, 2000, 0.02)),
 		"pod_alarm_end": func() -> PackedFloat32Array:
 			return _sweep(0.35, 900, 500, 0.2),
+		"bloater_burst": func() -> PackedFloat32Array:
+			return _mix(_mix(_noise(0.8, 0.25, 0.35), _sweep(0.8, 90, 25, 0.35)), _delay(_patter(0.6, 16, 0.5), 0.05)),
+		"lasso_throw": func() -> PackedFloat32Array:
+			return _mix(_whoosh(0.16, 0.5, 0.95), _sweep(0.16, 900, 1500, 0.1)),
+		"lasso_grab": func() -> PackedFloat32Array:
+			return _mix(_squelch(0.3, 0.12, 0.6, 30.0), _sweep(0.3, 240, 120, 0.12)),
+		"lasso_break": func() -> PackedFloat32Array:
+			return _mix(_noise(0.12, 0.03, 0.9), _sweep(0.12, 1200, 400, 0.05)),
+		"howler_charge": func() -> PackedFloat32Array:
+			return _mix(_sweep(1.6, 110, 330, 1.2), _squelch(1.6, 1.0, 0.25, 7.0)),
+		"howler_scream": func() -> PackedFloat32Array:
+			return _mix(_mix(_sweep(1.1, 520, 380, 0.6), _sweep(1.1, 780, 560, 0.6)), _noise(1.1, 0.5, 0.6)),
+		"nest_wake": func() -> PackedFloat32Array:
+			return _mix(_squelch(0.7, 0.35, 0.3, 4.0), _sweep(0.7, 60, 90, 0.4)),
+		"nest_spawn": func() -> PackedFloat32Array:
+			return _mix(_squelch(0.25, 0.08, 0.5, 18.0), _sweep(0.25, 140, 80, 0.08)),
+		"nest_destroyed": func() -> PackedFloat32Array:
+			return _mix(_mix(_noise(1.0, 0.35, 0.3), _sweep(1.0, 70, 20, 0.5)), _delay(_patter(0.8, 20, 0.5), 0.1)),
+		"pack_alert": func() -> PackedFloat32Array:
+			return _concat([_squelch(0.15, 0.08, 0.5, 26.0), _mix(_squelch(0.3, 0.15, 0.5, 20.0), _sweep(0.3, 200, 380, 0.15))]),
 		"extraction": func() -> PackedFloat32Array:
 			return _concat([_whoosh(0.3, 0.1, 0.6), _mix(_sweep(1.2, 80, 600, 0.6), _noise(1.2, 0.5, 0.3))]),
 	}

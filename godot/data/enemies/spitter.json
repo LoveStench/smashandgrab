@@ -8,7 +8,7 @@
 	"knockback_resist": 0.2,
 	"field": "ground",
 	"behaviour": "hold_at_range",
-	"variants": 1,
+	"variants": 3,
 	"threat": 0.6,
 	"gibs": 3,
 	"bulkhead_bash": 1,

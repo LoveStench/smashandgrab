@@ -1,5 +1,5 @@
 extends SceneTree
-## Generates the Stage 1 and 2a placeholder sprites (status: placeholder in the
+## Generates the Stage 1 and 2 placeholder sprites (status: placeholder in the
 ## manifest). Deterministic: rerunning gives identical files.
 ## Run from the project root:
 ##   & $env:GODOT_BIN --headless --path godot -s ..\tools\gen_placeholder_art.gd
@@ -45,16 +45,40 @@ const BRUTE := Color("6a3a2a")
 const BRUTE_LIGHT := Color("94583f")
 const BRUTE_DARK := Color("2a120a")
 const PLATE := Color("8a8f9a")
+const PLATE_DARK := Color("4a4f5a")
+const BLISTER := Color("d8cf8c")
+const BLISTER_LIGHT := Color("fff6c0")
+const BLOATER := Color("8a9a5b")
+const BLOATER_LIGHT := Color("b5c27a")
+const BLOATER_DARK := Color("2f3a1a")
+const VEIN := Color("6b2f4f")
+const LASSO := Color("5a3a6a")
+const LASSO_LIGHT := Color("7d5a92")
+const LASSO_DARK := Color("22142a")
+const TENDRIL := Color("a0407a")
+const HOWLER := Color("8f8a80")
+const HOWLER_LIGHT := Color("b9b3a6")
+const HOWLER_DARK := Color("2d2a26")
+const MOUTH := Color("1a0a0a")
+const TOOTH := Color("e8e2d0")
+const NEST := Color("5e2440")
+const NEST_LIGHT := Color("844068")
+const NEST_DARK := Color("1e0814")
+const VARIANTS := 3
 
 
 func _init() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
 	_save(_tiles(), "tiles.png")
 	_save(_player(), "player.png")
-	_save(_swarmer(), "swarmer.png")
-	_save(_spitter(), "spitter.png")
-	_save(_drifter(), "drifter.png")
-	_save(_brute(), "brute.png")
+	_save(_atlas(_swarmer()), "swarmer.png")
+	_save(_atlas(_spitter()), "spitter.png")
+	_save(_atlas(_drifter()), "drifter.png")
+	_save(_atlas(_brute()), "brute.png")
+	_save(_atlas(_bloater()), "bloater.png")
+	_save(_atlas(_lasso()), "lasso.png")
+	_save(_atlas(_howler()), "howler.png")
+	_save(_atlas(_nest()), "nest.png")
 	_save(_enemy_shot(), "enemy_shot.png")
 	_save(_bullet(8, 4, SHOT_RIFLE), "bullet_rifle.png")
 	_save(_bullet(14, 8, SHOT_REVOLVER), "bullet_revolver.png")
@@ -207,6 +231,141 @@ func _brute() -> Image:
 	for side: int in [-1, 1]:
 		image.set_pixel(44, 31 + side * 4 + (1 if side > 0 else 0), EYE)
 		image.set_pixel(45, 31 + side * 4 + (1 if side > 0 else 0), EYE)
+	return image
+
+
+## A creature atlas: its looks-only variants left to right, same silhouette
+## in each (base, plated cyborg crew, blistered experiment).
+func _atlas(base: Image) -> Image:
+	var size: int = base.get_width()
+	var atlas := _blank(size * VARIANTS, size)
+	atlas.blit_rect(base, Rect2i(0, 0, size, size), Vector2i(0, 0))
+	atlas.blit_rect(_plated(base), Rect2i(0, 0, size, size), Vector2i(size, 0))
+	atlas.blit_rect(_blistered(base), Rect2i(0, 0, size, size), Vector2i(size * 2, 0))
+	return atlas
+
+
+## True for an opaque pixel whose four neighbours are opaque too, and that is
+## not an eye: variants only recolour inside the outline.
+func _inside(image: Image, x: int, y: int) -> bool:
+	for p: Vector2i in [Vector2i(x, y), Vector2i(x + 1, y), Vector2i(x - 1, y), Vector2i(x, y + 1), Vector2i(x, y - 1)]:
+		if p.x < 0 or p.y < 0 or p.x >= image.get_width() or p.y >= image.get_height():
+			return false
+		if image.get_pixelv(p).a < 0.5:
+			return false
+	return image.get_pixel(x, y) != EYE
+
+
+## Cyborg crew: banded metal plates riveted over the rear half of the body.
+func _plated(base: Image) -> Image:
+	var image: Image = base.duplicate()
+	var size: int = base.get_width()
+	var band: int = maxi(size / 8, 3)
+	for y: int in size:
+		for x: int in size / 2:
+			if not _inside(base, x, y):
+				continue
+			var seam: bool = x % band == 0
+			image.set_pixel(x, y, PLATE_DARK if seam else PLATE.lerp(base.get_pixel(x, y), 0.35))
+	for y: int in range(band, size, band * 2):
+		for x: int in range(band + 1, size / 2, band):
+			if _inside(base, x, y):
+				image.set_pixel(x, y, OUTLINE)
+	return image
+
+
+## Bio experiment: pale blisters scattered over the body.
+func _blistered(base: Image) -> Image:
+	var image: Image = base.duplicate()
+	var size: int = base.get_width()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7 + size
+	var placed: int = 0
+	var tries: int = 0
+	while placed < size / 5 and tries < 400:
+		tries += 1
+		var x: int = rng.randi_range(1, size - 3)
+		var y: int = rng.randi_range(1, size - 3)
+		if _inside(base, x, y) and _inside(base, x + 1, y + 1):
+			image.fill_rect(Rect2i(x, y, 2, 2), BLISTER)
+			image.set_pixel(x, y, BLISTER_LIGHT)
+			placed += 1
+	return image
+
+
+## Bloater facing +x: a swollen sac of a body on stubby legs, veined, with
+## pale pustules; fat enough to read as "do not let it touch you".
+func _bloater() -> Image:
+	var image := _blank(32, 32)
+	for side: int in [-1, 1]:
+		for k: int in 2:
+			image.fill_rect(Rect2i(18 + k * 5, 15 + side * 12 + (1 if side > 0 else -1), 3, 2), BLOATER_DARK)
+	_disc(image, Vector2(15.5, 15.5), 13.0, BLOATER_DARK)
+	_disc(image, Vector2(15.5, 15.5), 12.0, BLOATER)
+	_disc(image, Vector2(13.5, 14.5), 6.5, BLOATER_LIGHT)
+	for k: int in 5:
+		var angle: float = k * TAU / 5.0 + 0.4
+		for r: int in range(4, 11):
+			image.set_pixelv(Vector2i(Vector2(15.5, 15.5) + Vector2.from_angle(angle + r * 0.08) * r), VEIN)
+	for side: int in [-1, 1]:
+		image.set_pixel(25, 15 + side * 2 + (1 if side > 0 else 0), EYE)
+	return image
+
+
+## Lasso facing +x: a lean body with a coiled tendril arm held at the mouth.
+func _lasso() -> Image:
+	var image := _blank(32, 32)
+	for y: int in 32:
+		for x: int in 32:
+			var d: float = Vector2((x - 13.5) / 9.0, (y - 15.5) / 6.5).length()
+			if d <= 1.0:
+				image.set_pixel(x, y, LASSO_DARK if d > 0.85 else LASSO.lerp(LASSO_LIGHT, 1.0 - d))
+	for k: int in 18:
+		var angle: float = k * TAU / 18.0
+		var r: float = 4.5 - k * 0.12
+		image.set_pixelv(Vector2i(Vector2(25.0, 15.5) + Vector2.from_angle(angle) * r), TENDRIL)
+	image.fill_rect(Rect2i(21, 15, 2, 2), TENDRIL)
+	for side: int in [-1, 1]:
+		image.set_pixel(19, 15 + side * 3 + (1 if side > 0 else 0), EYE)
+		for i: int in 3:
+			image.set_pixel(6 - i, 15 + side * (4 + i) + (1 if side > 0 else 0), LASSO_DARK)
+	return image
+
+
+## Howler facing +x: a gaunt pale body behind a huge open jaw ringed with teeth.
+func _howler() -> Image:
+	var image := _blank(32, 32)
+	_disc(image, Vector2(12.5, 15.5), 8.5, HOWLER_DARK)
+	_disc(image, Vector2(12.5, 15.5), 7.5, HOWLER)
+	_disc(image, Vector2(10.5, 15.5), 3.5, HOWLER_LIGHT)
+	_disc(image, Vector2(21.5, 15.5), 6.5, HOWLER_DARK)
+	_disc(image, Vector2(22.0, 15.5), 5.0, MOUTH)
+	for k: int in 8:
+		var at: Vector2 = Vector2(22.0, 15.5) + Vector2.from_angle(k * TAU / 8.0) * 5.0
+		image.set_pixelv(Vector2i(at), TOOTH)
+	for side: int in [-1, 1]:
+		image.set_pixel(15, 15 + side * 5 + (1 if side > 0 else 0), EYE)
+	return image
+
+
+## Nest, 64x64: a fleshy mound with dark spawning holes and egg sacs.
+func _nest() -> Image:
+	var image := _blank(64, 64)
+	var centre := Vector2(31.5, 31.5)
+	for y: int in 64:
+		for x: int in 64:
+			var offset: Vector2 = Vector2(x, y) - centre
+			var wobble: float = 26.0 + 2.5 * sin(offset.angle() * 5.0) + 1.5 * sin(offset.angle() * 3.0 + 1.0)
+			var d: float = offset.length()
+			if d <= wobble:
+				var edge: bool = d > wobble - 1.5
+				image.set_pixel(x, y, NEST_DARK if edge else NEST.lerp(NEST_LIGHT, clampf(1.0 - d / wobble, 0.0, 1.0)))
+	for hole: Vector2 in [Vector2(22, 24), Vector2(40, 22), Vector2(36, 41), Vector2(20, 40)]:
+		_disc(image, hole, 4.5, NEST_DARK)
+		_disc(image, hole, 3.0, MOUTH)
+	for sac: Vector2 in [Vector2(31, 31), Vector2(28, 34), Vector2(34, 33)]:
+		_disc(image, sac, 2.5, BLISTER)
+		image.set_pixelv(Vector2i(sac) - Vector2i(1, 1), BLISTER_LIGHT)
 	return image
 
 

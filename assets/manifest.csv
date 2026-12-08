@@ -1,7 +1,7 @@
 id,file,kind,source_url,author,licence,date_added,status,where_used
 art_raid_tiles,res://assets/art/raid/tiles.png,tileset,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-06,placeholder,Raid floor A / floor B / wall / gap tiles (sandbox and test level)
 art_raid_player,res://assets/art/raid/player.png,sprite,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-06,placeholder,Raid player
-art_raid_swarmer,res://assets/art/raid/swarmer.png,sprite,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-06,placeholder,Swarmer melee enemy
+art_raid_swarmer,res://assets/art/raid/swarmer.png,sprite,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-06,placeholder,Swarmer melee enemy: atlas of 3 looks-only variants
 art_raid_bullet_rifle,res://assets/art/raid/bullet_rifle.png,projectile,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-06,placeholder,Rifle projectile
 art_raid_bullet_revolver,res://assets/art/raid/bullet_revolver.png,projectile,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-07,placeholder,Revolver projectile
 sfx_rifle_shot,res://assets/audio/raid/rifle_shot.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-06,placeholder,Cue 'rifle_shot' (data/cues.json)
@@ -35,7 +35,21 @@ sfx_pod_alarm_start,res://assets/audio/raid/pod_alarm_start.wav,sfx,tools/gen_pl
 sfx_pod_alarm_tick,res://assets/audio/raid/pod_alarm_tick.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'pod_alarm_tick' (data/cues.json): each second of pod launch
 sfx_pod_alarm_end,res://assets/audio/raid/pod_alarm_end.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'pod_alarm_end' (data/cues.json): pod alarm stops
 sfx_extraction,res://assets/audio/raid/extraction.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'extraction' (data/cues.json): pod launches
-art_raid_spitter,res://assets/art/raid/spitter.png,sprite,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-08,placeholder,Spitter creature (raid)
-art_raid_drifter,res://assets/art/raid/drifter.png,sprite,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-08,placeholder,Drifter flyer creature (manta ray) and its shadow (raid)
-art_raid_brute,res://assets/art/raid/brute.png,sprite,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-08,placeholder,Brute creature 64x64 (raid)
+art_raid_spitter,res://assets/art/raid/spitter.png,sprite,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-08,placeholder,Spitter creature (raid): atlas of 3 looks-only variants
+art_raid_drifter,res://assets/art/raid/drifter.png,sprite,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-08,placeholder,Drifter flyer creature (manta ray) and its shadow (raid): atlas of 3 looks-only variants
+art_raid_brute,res://assets/art/raid/brute.png,sprite,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-08,placeholder,Brute creature 64x64 (raid): atlas of 3 looks-only variants
 art_raid_enemy_shot,res://assets/art/raid/enemy_shot.png,projectile,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-08,placeholder,Enemy shot in reserved magenta (raid)
+sfx_bloater_burst,res://assets/audio/raid/bloater_burst.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'bloater_burst' (data/cues.json): a bloater bursts (contact or death)
+sfx_lasso_throw,res://assets/audio/raid/lasso_throw.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'lasso_throw' (data/cues.json): a lasso throws its tendril (the only warning)
+sfx_lasso_grab,res://assets/audio/raid/lasso_grab.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'lasso_grab' (data/cues.json): a tendril grabs the player
+sfx_lasso_break,res://assets/audio/raid/lasso_break.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'lasso_break' (data/cues.json): a grab breaks (dash; damage; lasso dies)
+sfx_howler_charge,res://assets/audio/raid/howler_charge.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'howler_charge' (data/cues.json): a howler's scream passes 60% charge
+sfx_howler_scream,res://assets/audio/raid/howler_scream.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'howler_scream' (data/cues.json): a howler screams (threat up; nests woken)
+sfx_nest_wake,res://assets/audio/raid/nest_wake.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'nest_wake' (data/cues.json): a nest becomes active
+sfx_nest_spawn,res://assets/audio/raid/nest_spawn.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'nest_spawn' (data/cues.json): a nest spits a round of creatures
+sfx_nest_destroyed,res://assets/audio/raid/nest_destroyed.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'nest_destroyed' (data/cues.json): a nest is destroyed
+sfx_pack_alert,res://assets/audio/raid/pack_alert.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'pack_alert' (data/cues.json): a roaming pack is alerted
+art_raid_bloater,res://assets/art/raid/bloater.png,sprite,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-08,placeholder,Bloater creature atlas: 3 looks-only variants (raid)
+art_raid_lasso,res://assets/art/raid/lasso.png,sprite,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-08,placeholder,Lasso creature atlas: 3 looks-only variants (raid)
+art_raid_howler,res://assets/art/raid/howler.png,sprite,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-08,placeholder,Howler creature atlas: 3 looks-only variants (raid)
+art_raid_nest,res://assets/art/raid/nest.png,sprite,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-08,placeholder,Nest atlas 64px frames: 3 looks-only variants (raid)

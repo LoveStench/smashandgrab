@@ -1,10 +1,11 @@
 class_name RaidLevel
 extends Node2D
-## Stage 2a test level: one full raid in the hand-made TestLevel (throwaway;
-## real levels come from chunks in Stage 4). Walk in from the dock, fight,
-## close bulkheads, watch the threat thermometer and the oxygen, and extract
-## from a pod, or die. Owns the simulations and steps them in a fixed order
-## each physics tick; the rules live in RaidRun, Bulkheads and the sims.
+## Stage 2 test level: one full raid in the hand-made TestLevel (throwaway;
+## real levels come from chunks in Stage 4). Walk in from the dock, fight the
+## full roster, nests and roaming packs, close bulkheads, watch the threat
+## thermometer and the oxygen, and extract from a pod, or die. Owns the
+## simulations and steps them in a fixed order each physics tick; the rules
+## live in RaidRun, Bulkheads, CreatureDirector and the sims.
 ## F1/F2 change a debug population of awake mixed enemies; F3 tuning.
 
 signal run_ended(outcome: String)
@@ -22,13 +23,22 @@ const TILE_FLOOR_B := Vector2i(1, 0)
 const TILE_WALL := Vector2i(2, 0)
 const TILE_GAP := Vector2i(3, 0)
 ## Every creature this level can hold; type index = position here.
-const CREATURES: Array[String] = ["swarmer", "spitter", "drifter", "brute"]
+const CREATURES: Array[String] = [
+	"swarmer", "spitter", "drifter", "brute", "bloater", "lasso", "howler", "nest",
+]
 ## Horde angered and the debug population draw from these, by weight.
-const HORDE_MIX: Array[String] = ["swarmer", "swarmer", "swarmer", "swarmer", "drifter"]
+const HORDE_MIX: Array[String] = [
+	"swarmer", "swarmer", "swarmer", "swarmer", "swarmer", "swarmer", "drifter", "drifter", "bloater",
+]
 const DEBUG_MIX: Array[String] = [
 	"swarmer", "swarmer", "swarmer", "swarmer", "swarmer", "swarmer", "swarmer",
-	"swarmer", "swarmer", "swarmer", "swarmer", "swarmer", "spitter", "spitter",
-	"spitter", "drifter", "drifter", "drifter", "drifter", "brute",
+	"swarmer", "swarmer", "swarmer", "swarmer", "spitter", "spitter", "spitter",
+	"drifter", "drifter", "drifter", "bloater", "bloater", "lasso", "howler", "brute",
+]
+## Formation of a roaming pack round its start (cells), filled in order.
+const PACK_FORMATION: Array[Vector2] = [
+	Vector2(0, 0), Vector2(0.7, 0), Vector2(0, 0.7), Vector2(0.7, 0.7),
+	Vector2(-0.7, 0), Vector2(0, -0.7), Vector2(-0.7, -0.7), Vector2(0.7, -0.7),
 ]
 const HALF_SCREEN := Vector2(480, 270)
 
@@ -51,7 +61,7 @@ var raid_def: RaidDef
 var swarm: SwarmSim
 var projectiles: ProjectileSim
 var shots: EnemyShotSim
-var ranged: RangedBehaviour
+var director: CreatureDirector
 var bulkheads: Bulkheads
 var run: RaidRun
 var feel: FeelDef
@@ -62,7 +72,6 @@ var view_usec: int = 0
 
 var _rng := RandomNumberGenerator.new()
 var _type_of: Dictionary[String, int] = { }
-var _footfalls := Footfalls.new()
 var _hitstop := Hitstop.new()
 var _sim_accum_usec: int = 0
 var _toggle_requested: bool = false
@@ -75,6 +84,8 @@ var _ended: bool = false
 @onready var _swarm_view: SwarmTypeViews = $Swarm
 @onready var _projectile_view: Node2D = $Projectiles
 @onready var _enemy_shot_view: EnemyShotView = $EnemyShots
+@onready var _lasso_view: LassoView = $Lasso
+@onready var _howler_view: HowlerView = $Howlers
 @onready var _bulkhead_view: BulkheadView = $Bulkheads
 @onready var _pod_view: PodView = $Pods
 @onready var _effects: Node2D = $Effects
@@ -101,6 +112,7 @@ func _ready() -> void:
 	_set_camera_limits()
 	if place_sleepers:
 		_place_sleepers()
+		_place_packs()
 	_update_hud()
 
 
@@ -127,6 +139,14 @@ func swarm_view() -> SwarmTypeViews:
 	return _swarm_view
 
 
+func lasso_view() -> LassoView:
+	return _lasso_view
+
+
+func howler_view() -> HowlerView:
+	return _howler_view
+
+
 func _physics_process(delta: float) -> void:
 	if _hitstop.tick(delta) or _ended:
 		return
@@ -135,8 +155,10 @@ func _physics_process(delta: float) -> void:
 	player.physics_tick(delta, grid, swarm, projectiles)
 	_tick_bulkheads()
 	fields.update(RoomGrid.world_to_cell(player.position))
+	director.before_swarm(delta, player.position, run.threat)
 	_step_enemies(delta)
 	projectiles.step(delta, grid, swarm)
+	_hurt(director.on_deaths(player.position, player.state.def.radius), "bloater")
 	_hurt(run.tick(delta, player.position), "oxygen")
 	_spawn_horde(delta)
 	_top_up_debug()
@@ -153,6 +175,8 @@ func _process(delta: float) -> void:
 	_swarm_view.sync(swarm)
 	_projectile_view.sync(projectiles)
 	_enemy_shot_view.sync(shots)
+	_lasso_view.sync(swarm, director.lasso, player.position)
+	_howler_view.sync(swarm, delta)
 	_bulkhead_view.sync(bulkheads, bulkheads.nearest(player.position, raid_def.bulkhead_reach))
 	_pod_view.sync(run.pods, raid_def.pod_radius, delta)
 	_step_gore(delta)
@@ -177,6 +201,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _build_sims() -> void:
 	swarm = SwarmSim.new(GameData.enemy(CREATURES[0]), MAX_ENEMIES, grid.size_pixels())
+	swarm.variant_seed = rng_seed
 	_type_of[CREATURES[0]] = 0
 	var textures: Array[Texture2D] = [_creature_texture(CREATURES[0])]
 	for id: String in CREATURES.slice(1):
@@ -186,7 +211,7 @@ func _build_sims() -> void:
 	projectiles = ProjectileSim.new(MAX_PROJECTILES)
 	shots = EnemyShotSim.new(MAX_ENEMY_SHOTS)
 	_enemy_shot_view.setup(MAX_ENEMY_SHOTS)
-	ranged = RangedBehaviour.new()
+	director = CreatureDirector.new(swarm, grid, raid_def, _type_of, rng_seed)
 	bulkheads = Bulkheads.new(grid, raid_def, layout.bulkheads)
 	run = RaidRun.new(raid_def, layout.pods, rng_seed)
 	fields = FieldPair.new(grid, raid_def.field_box())
@@ -210,6 +235,22 @@ func _paint_floor() -> void:
 			_floor.set_cell(cell, 0, tile)
 
 
+## Each 'K' start gets a sleeping pack in formation, patrolling to its 'k'.
+func _place_packs() -> void:
+	var type: int = _type_of.get(raid_def.pack_creature, 0)
+	for start: Vector2 in layout.pack_starts:
+		var ids := PackedInt32Array()
+		var offsets := PackedVector2Array()
+		for k: int in mini(raid_def.pack_size, PACK_FORMATION.size()):
+			var offset: Vector2 = PACK_FORMATION[k] * RoomGrid.TILE
+			var i: int = swarm.spawn(start + offset, type, false)
+			if i >= 0:
+				ids.append(swarm.ids[i])
+				offsets.append(offset)
+		director.packs.add(ids, offsets, start, layout.waypoint_for(start))
+	swarm.reindex()
+
+
 func _place_sleepers() -> void:
 	for k: int in layout.enemy_positions.size():
 		var id: String = layout.enemy_ids[k]
@@ -226,12 +267,13 @@ func _setup_feel() -> void:
 	_effects.melee_def = player.melee.def
 	_effects.feel = feel
 	_effects.set_lifetime(&"spitter_windup", swarm.def_of_type(_type_of["spitter"]).windup)
+	_effects.blast_radius = swarm.def_of_type(_type_of["bloater"]).burst_radius
 	gore = GoreSim.new(feel, MAX_DROPLETS, MAX_STAINS, rng_seed)
 	_gore_stains.setup(grid.size_pixels())
 	_gore_droplets.setup(MAX_DROPLETS)
 	var gib_textures: Array[Texture2D] = []
 	for t: int in swarm.type_count():
-		gib_textures.append(_swarm_view.texture_of(t))
+		gib_textures.append(SpriteBatch.base_frame(_swarm_view.texture_of(t)))
 	_gibs.textures = gib_textures
 	_gore_stains.gib_textures = gib_textures
 
@@ -282,8 +324,11 @@ func _tick_bulkheads() -> void:
 
 func _step_enemies(delta: float) -> void:
 	swarm.agro_radius = raid_def.agro_radius * run.agro_scale()
-	ranged.step(swarm, grid, delta, player.position, shots)
 	var radius: float = player.state.def.radius
+	var dashing: bool = player.state.is_dashing()
+	var pull: Vector2 = director.think(delta, player.position, radius, dashing, shots, _screen_rect(), run.threat)
+	if pull != Vector2.ZERO and not player.state.is_dead():
+		player.position = GridMover.move(grid, player.position, pull, radius)
 	_hurt(swarm.step(delta, grid, fields.ground, player.position, radius, fields.air), "swarm")
 	for k: int in swarm.bash_cells.size():
 		bulkheads.damage(bulkheads.index_at(swarm.bash_cells[k]), swarm.bash_damage[k])
@@ -356,16 +401,10 @@ func _emit_combat_cues() -> void:
 func _emit_creature_cues(delta: float) -> void:
 	for at: Vector2 in swarm.woke:
 		CueBus.play(&"enemy_aggro", at)
-	for at: Vector2 in ranged.windups:
-		CueBus.play(&"spitter_windup", at)
-	for at: Vector2 in ranged.shots:
-		CueBus.play(&"spitter_shot", at)
 	for at: Vector2 in shots.wall_hits:
 		CueBus.play(&"enemy_shot_wall", at)
-	for at: Vector2 in _footfalls.tick(delta, swarm, _type_of["brute"], _screen_rect()):
-		CueBus.play(&"brute_footfall", at)
+	director.emit_cues(delta, _screen_rect())
 	swarm.woke.clear()
-	ranged.clear_events()
 	shots.wall_hits.clear()
 	shots.player_hits.clear()
 
