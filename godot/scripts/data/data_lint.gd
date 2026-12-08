@@ -29,10 +29,14 @@ static func _lint_file(root: String, path: String, errors: PackedStringArray) ->
 		_check_player_refs(root, path, data, errors)
 	elif relative == "feel.json":
 		_add(errors, path, DataSchema.validate(data, FeelDef.SCHEMA))
+	elif relative == "raid.json":
+		_add(errors, path, DataSchema.validate(data, RaidDef.SCHEMA))
 	elif relative == "cues.json":
 		_lint_cues(path, data, errors)
 	elif FOLDER_SCHEMAS.has(folder):
 		_add(errors, path, DataSchema.validate(data, FOLDER_SCHEMAS[folder]))
+		if folder == "enemies":
+			_add(errors, path, EnemyDef.cross_check(data))
 		if data.get("id", "") != relative.get_file().get_basename():
 			errors.append("%s: id '%s' must match the file name" % [path, data.get("id", "")])
 	else:

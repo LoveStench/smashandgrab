@@ -66,3 +66,24 @@ func test_apply_converts_json_floats_for_int_properties() -> void:
 	var def: WeaponDef = WeaponDef.from_dict({ "ammo_per_shot": 2.0 })
 	assert_int(typeof(def.ammo_per_shot)).is_equal(TYPE_INT)
 	assert_int(def.ammo_per_shot).is_equal(2)
+
+
+const ENUM_SCHEMA := { "mode": { "type": TYPE_STRING, "values": ["a", "b"] } }
+
+
+func test_validate_string_in_allowed_values_is_fine() -> void:
+	assert_array(Array(DataSchema.validate({ "mode": "b" }, ENUM_SCHEMA))).is_empty()
+
+
+func test_validate_string_outside_allowed_values_lists_them() -> void:
+	assert_str(DataSchema.validate({ "mode": "c" }, ENUM_SCHEMA)[0]).contains(
+		"must be one of a, b (got 'c')"
+	)
+
+
+func test_enemy_cross_check_chase_needs_no_ranged_fields() -> void:
+	assert_array(Array(EnemyDef.cross_check({ "behaviour": "chase" }))).is_empty()
+
+
+func test_enemy_cross_check_ranged_missing_fields_reports_each() -> void:
+	assert_int(EnemyDef.cross_check({ "behaviour": "hold_at_range" }).size()).is_equal(4)

@@ -17,6 +17,14 @@ const SIZES := {
 }
 
 
+func before() -> void:
+	ScreenshotWindow.raise()
+
+
+func after() -> void:
+	ScreenshotWindow.release()
+
+
 func test_game_screen_screenshots_saved_for_each_resolution() -> void:
 	for label: String in SIZES:
 		var path: String = _out("game_screen_%s.png" % label)

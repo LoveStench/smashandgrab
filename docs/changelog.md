@@ -2,6 +2,19 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
+## Stage 2a: raid systems (playtest pending, branch `stage/02a-raid-systems`)
+- Teal two-tone blood and creature gibs; reserved raid palette (magenta enemy fire, red angered vignette, amber threat warning, cyan oxygen, teal bulkheads) with hue-gap tests.
+- One swarm with a creature type column; spitter (holds at range, line of sight, 0.5 s wind-up tell, slow magenta shot), drifter (flyer on the air field, crosses gaps, floor shadow) and brute (64px, 400 HP, bashes bulkheads x4, footfalls). Each creature draws as one MultiMesh.
+- Ground and air flow fields bounded to a 60x40 box (data), rebuilt on different ticks; gaps block walkers only; closed bulkheads are costed field cells.
+- Agro and sleepers: placed enemies sleep until within agro range or hurt, then chase for good; the pod alarm widens agro.
+- Bulkheads: F toggles the nearest, refused if anything stands in the doorway; enemies bash closed ones down; HP bar and F prompt.
+- Threat thermometer (starts at 25%, warning at 75%, angered at 90%); horde angered spawns ramp off screen inside the field box, with a pulsing red vignette and banner.
+- Oxygen countdown (6 min), low warning, one-second damage pulses at zero.
+- Escape pods: 10 s launch timer that pauses when you leave, alarm that lingers 4 s; extraction, run end panel (E to raid again) and a dev run log (`user://run_log.csv`).
+- Throwaway hand-made test level (`scenes/raid/raid_level.tscn`, layout as text rows in `scripts/levels/test_level.gd`); the game now starts there. The Stage 1 sandbox stays for its tests and probe.
+- 18 new placeholder sounds and 4 sprites plus a gap tile, all in the manifest and bibles.
+- Perf: 300 mixed enemies at 3.7 ms sim p95 / 4.4 ms game CPU p95 on the throttled profile.
+
 ## Stage 1: raid sandbox (done, tag `stage-01`)
 - Raid sandbox scene: 60x34 test room, player (WASD, mouse aim, dash), rifle with an ammo pool, pistol fallback, punch with knockback, swarm of melee swarmers, HUD, debug population keys (F1/F2).
 - Swarm runs as packed arrays: shared ground flow field, sorted-key spatial hash, overlap separation with crowd damping, one MultiMesh draw.

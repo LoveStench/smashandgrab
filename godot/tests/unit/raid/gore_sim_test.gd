@@ -201,3 +201,52 @@ func test_gore_droplet_hitting_wall_splashes_bigger_blob_on_wall() -> void:
 		var start: Vector2 = gore.stain_positions[i]
 		if _grid.is_solid_at(start) and gore.stain_ends[i] == start:
 			assert_float(gore.stain_sizes[i]).is_greater_equal(GoreSim.WALL_SPLASH)
+
+
+func test_gore_burst_throws_requested_gibs() -> void:
+	var gore := GoreSim.new(_feel(), 64, 256)
+	gore.burst(Vector2(400, 300), Vector2.RIGHT, 3, 1)
+	assert_int(gore.gib_count).is_equal(3)
+	assert_int(gore.gib_sources[0]).is_equal(1)
+
+
+func test_gore_burst_zero_gibs_throws_none() -> void:
+	var gore := GoreSim.new(_feel(), 64, 256)
+	gore.burst(Vector2(400, 300), Vector2.RIGHT)
+	assert_int(gore.gib_count).is_equal(0)
+
+
+func test_gore_gib_pool_full_drops_extra() -> void:
+	var gore := GoreSim.new(_feel(), 64, 256, 0, 4)
+	gore.burst(Vector2(400, 300), Vector2.RIGHT, 3)
+	gore.burst(Vector2(400, 300), Vector2.RIGHT, 3)
+	assert_int(gore.gib_count).is_equal(4)
+
+
+func test_gore_gibs_land_and_are_reported_for_the_canvas() -> void:
+	var gore := GoreSim.new(_feel(), 64, 256)
+	gore.burst(Vector2(400, 300), Vector2.RIGHT, 2)
+	_run(gore, 40)
+	assert_int(gore.gib_count).is_equal(0)
+	assert_int(gore.gib_landed_positions.size()).is_equal(2)
+
+
+func test_gore_gibs_fly_along_hit_direction() -> void:
+	var gore := GoreSim.new(_feel(), 64, 256)
+	gore.burst(Vector2(400, 300), Vector2.RIGHT, 4)
+	_run(gore, 5)
+	for i: int in gore.gib_count:
+		assert_float(gore.gib_positions[i].x).is_greater(400.0)
+
+
+func test_gore_gib_stops_at_wall() -> void:
+	var gore := GoreSim.new(_feel({ "gore_flight_time": 2.0, "gore_speed": 900.0 }), 64, 256)
+	gore.burst(Vector2(900, 300), Vector2.RIGHT, 1) # Right wall starts at x = 928.
+	_run(gore, 60)
+	assert_float(gore.gib_landed_positions[0].x).is_less(928.0)
+
+
+func test_gore_gib_regions_stay_inside_the_sprite() -> void:
+	var size := Vector2(32, 32)
+	for region: int in GoreSim.GIB_REGIONS:
+		assert_bool(Rect2(Vector2.ZERO, size).encloses(GoreSim.gib_region(size, region))).is_true()

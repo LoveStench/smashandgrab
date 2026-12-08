@@ -1,14 +1,28 @@
 extends CanvasLayer
-## Stage 1 sandbox HUD: health, current weapon and ammo, a centre message
-## (out of ammo, down) and a debug line. Placeholder text; final HUD art is
-## made in-house later (see art bible).
+## Raid HUD: health, current weapon and ammo, a centre message (out of
+## ammo, down) and a debug line; in a raid also the threat thermometer,
+## oxygen, the pod launch timer, the horde-angered banner and vignette, and
+## the run end panel (those stay hidden in the sandbox). Placeholder text;
+## final HUD art is made in-house later (see art bible).
+
+const OXYGEN_BLINK_HZ := 2.0
 
 @onready var _health: Label = $Health
 @onready var _weapon: Label = $Weapon
 @onready var _message: Label = $Message
 @onready var _debug: Label = $Debug
+@onready var _gauge: ThreatGauge = $ThreatGauge
+@onready var _threat_label: Label = $ThreatLabel
+@onready var _oxygen: Label = $Oxygen
+@onready var _pod: Label = $Pod
+@onready var _banner: Label = $Banner
+@onready var _vignette: AngeredVignette = $Vignette
+@onready var _run_end: PanelContainer = $RunEnd
+@onready var _run_end_text: Label = $RunEnd/Text
 
 var _message_time: float = 0.0
+var _oxygen_low: bool = false
+var _time: float = 0.0
 
 
 func set_health(health: float, max_health: float) -> void:
@@ -29,12 +43,70 @@ func show_message(text: String, seconds: float) -> void:
 	_message_time = seconds
 
 
+func set_threat(value: float, warning: float, angered: float) -> void:
+	_gauge.visible = true
+	_threat_label.visible = true
+	_gauge.set_threat(value / ThreatMeter.FULL, warning / ThreatMeter.FULL, angered / ThreatMeter.FULL)
+
+
+func set_oxygen(seconds_left: float, low: bool) -> void:
+	_oxygen.visible = true
+	_oxygen_low = low
+	var whole: int = ceili(seconds_left)
+	_oxygen.text = "O2 %d:%02d" % [whole / 60, whole % 60]
+
+
+## Seconds left on the pod being launched, or negative to hide the timer.
+func set_pod(seconds_left: float) -> void:
+	_pod.visible = seconds_left >= 0.0
+	if _pod.visible:
+		_pod.text = "LAUNCH %.1f" % seconds_left
+
+
+func set_angered(on: bool) -> void:
+	_banner.visible = on
+	_vignette.set_active(on)
+
+
+func show_run_end(text: String) -> void:
+	_run_end_text.text = text
+	_run_end.visible = true
+
+
+func banner_visible() -> bool:
+	return _banner.visible
+
+
+func vignette_active() -> bool:
+	return _vignette.active
+
+
+func oxygen_text() -> String:
+	return _oxygen.text if _oxygen.visible else ""
+
+
+func pod_text() -> String:
+	return _pod.text if _pod.visible else ""
+
+
+func run_end_text() -> String:
+	return _run_end_text.text if _run_end.visible else ""
+
+
 func message_text() -> String:
 	return _message.text if _message.visible else ""
 
 
 func _process(delta: float) -> void:
+	_time += delta
+	_blink_oxygen()
 	if _message_time > 0.0:
 		_message_time -= delta
 		if _message_time <= 0.0:
 			_message.visible = false
+
+
+func _blink_oxygen() -> void:
+	var dim: bool = _oxygen_low and fmod(_time * OXYGEN_BLINK_HZ, 1.0) < 0.5
+	_oxygen.modulate = Color(1, 1, 1, 0.35) if dim else Color.WHITE
+	_banner.modulate.a = 0.6 + 0.4 * sin(_time * TAU * AngeredVignette.PULSE_HZ)

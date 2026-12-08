@@ -1,0 +1,71 @@
+class_name RaidDef
+extends RefCounted
+## Raid rules from data/raid.json: agro, flow-field box, bulkheads, threat
+## thermometer and horde angered, oxygen, escape pods. Tuned live (F3).
+
+const SCHEMA := {
+	"agro_radius": { "type": TYPE_FLOAT, "min": 32.0, "max": 1600.0 },
+	"alarm_agro_scale": { "type": TYPE_FLOAT, "min": 1.0, "max": 4.0 },
+	"field_box_width": { "type": TYPE_INT, "min": 16.0, "max": 400.0 },
+	"field_box_height": { "type": TYPE_INT, "min": 16.0, "max": 400.0 },
+	"bulkhead_hp": { "type": TYPE_FLOAT, "min": 1.0, "max": 5000.0 },
+	"bulkhead_cost_per_hp": { "type": TYPE_FLOAT, "min": 0.0, "max": 1.0 },
+	"bulkhead_reach": { "type": TYPE_FLOAT, "min": 16.0, "max": 256.0 },
+	"threat_start": { "type": TYPE_FLOAT, "min": 0.0, "max": 100.0 },
+	"threat_angered": { "type": TYPE_FLOAT, "min": 1.0, "max": 100.0 },
+	"threat_warning": { "type": TYPE_FLOAT, "min": 0.0, "max": 100.0 },
+	"horde_spawn_rate": { "type": TYPE_FLOAT, "min": 0.0, "max": 60.0 },
+	"horde_ramp_seconds": { "type": TYPE_FLOAT, "min": 1.0, "max": 120.0 },
+	"horde_max_rate": { "type": TYPE_FLOAT, "min": 0.0, "max": 120.0 },
+	"oxygen_seconds": { "type": TYPE_FLOAT, "min": 10.0, "max": 3600.0 },
+	"oxygen_low_seconds": { "type": TYPE_FLOAT, "min": 0.0, "max": 600.0 },
+	"oxygen_damage_per_second": { "type": TYPE_FLOAT, "min": 0.0, "max": 100.0 },
+	"pod_seconds": { "type": TYPE_FLOAT, "min": 1.0, "max": 60.0 },
+	"pod_radius": { "type": TYPE_FLOAT, "min": 16.0, "max": 256.0 },
+	"alarm_linger": { "type": TYPE_FLOAT, "min": 0.0, "max": 30.0 },
+}
+
+## Sleeping enemies wake within this distance (pixels); the pod alarm scales it.
+var agro_radius: float = 480.0
+var alarm_agro_scale: float = 1.5
+## Flow fields search a box this many cells wide and high round the player.
+var field_box_width: int = 60
+var field_box_height: int = 40
+var bulkhead_hp: float = 300.0
+## A closed bulkhead costs the flow fields 1 + hp * this many cells of detour.
+var bulkhead_cost_per_hp: float = 0.04
+## F reaches bulkheads within this many pixels.
+var bulkhead_reach: float = 64.0
+## Thermometer fill at the start of a raid (0-100; set by the target later).
+var threat_start: float = 25.0
+## Past this fill the horde is angered.
+var threat_angered: float = 90.0
+## Crossing this fill plays the warning cue once (the line drawn on the meter is threat_angered).
+var threat_warning: float = 75.0
+## Horde angered spawns per second at first, doubling every ramp seconds, up to the max.
+var horde_spawn_rate: float = 2.0
+var horde_ramp_seconds: float = 15.0
+var horde_max_rate: float = 24.0
+var oxygen_seconds: float = 360.0
+var oxygen_low_seconds: float = 60.0
+var oxygen_damage_per_second: float = 4.0
+## Seconds standing in a pod zone to launch, and the zone's radius.
+var pod_seconds: float = 10.0
+var pod_radius: float = 48.0
+## The alarm keeps going this long after you leave a pod zone.
+var alarm_linger: float = 4.0
+
+
+static func from_dict(data: Dictionary) -> RaidDef:
+	var def := RaidDef.new()
+	DataSchema.apply(def, data)
+	return def
+
+
+func field_box() -> Vector2i:
+	return Vector2i(field_box_width, field_box_height)
+
+
+## Field cost of a closed bulkhead with `hp` left.
+func bulkhead_cost(hp: float) -> int:
+	return clampi(1 + roundi(hp * bulkhead_cost_per_hp), 1, 255)

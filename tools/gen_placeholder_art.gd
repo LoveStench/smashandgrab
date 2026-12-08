@@ -1,5 +1,5 @@
 extends SceneTree
-## Generates the Stage 1 placeholder sprites (status: placeholder in the
+## Generates the Stage 1 and 2a placeholder sprites (status: placeholder in the
 ## manifest). Deterministic: rerunning gives identical files.
 ## Run from the project root:
 ##   & $env:GODOT_BIN --headless --path godot -s ..\tools\gen_placeholder_art.gd
@@ -28,6 +28,23 @@ const EYE := Color("ffd23f")
 const SHOT_CORE := Color("fff6c8")
 const SHOT_RIFLE := Color("ffcc33")
 const SHOT_REVOLVER := Color("ff8a1e")
+const ENEMY_FIRE := Color("ff3df2") ## RaidPalette.ENEMY_FIRE (reserved).
+const ENEMY_FIRE_CORE := Color("ffffff")
+const GAP_DEEP := Color("06070a")
+const GAP_EDGE := Color("1a1c24")
+const GAP_LIP := Color("5a6070")
+const SPITTER := Color("5d6a2c")
+const SPITTER_LIGHT := Color("8a9a44")
+const SPITTER_DARK := Color("232a0e")
+const SAC := Color("c25bb8")
+const DRIFTER := Color("4a5a7a")
+const DRIFTER_LIGHT := Color("7488b0")
+const DRIFTER_DARK := Color("182030")
+const MEMBRANE := Color("9aa8c8", 0.75)
+const BRUTE := Color("6a3a2a")
+const BRUTE_LIGHT := Color("94583f")
+const BRUTE_DARK := Color("2a120a")
+const PLATE := Color("8a8f9a")
 
 
 func _init() -> void:
@@ -35,6 +52,10 @@ func _init() -> void:
 	_save(_tiles(), "tiles.png")
 	_save(_player(), "player.png")
 	_save(_swarmer(), "swarmer.png")
+	_save(_spitter(), "spitter.png")
+	_save(_drifter(), "drifter.png")
+	_save(_brute(), "brute.png")
+	_save(_enemy_shot(), "enemy_shot.png")
 	_save(_bullet(8, 4, SHOT_RIFLE), "bullet_rifle.png")
 	_save(_bullet(14, 8, SHOT_REVOLVER), "bullet_revolver.png")
 	print("placeholder art written to ", OUT)
@@ -51,13 +72,23 @@ func _blank(w: int, h: int) -> Image:
 	return image
 
 
-## Floor A, floor B and wall, 32x32 each, left to right.
+## Floor A, floor B, wall and gap (hull tear), 32x32 each, left to right.
 func _tiles() -> Image:
-	var image := _blank(96, 32)
+	var image := _blank(128, 32)
 	_floor(image, 0, FLOOR_A)
 	_floor(image, 32, FLOOR_B)
 	_wall(image, 64)
+	_gap(image, 96)
 	return image
+
+
+## A drop into the dark: black pit with a lit lip and broken-edge flecks.
+func _gap(image: Image, ox: int) -> void:
+	image.fill_rect(Rect2i(ox, 0, 32, 32), GAP_EDGE)
+	image.fill_rect(Rect2i(ox + 3, 3, 26, 26), GAP_DEEP)
+	for i: int in 8:
+		image.set_pixel(ox + 2 + i * 4, 1 + (i % 2), GAP_LIP)
+		image.set_pixel(ox + 1 + (i % 2), 2 + i * 4, GAP_LIP)
 
 
 func _floor(image: Image, ox: int, base: Color) -> void:
@@ -104,6 +135,61 @@ func _swarmer() -> Image:
 		image.set_pixel(19, 15 + side * 3 + (1 if side > 0 else 0), EYE)
 		for i: int in 3:
 			image.set_pixel(7 - i, 15 + side * (5 + i) + (1 if side > 0 else 0), FLESH_DARK)
+	return image
+
+
+## Ranged creature facing +x: squat body, swollen spit sac at the mouth.
+func _spitter() -> Image:
+	var image := _blank(32, 32)
+	_disc(image, Vector2(13.5, 15.5), 9.5, SPITTER_DARK)
+	_disc(image, Vector2(13.5, 15.5), 8.5, SPITTER)
+	_disc(image, Vector2(11.5, 15.5), 4.0, SPITTER_LIGHT)
+	_disc(image, Vector2(22.5, 15.5), 4.5, SPITTER_DARK)
+	_disc(image, Vector2(22.5, 15.5), 3.5, SAC)
+	for side: int in [-1, 1]:
+		image.set_pixel(18, 15 + side * 5 + (1 if side > 0 else 0), EYE)
+		for i: int in 4:
+			image.set_pixel(8 - i, 15 + side * (7 + i / 2) + (1 if side > 0 else 0), SPITTER_DARK)
+	return image
+
+
+## Flyer facing +x: small body between two wide membrane wings.
+func _drifter() -> Image:
+	var image := _blank(32, 32)
+	for side: int in [-1, 1]:
+		for i: int in 10:
+			var y: int = 15 + side * (3 + i) + (1 if side > 0 else 0)
+			image.fill_rect(Rect2i(9 + i / 3, y, 10 - i / 2, 1), MEMBRANE)
+		image.set_pixel(19, 15 + side * 2 + (1 if side > 0 else 0), EYE)
+	_disc(image, Vector2(15.5, 15.5), 5.0, DRIFTER_DARK)
+	_disc(image, Vector2(15.5, 15.5), 4.0, DRIFTER)
+	_disc(image, Vector2(14.5, 15.5), 2.0, DRIFTER_LIGHT)
+	return image
+
+
+## Heavy creature facing +x, 64x64: big hunched body, armour plates, fists.
+func _brute() -> Image:
+	var image := _blank(64, 64)
+	for side: int in [-1, 1]:
+		_disc(image, Vector2(40.5, 31.5 + side * 15.0), 7.5, BRUTE_DARK)
+		_disc(image, Vector2(40.5, 31.5 + side * 15.0), 6.5, BRUTE_LIGHT)
+	_disc(image, Vector2(28.5, 31.5), 19.5, BRUTE_DARK)
+	_disc(image, Vector2(28.5, 31.5), 18.5, BRUTE)
+	_disc(image, Vector2(24.5, 31.5), 9.0, BRUTE_LIGHT)
+	for k: int in 3:
+		image.fill_rect(Rect2i(14 + k * 8, 20, 5, 24), PLATE)
+		image.fill_rect(Rect2i(14 + k * 8, 20, 5, 1), OUTLINE)
+	for side: int in [-1, 1]:
+		image.set_pixel(44, 31 + side * 4 + (1 if side > 0 else 0), EYE)
+		image.set_pixel(45, 31 + side * 4 + (1 if side > 0 else 0), EYE)
+	return image
+
+
+## Enemy shot, 8x8: reserved magenta glow round a white core.
+func _enemy_shot() -> Image:
+	var image := _blank(8, 8)
+	_disc(image, Vector2(3.5, 3.5), 3.6, ENEMY_FIRE)
+	_disc(image, Vector2(3.5, 3.5), 1.6, ENEMY_FIRE_CORE)
 	return image
 
 

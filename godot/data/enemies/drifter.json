@@ -1,0 +1,15 @@
+{
+	"id": "drifter",
+	"max_health": 6,
+	"radius": 7,
+	"move_speed": 130,
+	"contact_damage": 4,
+	"attack_cooldown": 0.7,
+	"knockback_resist": 0.0,
+	"field": "air",
+	"behaviour": "chase",
+	"variants": 1,
+	"threat": 0.15,
+	"gibs": 2,
+	"bulkhead_bash": 0.5
+}

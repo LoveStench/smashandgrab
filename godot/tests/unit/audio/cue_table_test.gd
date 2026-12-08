@@ -17,6 +17,16 @@ func test_cue_table_covers_every_cue_played_in_code() -> void:
 				.is_true()
 
 
+## Cues raised as events by the raid rules (played by id, not as literals).
+func test_cue_table_covers_raid_event_cues() -> void:
+	var cues: Dictionary[String, CueDef] = CueDef.load_all()
+	for id: String in [
+		"bulkhead_close", "bulkhead_open", "bulkhead_blocked", "bulkhead_hit", "bulkhead_break",
+		"pod_alarm_start", "pod_alarm_tick", "pod_alarm_end", "extraction",
+	]:
+		assert_bool(cues.has(id)).override_failure_message(id).is_true()
+
+
 func test_cue_table_covers_weapon_fire_cues() -> void:
 	var cues: Dictionary[String, CueDef] = CueDef.load_all()
 	for id: String in ["rifle", "revolver"]:

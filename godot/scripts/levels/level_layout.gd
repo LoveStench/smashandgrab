@@ -1,0 +1,77 @@
+class_name LevelLayout
+extends RefCounted
+## Parses a level drawn as rows of text (dev and test format; the real chunk
+## format is Stage 4). Legend:
+##   '#' wall   '.' floor   '~' gap (tear or water)   'P' player start
+##   'D' bulkhead cell (adjacent D cells form one bulkhead, open at start)
+##   'O' escape pod (centre of its zone)   'S' horde / sandbox spawn point
+##   lower case: a sleeping enemy placed there (see ENEMY_CHARS)
+
+const ENEMY_CHARS := { "w": "swarmer", "r": "spitter", "f": "drifter", "b": "brute" }
+
+var grid: RoomGrid
+var player_start := Vector2.ZERO
+var spawn_points: Array[Vector2] = []
+var pods: Array[Vector2] = []
+## One entry per bulkhead: its cells.
+var bulkheads: Array[Array] = []
+## Placed enemies: world position and enemy id, in reading order.
+var enemy_positions: Array[Vector2] = []
+var enemy_ids: Array[String] = []
+
+
+static func parse(rows: PackedStringArray) -> LevelLayout:
+	var layout := LevelLayout.new()
+	layout.grid = RoomGrid.from_rows(rows)
+	var doors: Dictionary = { }
+	for y: int in rows.size():
+		for x: int in rows[y].length():
+			layout._read_cell(rows[y][x], Vector2i(x, y), doors)
+	layout._group_bulkheads(doors)
+	return layout
+
+
+func _read_cell(ch: String, cell: Vector2i, doors: Dictionary) -> void:
+	var at: Vector2 = RoomGrid.cell_center(cell)
+	match ch:
+		"P":
+			player_start = at
+		"S":
+			spawn_points.append(at)
+		"O":
+			pods.append(at)
+		"D":
+			doors[cell] = true
+		_:
+			if ENEMY_CHARS.has(ch):
+				enemy_positions.append(at)
+				enemy_ids.append(ENEMY_CHARS[ch])
+
+
+## Flood-fills adjacent door cells into bulkheads.
+func _group_bulkheads(doors: Dictionary) -> void:
+	var seen: Dictionary = { }
+	for start: Vector2i in doors:
+		if seen.has(start):
+			continue
+		var cells: Array[Vector2i] = []
+		var stack: Array[Vector2i] = [start]
+		seen[start] = true
+		while not stack.is_empty():
+			var cell: Vector2i = stack.pop_back()
+			cells.append(cell)
+			for step: Vector2i in FlowField.ORTHOGONALS:
+				var next: Vector2i = cell + step
+				if doors.has(next) and not seen.has(next):
+					seen[next] = true
+					stack.append(next)
+		bulkheads.append(cells)
+
+
+## Enemy ids used by the placements, each once.
+func used_enemy_ids() -> PackedStringArray:
+	var ids := PackedStringArray()
+	for id: String in enemy_ids:
+		if not ids.has(id):
+			ids.append(id)
+	return ids

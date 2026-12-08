@@ -1,0 +1,1 @@
+{"id": "bad_field", "max_health": 10, "radius": 8, "move_speed": 1, "contact_damage": 1, "attack_cooldown": 1, "knockback_resist": 0, "field": "water", "behaviour": "chase", "variants": 1, "threat": 1, "gibs": 0, "bulkhead_bash": 1}

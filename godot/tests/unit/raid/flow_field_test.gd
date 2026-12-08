@@ -88,3 +88,75 @@ func test_heading_far_from_target_follows_field() -> void:
 func test_heading_outside_grid_is_zero() -> void:
 	var field: FlowField = _field(WALLED, Vector2i(1, 1))
 	assert_vector(field.heading(Vector2(-99, -99), Vector2(48, 48), 1)).is_equal(Vector2.ZERO)
+
+
+const GAP_ROOM := ["#######", "#.....#", "#.~~~.#", "#.~~~.#", "#.....#", "#######"]
+
+
+func test_ground_field_routes_round_a_gap() -> void:
+	var field: FlowField = _field(GAP_ROOM, Vector2i(3, 4))
+	assert_int(field.distance(Vector2i(3, 1))).is_equal(7)
+
+
+func test_air_field_crosses_a_gap() -> void:
+	var field := FlowField.new(RoomGrid.from_rows(PackedStringArray(GAP_ROOM)), true)
+	field.build(Vector2i(3, 4))
+	assert_int(field.distance(Vector2i(3, 1))).is_equal(3)
+
+
+func test_closed_bulkhead_costs_its_price_in_the_field() -> void:
+	var grid := RoomGrid.from_rows(PackedStringArray(["#####", "#...#", "#####"]))
+	grid.set_door(Vector2i(2, 1), true, 10)
+	var field := FlowField.new(grid)
+	field.build(Vector2i(1, 1))
+	assert_int(field.distance(Vector2i(2, 1))).is_equal(10)
+	assert_int(field.distance(Vector2i(3, 1))).is_equal(11)
+
+
+func test_field_prefers_open_detour_over_costly_bulkhead() -> void:
+	var grid := RoomGrid.from_rows(
+		PackedStringArray(["#######", "#.....#", "#.###.#", "#.....#", "#######"])
+	)
+	grid.set_door(Vector2i(3, 3), true, 50)
+	var field := FlowField.new(grid)
+	field.build(Vector2i(1, 3))
+	assert_int(field.distance(Vector2i(5, 3))).is_equal(8)
+
+
+func test_bounded_field_leaves_cells_outside_box_unreachable() -> void:
+	var grid: RoomGrid = TestDefs.open_grid(40, 10)
+	var field := FlowField.new(grid, false, Vector2i(10, 10))
+	field.build(Vector2i(5, 5))
+	assert_int(field.distance(Vector2i(8, 5))).is_equal(3)
+	assert_int(field.distance(Vector2i(30, 5))).is_equal(FlowField.UNREACHABLE)
+
+
+func test_bounded_field_matches_full_field_inside_box() -> void:
+	var rows := PackedStringArray()
+	for y: int in 20:
+		rows.append("#" + ("..#." if y % 4 == 1 else "....").repeat(9) + "#")
+	var grid := RoomGrid.from_rows(rows)
+	var full := FlowField.new(grid)
+	var bounded := FlowField.new(grid, false, Vector2i(30, 20))
+	full.build(Vector2i(18, 10))
+	bounded.build(Vector2i(18, 10))
+	for y: int in range(4, 16):
+		for x: int in range(10, 26):
+			var d: int = full.distance(Vector2i(x, y))
+			if d <= 4:
+				assert_int(bounded.distance(Vector2i(x, y))).is_equal(d)
+
+
+func test_heading_outside_box_falls_back_to_straight_at_target() -> void:
+	var grid: RoomGrid = TestDefs.open_grid(40, 10)
+	var field := FlowField.new(grid, false, Vector2i(10, 10))
+	field.build(Vector2i(5, 5))
+	var from: Vector2 = RoomGrid.cell_center(Vector2i(30, 5))
+	var target: Vector2 = RoomGrid.cell_center(Vector2i(5, 5))
+	assert_vector(field.heading(from, target, 1)).is_equal_approx(from.direction_to(target), Vector2(0.001, 0.001))
+
+
+func test_field_box_is_clamped_inside_grid_near_edge() -> void:
+	var field := FlowField.new(TestDefs.open_grid(40, 30), false, Vector2i(10, 10))
+	field.build(Vector2i(1, 1))
+	assert_bool(field.box == Rect2i(0, 0, 10, 10)).is_true()

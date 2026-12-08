@@ -203,3 +203,109 @@ func test_clear_empties_death_directions() -> void:
 	swarm.step(1.0 / 60.0, _grid, _field, Vector2(500, 300), 9.0)
 	swarm.clear()
 	assert_int(swarm.death_directions.size()).is_equal(0)
+
+
+func test_add_type_spawns_with_that_types_health() -> void:
+	var swarm: SwarmSim = _swarm()
+	var brute: int = swarm.add_type(TestDefs.enemy({ "id": "brute", "max_health": 400.0 }))
+	var i: int = swarm.spawn(Vector2(64, 64), brute)
+	assert_int(swarm.types[i]).is_equal(brute)
+	assert_float(swarm.health[i]).is_equal(400.0)
+
+
+func test_spawn_unknown_type_is_refused() -> void:
+	assert_int(_swarm().spawn(Vector2(64, 64), 3)).is_equal(-1)
+
+
+func test_step_types_move_at_their_own_speed() -> void:
+	var swarm: SwarmSim = _swarm({ "move_speed": 30.0 })
+	var fast: int = swarm.add_type(TestDefs.enemy({ "id": "fast", "move_speed": 120.0 }))
+	var player := Vector2(600, 100)
+	_aim_field_at(player)
+	swarm.spawn(Vector2(100, 100))
+	swarm.spawn(Vector2(100, 300), fast)
+	TestDefs.run_swarm(swarm, _grid, _field, player, 30)
+	assert_float(swarm.positions[1].x - 100.0).is_greater(swarm.positions[0].x - 100.0)
+
+
+func test_step_sleeper_outside_agro_stays_put() -> void:
+	var swarm: SwarmSim = _swarm()
+	swarm.agro_radius = 100.0
+	var player := Vector2(500, 200)
+	_aim_field_at(player)
+	swarm.spawn(Vector2(100, 200), 0, false)
+	TestDefs.run_swarm(swarm, _grid, _field, player, 30)
+	assert_vector(swarm.positions[0]).is_equal(Vector2(100, 200))
+	assert_int(swarm.awake[0]).is_equal(0)
+
+
+func test_step_sleeper_inside_agro_wakes_and_reports_it() -> void:
+	var swarm: SwarmSim = _swarm()
+	swarm.agro_radius = 500.0
+	var player := Vector2(500, 200)
+	_aim_field_at(player)
+	swarm.spawn(Vector2(100, 200), 0, false)
+	TestDefs.run_swarm(swarm, _grid, _field, player, 2)
+	assert_int(swarm.awake[0]).is_equal(1)
+	assert_int(swarm.woke.size()).is_equal(1)
+
+
+func test_step_awake_enemy_keeps_chasing_beyond_agro_range() -> void:
+	var swarm: SwarmSim = _swarm()
+	swarm.agro_radius = 50.0
+	var player := Vector2(500, 200)
+	_aim_field_at(player)
+	swarm.spawn(Vector2(100, 200), 0, true)
+	TestDefs.run_swarm(swarm, _grid, _field, player, 30)
+	assert_float(swarm.positions[0].x).is_greater(120.0)
+
+
+func test_damage_wakes_a_sleeper() -> void:
+	var swarm: SwarmSim = _swarm()
+	swarm.spawn(Vector2(100, 200), 0, false)
+	swarm.damage(0, 1.0)
+	assert_int(swarm.awake[0]).is_equal(1)
+
+
+func test_step_flyer_crosses_gap_walker_does_not() -> void:
+	var grid := RoomGrid.from_rows(
+		PackedStringArray(["##########", "#........#", "#...~~...#", "#...~~...#", "#...~~...#", "#........#", "##########"])
+	)
+	var ground := FlowField.new(grid)
+	var air := FlowField.new(grid, true)
+	var player: Vector2 = RoomGrid.cell_center(Vector2i(7, 3))
+	ground.build(Vector2i(7, 3))
+	air.build(Vector2i(7, 3))
+	var swarm := SwarmSim.new(TestDefs.enemy(), 8, grid.size_pixels())
+	var flyer: int = swarm.add_type(TestDefs.enemy({ "id": "flyer", "field": "air" }))
+	swarm.spawn(RoomGrid.cell_center(Vector2i(2, 3)), flyer)
+	swarm.spawn(RoomGrid.cell_center(Vector2i(2, 3)) + Vector2(0, 4))
+	for t: int in 60:
+		swarm.step(1.0 / 60.0, grid, ground, player, 9.0, air)
+		for i: int in swarm.count:
+			if swarm.types[i] == 0:
+				assert_bool(grid.is_gap(RoomGrid.world_to_cell(swarm.positions[i]))).is_false()
+	var crossed: bool = false
+	for i: int in swarm.count:
+		if swarm.types[i] == flyer and grid.is_gap(RoomGrid.world_to_cell(swarm.positions[i])):
+			crossed = true
+	assert_bool(crossed).is_true()
+
+
+func test_step_flyer_does_not_separate_from_walker() -> void:
+	var swarm: SwarmSim = _swarm({ "move_speed": 0.0 })
+	var flyer: int = swarm.add_type(TestDefs.enemy({ "id": "flyer", "field": "air", "move_speed": 0.0 }))
+	swarm.spawn(Vector2(200, 200))
+	swarm.spawn(Vector2(201, 200), flyer)
+	TestDefs.run_swarm(swarm, _grid, _field, Vector2(500, 300), 10)
+	assert_float(swarm.positions[0].distance_to(swarm.positions[1])).is_less(2.0)
+
+
+func test_swarm_death_records_creature_type() -> void:
+	var grid: RoomGrid = TestDefs.open_grid(10, 10)
+	var swarm := SwarmSim.new(TestDefs.enemy(), 8, grid.size_pixels())
+	var big: int = swarm.add_type(TestDefs.enemy({ "id": "big" }))
+	swarm.spawn(Vector2(100, 100), big)
+	swarm.damage(0, 9999.0)
+	swarm.step(1.0 / 60.0, grid, FlowField.new(grid), Vector2(-999, -999), 9.0)
+	assert_array(Array(swarm.death_types)).is_equal([big])

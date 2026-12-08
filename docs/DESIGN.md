@@ -1,6 +1,6 @@
 # DESIGN.md (working title: TBD)
 
-Draft 13. Single source of truth for the design. Tags: [DECIDED] (owner said so), [PROPOSED] (Claude's lean, not yet approved), [OPEN] (unanswered; do not build on it).
+Draft 14. Single source of truth for the design. Tags: [DECIDED] (owner said so), [PROPOSED] (Claude's lean, not yet approved), [OPEN] (unanswered; do not build on it).
 
 ## 1. Pillars
 1. **Smash and grab.** Everything is quick. [DECIDED]
@@ -65,8 +65,8 @@ Draft 13. Single source of truth for the design. Tags: [DECIDED] (owner said so)
 
 ## 5. Threat, oxygen, extraction
 - **Threat is a thermometer.** It fills as you kill, weighted by enemy type (elites worth much more); pickups do not count. More and harder enemies spawn as it climbs, loot quality rises with it, and nests put out more enemies. A target's base threat sets where the meter starts. When it passes the top 10% of the meter the horde is **angered**: enemies spawn continuously off screen, a sudden death. You die if you do not leave quickly. [DECIDED]
-- No decay; the 90% line is marked on the meter as the warning; the red screen-edge vignette is reserved for the angered state. [DECIDED] **Horde angered ramps**: continuous off-screen spawns that rise over time (to start, doubling every 15 s), with a pulsing red vignette plus a banner; pods still work. [DECIDED] [OPEN] kill weights (first-pass values in data), anything that lowers the meter (howler screams raise it).
-- **Oxygen** is a fixed, set countdown, set at launch from the target and upgradable. At zero, a punishing damage-over-time you can heal through at a cost. [DECIDED]
+- No decay; the 90% line is marked on the meter as the warning; the red screen-edge vignette is reserved for the angered state. [DECIDED] [PROPOSED] a warning sound plays once when the meter crosses 75% (`threat_warning` in data), so the line is heard as well as seen. **Horde angered ramps**: continuous off-screen spawns that rise over time (to start, doubling every 15 s), with a pulsing red vignette plus a banner; pods still work. [DECIDED] [OPEN] kill weights (first-pass values in data), anything that lowers the meter (howler screams raise it).
+- **Oxygen** is a fixed, set countdown, set at launch from the target and upgradable. At zero, a punishing damage-over-time you can heal through at a cost. [DECIDED] [PROPOSED] the damage lands in one-second pulses (one hit and one cue each), not every frame.
 - **Escape pods** are plentiful, scale with level size. Standing near one triggers an **alarm** and a **10 second timer**; the alarm attracts enemies. Leaving the pod zone **pauses** the timer, and the alarm keeps going for a few seconds after you leave, so abandoning a pod is costly. [DECIDED]
 - The alarm widens agro range while it is active. [DECIDED] [PROPOSED] Pods are visible on the map from the start.
 
@@ -160,6 +160,7 @@ Draft 13. Single source of truth for the design. Tags: [DECIDED] (owner said so)
 - Consumable caps; bulkhead HP and bash timings; mod slots, rarity tiers and tags for buff matching; buff list; save format; palette and lighting.
 
 ## Changelog
+- Draft 14 (Stage 2a build): proposed a 75% threat warning sound and one-second oxygen damage pulses; bulkheads cost the flow fields less as their HP drops, so a battered door draws the swarm more; the run end panel restarts the raid with E (dev flow until the mothership exists).
 - Draft 13 (Stage 2 plan answers): Stage 2 split into 2a and 2b; teal two-tone blood plus creature chunks (gibs); hot magenta enemy fire; lasso with no telegraph but breakable; howler screams only on screen, wake nests, and show shouting ripples and force lines; bloater blast hurts enemies too; E kept as a use key; throwaway test level scene; fields bounded to a 60x40 box with ground and air on different frames; one swarm with a type column; three looks-only variants per creature; bulkheads, horde angered ramp, agro, nests, packs and alarm rules confirmed.
 - Draft 12 (loot redesign brief, revision 6, plus owner calls): looting simplified: containers burst into loot, auto-pickup with magnet radius, unlimited raid carry, bits from every source; post-raid pod screen limited by pod capacity and free stash space, with a recycler; finite stash (managing it is the player's job, no launch warning); no swag bag (casual balance); threat becomes a thermometer with a top-10% "horde angered" sudden death and base threat as starting fill; blueprint crafting with authored recipes and a 2-4 component rule; story quest items tied to biome rooms; one big hulk and three small hulks available with every implemented biome (seven designed; the first three are Industrial, Science and Flesh) guaranteed across them; four component families; all enemies biological and bursting into gore, with a new blood colour to read in every biome; first enemy roster (spitter, drifter, brute, bloater, lasso, howler) with a few visual variants per creature; ammo and weapons drop everywhere; bandolier sets ammo capacity; combat lock, backpack screen and pick-up prompt removed.
 - Draft 11: feel playtest: the fallback pistol becomes a slow, hard-hitting revolver (was low damage); weapons gain pierce, hit radius and punch (feel scale).

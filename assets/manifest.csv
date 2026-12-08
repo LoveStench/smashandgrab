@@ -1,5 +1,5 @@
 id,file,kind,source_url,author,licence,date_added,status,where_used
-art_raid_tiles,res://assets/art/raid/tiles.png,tileset,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-06,placeholder,Raid floor A / floor B / wall tiles (sandbox)
+art_raid_tiles,res://assets/art/raid/tiles.png,tileset,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-06,placeholder,Raid floor A / floor B / wall / gap tiles (sandbox and test level)
 art_raid_player,res://assets/art/raid/player.png,sprite,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-06,placeholder,Raid player
 art_raid_swarmer,res://assets/art/raid/swarmer.png,sprite,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-06,placeholder,Swarmer melee enemy
 art_raid_bullet_rifle,res://assets/art/raid/bullet_rifle.png,projectile,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-06,placeholder,Rifle projectile
@@ -17,3 +17,25 @@ sfx_player_death,res://assets/audio/raid/player_death.wav,sfx,tools/gen_placehol
 sfx_bullet_wall,res://assets/audio/raid/bullet_wall.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-06,placeholder,Cue 'bullet_wall' (data/cues.json)
 sfx_gore_splat,res://assets/audio/raid/gore_splat.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-07,placeholder,Cue 'gore_splat' (data/cues.json)
 sfx_gore_spatter,res://assets/audio/raid/gore_spatter.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-07,placeholder,Cue 'gore_spatter' (data/cues.json)
+sfx_enemy_aggro,res://assets/audio/raid/enemy_aggro.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'enemy_aggro' (data/cues.json): a sleeper wakes
+sfx_bulkhead_close,res://assets/audio/raid/bulkhead_close.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'bulkhead_close' (data/cues.json): F closes a bulkhead
+sfx_bulkhead_open,res://assets/audio/raid/bulkhead_open.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'bulkhead_open' (data/cues.json): F opens a bulkhead
+sfx_bulkhead_blocked,res://assets/audio/raid/bulkhead_blocked.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'bulkhead_blocked' (data/cues.json): F refused: something in the doorway
+sfx_bulkhead_hit,res://assets/audio/raid/bulkhead_hit.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'bulkhead_hit' (data/cues.json): enemy bashes a closed bulkhead
+sfx_bulkhead_break,res://assets/audio/raid/bulkhead_break.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'bulkhead_break' (data/cues.json): a bulkhead is smashed open
+sfx_spitter_windup,res://assets/audio/raid/spitter_windup.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'spitter_windup' (data/cues.json): spitter tell before it fires
+sfx_spitter_shot,res://assets/audio/raid/spitter_shot.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'spitter_shot' (data/cues.json): spitter fires
+sfx_enemy_shot_wall,res://assets/audio/raid/enemy_shot_wall.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'enemy_shot_wall' (data/cues.json): enemy shot splashes on a wall
+sfx_brute_footfall,res://assets/audio/raid/brute_footfall.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'brute_footfall' (data/cues.json): brute steps (on screen)
+sfx_threat_warning,res://assets/audio/raid/threat_warning.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'threat_warning' (data/cues.json): threat crosses the warning fill
+sfx_horde_angered,res://assets/audio/raid/horde_angered.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'horde_angered' (data/cues.json): threat passes the angered line
+sfx_oxygen_low,res://assets/audio/raid/oxygen_low.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'oxygen_low' (data/cues.json): oxygen below the low line
+sfx_oxygen_damage,res://assets/audio/raid/oxygen_damage.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'oxygen_damage' (data/cues.json): each second out of oxygen
+sfx_pod_alarm_start,res://assets/audio/raid/pod_alarm_start.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'pod_alarm_start' (data/cues.json): player enters a pod zone
+sfx_pod_alarm_tick,res://assets/audio/raid/pod_alarm_tick.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'pod_alarm_tick' (data/cues.json): each second of pod launch
+sfx_pod_alarm_end,res://assets/audio/raid/pod_alarm_end.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'pod_alarm_end' (data/cues.json): pod alarm stops
+sfx_extraction,res://assets/audio/raid/extraction.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'extraction' (data/cues.json): pod launches
+art_raid_spitter,res://assets/art/raid/spitter.png,sprite,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-08,placeholder,Spitter creature (raid)
+art_raid_drifter,res://assets/art/raid/drifter.png,sprite,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-08,placeholder,Drifter flyer creature and its shadow (raid)
+art_raid_brute,res://assets/art/raid/brute.png,sprite,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-08,placeholder,Brute creature 64x64 (raid)
+art_raid_enemy_shot,res://assets/art/raid/enemy_shot.png,projectile,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-08,placeholder,Enemy shot in reserved magenta (raid)

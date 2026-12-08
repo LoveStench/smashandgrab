@@ -13,6 +13,12 @@ static func enemy(overrides: Dictionary = { }) -> EnemyDef:
 		"contact_damage": 5.0,
 		"attack_cooldown": 1.0,
 		"knockback_resist": 0.0,
+		"field": "ground",
+		"behaviour": "chase",
+		"variants": 1,
+		"threat": 1.0,
+		"gibs": 0,
+		"bulkhead_bash": 1.0,
 	}
 	data.merge(overrides, true)
 	return EnemyDef.from_dict(data)
