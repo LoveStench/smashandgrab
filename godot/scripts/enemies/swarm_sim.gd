@@ -11,10 +11,11 @@ extends RefCounted
 ## neighbour checks stay cheap), with wall sliding. Enemies never push the player. Dead enemies are removed at
 ## the end of each step (swap-remove), so indices are stable within a step.
 
-## Separation runs for half the swarm each tick (alternating), resolving this
-## fraction of an overlap when it runs; max push per run in pixels.
+## Separation runs for a third of the swarm each tick (in turn), resolving
+## this fraction of an overlap when it runs; max push per run in pixels.
+const SEPARATION_EVERY := 3
 const SEPARATION_RESPONSE := 1.0
-const MAX_PUSH := 6.0
+const MAX_PUSH := 9.0
 const BUCKET_SIZE := 16.0
 ## Each overlapping neighbour slows an enemy's own walk by this fraction, so
 ## pressure from the back of a crowd does not crush the front.
@@ -314,7 +315,7 @@ func _move_one(
 	player_radius: float,
 ) -> Vector2:
 	var pos: Vector2 = positions[i]
-	var push: Vector2 = _separation(i, pos) if (i + _tick) & 1 == 0 else Vector2.ZERO
+	var push: Vector2 = _separation(i, pos) if (i + _tick) % SEPARATION_EVERY == 0 else Vector2.ZERO
 	var heading: Vector2 = Vector2.ZERO
 	var speed: float = def.move_speed / (1.0 + _crowd[i] * CROWD_DAMPING)
 	var recoiling: bool = _recoil[i] > 0.0
