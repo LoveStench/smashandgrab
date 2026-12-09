@@ -414,3 +414,36 @@ func test_swarm_variant_rolled_from_variant_seed() -> void:
 	swarm.variant_seed = 11
 	swarm.spawn(Vector2(50, 50))
 	assert_int(swarm.variants[0]).is_equal(SwarmSim.roll_variant(11, swarm.ids[0], 3))
+
+
+func test_step_fresh_spawn_moves_on_its_first_tick() -> void:
+	var swarm: SwarmSim = _swarm()
+	var player := Vector2(500, 200)
+	_aim_field_at(player)
+	for k: int in 4:
+		swarm.spawn(Vector2(100, 120 + k * 40))
+	TestDefs.run_swarm(swarm, _grid, _field, player, 1)
+	for k: int in 4:
+		assert_float(swarm.positions[k].x).is_greater(100.0)
+
+
+func test_step_near_enemy_tracks_a_moving_player_every_tick() -> void:
+	var swarm: SwarmSim = _swarm({ "move_speed": 60.0 })
+	_aim_field_at(Vector2(300, 200))
+	swarm.spawn(Vector2(300, 160))
+	swarm.step(1.0 / 60.0, _grid, _field, Vector2(300, 200), 9.0)
+	var before: Vector2 = swarm.positions[0]
+	swarm.step(1.0 / 60.0, _grid, _field, Vector2(340, 160), 9.0)
+	assert_float(swarm.positions[0].x).is_greater(before.x)
+
+
+func test_step_far_enemy_keeps_its_heading_between_field_reads() -> void:
+	var swarm: SwarmSim = _swarm({ "move_speed": 60.0 })
+	var player := Vector2(500, 200)
+	_aim_field_at(player)
+	swarm.spawn(Vector2(100, 200))
+	swarm.spawn(Vector2(100, 300))
+	TestDefs.run_swarm(swarm, _grid, _field, player, 2)
+	for k: int in 2:
+		var moved: Vector2 = swarm.positions[k] - Vector2(100, 200 + k * 100)
+		assert_float(moved.length()).is_equal_approx(2.0, 0.05)

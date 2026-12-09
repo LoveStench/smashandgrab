@@ -38,6 +38,7 @@ The laptop's speed drifts between runs (power and turbo state; the swarm step al
 | 2. Behaviour member lists | sim_behaviours | 0.98, 0.85 | 0.46, 0.62 |
 | | sim_idle_nests | 0.16, 0.14 | 0.03, 0.03 |
 | | view_howler | 0.17, 0.15 | 0.02, 0.02 |
+| 3. Field lookups every second tick | sim_swarm | 2.83, 3.20 | 1.98, 2.60 |
 
 ## What the swarm costs (Stage 1, GDScript)
 Measured headless on the dev PC:

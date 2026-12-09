@@ -22,6 +22,10 @@ const CROWD_DAMPING := 0.35
 const KNOCKBACK_DECAY := 8.0
 const FLASH_TIME := 0.08
 const DIRECT_CHASE_CELLS := 1
+## Within this distance of the player (pixels) an enemy steers straight at
+## it every tick; further out it rereads the flow field every second tick,
+## on the ticks separation skips, and keeps its last heading in between.
+const FRESH_HEADING_RANGE := RoomGrid.TILE * 2.0
 ## How far past its body an enemy feels for a closed bulkhead to bash (pixels).
 const BASH_PROBE := 6.0
 ## A bite recoil (EnemyDef.bite_recoil) takes this long.
@@ -77,6 +81,7 @@ var _radius := PackedFloat32Array()
 var _air := PackedByteArray()
 var _max_radius: float = 0.0
 var _knock := PackedVector2Array()
+var _headings := PackedVector2Array() ## Last flow-field heading (see FRESH_HEADING_RANGE).
 var _hit_dir := PackedVector2Array()
 var _attack_timer := PackedFloat32Array()
 var _recoil := PackedFloat32Array() ## Bite recoil time left.
@@ -108,6 +113,7 @@ func _init(def: EnemyDef, max_enemies: int, area: Vector2) -> void:
 	_air.resize(capacity)
 	positions.resize(capacity)
 	_knock.resize(capacity)
+	_headings.resize(capacity)
 	_hit_dir.resize(capacity)
 	facings.resize(capacity)
 	health.resize(capacity)
@@ -187,6 +193,7 @@ func spawn(at: Vector2, type: int = 0, is_awake: bool = true) -> int:
 	health[i] = def.max_health
 	flash[i] = 0.0
 	_knock[i] = Vector2.ZERO
+	_headings[i] = Vector2.ZERO
 	_hit_dir[i] = Vector2.ZERO
 	_attack_timer[i] = 0.0
 	_recoil[i] = 0.0
@@ -316,7 +323,7 @@ func _move_one(
 		heading = (pos - player_pos).normalized()
 		speed = def.bite_recoil / BITE_RECOIL_TIME
 	elif holding[i] == 0:
-		heading = field.heading(pos, player_pos, DIRECT_CHASE_CELLS)
+		heading = _field_heading(i, pos, field, player_pos)
 	var knock: Vector2 = _knock[i]
 	var walker: bool = _air[i] == 0
 	pos = GridMover.move(grid, pos, (heading * speed + knock) * delta + push, def.radius, walker)
@@ -332,6 +339,17 @@ func _move_one(
 	elif heading != Vector2.ZERO:
 		facings[i] = heading.angle()
 	return pos
+
+
+## Enemy i's flow-field heading: fresh near the player, on its odd ticks and
+## when it has none yet; otherwise the one it kept from last tick.
+func _field_heading(i: int, pos: Vector2, field: FlowField, player_pos: Vector2) -> Vector2:
+	var kept: Vector2 = _headings[i]
+	var near: bool = pos.distance_squared_to(player_pos) < FRESH_HEADING_RANGE * FRESH_HEADING_RANGE
+	if near or (i + _tick) & 1 == 1 or kept == Vector2.ZERO:
+		kept = field.heading(pos, player_pos, DIRECT_CHASE_CELLS)
+		_headings[i] = kept
+	return kept
 
 
 ## Displacement that resolves part of this enemy's overlap with neighbours
@@ -440,6 +458,7 @@ func _swap_remove(i: int) -> void:
 	health[i] = health[last]
 	flash[i] = flash[last]
 	_knock[i] = _knock[last]
+	_headings[i] = _headings[last]
 	_hit_dir[i] = _hit_dir[last]
 	_attack_timer[i] = _attack_timer[last]
 	_recoil[i] = _recoil[last]
