@@ -2,7 +2,8 @@ class_name ProjectileSim
 extends RefCounted
 ## Player projectiles as packed arrays (pooled, drawn in bulk). Each step
 ## moves them, stops them at walls and range, and damages the first live enemy
-## they touch. A piercing shot carries on through `pierce` more enemies; after
+## they touch. A piercing shot carries on through `pierce` more enemies
+## (never through a creature with stops_pierce, which it stops in); after
 ## each hit it passes harmlessly for long enough to clear that enemy (indices
 ## are not stable across swarm steps, so it cannot remember which one it hit).
 ## Impacts are reported in wall_hits / enemy_hits for cues.
@@ -84,7 +85,7 @@ func _advance(i: int, delta: float, grid: RoomGrid, swarm: SwarmSim) -> bool:
 		var target: int = _first_hit(positions[i], _radius[i], swarm)
 		if target >= 0:
 			_hit(i, target, swarm)
-			if _pierce[i] <= 0:
+			if _pierce[i] <= 0 or swarm.def_of(target).stops_pierce > 0:
 				return false
 			_pierce[i] -= 1
 			_ghost[i] = (swarm.radius_of(target) + _radius[i]) * 2.0 + 1.0

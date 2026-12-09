@@ -37,6 +37,7 @@ const SCHEMA := {
 	"scream_summon": { "type": TYPE_STRING, "optional": true },
 	"scream_summon_count": { "type": TYPE_INT, "min": 0.0, "max": 32.0, "optional": true },
 	"bite_recoil": { "type": TYPE_FLOAT, "min": 0.0, "max": 128.0, "optional": true },
+	"stops_pierce": { "type": TYPE_INT, "min": 0.0, "max": 1.0, "optional": true },
 	"nest_spawn": { "type": TYPE_STRING, "optional": true },
 	"nest_spawn_interval": { "type": TYPE_FLOAT, "min": 0.0, "max": 60.0, "optional": true },
 	"nest_spawn_budget": { "type": TYPE_INT, "min": 0.0, "max": 255.0, "optional": true },
@@ -76,6 +77,9 @@ var bulkhead_bash: float = 1.0
 ## After a contact bite lands, the creature hops this far back from the
 ## player (pixels, 0 = stays on), then comes again after its cooldown.
 var bite_recoil: float = 0.0
+## 1: player shots that hit this creature stop in it, whatever their pierce
+## (armoured creatures such as the brute).
+var stops_pierce: int = 0
 var attack_range: float = 0.0
 var shot_speed: float = 0.0
 var shot_damage: float = 0.0
