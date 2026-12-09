@@ -18,6 +18,8 @@ const MAX_ENEMY_SHOTS := 256
 const MAX_DROPLETS := 1024
 ## Spatter cues played per frame at most (the rest of a mass kill lands quietly).
 const MAX_SPATTER_CUES := 6
+## Enemies this far past the screen edge still step every tick (SwarmSim half rate).
+const FULL_RATE_MARGIN := 64.0
 const MAX_STAINS := 16384
 const POPULATION_STEP := 50
 const SPAWNS_PER_TICK := 8
@@ -446,6 +448,8 @@ func _tick_bulkheads() -> void:
 
 func _step_enemies(delta: float) -> void:
 	swarm.agro_radius = raid_def.agro_radius * run.agro_scale()
+	swarm.half_rate_outside = true
+	swarm.full_rate_rect = _screen_rect().grow(FULL_RATE_MARGIN)
 	var radius: float = player.state.def.radius
 	var dashing: bool = player.state.is_dashing()
 	var pull: Vector2 = director.think(

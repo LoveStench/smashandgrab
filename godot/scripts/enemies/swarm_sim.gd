@@ -60,6 +60,11 @@ var idle_targets := PackedVector2Array()
 var idle_timers := PackedFloat32Array()
 ## Sleepers wake within this distance of the player.
 var agro_radius: float = INF
+## Off-screen half rate (perf): when on, enemies outside this rect (pixels;
+## the raid sets the screen plus a margin each tick) are stepped every
+## second tick with twice the delta. Nothing the player sees changes.
+var half_rate_outside: bool = false
+var full_rate_rect := Rect2()
 ## Where enemies woke this step (for the aggro cue). The caller clears it.
 var woke := PackedVector2Array()
 ## Ranged enemies (behaviour hold_at_range), and whether each is holding its ground.
@@ -269,24 +274,23 @@ func step(
 			if positions[i].distance_squared_to(player_pos) > agro_sq:
 				continue
 			_wake(i)
+		var half: bool = half_rate_outside and not full_rate_rect.has_point(positions[i])
+		if half and (i + _tick) & 1 == 1:
+			continue
+		var dt: float = delta * 2.0 if half else delta
 		var def: EnemyDef = _defs[types[i]]
 		var pos: Vector2 = _move_one(
 			i,
 			def,
-			delta,
+			dt,
 			grid,
 			flyer_field if _air[i] == 1 else field,
 			player_pos,
 			player_radius,
+			half,
 		)
 		var reach: float = def.radius + player_radius + 4.0
-		dealt += _attack_one(
-			i,
-			def,
-			delta,
-			pos.distance_squared_to(player_pos) <= reach * reach,
-			grid,
-		)
+		dealt += _attack_one(i, def, dt, pos.distance_squared_to(player_pos) <= reach * reach, grid)
 	_remove_dead()
 	reindex()
 	return dealt
@@ -313,6 +317,7 @@ func _move_one(
 	field: FlowField,
 	player_pos: Vector2,
 	player_radius: float,
+	half_rate: bool = false,
 ) -> Vector2:
 	var pos: Vector2 = positions[i]
 	var push: Vector2 = _separation(i, pos) if (i + _tick) % SEPARATION_EVERY == 0 else Vector2.ZERO
@@ -324,7 +329,7 @@ func _move_one(
 		heading = (pos - player_pos).normalized()
 		speed = def.bite_recoil / BITE_RECOIL_TIME
 	elif holding[i] == 0:
-		heading = _field_heading(i, pos, field, player_pos)
+		heading = _field_heading(i, pos, field, player_pos, half_rate)
 	var knock: Vector2 = _knock[i]
 	var walker: bool = _air[i] == 0
 	pos = GridMover.move(grid, pos, (heading * speed + knock) * delta + push, def.radius, walker)
@@ -342,12 +347,19 @@ func _move_one(
 	return pos
 
 
-## Enemy i's flow-field heading: fresh near the player, on its odd ticks and
-## when it has none yet; otherwise the one it kept from last tick.
-func _field_heading(i: int, pos: Vector2, field: FlowField, player_pos: Vector2) -> Vector2:
+## Enemy i's flow-field heading: fresh near the player, on its odd ticks,
+## when it has none yet and every step at half rate (those only step on even
+## ticks); otherwise the one it kept from last tick.
+func _field_heading(
+	i: int,
+	pos: Vector2,
+	field: FlowField,
+	player_pos: Vector2,
+	always: bool,
+) -> Vector2:
 	var kept: Vector2 = _headings[i]
 	var near: bool = pos.distance_squared_to(player_pos) < FRESH_HEADING_RANGE * FRESH_HEADING_RANGE
-	if near or (i + _tick) & 1 == 1 or kept == Vector2.ZERO:
+	if always or near or (i + _tick) & 1 == 1 or kept == Vector2.ZERO:
 		kept = field.heading(pos, player_pos, DIRECT_CHASE_CELLS)
 		_headings[i] = kept
 	return kept

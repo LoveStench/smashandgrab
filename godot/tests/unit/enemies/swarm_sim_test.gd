@@ -447,3 +447,74 @@ func test_step_far_enemy_keeps_its_heading_between_field_reads() -> void:
 	for k: int in 2:
 		var moved: Vector2 = swarm.positions[k] - Vector2(100, 200 + k * 100)
 		assert_float(moved.length()).is_equal_approx(2.0, 0.05)
+
+
+func _half_rate_swarm() -> SwarmSim:
+	var swarm: SwarmSim = _swarm({ "move_speed": 60.0 })
+	swarm.half_rate_outside = true
+	swarm.full_rate_rect = Rect2(300, 0, 340, 384)
+	return swarm
+
+
+func test_half_rate_off_screen_enemy_moves_every_second_tick() -> void:
+	var swarm: SwarmSim = _half_rate_swarm()
+	var player := Vector2(500, 200)
+	_aim_field_at(player)
+	swarm.spawn(Vector2(100, 200))
+	var moves: int = 0
+	var last: Vector2 = swarm.positions[0]
+	for k: int in 10:
+		swarm.step(1.0 / 60.0, _grid, _field, player, 9.0)
+		if swarm.positions[0] != last:
+			moves += 1
+		last = swarm.positions[0]
+	assert_int(moves).is_equal(5)
+
+
+func test_half_rate_off_screen_enemy_covers_full_rate_distance() -> void:
+	var swarm: SwarmSim = _half_rate_swarm()
+	var player := Vector2(500, 200)
+	_aim_field_at(player)
+	swarm.spawn(Vector2(100, 200))
+	TestDefs.run_swarm(swarm, _grid, _field, player, 30)
+	assert_float(swarm.positions[0].x - 100.0).is_equal_approx(30.0, 2.1)
+
+
+func test_half_rate_on_screen_enemy_moves_every_tick() -> void:
+	var swarm: SwarmSim = _half_rate_swarm()
+	var player := Vector2(500, 200)
+	_aim_field_at(player)
+	swarm.spawn(Vector2(400, 200))
+	var last: Vector2 = swarm.positions[0]
+	for k: int in 6:
+		swarm.step(1.0 / 60.0, _grid, _field, player, 9.0)
+		assert_vector(swarm.positions[0]).is_not_equal(last)
+		last = swarm.positions[0]
+
+
+func test_half_rate_off_by_default() -> void:
+	var swarm: SwarmSim = _swarm({ "move_speed": 60.0 })
+	assert_bool(swarm.half_rate_outside).is_false()
+	var player := Vector2(500, 200)
+	_aim_field_at(player)
+	swarm.spawn(Vector2(100, 200))
+	var last: Vector2 = swarm.positions[0]
+	for k: int in 4:
+		swarm.step(1.0 / 60.0, _grid, _field, player, 9.0)
+		assert_vector(swarm.positions[0]).is_not_equal(last)
+		last = swarm.positions[0]
+
+
+func test_half_rate_off_screen_enemy_still_routes_round_a_wall() -> void:
+	var grid: RoomGrid = TestDefs.open_grid(20, 12)
+	for y: int in range(0, 9):
+		grid.set_solid(Vector2i(8, y), true)
+	var field := FlowField.new(grid)
+	var player := RoomGrid.cell_center(Vector2i(14, 2))
+	field.build(RoomGrid.world_to_cell(player))
+	var swarm: SwarmSim = _swarm({ "move_speed": 120.0 })
+	swarm.half_rate_outside = true
+	swarm.full_rate_rect = Rect2(10000, 0, 1, 1)
+	swarm.spawn(RoomGrid.cell_center(Vector2i(3, 2)))
+	TestDefs.run_swarm(swarm, grid, field, player, 480)
+	assert_float(swarm.positions[0].distance_to(player)).is_less(40.0)

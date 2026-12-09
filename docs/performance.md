@@ -48,6 +48,11 @@ The laptop's speed drifts between runs (power and turbo state; the swarm step al
 
 **Result after the six steps** (2026-12-09, slower dev PC). Before the pass (69363cf) against now, alternated in one session: raid sim p95 8.12, 7.14 -> 5.89, 5.07; game CPU p95 11.15, 8.95 -> 7.55, 6.37 (both rounds within budget). Full probe set run back to back (the laptop runs slower then): swarm_300 sim p95 5.70 / CPU 7.12, flow field 0.90, idle 0.266 (all pass); raid_level sim p95 6.48 / CPU 8.43 and ground_loot sim p95 6.78 / CPU 8.43 / loot 0.808 (just over). About 30% off the raid frame, but not yet reliably under budget on this PC: options in the Stage 3 perf plan ("If it is still over").
 
+| 7. Off-screen enemies at half rate (owner's pick) | sim_swarm, 3 rounds | 3.19, 2.80, 3.08 | 2.56, 2.35, 3.18 |
+| | raid sim p95 | 6.52, 5.23, 6.84 | 4.96, 4.88, 6.49 |
+
+In the raid probe 43% of enemy steps are off screen (outside the screen plus 64 px).
+
 ## What the swarm costs (Stage 1, GDScript)
 Measured headless on the dev PC:
 - Swarm step, 300 converged enemies: about 3.5 ms (about 11 us per enemy). Separation runs for half the swarm each tick, on 16px buckets.
