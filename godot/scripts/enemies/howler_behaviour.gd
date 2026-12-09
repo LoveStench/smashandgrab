@@ -22,9 +22,9 @@ var charges := PackedVector2Array()
 
 
 func step(swarm: SwarmSim, delta: float, view: Rect2) -> void:
-	for i: int in swarm.count:
+	for i: int in swarm.members("howl"):
 		var def: EnemyDef = swarm.def_of(i)
-		if def.behaviour != "howl" or swarm.awake[i] == 0:
+		if swarm.awake[i] == 0:
 			continue
 		if not view.has_point(swarm.positions[i]):
 			continue

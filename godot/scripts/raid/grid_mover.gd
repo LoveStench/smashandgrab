@@ -23,20 +23,23 @@ static func move(
 		if grid.is_clear(RoomGrid.world_to_cell(from), ground):
 			return from + motion
 	var pos: Vector2 = from
+	var mask: PackedByteArray = grid.block_mask(ground)
 	if motion.x != 0.0:
-		pos.x = _resolve_axis(grid, pos, motion.x, radius, 0, ground)
+		pos.x = _resolve_axis(grid, mask, pos, motion.x, radius, 0)
 	if motion.y != 0.0:
-		pos.y = _resolve_axis(grid, pos, motion.y, radius, 1, ground)
+		pos.y = _resolve_axis(grid, mask, pos, motion.y, radius, 1)
 	return pos
 
 
+## Slides along one axis, reading the grid's block mask directly (cells
+## outside the grid block).
 static func _resolve_axis(
 	grid: RoomGrid,
+	mask: PackedByteArray,
 	pos: Vector2,
 	amount: float,
 	radius: float,
 	axis: int,
-	ground: bool,
 ) -> float:
 	var target: float = pos[axis] + amount
 	var leading: float = target + signf(amount) * radius
@@ -44,9 +47,12 @@ static func _resolve_axis(
 	var other: int = 1 - axis
 	var first: int = floori((pos[other] - radius + SKIN) / RoomGrid.TILE)
 	var last: int = floori((pos[other] + radius - SKIN) / RoomGrid.TILE)
+	var w: int = grid.width
+	var h: int = grid.height
 	for i: int in range(first, last + 1):
-		var cell := Vector2i(lead_cell, i) if axis == 0 else Vector2i(i, lead_cell)
-		if grid.blocks(cell, ground):
+		var x: int = lead_cell if axis == 0 else i
+		var y: int = i if axis == 0 else lead_cell
+		if x < 0 or y < 0 or x >= w or y >= h or mask[y * w + x] != 0:
 			if amount > 0.0:
 				return minf(target, lead_cell * RoomGrid.TILE - radius - SKIN)
 			return maxf(target, (lead_cell + 1) * RoomGrid.TILE + radius + SKIN)

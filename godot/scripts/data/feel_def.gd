@@ -21,6 +21,7 @@ const SCHEMA := {
 	"hitstop_melee": { "type": TYPE_FLOAT, "min": 0.0, "max": 0.3 },
 	"hitstop_min_interval": { "type": TYPE_FLOAT, "min": 0.0, "max": 2.0 },
 	"gore_droplets": { "type": TYPE_INT, "min": 0.0, "max": 64.0 },
+	"gore_tick_droplets": { "type": TYPE_INT, "min": 0.0, "max": 2048.0 },
 	"gore_speed": { "type": TYPE_FLOAT, "min": 0.0, "max": 900.0 },
 	"gore_cone_degrees": { "type": TYPE_FLOAT, "min": 0.0, "max": 360.0 },
 	"gore_back_fraction": { "type": TYPE_FLOAT, "min": 0.0, "max": 1.0 },
@@ -55,6 +56,9 @@ var hitstop_melee: float = 0.0
 var hitstop_min_interval: float = 0.0
 ## Black blood droplets per death, launch speed (px/s) and cone around the shot direction.
 var gore_droplets: int = 0
+## New droplets allowed per tick, shared out between that tick's kills
+## (GoreSim.droplet_share); 0 = no limit.
+var gore_tick_droplets: int = 0
 var gore_speed: float = 0.0
 var gore_cone_degrees: float = 60.0
 ## Share of droplets thrown out the back (along the shot); the rest go everywhere.

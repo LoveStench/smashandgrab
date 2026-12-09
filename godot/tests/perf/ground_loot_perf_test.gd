@@ -36,6 +36,7 @@ var _rng := RandomNumberGenerator.new()
 func test_ground_loot_at_cap_with_300_enemies_within_frame_budget() -> void:
 	var runner: GdUnitSceneRunner = scene_runner(_make_game())
 	await _warm_up(runner)
+	_level.profiler.enabled = true
 	var sim_ms := PackedFloat32Array()
 	var cpu_ms := PackedFloat32Array()
 	var loot_ms := PackedFloat32Array()
@@ -51,6 +52,9 @@ func test_ground_loot_at_cap_with_300_enemies_within_frame_budget() -> void:
 		loot_ms.append((_level.loot_sim_usec + _level.loot_view_usec) / 1000.0)
 		pieces += _level.loot.ground.count
 	_release_inputs()
+	print("PERF ground_loot_cap machine=%s" % SectionProfiler.machine())
+	for line: String in _level.profiler.report_lines():
+		print(line)
 	var sim_p95: float = _percentile(sim_ms, 0.95)
 	var cpu_p95: float = _percentile(cpu_ms, 0.95)
 	print(

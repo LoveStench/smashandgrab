@@ -270,12 +270,13 @@ func _emit_cues() -> void:
 		CueBus.play(&"enemy_hit", at)
 	for at: Vector2 in projectiles.wall_hits:
 		CueBus.play(&"bullet_wall", at)
+	var droplets: int = GoreSim.droplet_share(feel, swarm.deaths.size())
 	for k: int in swarm.deaths.size():
 		var at: Vector2 = swarm.deaths[k]
 		var direction: Vector2 = swarm.death_directions[k]
 		CueBus.play(&"enemy_death", at, direction)
 		CueBus.play(&"gore_splat", at, direction)
-		gore.burst(at, direction, swarm.enemy_def().gibs)
+		gore.burst(at, direction, swarm.enemy_def().gibs, 0, droplets)
 	projectiles.enemy_hits.clear()
 	projectiles.wall_hits.clear()
 	swarm.deaths.clear()

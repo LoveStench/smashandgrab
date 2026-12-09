@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raid perf pass plan</title>
+<meta name="claude:search" content="A planning page for a performance pass on a top-down swarm game's raid frame. It shows a measured cost breakdown of one game tick against its budget as stacked bars, a commit-by-commit fix list with estimated savings, decisions to pick and copy, and what follows in the stage. Reads like an engineering profiling report and build plan.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: engineering report, same house as the Stage 2 and 3 plans: finding first, numbers measured, estimates marked.
+   IDEA: a profiler's frame breakdown taped above the build list: one tick, cut into its parts, against the budget line.
+   PICTURE: stacked bars of ms per tick (measured now, estimated after) with the 6 ms budget line through them.
+   COLOUR and TYPE: hull steel ground, bone ink, teal = recommendation and savings, pink = your call / over budget; Saira Condensed + IBM Plex Sans.
+   LAYOUT: dark hero with the breakdown, sticky section links, then decisions, build order, what follows. */
+:root{color-scheme:light dark;--bg:light-dark(#f2f1ec,#141519);--panel:light-dark(#ffffff,#1c1e24);--ink:light-dark(#17181c,#ebe7de);--mute:light-dark(#585a62,#a29e95);--line:light-dark(#d8d6ce,#30333c);--rec:light-dark(#08775d,#35d6a9);--ask:light-dark(#b3124f,#ff6b9a);--soft:light-dark(#e8e7e1,#22252c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Saira Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:10px}h3{font-size:22px;margin-bottom:4px}
+p{margin:0 0 12px;max-width:72ch}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.hero{background:#101116;color:#ebe7de}
+.hero .lede{font-size:18px;max-width:70ch;color:#cfcac0;margin-top:12px}.hero .lede b{color:#fff}
+.small{font-size:13px;color:var(--mute)}.hero .small{color:#a29e95}
+.chip{display:inline-block;font-size:13px;padding:1px 8px;border-radius:99px;border:1px solid currentColor;white-space:nowrap;vertical-align:middle}
+.ask{color:var(--ask)}.rec{color:var(--rec)}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px);display:flex;gap:6px 18px;flex-wrap:wrap;font-size:15px}
+.nav a{color:var(--ink);text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}
+.nav a:hover,.nav a:focus-visible{border-color:var(--rec)}
+@media(max-width:900px){.nav{position:static}}
+/* breakdown */
+.prof{margin-top:24px;background:#17181e;border:1px solid #2c2f38;border-radius:8px;padding:18px}
+.row{display:grid;grid-template-columns:150px minmax(0,1fr) 92px;gap:6px 12px;align-items:center;margin:10px 0}
+.row .lab{font-size:14px;color:#cfcac0}.row .tot{font:700 20px "Saira Condensed",sans-serif;text-align:right;white-space:nowrap}
+.track{position:relative;height:34px;background:#0c0d11;border-radius:4px}
+.seg{position:absolute;top:0;bottom:0;border-right:1px solid #0c0d11;overflow:hidden;font-size:12px;line-height:34px;padding-left:5px;color:#101116;white-space:nowrap}
+.bud{position:absolute;top:-8px;bottom:-8px;width:2px;background:#ff6b9a}
+.budlab{position:absolute;top:-26px;transform:translateX(-50%);font-size:12px;color:#ff6b9a;white-space:nowrap}
+.axis{display:grid;grid-template-columns:150px minmax(0,1fr) 92px;gap:12px}.ticks{position:relative;height:18px;font-size:12px;color:#a29e95}
+.ticks span{position:absolute;transform:translateX(-50%)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:14px;font-size:13px;color:#cfcac0}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+@media(max-width:600px){.row,.axis{grid-template-columns:minmax(0,1fr) 70px}.row .lab{grid-column:1/-1}.axis>div:first-child{display:none}.seg{font-size:0}}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}
+.card b.big{font:700 30px "Saira Condensed",sans-serif;display:block;line-height:1}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dec{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px;margin-bottom:14px}
+.dec .why{color:var(--mute);font-size:15px}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opt{position:relative;display:block;border:1px solid var(--line);border-radius:6px;padding:12px 12px 12px 40px;cursor:pointer;min-height:44px;background:var(--bg)}
+.opt input{position:absolute;left:13px;top:15px;width:18px;height:18px;accent-color:var(--rec)}
+.opt:has(input:checked){border-color:var(--rec);box-shadow:inset 0 0 0 1px var(--rec)}
+.opt:has(input:focus-visible){outline:2px solid var(--rec);outline-offset:2px}
+.opt b{display:block}.opt span{font-size:14px;color:var(--mute)}
+button{font:600 16px "IBM Plex Sans",sans-serif;min-height:44px;padding:0 18px;border-radius:6px;border:1px solid var(--rec);background:var(--rec);color:var(--bg);cursor:pointer}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:12px;overflow-x:auto;font-size:14px;white-space:pre-wrap}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.steps li::before{counter-increment:s;content:counter(s);font:700 26px "Saira Condensed",sans-serif;color:var(--mute);grid-row:span 3}
+.steps .meta{font-size:14px;color:var(--mute)}.steps .save{color:var(--rec);font-weight:600;font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.seg{transition:width .5s ease}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<header class="band hero"><div class="wrap">
+<div class="small">Stage 3 · perf pass, before containers · branch <code>stage/03-loot</code> · 2026-12-09</div>
+<h1>The swarm step is 3.5 ms of a 5 ms tick. Six fixes should bring the raid back under budget.</h1>
+<p class="lede">Raid-level probe, throttled, 300 mixed enemies, on the second dev PC. Simulation p95 is <b>6.6–7.6 ms</b> against <b>6 ms</b>; game CPU p95 is <b>8.4–10.4 ms</b> against <b>8 ms</b>. It was over budget before the playtest fixes too. Moving enemies, then the creature behaviours, then gore account for nearly all of it.</p>
+<div class="prof" aria-label="Cost of one tick in milliseconds, measured now and estimated after the pass">
+<div class="axis"><div></div><div class="ticks" id="ticks"></div><div></div></div>
+<div id="rows"></div>
+<div class="legend" id="legend"></div>
+<p class="small" style="margin-top:12px">Measured: average ms per tick, sim (physics) plus view (drawing sync), from section timers in the probe (2026-12-09). The "after" bar is an estimate, not a measurement. The pink line is the 6 ms sim budget; the probe judges p95, which runs about 1.3x the average.</p>
+</div>
+</div></header>
+
+<nav class="nav scroll" aria-label="Sections"><a href="#found">What the profile found</a><a href="#decide">Your calls</a><a href="#build">Build order</a><a href="#ifnot">If it is still over</a><a href="#after">After the pass</a></nav>
+
+<section class="band" id="found"><div class="wrap">
+<h2>Most of the cost is per-enemy work that runs every tick</h2>
+<p>Every tick, each of the 300 awake enemies does a separation check, a flow-field lookup and a wall-collision move. On top of that, the spitter, lasso and howler behaviours each loop over the whole swarm to find their few members. Gore costs most on frames where many things die at once. Piercing guns make those frames more common.</p>
+<div class="cards" style="margin-top:16px">
+<div class="card"><b class="big">3.49 ms</b>Swarm step (p95 4.67). Inside it, separation, the field lookup and the wall-collision move cost about the same as each other. Rebuilding the bucket index is 0.12 ms.</div>
+<div class="card"><b class="big">1.00 ms</b>Creature behaviours (p95 1.58): spitters 0.55 (line of sight plus looping all 300), lassos 0.33, howlers 0.16. Each loops the whole swarm.</div>
+<div class="card"><b class="big">0.61 ms</b>Gore (p95 1.39, spikes to 4.6). Each droplet that lands calls the spatter cue on its own: 36 droplets per kill, several kills a tick with piercing shots.</div>
+<div class="card"><b class="big">0.75 ms</b>Swarm and howler drawing: swarm view 0.52 (fine for 300 sprites); the howler view 0.22, which loops all enemies to find a few howlers.</div>
+</div>
+<table class="stack" style="margin-top:18px">
+<thead><tr><th>Section</th><th>Avg ms</th><th>p95 ms</th><th>Note</th></tr></thead>
+<tbody id="tbl"></tbody>
+</table>
+<p class="small" style="margin-top:8px">The swarm-step split comes from timers inside the per-enemy loop, which add their own overhead, so read it as shares, not exact costs. The other figures come from section timers around whole calls. All the timers have been removed again.</p>
+</div></section>
+
+<section class="band" id="decide" style="background:var(--soft)"><div class="wrap">
+<h2>Four calls, each with a small feel cost</h2>
+<p>Recommendations are preselected. Change any, then copy the answers back into the chat.</p>
+<div id="decs"></div>
+<button type="button" id="copy">Copy answers</button> <span class="small" id="copied" role="status"></span>
+<pre id="out" aria-label="Your answers"></pre>
+</div></section>
+
+<section class="band" id="build"><div class="wrap">
+<h2>Build order: six commits on <code>stage/03-loot</code>, probes after each</h2>
+<p>Each step keeps the existing tests and adds its own. The raid-level and ground-loot probes are rerun after every step, and each step's PERF lines go into <code>docs/performance.md</code> with the machine they ran on. Savings are estimates from the profile.</p>
+<ol class="steps" id="steps"></ol>
+</div></section>
+
+<section class="band" id="ifnot" style="background:var(--soft)"><div class="wrap">
+<h2>If the probe is still over after step 6, I stop and bring you options</h2>
+<div class="cards">
+<div class="card"><h3>More GDScript work</h3>Step only enemies near the screen every tick, and those far off every second or third tick. Cheap to try, but far enemies arrive slightly less smoothly.</div>
+<div class="card"><h3>Fewer awake at once</h3>Cap awake enemies (say 220) and let the rest wait. Smallest code change, but the hordes are thinner, which goes against "I like the density".</div>
+<div class="card"><h3 class="ask">Native swarm core</h3>Move the per-enemy step into a GDExtension (C++ or Rust), likely 5 to 10 times faster. This is on the "hardest to change" list and the current tech note says no Rust unless the swarm probe fails, so it's your decision, made only with numbers in hand.</div>
+</div>
+</div></section>
+
+<section class="band" id="after"><div class="wrap">
+<h2>Then the rest of Stage 3</h2>
+<table class="stack"><thead><tr><th>Step</th><th>What</th><th>Perf</th></tr></thead><tbody id="rest"></tbody></table>
+<p class="small" style="margin-top:10px">Stage 3 exit: looting-while-fighting playtested; tests that bits drop from every source and death loses everything carried; ground loot probe within budget. Then merge, tag <code>stage-03</code>, and the pod screen (3b).</p>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const COL={move:"#35d6a9",beh:"#7fb4ff",gore:"#e06a6a",draw:"#d9c27a",other:"#8a8d96"};
+const NAME={move:"Swarm step",beh:"Behaviours",gore:"Gore",draw:"Swarm and howler drawing",other:"Everything else"};
+const ROWS=[["Now (measured)",{move:3.49,beh:1.00,gore:0.61,draw:0.75,other:0.70}],["After (estimate)",{move:2.30,beh:0.40,gore:0.35,draw:0.55,other:0.70}]];
+const MAX=7.5,BUD=6;
+$("ticks").innerHTML=[0,1,2,3,4,5,6,7].map(v=>`<span style="left:${v/MAX*100}%">${v} ms</span>`).join("");
+$("rows").innerHTML=ROWS.map(([lab,p])=>{let x=0,tot=0;const segs=Object.keys(COL).map(k=>{const w=p[k]/MAX*100;const s=`<div class="seg" style="left:${x}%;width:${w}%;background:${COL[k]}" title="${NAME[k]} ${p[k].toFixed(2)} ms">${p[k]>=0.6?p[k].toFixed(1):""}</div>`;x+=w;tot+=p[k];return s}).join("");
+return `<div class="row"><div class="lab">${lab}</div><div class="track">${segs}<div class="bud" style="left:${BUD/MAX*100}%"></div>${lab.startsWith("Now")?`<div class="budlab" style="left:${BUD/MAX*100}%">6 ms budget</div>`:""}</div><div class="tot">${tot.toFixed(1)} ms</div></div>`}).join("");
+$("legend").innerHTML=Object.keys(COL).map(k=>`<span><i style="background:${COL[k]}"></i>${NAME[k]}</span>`).join("");
+
+const T=[["Swarm step (move, separate, attack)","3.49","4.67","300 enemies, every tick"],["Behaviours (spitter, lasso, howler)","1.00","1.58","each loops all 300"],["Gore step and draw","0.61","1.39","max 4.6 on mass kills"],["Swarm view sync","0.52","0.66","one MultiMesh per creature"],["Howler view","0.22","0.29","loops all enemies"],["Packs, idle, nests","0.16","0.22",""],["Flow fields","0.08","0.75","rebuild spikes on some ticks"],["Everything else","0.45","","player, projectiles, loot, cues, HUD"]];
+$("tbl").innerHTML=T.map(r=>`<tr><td>${esc(r[0])}</td><td class="n">${r[1]}</td><td class="n">${r[2]}</td><td>${esc(r[3])}</td></tr>`).join("");
+
+const D=[
+{id:"P1",t:"Field lookups every second tick",why:"Each enemy reads the flow field every tick (about 0.8 ms). Reading it every second tick, staggered like separation already is, halves that. Enemies within a cell of you still chase you directly every tick.",o:[["Every second tick, staggered","Saves about 0.4 ms. An enemy can be one tick (17 ms) late turning a corner, which shouldn't be visible.",1],["Keep every tick","No change; find the time elsewhere."]]},
+{id:"P2",t:"Separation every third tick",why:"Separation already runs for half the swarm each tick. A third would save about 0.3 ms, at the risk of crowds overlapping more.",o:[["Try a third, keep it only if the dense-crowd test holds","The existing overlap test stays as written; if it fails, I revert to half.",1],["Keep half","No feel risk."]]},
+{id:"P3",t:"Gore budget on mass kills",why:"A piercing shot through 3 enemies throws about 108 droplets in one tick, and each one that lands calls a cue.",o:[["Budget per tick","At most 180 new droplets a tick, shared out between that tick's kills (a lone kill still gets all 36), and at most 6 spatter cues a tick. Big multi-kills look slightly less wet each.",1],["Cues only","Batch the spatter cues, keep every droplet. Smaller saving."]]},
+{id:"P4",t:"Which PC sets the bar",why:"This PC runs the probes slower than the other one. The reference PC is slower than both.",o:[["Probes must pass on the slower PC","This one. Budgets and probes stay the same; I record which machine each result came from.",1],["Either PC","Pass on whichever was used. Risks missing problems."]]}];
+$("decs").innerHTML=D.map(d=>`<fieldset class="dec" style="border:1px solid var(--line)"><legend><h3>${d.id}. ${esc(d.t)} <span class="chip ask">your call</span></h3></legend><p class="why">${esc(d.why)}</p><div class="opts">${d.o.map((o,i)=>`<label class="opt"><input type="radio" name="${d.id}" value="${i}" ${o[2]?"checked":""}><b>${esc(o[0])}${o[2]?' <span class="chip rec">recommended</span>':""}</b><span>${esc(o[1])}</span></label>`).join("")}</div></fieldset>`).join("");
+function answers(){return D.map(d=>{const v=document.querySelector(`input[name=${d.id}]:checked`);return `${d.id} ${d.t}: ${v?d.o[+v.value][0]:"(no answer)"}`}).join("\n")}
+function show(){$("out").textContent=answers()}
+document.addEventListener("change",e=>{if(e.target.matches(".opt input"))show()});show();
+$("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(answers());$("copied").textContent="Copied."}catch(e){$("copied").textContent="Copy was blocked; select the text below instead."}});
+
+const S=[
+["Probe breakdown and a dev profiler","A small section profiler, off unless a probe turns it on, so the raid probes print this page's breakdown on every run. PERF lines name the machine. This is the yardstick for the next five steps.","Tests: off costs nothing (no samples recorded); a report covers every section.","no saving; measurement"],
+["Behaviours loop only their own members","SwarmSim keeps one index list per behaviour (spitters, lassos, howlers), rebuilt when enemies spawn or die. RangedBehaviour, LassoBehaviour, HowlerBehaviour and the howler view loop only those lists.","Tests: lists follow spawn and swap-remove; behaviour tests unchanged and passing.","about 0.6 ms behaviours, 0.2 ms howler view"],
+["Field lookups every second tick (P1)","Each enemy keeps its last heading and rereads the field on alternate ticks; direct chase near the player stays every tick.","Tests: an enemy still routes round a wall (sandbox e2e); a stale heading never points into a wall for more than one tick.","about 0.4 ms"],
+["Separation every third tick (P2)","Run separation for a third of the swarm each tick, with a larger share of the overlap resolved when it runs.","Tests: the dense-crowd overlap test passes unchanged, or the step reverts.","about 0.3 ms"],
+["Wall-collision fast path","Find out why the move still costs about 0.8 ms despite the open-cell fast path (likely crowds pushing into walls and the player), then widen the fast path: a precomputed flag per cell saying the whole 3x3 around it is open.","Tests: enemies never enter walls (existing) plus the new flag on edges and gaps.","about 0.3–0.5 ms"],
+["Gore budget (P3)","Droplets per tick capped and shared out between that tick's kills; spatter cues batched per tick.","Tests: a lone kill keeps its full burst; a 10-kill tick stays within the cap; spatter cues per tick capped.","about 0.3 ms average, about 0.7 ms at p95"]];
+$("steps").innerHTML=S.map(([t,d,m,s])=>`<li><h3>${esc(t)}</h3><p style="margin:0">${esc(d)}</p><div><span class="meta">${esc(m)}</span> · <span class="save">${esc(s)}</span></div></li>`).join("");
+
+const R=[["6","Containers: crates and lockers, solid until broken, burst on break, field update","probe"],["7","Enemy and nest drops: per-creature tables, nest guaranteed uncommon",""],["8","Finite ammo, stims (Q) and grenades (G)",""],["9","Vending machines: one product each, E to buy, hold to repeat",""],["10","Run end panel, run log, bibles, manifest, credits; all probes and screenshots; playable build","probe"]];
+$("rest").innerHTML=R.map(r=>`<tr><td>${r[0]}</td><td>${esc(r[1])}</td><td>${r[2]?'<span class="chip ask">perf probe</span>':""}</td></tr>`).join("");
+}
+</script>
+</body>
+</html>

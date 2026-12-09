@@ -16,6 +16,10 @@ const MAX_ENEMIES := 640
 const MAX_PROJECTILES := 256
 const MAX_ENEMY_SHOTS := 256
 const MAX_DROPLETS := 1024
+## Spatter cues played per frame at most (the rest of a mass kill lands quietly).
+const MAX_SPATTER_CUES := 6
+## Enemies this far past the screen edge still step every tick (SwarmSim half rate).
+const FULL_RATE_MARGIN := 64.0
 const MAX_STAINS := 16384
 const POPULATION_STEP := 50
 const SPAWNS_PER_TICK := 8
@@ -105,6 +109,8 @@ var grid: RoomGrid
 var fields: FieldPair
 var raid_def: RaidDef
 var swarm: SwarmSim
+## Section timings for the perf probes (off unless a probe enables it).
+var profiler := SectionProfiler.new()
 var projectiles: ProjectileSim
 var shots: EnemyShotSim
 var director: CreatureDirector
@@ -220,46 +226,60 @@ func _physics_process(delta: float) -> void:
 	if _hitstop.tick(delta) or _ended:
 		return
 	var start: int = Time.get_ticks_usec()
+	profiler.begin()
 	player.mouse_blocked = tuning.wants_mouse()
 	player.physics_tick(delta, grid, swarm, projectiles)
 	_tick_bulkheads()
+	profiler.lap("sim_player")
 	fields.update(RoomGrid.world_to_cell(player.position))
+	profiler.lap("sim_fields")
 	director.before_swarm(delta, player.position, run.threat)
+	profiler.lap("sim_idle_nests")
 	_step_enemies(delta)
 	projectiles.step(delta, grid, swarm)
+	profiler.lap("sim_projectiles")
 	if not player.state.is_dead():
 		var loot_start: int = Time.get_ticks_usec()
 		loot.step(delta, grid, player.position)
 		loot_sim_usec = Time.get_ticks_usec() - loot_start
+	profiler.lap("sim_loot")
 	_hurt(director.on_deaths(player.position, player.state.def.radius), "bloater")
 	_hurt(run.tick(delta, player.position), "oxygen")
 	_spawn_horde(delta)
 	_top_up_debug()
+	profiler.lap("sim_rules_spawns")
 	_emit_combat_cues()
 	_emit_creature_cues(delta)
 	_emit_raid_cues()
 	_loot_layer.emit_cues()
 	_check_end()
+	profiler.lap("sim_cues")
 	sim_usec = Time.get_ticks_usec() - start
 	_sim_accum_usec += sim_usec
 
 
 func _process(delta: float) -> void:
 	var start: int = Time.get_ticks_usec()
+	profiler.begin()
 	_swarm_view.sync(swarm)
+	profiler.lap("view_swarm")
 	_projectile_view.sync(projectiles)
 	_enemy_shot_view.sync(shots)
 	_lasso_view.sync(swarm, director.lasso, player.position)
+	profiler.lap("view_shots_lasso")
 	_howler_view.sync(swarm, delta)
+	profiler.lap("view_howler")
 	_bulkhead_view.sync(bulkheads, bulkheads.nearest(player.position, raid_def.bulkhead_reach))
 	_pod_view.sync(run.pods, raid_def.pod_radius, delta)
 	_step_gore(delta)
+	profiler.lap("view_gore")
 	var loot_start: int = Time.get_ticks_usec()
 	_loot_layer.sync(delta)
 	loot_view_usec = Time.get_ticks_usec() - loot_start
 	view_usec = Time.get_ticks_usec() - start
 	frame_sim_usec = _sim_accum_usec
 	_sim_accum_usec = 0
+	profiler.lap("view_loot")
 	_update_hud()
 
 
@@ -428,6 +448,8 @@ func _tick_bulkheads() -> void:
 
 func _step_enemies(delta: float) -> void:
 	swarm.agro_radius = raid_def.agro_radius * run.agro_scale()
+	swarm.half_rate_outside = true
+	swarm.full_rate_rect = _screen_rect().grow(FULL_RATE_MARGIN)
 	var radius: float = player.state.def.radius
 	var dashing: bool = player.state.is_dashing()
 	var pull: Vector2 = director.think(
@@ -439,12 +461,15 @@ func _step_enemies(delta: float) -> void:
 		_screen_rect(),
 		run.threat,
 	)
+	profiler.lap("sim_behaviours")
 	if pull != Vector2.ZERO and not player.state.is_dead():
 		player.position = GridMover.move(grid, player.position, pull, radius)
 	_hurt(swarm.step(delta, grid, fields.ground, player.position, radius, fields.air), "swarm")
 	for k: int in swarm.bash_cells.size():
 		bulkheads.damage(bulkheads.index_at(swarm.bash_cells[k]), swarm.bash_damage[k])
+	profiler.lap("sim_swarm")
 	_hurt(shots.step(delta, grid, player.position, radius), "spitter")
+	profiler.lap("sim_enemy_shots")
 
 
 func _hurt(amount: float, cause: String) -> void:
@@ -495,6 +520,7 @@ func _emit_combat_cues() -> void:
 		CueBus.play(&"enemy_hit", at)
 	for at: Vector2 in projectiles.wall_hits:
 		CueBus.play(&"bullet_wall", at)
+	var droplets: int = GoreSim.droplet_share(feel, swarm.deaths.size())
 	for k: int in swarm.deaths.size():
 		var at: Vector2 = swarm.deaths[k]
 		var direction: Vector2 = swarm.death_directions[k]
@@ -502,7 +528,7 @@ func _emit_combat_cues() -> void:
 		run.on_kill(def)
 		CueBus.play(&"enemy_death", at, direction)
 		CueBus.play(&"gore_splat", at, direction)
-		gore.burst(at, direction, def.gibs, swarm.death_types[k])
+		gore.burst(at, direction, def.gibs, swarm.death_types[k], droplets)
 		loot.drop_from(def.loot, at, run.threat.value)
 	projectiles.enemy_hits.clear()
 	projectiles.wall_hits.clear()
@@ -560,8 +586,8 @@ func _update_hud() -> void:
 
 func _step_gore(delta: float) -> void:
 	gore.step(delta, grid)
-	for at: Vector2 in gore.landings:
-		CueBus.play(&"gore_spatter", at)
+	for k: int in mini(gore.landings.size(), MAX_SPATTER_CUES):
+		CueBus.play(&"gore_spatter", gore.landings[k])
 	gore.landings.clear()
 	_gibs.sync(gore)
 	_gore_stains.sync(gore)

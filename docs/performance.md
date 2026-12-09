@@ -27,6 +27,34 @@ Perf probes live in `godot/tests/perf/` and print `PERF <probe> <metric>=<value>
 | `idle_perf_test`: 400 idling sleepers, all within the idle reach, 600 ticks | 3 | 0.3 ms per tick | p95 0.235 ms (2026-12-08, same slow session as above) |
 | `ground_loot_perf_test`: the raid level probe plus ground loot held at its cap (500 pieces, scattered within 160 px of the moving player so dozens are always being pulled), topped up by 2 bouncing pieces a frame (120 a second, several times a heavy fight), so every frame also evicts at the cap | 3 | sim 6 ms, game CPU 8 ms; loot alone (step plus view sync) 0.8 ms | 2026-12-09 (second dev PC, with the Stage 3 playtest fixes): loot alone avg 0.51 / p95 0.74 ms (within budget); whole frame sim p95 8.04 ms, game CPU p95 10.17 ms (over, see raid_level). Earlier: loot alone avg 0.46-0.53 / p95 0.69-0.70 ms; whole frame sim p95 6.58-6.96 ms against the same session's raid_level baseline of 6.24 ms (2026-12-08, slow session: both over the 6 ms sim budget, the baseline with no loot). First version cost 1.3 ms; moving pieces are now packed at the front of the arrays so resting loot costs a quarter-scan for the magnet and nothing to draw |
 
+## Perf pass (Stage 3, 2026-12-09)
+Plan: `docs/plans/stage-03-perf-plan.html`. Probes must pass on the slower dev PC (Intel Core Ultra 9 275HX laptop, 24 threads, throttled to 4). The raid probes enable `SectionProfiler` and print `PROF` lines (ms per tick: `sim_*` per physics tick, `view_*` per rendered frame) and the machine. Note: the probe's sim figure sums every physics tick in a rendered frame, so a frame that runs two ticks counts double; that inflates p95 on a noisy machine.
+
+The laptop's speed drifts between runs (power and turbo state; the swarm step alone ranged 2.0-4.3 ms per tick across sessions), and it switches between a fast state (rendering far above 60 fps, about one physics tick per 5 frames) and a slow state (locked to 60 fps, one tick per frame; the realistic case, which the final judgement uses). So each step is judged by an A/B: the previous commit (A) and the step (B), alternated two rounds in one session (`PROF` averages, ms).
+
+| Step | Section | A (before) | B (after) |
+|---|---|---|---|
+| 1. Profiler (baseline run) | sim_swarm / sim_behaviours / view_gore p95 | 4.30 / 1.02 / 2.28 | (raid sim p95 9.43, game CPU p95 13.82) |
+| 2. Behaviour member lists | sim_behaviours | 0.98, 0.85 | 0.46, 0.62 |
+| | sim_idle_nests | 0.16, 0.14 | 0.03, 0.03 |
+| | view_howler | 0.17, 0.15 | 0.02, 0.02 |
+| 3. Field lookups every second tick | sim_swarm | 2.83, 3.20 | 1.98, 2.60 |
+| 4. Separation every third tick | sim_swarm | 2.73 (fast state), 3.71 (slow state) | 1.85, 3.58 |
+| | raid sim p95, slow state | 8.39 | 7.46 |
+| 5. Local grid cache updates, mask-read slow path | sim_swarm (slow state) | 3.13, 3.08 | 2.92, 3.43 (no clear change: 74% of moves already take the fast path, 21% the slow path, 4% are too big for it) |
+| | bulkhead bash hitch | a full clear-cache rebuild, 27 ms on the 90x56 test level, each time a bashed bulkhead's cost changed (about 12 times per bulkhead) | only the 3x3 round a changed cell |
+| 6. Gore budget (180 droplets per tick, shared; 6 spatter cues per frame) | view_gore p95 (slow state) | 2.69, 1.79 | 1.26, 1.66 |
+| | view_gore max | 5.95, 5.76 | 2.27, 2.64 |
+
+**Result after the six steps** (2026-12-09, slower dev PC). Before the pass (69363cf) against now, alternated in one session: raid sim p95 8.12, 7.14 -> 5.89, 5.07; game CPU p95 11.15, 8.95 -> 7.55, 6.37 (both rounds within budget). Full probe set run back to back (the laptop runs slower then): swarm_300 sim p95 5.70 / CPU 7.12, flow field 0.90, idle 0.266 (all pass); raid_level sim p95 6.48 / CPU 8.43 and ground_loot sim p95 6.78 / CPU 8.43 / loot 0.808 (just over). About 30% off the raid frame, but not yet reliably under budget on this PC: options in the Stage 3 perf plan ("If it is still over").
+
+| 7. Off-screen enemies at half rate (owner's pick) | sim_swarm, 3 rounds | 3.19, 2.80, 3.08 | 2.56, 2.35, 3.18 |
+| | raid sim p95 | 6.52, 5.23, 6.84 | 4.96, 4.88, 6.49 |
+
+In the raid probe 43% of enemy steps are off screen (outside the screen plus 64 px).
+
+**Final full run after step 7** (back to back): swarm_300 5.51 / 6.86 and flow field 0.79 pass; raid_level sim p95 6.19 / CPU 8.17, ground_loot 6.68 / 9.12 / loot 0.956 and idle 0.349 just over. Idle and the loot step are code this pass did not touch, and in fresher runs they measured 0.225-0.266 and 0.69-0.77: under sustained probe runs this laptop slows by up to about 40%, more than the remaining gap. A/B evidence for the pass as a whole: raid sim p95 about 35% lower than before it.
+
 ## What the swarm costs (Stage 1, GDScript)
 Measured headless on the dev PC:
 - Swarm step, 300 converged enemies: about 3.5 ms (about 11 us per enemy). Separation runs for half the swarm each tick, on 16px buckets.

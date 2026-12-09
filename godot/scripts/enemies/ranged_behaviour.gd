@@ -29,8 +29,8 @@ func step(
 	fire: EnemyShotSim,
 ) -> void:
 	_tick += 1
-	for i: int in swarm.count:
-		if swarm.ranged[i] == 0 or swarm.awake[i] == 0:
+	for i: int in swarm.members("hold_at_range"):
+		if swarm.awake[i] == 0:
 			continue
 		var def: EnemyDef = swarm.def_of(i)
 		var pos: Vector2 = swarm.positions[i]

@@ -11,10 +11,11 @@ extends RefCounted
 ## neighbour checks stay cheap), with wall sliding. Enemies never push the player. Dead enemies are removed at
 ## the end of each step (swap-remove), so indices are stable within a step.
 
-## Separation runs for half the swarm each tick (alternating), resolving this
-## fraction of an overlap when it runs; max push per run in pixels.
+## Separation runs for a third of the swarm each tick (in turn), resolving
+## this fraction of an overlap when it runs; max push per run in pixels.
+const SEPARATION_EVERY := 3
 const SEPARATION_RESPONSE := 1.0
-const MAX_PUSH := 6.0
+const MAX_PUSH := 9.0
 const BUCKET_SIZE := 16.0
 ## Each overlapping neighbour slows an enemy's own walk by this fraction, so
 ## pressure from the back of a crowd does not crush the front.
@@ -22,6 +23,10 @@ const CROWD_DAMPING := 0.35
 const KNOCKBACK_DECAY := 8.0
 const FLASH_TIME := 0.08
 const DIRECT_CHASE_CELLS := 1
+## Within this distance of the player (pixels) an enemy steers straight at
+## it every tick; further out it rereads the flow field every second tick,
+## on the ticks separation skips, and keeps its last heading in between.
+const FRESH_HEADING_RANGE := RoomGrid.TILE * 2.0
 ## How far past its body an enemy feels for a closed bulkhead to bash (pixels).
 const BASH_PROBE := 6.0
 ## A bite recoil (EnemyDef.bite_recoil) takes this long.
@@ -55,6 +60,11 @@ var idle_targets := PackedVector2Array()
 var idle_timers := PackedFloat32Array()
 ## Sleepers wake within this distance of the player.
 var agro_radius: float = INF
+## Off-screen half rate (perf): when on, enemies outside this rect (pixels;
+## the raid sets the screen plus a margin each tick) are stepped every
+## second tick with twice the delta. Nothing the player sees changes.
+var half_rate_outside: bool = false
+var full_rate_rect := Rect2()
 ## Where enemies woke this step (for the aggro cue). The caller clears it.
 var woke := PackedVector2Array()
 ## Ranged enemies (behaviour hold_at_range), and whether each is holding its ground.
@@ -69,6 +79,7 @@ var bash_cells: Array[Vector2i] = []
 var bash_damage := PackedFloat32Array()
 
 var _defs: Array[EnemyDef] = []
+var _members := SwarmMembers.new()
 var _next_id: int = 1
 ## 1 for creatures that never move or attack (nests); behaviours drive them.
 var _anchored := PackedByteArray()
@@ -76,6 +87,7 @@ var _radius := PackedFloat32Array()
 var _air := PackedByteArray()
 var _max_radius: float = 0.0
 var _knock := PackedVector2Array()
+var _headings := PackedVector2Array() ## Last flow-field heading (see FRESH_HEADING_RANGE).
 var _hit_dir := PackedVector2Array()
 var _attack_timer := PackedFloat32Array()
 var _recoil := PackedFloat32Array() ## Bite recoil time left.
@@ -86,6 +98,7 @@ var _tick: int = 0
 
 func _init(def: EnemyDef, max_enemies: int, area: Vector2) -> void:
 	_defs.append(def)
+	_members.add_type(def)
 	_max_radius = def.radius
 	capacity = max_enemies
 	types.resize(capacity)
@@ -106,6 +119,7 @@ func _init(def: EnemyDef, max_enemies: int, area: Vector2) -> void:
 	_air.resize(capacity)
 	positions.resize(capacity)
 	_knock.resize(capacity)
+	_headings.resize(capacity)
 	_hit_dir.resize(capacity)
 	facings.resize(capacity)
 	health.resize(capacity)
@@ -124,8 +138,15 @@ func enemy_def() -> EnemyDef:
 ## Registers another creature type; returns its type id.
 func add_type(def: EnemyDef) -> int:
 	_defs.append(def)
+	_members.add_type(def)
 	_max_radius = maxf(_max_radius, def.radius)
 	return _defs.size() - 1
+
+
+## Indices of the enemies whose creature has `behaviour` (not "chase"), in
+## index order. A copy, valid until the next spawn or removal.
+func members(behaviour: String) -> PackedInt32Array:
+	return _members.of(behaviour, types, count)
 
 
 func type_count() -> int:
@@ -155,6 +176,7 @@ func spawn(at: Vector2, type: int = 0, is_awake: bool = true) -> int:
 		return -1
 	var def: EnemyDef = _defs[type]
 	var i: int = count
+	_members.stale = true
 	types[i] = type
 	ids[i] = _next_id
 	variants[i] = roll_variant(variant_seed, _next_id, def.variants)
@@ -177,6 +199,7 @@ func spawn(at: Vector2, type: int = 0, is_awake: bool = true) -> int:
 	health[i] = def.max_health
 	flash[i] = 0.0
 	_knock[i] = Vector2.ZERO
+	_headings[i] = Vector2.ZERO
 	_hit_dir[i] = Vector2.ZERO
 	_attack_timer[i] = 0.0
 	_recoil[i] = 0.0
@@ -202,6 +225,7 @@ func index_of_id(id: int) -> int:
 
 func clear() -> void:
 	count = 0
+	_members.stale = true
 	deaths.clear()
 	death_directions.clear()
 	death_types.clear()
@@ -250,24 +274,23 @@ func step(
 			if positions[i].distance_squared_to(player_pos) > agro_sq:
 				continue
 			_wake(i)
+		var half: bool = half_rate_outside and not full_rate_rect.has_point(positions[i])
+		if half and (i + _tick) & 1 == 1:
+			continue
+		var dt: float = delta * 2.0 if half else delta
 		var def: EnemyDef = _defs[types[i]]
 		var pos: Vector2 = _move_one(
 			i,
 			def,
-			delta,
+			dt,
 			grid,
 			flyer_field if _air[i] == 1 else field,
 			player_pos,
 			player_radius,
+			half,
 		)
 		var reach: float = def.radius + player_radius + 4.0
-		dealt += _attack_one(
-			i,
-			def,
-			delta,
-			pos.distance_squared_to(player_pos) <= reach * reach,
-			grid,
-		)
+		dealt += _attack_one(i, def, dt, pos.distance_squared_to(player_pos) <= reach * reach, grid)
 	_remove_dead()
 	reindex()
 	return dealt
@@ -294,9 +317,10 @@ func _move_one(
 	field: FlowField,
 	player_pos: Vector2,
 	player_radius: float,
+	half_rate: bool = false,
 ) -> Vector2:
 	var pos: Vector2 = positions[i]
-	var push: Vector2 = _separation(i, pos) if (i + _tick) & 1 == 0 else Vector2.ZERO
+	var push: Vector2 = _separation(i, pos) if (i + _tick) % SEPARATION_EVERY == 0 else Vector2.ZERO
 	var heading: Vector2 = Vector2.ZERO
 	var speed: float = def.move_speed / (1.0 + _crowd[i] * CROWD_DAMPING)
 	var recoiling: bool = _recoil[i] > 0.0
@@ -305,7 +329,7 @@ func _move_one(
 		heading = (pos - player_pos).normalized()
 		speed = def.bite_recoil / BITE_RECOIL_TIME
 	elif holding[i] == 0:
-		heading = field.heading(pos, player_pos, DIRECT_CHASE_CELLS)
+		heading = _field_heading(i, pos, field, player_pos, half_rate)
 	var knock: Vector2 = _knock[i]
 	var walker: bool = _air[i] == 0
 	pos = GridMover.move(grid, pos, (heading * speed + knock) * delta + push, def.radius, walker)
@@ -321,6 +345,24 @@ func _move_one(
 	elif heading != Vector2.ZERO:
 		facings[i] = heading.angle()
 	return pos
+
+
+## Enemy i's flow-field heading: fresh near the player, on its odd ticks,
+## when it has none yet and every step at half rate (those only step on even
+## ticks); otherwise the one it kept from last tick.
+func _field_heading(
+	i: int,
+	pos: Vector2,
+	field: FlowField,
+	player_pos: Vector2,
+	always: bool,
+) -> Vector2:
+	var kept: Vector2 = _headings[i]
+	var near: bool = pos.distance_squared_to(player_pos) < FRESH_HEADING_RANGE * FRESH_HEADING_RANGE
+	if always or near or (i + _tick) & 1 == 1 or kept == Vector2.ZERO:
+		kept = field.heading(pos, player_pos, DIRECT_CHASE_CELLS)
+		_headings[i] = kept
+	return kept
 
 
 ## Displacement that resolves part of this enemy's overlap with neighbours
@@ -407,6 +449,7 @@ func _remove_dead() -> void:
 
 func _swap_remove(i: int) -> void:
 	var last: int = count - 1
+	_members.stale = true
 	positions[i] = positions[last]
 	types[i] = types[last]
 	ids[i] = ids[last]
@@ -428,6 +471,7 @@ func _swap_remove(i: int) -> void:
 	health[i] = health[last]
 	flash[i] = flash[last]
 	_knock[i] = _knock[last]
+	_headings[i] = _headings[last]
 	_hit_dir[i] = _hit_dir[last]
 	_attack_timer[i] = _attack_timer[last]
 	_recoil[i] = _recoil[last]

@@ -21,6 +21,7 @@ var _level: RaidLevel
 func test_raid_level_300_mixed_enemies_within_frame_budget() -> void:
 	var runner: GdUnitSceneRunner = scene_runner(_make_game())
 	await _warm_up(runner)
+	_level.profiler.enabled = true
 	var sim_ms := PackedFloat32Array()
 	var cpu_ms := PackedFloat32Array()
 	var enemies: int = 0
@@ -31,6 +32,9 @@ func test_raid_level_300_mixed_enemies_within_frame_budget() -> void:
 		cpu_ms.append((_level.frame_sim_usec + _level.view_usec) / 1000.0)
 		enemies += _level.swarm.count
 	_release_inputs()
+	print("PERF raid_level_300_mixed machine=%s" % SectionProfiler.machine())
+	for line: String in _level.profiler.report_lines():
+		print(line)
 	var sim_p95: float = _percentile(sim_ms, 0.95)
 	var cpu_p95: float = _percentile(cpu_ms, 0.95)
 	print(

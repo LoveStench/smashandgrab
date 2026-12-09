@@ -113,3 +113,75 @@ func test_line_clear_blocked_by_wall_not_by_gap() -> void:
 	assert_bool(
 		grid.line_clear(RoomGrid.cell_center(Vector2i(1, 2)), RoomGrid.cell_center(Vector2i(5, 2)))
 	).is_false()
+
+
+func _open(w: int, h: int) -> RoomGrid:
+	return TestDefs.open_grid(w, h)
+
+
+func test_is_clear_updates_locally_after_set_gap() -> void:
+	var grid: RoomGrid = _open(10, 10)
+	assert_bool(grid.is_clear(Vector2i(4, 4))).is_true()
+	grid.set_gap(Vector2i(5, 5), true)
+	assert_bool(grid.is_clear(Vector2i(4, 4), true)).is_false()
+	assert_bool(grid.is_clear(Vector2i(4, 4), false)).is_true()
+
+
+func test_is_clear_updates_locally_after_door_opens() -> void:
+	var grid: RoomGrid = _open(10, 10)
+	grid.set_door(Vector2i(5, 5), true, 10)
+	assert_bool(grid.is_clear(Vector2i(4, 4))).is_false()
+	grid.set_door(Vector2i(5, 5), false, 0)
+	assert_bool(grid.is_clear(Vector2i(4, 4))).is_true()
+
+
+func test_set_door_cost_change_updates_field_costs() -> void:
+	var grid: RoomGrid = _open(10, 10)
+	grid.set_door(Vector2i(5, 5), true, 10)
+	assert_int(grid.field_costs(true)[5 * 10 + 5]).is_equal(10)
+	grid.set_door(Vector2i(5, 5), true, 4)
+	assert_int(grid.field_costs(true)[5 * 10 + 5]).is_equal(4)
+	assert_bool(grid.is_clear(Vector2i(4, 4))).is_false()
+
+
+func test_block_mask_matches_blocks() -> void:
+	var grid: RoomGrid = _open(6, 6)
+	grid.set_gap(Vector2i(2, 2), true)
+	grid.set_door(Vector2i(3, 3), true, 5)
+	for y: int in 6:
+		for x: int in 6:
+			var i: int = y * 6 + x
+			assert_bool(grid.block_mask(true)[i] != 0).is_equal(grid.blocks(Vector2i(x, y), true))
+			assert_bool(grid.block_mask(false)[i] != 0).is_equal(grid.blocks(Vector2i(x, y), false))
+
+
+## Local updates must agree with a full rebuild after any sequence of edits.
+func test_local_cache_updates_match_a_fresh_grid() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	var grid: RoomGrid = _open(12, 9)
+	grid.is_clear(Vector2i(1, 1))
+	grid.field_costs(true)
+	for k: int in 60:
+		var cell := Vector2i(rng.randi_range(1, 10), rng.randi_range(1, 7))
+		match rng.randi_range(0, 2):
+			0:
+				grid.set_solid(cell, rng.randf() < 0.5)
+			1:
+				grid.set_gap(cell, rng.randf() < 0.5)
+			2:
+				grid.set_door(cell, rng.randf() < 0.5, rng.randi_range(1, 20))
+	var fresh := RoomGrid.new(12, 9)
+	for y: int in 9:
+		for x: int in 12:
+			var c := Vector2i(x, y)
+			fresh.set_door(c, grid.door_cost(c) > 0, grid.door_cost(c))
+			fresh.set_solid(c, grid.is_solid(c))
+			fresh.set_gap(c, grid.is_gap(c))
+	for y: int in 9:
+		for x: int in 12:
+			var c := Vector2i(x, y)
+			assert_bool(grid.is_clear(c, true)).is_equal(fresh.is_clear(c, true))
+			assert_bool(grid.is_clear(c, false)).is_equal(fresh.is_clear(c, false))
+	assert_array(Array(grid.field_costs(true))).is_equal(Array(fresh.field_costs(true)))
+	assert_array(Array(grid.field_costs(false))).is_equal(Array(fresh.field_costs(false)))

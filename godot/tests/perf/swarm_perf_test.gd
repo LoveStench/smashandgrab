@@ -32,6 +32,7 @@ func test_swarm_300_enemies_within_frame_budget() -> void:
 		frame_ms.append(get_process_delta_time() * 1000.0)
 		enemies += _sandbox.swarm.count
 	_release_inputs()
+	print("PERF swarm_300 machine=%s" % SectionProfiler.machine())
 	var sim_p95: float = _percentile(sim_ms, 0.95)
 	var cpu_p95: float = _percentile(cpu_ms, 0.95)
 	print(

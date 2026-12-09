@@ -29,11 +29,8 @@ func step(
 	threat: float,
 	type_of: Dictionary[String, int],
 ) -> void:
-	var nests: int = swarm.count
-	for i: int in nests:
+	for i: int in swarm.members("nest"):
 		var def: EnemyDef = swarm.def_of(i)
-		if def.behaviour != "nest":
-			continue
 		var near: bool = swarm.positions[i].distance_to(player_pos) <= activation_range
 		if not near and swarm.awake[i] == 0:
 			continue
@@ -52,8 +49,8 @@ static func round_size(threat: float) -> int:
 ## Wakes every nest within `radius` of `at` for good. Returns how many woke.
 static func wake_within(swarm: SwarmSim, at: Vector2, radius: float) -> int:
 	var woken: int = 0
-	for i: int in swarm.count:
-		if swarm.awake[i] == 0 and swarm.def_of(i).behaviour == "nest":
+	for i: int in swarm.members("nest"):
+		if swarm.awake[i] == 0:
 			if swarm.positions[i].distance_to(at) <= radius:
 				swarm.awake[i] = 1
 				woken += 1

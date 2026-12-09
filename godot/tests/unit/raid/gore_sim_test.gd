@@ -250,3 +250,58 @@ func test_gore_gib_regions_stay_inside_the_sprite() -> void:
 	var size := Vector2(32, 32)
 	for region: int in GoreSim.GIB_REGIONS:
 		assert_bool(Rect2(Vector2.ZERO, size).encloses(GoreSim.gib_region(size, region))).is_true()
+
+
+func test_gore_droplet_share_lone_kill_gets_full_burst() -> void:
+	var feel: FeelDef = _feel({ "gore_droplets": 36, "gore_tick_droplets": 180 })
+	assert_int(GoreSim.droplet_share(feel, 1)).is_equal(36)
+
+
+func test_gore_droplet_share_under_budget_gets_full_burst() -> void:
+	var feel: FeelDef = _feel({ "gore_droplets": 36, "gore_tick_droplets": 180 })
+	assert_int(GoreSim.droplet_share(feel, 5)).is_equal(36)
+
+
+func test_gore_droplet_share_mass_kill_stays_within_budget() -> void:
+	var feel: FeelDef = _feel({ "gore_droplets": 36, "gore_tick_droplets": 180 })
+	assert_int(GoreSim.droplet_share(feel, 10) * 10).is_less_equal(180)
+	assert_int(GoreSim.droplet_share(feel, 10)).is_equal(18)
+
+
+func test_gore_droplet_share_never_below_minimum() -> void:
+	var feel: FeelDef = _feel({ "gore_droplets": 36, "gore_tick_droplets": 180 })
+	assert_int(GoreSim.droplet_share(feel, 100)).is_equal(GoreSim.MIN_SHARE)
+
+
+func test_gore_droplet_share_minimum_capped_by_gore_droplets() -> void:
+	var feel: FeelDef = _feel({ "gore_droplets": 3, "gore_tick_droplets": 10 })
+	assert_int(GoreSim.droplet_share(feel, 100)).is_equal(3)
+
+
+func test_gore_droplet_share_zero_budget_means_no_limit() -> void:
+	var feel: FeelDef = _feel({ "gore_droplets": 36, "gore_tick_droplets": 0 })
+	assert_int(GoreSim.droplet_share(feel, 50)).is_equal(36)
+
+
+func test_gore_droplet_share_no_kills_is_full() -> void:
+	var feel: FeelDef = _feel({ "gore_droplets": 36, "gore_tick_droplets": 180 })
+	assert_int(GoreSim.droplet_share(feel, 0)).is_equal(36)
+
+
+func test_gore_burst_with_droplet_count_throws_that_many() -> void:
+	var gore := GoreSim.new(_feel(), 64, 256)
+	gore.burst(Vector2(400, 300), Vector2.RIGHT, 0, 0, 4)
+	assert_int(gore.droplet_count).is_equal(4)
+
+
+func test_gore_burst_droplet_count_capped_at_gore_droplets() -> void:
+	var gore := GoreSim.new(_feel(), 64, 256)
+	gore.burst(Vector2(400, 300), Vector2.RIGHT, 0, 0, 50)
+	assert_int(gore.droplet_count).is_equal(10)
+
+
+func test_gore_shared_burst_still_reports_its_landing() -> void:
+	var gore := GoreSim.new(_feel(), 64, 256)
+	gore.burst(Vector2(400, 300), Vector2.RIGHT, 0, 0, 1)
+	_run(gore, 20)
+	assert_int(gore.landings.size()).is_equal(1)
