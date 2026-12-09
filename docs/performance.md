@@ -46,6 +46,8 @@ The laptop's speed drifts between runs (power and turbo state; the swarm step al
 | 6. Gore budget (180 droplets per tick, shared; 6 spatter cues per frame) | view_gore p95 (slow state) | 2.69, 1.79 | 1.26, 1.66 |
 | | view_gore max | 5.95, 5.76 | 2.27, 2.64 |
 
+**Result after the six steps** (2026-12-09, slower dev PC). Before the pass (69363cf) against now, alternated in one session: raid sim p95 8.12, 7.14 -> 5.89, 5.07; game CPU p95 11.15, 8.95 -> 7.55, 6.37 (both rounds within budget). Full probe set run back to back (the laptop runs slower then): swarm_300 sim p95 5.70 / CPU 7.12, flow field 0.90, idle 0.266 (all pass); raid_level sim p95 6.48 / CPU 8.43 and ground_loot sim p95 6.78 / CPU 8.43 / loot 0.808 (just over). About 30% off the raid frame, but not yet reliably under budget on this PC: options in the Stage 3 perf plan ("If it is still over").
+
 ## What the swarm costs (Stage 1, GDScript)
 Measured headless on the dev PC:
 - Swarm step, 300 converged enemies: about 3.5 ms (about 11 us per enemy). Separation runs for half the swarm each tick, on 16px buckets.
