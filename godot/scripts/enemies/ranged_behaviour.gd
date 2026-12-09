@@ -7,7 +7,10 @@ extends RefCounted
 ## sight is rechecked every few ticks per enemy, staggered, not every frame.
 ## Uses SwarmSim's ability_* arrays. Events are cleared by the caller.
 
-enum State { READY, WINDUP }
+enum State {
+	READY,
+	WINDUP,
+}
 
 const LOS_EVERY := 6
 const FLAG_LOS := 1

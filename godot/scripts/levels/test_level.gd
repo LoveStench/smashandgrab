@@ -8,7 +8,8 @@ extends RefCounted
 ## packs (K, turning at k) in the hall, gallery and den; bloaters, lassos and
 ## howlers spread through. Generated from a sketch (density raised about 1.6x
 ## after the 2a playtest). Spitters raised from 8 to 32 after the 2b playtest
-## (every 11th swarmer became one).
+## (every 11th swarmer became one). Howlers cut from 3 to 2 after the
+## Stage 3 playtest (the hall one went; screams now summon instead).
 
 const ROWS: Array[String] = [
 	"##########################################################################################",
@@ -31,7 +32,7 @@ const ROWS: Array[String] = [
 	"######################......www.....~~~~...r.w.wfw....######################....##########",
 	"######################....K..ww...w..~~~~.......r...w.######################....##########",
 	"######################...........w....~~~~....f.......######################....##########",
-	"######################..w..........w...~~~~...h..r....#################..............#####",
+	"######################..w..........w...~~~~......r....#################..............#####",
 	"######################...w.............~~~~.......lw..#################..............#####",
 	"######################....w..w.w.w.w..~~~~..r..w...f..#################..............#####",
 	"######################.......w......~~~~.......r...fw.................#..............#####",

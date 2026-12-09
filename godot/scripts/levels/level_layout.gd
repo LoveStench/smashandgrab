@@ -9,8 +9,14 @@ extends RefCounted
 ##   lower case (and 'N' nest): a sleeping enemy placed there (ENEMY_CHARS)
 
 const ENEMY_CHARS := {
-	"w": "swarmer", "r": "spitter", "f": "drifter", "b": "brute",
-	"u": "bloater", "l": "lasso", "h": "howler", "N": "nest",
+	"w": "swarmer",
+	"r": "spitter",
+	"f": "drifter",
+	"b": "brute",
+	"u": "bloater",
+	"l": "lasso",
+	"h": "howler",
+	"N": "nest",
 }
 
 var grid: RoomGrid

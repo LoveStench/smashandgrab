@@ -5,9 +5,14 @@ var _bloater: EnemyDef
 
 
 func before_test() -> void:
-	_bloater = TestDefs.enemy({
-		"behaviour": "burst", "burst_radius": 60.0, "burst_damage": 30.0, "burst_enemy_damage": 50.0,
-	})
+	_bloater = TestDefs.enemy(
+		{
+			"behaviour": "burst",
+			"burst_radius": 60.0,
+			"burst_damage": 30.0,
+			"burst_enemy_damage": 50.0,
+		}
+	)
 	_swarm = SwarmSim.new(TestDefs.enemy({ "max_health": 100.0 }), 8, Vector2(800, 800))
 	_swarm.add_type(_bloater)
 

@@ -1,7 +1,9 @@
 class_name PlayerState
 extends RefCounted
 ## Player health and dash rules. The dash is a short burst of speed with a
-## cooldown; it does not make the player invincible.
+## cooldown; it does not make the player invincible. A swarm contact hit
+## starts a short guard during which further contact hits do nothing, so a
+## crowd cannot stack bites faster than the player can read them.
 
 var def: PlayerDef
 var health: float = 0.0
@@ -9,6 +11,7 @@ var dash_direction := Vector2.ZERO
 
 var _dash_time: float = 0.0
 var _dash_cooldown: float = 0.0
+var _contact_guard: float = 0.0
 
 
 func _init(player_def: PlayerDef) -> void:
@@ -20,6 +23,7 @@ func reset() -> void:
 	health = def.max_health
 	_dash_time = 0.0
 	_dash_cooldown = 0.0
+	_contact_guard = 0.0
 	dash_direction = Vector2.ZERO
 
 
@@ -34,6 +38,21 @@ func take_damage(amount: float) -> float:
 	var taken: float = minf(amount, health)
 	health -= taken
 	return taken
+
+
+## Applies a swarm contact hit unless the guard from the last one is still
+## up; a hit that lands starts the guard. Returns the amount actually taken.
+func take_contact(amount: float) -> float:
+	if _contact_guard > 0.0:
+		return 0.0
+	var taken: float = take_damage(amount)
+	if taken > 0.0:
+		_contact_guard = def.contact_guard_seconds
+	return taken
+
+
+func is_guarded() -> bool:
+	return _contact_guard > 0.0
 
 
 func is_dashing() -> bool:
@@ -53,6 +72,7 @@ func try_dash(direction: Vector2) -> bool:
 func tick(delta: float) -> void:
 	_dash_time = maxf(_dash_time - delta, 0.0)
 	_dash_cooldown = maxf(_dash_cooldown - delta, 0.0)
+	_contact_guard = maxf(_contact_guard - delta, 0.0)
 
 
 ## Velocity for this tick given the move input (length is clamped to 1).

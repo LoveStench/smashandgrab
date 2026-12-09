@@ -51,6 +51,45 @@ func test_step_contact_damage_respects_cooldown() -> void:
 	assert_float(TestDefs.run_swarm(swarm, _grid, _field, player, 90)).is_equal(10.0)
 
 
+func test_step_bite_with_recoil_hops_back_from_player() -> void:
+	var swarm: SwarmSim = _swarm({ "bite_recoil": 32.0, "attack_cooldown": 1.0 })
+	var player := Vector2(300, 200)
+	_aim_field_at(player)
+	swarm.spawn(player + Vector2(18, 0))
+	assert_float(TestDefs.run_swarm(swarm, _grid, _field, player, 1)).is_equal(5.0)
+	TestDefs.run_swarm(swarm, _grid, _field, player, 11)
+	assert_float(swarm.positions[0].distance_to(player)).is_greater(40.0)
+
+
+func test_step_bite_without_recoil_stays_in_contact() -> void:
+	var swarm: SwarmSim = _swarm({ "attack_cooldown": 1.0 })
+	var player := Vector2(300, 200)
+	_aim_field_at(player)
+	swarm.spawn(player + Vector2(18, 0))
+	TestDefs.run_swarm(swarm, _grid, _field, player, 12)
+	assert_float(swarm.positions[0].distance_to(player)).is_less(22.0)
+
+
+func test_step_recoiled_biter_returns_and_bites_after_cooldown() -> void:
+	var swarm: SwarmSim = _swarm({ "bite_recoil": 32.0, "attack_cooldown": 1.0 })
+	var player := Vector2(300, 200)
+	_aim_field_at(player)
+	swarm.spawn(player + Vector2(18, 0))
+	assert_float(TestDefs.run_swarm(swarm, _grid, _field, player, 90)).is_equal(10.0)
+
+
+func test_step_recoil_survives_swap_remove() -> void:
+	var swarm: SwarmSim = _swarm({ "bite_recoil": 32.0, "attack_cooldown": 1.0 })
+	var player := Vector2(300, 200)
+	_aim_field_at(player)
+	swarm.spawn(Vector2(40, 40))
+	swarm.spawn(player + Vector2(18, 0))
+	TestDefs.run_swarm(swarm, _grid, _field, player, 1)
+	swarm.damage(0, 999.0)
+	TestDefs.run_swarm(swarm, _grid, _field, player, 11)
+	assert_float(swarm.positions[0].distance_to(player)).is_greater(40.0)
+
+
 func test_step_out_of_reach_deals_no_damage() -> void:
 	var swarm: SwarmSim = _swarm({ "move_speed": 0.0 })
 	var player := Vector2(300, 200)
@@ -269,7 +308,17 @@ func test_damage_wakes_a_sleeper() -> void:
 
 func test_step_flyer_crosses_gap_walker_does_not() -> void:
 	var grid := RoomGrid.from_rows(
-		PackedStringArray(["##########", "#........#", "#...~~...#", "#...~~...#", "#...~~...#", "#........#", "##########"])
+		PackedStringArray(
+			[
+				"##########",
+				"#........#",
+				"#...~~...#",
+				"#...~~...#",
+				"#...~~...#",
+				"#........#",
+				"##########",
+			]
+		)
 	)
 	var ground := FlowField.new(grid)
 	var air := FlowField.new(grid, true)
@@ -294,7 +343,9 @@ func test_step_flyer_crosses_gap_walker_does_not() -> void:
 
 func test_step_flyer_does_not_separate_from_walker() -> void:
 	var swarm: SwarmSim = _swarm({ "move_speed": 0.0 })
-	var flyer: int = swarm.add_type(TestDefs.enemy({ "id": "flyer", "field": "air", "move_speed": 0.0 }))
+	var flyer: int = swarm.add_type(
+		TestDefs.enemy({ "id": "flyer", "field": "air", "move_speed": 0.0 })
+	)
 	swarm.spawn(Vector2(200, 200))
 	swarm.spawn(Vector2(201, 200), flyer)
 	TestDefs.run_swarm(swarm, _grid, _field, Vector2(500, 300), 10)
@@ -322,7 +373,7 @@ func test_swarm_roll_variant_stays_in_range() -> void:
 
 
 func test_swarm_roll_variant_uses_every_variant() -> void:
-	var seen: Dictionary = {}
+	var seen: Dictionary = { }
 	for id: int in 200:
 		seen[SwarmSim.roll_variant(5, id, 3)] = true
 	assert_int(seen.size()).is_equal(3)

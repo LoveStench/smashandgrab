@@ -29,6 +29,47 @@ func test_take_damage_negative_is_ignored() -> void:
 	assert_float(state.health).is_equal(100.0)
 
 
+func test_take_contact_lands_and_starts_guard() -> void:
+	var state: PlayerState = _state()
+	assert_float(state.take_contact(5.0)).is_equal(5.0)
+	assert_bool(state.is_guarded()).is_true()
+
+
+func test_take_contact_during_guard_takes_nothing() -> void:
+	var state: PlayerState = _state()
+	state.take_contact(5.0)
+	state.tick(0.2)
+	assert_float(state.take_contact(5.0)).is_equal(0.0)
+	assert_float(state.health).is_equal(95.0)
+
+
+func test_take_contact_after_guard_lands_again() -> void:
+	var state: PlayerState = _state()
+	state.take_contact(5.0)
+	state.tick(0.36)
+	assert_bool(state.is_guarded()).is_false()
+	assert_float(state.take_contact(5.0)).is_equal(5.0)
+
+
+func test_take_contact_zero_does_not_start_guard() -> void:
+	var state: PlayerState = _state()
+	state.take_contact(0.0)
+	assert_bool(state.is_guarded()).is_false()
+
+
+func test_take_damage_ignores_contact_guard() -> void:
+	var state: PlayerState = _state()
+	state.take_contact(5.0)
+	assert_float(state.take_damage(10.0)).is_equal(10.0)
+
+
+func test_reset_clears_contact_guard() -> void:
+	var state: PlayerState = _state()
+	state.take_contact(5.0)
+	state.reset()
+	assert_bool(state.is_guarded()).is_false()
+
+
 func test_velocity_walking_uses_move_speed_and_clamps_input() -> void:
 	assert_vector(_state().velocity(Vector2(3, 0))).is_equal(Vector2(100, 0))
 
@@ -66,3 +107,11 @@ func test_reset_restores_health() -> void:
 	state.take_damage(500.0)
 	state.reset()
 	assert_float(state.health).is_equal(100.0)
+
+
+func test_guard_blink_alpha_alternates_dim_and_full() -> void:
+	assert_float(RaidPlayer.guard_blink_alpha(0)).is_equal(RaidPlayer.GUARD_BLINK_ALPHA)
+	assert_float(RaidPlayer.guard_blink_alpha(RaidPlayer.GUARD_BLINK_MSEC)).is_equal(1.0)
+	assert_float(RaidPlayer.guard_blink_alpha(RaidPlayer.GUARD_BLINK_MSEC * 2)).is_equal(
+		RaidPlayer.GUARD_BLINK_ALPHA
+	)

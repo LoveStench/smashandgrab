@@ -5,6 +5,7 @@
 	"move_speed": 95,
 	"contact_damage": 4,
 	"attack_cooldown": 1.0,
+	"bite_recoil": 24,
 	"knockback_resist": 0.2,
 	"field": "ground",
 	"behaviour": "hold_at_range",

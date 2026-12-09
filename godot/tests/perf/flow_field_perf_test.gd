@@ -35,5 +35,8 @@ func test_bounded_field_rebuild_within_budget() -> void:
 		times.append((Time.get_ticks_usec() - start) / 1000.0)
 	times.sort()
 	var p95: float = times[int(times.size() * 0.95)]
-	print("PERF flow_field_rebuild box=60x40 level=200x200 p95_ms=%.2f budget=%.1f" % [p95, BUDGET_P95_MS])
+	print(
+		"PERF flow_field_rebuild box=60x40 level=200x200 p95_ms=%.2f budget=%.1f"
+		% [p95, BUDGET_P95_MS]
+	)
 	assert_float(p95).is_less_equal(BUDGET_P95_MS)

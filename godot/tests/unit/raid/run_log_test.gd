@@ -13,7 +13,9 @@ func after_test() -> void:
 
 
 func test_run_log_new_file_gets_header_and_row() -> void:
-	assert_int(RunLog.append({ "outcome": "died", "cause": "oxygen", "kills": 12 }, PATH)).is_equal(OK)
+	assert_int(RunLog.append({ "outcome": "died", "cause": "oxygen", "kills": 12 }, PATH)).is_equal(
+		OK
+	)
 	var lines: PackedStringArray = FileAccess.get_file_as_string(PATH).strip_edges().split("\n")
 	assert_int(lines.size()).is_equal(2)
 	assert_str(lines[0]).starts_with("finished_at,outcome,cause")

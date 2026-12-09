@@ -153,7 +153,10 @@ func test_heading_outside_box_falls_back_to_straight_at_target() -> void:
 	field.build(Vector2i(5, 5))
 	var from: Vector2 = RoomGrid.cell_center(Vector2i(30, 5))
 	var target: Vector2 = RoomGrid.cell_center(Vector2i(5, 5))
-	assert_vector(field.heading(from, target, 1)).is_equal_approx(from.direction_to(target), Vector2(0.001, 0.001))
+	assert_vector(field.heading(from, target, 1)).is_equal_approx(
+		from.direction_to(target),
+		Vector2(0.001, 0.001),
+	)
 
 
 func test_field_box_is_clamped_inside_grid_near_edge() -> void:

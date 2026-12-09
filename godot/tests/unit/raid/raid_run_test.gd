@@ -19,6 +19,21 @@ func test_kill_adds_enemy_threat_weight_and_counts() -> void:
 	assert_int(run.kills).is_equal(1)
 
 
+func test_kill_threat_scaled_by_kill_scale() -> void:
+	var run: RaidRun = _run()
+	run.def.threat_kill_scale = 0.5
+	run.on_kill(TestDefs.enemy({ "threat": 3.0 }))
+	assert_float(run.threat.value).is_equal(81.5)
+
+
+func test_kill_threat_zero_scale_adds_nothing() -> void:
+	var run: RaidRun = _run()
+	run.def.threat_kill_scale = 0.0
+	run.on_kill(TestDefs.enemy({ "threat": 3.0 }))
+	assert_float(run.threat.value).is_equal(80.0)
+	assert_int(run.kills).is_equal(1)
+
+
 func test_horde_due_zero_until_angered() -> void:
 	var run: RaidRun = _run()
 	assert_int(run.horde_due(5.0)).is_equal(0)

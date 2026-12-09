@@ -92,5 +92,11 @@ func _paint() -> void:
 			_brush.draw_circle(to, radius, colour)
 	for n: int in _gib_at.size():
 		if _gib_source[n] < gib_textures.size():
-			GibView.draw_gib(_brush, gib_textures[_gib_source[n]], _gib_at[n], _gib_angle[n], _gib_region[n])
+			GibView.draw_gib(
+				_brush,
+				gib_textures[_gib_source[n]],
+				_gib_at[n],
+				_gib_angle[n],
+				_gib_region[n],
+			)
 	_brush.draw_set_transform(Vector2.ZERO)

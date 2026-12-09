@@ -6,7 +6,11 @@ extends RefCounted
 ## clears them. `changed` tells the raid scene to rebuild the fields; events
 ## (cue id + position) are queued for cues and cleared by the caller.
 
-enum State { OPEN, CLOSED, BROKEN }
+enum State {
+	OPEN,
+	CLOSED,
+	BROKEN,
+}
 
 var states := PackedByteArray()
 var hp := PackedFloat32Array()
@@ -81,7 +85,12 @@ func nearest(at: Vector2, reach: float) -> int:
 
 ## Toggles the nearest bulkhead in reach. Closing is refused while anything
 ## stands in its cells. Returns true if one changed.
-func toggle_nearest(at: Vector2, swarm: SwarmSim, player_pos: Vector2, player_radius: float) -> bool:
+func toggle_nearest(
+	at: Vector2,
+	swarm: SwarmSim,
+	player_pos: Vector2,
+	player_radius: float,
+) -> bool:
 	var i: int = nearest(at, _def.bulkhead_reach)
 	if i < 0:
 		return false
@@ -159,6 +168,7 @@ func _enemy_in(rect: Rect2, swarm: SwarmSim) -> bool:
 
 static func _circle_hits(rect: Rect2, at: Vector2, radius: float) -> bool:
 	var nearest_point := Vector2(
-		clampf(at.x, rect.position.x, rect.end.x), clampf(at.y, rect.position.y, rect.end.y)
+		clampf(at.x, rect.position.x, rect.end.x),
+		clampf(at.y, rect.position.y, rect.end.y),
 	)
 	return nearest_point.distance_squared_to(at) < radius * radius

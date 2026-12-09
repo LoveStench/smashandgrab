@@ -11,10 +11,17 @@ var _lasso: LassoBehaviour
 func before_test() -> void:
 	_grid = TestDefs.open_grid(40, 12)
 	_swarm = SwarmSim.new(
-		TestDefs.enemy({
-			"behaviour": "lasso", "attack_range": 200.0, "shot_speed": 600.0, "fire_interval": 2.0,
-			"lasso_pull": 120.0, "lasso_break_damage": 25.0, "max_health": 100.0,
-		}),
+		TestDefs.enemy(
+			{
+				"behaviour": "lasso",
+				"attack_range": 200.0,
+				"shot_speed": 600.0,
+				"fire_interval": 2.0,
+				"lasso_pull": 120.0,
+				"lasso_break_damage": 25.0,
+				"max_health": 100.0,
+			}
+		),
 		4,
 		_grid.size_pixels(),
 	)
@@ -73,7 +80,9 @@ func test_lasso_pull_stops_short_of_the_lasso() -> void:
 	_swarm.spawn(Vector2(200, 192))
 	_run(Vector2(350, 192), 20)
 	var moved: Vector2 = _run(Vector2(350, 192), 400)
-	assert_float(350.0 + moved.x - 200.0).is_greater_equal(8.0 + PLAYER_RADIUS + LassoBehaviour.STOP_GAP - 0.5)
+	assert_float(350.0 + moved.x - 200.0).is_greater_equal(
+		8.0 + PLAYER_RADIUS + LassoBehaviour.STOP_GAP - 0.5
+	)
 
 
 func test_lasso_dash_dodges_tendril() -> void:

@@ -5,6 +5,7 @@
 	"move_speed": 100,
 	"contact_damage": 8,
 	"attack_cooldown": 0.8,
+	"bite_recoil": 24,
 	"knockback_resist": 0.2,
 	"field": "ground",
 	"behaviour": "lasso",

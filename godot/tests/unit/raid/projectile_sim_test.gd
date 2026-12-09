@@ -164,3 +164,31 @@ func test_step_small_shot_radius_misses_enemy_off_line() -> void:
 	sim.fire(Vector2(100, 100), Vector2.RIGHT, TestDefs.weapon({ "shot_radius": 2.0 }), 0)
 	_run(sim, 10)
 	assert_float(_swarm.health[0]).is_equal(20.0)
+
+
+func test_step_piercing_shot_stops_in_armoured_enemy() -> void:
+	var armoured: int = _swarm.add_type(TestDefs.enemy({ "id": "armoured", "stops_pierce": 1 }))
+	var sim := ProjectileSim.new(4)
+	_swarm.spawn(Vector2(160, 100), armoured)
+	_swarm.spawn(Vector2(220, 100))
+	_swarm.reindex()
+	sim.fire(Vector2(100, 100), Vector2.RIGHT, TestDefs.weapon({ "damage": 5.0, "pierce": 3 }), 0)
+	_run(sim, 20)
+	assert_float(_swarm.health[0]).is_equal(15.0)
+	assert_float(_swarm.health[1]).is_equal(20.0)
+	assert_int(sim.count).is_equal(0)
+
+
+func test_step_piercing_shot_passes_enemy_without_stops_pierce() -> void:
+	var plain: int = _swarm.add_type(TestDefs.enemy({ "id": "plain", "stops_pierce": 0 }))
+	var sim := ProjectileSim.new(4)
+	_swarm.spawn(Vector2(160, 100), plain)
+	_swarm.spawn(Vector2(220, 100))
+	_swarm.reindex()
+	sim.fire(Vector2(100, 100), Vector2.RIGHT, TestDefs.weapon({ "damage": 5.0, "pierce": 3 }), 0)
+	_run(sim, 20)
+	assert_float(_swarm.health[1]).is_equal(15.0)
+
+
+func test_brute_data_stops_pierce() -> void:
+	assert_int(GameData.enemy("brute").stops_pierce).is_equal(1)

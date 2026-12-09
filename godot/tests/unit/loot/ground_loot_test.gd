@@ -81,6 +81,26 @@ func test_ground_loot_magnet_collects_inside_radius() -> void:
 	assert_int(_loot.count).is_equal(0)
 
 
+## Stage 3 playtest bug: pieces circled a moving player instead of arriving.
+func test_ground_loot_magnet_reaches_a_strafing_player_quickly() -> void:
+	_loot.add_piece(SPOT, "gun", 1)
+	var player: Vector2 = SPOT + Vector2(60, 0)
+	for k: int in 30:
+		var around: Vector2 = (player - SPOT).orthogonal().normalized()
+		player += around * 140.0 * TICK
+		_loot.step(TICK, _grid, player, 72.0)
+	assert_array(Array(_loot.collected_ids)).is_equal(["gun"])
+
+
+func test_ground_loot_magnet_pulls_on_a_straight_line() -> void:
+	_loot.add_piece(SPOT, "gun", 1)
+	var player: Vector2 = SPOT + Vector2(60, 0)
+	for k: int in 8:
+		_loot.step(TICK, _grid, player, 72.0)
+		if _loot.count > 0:
+			assert_float(_loot.positions[0].y).is_equal_approx(SPOT.y, 0.01)
+
+
 func test_ground_loot_magnet_ignores_outside_radius() -> void:
 	_loot.add_piece(SPOT, "gun", 1)
 	_run(1.0, SPOT + Vector2(90, 0))

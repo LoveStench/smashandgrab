@@ -9,9 +9,16 @@ var _howler: HowlerBehaviour
 
 func before_test() -> void:
 	_swarm = SwarmSim.new(TestDefs.enemy(), 4, Vector2(4000, 4000))
-	_swarm.add_type(TestDefs.enemy({
-		"behaviour": "howl", "scream_charge": 1.0, "scream_threat": 4.0, "scream_radius": 300.0,
-	}))
+	_swarm.add_type(
+		TestDefs.enemy(
+			{
+				"behaviour": "howl",
+				"scream_charge": 1.0,
+				"scream_threat": 4.0,
+				"scream_radius": 300.0,
+			}
+		)
+	)
 	_howler = HowlerBehaviour.new()
 
 

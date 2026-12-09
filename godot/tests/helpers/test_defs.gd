@@ -66,6 +66,7 @@ static func player(overrides: Dictionary = { }) -> PlayerDef:
 		"dash_speed": 400.0,
 		"dash_duration": 0.2,
 		"dash_cooldown": 0.5,
+		"contact_guard_seconds": 0.35,
 		"primary_weapon": "rifle",
 		"sidearm": "revolver",
 		"starting_ammo": 10,

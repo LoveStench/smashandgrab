@@ -14,6 +14,7 @@ const SCHEMA := {
 	"threat_start": { "type": TYPE_FLOAT, "min": 0.0, "max": 100.0 },
 	"threat_angered": { "type": TYPE_FLOAT, "min": 1.0, "max": 100.0 },
 	"threat_warning": { "type": TYPE_FLOAT, "min": 0.0, "max": 100.0 },
+	"threat_kill_scale": { "type": TYPE_FLOAT, "min": 0.0, "max": 10.0 },
 	"horde_spawn_rate": { "type": TYPE_FLOAT, "min": 0.0, "max": 60.0 },
 	"horde_ramp_seconds": { "type": TYPE_FLOAT, "min": 1.0, "max": 120.0 },
 	"horde_max_rate": { "type": TYPE_FLOAT, "min": 0.0, "max": 120.0 },
@@ -46,6 +47,9 @@ var threat_start: float = 25.0
 var threat_angered: float = 90.0
 ## Crossing this fill plays the warning cue once (the line drawn on the meter is threat_angered).
 var threat_warning: float = 75.0
+## Every kill's threat weight is multiplied by this (one dial for how fast
+## the meter climbs; howler screams are not scaled).
+var threat_kill_scale: float = 1.0
 ## Horde angered spawns per second at first, doubling every ramp seconds, up to the max.
 var horde_spawn_rate: float = 2.0
 var horde_ramp_seconds: float = 15.0
