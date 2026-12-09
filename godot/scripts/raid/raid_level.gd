@@ -16,6 +16,8 @@ const MAX_ENEMIES := 640
 const MAX_PROJECTILES := 256
 const MAX_ENEMY_SHOTS := 256
 const MAX_DROPLETS := 1024
+## Spatter cues played per frame at most (the rest of a mass kill lands quietly).
+const MAX_SPATTER_CUES := 6
 const MAX_STAINS := 16384
 const POPULATION_STEP := 50
 const SPAWNS_PER_TICK := 8
@@ -514,6 +516,7 @@ func _emit_combat_cues() -> void:
 		CueBus.play(&"enemy_hit", at)
 	for at: Vector2 in projectiles.wall_hits:
 		CueBus.play(&"bullet_wall", at)
+	var droplets: int = GoreSim.droplet_share(feel, swarm.deaths.size())
 	for k: int in swarm.deaths.size():
 		var at: Vector2 = swarm.deaths[k]
 		var direction: Vector2 = swarm.death_directions[k]
@@ -521,7 +524,7 @@ func _emit_combat_cues() -> void:
 		run.on_kill(def)
 		CueBus.play(&"enemy_death", at, direction)
 		CueBus.play(&"gore_splat", at, direction)
-		gore.burst(at, direction, def.gibs, swarm.death_types[k])
+		gore.burst(at, direction, def.gibs, swarm.death_types[k], droplets)
 		loot.drop_from(def.loot, at, run.threat.value)
 	projectiles.enemy_hits.clear()
 	projectiles.wall_hits.clear()
@@ -579,8 +582,8 @@ func _update_hud() -> void:
 
 func _step_gore(delta: float) -> void:
 	gore.step(delta, grid)
-	for at: Vector2 in gore.landings:
-		CueBus.play(&"gore_spatter", at)
+	for k: int in mini(gore.landings.size(), MAX_SPATTER_CUES):
+		CueBus.play(&"gore_spatter", gore.landings[k])
 	gore.landings.clear()
 	_gibs.sync(gore)
 	_gore_stains.sync(gore)

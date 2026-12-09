@@ -43,6 +43,8 @@ The laptop's speed drifts between runs (power and turbo state; the swarm step al
 | | raid sim p95, slow state | 8.39 | 7.46 |
 | 5. Local grid cache updates, mask-read slow path | sim_swarm (slow state) | 3.13, 3.08 | 2.92, 3.43 (no clear change: 74% of moves already take the fast path, 21% the slow path, 4% are too big for it) |
 | | bulkhead bash hitch | a full clear-cache rebuild, 27 ms on the 90x56 test level, each time a bashed bulkhead's cost changed (about 12 times per bulkhead) | only the 3x3 round a changed cell |
+| 6. Gore budget (180 droplets per tick, shared; 6 spatter cues per frame) | view_gore p95 (slow state) | 2.69, 1.79 | 1.26, 1.66 |
+| | view_gore max | 5.95, 5.76 | 2.27, 2.64 |
 
 ## What the swarm costs (Stage 1, GDScript)
 Measured headless on the dev PC:

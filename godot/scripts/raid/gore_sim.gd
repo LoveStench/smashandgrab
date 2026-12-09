@@ -21,6 +21,8 @@ const WALL_DEPTH := 3.0
 const GIB_REGIONS := 4
 const GIB_SPEED_SCALE := Vector2(0.25, 0.6)
 const GIB_SPIN := 14.0
+## However many kills share a tick's droplet budget, each still gets this many.
+const MIN_SHARE := 6
 
 var feel: FeelDef
 var droplet_count: int = 0
@@ -119,13 +121,30 @@ static func gib_region(size: Vector2, region: int) -> Rect2:
 	return Rect2((size * corner).round(), chunk)
 
 
+## Droplets each of `kills` bursts in one tick may throw: the full
+## gore_droplets until gore_tick_droplets would be passed, then an equal share
+## of it, never under MIN_SHARE (or gore_droplets, if that is smaller).
+static func droplet_share(feel_def: FeelDef, kills: int) -> int:
+	var full: int = feel_def.gore_droplets
+	if kills <= 0 or feel_def.gore_tick_droplets <= 0:
+		return full
+	return clampi(feel_def.gore_tick_droplets / kills, mini(MIN_SHARE, full), full)
+
+
 ## A death at `at`; `direction` is the killing hit's direction (zero = none).
-## Throws `gibs` chunks of creature `source` as well as the blood.
-func burst(at: Vector2, direction: Vector2, gibs: int = 0, source: int = 0) -> void:
+## Throws `gibs` chunks of creature `source` as well as the blood: `droplets`
+## of it (capped at gore_droplets; -1 = gore_droplets, see droplet_share).
+func burst(
+	at: Vector2,
+	direction: Vector2,
+	gibs: int = 0,
+	source: int = 0,
+	droplets: int = -1,
+) -> void:
 	_burst_stains(at, direction)
 	for k: int in gibs:
 		_add_gib(at, direction, source, k % GIB_REGIONS)
-	var total: int = feel.gore_droplets
+	var total: int = feel.gore_droplets if droplets < 0 else mini(droplets, feel.gore_droplets)
 	var dir: Vector2 = direction.normalized()
 	var back: int = roundi(total * feel.gore_back_fraction) if dir != Vector2.ZERO else 0
 	var half_cone: float = deg_to_rad(feel.gore_cone_degrees) * 0.5

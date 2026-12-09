@@ -15,6 +15,7 @@
 	"hitstop_min_interval": 0.25,
 	"hitstop_melee": 0.05,
 	"gore_droplets": 36,
+	"gore_tick_droplets": 180,
 	"gore_speed": 504,
 	"gore_cone_degrees": 50,
 	"gore_back_fraction": 0.85,
