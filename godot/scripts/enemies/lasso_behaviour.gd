@@ -46,10 +46,9 @@ func step(
 	player_dashing: bool,
 ) -> Vector2:
 	_tick += 1
-	for i: int in swarm.count:
-		var def: EnemyDef = swarm.def_of(i)
-		if def.behaviour == "lasso" and swarm.awake[i] == 1:
-			_think(swarm, grid, i, def, delta, player_pos)
+	for i: int in swarm.members("lasso"):
+		if swarm.awake[i] == 1:
+			_think(swarm, grid, i, swarm.def_of(i), delta, player_pos)
 	_fly_tendrils(swarm, grid, delta, player_pos, player_radius, player_dashing)
 	return _pull(swarm, delta, player_pos, player_radius, player_dashing)
 

@@ -69,6 +69,7 @@ var bash_cells: Array[Vector2i] = []
 var bash_damage := PackedFloat32Array()
 
 var _defs: Array[EnemyDef] = []
+var _members := SwarmMembers.new()
 var _next_id: int = 1
 ## 1 for creatures that never move or attack (nests); behaviours drive them.
 var _anchored := PackedByteArray()
@@ -86,6 +87,7 @@ var _tick: int = 0
 
 func _init(def: EnemyDef, max_enemies: int, area: Vector2) -> void:
 	_defs.append(def)
+	_members.add_type(def)
 	_max_radius = def.radius
 	capacity = max_enemies
 	types.resize(capacity)
@@ -124,8 +126,15 @@ func enemy_def() -> EnemyDef:
 ## Registers another creature type; returns its type id.
 func add_type(def: EnemyDef) -> int:
 	_defs.append(def)
+	_members.add_type(def)
 	_max_radius = maxf(_max_radius, def.radius)
 	return _defs.size() - 1
+
+
+## Indices of the enemies whose creature has `behaviour` (not "chase"), in
+## index order. A copy, valid until the next spawn or removal.
+func members(behaviour: String) -> PackedInt32Array:
+	return _members.of(behaviour, types, count)
 
 
 func type_count() -> int:
@@ -155,6 +164,7 @@ func spawn(at: Vector2, type: int = 0, is_awake: bool = true) -> int:
 		return -1
 	var def: EnemyDef = _defs[type]
 	var i: int = count
+	_members.stale = true
 	types[i] = type
 	ids[i] = _next_id
 	variants[i] = roll_variant(variant_seed, _next_id, def.variants)
@@ -202,6 +212,7 @@ func index_of_id(id: int) -> int:
 
 func clear() -> void:
 	count = 0
+	_members.stale = true
 	deaths.clear()
 	death_directions.clear()
 	death_types.clear()
@@ -407,6 +418,7 @@ func _remove_dead() -> void:
 
 func _swap_remove(i: int) -> void:
 	var last: int = count - 1
+	_members.stale = true
 	positions[i] = positions[last]
 	types[i] = types[last]
 	ids[i] = ids[last]

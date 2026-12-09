@@ -18,7 +18,7 @@ func sync(swarm: SwarmSim, delta: float) -> void:
 	_time += delta
 	_centres.clear()
 	_charges.clear()
-	for i: int in swarm.count:
+	for i: int in swarm.members("howl"):
 		var charge: float = HowlerBehaviour.charge_of(swarm, i)
 		if charge > 0.0:
 			_centres.append(swarm.positions[i])

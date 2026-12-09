@@ -30,9 +30,14 @@ Perf probes live in `godot/tests/perf/` and print `PERF <probe> <metric>=<value>
 ## Perf pass (Stage 3, 2026-12-09)
 Plan: `docs/plans/stage-03-perf-plan.html`. Probes must pass on the slower dev PC (Intel Core Ultra 9 275HX laptop, 24 threads, throttled to 4). The raid probes enable `SectionProfiler` and print `PROF` lines (ms per tick: `sim_*` per physics tick, `view_*` per rendered frame) and the machine. Note: the probe's sim figure sums every physics tick in a rendered frame, so a frame that runs two ticks counts double; that inflates p95 on a noisy machine.
 
-| Step | raid_level sim avg / p95 | game CPU p95 | sim_swarm avg | sim_behaviours avg | view_gore avg / p95 |
-|---|---|---|---|---|---|
-| 1. Profiler (baseline) | 6.55 / 9.43 | 13.82 | 4.30 | 1.02 | 0.65 / 2.28 |
+The laptop's speed drifts between runs (power and turbo state; the swarm step alone ranged 2.0-4.3 ms per tick across sessions), so each step is judged by an A/B: the previous commit (A) and the step (B), alternated two rounds in one session (`PROF` averages, ms).
+
+| Step | Section | A (before) | B (after) |
+|---|---|---|---|
+| 1. Profiler (baseline run) | sim_swarm / sim_behaviours / view_gore p95 | 4.30 / 1.02 / 2.28 | (raid sim p95 9.43, game CPU p95 13.82) |
+| 2. Behaviour member lists | sim_behaviours | 0.98, 0.85 | 0.46, 0.62 |
+| | sim_idle_nests | 0.16, 0.14 | 0.03, 0.03 |
+| | view_howler | 0.17, 0.15 | 0.02, 0.02 |
 
 ## What the swarm costs (Stage 1, GDScript)
 Measured headless on the dev PC:
