@@ -27,6 +27,13 @@ Perf probes live in `godot/tests/perf/` and print `PERF <probe> <metric>=<value>
 | `idle_perf_test`: 400 idling sleepers, all within the idle reach, 600 ticks | 3 | 0.3 ms per tick | p95 0.235 ms (2026-12-08, same slow session as above) |
 | `ground_loot_perf_test`: the raid level probe plus ground loot held at its cap (500 pieces, scattered within 160 px of the moving player so dozens are always being pulled), topped up by 2 bouncing pieces a frame (120 a second, several times a heavy fight), so every frame also evicts at the cap | 3 | sim 6 ms, game CPU 8 ms; loot alone (step plus view sync) 0.8 ms | 2026-12-09 (second dev PC, with the Stage 3 playtest fixes): loot alone avg 0.51 / p95 0.74 ms (within budget); whole frame sim p95 8.04 ms, game CPU p95 10.17 ms (over, see raid_level). Earlier: loot alone avg 0.46-0.53 / p95 0.69-0.70 ms; whole frame sim p95 6.58-6.96 ms against the same session's raid_level baseline of 6.24 ms (2026-12-08, slow session: both over the 6 ms sim budget, the baseline with no loot). First version cost 1.3 ms; moving pieces are now packed at the front of the arrays so resting loot costs a quarter-scan for the magnet and nothing to draw |
 
+## Perf pass (Stage 3, 2026-12-09)
+Plan: `docs/plans/stage-03-perf-plan.html`. Probes must pass on the slower dev PC (Intel Core Ultra 9 275HX laptop, 24 threads, throttled to 4). The raid probes enable `SectionProfiler` and print `PROF` lines (ms per tick: `sim_*` per physics tick, `view_*` per rendered frame) and the machine. Note: the probe's sim figure sums every physics tick in a rendered frame, so a frame that runs two ticks counts double; that inflates p95 on a noisy machine.
+
+| Step | raid_level sim avg / p95 | game CPU p95 | sim_swarm avg | sim_behaviours avg | view_gore avg / p95 |
+|---|---|---|---|---|---|
+| 1. Profiler (baseline) | 6.55 / 9.43 | 13.82 | 4.30 | 1.02 | 0.65 / 2.28 |
+
 ## What the swarm costs (Stage 1, GDScript)
 Measured headless on the dev PC:
 - Swarm step, 300 converged enemies: about 3.5 ms (about 11 us per enemy). Separation runs for half the swarm each tick, on 16px buckets.
