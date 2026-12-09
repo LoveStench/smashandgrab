@@ -10,6 +10,7 @@ const FOLDER_SCHEMAS := {
 	"melee": MeleeDef.SCHEMA,
 	"items": ItemDef.SCHEMA,
 	"loot": LootTableDef.SCHEMA,
+	"containers": ContainerDef.SCHEMA,
 }
 
 
@@ -53,6 +54,8 @@ static func _lint_file(root: String, path: String, errors: PackedStringArray) ->
 			_add(errors, path, ItemDef.cross_check(data))
 		elif folder == "loot":
 			_add(errors, path, LootTableDef.cross_check(data))
+		elif folder == "containers":
+			_check_container_refs(root, path, data, errors)
 		if data.get("id", "") != relative.get_file().get_basename():
 			errors.append("%s: id '%s' must match the file name" % [path, data.get("id", "")])
 	else:
@@ -99,6 +102,21 @@ static func _check_loot_ref(
 		errors.append("%s: enemy needs a 'loot' table (bits drop from every source)" % path)
 	elif not FileAccess.file_exists(root.path_join("loot").path_join("%s.json" % id)):
 		errors.append("%s: loot '%s' has no loot table file" % [path, id])
+
+
+## A container's loot table and sprite must exist.
+static func _check_container_refs(
+	root: String,
+	path: String,
+	data: Dictionary,
+	errors: PackedStringArray,
+) -> void:
+	var loot_id: String = str(data.get("loot", ""))
+	if not FileAccess.file_exists(root.path_join("loot").path_join("%s.json" % loot_id)):
+		errors.append("%s: loot '%s' has no loot table file" % [path, loot_id])
+	var sprite: String = str(data.get("sprite", ""))
+	if not ResourceLoader.exists(sprite):
+		errors.append("%s: sprite %s does not exist" % [path, sprite])
 
 
 static func _lint_cues(path: String, data: Dictionary, errors: PackedStringArray) -> void:

@@ -1,0 +1,10 @@
+{
+	"id": "locker",
+	"display_name": "Locker",
+	"hp": 120,
+	"width": 1,
+	"height": 2,
+	"loot": "locker",
+	"debris": 6,
+	"sprite": "res://assets/art/loot/locker.png"
+}

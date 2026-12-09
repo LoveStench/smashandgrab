@@ -56,6 +56,10 @@ static func melee(id: String) -> MeleeDef:
 	return MeleeDef.from_dict(load_checked("melee/%s.json" % id, MeleeDef.SCHEMA))
 
 
+static func container(id: String) -> ContainerDef:
+	return ContainerDef.from_dict(load_checked("containers/%s.json" % id, ContainerDef.SCHEMA))
+
+
 static func raid() -> RaidDef:
 	return RaidDef.from_dict(load_checked("raid.json", RaidDef.SCHEMA))
 

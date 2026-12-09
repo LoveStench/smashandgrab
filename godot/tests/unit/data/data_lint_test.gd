@@ -130,3 +130,21 @@ func test_lint_loot_entry_unknown_item_is_reported() -> void:
 
 func test_lint_enemy_without_loot_table_is_reported() -> void:
 	assert_str(_fixture_errors()).contains("bad_field.json: enemy needs a 'loot' table")
+
+
+func test_lint_container_missing_loot_table_is_reported() -> void:
+	assert_str(_fixture_errors()).contains(
+		"containers/bad_crate.json: loot 'nothing_here' has no loot table file"
+	)
+
+
+func test_lint_container_bad_footprint_is_reported() -> void:
+	assert_str(_fixture_errors()).contains("bad_crate.json: field 'width' must be at most 2")
+
+
+func test_lint_container_zero_hp_is_reported() -> void:
+	assert_str(_fixture_errors()).contains("bad_crate.json: field 'hp' must be at least 1")
+
+
+func test_lint_container_missing_sprite_is_reported() -> void:
+	assert_str(_fixture_errors()).contains("bad_crate.json: sprite res://nope.png does not exist")
