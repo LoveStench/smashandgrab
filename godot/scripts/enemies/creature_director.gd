@@ -80,7 +80,11 @@ func _summon(def: EnemyDef, at: Vector2, view: Rect2) -> void:
 	if def.scream_summon_count <= 0 or not _type_of.has(def.scream_summon):
 		return
 	var spots: PackedVector2Array = HowlerBehaviour.summon_spots(
-		_grid, at, def.scream_summon_count, view, _rng
+		_grid,
+		at,
+		def.scream_summon_count,
+		view,
+		_rng,
 	)
 	for spot: Vector2 in spots:
 		_swarm.spawn(spot, _type_of[def.scream_summon], true)

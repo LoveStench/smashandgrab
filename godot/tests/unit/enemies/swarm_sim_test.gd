@@ -308,7 +308,17 @@ func test_damage_wakes_a_sleeper() -> void:
 
 func test_step_flyer_crosses_gap_walker_does_not() -> void:
 	var grid := RoomGrid.from_rows(
-		PackedStringArray(["##########", "#........#", "#...~~...#", "#...~~...#", "#...~~...#", "#........#", "##########"])
+		PackedStringArray(
+			[
+				"##########",
+				"#........#",
+				"#...~~...#",
+				"#...~~...#",
+				"#...~~...#",
+				"#........#",
+				"##########",
+			]
+		)
 	)
 	var ground := FlowField.new(grid)
 	var air := FlowField.new(grid, true)
@@ -333,7 +343,9 @@ func test_step_flyer_crosses_gap_walker_does_not() -> void:
 
 func test_step_flyer_does_not_separate_from_walker() -> void:
 	var swarm: SwarmSim = _swarm({ "move_speed": 0.0 })
-	var flyer: int = swarm.add_type(TestDefs.enemy({ "id": "flyer", "field": "air", "move_speed": 0.0 }))
+	var flyer: int = swarm.add_type(
+		TestDefs.enemy({ "id": "flyer", "field": "air", "move_speed": 0.0 })
+	)
 	swarm.spawn(Vector2(200, 200))
 	swarm.spawn(Vector2(201, 200), flyer)
 	TestDefs.run_swarm(swarm, _grid, _field, Vector2(500, 300), 10)
@@ -361,7 +373,7 @@ func test_swarm_roll_variant_stays_in_range() -> void:
 
 
 func test_swarm_roll_variant_uses_every_variant() -> void:
-	var seen: Dictionary = {}
+	var seen: Dictionary = { }
 	for id: int in 200:
 		seen[SwarmSim.roll_variant(5, id, 3)] = true
 	assert_int(seen.size()).is_equal(3)

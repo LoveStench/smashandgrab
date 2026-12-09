@@ -43,7 +43,11 @@ func step(swarm: SwarmSim, delta: float, view: Rect2) -> void:
 ## Up to `amount` floor spots for a scream's summons round `at`: off `view`
 ## (pixels) in the far ring first, then anywhere in the near ring.
 static func summon_spots(
-	grid: RoomGrid, at: Vector2, amount: int, view: Rect2, rng: RandomNumberGenerator
+	grid: RoomGrid,
+	at: Vector2,
+	amount: int,
+	view: Rect2,
+	rng: RandomNumberGenerator,
 ) -> PackedVector2Array:
 	var spots := PackedVector2Array()
 	_fill_ring(spots, grid, at, amount, SUMMON_FAR, view, rng)

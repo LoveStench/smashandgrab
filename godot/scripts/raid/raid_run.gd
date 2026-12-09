@@ -19,9 +19,15 @@ var kills: int = 0
 
 func _init(raid_def: RaidDef, pod_positions: Array[Vector2], rng_seed: int) -> void:
 	def = raid_def
-	threat = ThreatMeter.new(raid_def.threat_start, raid_def.threat_angered, raid_def.threat_warning)
+	threat = ThreatMeter.new(
+		raid_def.threat_start,
+		raid_def.threat_angered,
+		raid_def.threat_warning,
+	)
 	oxygen = OxygenTank.new(
-		raid_def.oxygen_seconds, raid_def.oxygen_low_seconds, raid_def.oxygen_damage_per_second
+		raid_def.oxygen_seconds,
+		raid_def.oxygen_low_seconds,
+		raid_def.oxygen_damage_per_second,
 	)
 	pods = PodSet.new(pod_positions, raid_def)
 	horde = HordeSpawner.new(raid_def, rng_seed)

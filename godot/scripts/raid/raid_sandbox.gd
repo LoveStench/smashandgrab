@@ -128,7 +128,12 @@ func _physics_process(delta: float) -> void:
 	_update_field()
 	swarm.agro_radius = raid_def.agro_radius
 	var dealt: float = swarm.step(
-		delta, grid, fields.ground, player.position, player.state.def.radius, fields.air
+		delta,
+		grid,
+		fields.ground,
+		player.position,
+		player.state.def.radius,
+		fields.air,
 	)
 	if dealt > 0.0 and not invulnerable:
 		player.take_hit(dealt, true)

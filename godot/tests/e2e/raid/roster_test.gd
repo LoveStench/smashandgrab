@@ -161,7 +161,16 @@ func test_roster_pack_hurt_member_alerts_pack_and_wakes_nest() -> void:
 
 
 func test_roster_variants_reach_the_swarm_view() -> void:
-	await _start(_arena({ Vector2i(20, 2): "w", Vector2i(21, 2): "w", Vector2i(22, 2): "w", Vector2i(20, 6): "w" }))
+	await _start(
+		_arena(
+			{
+				Vector2i(20, 2): "w",
+				Vector2i(21, 2): "w",
+				Vector2i(22, 2): "w",
+				Vector2i(20, 6): "w",
+			}
+		)
+	)
 	await _ticks(1)
 	var view: SwarmTypeViews = _level.swarm_view()
 	for t: int in _level.swarm.type_count():
