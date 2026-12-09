@@ -53,6 +53,8 @@ The laptop's speed drifts between runs (power and turbo state; the swarm step al
 
 In the raid probe 43% of enemy steps are off screen (outside the screen plus 64 px).
 
+**Final full run after step 7** (back to back): swarm_300 5.51 / 6.86 and flow field 0.79 pass; raid_level sim p95 6.19 / CPU 8.17, ground_loot 6.68 / 9.12 / loot 0.956 and idle 0.349 just over. Idle and the loot step are code this pass did not touch, and in fresher runs they measured 0.225-0.266 and 0.69-0.77: under sustained probe runs this laptop slows by up to about 40%, more than the remaining gap. A/B evidence for the pass as a whole: raid sim p95 about 35% lower than before it.
+
 ## What the swarm costs (Stage 1, GDScript)
 Measured headless on the dev PC:
 - Swarm step, 300 converged enemies: about 3.5 ms (about 11 us per enemy). Separation runs for half the swarm each tick, on 16px buckets.
