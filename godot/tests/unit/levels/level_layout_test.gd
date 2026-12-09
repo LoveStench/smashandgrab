@@ -91,3 +91,18 @@ func test_test_level_has_many_shooters() -> void:
 
 func test_horde_mix_includes_spitters() -> void:
 	assert_bool(RaidLevel.HORDE_MIX.has("spitter")).is_true()
+
+
+func test_parse_reads_container_cells_by_id() -> void:
+	var layout: LevelLayout = LevelLayout.parse(
+		PackedStringArray(["#####", "#C.L#", "#..L#", "#####"])
+	)
+	assert_str(layout.container_cells[Vector2i(1, 1)]).is_equal("crate")
+	assert_str(layout.container_cells[Vector2i(3, 1)]).is_equal("locker")
+	assert_str(layout.container_cells[Vector2i(3, 2)]).is_equal("locker")
+	assert_array(Array(layout.used_container_ids())).is_equal(["crate", "locker"])
+
+
+func test_parse_container_cells_are_floor_in_the_grid() -> void:
+	var layout: LevelLayout = LevelLayout.parse(PackedStringArray(["###", "#C#", "###"]))
+	assert_bool(layout.grid.is_solid(Vector2i(1, 1))).is_false()
