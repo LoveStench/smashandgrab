@@ -55,7 +55,9 @@ func test_toggle_closing_on_enemy_is_refused() -> void:
 	var swarm := SwarmSim.new(TestDefs.enemy(), 4, _grid.size_pixels())
 	swarm.spawn(_door_pos())
 	swarm.reindex()
-	assert_bool(_doors.toggle_nearest(_door_pos() + Vector2(-40, 0), swarm, Vector2(-999, -999), 9.0)).is_false()
+	assert_bool(
+		_doors.toggle_nearest(_door_pos() + Vector2(-40, 0), swarm, Vector2(-999, -999), 9.0)
+	).is_false()
 
 
 func test_damage_closed_bulkhead_loses_hp_with_hit_event() -> void:
@@ -97,7 +99,11 @@ func test_swarm_enemy_pressing_closed_bulkhead_bashes_it() -> void:
 	var field := FlowField.new(_grid)
 	var player: Vector2 = RoomGrid.cell_center(Vector2i(7, 1))
 	field.build(Vector2i(7, 1))
-	var swarm := SwarmSim.new(TestDefs.enemy({ "move_speed": 80.0, "bulkhead_bash": 4.0, "contact_damage": 5.0 }), 4, _grid.size_pixels())
+	var swarm := SwarmSim.new(
+		TestDefs.enemy({ "move_speed": 80.0, "bulkhead_bash": 4.0, "contact_damage": 5.0 }),
+		4,
+		_grid.size_pixels(),
+	)
 	swarm.spawn(RoomGrid.cell_center(Vector2i(2, 1)))
 	for t: int in 60:
 		swarm.step(1.0 / 60.0, _grid, field, player, 9.0)

@@ -8,7 +8,11 @@ extends RefCounted
 ## breaks the grab. One lasso holds the player at a time. Uses SwarmSim's
 ## ability_* arrays; events are cleared by the caller.
 
-enum State { READY, THROWING, HOLDING }
+enum State {
+	READY,
+	THROWING,
+	HOLDING,
+}
 
 const LOS_EVERY := 6
 const FLAG_LOS := 1
@@ -69,11 +73,20 @@ func clear() -> void:
 	clear_events()
 
 
-func _think(swarm: SwarmSim, grid: RoomGrid, i: int, def: EnemyDef, delta: float, player_pos: Vector2) -> void:
+func _think(
+	swarm: SwarmSim,
+	grid: RoomGrid,
+	i: int,
+	def: EnemyDef,
+	delta: float,
+	player_pos: Vector2,
+) -> void:
 	var pos: Vector2 = swarm.positions[i]
 	swarm.ability_timer[i] = maxf(swarm.ability_timer[i] - delta, 0.0)
 	if (i + _tick) % LOS_EVERY == 0 or swarm.ability_flags[i] & FLAG_CHECKED == 0:
-		swarm.ability_flags[i] = FLAG_CHECKED | (FLAG_LOS if grid.line_clear(pos, player_pos) else 0)
+		swarm.ability_flags[i] = FLAG_CHECKED | (
+			FLAG_LOS if grid.line_clear(pos, player_pos) else 0
+		)
 	var in_range: bool = pos.distance_squared_to(player_pos) <= def.attack_range * def.attack_range
 	var sees: bool = in_range and swarm.ability_flags[i] & FLAG_LOS != 0
 	var state: int = swarm.ability_state[i]
@@ -110,7 +123,10 @@ func _fly_tendrils(
 		var reach: float = player_radius + GRAB_SLACK
 		if owner < 0:
 			_drop_tendril(k)
-		elif holder_id < 0 and not player_dashing and tendril_tips[k].distance_to(player_pos) <= reach:
+		elif (
+			holder_id < 0 and not player_dashing
+			and tendril_tips[k].distance_to(player_pos) <= reach
+		):
 			_grab(swarm, owner, player_pos)
 			_drop_tendril(k)
 		elif grid.is_solid_at(tendril_tips[k]) or _tendril_left[k] <= 0.0:

@@ -6,14 +6,24 @@ extends RefCounted
 
 const PATH := "user://run_log.csv"
 const COLUMNS: Array[String] = [
-	"finished_at", "outcome", "cause", "threat_pct", "oxygen_left_s", "loot_value", "run_s", "kills"
+	"finished_at",
+	"outcome",
+	"cause",
+	"threat_pct",
+	"oxygen_left_s",
+	"loot_value",
+	"run_s",
+	"kills",
 ]
 
 
 ## Appends `row` (keys from COLUMNS; missing ones are blank). Returns OK or an error.
 static func append(row: Dictionary, path: String = PATH) -> Error:
 	var is_new: bool = not FileAccess.file_exists(path)
-	var file: FileAccess = FileAccess.open(path, FileAccess.READ_WRITE if not is_new else FileAccess.WRITE)
+	var file: FileAccess = FileAccess.open(
+		path,
+		FileAccess.READ_WRITE if not is_new else FileAccess.WRITE,
+	)
 	if file == null:
 		return FileAccess.get_open_error()
 	file.seek_end()

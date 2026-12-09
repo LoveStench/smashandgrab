@@ -263,9 +263,10 @@ func _paint_trail(i: int, moved: float) -> void:
 ## each way along the wall's face.
 func _coat_wall(i: int, from: Vector2, next: Vector2, grid: RoomGrid) -> void:
 	var hit_x_face: bool = grid.is_solid_at(Vector2(next.x, from.y))
-	var inward := Vector2(signf(next.x - from.x), 0.0) if hit_x_face else Vector2(
-		0.0,
-		signf(next.y - from.y),
+	var inward := (
+		Vector2(signf(next.x - from.x), 0.0)
+		if hit_x_face
+		else Vector2(0.0, signf(next.y - from.y))
 	)
 	var along := Vector2(0.0, 1.0) if hit_x_face else Vector2(1.0, 0.0)
 	var size: float = drop_sizes[i]

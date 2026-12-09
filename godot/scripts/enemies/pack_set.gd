@@ -81,7 +81,13 @@ func _alert(swarm: SwarmSim, p: int, indices: PackedInt32Array) -> void:
 	alerts.append(centre / maxf(living, 1))
 
 
-func _patrol(swarm: SwarmSim, grid: RoomGrid, p: int, indices: PackedInt32Array, distance: float) -> void:
+func _patrol(
+	swarm: SwarmSim,
+	grid: RoomGrid,
+	p: int,
+	indices: PackedInt32Array,
+	distance: float,
+) -> void:
 	var goal: Vector2 = routes[p][_target[p]]
 	var arrived: bool = false
 	for k: int in indices.size():

@@ -52,7 +52,12 @@ func _draw_closed(rect: Rect2) -> void:
 	draw_rect(rect.grow(-2), STEEL)
 	for k: int in 3:
 		var y: float = rect.position.y + 6 + k * 9
-		draw_line(Vector2(rect.position.x + 3, y + 4), Vector2(rect.end.x - 3, y), RaidPalette.BULKHEAD, 2.0)
+		draw_line(
+			Vector2(rect.position.x + 3, y + 4),
+			Vector2(rect.end.x - 3, y),
+			RaidPalette.BULKHEAD,
+			2.0,
+		)
 
 
 func _draw_broken(rect: Rect2) -> void:

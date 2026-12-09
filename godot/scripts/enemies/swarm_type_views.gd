@@ -50,7 +50,10 @@ func sync(swarm: SwarmSim) -> void:
 		var xf := Transform2D(swarm.facings[i], swarm.positions[i])
 		_views[t].multimesh.set_instance_transform_2d(k, xf)
 		var frame := Color(swarm.variants[i], 0, 0, 0)
-		_views[t].multimesh.set_instance_color(k, FLASH_COLOUR if swarm.flash[i] > 0.0 else Color.WHITE)
+		_views[t].multimesh.set_instance_color(
+			k,
+			FLASH_COLOUR if swarm.flash[i] > 0.0 else Color.WHITE,
+		)
 		_views[t].multimesh.set_instance_custom_data(k, frame)
 		if _shadows[t] != null:
 			_shadows[t].multimesh.set_instance_transform_2d(k, xf.translated(SHADOW_OFFSET))

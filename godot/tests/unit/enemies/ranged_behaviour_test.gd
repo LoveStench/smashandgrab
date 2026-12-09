@@ -13,10 +13,17 @@ func before_test() -> void:
 	_grid = TestDefs.open_grid(30, 10)
 	_field = FlowField.new(_grid)
 	_swarm = SwarmSim.new(
-		TestDefs.enemy({
-			"behaviour": "hold_at_range", "attack_range": 200.0, "shot_speed": 140.0,
-			"shot_damage": 6.0, "fire_interval": 1.0, "windup": 0.5, "move_speed": 60.0,
-		}),
+		TestDefs.enemy(
+			{
+				"behaviour": "hold_at_range",
+				"attack_range": 200.0,
+				"shot_speed": 140.0,
+				"shot_damage": 6.0,
+				"fire_interval": 1.0,
+				"windup": 0.5,
+				"move_speed": 60.0,
+			}
+		),
 		4,
 		_grid.size_pixels(),
 	)
@@ -57,7 +64,9 @@ func test_ranged_out_of_range_approaches() -> void:
 
 
 func test_ranged_without_line_of_sight_does_not_fire() -> void:
-	_grid = RoomGrid.from_rows(PackedStringArray(["##########", "#........#", "#....#...#", "#........#", "##########"]))
+	_grid = RoomGrid.from_rows(
+		PackedStringArray(["##########", "#........#", "#....#...#", "#........#", "##########"])
+	)
 	_field = FlowField.new(_grid)
 	_swarm.spawn(RoomGrid.cell_center(Vector2i(3, 2)), 0)
 	_run(RoomGrid.cell_center(Vector2i(7, 2)), 5)

@@ -23,12 +23,24 @@ func _draw() -> void:
 		var source: int = _gore.gib_sources[i]
 		if source >= textures.size():
 			continue
-		draw_gib(self, textures[source], _gore.gib_positions[i], _gore.gib_angles[i], _gore.gib_regions[i])
+		draw_gib(
+			self,
+			textures[source],
+			_gore.gib_positions[i],
+			_gore.gib_angles[i],
+			_gore.gib_regions[i],
+		)
 	draw_set_transform(Vector2.ZERO)
 
 
 ## Draws one gib on `canvas` (also used by the stain canvas to stamp landed ones).
-static func draw_gib(canvas: CanvasItem, texture: Texture2D, at: Vector2, angle: float, region: int) -> void:
+static func draw_gib(
+	canvas: CanvasItem,
+	texture: Texture2D,
+	at: Vector2,
+	angle: float,
+	region: int,
+) -> void:
 	var rect: Rect2 = GoreSim.gib_region(texture.get_size(), region)
 	canvas.draw_set_transform(at.round(), angle)
 	canvas.draw_texture_rect_region(texture, Rect2(-rect.size * 0.5, rect.size), rect, SHADE)

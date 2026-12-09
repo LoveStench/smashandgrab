@@ -87,7 +87,7 @@ The user works on two PCs with different user folders; Godot is in the home fold
 - When a gdUnit4 test fails, it skips the rest of that file; rerun after fixing and check per-file counts.
 
 ## Formatting and linting
-A pre-commit hook (`.githooks/pre-commit`) runs GDScript Formatter on staged `.gd` files (`addons/` excluded), then re-stages. Set up once per clone: `git config core.hooksPath .githooks` and put the formatter at `.tools/gdscript-formatter.exe` (gitignored). Never bypass the hook.
+A pre-commit hook (`.githooks/pre-commit`) runs GDScript Formatter on staged `.gd` files (`addons/` excluded), then re-stages. Set up once per clone: `git config core.hooksPath .githooks` and put the formatter at `.tools/gdscript-formatter.exe` (gitignored). Use GDQuest GDScript Formatter **0.28.0** on both PCs (versions format differently; the repo was formatted with 0.28.0 on 2026-12-09). Never bypass the hook.
 
 ## Branches and commits
 - I break the work into **stages** (for example `stage/01-raid-sandbox`), each a branch cut from `main`, with small reviewable commits.
