@@ -174,12 +174,14 @@ func _bounce(i: int, delta: float, grid: RoomGrid) -> void:
 
 
 ## Pulls piece i towards the player; true once it is close enough to collect.
+## The piece always heads straight at the player and only its speed builds,
+## so it flies in on a line and cannot orbit (Stage 3 playtest).
 func _pull(i: int, delta: float, grid: RoomGrid, player_pos: Vector2) -> bool:
 	var to_player: Vector2 = player_pos - positions[i]
 	if to_player.length() <= _rules.pickup_reach:
 		return true
-	var v: Vector2 = _velocities[i] + to_player.normalized() * _rules.pull_accel * delta
-	_velocities[i] = v.limit_length(_rules.pull_speed)
+	var speed: float = minf(_velocities[i].length() + _rules.pull_accel * delta, _rules.pull_speed)
+	_velocities[i] = to_player.normalized() * speed
 	var motion: Vector2 = (
 		_velocities[i] * delta
 	).limit_length(minf(to_player.length(), RoomGrid.TILE - 1.0))

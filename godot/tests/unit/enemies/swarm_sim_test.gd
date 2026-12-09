@@ -51,6 +51,45 @@ func test_step_contact_damage_respects_cooldown() -> void:
 	assert_float(TestDefs.run_swarm(swarm, _grid, _field, player, 90)).is_equal(10.0)
 
 
+func test_step_bite_with_recoil_hops_back_from_player() -> void:
+	var swarm: SwarmSim = _swarm({ "bite_recoil": 32.0, "attack_cooldown": 1.0 })
+	var player := Vector2(300, 200)
+	_aim_field_at(player)
+	swarm.spawn(player + Vector2(18, 0))
+	assert_float(TestDefs.run_swarm(swarm, _grid, _field, player, 1)).is_equal(5.0)
+	TestDefs.run_swarm(swarm, _grid, _field, player, 11)
+	assert_float(swarm.positions[0].distance_to(player)).is_greater(40.0)
+
+
+func test_step_bite_without_recoil_stays_in_contact() -> void:
+	var swarm: SwarmSim = _swarm({ "attack_cooldown": 1.0 })
+	var player := Vector2(300, 200)
+	_aim_field_at(player)
+	swarm.spawn(player + Vector2(18, 0))
+	TestDefs.run_swarm(swarm, _grid, _field, player, 12)
+	assert_float(swarm.positions[0].distance_to(player)).is_less(22.0)
+
+
+func test_step_recoiled_biter_returns_and_bites_after_cooldown() -> void:
+	var swarm: SwarmSim = _swarm({ "bite_recoil": 32.0, "attack_cooldown": 1.0 })
+	var player := Vector2(300, 200)
+	_aim_field_at(player)
+	swarm.spawn(player + Vector2(18, 0))
+	assert_float(TestDefs.run_swarm(swarm, _grid, _field, player, 90)).is_equal(10.0)
+
+
+func test_step_recoil_survives_swap_remove() -> void:
+	var swarm: SwarmSim = _swarm({ "bite_recoil": 32.0, "attack_cooldown": 1.0 })
+	var player := Vector2(300, 200)
+	_aim_field_at(player)
+	swarm.spawn(Vector2(40, 40))
+	swarm.spawn(player + Vector2(18, 0))
+	TestDefs.run_swarm(swarm, _grid, _field, player, 1)
+	swarm.damage(0, 999.0)
+	TestDefs.run_swarm(swarm, _grid, _field, player, 11)
+	assert_float(swarm.positions[0].distance_to(player)).is_greater(40.0)
+
+
 func test_step_out_of_reach_deals_no_damage() -> void:
 	var swarm: SwarmSim = _swarm({ "move_speed": 0.0 })
 	var player := Vector2(300, 200)

@@ -131,7 +131,7 @@ func _physics_process(delta: float) -> void:
 		delta, grid, fields.ground, player.position, player.state.def.radius, fields.air
 	)
 	if dealt > 0.0 and not invulnerable:
-		player.take_hit(dealt)
+		player.take_hit(dealt, true)
 	projectiles.step(delta, grid, swarm)
 	_emit_cues()
 	_tick_reset(delta)

@@ -9,6 +9,7 @@ const SCHEMA := {
 	"dash_speed": { "type": TYPE_FLOAT, "min": 1.0 },
 	"dash_duration": { "type": TYPE_FLOAT, "min": 0.01, "max": 1.0 },
 	"dash_cooldown": { "type": TYPE_FLOAT, "min": 0.0 },
+	"contact_guard_seconds": { "type": TYPE_FLOAT, "min": 0.0, "max": 3.0 },
 	"primary_weapon": { "type": TYPE_STRING },
 	"sidearm": { "type": TYPE_STRING },
 	"starting_ammo": { "type": TYPE_INT, "min": 0.0 },
@@ -21,6 +22,8 @@ var move_speed: float = 140.0
 var dash_speed: float = 420.0
 var dash_duration: float = 0.15
 var dash_cooldown: float = 0.6
+## After a swarm contact hit lands, further contact hits do nothing for this long.
+var contact_guard_seconds: float = 0.35
 var primary_weapon: String = ""
 var sidearm: String = ""
 var starting_ammo: int = 0

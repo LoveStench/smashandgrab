@@ -33,7 +33,7 @@ func is_over() -> bool:
 
 func on_kill(enemy: EnemyDef) -> void:
 	kills += 1
-	threat.add(enemy.threat)
+	threat.add(enemy.threat * def.threat_kill_scale)
 
 
 ## Advances the clock, pods and oxygen. Returns oxygen damage for this tick.

@@ -34,6 +34,9 @@ const SCHEMA := {
 	"scream_charge": { "type": TYPE_FLOAT, "min": 0.0, "max": 60.0, "optional": true },
 	"scream_threat": { "type": TYPE_FLOAT, "min": 0.0, "max": 100.0, "optional": true },
 	"scream_radius": { "type": TYPE_FLOAT, "min": 0.0, "max": 3200.0, "optional": true },
+	"scream_summon": { "type": TYPE_STRING, "optional": true },
+	"scream_summon_count": { "type": TYPE_INT, "min": 0.0, "max": 32.0, "optional": true },
+	"bite_recoil": { "type": TYPE_FLOAT, "min": 0.0, "max": 128.0, "optional": true },
 	"nest_spawn": { "type": TYPE_STRING, "optional": true },
 	"nest_spawn_interval": { "type": TYPE_FLOAT, "min": 0.0, "max": 60.0, "optional": true },
 	"nest_spawn_budget": { "type": TYPE_INT, "min": 0.0, "max": 255.0, "optional": true },
@@ -70,6 +73,9 @@ var threat: float = 0.0
 var gibs: int = 0
 ## Damage to a closed bulkhead per contact attack, as a multiple of contact_damage.
 var bulkhead_bash: float = 1.0
+## After a contact bite lands, the creature hops this far back from the
+## player (pixels, 0 = stays on), then comes again after its cooldown.
+var bite_recoil: float = 0.0
 var attack_range: float = 0.0
 var shot_speed: float = 0.0
 var shot_damage: float = 0.0
@@ -89,10 +95,13 @@ var burst_enemy_damage: float = 0.0
 var lasso_pull: float = 0.0
 var lasso_break_damage: float = 0.0
 ## Howler ("howl"): screams after scream_charge seconds on screen and awake,
-## adding scream_threat and waking nests within scream_radius.
+## adding scream_threat, waking nests within scream_radius and summoning
+## scream_summon_count awake scream_summon creatures out of sight nearby.
 var scream_charge: float = 0.0
 var scream_threat: float = 0.0
 var scream_radius: float = 0.0
+var scream_summon: String = ""
+var scream_summon_count: int = 0
 ## Nest: never moves; while active spits nest_spawn creatures every
 ## nest_spawn_interval (more as threat rises), nest_spawn_budget in all.
 var nest_spawn: String = ""

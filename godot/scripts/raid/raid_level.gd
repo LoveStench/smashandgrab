@@ -453,7 +453,7 @@ func _hurt(amount: float, cause: String) -> void:
 	_last_hurt = cause
 	if cause == "oxygen":
 		CueBus.play(&"oxygen_damage", player.position)
-	player.take_hit(amount)
+	player.take_hit(amount, cause == "swarm")
 
 
 ## The visible screen in cells (centred on the camera).

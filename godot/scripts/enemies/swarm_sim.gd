@@ -24,6 +24,8 @@ const FLASH_TIME := 0.08
 const DIRECT_CHASE_CELLS := 1
 ## How far past its body an enemy feels for a closed bulkhead to bash (pixels).
 const BASH_PROBE := 6.0
+## A bite recoil (EnemyDef.bite_recoil) takes this long.
+const BITE_RECOIL_TIME := 0.18
 
 var count: int = 0
 var capacity: int = 0
@@ -76,6 +78,7 @@ var _max_radius: float = 0.0
 var _knock := PackedVector2Array()
 var _hit_dir := PackedVector2Array()
 var _attack_timer := PackedFloat32Array()
+var _recoil := PackedFloat32Array() ## Bite recoil time left.
 var _neighbours := PackedInt32Array()
 var _crowd := PackedByteArray() ## Overlapping neighbours, from the last separation run.
 var _tick: int = 0
@@ -108,6 +111,7 @@ func _init(def: EnemyDef, max_enemies: int, area: Vector2) -> void:
 	health.resize(capacity)
 	flash.resize(capacity)
 	_attack_timer.resize(capacity)
+	_recoil.resize(capacity)
 	_crowd.resize(capacity)
 	buckets = SpatialHash.new(area, BUCKET_SIZE)
 
@@ -175,6 +179,7 @@ func spawn(at: Vector2, type: int = 0, is_awake: bool = true) -> int:
 	_knock[i] = Vector2.ZERO
 	_hit_dir[i] = Vector2.ZERO
 	_attack_timer[i] = 0.0
+	_recoil[i] = 0.0
 	_crowd[i] = 0
 	count += 1
 	return i
@@ -293,9 +298,14 @@ func _move_one(
 	var pos: Vector2 = positions[i]
 	var push: Vector2 = _separation(i, pos) if (i + _tick) & 1 == 0 else Vector2.ZERO
 	var heading: Vector2 = Vector2.ZERO
-	if holding[i] == 0:
-		heading = field.heading(pos, player_pos, DIRECT_CHASE_CELLS)
 	var speed: float = def.move_speed / (1.0 + _crowd[i] * CROWD_DAMPING)
+	var recoiling: bool = _recoil[i] > 0.0
+	if recoiling:
+		_recoil[i] -= delta
+		heading = (pos - player_pos).normalized()
+		speed = def.bite_recoil / BITE_RECOIL_TIME
+	elif holding[i] == 0:
+		heading = field.heading(pos, player_pos, DIRECT_CHASE_CELLS)
 	var knock: Vector2 = _knock[i]
 	var walker: bool = _air[i] == 0
 	pos = GridMover.move(grid, pos, (heading * speed + knock) * delta + push, def.radius, walker)
@@ -306,10 +316,10 @@ func _move_one(
 	if pos.distance_squared_to(player_pos) < (def.radius + player_radius) ** 2:
 		pos = _keep_off_player(pos, def.radius, walker, grid, player_pos, player_radius)
 	positions[i] = pos
-	if heading != Vector2.ZERO:
-		facings[i] = heading.angle()
-	elif holding[i] == 1:
+	if recoiling or (heading == Vector2.ZERO and holding[i] == 1):
 		facings[i] = (player_pos - pos).angle()
+	elif heading != Vector2.ZERO:
+		facings[i] = heading.angle()
 	return pos
 
 
@@ -368,6 +378,8 @@ func _attack_one(i: int, def: EnemyDef, delta: float, in_reach: bool, grid: Room
 			health[i] = 0.0
 			return 0.0
 		_attack_timer[i] = def.attack_cooldown
+		if def.bite_recoil > 0.0:
+			_recoil[i] = BITE_RECOIL_TIME
 		return def.contact_damage
 	if def.bulkhead_bash > 0.0 and holding[i] == 0:
 		var ahead: Vector2 = positions[i] + Vector2.from_angle(facings[i]) * (
@@ -418,5 +430,6 @@ func _swap_remove(i: int) -> void:
 	_knock[i] = _knock[last]
 	_hit_dir[i] = _hit_dir[last]
 	_attack_timer[i] = _attack_timer[last]
+	_recoil[i] = _recoil[last]
 	_crowd[i] = _crowd[last]
 	count -= 1

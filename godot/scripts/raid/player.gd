@@ -12,6 +12,8 @@ const MUZZLE_OFFSET := 14.0
 const HURT_FLASH_TIME := 0.12
 const HURT_TINT := Color(2.5, 1.2, 1.2)
 const RECOIL_RETURN := 25.0 ## Recoil eases back at this rate per second.
+const GUARD_BLINK_MSEC := 50
+const GUARD_BLINK_ALPHA := 0.35
 
 var state: PlayerState
 var armament: Armament
@@ -72,9 +74,10 @@ func physics_tick(delta: float, grid: RoomGrid, swarm: SwarmSim, shots: Projecti
 		_melee(swarm)
 
 
-## Applies swarm contact damage.
-func take_hit(amount: float) -> void:
-	if state.take_damage(amount) <= 0.0:
+## Applies damage; a swarm contact hit respects the contact guard.
+func take_hit(amount: float, contact: bool = false) -> void:
+	var taken: float = state.take_contact(amount) if contact else state.take_damage(amount)
+	if taken <= 0.0:
 		return
 	_hurt_flash = HURT_FLASH_TIME
 	health_changed.emit(state.health, state.def.max_health)
@@ -91,7 +94,14 @@ func _process(delta: float) -> void:
 	_recoil = lerpf(_recoil, 0.0, minf(RECOIL_RETURN * delta, 1.0))
 	_sprite.position = Vector2(-roundf(_recoil), 0.0)
 	_sprite.modulate = HURT_TINT if _hurt_flash > 0.0 else Color.WHITE
+	if state != null and state.is_guarded():
+		_sprite.modulate.a = guard_blink_alpha(Time.get_ticks_msec())
 	_sprite.visible = not state.is_dead() if state != null else true
+
+
+## Sprite alpha while the contact guard is up: a fast blink (the guard's cue).
+static func guard_blink_alpha(msec: int) -> float:
+	return GUARD_BLINK_ALPHA if (msec / GUARD_BLINK_MSEC) % 2 == 0 else 1.0
 
 
 func _input(event: InputEvent) -> void:

@@ -118,3 +118,81 @@ func test_director_scream_counts_once_when_events_pile_up() -> void:
 	_think(31)
 	_think(5)
 	assert_float(_threat.value).is_equal(24.0)
+
+
+func _summoner() -> int:
+	return _swarm.add_type(TestDefs.enemy({
+		"id": "summoner", "behaviour": "howl", "scream_charge": 0.5, "scream_threat": 3.0,
+		"scream_radius": 400.0, "scream_summon": "test_enemy", "scream_summon_count": 6,
+	}))
+
+
+func test_director_scream_summons_awake_creatures() -> void:
+	_type_of["summoner"] = _summoner()
+	_swarm.spawn(Vector2(480, 270), _type_of["summoner"])
+	_think(31)
+	assert_int(_swarm.count).is_equal(7)
+	for i: int in range(1, _swarm.count):
+		assert_int(_swarm.types[i]).is_equal(_type_of["test_enemy"])
+		assert_int(_swarm.awake[i]).is_equal(1)
+
+
+func test_director_scream_summons_on_floor_only() -> void:
+	_type_of["summoner"] = _summoner()
+	_swarm.spawn(Vector2(480, 270), _type_of["summoner"])
+	_think(31)
+	for i: int in range(1, _swarm.count):
+		assert_bool(_grid.blocks(RoomGrid.world_to_cell(_swarm.positions[i]), true)).is_false()
+
+
+func test_director_scream_without_summon_spawns_nothing() -> void:
+	_swarm.spawn(Vector2(200, 200), _type_of["howler"])
+	_think(31)
+	assert_int(_swarm.count).is_equal(1)
+
+
+func test_director_scream_summon_plays_pack_alert_cue() -> void:
+	_type_of["summoner"] = _summoner()
+	_swarm.spawn(Vector2(480, 270), _type_of["summoner"])
+	_think(31)
+	_director.emit_cues(TICK, VIEW)
+	assert_array(_cues).contains([&"pack_alert"])
+	assert_int(_director.summons.size()).is_equal(0)
+
+
+func test_howler_summon_spots_prefer_off_view() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	var spots: PackedVector2Array = HowlerBehaviour.summon_spots(
+		_grid, Vector2(480, 270), 6, Rect2(320, 160, 320, 220), rng
+	)
+	assert_int(spots.size()).is_equal(6)
+	for spot: Vector2 in spots:
+		assert_bool(Rect2(320, 160, 320, 220).has_point(spot)).is_false()
+
+
+func test_howler_summon_spots_fall_back_near_when_far_ring_walled() -> void:
+	var grid: RoomGrid = TestDefs.open_grid(12, 12)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	var spots: PackedVector2Array = HowlerBehaviour.summon_spots(
+		grid, RoomGrid.cell_center(Vector2i(6, 6)), 4, Rect2(), rng
+	)
+	assert_int(spots.size()).is_equal(4)
+	for spot: Vector2 in spots:
+		assert_float(spot.distance_to(RoomGrid.cell_center(Vector2i(6, 6)))).is_less_equal(6.0 * RoomGrid.TILE)
+
+
+func test_howler_summon_spots_zero_amount_is_empty() -> void:
+	var rng := RandomNumberGenerator.new()
+	assert_int(HowlerBehaviour.summon_spots(_grid, Vector2(480, 270), 0, VIEW, rng).size()).is_equal(0)
+
+
+func test_howler_summon_spots_same_seed_same_spots() -> void:
+	var a := RandomNumberGenerator.new()
+	var b := RandomNumberGenerator.new()
+	a.seed = 9
+	b.seed = 9
+	assert_array(HowlerBehaviour.summon_spots(_grid, Vector2(480, 270), 6, VIEW, a)).is_equal(
+		HowlerBehaviour.summon_spots(_grid, Vector2(480, 270), 6, VIEW, b)
+	)

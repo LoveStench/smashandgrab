@@ -143,9 +143,12 @@ func test_raid_sandbox_enemy_behind_wall_routes_round_it_to_player() -> void:
 	_sandbox.set_physics_process(false)
 	var enemy_at: Vector2 = RoomGrid.cell_center(Vector2i(45, 17))
 	_sandbox.spawn_enemy(enemy_at)
+	var closest: float = INF
 	for i: int in 1500:
 		_sandbox._physics_process(1.0 / 60.0)
-	assert_float(_sandbox.swarm.positions[0].distance_to(_player().position)).is_less(32.0)
+		closest = minf(closest, _sandbox.swarm.positions[0].distance_to(_player().position))
+	# Closest approach, not the final distance: biters hop back after each bite.
+	assert_float(closest).is_less(32.0)
 
 
 func test_raid_sandbox_kill_sprays_gore_with_splat_and_spatter_cues() -> void:

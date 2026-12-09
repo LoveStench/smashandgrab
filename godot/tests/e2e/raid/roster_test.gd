@@ -110,9 +110,12 @@ func test_roster_howler_on_screen_charges_then_screams_for_threat() -> void:
 	var threat_before: float = _level.run.threat.value
 	await _ticks(150)
 	assert_int(_level.howler_view().shown()).is_equal(1)
+	var count_before: int = _level.swarm.count
 	await _ticks(110)
-	assert_array(_cues).contains([&"howler_charge", &"howler_scream"])
-	assert_float(_level.run.threat.value).is_greater_equal(threat_before + 4.0)
+	assert_array(_cues).contains([&"howler_charge", &"howler_scream", &"pack_alert"])
+	var howler: EnemyDef = GameData.enemy("howler")
+	assert_float(_level.run.threat.value).is_greater_equal(threat_before + howler.scream_threat)
+	assert_int(_level.swarm.count).is_greater_equal(count_before + howler.scream_summon_count)
 
 
 func test_roster_nest_in_range_wakes_and_spawns() -> void:
@@ -128,7 +131,9 @@ func test_roster_nest_destroyed_bumps_threat() -> void:
 	_level.swarm.damage(_index_of("nest"), 10000.0)
 	await _ticks(3)
 	assert_array(_cues).contains([&"nest_destroyed"])
-	assert_float(_level.run.threat.value).is_greater_equal(threat_before + 6.0)
+	var bump: float = GameData.enemy("nest").threat * _level.run.def.threat_kill_scale
+	assert_float(bump).is_greater(0.0)
+	assert_float(_level.run.threat.value).is_greater_equal(threat_before + bump)
 
 
 func test_roster_nest_never_moves() -> void:
