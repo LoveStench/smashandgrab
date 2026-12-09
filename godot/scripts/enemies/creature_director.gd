@@ -14,6 +14,9 @@ var footfalls := Footfalls.new()
 var idle: IdleBehaviour
 ## Bloater bursts and nests destroyed this tick (caller-visible; cleared by emit_cues).
 var bursts := PackedVector2Array()
+## Radius and container damage of each burst (parallel to bursts).
+var burst_radii := PackedFloat32Array()
+var burst_damage := PackedFloat32Array()
 var nests_destroyed := PackedVector2Array()
 ## Where each scream's summons arrived (first spot), for the cue.
 var summons := PackedVector2Array()
@@ -101,6 +104,8 @@ func on_deaths(player_pos: Vector2, player_radius: float) -> float:
 		var def: EnemyDef = _swarm.def_of_type(_swarm.death_types[k])
 		if def.bursts():
 			bursts.append(_swarm.deaths[k])
+			burst_radii.append(def.burst_radius)
+			burst_damage.append(def.burst_enemy_damage)
 			dealt += Blasts.explode(_swarm, _swarm.deaths[k], def, player_pos, player_radius)
 		elif def.is_anchored():
 			nests_destroyed.append(_swarm.deaths[k])
@@ -129,6 +134,8 @@ func emit_cues(delta: float, view: Rect2) -> void:
 	nests.clear_events()
 	packs.alerts.clear()
 	bursts.clear()
+	burst_radii.clear()
+	burst_damage.clear()
 	nests_destroyed.clear()
 	summons.clear()
 

@@ -7,6 +7,8 @@ extends Node2D
 signal health_changed(health: float, max_health: float)
 signal weapon_changed(weapon_name: String, ammo: int, on_sidearm: bool)
 signal died
+## Each melee swing (hit or miss): containers in the arc take the punch.
+signal meleed(origin: Vector2, facing: Vector2)
 
 const MUZZLE_OFFSET := 14.0
 const HURT_FLASH_TIME := 0.12
@@ -150,6 +152,7 @@ func _melee(swarm: SwarmSim) -> void:
 	var hits: int = melee.swing(swarm, position, aim)
 	if hits < 0:
 		return
+	meleed.emit(position, aim)
 	CueBus.play(&"melee_swing", position, aim)
 	if hits > 0:
 		CueBus.play(&"melee_hit", position + aim * melee.def.reach * 0.5, aim)

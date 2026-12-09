@@ -106,3 +106,13 @@ func test_parse_reads_container_cells_by_id() -> void:
 func test_parse_container_cells_are_floor_in_the_grid() -> void:
 	var layout: LevelLayout = LevelLayout.parse(PackedStringArray(["###", "#C#", "###"]))
 	assert_bool(layout.grid.is_solid(Vector2i(1, 1))).is_false()
+
+
+func test_test_level_containers_all_place_cleanly() -> void:
+	var layout: LevelLayout = LevelLayout.parse(PackedStringArray(TestLevel.ROWS))
+	var defs: Dictionary = { }
+	for id: String in layout.used_container_ids():
+		defs[id] = GameData.container(id)
+	var boxes := Containers.new(layout.grid, layout.container_cells, defs)
+	assert_array(Array(boxes.problems)).is_empty()
+	assert_int(boxes.count()).is_equal(36)

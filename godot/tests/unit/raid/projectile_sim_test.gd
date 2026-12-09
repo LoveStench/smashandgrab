@@ -192,3 +192,21 @@ func test_step_piercing_shot_passes_enemy_without_stops_pierce() -> void:
 
 func test_brute_data_stops_pierce() -> void:
 	assert_int(GameData.enemy("brute").stops_pierce).is_equal(1)
+
+
+func test_step_wall_hit_reports_damage_and_direction() -> void:
+	var sim := ProjectileSim.new(4)
+	var weapon: WeaponDef = TestDefs.weapon()
+	sim.fire(Vector2(100, 100), Vector2.LEFT, weapon, 0)
+	_run(sim, 20)
+	assert_float(sim.wall_hit_damage[0]).is_equal(weapon.damage)
+	assert_vector(sim.wall_hit_directions[0]).is_equal_approx(Vector2.LEFT, Vector2.ONE * 0.001)
+
+
+func test_clear_hits_empties_every_report() -> void:
+	var sim := ProjectileSim.new(4)
+	sim.fire(Vector2(100, 100), Vector2.LEFT, TestDefs.weapon(), 0)
+	_run(sim, 20)
+	sim.clear_hits()
+	assert_int(sim.wall_hits.size() + sim.wall_hit_damage.size()).is_equal(0)
+	assert_int(sim.wall_hit_directions.size() + sim.enemy_hits.size()).is_equal(0)

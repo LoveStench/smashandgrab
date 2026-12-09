@@ -115,6 +115,7 @@ var projectiles: ProjectileSim
 var shots: EnemyShotSim
 var director: CreatureDirector
 var bulkheads: Bulkheads
+var containers: Containers
 var run: RaidRun
 var feel: FeelDef
 var gore: GoreSim
@@ -244,6 +245,7 @@ func _physics_process(delta: float) -> void:
 		loot_sim_usec = Time.get_ticks_usec() - loot_start
 	profiler.lap("sim_loot")
 	_hurt(director.on_deaths(player.position, player.state.def.radius), "bloater")
+	_blast_containers()
 	_hurt(run.tick(delta, player.position), "oxygen")
 	_spawn_horde(delta)
 	_top_up_debug()
@@ -312,9 +314,19 @@ func _build_sims() -> void:
 	_enemy_shot_view.setup(MAX_ENEMY_SHOTS)
 	director = CreatureDirector.new(swarm, grid, raid_def, _type_of, rng_seed)
 	bulkheads = Bulkheads.new(grid, raid_def, layout.bulkheads)
+	containers = Containers.new(grid, layout.container_cells, _container_defs())
+	for problem: String in containers.problems:
+		push_warning("containers: " + problem)
 	run = RaidRun.new(raid_def, layout.pods, rng_seed)
 	fields = FieldPair.new(grid, raid_def.field_box())
 	fields.build_now(RoomGrid.world_to_cell(layout.player_start))
+
+
+func _container_defs() -> Dictionary:
+	var defs: Dictionary = { }
+	for id: String in layout.used_container_ids():
+		defs[id] = GameData.container(id)
+	return defs
 
 
 func _setup_loot() -> void:
@@ -383,6 +395,8 @@ func _setup_feel() -> void:
 	var gib_textures: Array[Texture2D] = []
 	for t: int in swarm.type_count():
 		gib_textures.append(SpriteBatch.base_frame(_swarm_view.texture_of(t)))
+	for def: ContainerDef in containers.kinds():
+		gib_textures.append(load(def.sprite))
 	_gibs.textures = gib_textures
 	_gore_stains.gib_textures = gib_textures
 
@@ -419,6 +433,7 @@ func _connect_player() -> void:
 	player.health_changed.connect(_hud.set_health)
 	player.weapon_changed.connect(_hud.set_weapon)
 	player.died.connect(_on_player_died)
+	player.meleed.connect(_on_player_meleed)
 
 
 func _enter_tree() -> void:
@@ -441,8 +456,9 @@ func _tick_bulkheads() -> void:
 	if _toggle_requested:
 		_toggle_requested = false
 		bulkheads.toggle_nearest(player.position, swarm, player.position, player.state.def.radius)
-	if bulkheads.changed:
+	if bulkheads.changed or containers.changed:
 		bulkheads.changed = false
+		containers.changed = false
 		fields.invalidate()
 
 
@@ -518,8 +534,7 @@ func _spawn_mixed(amount: int, mix: Array[String]) -> void:
 func _emit_combat_cues() -> void:
 	for at: Vector2 in projectiles.enemy_hits:
 		CueBus.play(&"enemy_hit", at)
-	for at: Vector2 in projectiles.wall_hits:
-		CueBus.play(&"bullet_wall", at)
+	_shoot_containers()
 	var droplets: int = GoreSim.droplet_share(feel, swarm.deaths.size())
 	for k: int in swarm.deaths.size():
 		var at: Vector2 = swarm.deaths[k]
@@ -530,11 +545,54 @@ func _emit_combat_cues() -> void:
 		CueBus.play(&"gore_splat", at, direction)
 		gore.burst(at, direction, def.gibs, swarm.death_types[k], droplets)
 		loot.drop_from(def.loot, at, run.threat.value)
-	projectiles.enemy_hits.clear()
-	projectiles.wall_hits.clear()
+	projectiles.clear_hits()
 	swarm.deaths.clear()
 	swarm.death_directions.clear()
 	swarm.death_types.clear()
+
+
+## Player shots that hit a wall: a container there takes the damage (and
+## plays its own cue), plain walls play bullet_wall.
+func _shoot_containers() -> void:
+	for k: int in projectiles.wall_hits.size():
+		var at: Vector2 = projectiles.wall_hits[k]
+		var dir: Vector2 = projectiles.wall_hit_directions[k]
+		if containers.damage_at(at, projectiles.wall_hit_damage[k], dir) < 0:
+			CueBus.play(&"bullet_wall", at)
+
+
+## This tick's bloater blasts damage containers they reach.
+func _blast_containers() -> void:
+	for k: int in director.bursts.size():
+		containers.damage_circle(
+			director.bursts[k],
+			director.burst_radii[k],
+			director.burst_damage[k],
+		)
+
+
+func _on_player_meleed(origin: Vector2, facing: Vector2) -> void:
+	var def: MeleeDef = player.melee.def
+	containers.damage_arc(origin, facing, def.reach, def.arc_degrees, def.damage)
+
+
+## Container cues; each one broken bursts its loot table (at the current
+## threat) and throws debris. Breaking adds no threat.
+func _open_containers() -> void:
+	for k: int in containers.event_ids.size():
+		CueBus.play(containers.event_ids[k], containers.event_positions[k])
+	for k: int in containers.broken.size():
+		var i: int = containers.broken[k]
+		var def: ContainerDef = containers.def_of(i)
+		var at: Vector2 = containers.centre(i)
+		loot.drop_from(def.loot, at, run.threat.value)
+		gore.debris(at, containers.broken_directions[k], def.debris, _debris_source(i))
+	containers.clear_events()
+
+
+## Gib source id for container i's debris (after the creature sprites).
+func _debris_source(i: int) -> int:
+	return swarm.type_count() + containers.kind_of(i)
 
 
 func _emit_creature_cues(delta: float) -> void:
@@ -552,6 +610,7 @@ func _emit_raid_cues() -> void:
 	for k: int in bulkheads.event_ids.size():
 		CueBus.play(bulkheads.event_ids[k], bulkheads.event_positions[k])
 	bulkheads.clear_events()
+	_open_containers()
 	for k: int in run.pods.event_ids.size():
 		CueBus.play(run.pods.event_ids[k], run.pods.event_positions[k])
 	run.pods.clear_events()

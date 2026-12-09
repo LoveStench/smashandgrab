@@ -17,6 +17,9 @@ var velocities := PackedVector2Array()
 var styles := PackedInt32Array() ## Caller-defined look (0 primary, 1 sidearm).
 var wall_hits := PackedVector2Array() ## Filled by step(); the caller clears it.
 var enemy_hits := PackedVector2Array() ## Filled by step(); the caller clears it.
+## Per wall hit: the shot's damage and direction (containers take them).
+var wall_hit_damage := PackedFloat32Array()
+var wall_hit_directions := PackedVector2Array()
 
 var _damage := PackedFloat32Array()
 var _knockback := PackedFloat32Array()
@@ -59,7 +62,14 @@ func fire(origin: Vector2, direction: Vector2, def: WeaponDef, style: int) -> bo
 
 func clear() -> void:
 	count = 0
+	clear_hits()
+
+
+## Empties the impact reports (the caller does this after its cues).
+func clear_hits() -> void:
 	wall_hits.clear()
+	wall_hit_damage.clear()
+	wall_hit_directions.clear()
 	enemy_hits.clear()
 
 
@@ -80,6 +90,8 @@ func _advance(i: int, delta: float, grid: RoomGrid, swarm: SwarmSim) -> bool:
 	_ghost[i] -= motion.length()
 	if grid.is_solid_at(positions[i]):
 		wall_hits.append(positions[i])
+		wall_hit_damage.append(_damage[i])
+		wall_hit_directions.append(velocities[i].normalized())
 		return false
 	if _ghost[i] <= 0.0:
 		var target: int = _first_hit(positions[i], _radius[i], swarm)

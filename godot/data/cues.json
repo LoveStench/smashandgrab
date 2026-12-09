@@ -131,6 +131,18 @@
 		"max_voices": 2,
 		"min_interval": 0.1
 	},
+	"container_hit": {
+		"stream": "res://assets/audio/raid/container_hit.wav",
+		"volume_db": -9,
+		"max_voices": 3,
+		"min_interval": 0.05
+	},
+	"container_break": {
+		"stream": "res://assets/audio/raid/container_break.wav",
+		"volume_db": -3,
+		"max_voices": 3,
+		"min_interval": 0.06
+	},
 	"spitter_windup": {
 		"stream": "res://assets/audio/raid/spitter_windup.wav",
 		"volume_db": -8,

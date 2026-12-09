@@ -103,6 +103,13 @@ func _recipes() -> Dictionary:
 				_mix(_noise(0.7, 0.25, 0.5), _sweep(0.7, 110, 30, 0.3)),
 				_delay(_patter(0.5, 12, 0.7), 0.1),
 			),
+		"container_hit": func() -> PackedFloat32Array:
+			return _mix(_sweep(0.12, 260, 170, 0.04), _noise(0.06, 0.012, 0.6)),
+		"container_break": func() -> PackedFloat32Array:
+			return _mix(
+				_mix(_noise(0.45, 0.12, 0.7), _sweep(0.4, 180, 60, 0.12)),
+				_delay(_patter(0.35, 8, 0.8), 0.05),
+			),
 		"spitter_windup": func() -> PackedFloat32Array:
 			return _mix(_squelch(0.45, 0.4, 0.3, 9.0), _sweep(0.45, 200, 520, 0.4)),
 		"spitter_shot": func() -> PackedFloat32Array:
