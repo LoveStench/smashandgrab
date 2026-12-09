@@ -14,6 +14,10 @@ var height: int = 0
 var _solid := PackedByteArray()
 var _gap := PackedByteArray()
 var _door_cost := PackedByteArray() ## 0 unless the cell is a closed bulkhead.
+## 1 where a walker (ground) or a flyer (air) cannot enter; kept in step with
+## every setter so movers read one byte instead of calling blocks().
+var _block_ground := PackedByteArray()
+var _block_air := PackedByteArray()
 var _clear := PackedByteArray()
 var _clear_air := PackedByteArray()
 var _clear_dirty: bool = true
@@ -29,6 +33,8 @@ func _init(grid_width: int = 0, grid_height: int = 0) -> void:
 	_solid.resize(width * height)
 	_gap.resize(width * height)
 	_door_cost.resize(width * height)
+	_block_ground.resize(width * height)
+	_block_air.resize(width * height)
 
 
 ## Builds a grid from rows of text: '#' is wall, '~' is a gap, anything else is floor.
@@ -59,7 +65,7 @@ func is_solid(cell: Vector2i) -> bool:
 func set_solid(cell: Vector2i, solid: bool) -> void:
 	if in_bounds(cell):
 		_solid[cell.y * width + cell.x] = 1 if solid else 0
-		_changed()
+		_cell_changed(cell)
 
 
 func is_gap(cell: Vector2i) -> bool:
@@ -69,12 +75,20 @@ func is_gap(cell: Vector2i) -> bool:
 func set_gap(cell: Vector2i, gap: bool) -> void:
 	if in_bounds(cell):
 		_gap[cell.y * width + cell.x] = 1 if gap else 0
-		_changed()
+		_cell_changed(cell)
 
 
 ## True if a walker (ground) or flyer cannot enter the cell.
 func blocks(cell: Vector2i, ground: bool) -> bool:
-	return is_solid(cell) or (ground and is_gap(cell))
+	if not in_bounds(cell):
+		return true
+	return (_block_ground if ground else _block_air)[cell.y * width + cell.x] != 0
+
+
+## One byte per cell, 1 where a walker (ground) or flyer cannot enter. Cells
+## outside the grid are not in it: check bounds first. Read-only.
+func block_mask(ground: bool) -> PackedByteArray:
+	return _block_ground if ground else _block_air
 
 
 ## Closes (solid, routed through at `cost`) or opens a bulkhead cell.
@@ -84,7 +98,7 @@ func set_door(cell: Vector2i, closed: bool, cost: int) -> void:
 	var i: int = cell.y * width + cell.x
 	_solid[i] = 1 if closed else 0
 	_door_cost[i] = clampi(cost, 1, 255) if closed else 0
-	_changed()
+	_cell_changed(cell)
 
 
 func door_cost(cell: Vector2i) -> int:
@@ -104,16 +118,33 @@ func _rebuild_costs() -> void:
 	_costs_air.resize(_solid.size())
 	_walkable.resize(_solid.size())
 	for i: int in _solid.size():
-		var air: int = _door_cost[i] if _door_cost[i] > 0 else (0 if _solid[i] != 0 else 1)
-		_costs_air[i] = air
-		_costs_ground[i] = 0 if _gap[i] != 0 else air
-		_walkable[i] = 1 - _solid[i]
+		_update_costs_at(i)
 	_walkable_dirty = false
 
 
-func _changed() -> void:
-	_clear_dirty = true
-	_walkable_dirty = true
+func _update_costs_at(i: int) -> void:
+	var air: int = _door_cost[i] if _door_cost[i] > 0 else (0 if _solid[i] != 0 else 1)
+	_costs_air[i] = air
+	_costs_ground[i] = 0 if _gap[i] != 0 else air
+	_walkable[i] = 1 - _solid[i]
+
+
+## Brings the caches up to date round one changed cell: its block bytes and
+## costs, and the clear flags of the 3x3 block round it. A cache that has
+## not been built yet is left to its first full build. (A full clear rebuild
+## costs about 27 ms on a 90x56 level, so changes never trigger one.)
+func _cell_changed(cell: Vector2i) -> void:
+	var i: int = cell.y * width + cell.x
+	_block_air[i] = _solid[i]
+	_block_ground[i] = 1 if _solid[i] != 0 or _gap[i] != 0 else 0
+	if not _walkable_dirty:
+		_update_costs_at(i)
+	if _clear_dirty:
+		return
+	for y: int in range(maxi(cell.y - 1, 0), mini(cell.y + 2, height)):
+		for x: int in range(maxi(cell.x - 1, 0), mini(cell.x + 2, width)):
+			_clear[y * width + x] = 1 if _is_open_block(x, y, true) else 0
+			_clear_air[y * width + x] = 1 if _is_open_block(x, y, false) else 0
 
 
 ## True if the cell and all 8 neighbours are open (for a walker, gaps count
@@ -138,9 +169,13 @@ func _rebuild_clear() -> void:
 
 
 func _is_open_block(cx: int, cy: int, ground: bool) -> bool:
+	if cx < 1 or cy < 1 or cx >= width - 1 or cy >= height - 1:
+		return false
+	var mask: PackedByteArray = _block_ground if ground else _block_air
 	for y: int in range(cy - 1, cy + 2):
+		var row: int = y * width
 		for x: int in range(cx - 1, cx + 2):
-			if blocks(Vector2i(x, y), ground):
+			if mask[row + x] != 0:
 				return false
 	return true
 
