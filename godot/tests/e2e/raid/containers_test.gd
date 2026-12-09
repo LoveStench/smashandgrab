@@ -151,3 +151,23 @@ func test_containers_swarm_takes_the_gap_once_crate_breaks() -> void:
 	_level.spawn_enemy(RoomGrid.cell_center(Vector2i(12, 4)), "swarmer", true)
 	await _ticks(240)
 	assert_float(_level.swarm.positions[0].distance_to(_level.player.position)).is_less(60.0)
+
+
+func test_containers_view_draws_intact_ones_and_flashes_on_hit() -> void:
+	await _start()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_int(_level.container_view().drawn_count()).is_equal(3)
+	_level.containers.damage(_index(Vector2i(13, 2)), 10.0)
+	await get_tree().process_frame
+	assert_bool(_level.container_view().is_flashing(_index(Vector2i(13, 2)))).is_true()
+	await _ticks(20)
+	assert_bool(_level.container_view().is_flashing(_index(Vector2i(13, 2)))).is_false()
+
+
+func test_containers_view_drops_broken_one() -> void:
+	await _start()
+	_level.containers.damage(_index(GAP), 40.0)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_int(_level.container_view().drawn_count()).is_equal(2)

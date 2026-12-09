@@ -125,6 +125,26 @@ func test_raid_level_loot_screenshot_saved() -> void:
 	assert_bool(FileAccess.file_exists(path)).is_true()
 
 
+## Hall cover: a crate cluster, one just broken (debris and loot in the
+## air), one chipped; lockers and crates elsewhere stay out of frame.
+func test_raid_level_containers_screenshot_saved() -> void:
+	var path: String = _out("raid_level_containers_1080p.png")
+	await _capture(
+		SIZES["1080p"],
+		_level(
+			func(level: RaidLevel) -> void:
+				level.player.position = RoomGrid.cell_center(Vector2i(25, 22))
+				var boxes: Containers = level.containers
+				boxes.damage(boxes.index_at(Vector2i(28, 20)), 40.0, Vector2.RIGHT)
+				boxes.damage(boxes.index_at(Vector2i(29, 19)), 10.0, Vector2.RIGHT)
+				for i: int in 8:
+					level._physics_process(1.0 / 60.0),
+		),
+		path,
+	)
+	assert_bool(FileAccess.file_exists(path)).is_true()
+
+
 const LOOT_SHOWN: Array[String] = [
 	"bits",
 	"scrap_plating",

@@ -148,6 +148,7 @@ var _haul_at_end: int = 0
 @onready var _lasso_view: LassoView = $Lasso
 @onready var _howler_view: HowlerView = $Howlers
 @onready var _bulkhead_view: BulkheadView = $Bulkheads
+@onready var _container_view: ContainerView = $Containers
 @onready var _pod_view: PodView = $Pods
 @onready var _effects: Node2D = $Effects
 @onready var _hud: CanvasLayer = $Hud
@@ -170,6 +171,7 @@ func _ready() -> void:
 	grid = layout.grid
 	_paint_floor()
 	_build_sims()
+	_container_view.setup(containers)
 	_connect_player()
 	player.setup(GameData.player(), layout.player_start, rng_seed)
 	player.armament.infinite = infinite_ammo
@@ -217,6 +219,10 @@ func swarm_view() -> SwarmTypeViews:
 
 func lasso_view() -> LassoView:
 	return _lasso_view
+
+
+func container_view() -> ContainerView:
+	return _container_view
 
 
 func howler_view() -> HowlerView:
@@ -273,6 +279,7 @@ func _process(delta: float) -> void:
 	profiler.lap("view_howler")
 	_bulkhead_view.sync(bulkheads, bulkheads.nearest(player.position, raid_def.bulkhead_reach))
 	_pod_view.sync(run.pods, raid_def.pod_radius, delta)
+	_container_view.sync(delta)
 	_step_gore(delta)
 	profiler.lap("view_gore")
 	var loot_start: int = Time.get_ticks_usec()
