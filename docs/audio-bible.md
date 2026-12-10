@@ -84,6 +84,10 @@ These are synthesised in-house with scripts in `tools/` so they stay consistent 
 | sfx_pickup_power | Run power pickup | Ammo box, stim or grenade picked up (`pickup_power`) | 0.07 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Two quick rising blips; practical, distinct from the bits tick. -10 dB, 2 voices, 60 ms gap |
 | sfx_pickup_item | Item pickup | A common or uncommon take-home item (`pickup_item`) | 0.1 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Two-note chime, a fifth up. -9 dB, 2 voices, 60 ms gap |
 | sfx_pickup_rare | Rare drop sting | A rare or better item reaches the player (`pickup_rare`), with the HUD toast | 0.3 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Three-note rising sting; must cut through combat and feel like a reward. -3 dB, 1 voice, 150 ms gap |
+| sfx_stim_use | Stim used | Q heals 40 over 1 s (`stim_use`) | 0.45 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Injector hiss falling away under a rising tone; relief, not a reward sting. -4 dB, 1 voice, 100 ms gap |
+| sfx_kit_deny | Kit refused | Q or G refused: full health, still healing, none left, or 4 grenades already in the air (`kit_deny`) | 0.15 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Two low falling blips; clearly "no", quieter than any reward. Distinct from `ammo_empty`'s high clicks. -8 dB, 1 voice, 150 ms gap |
+| sfx_grenade_throw | Grenade thrown | G throws a frag grenade towards the cursor (`grenade_throw`) | 0.2 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Short whoosh with a pin click at the start. -6 dB, 2 voices, 50 ms gap |
+| sfx_grenade_blast | Grenade blast | A frag grenade bursts, 1 s after the throw (`grenade_blast`) | 0.9 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Sharp crack into a low boom; drier and brighter than the wet `bloater_burst` so the two blasts never blur. -1 dB, 3 voices, 50 ms gap |
 
 Volumes, voice caps and minimum gaps live in `godot/data/cues.json`; the audio pool enforces them. Placeholders are synthesised by `tools/gen_placeholder_audio.gd`. Sounds are positional (AudioStreamPlayer2D, audible to 900px).
 

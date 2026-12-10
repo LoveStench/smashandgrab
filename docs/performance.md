@@ -57,6 +57,8 @@ In the raid probe 43% of enemy steps are off screen (outside the screen plus 64 
 
 **Enemy and nest drops** (2026-12-10, slower dev PC, throttled): ground loot gained a pending queue for fountain waves, checked once a step and skipped while empty. A/B of raid_level, alternated: last commit sim p95 6.41, 6.23 / CPU 8.14, 7.95; with drops 6.25, 6.02 / 8.03, 8.05. No change beyond noise. The full set that session: ground_loot passed (sim p95 5.08 / CPU 6.74 / loot 0.709); swarm_300 6.02 / 7.30, raid_level 6.55 / 8.04 and idle 0.335 just over, as on this laptop before the change.
 
+**Ammo, stims and grenades** (2026-12-10, throttled): grenades are a few packed arrays stepped once a tick and one bucket query per burst; nothing runs while none are in the air. A/B of raid_level, alternated: last commit sim p95 1.99, 4.64 / CPU 2.55, 6.47; with the kit 1.99, 2.09 / 2.51, 3.01. No change beyond noise (this session ran far faster than the morning's, so compare within a session only).
+
 ## What the swarm costs (Stage 1, GDScript)
 Measured headless on the dev PC:
 - Swarm step, 300 converged enemies: about 3.5 ms (about 11 us per enemy). Separation runs for half the swarm each tick, on 16px buckets.
