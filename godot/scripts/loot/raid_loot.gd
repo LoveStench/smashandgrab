@@ -7,6 +7,10 @@ extends RefCounted
 ## the caller clears them each tick. Only drops that carry an item raise a
 ## burst event, so bits-only kills stay quiet (Draft 19, N3).
 
+const BOUGHT := &"bought"
+const SHORT := &"short"
+const FULL := &"full"
+
 var catalog: ItemCatalog
 var rules: LootRulesDef
 var ground: GroundLoot
@@ -25,6 +29,8 @@ var picked_bits := PackedVector2Array()
 var picked_power := PackedVector2Array()
 var picked_items := PackedVector2Array()
 var picked_rare := PackedVector2Array()
+## Bits spent at vending machines this raid (dev run log).
+var bits_spent: int = 0
 ## Rare-or-better take-home pickups this tick, for the HUD toast.
 var toasts: Array[ItemDef] = []
 
@@ -56,6 +62,32 @@ func step(delta: float, grid: RoomGrid, player_pos: Vector2) -> void:
 	for k: int in ground.collected_ids.size():
 		_apply(ground.collected_ids[k], ground.collected_counts[k], ground.collected_at[k])
 	ground.clear_collected()
+
+
+## Buys one `item_id` for `price` bits (a vending machine): applied at once
+## like a pickup. Returns BOUGHT, SHORT (not enough bits) or FULL (that kit
+## item is at its cap, or not something that can be bought); a refusal
+## spends nothing.
+func buy(item_id: String, price: int) -> StringName:
+	var def: ItemDef = catalog.item(item_id)
+	if def == null or not def.is_run_power() or def.kind == "bits" or _at_cap(def):
+		return FULL
+	if not haul.spend_bits(price):
+		return SHORT
+	bits_spent += price
+	_apply_power(def, 1)
+	return BOUGHT
+
+
+func _at_cap(def: ItemDef) -> bool:
+	match def.kind:
+		"stim":
+			return consumables == null or consumables.stims >= consumables.max_stims
+		"grenade":
+			return consumables == null or consumables.grenades >= consumables.max_grenades
+		"ammo":
+			return armament == null
+	return true
 
 
 ## Total carried value for the HUD (bits plus recycle value of items).

@@ -116,3 +116,11 @@ func test_test_level_containers_all_place_cleanly() -> void:
 	var boxes := Containers.new(layout.grid, layout.container_cells, defs)
 	assert_array(Array(boxes.problems)).is_empty()
 	assert_int(boxes.count()).is_equal(36)
+
+
+func test_parse_reads_vending_machines_by_id() -> void:
+	var layout := LevelLayout.parse(PackedStringArray(["#####", "#AHG#", "#AHG#", "#####"]))
+	assert_str(layout.vending_cells[Vector2i(1, 1)]).is_equal("ammo")
+	assert_str(layout.vending_cells[Vector2i(2, 2)]).is_equal("stim")
+	assert_str(layout.vending_cells[Vector2i(3, 1)]).is_equal("grenade")
+	assert_array(Array(layout.used_vending_ids())).is_equal(["ammo", "stim", "grenade"])

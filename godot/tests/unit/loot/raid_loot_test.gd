@@ -179,3 +179,59 @@ func test_raid_loot_clear_events_empties_burst_cues() -> void:
 	_loot.drop_from("nest", SPOT, 50.0)
 	_loot.clear_events()
 	assert_int(_loot.burst_cues.size() + _loot.burst_cue_at.size()).is_equal(0)
+
+
+func test_raid_haul_spend_bits_spends_and_refuses_when_short() -> void:
+	var haul := RaidHaul.new()
+	haul.add_bits(30)
+	assert_bool(haul.spend_bits(20)).is_true()
+	assert_int(haul.bits).is_equal(10)
+	assert_bool(haul.spend_bits(11)).is_false()
+	assert_int(haul.bits).is_equal(10)
+
+
+func test_raid_haul_spend_bits_zero_or_negative_is_refused() -> void:
+	var haul := RaidHaul.new()
+	haul.add_bits(5)
+	assert_bool(haul.spend_bits(0)).is_false()
+	assert_bool(haul.spend_bits(-3)).is_false()
+	assert_int(haul.bits).is_equal(5)
+
+
+func test_raid_loot_buy_spends_the_price_and_applies_the_item() -> void:
+	_loot.haul.add_bits(50)
+	var ammo: int = _loot.armament.ammo
+	assert_str(String(_loot.buy("ammo_box", 20))).is_equal(String(RaidLoot.BOUGHT))
+	assert_int(_loot.haul.bits).is_equal(30)
+	assert_int(_loot.armament.ammo).is_equal(ammo + roundi(_loot.catalog.item("ammo_box").power))
+	assert_int(_loot.bits_spent).is_equal(20)
+
+
+func test_raid_loot_buy_short_of_bits_spends_nothing() -> void:
+	_loot.haul.add_bits(39)
+	assert_str(String(_loot.buy("grenade", 40))).is_equal(String(RaidLoot.SHORT))
+	assert_int(_loot.haul.bits).is_equal(39)
+	assert_int(_loot.consumables.grenades).is_equal(0)
+	assert_int(_loot.bits_spent).is_equal(0)
+
+
+func test_raid_loot_buy_exact_price_leaves_zero() -> void:
+	_loot.haul.add_bits(40)
+	assert_str(String(_loot.buy("stim", 40))).is_equal(String(RaidLoot.BOUGHT))
+	assert_int(_loot.haul.bits).is_equal(0)
+	assert_int(_loot.consumables.stims).is_equal(1)
+
+
+func test_raid_loot_buy_at_the_cap_is_refused_and_spends_nothing() -> void:
+	_loot.haul.add_bits(500)
+	_loot.consumables.add_stims(5)
+	assert_str(String(_loot.buy("stim", 40))).is_equal(String(RaidLoot.FULL))
+	assert_int(_loot.haul.bits).is_equal(500)
+
+
+func test_raid_loot_buy_take_home_or_unknown_item_is_refused() -> void:
+	_loot.haul.add_bits(500)
+	assert_str(String(_loot.buy("gyro_core", 10))).is_equal(String(RaidLoot.FULL))
+	assert_str(String(_loot.buy("no_such_item", 10))).is_equal(String(RaidLoot.FULL))
+	assert_str(String(_loot.buy("bits", 10))).is_equal(String(RaidLoot.FULL))
+	assert_int(_loot.haul.bits).is_equal(500)

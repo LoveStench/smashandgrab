@@ -148,6 +148,22 @@ func test_lint_kit_fuse_shorter_than_flight_is_reported() -> void:
 	)
 
 
+func test_lint_vending_item_not_run_power_is_reported() -> void:
+	assert_str(_fixture_errors()).contains(
+		"vending/bad_vend.json: item 'listed_part' must be run power"
+	)
+
+
+func test_lint_vending_zero_price_is_reported() -> void:
+	assert_str(_fixture_errors()).contains("bad_vend.json: field 'price' must be at least")
+
+
+func test_lint_vending_unknown_item_is_reported() -> void:
+	assert_str(_fixture_errors()).contains(
+		"vending/ghost_vend.json: item 'ghost_item' has no item file"
+	)
+
+
 func test_lint_enemy_without_loot_table_is_reported() -> void:
 	assert_str(_fixture_errors()).contains("bad_field.json: enemy needs a 'loot' table")
 

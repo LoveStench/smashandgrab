@@ -11,6 +11,7 @@ const FOLDER_SCHEMAS := {
 	"items": ItemDef.SCHEMA,
 	"loot": LootTableDef.SCHEMA,
 	"containers": ContainerDef.SCHEMA,
+	"vending": VendingDef.SCHEMA,
 }
 
 
@@ -60,6 +61,8 @@ static func _lint_file(root: String, path: String, errors: PackedStringArray) ->
 			_check_burst_cue(root, path, data, errors)
 		elif folder == "containers":
 			_check_container_refs(root, path, data, errors)
+		elif folder == "vending":
+			_check_vending_item(root, path, data, errors)
 		if data.get("id", "") != relative.get_file().get_basename():
 			errors.append("%s: id '%s' must match the file name" % [path, data.get("id", "")])
 	else:
@@ -121,6 +124,24 @@ static func _check_burst_cue(
 	var cues: Dictionary = GameData.read_json(root.path_join("cues.json"), errors)
 	if not cues.has(cue_id):
 		errors.append("%s: burst_cue '%s' is not a cue in cues.json" % [path, cue_id])
+
+
+## A vending machine sells an item that exists and is run power.
+static func _check_vending_item(
+	root: String,
+	path: String,
+	data: Dictionary,
+	errors: PackedStringArray,
+) -> void:
+	var item_id: String = str(data.get("item", ""))
+	var item_path: String = root.path_join("items").path_join("%s.json" % item_id)
+	if not FileAccess.file_exists(item_path):
+		errors.append("%s: item '%s' has no item file" % [path, item_id])
+		return
+	var item: Dictionary = GameData.read_json(item_path, errors)
+	var kind: String = str(item.get("kind", ""))
+	if kind == "bits" or not ItemDef.RUN_POWER_KINDS.has(kind):
+		errors.append("%s: item '%s' must be run power (ammo, stim or grenade)" % [path, item_id])
 
 
 ## A container's loot table and sprite must exist.

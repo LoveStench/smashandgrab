@@ -19,6 +19,15 @@ func add_bits(amount: int) -> void:
 	bits += maxi(amount, 0)
 
 
+## Spends `amount` carried bits. False (and nothing spent) if short or the
+## amount is not positive.
+func spend_bits(amount: int) -> bool:
+	if amount <= 0 or amount > bits:
+		return false
+	bits -= amount
+	return true
+
+
 ## Bits plus the recycle value of every carried item.
 func value(catalog: ItemCatalog) -> int:
 	var total: int = bits

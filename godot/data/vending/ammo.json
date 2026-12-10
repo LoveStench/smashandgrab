@@ -1,0 +1,6 @@
+{
+	"id": "ammo",
+	"display_name": "Ammo",
+	"item": "ammo_box",
+	"price": 20
+}

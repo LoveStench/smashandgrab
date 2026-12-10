@@ -64,6 +64,10 @@ static func raid() -> RaidDef:
 	return RaidDef.from_dict(load_checked("raid.json", RaidDef.SCHEMA))
 
 
+static func vending(id: String) -> VendingDef:
+	return VendingDef.from_dict(load_checked("vending/%s.json" % id, VendingDef.SCHEMA))
+
+
 static func kit() -> KitDef:
 	return KitDef.from_dict(load_checked("kit.json", KitDef.SCHEMA))
 
