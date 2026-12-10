@@ -109,7 +109,7 @@ kbd{font:600 13px "IBM Plex Mono",monospace;border:1px solid var(--line);border-
 <h2>Try it</h2>
 <p>This works like the build will (placeholder UI, game colours, the real 16px icons at 2x). The haul is a typical test level run: 16 slots against a pod of 12. Change the pod and stash numbers to see the red slots move.</p>
 <ul class="small" style="max-width:none">
-<li><b>Click</b> selects, <kbd>Ctrl</kbd>+click adds to the selection, <kbd>Shift</kbd>+click sends a stack straight across (pod ↔ recycler), <b>right-click</b> locks and unlocks. In the build: drag-select too, and keys for every button.</li>
+<li><b>Click</b> items to pick several (click again to drop one), in either grid, then <b>Recycle selected →</b> or <b>← Back to pod</b> moves them all. <b>Clear</b> or <kbd>Esc</kbd> drops the selection. <kbd>Shift</kbd>+click sends one stack straight across, <b>right-click</b> locks and unlocks. In the build: drag-select too, and keys for every button.</li>
 <li><b>Diagonal red slots</b> are over what the stash can take ("Stash full"). <b>Dashed red slots</b> are past the pod's capacity ("Pod full"). Launch unlocks when nothing sits in red.</li>
 <li>The orange <b>!</b> is a story quest item: it takes a slot, the recycler refuses it, and it can only be left behind.</li>
 </ul>
@@ -123,7 +123,7 @@ kbd{font:600 13px "IBM Plex Mono",monospace;border:1px solid var(--line);border-
  <div class="panel pod"><h4><span>TAKE HOME</span><span id="podSort" style="font-family:'IBM Plex Sans';font-size:11px;letter-spacing:0">sorted: rarity, then value</span></h4>
   <div class="g-tools" id="filters"></div>
   <div class="grid" id="podGrid"></div>
-  <div class="foot"><button type="button" class="gb" id="toRec">Recycle selected →</button><button type="button" class="gb" id="overflow">Overflow to recycler</button><button type="button" class="gb" id="lockSel">Lock</button><button type="button" class="gb" id="leave">Leave behind</button></div>
+  <div class="foot"><button type="button" class="gb" id="toRec">Recycle selected →</button><button type="button" class="gb" id="overflow">Overflow to recycler</button><button type="button" class="gb" id="lockSel">Lock</button><button type="button" class="gb" id="clearSel">Clear</button><button type="button" class="gb" id="leave">Leave behind</button></div>
  </div>
  <div class="panel rec"><h4><span>RECYCLER</span><span id="recWorth"></span></h4>
   <div class="grid" id="recGrid"></div>
@@ -140,7 +140,7 @@ kbd{font:600 13px "IBM Plex Mono",monospace;border:1px solid var(--line);border-
 <div class="cols">
  <div class="card"><h3>In 3b</h3><ul style="margin:0;padding-left:18px">
   <li>The pod screen after extraction: take-home grid, recycler grid, the limit rule with red slots and their hovers, slot counter, Recycle with a confirm, Launch.</li>
-  <li>Multi-select (click, <kbd>Ctrl</kbd>+click, drag-select, select all), <kbd>Shift</kbd>+click to send a stack across, lock, sort, filter by kind.</li>
+  <li>Multi-select (click to pick several, drag-select, select all, clear), then one button moves them all either way; <kbd>Shift</kbd>+click to send a stack across, lock, sort, filter by kind.</li>
   <li>A finite stash and a bit pool as pure models (D1), with their capacity numbers in data (D3).</li>
   <li>Story quest items in the item model (D6), with one dev item to test with.</li>
   <li>Cues for every action; screenshots; the run log learns what you kept and recycled.</li>
@@ -170,7 +170,7 @@ kbd{font:600 13px "IBM Plex Mono",monospace;border:1px solid var(--line);border-
  <li><b>Data and the limit rule</b><span class="meta"><code>data/pod.json</code> (pod capacity, stash capacity, recycle rate, dev stash fill). Pure <code>PodRules</code>: the haul as slots (a stack fills one slot up to its stack size), the limit = min(pod, free stash), which slots are "Stash full" and which "Pod full". <code>Stash</code> and <code>BitPool</code> as separate pure models (items and currency never mixed). Story kind in the item model and lint.</span></li>
  <li><b>Sorting rules</b><span class="meta">Pure <code>PodSort</code> state: move to recycler and back, lock, story items refused by the recycler, leave behind, recycle (payout and the confirm total), launch gate, overflow to recycler, sort and filter. All of it unit tested before any UI.</span></li>
  <li><b>The pod screen scene</b><span class="meta"><code>scenes/ui/pod_screen.tscn</code> inside the game viewport: both grids, red slot states and hovers, counter, info strip, Recycle confirm, Launch. In-house art: slot frame, red stash and pod states, lock and story markers (generated in <code>tools/</code>). Screenshots at 1080p and 1440p.</span></li>
- <li><b>Fast hands</b><span class="meta">Ctrl+click, drag-select, Shift+click, select all, right-click lock, keys for every button (input actions), sort and filters. Cues: move tick, lock click, refusal (the vending deny), recycle crunch with the bits counting up, launch. e2e tests drive each with <code>TestInput</code>.</span></li>
+ <li><b>Fast hands</b><span class="meta">Click to pick several, drag-select, clear, Shift+click, select all, right-click lock, keys for every button (input actions), sort and filters. Cues: move tick, lock click, refusal (the vending deny), recycle crunch with the bits counting up, launch. e2e tests drive each with <code>TestInput</code>.</span></li>
  <li><b>The flow</b><span class="meta">Extraction → run end panel (stats) → pod screen → Launch → the stash takes the kept items, the bit pool takes the bits → a new raid (dev loop until the mothership). Death skips the pod screen. Dev keys: give a story item, empty the stash. The run log gains <code>kept_slots</code>, <code>recycled_bits</code> and <code>left_behind</code>.</span></li>
  <li><b>Close</b><span class="meta">Bibles (pod screen UI rows, new cues), manifest, DESIGN draft, changelog. Every test, the raid probes, screenshots, the playtest build and handover.</span><span class="perf">perf: raid probes unchanged</span></li>
 </ol>
@@ -278,7 +278,9 @@ function render(){
  document.getElementById('gBits').textContent=`BITS ${poolBits} → bit pool`;
  const rv=rec.reduce((t,s)=>t+value(s),0);document.getElementById('recWorth').textContent=rec.length?`${rec.length} slots, ${rv} bits`:'empty';
  const L=document.getElementById('launch');L.disabled=pod.length>lim;L.title=L.disabled?`Remove ${pod.length-lim} more`:'';
- document.getElementById('toRec').disabled=false;
+ const nPod=[...sel].filter(u=>byU(u).where==='pod').length,nRec=[...sel].filter(u=>byU(u).where==='rec').length;
+ document.getElementById('toRec').textContent=nPod?`Recycle selected (${nPod}) →`:'Recycle selected →';
+ document.getElementById('toPod').textContent=nRec?`← Back to pod (${nRec})`:'← Back to pod (all)';
  document.getElementById('filters').innerHTML=['all','component','weapon','blueprint','story'].map(k=>`<button type="button" class="gb ${filter===k?'on':''}" data-f="${k}">${k==='all'?'All':k==='story'?'Story':k[0].toUpperCase()+k.slice(1)+'s'}</button>`).join('');
 }
 function say(t){const m=document.getElementById('msg');m.textContent=t;clearTimeout(say.t);say.t=setTimeout(()=>m.textContent='',2200)}
@@ -295,13 +297,15 @@ const game=document.getElementById('game');
 game.addEventListener('click',e=>{const f=e.target.closest('[data-f]');if(f){filter=f.dataset.f;render();return}
  const el=e.target.closest('.slot[data-u]');if(!el||el.classList.contains('empty'))return;const s=byU(+el.dataset.u);
  if(e.shiftKey){move([s],s.where==='pod'?'rec':'pod');return}
- if(e.ctrlKey||e.metaKey){sel.has(s.u)?sel.delete(s.u):sel.add(s.u)}else{sel=new Set([s.u])}render()});
+ sel.has(s.u)?sel.delete(s.u):sel.add(s.u);render()});
 game.addEventListener('contextmenu',e=>{const el=e.target.closest('.slot[data-u]');if(!el||el.classList.contains('empty'))return;e.preventDefault();const s=byU(+el.dataset.u);if(DEF[s.id][1]==='story')return;s.lock=!s.lock;if(s.lock&&s.where==='rec')s.where='pod';render()});
 game.addEventListener('mouseover',e=>{const el=e.target.closest('.slot');if(!el)return;
  if(el.dataset.u&&!el.classList.contains('empty')){const s=byU(+el.dataset.u);const i=sorted('pod').indexOf(s);document.getElementById('what').innerHTML=describe(s,i)}
  else if(el.dataset.i!==undefined){const i=+el.dataset.i;document.getElementById('what').innerHTML=i>=cap()?'Pod full':(i>=limit()?'<span style="color:#e01e2b">Stash full</span>: the stash has room for '+free()+' more':'Empty slot')}});
-document.getElementById('toRec').onclick=()=>{const l=[...sel].map(byU).filter(s=>s.where==='pod');if(!l.length){say('Select items first');return}move(l,'rec')};
-document.getElementById('toPod').onclick=()=>{const l=[...sel].map(byU).filter(s=>s.where==='rec');move(l.length?l:sorted('rec'),'pod')};
+document.getElementById('toRec').onclick=()=>{const l=[...sel].map(byU).filter(s=>s.where==='pod');if(!l.length){say('Click items in the pod first');return}move(l,'rec')};
+document.getElementById('toPod').onclick=()=>{const l=[...sel].map(byU).filter(s=>s.where==='rec');if(!sorted('rec').length){say('The recycler is empty');return}move(l.length?l:sorted('rec'),'pod')};
+document.getElementById('clearSel').onclick=()=>{sel.clear();render()};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&sel.size){sel.clear();render()}});
 document.getElementById('overflow').onclick=()=>{const pod=sorted('pod'),lim=limit();const extra=pod.slice(lim).filter(s=>DEF[s.id][1]!=='story'&&!s.lock);
  if(!extra.length){say(pod.length>lim?'What\'s left in red is story or locked':'Nothing over the limit');return}move(extra,'rec')};
 document.getElementById('lockSel').onclick=()=>{for(const u of sel){const s=byU(u);if(DEF[s.id][1]!=='story'){s.lock=!s.lock;if(s.lock)s.where='pod'}}render()};
