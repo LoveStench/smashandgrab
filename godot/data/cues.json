@@ -340,5 +340,23 @@
 		"volume_db": -3,
 		"max_voices": 1,
 		"min_interval": 0.15
+	},
+	"pod_move": {
+		"stream": "res://assets/audio/raid/pod_move.wav",
+		"volume_db": -12,
+		"max_voices": 2,
+		"min_interval": 0.03
+	},
+	"pod_recycle": {
+		"stream": "res://assets/audio/raid/pod_recycle.wav",
+		"volume_db": -4,
+		"max_voices": 1,
+		"min_interval": 0.2
+	},
+	"pod_launch": {
+		"stream": "res://assets/audio/raid/pod_launch.wav",
+		"volume_db": -4,
+		"max_voices": 1,
+		"min_interval": 0.5
 	}
 }

@@ -64,7 +64,7 @@ sfx_pickup_bits,res://assets/audio/raid/pickup_bits.wav,sfx,tools/gen_placeholde
 sfx_pickup_power,res://assets/audio/raid/pickup_power.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'pickup_power' (data/cues.json): ammo box or stim or grenade picked up
 sfx_pickup_item,res://assets/audio/raid/pickup_item.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'pickup_item' (data/cues.json): common or uncommon take-home item
 sfx_pickup_rare,res://assets/audio/raid/pickup_rare.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'pickup_rare' (data/cues.json): rare or better item (the rare drop sting)
-art_loot_icons,res://assets/art/loot/loot_icons.png,icon,tools/gen_loot_art.gd,in-house (generated),project,2026-12-08,placeholder,Loot icon atlas: ground loot (GroundLootView) and later the pod screen
+art_loot_icons,res://assets/art/loot/loot_icons.png,icon,tools/gen_loot_art.gd,in-house (generated),project,2026-12-08,placeholder,Loot icon atlas: ground loot (GroundLootView) and the pod screen grids (PodGridView)
 art_loot_frame,res://assets/art/loot/loot_frame.png,effect,tools/gen_loot_art.gd,in-house (generated),project,2026-12-08,placeholder,Rarity frame behind item icons on the ground
 art_loot_beam,res://assets/art/loot/loot_beam.png,effect,tools/gen_loot_art.gd,in-house (generated),project,2026-12-08,placeholder,Rarity beam over rare and better ground loot
 art_crate,res://assets/art/loot/crate.png,sprite,tools/gen_loot_art.gd,in-house (generated),project,2026-12-08,placeholder,Crate container and its debris
@@ -75,3 +75,6 @@ sfx_kit_deny,res://assets/audio/raid/kit_deny.wav,sfx,tools/gen_placeholder_audi
 sfx_grenade_throw,res://assets/audio/raid/grenade_throw.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-10,placeholder,Cue 'grenade_throw' (data/cues.json): G threw a frag grenade
 sfx_grenade_blast,res://assets/audio/raid/grenade_blast.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-10,placeholder,Cue 'grenade_blast' (data/cues.json): a frag grenade bursts
 sfx_vend_buy,res://assets/audio/raid/vend_buy.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-10,placeholder,Cue 'vend_buy' (data/cues.json): a vending machine purchase
+sfx_pod_move,res://assets/audio/raid/pod_move.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-10,placeholder,Cue 'pod_move' (data/cues.json): pod screen moves slots between the pod and the recycler
+sfx_pod_recycle,res://assets/audio/raid/pod_recycle.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-10,placeholder,Cue 'pod_recycle' (data/cues.json): pod screen recycles the recycler into bits
+sfx_pod_launch,res://assets/audio/raid/pod_launch.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-10,placeholder,Cue 'pod_launch' (data/cues.json): the pod launches home from the pod screen

@@ -77,6 +77,19 @@ func _recipes() -> Dictionary:
 			),
 		"stim_use": func() -> PackedFloat32Array:
 			return _mix(_whoosh(0.35, 0.9, 0.3), _delay(_sweep(0.4, 300, 700, 0.25), 0.05)),
+		"pod_move": func() -> PackedFloat32Array:
+			return _mix(_square(0.025, 1100, 0.012), _noise(0.02, 0.008, 0.7)),
+		"pod_recycle": func() -> PackedFloat32Array:
+			var crunch: PackedFloat32Array = _mix(
+				_noise(0.35, 0.12, 0.5),
+				_sweep(0.3, 180, 60, 0.12),
+			)
+			var tally: PackedFloat32Array = _concat(
+				[_square(0.03, 1600, 0.015), _square(0.03, 1900, 0.015), _square(0.05, 2300, 0.03)]
+			)
+			return _mix(crunch, _delay(tally, 0.25)),
+		"pod_launch": func() -> PackedFloat32Array:
+			return _mix(_whoosh(0.9, 0.2, 0.9), _sweep(0.9, 70, 220, 0.5)),
 		"kit_deny": func() -> PackedFloat32Array:
 			return _concat([_square(0.05, 220, 0.03), _silence(0.03), _square(0.07, 165, 0.04)]),
 		"vend_buy": func() -> PackedFloat32Array:
