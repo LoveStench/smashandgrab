@@ -94,8 +94,8 @@ const DEV_PRIMARIES: Array[String] = ["rifle", "smg", "shotgun"]
 
 @export var rng_seed: int = 1
 @export var invulnerable: bool = false
-## The test level fires forever until ammo drops exist (Stage 3).
-@export var infinite_ammo: bool = true
+## Ammo is finite (Draft 20, D4); true only for debugging.
+@export var infinite_ammo: bool = false
 @export var place_sleepers: bool = true
 ## Awake mixed enemies kept topped up (debug and perf probe); 0 = off.
 @export var debug_population: int = 0
@@ -121,6 +121,8 @@ var feel: FeelDef
 var gore: GoreSim
 var loot: RaidLoot
 var consumables: Consumables
+## Stims and grenades (Q and G); consumables is its carried counts.
+var kit: RaidKit
 var sim_usec: int = 0
 var frame_sim_usec: int = 0
 var view_usec: int = 0
@@ -244,6 +246,7 @@ func _physics_process(delta: float) -> void:
 	profiler.lap("sim_idle_nests")
 	_step_enemies(delta)
 	projectiles.step(delta, grid, swarm)
+	_step_kit(delta)
 	profiler.lap("sim_projectiles")
 	if not player.state.is_dead():
 		var loot_start: int = Time.get_ticks_usec()
@@ -338,7 +341,15 @@ func _container_defs() -> Dictionary:
 
 func _setup_loot() -> void:
 	loot = RaidLoot.new(GameData.catalog(), GameData.loot_rules(), rng_seed)
-	consumables = Consumables.new()
+	kit = RaidKit.new(GameData.kit(), player.state.def)
+	consumables = kit.consumables
+	player.kit = kit
+	_effects.grenade_radius = kit.def.grenade_radius
+	var grenade_view := GrenadeView.new()
+	grenade_view.name = "Grenades"
+	add_child(grenade_view)
+	move_child(grenade_view, _effects.get_index())
+	grenade_view.grenades = kit.grenades
 	loot.armament = player.armament
 	loot.consumables = consumables
 	_loot_layer.setup(loot, _hud)
@@ -568,6 +579,27 @@ func _shoot_containers() -> void:
 			CueBus.play(&"bullet_wall", at)
 
 
+## Steps grenades in the air; each one bursting hurts enemies, the player
+## (if in reach) and containers, with the bloater's blast rules.
+func _step_kit(delta: float) -> void:
+	kit.step(delta)
+	var def: KitDef = kit.def
+	for at: Vector2 in kit.grenades.blasts:
+		var hurt: float = Blasts.explode_at(
+			swarm,
+			at,
+			def.grenade_radius,
+			def.grenade_enemy_damage,
+			def.grenade_player_damage,
+			player.position,
+			player.state.def.radius,
+		)
+		_hurt(hurt, "grenade")
+		containers.damage_circle(at, def.grenade_radius, def.grenade_container_damage)
+		CueBus.play(&"grenade_blast", at)
+	kit.grenades.blasts.clear()
+
+
 ## This tick's bloater blasts damage containers they reach.
 func _blast_containers() -> void:
 	for k: int in director.bursts.size():
@@ -634,6 +666,7 @@ func _emit_raid_cues() -> void:
 
 
 func _update_hud() -> void:
+	_hud.set_kit(consumables.stims, consumables.grenades)
 	_hud.set_threat(run.threat.value, raid_def.threat_warning, raid_def.threat_angered)
 	_hud.set_oxygen(run.oxygen.seconds_left, run.oxygen.is_low())
 	_hud.set_pod(-1.0 if _ended else run.pods.seconds_left())
@@ -677,7 +710,7 @@ func _check_end() -> void:
 		_haul_at_end = loot.haul_value()
 	_hud.show_run_end(RunSummary.text(run, loot.haul, loot.catalog, _haul_at_end))
 	if write_run_log and OS.is_debug_build():
-		RunLog.append(run.log_row(_haul_at_end))
+		RunLog.append(run.log_row(_haul_at_end, player.armament))
 	run_ended.emit(run.outcome)
 
 

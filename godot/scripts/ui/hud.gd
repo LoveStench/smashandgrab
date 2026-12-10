@@ -66,6 +66,10 @@ func toast_text() -> String:
 	return _toast.text if _toast.visible else ""
 
 
+func kit_text() -> String:
+	return _kit.text if _kit.visible else ""
+
+
 func haul_text() -> String:
 	return "%s  %s" % [_bits.text, _haul.text] if _haul.visible else ""
 

@@ -163,6 +163,30 @@ const LOOT_SHOWN: Array[String] = [
 
 ## Roster arena: lasso holding the player, howler charging, nest, bloater
 ## and a line of swarmers showing their variants. No firing.
+## The kit (Draft 20): two grenades in flight (one high in its arc, one
+## landed with its fuse lit), a grenade blast ring and the stim rings.
+func test_raid_level_kit_screenshot_saved() -> void:
+	var path: String = _out("raid_level_kit_1080p.png")
+	await _capture(
+		SIZES["1080p"],
+		_level(
+			func(level: RaidLevel) -> void:
+				level.player.position = RoomGrid.cell_center(Vector2i(28, 26))
+				var at: Vector2 = level.player.position
+				level.kit.throw_grenade(at, at + Vector2(-150, 60), level.grid)
+				for i: int in 25:
+					level._physics_process(1.0 / 60.0)
+				level.kit.throw_grenade(at, at + Vector2(180, -40), level.grid)
+				for i: int in 10:
+					level._physics_process(1.0 / 60.0)
+				CueBus.play(&"grenade_blast", at + Vector2(40, 150))
+				CueBus.play(&"stim_use", at),
+		),
+		path,
+	)
+	assert_bool(FileAccess.file_exists(path)).is_true()
+
+
 func test_raid_level_roster_screenshot_saved() -> void:
 	var rows: Array[String] = []
 	for y: int in 17:

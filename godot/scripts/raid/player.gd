@@ -1,7 +1,8 @@
 class_name RaidPlayer
 extends Node2D
 ## The raid player: reads input-map actions, moves through the room grid,
-## fires (primary, then the revolver when out of ammo), melees and dashes.
+## fires (primary, then the revolver when out of ammo), melees and dashes,
+## and uses the kit: Q for a stim, G for a grenade thrown at the cursor.
 ## Stepped by the raid scene each physics tick so ordering is explicit.
 
 signal health_changed(health: float, max_health: float)
@@ -20,6 +21,8 @@ const GUARD_BLINK_ALPHA := 0.35
 var state: PlayerState
 var armament: Armament
 var melee: MeleeAttack
+## Stims and grenades; null in scenes without a kit (Q and G do nothing).
+var kit: RaidKit
 var aim := Vector2.RIGHT
 var feel: FeelDef
 ## Set by the raid scene while the mouse is over a debug panel, so clicks there do not fire.
@@ -54,13 +57,16 @@ func set_feel(feel_def: FeelDef) -> void:
 
 func respawn(at: Vector2) -> void:
 	state.reset()
-	armament.ammo = state.def.starting_ammo
+	armament.reset(state.def.starting_ammo)
 	position = at
 	_emit_status()
 
 
 func physics_tick(delta: float, grid: RoomGrid, swarm: SwarmSim, shots: ProjectileSim) -> void:
+	var was_healing: bool = state.is_healing()
 	state.tick(delta)
+	if was_healing:
+		health_changed.emit(state.health, state.def.max_health)
 	armament.tick(delta)
 	melee.tick(delta)
 	_hurt_flash = maxf(_hurt_flash - delta, 0.0)
@@ -68,6 +74,8 @@ func physics_tick(delta: float, grid: RoomGrid, swarm: SwarmSim, shots: Projecti
 		return
 	_update_aim()
 	_move(delta, grid)
+	if kit != null:
+		_use_kit(grid)
 	if mouse_blocked:
 		return
 	if Input.is_action_pressed("fire"):
@@ -146,6 +154,26 @@ func _fire(shots: ProjectileSim) -> void:
 	if armament.just_emptied:
 		CueBus.play(&"ammo_empty", position)
 	_emit_weapon()
+
+
+## Where the cursor is in the world; with no mouse yet, range ahead along the aim.
+func aim_target(reach: float) -> Vector2:
+	if _mouse_screen == Vector2.INF:
+		return position + aim * reach
+	return get_canvas_transform().affine_inverse() * _mouse_screen
+
+
+## Q uses a stim, G throws a grenade; a refusal plays the deny cue.
+func _use_kit(grid: RoomGrid) -> void:
+	if Input.is_action_just_pressed("stim"):
+		var used: bool = kit.use_stim(state)
+		CueBus.play(&"stim_use" if used else &"kit_deny", position)
+	if Input.is_action_just_pressed("grenade"):
+		var target: Vector2 = aim_target(kit.def.grenade_range)
+		if kit.throw_grenade(position, target, grid):
+			CueBus.play(&"grenade_throw", position, aim)
+		else:
+			CueBus.play(&"kit_deny", position)
 
 
 func _melee(swarm: SwarmSim) -> void:

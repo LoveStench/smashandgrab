@@ -70,3 +70,7 @@ art_loot_beam,res://assets/art/loot/loot_beam.png,effect,tools/gen_loot_art.gd,i
 art_crate,res://assets/art/loot/crate.png,sprite,tools/gen_loot_art.gd,in-house (generated),project,2026-12-08,placeholder,Crate container and its debris
 art_locker,res://assets/art/loot/locker.png,sprite,tools/gen_loot_art.gd,in-house (generated),project,2026-12-08,placeholder,Locker container and its debris
 art_vending_machine,res://assets/art/loot/vending_machine.png,sprite,tools/gen_loot_art.gd,in-house (generated),project,2026-12-08,placeholder,Vending machine body (product icon and price drawn on its screen)
+sfx_stim_use,res://assets/audio/raid/stim_use.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-10,placeholder,Cue 'stim_use' (data/cues.json): Q used a stim (heals over 1 s)
+sfx_kit_deny,res://assets/audio/raid/kit_deny.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-10,placeholder,Cue 'kit_deny' (data/cues.json): Q or G refused (full health; mid-heal; none left; too many grenades in the air)
+sfx_grenade_throw,res://assets/audio/raid/grenade_throw.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-10,placeholder,Cue 'grenade_throw' (data/cues.json): G threw a frag grenade
+sfx_grenade_blast,res://assets/audio/raid/grenade_blast.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-10,placeholder,Cue 'grenade_blast' (data/cues.json): a frag grenade bursts

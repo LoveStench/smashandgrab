@@ -287,6 +287,30 @@
 		"max_voices": 1,
 		"min_interval": 0.3
 	},
+	"stim_use": {
+		"stream": "res://assets/audio/raid/stim_use.wav",
+		"volume_db": -4,
+		"max_voices": 1,
+		"min_interval": 0.1
+	},
+	"kit_deny": {
+		"stream": "res://assets/audio/raid/kit_deny.wav",
+		"volume_db": -8,
+		"max_voices": 1,
+		"min_interval": 0.15
+	},
+	"grenade_throw": {
+		"stream": "res://assets/audio/raid/grenade_throw.wav",
+		"volume_db": -6,
+		"max_voices": 2,
+		"min_interval": 0.05
+	},
+	"grenade_blast": {
+		"stream": "res://assets/audio/raid/grenade_blast.wav",
+		"volume_db": -1,
+		"max_voices": 3,
+		"min_interval": 0.05
+	},
 	"pickup_bits": {
 		"stream": "res://assets/audio/raid/pickup_bits.wav",
 		"volume_db": -16,
