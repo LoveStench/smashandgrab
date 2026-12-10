@@ -1,6 +1,6 @@
 # DESIGN.md (working title: TBD)
 
-Draft 24. Single source of truth for the design. Tags: [DECIDED] (owner said so), [PROPOSED] (Claude's lean, not yet approved), [OPEN] (unanswered; do not build on it).
+Draft 25. Single source of truth for the design. Tags: [DECIDED] (owner said so), [PROPOSED] (Claude's lean, not yet approved), [OPEN] (unanswered; do not build on it).
 
 ## 1. Pillars
 1. **Smash and grab.** Everything is quick. [DECIDED]
@@ -85,7 +85,7 @@ Draft 24. Single source of truth for the design. Tags: [DECIDED] (owner said so)
 - Market comes later; first version has fixed sell prices at an NPC. [DECIDED]
 - Quests use two item types: **story quest items** (tied to the quest's story; cannot be recycled) and **normal item requests** (quest givers ask for ordinary items). Story quest items take pod capacity and stash space and are handed in manually at the mothership, so the player must sacrifice something to bring one home. [DECIDED]
 - Story quest items are tied to rooms that appear in certain biomes (for example the water filtration chip in the biodome). [DECIDED]
-- [PROPOSED] A story quest item left behind is offered again in a later raid; minimum pod capacity never drops below the most story items one quest needs in one run.
+- [PROPOSED] Minimum pod capacity never drops below the most story items one quest needs in one run.
 - Some items are **blueprints**, rare in raids or given as quest rewards; they let the player craft. [DECIDED]
 
 ## 8. Levels
@@ -116,11 +116,11 @@ Draft 24. Single source of truth for the design. Tags: [DECIDED] (owner said so)
 - [PROPOSED] A loot value number on the HUD rises as you collect. Common loot is bits or stackable materials; only gear, mods, blueprints, components, quest items and rare items are individual items.
 - Death loses everything carried. There is no safe pocket; the game is balanced to be more casual than Tarkov-style extraction. A safe pocket can be added later by retooling the inventory screens. [DECIDED]
 - Bits are spent in the raid at vending machines (ammo, grenades, power-ups) and on bit doors. There is no sell-everything button; the player always sees what they recycle. Carried bits are lost on death; bits taken home go into the bit pool at the mothership. [DECIDED]
-- **Pod screen.** After a successful extraction the pod screen opens. The pod has a limited capacity (a Spacers ship-tree upgrade) and the stash at home has limited free space; the player can only take out as much as **both** allow, and must recycle or leave items until what they carry fits, or they cannot proceed. The screen always shows the pod's full capacity, and slots beyond what the stash can take are redded out with a hover such as "Stash full" (a 30-slot pod with 3 free stash spaces shows 27 red slots). [DECIDED]
+- **Pod screen.** After a successful extraction the pod screen opens. The pod has a limited capacity (a Spacers ship-tree upgrade) and the stash at home has limited free space; the player can only take out as much as **both** allow, and must recycle items until what they carry fits, or they cannot proceed. The screen always shows the pod's full capacity, and slots beyond what the stash can take are redded out with a hover such as "Stash full" (a 30-slot pod with 3 free stash spaces shows 27 red slots). [DECIDED]
 - [PROPOSED] Pod limit rule: at most the smaller of pod capacity and free stash space, counting stash-bound items. Story quest items count against both. Moving an item when the pod itself is full shows "Pod full". Run-power consumables count against neither.
 - The screen shows the inventory grid with a second **recycler** grid to its right. Shift+click sends a whole stack across; the player can also mark several items and move them; a big **Recycle** button converts the recycler's contents to bits. Sorting must be fast: multi-select and similar. [DECIDED]
-- **Story quest items take pod capacity and stash space** and cannot be recycled; the player hands them in manually at the mothership. To bring one home the player must sacrifice something else. [DECIDED] [PROPOSED] a left-behind story item is offered again later, and minimum pod capacity never drops below the most story items one quest needs in a run.
-- [PROPOSED] Click, Ctrl+click and drag-select; sort and filter by type, rarity and use; select-all-in-filter; lock an item to protect it from recycling; a slot counter against the limit; recycling is permanent and shows the total bits before confirming. Items take one slot (a stack takes one slot).
+- **Story quest items take pod capacity and stash space** and cannot be recycled; the player hands them in manually at the mothership. To bring one home the player must sacrifice something else. [DECIDED] [DECIDED, 3b plan, Draft 25] **A story quest item can never be got rid of**: it cannot be recycled or left behind, and it always goes home. [PROPOSED] Minimum pod capacity never drops below the most story items one quest needs in a run.
+- [PROPOSED] Click, Ctrl+click and drag-select; sort and filter by type, rarity and use; select-all-in-filter; a slot counter against the limit; recycling is permanent and shows the total bits before confirming. Items take one slot (a stack takes one slot).
 - **Every item is used by the game**: crafting input, quest requirement, unlock cost, or recycling for bits. The highest-value items are worth keeping for higher-level crafts and later missions. [DECIDED]
 - **Stash:** the stash at home is finite, and managing it is the player's job: there is no warning at launch when free stash space is below pod capacity. [DECIDED] [PROPOSED] the recycler is also available at the mothership; quest rewards wait in a claim queue if the stash is full. [OPEN] capacity numbers and upgrades.
 - **Crafting:** some items are **blueprints**, rare in raids or given as quest rewards. A blueprint lets the player combine raid items to create guns, gear and consumables. Recipes are authored. [DECIDED]
@@ -169,6 +169,7 @@ Draft 24. Single source of truth for the design. Tags: [DECIDED] (owner said so)
 - Consumable caps; bulkhead HP and bash timings; mod slots and tags for buff matching; buff list; save format; palette and lighting.
 
 ## Changelog
+- Draft 25, Stage 3b plan (2026-12-10): a story quest item can never be got rid of (not recycled, not left behind, always goes home); the pod screen has no lock and no leave-behind (drops the left-behind re-offer and the lock proposals).
 - Draft 24, Stage 3 close (2026-12-10): the run end panel shows bits and items apart with a red LOST line on death; the run log splits loot into `loot_value` (carried out, 0 on death) and `loot_lost`.
 - Draft 23, bits as prismatic pixels (2026-12-10): one square per bit, 4x4 game pixels, starting on a random colour and cycling the prismatic wheel every 3 s, pastel (first built 1x1 with fixed hues and a twinkle; changed after trying it); no merging; a cap of 1500 with double-size nuggets for folded value; the pickup tick becomes a rattle; the ivory bits fleck is gone.
 - Draft 22, kit and vending playtest (2026-12-10): ammo cap 350 and a full start (was 450 uncapped); ammo boxes wait on the ground while full; the HUD's HAUL counts items only, not bits (the run end panel and run log still total both).
