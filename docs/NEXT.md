@@ -1,15 +1,16 @@
 # This is what you need to do next
 
-Written 2026-12-10. Two branches are waiting on you:
+Written 2026-12-10. Three branches are waiting on you, each built on the one before:
 
 - `stage/03-loot`: Stage 3 is closed out (step 10, Draft 24). It needs a fair perf probe run, the stage playtest and your sign-off.
 - `stage/03b-pod-screen`: Stage 3b (the pod screen) is built on top of it (Drafts 25 and 26). Its full test run, screenshots and probes haven't been run yet (you were gaming).
+- `stage/04-procgen`: Stage 4 (levels generated from chunks, the hulk picker, vents, bit doors; Draft 27) is built on top of 3b. Its tests are written but none have been run (as you asked); only the import, the data lint and a headless start of the game were checked.
 
 ## 1. Set up
 
 ```powershell
 git fetch origin
-git switch stage/03b-pod-screen     # has everything from stage/03-loot too
+git switch stage/04-procgen         # has everything from 3 and 3b too
 git pull
 git config core.hooksPath .githooks          # if not done on this clone
 $env:GODOT_BIN = "$HOME\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe"
@@ -26,9 +27,11 @@ From `godot/`:
 .\addons\gdUnit4\runtest.cmd -a res://tests/screenshots
 ```
 
-- Unit and e2e: 891 on `stage/03-loot`; 3b adds 58 (pod rules 18, pod sort 17, grid 6, run summary 1, run log 1, pod screen e2e 15), so about 949. The new 3b files and every suite they touch passed headless as they were written.
+- Unit and e2e: 891 on `stage/03-loot`; 3b adds 58 (pod rules 18, pod sort 17, grid 6, run summary 1, run log 1, pod screen e2e 15), so about 949. The new 3b files and every suite they touch passed headless as they were written. Stage 4 adds 132 (chunk format 21, level content 19, slot graph 15, generator and solvability 30 with a 300-seed sweep, hulk offer and session 13 with the 500-seed biome sweep and the quest-room sweep, vents and bit doors 18, lint 4, generated raid e2e 12): about 1081, none run yet. The generator sweeps take a while (expect 20-40 s).
 - Perf (from earlier today on an idle PC): ground_loot sim p95 about 5.6 (budget 6), loot 0.57 (0.8), bit pixels 0.61 (0.8); raid_level 5.3 / 6.6; swarm 5.0 / 6.3; idle 0.27 (0.3). The flow field probe may read 1.5-1.8 against 1.5: known, left for Stage 4. The pod screen is a separate UI and doesn't touch the raid's per-frame path.
-- Screenshots: new `pod_screen_1080p.png`, `pod_screen_1440p.png`, `pod_screen_confirm_1080p.png`, `pod_screen_stash_full_1080p.png` in `out/screenshots/`. Look at each for clipping and overlap (the pod screen layout hasn't been seen rendered yet).
+- Perf, Stage 4: `generated_level_perf_test.gd` adds level generation on 8x6 hulks (budget p95 100 ms; about 40-55 ms each headless on this PC) and the 300-enemy raid on an 8x6 generated level (same budgets as the raid probe). Watch the gore canvas on big levels (128x96 tiles = 4096x3072 px).
+- Screenshots: new `pod_screen_1080p.png`, `pod_screen_1440p.png`, `pod_screen_confirm_1080p.png`, `pod_screen_stash_full_1080p.png` in `out/screenshots/`. Look at each for clipping and overlap (the pod screen layout hasn't been seen rendered yet). Stage 4 adds `hulk_picker_1080p.png`, `hulk_picker_1440p.png`, `generated_level_dock_1080p.png`, `generated_level_bit_door_1080p.png` and `generated_level_vents_1080p.png` (none seen rendered yet).
+- Level review without the game: `& $env:GODOT_BIN --headless --path godot -s ../tools/render_levels.gd -- --seed=7` writes `out/levels/chunks.png` (every chunk) and `hulk_0-2.png` (an offer's three levels).
 - Then the build: `& $env:GODOT_BIN --headless --path godot --export-release Windows ../build/windows/Game.exe`.
 
 ## 3. Playtest
@@ -45,6 +48,16 @@ Stage 3b (the pod screen):
 - Pod 12, stash 60 and the recycle rate are in `godot/data/pod.json` (F3, Pod tab).
 - The dev run log (`run_log.csv`) gains `kept_slots` and `recycled_bits`.
 
+Stage 4 (generated levels; plays from the normal game start):
+- Every raid is a new hulk: does it feel like a fresh slice of a wreck, and do the three biomes read apart with only a tint?
+- Corridors, vents and dead ends: do you get cornered, and do vents (grey grates) read as "they come through here, you can't"?
+- Pods: are they spread so you have to choose, and is the nearest one a fair walk?
+- Bit doors: the violet door with a price guards a vault full of containers. Worth 60 bits?
+- The flight recorder: Industrial hulks hold the black-box room (amber on the picker). Find it and take it home.
+- After the pod screen (or a death) the hulk picker offers three hulks: name, biomes, size, base threat and a map. Does higher base threat feel harder (more nests, sleepers and packs, meter starts higher)?
+- F8 switches to the old test level and back. F3 has a Generator tab (applies from the next raid).
+- Known: chunk art is one tile set tinted; chunks are placeholder layouts (edit `godot/data/chunks/*.json`, the lint checks them); vents cannot be sealed yet; loot can slide into a vent if something dies in one.
+
 ## 4. Sign-off and merges
 
-Stage 3 first: Claude merges `stage/03-loot` into `main` (merge commit) and tags `stage-03`. Then Stage 3b: `stage/03b-pod-screen` into `main`, tag `stage-03b`. After that, Stage 4 (procgen).
+Stage 3 first: Claude merges `stage/03-loot` into `main` (merge commit) and tags `stage-03`. Then Stage 3b: `stage/03b-pod-screen` into `main`, tag `stage-03b`. Then Stage 4: `stage/04-procgen` into `main`, tag `stage-04`.

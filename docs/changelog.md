@@ -2,6 +2,13 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
+## Stage 4: procgen (in progress, `stage/04-procgen`, built on `stage/03b-pod-screen`)
+- Plan (`docs/plans/stage-04-plan.html`, all ten calls as recommended; DESIGN Draft 27).
+- Chunk format: JSON in `data/chunks/` (tags, slots, doors, weight, rows in the level legend plus spot marks), ChunkDef with its structural lint, LevelContent (chunks, biomes, quests, `generator.json`) with the set-wide lint (every implemented biome can fill any slot). 23 starter chunks: dock, two pod rooms, a vault and the Industrial black-box quest room shared or placed by purpose, six Industrial, six Science (a 2x2 atrium) and five Flesh (a 2x1 hive) rooms and corridors. Seven biomes in data, three implemented; one dev quest (recover the flight recorder).
+- Generator (pure, seeded): SlotGraph (grow from the dock, loops, vents, distances, zones), LevelPlanner (biome zones, vault, quest rooms, pods by size, nests by base threat, bulkheads on zone borders), ChunkPlacer (multi-slot rooms, weighted chunk choice, stitching, walled-off doors, bulkhead and bit door cells, vents carved through walls), SpotFiller (nests, vending, containers, packs, sleepers from the biome mix, quest items), LevelCheck (solvability) and retries. HulkSet offers three hulks covering every implemented biome.
+- In the raid: vents (the swarm walks them, the player cannot; grates code-drawn), bit doors (E with 60 bits; cue `bit_door_open`, refusal `kit_deny`), biome-tinted floor and wall layers, the quest item on the floor of its room, base threat as the meter's start. After the pod screen or a death a three-card hulk picker (keys 1-3 or a click; cue `hulk_select`) chooses the next hulk. The game plays generated levels; tests and probes keep the test level; F8 switches. Run log gains `level`, `level_seed` and `base_threat`. F3 has a Generator tab (applies next raid).
+- Tools: `tools/render_levels.gd` draws every chunk to a PNG sheet and renders a hulk offer's three levels with their stats (`out/levels/`).
+
 ## Stage 3b: pod screen (in progress, `stage/03b-pod-screen`, built on `stage/03-loot`)
 - Plan and mockup (Drafts 25 and 26, `docs/plans/stage-03b-plan.html`): quest items can never be got rid of; no lock, leave-behind or overflow button.
 - Pod rules (pure): `data/pod.json` (pod 12, stash 60, recycle rate 1.0, F3), PodRules (limit = smaller of pod and free stash, never below the quest items carried; a stack fills one slot up to its stack size), PodSort (picking, moving, quest refusals, recycle, launch), Stash and BitPool in a session-only `Session` autoload.

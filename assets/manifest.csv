@@ -78,3 +78,5 @@ sfx_vend_buy,res://assets/audio/raid/vend_buy.wav,sfx,tools/gen_placeholder_audi
 sfx_pod_move,res://assets/audio/raid/pod_move.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-10,placeholder,Cue 'pod_move' (data/cues.json): pod screen moves slots between the pod and the recycler
 sfx_pod_recycle,res://assets/audio/raid/pod_recycle.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-10,placeholder,Cue 'pod_recycle' (data/cues.json): pod screen recycles the recycler into bits
 sfx_pod_launch,res://assets/audio/raid/pod_launch.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-10,placeholder,Cue 'pod_launch' (data/cues.json): the pod launches home from the pod screen
+sfx_bit_door_open,res://assets/audio/raid/bit_door_open.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-10,placeholder,Cue 'bit_door_open' (data/cues.json): a bit door opens for bits
+sfx_hulk_select,res://assets/audio/raid/hulk_select.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-10,placeholder,Cue 'hulk_select' (data/cues.json): a hulk is chosen on the hulk picker
