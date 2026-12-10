@@ -111,7 +111,7 @@ kbd{font:600 13px "IBM Plex Mono",monospace;border:1px solid var(--line);border-
 <ul class="small" style="max-width:none">
 <li><b>Click</b> items to pick several (click again to drop one), in either grid, then <b>Recycle selected →</b> or <b>← Back to pod</b> moves them all. <b>Clear</b> or <kbd>Esc</kbd> drops the selection. <kbd>Shift</kbd>+click sends one stack straight across. In the build: drag-select too, and keys for every button.</li>
 <li><b>Diagonal red slots</b> are over what the stash can take ("Stash full"). <b>Dashed red slots</b> are past the pod's capacity ("Pod full"). Launch unlocks when nothing sits in red.</li>
-<li>The orange <b>!</b> is a story quest item: it takes a slot, always sorts first, and can't be recycled or got rid of in any way. Drag the stash slider to 0: it still goes home (D7).</li>
+<li>The orange <b>!</b> is a story quest item: it takes a slot, always sorts first, and can't be recycled or got rid of in any way. Drag the stash slider to 0: it still goes home (D6).</li>
 </ul>
 <div class="ctrls">
  <label>Pod capacity <input type="range" id="capIn" min="6" max="30" value="12"> <b id="capOut">12</b></label>
@@ -123,7 +123,7 @@ kbd{font:600 13px "IBM Plex Mono",monospace;border:1px solid var(--line);border-
  <div class="panel pod"><h4><span>TAKE HOME</span><span id="podSort" style="font-family:'IBM Plex Sans';font-size:11px;letter-spacing:0">sorted: rarity, then value</span></h4>
   <div class="g-tools" id="filters"></div>
   <div class="grid" id="podGrid"></div>
-  <div class="foot"><button type="button" class="gb" id="toRec">Recycle selected →</button><button type="button" class="gb" id="overflow">Overflow to recycler</button><button type="button" class="gb" id="clearSel">Clear</button></div>
+  <div class="foot"><button type="button" class="gb" id="toRec">Recycle selected →</button><button type="button" class="gb" id="clearSel">Clear</button></div>
  </div>
  <div class="panel rec"><h4><span>RECYCLER</span><span id="recWorth"></span></h4>
   <div class="grid" id="recGrid"></div>
@@ -142,7 +142,7 @@ kbd{font:600 13px "IBM Plex Mono",monospace;border:1px solid var(--line);border-
   <li>The pod screen after extraction: take-home grid, recycler grid, the limit rule with red slots and their hovers, slot counter, Recycle with a confirm, Launch.</li>
   <li>Multi-select (click to pick several, drag-select, select all, clear), then one button moves them all either way; <kbd>Shift</kbd>+click to send a stack across, sort, filter by kind. No lock and no leave-behind: everything not recycled goes home, and quest items always do.</li>
   <li>A finite stash and a bit pool as pure models (D1), with their capacity numbers in data (D3).</li>
-  <li>Story quest items in the item model (D6), with one dev item to test with.</li>
+  <li>Story quest items in the item model (D5), with one dev item to test with.</li>
   <li>Cues for every action; screenshots; the run log learns what you kept and recycled.</li>
  </ul></div>
  <div class="card"><h3>Waits for later stages</h3><ul style="margin:0;padding-left:18px">
@@ -168,7 +168,7 @@ kbd{font:600 13px "IBM Plex Mono",monospace;border:1px solid var(--line);border-
 <p>One branch, one playtest. Each step brings its cues, tests, art and manifest rows and bible entries in the same commit, as in Stage 3. The pod screen is a separate scene, so the raid's per-frame path doesn't change; the raid probes run once at the end to confirm.</p>
 <ol class="steps">
  <li><b>Data and the limit rule</b><span class="meta"><code>data/pod.json</code> (pod capacity, stash capacity, recycle rate, dev stash fill). Pure <code>PodRules</code>: the haul as slots (a stack fills one slot up to its stack size), the limit = min(pod, free stash), which slots are "Stash full" and which "Pod full". <code>Stash</code> and <code>BitPool</code> as separate pure models (items and currency never mixed). Story kind in the item model and lint.</span></li>
- <li><b>Sorting rules</b><span class="meta">Pure <code>PodSort</code> state: move to recycler and back, story items refused by the recycler and always kept, recycle (payout and the confirm total), launch gate, overflow to recycler, sort and filter. All of it unit tested before any UI.</span></li>
+ <li><b>Sorting rules</b><span class="meta">Pure <code>PodSort</code> state: move to recycler and back, story items refused by the recycler and always kept, recycle (payout and the confirm total), launch gate, sort and filter. All of it unit tested before any UI.</span></li>
  <li><b>The pod screen scene</b><span class="meta"><code>scenes/ui/pod_screen.tscn</code> inside the game viewport: both grids, red slot states and hovers, counter, info strip, Recycle confirm, Launch. In-house art: slot frame, red stash and pod states, story marker (generated in <code>tools/</code>). Screenshots at 1080p and 1440p.</span></li>
  <li><b>Fast hands</b><span class="meta">Click to pick several, drag-select, clear, Shift+click, select all, keys for every button (input actions), sort and filters. Cues: move tick, refusal (the vending deny), recycle crunch with the bits counting up, launch. e2e tests drive each with <code>TestInput</code>.</span></li>
  <li><b>The flow</b><span class="meta">Extraction → run end panel (stats) → pod screen → Launch → the stash takes the kept items, the bit pool takes the bits → a new raid (dev loop until the mothership). Death skips the pod screen. Dev keys: give a story item, empty the stash. The run log gains <code>kept_slots</code> and <code>recycled_bits</code>.</span></li>
@@ -181,7 +181,7 @@ kbd{font:600 13px "IBM Plex Mono",monospace;border:1px solid var(--line);border-
 <p>CLAUDE.md requires two for this stage, plus checked screenshots. The rest cover each rule as it lands.</p>
 <table><thead><tr><th>Test</th><th>Checks</th></tr></thead><tbody>
 <tr><td><code>pod_limit_is_smaller_of_capacity_and_free_stash</code></td><td>Required. 30-slot pod, 3 free: limit 3 and 27 red; 12 pod, 40 free: limit 12; edges at 0 free and an empty haul.</td></tr>
-<tr><td><code>pod_story_item_takes_a_slot</code> / <code>pod_story_item_cannot_be_recycled</code></td><td>Required. A story item counts against the limit; the recycler refuses it (single, multi-select, Shift+click and overflow all refuse) and nothing can remove it; it always goes home, even with a full stash (D7).</td></tr>
+<tr><td><code>pod_story_item_takes_a_slot</code> / <code>pod_story_item_cannot_be_recycled</code></td><td>Required. A story item counts against the limit; the recycler refuses it (single, multi-select and Shift+click all refuse) and nothing can remove it; it always goes home, even with a full stash (D6).</td></tr>
 <tr><td><code>pod_stack_over_stack_size_fills_more_slots</code></td><td>120 scrap plating at stack size 50 fills three slots.</td></tr>
 <tr><td><code>pod_run_power_takes_no_slot</code></td><td>Bits, ammo, stims and grenades never reach the pod.</td></tr>
 <tr><td><code>pod_recycle_pays_recycle_value_times_rate</code></td><td>And the confirm shows the same total.</td></tr>
@@ -209,16 +209,13 @@ const decs=[
  {id:'D4',q:'What doesn\'t fit: one grid or a tray',why:'§9 decided the pod shows its full capacity with slots past the stash\'s free space redded out. Items past the pod\'s capacity need a place too.',o:[
   ['One grid, red past the limit (recommended)','As in the mockup: the haul fills the grid in sort order; slots past free stash are striped red ("Stash full"), past capacity dashed red ("Pod full"). Sorted by rarity then value, the junk lands in red by itself.'],
   ['A separate "won\'t fit" tray','The pod grid only ever shows capacity; extras wait in a tray below it. Clearer split, but more to look at and more moving.']]},
- {id:'D5',q:'Overflow to recycler button',why:'§9: "no sell-everything button; the player always sees what they recycle". This button only moves things, it recycles nothing.',o:[
-  ['Yes: it moves what sits in red to the recycler (recommended)','Fast (pillar 1) and still honest: the items sit in the recycler where you see them, story items stay put, and nothing is recycled until RECYCLE and its confirm.'],
-  ['No: every move is by hand','Stricter reading of §9; slower sorting.']]},
- {id:'D6',ten:1,q:'Story quest items in the item model',why:'Quests arrive in Stage 5, but 3b\'s required tests need a story item. This is an item model change.',o:[
+  {id:'D5',ten:1,q:'Story quest items in the item model',why:'Quests arrive in Stage 5, but 3b\'s required tests need a story item. This is an item model change.',o:[
   ['A new kind "story" with the use "quest" (recommended)','Recycle_bits 0 and no recycle use (the lint checks it). The recycler refuses the kind. One dev item ("Flight recorder") comes from a dev key only, never a loot table, until quest rooms exist.'],
   ['A "story": true flag on any item','Any kind could be a story item. More flexible, but two ways to say "this is a quest item".']]},
- {id:'D7',ten:1,q:'A quest item when the stash is full',why:'Your call: a quest item can never be got rid of (no recycling, no leaving it behind, no lock button needed). But it takes stash space (§9), so a full stash would trap you on the pod screen with no way out.',o:[
+ {id:'D6',ten:1,q:'A quest item when the stash is full',why:'Your call: a quest item can never be got rid of (no recycling, no leaving it behind, no lock button needed). But it takes stash space (§9), so a full stash would trap you on the pod screen with no way out.',o:[
   ['Quest items always fit (recommended)','The limit never drops below the quest items you carry: they take pod slots first, and if the stash is full they go home anyway and sit over its capacity until handed in at the mothership. With stash free 0 and one quest item, the limit is 1.'],
   ['Quest items skip the stash','They take pod slots but go to a separate hand-in shelf, never the stash. Changes the §9 decision that they take stash space.']]},
- {id:'D8',q:'From extraction to the pod screen',why:'Today extraction shows the run end panel and E starts a new raid.',o:[
+ {id:'D7',q:'From extraction to the pod screen',why:'Today extraction shows the run end panel and E starts a new raid.',o:[
   ['Run end panel first, then the pod screen (recommended)','The panel shows your stats as now; E continues to the pod screen; Launch starts a new raid (dev loop until the mothership). Death keeps going straight to the panel.'],
   ['Straight to the pod screen','The stats move into the pod screen\'s top bar.']]},
 ];
@@ -304,8 +301,6 @@ document.getElementById('toRec').onclick=()=>{const l=[...sel].map(byU).filter(s
 document.getElementById('toPod').onclick=()=>{const l=[...sel].map(byU).filter(s=>s.where==='rec');if(!sorted('rec').length){say('The recycler is empty');return}move(l.length?l:sorted('rec'),'pod')};
 document.getElementById('clearSel').onclick=()=>{sel.clear();render()};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&sel.size){sel.clear();render()}});
-document.getElementById('overflow').onclick=()=>{const pod=sorted('pod'),lim=limit();const extra=pod.slice(lim).filter(s=>DEF[s.id][1]!=='story');
- if(!extra.length){say('Nothing over the limit');return}move(extra,'rec')};
 const confirmBox=document.getElementById('confirm');let afterRecycle=null;
 function askRecycle(then){const rec=sorted('rec');if(!rec.length){if(then)then();else say('The recycler is empty');return}
  const total=rec.reduce((t,s)=>t+value(s),0);document.getElementById('confirmText').textContent=`Recycle ${rec.length} slot${rec.length>1?'s':''} for ${total} bits? This can't be undone.`;afterRecycle=then;confirmBox.classList.add('open')}
