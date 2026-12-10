@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enemy and nest drops plan</title>
+<meta name="claude:search" content="A planning page for enemy and nest loot drops in a top-down swarm extraction game: what is already built, per-creature drop chances, decisions to pick and copy, a commit-by-commit build order with tests, and the rest of the stage.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: build plan in the house style of the Stage 3 plans: what exists, decisions, rules, commits.
+   IDEA: most of this step already exists; the page is honest about that and focuses on the nest payoff.
+   PICTURE: two bursts side by side, a swarmer kill (a couple of bit chips) and a nest (a wide fountain with a ring).
+   COLOUR and TYPE: as the containers plan. */
+:root{color-scheme:light dark;--bg:light-dark(#f2f1ec,#141519);--panel:light-dark(#ffffff,#1c1e24);--ink:light-dark(#17181c,#ebe7de);--mute:light-dark(#585a62,#a29e95);--line:light-dark(#d8d6ce,#30333c);--rec:light-dark(#08775d,#35d6a9);--ask:light-dark(#b3124f,#ff6b9a);--soft:light-dark(#e8e7e1,#22252c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Saira Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:10px}h3{font-size:22px;margin-bottom:4px}
+p{margin:0 0 12px;max-width:72ch}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.hero{background:#101116;color:#ebe7de}
+.hero .lede{font-size:18px;max-width:70ch;color:#cfcac0;margin-top:12px}.hero .lede b{color:#fff}
+.small{font-size:13px;color:var(--mute)}.hero .small{color:#a29e95}
+.chip{display:inline-block;font-size:13px;padding:1px 8px;border-radius:99px;border:1px solid currentColor;white-space:nowrap;vertical-align:middle}
+.ask{color:var(--ask)}.rec{color:var(--rec)}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px);display:flex;gap:6px 18px;flex-wrap:wrap;font-size:15px}
+.nav a{color:var(--ink);text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}
+.nav a:hover,.nav a:focus-visible{border-color:var(--rec)}
+@media(max-width:900px){.nav{position:static}}
+.maps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;margin-top:24px}
+.map{background:#17181e;border:1px solid #2c2f38;border-radius:8px;padding:12px}
+.map svg{width:100%;height:auto;display:block}
+.map h3{font-size:18px;color:#ebe7de;margin:2px 0 8px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:14px;font-size:13px;color:#cfcac0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dec{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px;margin:0 0 14px}
+.dec legend{padding:0 4px}.dec .why{color:var(--mute);font-size:15px}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opt{position:relative;display:block;border:1px solid var(--line);border-radius:6px;padding:12px 12px 12px 40px;cursor:pointer;min-height:44px;background:var(--bg)}
+.opt input{position:absolute;left:13px;top:15px;width:18px;height:18px;accent-color:var(--rec)}
+.opt:has(input:checked){border-color:var(--rec);box-shadow:inset 0 0 0 1px var(--rec)}
+.opt:has(input:focus-visible){outline:2px solid var(--rec);outline-offset:2px}
+.opt b{display:block}.opt span{font-size:14px;color:var(--mute)}
+button{font:600 16px "IBM Plex Sans",sans-serif;min-height:44px;padding:0 18px;border-radius:6px;border:1px solid var(--rec);background:var(--rec);color:var(--bg);cursor:pointer}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px;overflow-x:auto;font-size:14px;white-space:pre-wrap}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.steps li::before{counter-increment:s;content:counter(s);font:700 26px "Saira Condensed",sans-serif;color:var(--mute);grid-row:span 3}
+.steps .meta{font-size:14px;color:var(--mute)}.steps .perf{color:var(--ask);font-weight:600;font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.flow{stroke-dasharray:6 6;animation:dash 1.2s linear infinite}@keyframes dash{to{stroke-dashoffset:-12}}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+<header class="band hero"><div class="wrap">
+<div class="small">Stage 3, step 7 of 10 · branch <code>stage/03-loot</code> · 2026-12-10 · containers playtested</div>
+<h1>Enemy and nest drops: most of it already works, so this step is about the nest payoff and locking it in with tests</h1>
+<p class="lede">The per-creature tables (D9) went into data with the loot step, and every kill already calls the roller at the current threat. That includes creatures from nests, howler summons and the angered horde. The nest's guaranteed uncommon is in the roller too. <b>What's missing:</b> destroying a nest feels the same as killing a swarmer, small bits-only drops make constant burst noise in a fight, and no test checks the wiring per creature.</p>
+<div class="maps" id="maps"></div>
+<div class="legend" id="legend"></div>
+<p class="small" style="margin-top:10px">Illustration, 32px cells. Left: a swarmer kill. Right: a destroyed nest with the proposed fountain (N1).</p>
+</div></header>
+
+<nav class="nav scroll" aria-label="Sections"><a href="#have">Already built</a><a href="#decide">Your calls</a><a href="#build">Build order</a><a href="#after">After drops</a></nav>
+
+<section class="band" id="have"><div class="wrap">
+<h2>What already drops, from data</h2>
+<p>Each enemy names a loot table in <code>godot/data/enemies/*.json</code>. The lint already fails if that table is missing. Rarity blends from the low to the high weights as threat rises, the same as for containers.</p>
+<table class="stack"><thead><tr><th>Table</th><th>Used by</th><th>Bits chance</th><th>Bits</th><th>Item rolls</th><th>Notes</th></tr></thead><tbody id="tables"></tbody></table>
+<div class="cards" style="margin-top:18px">
+<div class="card"><h3>Built and tested</h3>The roller (seeded, threat blend, guaranteed tier) and its unit tests; ground loot burst, merge and cap; the lint check that every enemy has a table; one e2e test that a kill bursts and the magnet fills the HUD.</div>
+<div class="card"><h3>Built, not tested</h3>Each creature's table rolled on death (only the swarmer path is exercised); a destroyed nest giving uncommon or better in the raid; spawned creatures dropping.</div>
+<div class="card"><h3>Not built</h3>A nest payoff that feels big (it only gets the nest_destroyed sound and a normal burst); quieter small drops (see N3).</div>
+</div>
+</div></section>
+
+<section class="band" id="decide" style="background:var(--soft)"><div class="wrap">
+<h2>Three calls before I build</h2>
+<p>Recommendations are preselected. Change any, then copy the answers back into the chat.</p>
+<div id="decs"></div>
+<button type="button" id="copy">Copy answers</button> <span class="small" id="copied" role="status"></span>
+<pre id="out" aria-label="Your answers"></pre>
+</div></section>
+
+<section class="band" id="build"><div class="wrap">
+<h2>Build order: four commits</h2>
+<p>Each commit carries its cues, tests, manifest rows and bible entries. The burst style is data on the loot table, so any table (a future boss, an elite) can use it.</p>
+<ol class="steps" id="steps"></ol>
+</div></section>
+
+<section class="band" id="after" style="background:var(--soft)"><div class="wrap">
+<h2>Then the rest of Stage 3</h2>
+<table class="stack"><thead><tr><th>Step</th><th>What</th><th>Probe</th></tr></thead><tbody id="rest"></tbody></table>
+<p class="small" style="margin-top:10px">Stage 3 exit: looting-while-fighting playtested; tests that bits drop from every source and death loses everything carried; ground loot probe within budget. Then merge, tag <code>stage-03</code>, and the pod screen (3b).</p>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const C=32,W=7,H=6;
+const COL={floor:"#1b1d24",grid:"#22252d",enemy:"#ff3df2",bits:"#e8c64a",common:"#c9c9c4",uncommon:"#5ee05e",rare:"#5a6bff",epic:"#a66bff",gore:"#2fb7a6",ring:"#ebe7de"};
+function gem(x,y,c,s=10){return `<rect x="${x-s/2}" y="${y-s/2}" width="${s}" height="${s}" transform="rotate(45 ${x} ${y})" fill="${c}" stroke="#000"/>`}
+function chip(x,y){return `<circle cx="${x}" cy="${y}" r="3.5" fill="${COL.bits}" stroke="#000"/>`}
+function panel(nest){
+let s=`<svg viewBox="0 0 ${W*C} ${H*C}" role="img" aria-label="${nest?"A destroyed nest: a bright ring and a wide fountain of bits and five items, one at least uncommon":"A swarmer kill: a small teal splat and two bit chips"}">`;
+for(let y=0;y<H;y++)for(let x=0;x<W;x++)s+=`<rect x="${x*C}" y="${y*C}" width="${C}" height="${C}" fill="${COL.floor}" stroke="${COL.grid}"/>`;
+const cx=3.5*C,cy=3*C;
+if(!nest){s+=`<ellipse cx="${cx}" cy="${cy}" rx="14" ry="9" fill="${COL.gore}" opacity=".7"/>`;s+=chip(cx+16,cy-8)+chip(cx-12,cy+14);
+[[1,1],[5.6,1.4],[6,4.6]].forEach(([x,y])=>s+=`<circle cx="${x*C}" cy="${y*C}" r="7" fill="${COL.enemy}"/>`)}
+else{s+=`<ellipse cx="${cx}" cy="${cy}" rx="34" ry="24" fill="${COL.gore}" opacity=".6"/>`;
+s+=`<circle cx="${cx}" cy="${cy}" r="58" fill="none" stroke="${COL.ring}" stroke-width="3" stroke-opacity=".55"/><circle cx="${cx}" cy="${cy}" r="44" fill="none" stroke="${COL.ring}" stroke-width="1.5" stroke-opacity=".3"/>`;
+for(let k=0;k<12;k++){const a=k*0.52+0.2,r=30+(k%3)*16;s+=chip(cx+Math.cos(a)*r,cy+Math.sin(a)*r*0.8)}
+[[-62,-18,COL.common],[54,-30,COL.uncommon],[-30,52,COL.uncommon],[60,40,COL.rare],[4,-66,COL.common]].forEach(([dx,dy,c])=>s+=gem(cx+dx,cy+dy,c,12)+`<rect x="${cx+dx-1}" y="${cy+dy-40}" width="2" height="30" fill="${c}" opacity=".45"/>`)}
+return s+`</svg>`}
+$("maps").innerHTML=`<div class="map"><h3>Swarmer: 40% bits, 3% item</h3>${panel(false)}</div><div class="map"><h3>Nest: 5 rolls, one at least uncommon, wide fountain</h3>${panel(true)}</div>`;
+$("legend").innerHTML=[["Bits chip",COL.bits],["Common",COL.common],["Uncommon",COL.uncommon],["Rare",COL.rare],["Blood",COL.gore]].map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join("");
+
+const T=[["small_creature","Swarmer, drifter","40%","1-2","1 at 3%",""],["medium_creature","Spitter, lasso, howler, bloater","100%","2-4","1 at 15%",""],["brute","Brute","100%","6-10","2, always",""],["nest","Nest","100%","15-30","5, always","First roll at least uncommon"],["crate / locker","Containers (step 6)","100%","3-8 / more","1 / 2","For comparison"]];
+$("tables").innerHTML=T.map(r=>`<tr>${r.map((c,i)=>`<td${i>=2&&i<=3?' class="n"':""}>${esc(c)}</td>`).join("")}</tr>`).join("");
+
+const D=[
+{id:"N1",t:"How a destroyed nest pays out",why:"The design says a nest gives a big loot reward. Right now it gets a normal burst, so 5 items land in a tight clump under the gore.",o:[["Fountain with a ring","The loot comes out in 3 quick waves over half a second and flies about 1.6x further than a normal burst. A bright ring expands from the nest (in-house effect) and a loot_jackpot chime plays on top of nest_destroyed. The burst style is data on the loot table.",1],["Wider burst only","Same single burst, flung 1.6x further, no ring or extra sound. The nest_destroyed sound carries it."],["Leave as is","The 5 rolls are the reward and the existing sound is enough."]]},
+{id:"N2",t:"Do spawned creatures drop loot",why:"Today every death rolls, including nest output, howler summons and the angered horde. The nest budget (40) caps nest farming; the horde is endless but deadly.",o:[["Yes, all of them","Matches 'bits from every source'. Staying in the angered horde for loot is the greed trap the design wants, and threat already makes those drops better.",1],["Horde spawns drop bits only","Nest and summon kills roll normally; angered horde kills drop bits but no items, so farming the horde pays less."],["No drops from spawned creatures","Only placed creatures and nests drop. Kills during a horde give nothing."]]},
+{id:"N3",t:"Sound for small drops",why:"About 40% of swarmer kills drop a couple of bits. In a busy fight the loot_burst sound (capped at 3 voices) plays almost all the time and hides the drops that matter.",o:[["Sound only when an item drops","Bits-only drops are silent; the chips still glint. A drop with any item plays loot_burst, so the sound means 'something worth a look'.",1],["Always, as now","Every drop plays the sound; the voice cap keeps it bounded."]]}];
+$("decs").innerHTML=D.map(d=>`<fieldset class="dec"><legend><h3>${d.id}. ${esc(d.t)} <span class="chip ask">your call</span></h3></legend><p class="why">${esc(d.why)}</p><div class="opts">${d.o.map((o,i)=>`<label class="opt"><input type="radio" name="${d.id}" value="${i}" ${o[2]?"checked":""}><b>${esc(o[0])}${o[2]?' <span class="chip rec">recommended</span>':""}</b><span>${esc(o[1])}</span></label>`).join("")}</div></fieldset>`).join("");
+function answers(){return D.map(d=>{const v=document.querySelector(`input[name=${d.id}]:checked`);return `${d.id} ${d.t}: ${v?d.o[+v.value][0]:"(no answer)"}`}).join("\n")}
+function show(){$("out").textContent=answers()}
+document.addEventListener("change",e=>{if(e.target.matches(".opt input"))show()});show();
+$("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(answers());$("copied").textContent="Copied."}catch(e){$("copied").textContent="Copy was blocked; select the text below instead."}});
+
+const S=[
+["Tests that lock in the drops","Unit: each creature table, rolled many times on a fixed seed, matches its data (bits chance, bits range, item chance) within a tolerance; the nest's first roll is uncommon or better at threat 0 and 100. e2e: killing each creature type rolls its own table; destroying a nest bursts at least one uncommon; spawned creatures follow N2. Any N2 change to the code lands here too.","These cover existing behaviour, so they should pass first time; any that fail are bugs and get fixed in this commit.",0],
+["Burst sound rule (N3)","RaidLoot records whether each burst carried an item; LootLayer plays loot_burst only for those. Containers always carry an item roll, so they keep their sound.","Tests: a bits-only drop plays no burst cue; a drop with an item does; a container break still does.",0],
+["Nest fountain (N1)","Loot tables get optional burst_waves and burst_speed_scale (schema and lint: waves 1-5, scale 1-3). GroundLoot queues later waves and releases them on a timer (no per-frame cost when the queue is empty). A ring effect from a new generator in tools/, one pooled sprite; a loot_jackpot chime from the placeholder audio generator. Manifest rows, art and audio bible entries.","Tests: waves release on time and in total match the drop; scale widens the spread; lint rejects out-of-range values; the ring and loot_jackpot cues fire on a nest kill. Raid-level probe once (A/B), since GroundLoot.step changes.",1],
+["Docs","DESIGN: N1 to N3 as DECIDED in the loot section, changelog line, build-order and CLAUDE.md status.","Full unit and e2e suites, data lint, import check, screenshots of a nest burst.",0]];
+$("steps").innerHTML=S.map(([t,d,m,p])=>`<li><h3>${esc(t)} ${p?'<span class="chip ask">perf</span>':""}</h3><p style="margin:0">${esc(d)}</p><div class="meta">${esc(m)}</div></li>`).join("");
+
+const R=[["8","Finite ammo in the test level, stims on Q, grenades on G, with their cues",""],["9","Vending machines: one product each, E to buy, hold to repeat, deny cue",""],["10","Run end panel and run log, bibles, manifest, credits; all probes and screenshots; playable build for the stage playtest","probe"]];
+$("rest").innerHTML=R.map(r=>`<tr><td>${r[0]}</td><td>${esc(r[1])}</td><td>${r[2]?'<span class="chip ask">perf probe</span>':""}</td></tr>`).join("");
+}
+</script>
+</body>
+</html>
