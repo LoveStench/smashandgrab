@@ -2,6 +2,12 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
+## Stage 3b: pod screen (in progress, `stage/03b-pod-screen`, built on `stage/03-loot`)
+- Plan and mockup (Drafts 25 and 26, `docs/plans/stage-03b-plan.html`): quest items can never be got rid of; no lock, leave-behind or overflow button.
+- Pod rules (pure): `data/pod.json` (pod 12, stash 60, recycle rate 1.0, F3), PodRules (limit = smaller of pod and free stash, never below the quest items carried; a stack fills one slot up to its stack size), PodSort (picking, moving, quest refusals, recycle, launch), Stash and BitPool in a session-only `Session` autoload.
+- Pod screen (`scenes/ui/pod_screen.tscn`): take-home and recycler grids (PodGridView, one draw each), striped "Stash full" and dashed "Pod full" slots, click to pick, drag to pick a group, Shift+click to send one, Ctrl+A, Esc, filters, RECYCLE with a confirm (R), LAUNCH (Enter). Cues `pod_move`, `pod_recycle`, `pod_launch`; refusals play `kit_deny`.
+- Flow: extraction shows the run end panel ("E  to the pod"), E opens the pod screen, launch stores the kept slots and bits and starts the next raid; death skips it. Dev keys F6 (flight recorder quest item) and F7 (empty the stash). Run log gains `kept_slots` and `recycled_bits`.
+
 ## Stage 3: loot (in progress, `stage/03-loot`)
 - 2b playtest fixes: a lot more shooters (test level spitters 8 to 32; nests spit a spitter every 5th creature via `nest_spawn_alt`; about 1 in 6 horde spawns is a spitter); sleepers mill about their placed spot (IdleBehaviour: slow drift within 1.5 tiles, turns and pauses, seeded, only within half the field box of the player, a quarter of them per tick).
 - Design: Draft 17 with the Stage 3 plan answers.
