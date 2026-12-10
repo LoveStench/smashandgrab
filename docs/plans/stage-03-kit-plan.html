@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ammo, stims and grenades plan</title>
+<meta name="claude:search" content="A planning page for finite ammo, stims and frag grenades in a top-down swarm extraction game: the ammo economy simulated from the loot tables, decisions to pick and copy, the rules as data, and a commit-by-commit build order with tests.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: build plan in the house style of the Stage 3 plans: what exists, decisions, rules, commits.
+   IDEA: most of this step already exists; the page is honest about that and focuses on the nest payoff.
+   PICTURE: two bursts side by side, a swarmer kill (a couple of bit chips) and a nest (a wide fountain with a ring).
+   COLOUR and TYPE: as the containers plan. */
+:root{color-scheme:light dark;--bg:light-dark(#f2f1ec,#141519);--panel:light-dark(#ffffff,#1c1e24);--ink:light-dark(#17181c,#ebe7de);--mute:light-dark(#585a62,#a29e95);--line:light-dark(#d8d6ce,#30333c);--rec:light-dark(#08775d,#35d6a9);--ask:light-dark(#b3124f,#ff6b9a);--soft:light-dark(#e8e7e1,#22252c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Saira Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:10px}h3{font-size:22px;margin-bottom:4px}
+p{margin:0 0 12px;max-width:72ch}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.hero{background:#101116;color:#ebe7de}
+.hero .lede{font-size:18px;max-width:70ch;color:#cfcac0;margin-top:12px}.hero .lede b{color:#fff}
+.small{font-size:13px;color:var(--mute)}.hero .small{color:#a29e95}
+.chip{display:inline-block;font-size:13px;padding:1px 8px;border-radius:99px;border:1px solid currentColor;white-space:nowrap;vertical-align:middle}
+.ask{color:var(--ask)}.rec{color:var(--rec)}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px);display:flex;gap:6px 18px;flex-wrap:wrap;font-size:15px}
+.nav a{color:var(--ink);text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}
+.nav a:hover,.nav a:focus-visible{border-color:var(--rec)}
+@media(max-width:900px){.nav{position:static}}
+.maps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;margin-top:24px}
+.map{background:#17181e;border:1px solid #2c2f38;border-radius:8px;padding:12px}
+.map svg{width:100%;height:auto;display:block}
+.map h3{font-size:18px;color:#ebe7de;margin:2px 0 8px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:14px;font-size:13px;color:#cfcac0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dec{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px;margin:0 0 14px}
+.dec legend{padding:0 4px}.dec .why{color:var(--mute);font-size:15px}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opt{position:relative;display:block;border:1px solid var(--line);border-radius:6px;padding:12px 12px 12px 40px;cursor:pointer;min-height:44px;background:var(--bg)}
+.opt input{position:absolute;left:13px;top:15px;width:18px;height:18px;accent-color:var(--rec)}
+.opt:has(input:checked){border-color:var(--rec);box-shadow:inset 0 0 0 1px var(--rec)}
+.opt:has(input:focus-visible){outline:2px solid var(--rec);outline-offset:2px}
+.opt b{display:block}.opt span{font-size:14px;color:var(--mute)}
+button{font:600 16px "IBM Plex Sans",sans-serif;min-height:44px;padding:0 18px;border-radius:6px;border:1px solid var(--rec);background:var(--rec);color:var(--bg);cursor:pointer}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px;overflow-x:auto;font-size:14px;white-space:pre-wrap}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.steps li::before{counter-increment:s;content:counter(s);font:700 26px "Saira Condensed",sans-serif;color:var(--mute);grid-row:span 3}
+.steps .meta{font-size:14px;color:var(--mute)}.steps .perf{color:var(--ask);font-weight:600;font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.flow{stroke-dasharray:6 6;animation:dash 1.2s linear infinite}@keyframes dash{to{stroke-dashoffset:-12}}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+<header class="band hero"><div class="wrap">
+<div class="small">Stage 3, step 8 of 10 · branch <code>stage/03-loot</code> · 2026-12-10 · drops done (726 tests pass)</div>
+<h1>Finite ammo, stims and grenades: Q and G start doing something, and the rifle can run dry</h1>
+<p class="lede">Ammo boxes, stims and grenades already drop and are picked up as run power. The HUD counts them, and the Q and G keys are mapped. But <b>Q and G do nothing yet</b>, and the test level still has <b>infinite ammo</b> (the 2a stopgap). This step turns ammo finite (D4), adds the stim and the frag grenade (D5) with their cues, and puts ammo in the dev run log so the economy can be tuned from real runs.</p>
+<div class="maps" id="maps"></div>
+<div class="legend" id="legend"></div>
+<p class="small" style="margin-top:10px">Illustration, 32px cells. Left: G throws a grenade to the cursor (range capped), it ticks, then bursts. Right: Q heals 40 over 1 s.</p>
+</div></header>
+
+<nav class="nav scroll" aria-label="Sections"><a href="#econ">Ammo economy</a><a href="#decide">Your calls</a><a href="#rules">The rules</a><a href="#build">Build order</a><a href="#after">After this</a></nav>
+
+<section class="band" id="econ"><div class="wrap">
+<h2>What the loot tables already give</h2>
+<p>Simulated from the real tables (20,000 rolls each, threat 25 and 75 averaged), multiplied by what the test level holds. An ammo box is 60 rounds; the rifle fires 15 a second.</p>
+<table class="stack"><thead><tr><th>Source</th><th>In the test level</th><th>Ammo per source</th><th>Ammo if all cleared</th><th>Stims</th><th>Grenades</th></tr></thead><tbody id="econrows"></tbody></table>
+<p class="small" style="margin-top:8px">Small = swarmers and drifters (plus about 96 nest-spawned swarmers); medium = spitters, lassos, howlers, bloaters (plus about 24 nest-spawned spitters). A full clear is about 420 kills.</p>
+<div class="cards" style="margin-top:18px">
+<div class="card"><h3>Start</h3>450 rounds: 30 seconds of rifle fire.</div>
+<div class="card"><h3>Available</h3>About 2,100 rounds if you clear everything, 40% of it from crates and lockers. Small kills return about 1.3 rounds each.</div>
+<div class="card"><h3>Spent</h3>Unknown. A swarmer dies to one rifle shot; misses and tougher creatures might double that, about 1,000-1,500 rounds for a full clear. That's a guess, which is why A1 measures it first.</div>
+</div>
+</div></section>
+
+<section class="band" id="decide" style="background:var(--soft)"><div class="wrap">
+<h2>Five calls before I build</h2>
+<p>Recommendations are preselected. Change any, then copy the answers back into the chat.</p>
+<div id="decs"></div>
+<button type="button" id="copy">Copy answers</button> <span class="small" id="copied" role="status"></span>
+<pre id="out" aria-label="Your answers"></pre>
+</div></section>
+
+<section class="band" id="rules"><div class="wrap">
+<h2>The rules, as data</h2>
+<p>A new <code>godot/data/kit.json</code> holds the stim and grenade numbers; caps and the starting kit go in <code>player.json</code>. Both are checked by the data lint.</p>
+<table class="stack"><thead><tr><th>Thing</th><th>Key</th><th>Numbers (first pass)</th><th>Cues</th></tr></thead><tbody id="kit"></tbody></table>
+<div class="cards" style="margin-top:18px">
+<div class="card"><h3>Grenade rules</h3>A pure GrenadeSim (RefCounted, seeded, no scene): throw, flight that stops at walls and flies over gaps and enemies, fuse, then one blast. The blast uses the bloater's blast code, generalised to take a radius and damages, so it chains bloaters and breaks containers (C1). At most 4 grenades in the air.</div>
+<div class="card"><h3>Stim rules</h3>Healing over time lives in the player's state: 40 HP spread over 1 s, never past max health. Taking damage does not cancel it. Death clears it.</div>
+<div class="card"><h3>Running dry</h3>Already built: at 0 ammo the primary hands over to the revolver and <code>ammo_empty</code> clicks. An ammo pickup switches back. This step only turns infinite ammo off in the test level and tests the hand-over in the real level.</div>
+</div>
+</div></section>
+
+<section class="band" id="build"><div class="wrap">
+<h2>Build order: four commits</h2>
+<p>Each commit carries its cues, tests, manifest rows and bible entries. The grenade commit is marked <span class="chip ask">perf</span> because blasts query the swarm buckets; it reruns the raid probe as an A/B.</p>
+<ol class="steps" id="steps"></ol>
+</div></section>
+
+<section class="band" id="after" style="background:var(--soft)"><div class="wrap">
+<h2>Then the rest of Stage 3</h2>
+<table class="stack"><thead><tr><th>Step</th><th>What</th><th>Probe</th></tr></thead><tbody id="rest"></tbody></table>
+<p class="small" style="margin-top:10px">Stage 3 exit: looting-while-fighting playtested; tests that bits drop from every source and death loses everything carried; ground loot probe within budget. Then merge, tag <code>stage-03</code>, and the pod screen (3b). K5 decides whether you play this step on its own first.</p>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const C=32,W=8,H=6;
+const COL={floor:"#1b1d24",grid:"#22252d",wall:"#2a2d36",enemy:"#ff3df2",player:"#ebe7de",blast:"#e6f0a0",heal:"#ebe7de",nade:"#9aa36a",aim:"#a29e95"};
+function grid(s){for(let y=0;y<H;y++)for(let x=0;x<W;x++){const wall=y===0||y===H-1;s.push(`<rect x="${x*C}" y="${y*C}" width="${C}" height="${C}" fill="${wall?COL.wall:COL.floor}" stroke="${COL.grid}"/>`)}}
+function nadePanel(){const s=[`<svg viewBox="0 0 ${W*C} ${H*C}" role="img" aria-label="The player throws a grenade in an arc to the cursor among enemies; a pale blast ring shows its reach">`];grid(s);
+const p=[1.5*C,3*C],t=[5.8*C,2.6*C];
+s.push(`<path d="M${p[0]} ${p[1]} Q ${3.6*C} ${0.9*C} ${t[0]} ${t[1]}" fill="none" stroke="${COL.aim}" stroke-width="2" stroke-dasharray="4 5"/>`);
+[[5.2,2.1],[6.4,2.3],[5.6,3.3],[6.6,3.4],[4.6,2.9],[7.3,2.8]].forEach(([x,y])=>s.push(`<circle cx="${x*C}" cy="${y*C}" r="7" fill="${COL.enemy}"/>`));
+s.push(`<circle cx="${t[0]}" cy="${t[1]}" r="72" fill="${COL.blast}" fill-opacity=".12" stroke="${COL.blast}" stroke-width="2"/>`);
+s.push(`<circle cx="${t[0]}" cy="${t[1]}" r="5" fill="${COL.nade}" stroke="#000"/><circle cx="${t[0]}" cy="${t[1]-8}" r="2" fill="#ff6b6b"/>`);
+s.push(`<path d="M${t[0]-6} ${t[1]}h12M${t[0]} ${t[1]-6}v12" stroke="${COL.aim}" stroke-width="1.5" transform="translate(10 14)"/>`);
+s.push(`<circle cx="${p[0]}" cy="${p[1]}" r="9" fill="${COL.player}"/>`);return s.join("")+`</svg>`}
+function stimPanel(){const s=[`<svg viewBox="0 0 ${W*C} ${H*C}" role="img" aria-label="The player uses a stim: soft rising pulses and the health bar filling by 40">`];grid(s);
+const p=[4*C,3.1*C];[18,26,34].forEach((r,k)=>s.push(`<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="none" stroke="${COL.heal}" stroke-opacity="${0.5-k*0.14}" stroke-width="2"/>`));
+[[-12,-20],[10,-26],[0,-34]].forEach(([dx,dy])=>s.push(`<path d="M${p[0]+dx} ${p[1]+dy}h6M${p[0]+dx+3} ${p[1]+dy-3}v6" stroke="${COL.heal}" stroke-width="2"/>`));
+s.push(`<circle cx="${p[0]}" cy="${p[1]}" r="9" fill="${COL.player}"/>`);
+s.push(`<rect x="${1*C}" y="${4.4*C}" width="${6*C}" height="10" fill="#0d0e12" stroke="#585a62"/><rect x="${1*C}" y="${4.4*C}" width="${6*C*0.35}" height="10" fill="#c9c9c4"/><rect x="${1*C+6*C*0.35}" y="${4.4*C}" width="${6*C*0.4}" height="10" fill="#c9c9c4" fill-opacity=".45"/>`);
+s.push(`<text x="${1*C}" y="${4.25*C}" fill="#cfcac0" font-size="11" font-family="IBM Plex Sans,sans-serif">35 → 75 HP over 1 s</text>`);return s.join("")+`</svg>`}
+$("maps").innerHTML=`<div class="map"><h3>G: frag grenade to the cursor</h3>${nadePanel()}</div><div class="map"><h3>Q: stim, 40 HP over a second</h3>${stimPanel()}</div>`;
+$("legend").innerHTML=[["Swarm",COL.enemy],["Player",COL.player],["Blast reach (72px, as the bloater)",COL.blast],["Grenade",COL.nade]].map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join("");
+
+const E=[["Small creatures","254 placed + ~96 spawned","1.3","~450","0.7","0.7"],["Medium creatures","44 placed + ~24 spawned","4.6","~310","0.9","0.8"],["Brutes","3","38","~110","0.6","0.6"],["Nests","3","42","~130","1.9","1.9"],["Crates","28","29","~800","2.4","2.3"],["Lockers","8","42","~330","1.6","1.6"],["Total","","","~2,100","~8","~8"]];
+$("econrows").innerHTML=E.map(r=>`<tr>${r.map((c,i)=>`<td${i>=2?' class="n"':""}>${i===0&&r[0]==="Total"?"<b>Total</b>":esc(c)}</td>`).join("")}</tr>`).join("");
+
+const D=[
+{id:"A1",t:"Ammo income",why:"Ammo goes finite now (D4, decided). The tables already give about 2,100 rounds on a full clear on top of 450, but nobody knows what a raid actually spends.",o:[["Keep the tables, measure first","Ship as is, add ammo_spent and ammo_found to the dev run log, and tune from your playtest runs. Small kills nearly pay for themselves, so you may never run dry; we'll see.",1],["Halve ammo now","Ammo box 60 to 30 rounds everywhere: about 1,050 available. Running dry becomes likely unless you open crates. Still logged."],["Kills give no ammo","Creatures stop dropping ammo boxes; crates, lockers and vending are the only supply. Makes looting containers essential."]]},
+{id:"K1",t:"Grenade throw",why:"Design says thrown at the cursor with a 1 s fuse.",o:[["Lands at the cursor","Flies in 0.35 s to the cursor, capped at 224 px (7 tiles), stops at walls, sails over gaps and enemies, bursts 1 s after the throw. Predictable: where you point is where it goes off.",1],["Rolls and bounces","Thrown at a fixed speed towards the cursor, bounces off walls, slides to a stop. More skill, less predictable in a corridor."]]},
+{id:"K2",t:"Does your own grenade hurt you",why:"The design note says grenades use the bloater blast rules, which hurt the player (30).",o:[["Yes, 30 like a bloater","Same blast rules everywhere: one thing to learn. Throwing at your feet is a mistake you feel.",1],["Yes, but half (15)","Forgiving in tight corridors."],["No","Your grenades only hurt enemies and containers. Bloater blasts still hurt you."]]},
+{id:"K3",t:"When a stim is refused",why:"Heals 40 over 1 s (decided). A stim used at full health is wasted.",o:[["Refused at full health and while one is running","Q at full health or mid-heal plays a short deny click and spends nothing.",1],["Never refused, heals stack","Every press spends a stim; two presses heal 80 over the same second."]]},
+{id:"K4",t:"Starting kit",why:"Caps are 5 each (data). Without a starting kit you can't try Q and G until one drops (about 8 of each in a full clear).",o:[["2 stims and 2 grenades","Enough to learn the keys from the first fight; set in player.json.",1],["1 of each","Scarcer; drops matter sooner."],["None","Everything comes from loot."]]},
+{id:"K5",t:"When you playtest",why:"Finite ammo changes the feel more than anything since containers.",o:[["Playable build after this step","Short playtest of ammo, stims and grenades, with the run log, before vending machines.",1],["At the end of Stage 3","Straight on to vending machines, one playtest for both."]]}];
+$("decs").innerHTML=D.map(d=>`<fieldset class="dec"><legend><h3>${d.id}. ${esc(d.t)} <span class="chip ask">your call</span></h3></legend><p class="why">${esc(d.why)}</p><div class="opts">${d.o.map((o,i)=>`<label class="opt"><input type="radio" name="${d.id}" value="${i}" ${o[2]?"checked":""}><b>${esc(o[0])}${o[2]?' <span class="chip rec">recommended</span>':""}</b><span>${esc(o[1])}</span></label>`).join("")}</div></fieldset>`).join("");
+function answers(){return D.map(d=>{const v=document.querySelector(`input[name=${d.id}]:checked`);return `${d.id} ${d.t}: ${v?d.o[+v.value][0]:"(no answer)"}`}).join("\n")}
+function show(){$("out").textContent=answers()}
+document.addEventListener("change",e=>{if(e.target.matches(".opt input"))show()});show();
+$("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(answers());$("copied").textContent="Copied."}catch(e){$("copied").textContent="Copy was blocked; select the text below instead."}});
+
+const K=[["Ammo","(automatic)","Start 450 (player.json); ammo box +60; at 0 the revolver takes over","ammo_empty (exists), pickup_power (exists)"],["Stim","Q (stim)","Heals 40 over 1 s; cap 5; start 2 (K4); refused at full health or mid-heal (K3)","stim_use (new), kit_deny (new), soft white pulse on the player (code-drawn)"],["Frag grenade","G (grenade)","To the cursor, range 224 px, flight 0.35 s, fuse 1 s from the throw; radius 72 px; 120 to enemies (kills everything but brutes and nests outright), 30 to you (K2); breaks containers; cap 5; start 2","grenade_throw, grenade_blast (new), kit_deny; grenade sprite with a blinking fuse, blast ring (code-drawn)"]];
+$("kit").innerHTML=K.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("");
+
+const S=[
+["Finite ammo and the kit in data","Test level infinite_ammo off; data/kit.json (stim and grenade numbers) and player.json caps and starting kit, with schema and lint; Consumables built from data; ammo_spent and ammo_found in the dev run log (A1, plus any table change A1 asks for).","Tests: lint rules with bad fixtures; the kit starts from data; e2e: firing spends ammo in the test level, at 0 the revolver takes over and ammo_empty plays, an ammo box switches back; run log row has the new columns.",0],
+["Stim on Q","Heal over time in the player's state; the stim action spends one (K3 refusals); HUD count updates; stim_use and kit_deny placeholder sounds; the pulse effect; manifest, bibles.","Tests: heals 40 over 1 s and never past max; refused at full health and mid-heal with no stim spent; refused at 0 with the deny cue; death clears it; e2e: press Q, health rises and STIM drops by 1.",0],
+["Grenade on G","GrenadeSim (pure): throw to the cursor clamped to range, flight stopping at walls, fuse, blast; Blasts generalised from the bloater (radius and damages as arguments) so bloater code and tests stay as they are; containers take the blast; view (grenade sprite, blinking fuse, ring); grenade_throw and grenade_blast sounds; manifest, bibles.","Tests: lands at the cursor or the range cap; stops at a wall; ignores gaps; goes off exactly once after the fuse; hurts enemies, you (K2) and containers in reach and nothing outside it; chains a bloater; refused at 0 or with 4 in the air; e2e: press G at a pack, they die and GRENADE drops by 1. Raid probe A/B.",1],
+["Docs and handover","DESIGN (D4, D5, A1, K1-K4 to DECIDED; kit numbers), changelog, build-order and status; screenshot of the HUD and a grenade in flight checked. If K5: a playable build and how to read the run log.","Full unit and e2e suites, data lint, import check, probes.",0]];
+$("steps").innerHTML=S.map(([t,d,m,p])=>`<li><h3>${esc(t)} ${p?'<span class="chip ask">perf</span>':""}</h3><p style="margin:0">${esc(d)}</p><div class="meta">${esc(m)}</div></li>`).join("");
+
+const R=[["9","Vending machines: one product each, E to buy, hold to repeat, deny cue",""],["10","Run end panel and run log, bibles, manifest, credits; all probes and screenshots; playable build for the stage playtest","probe"]];
+$("rest").innerHTML=R.map(r=>`<tr><td>${r[0]}</td><td>${esc(r[1])}</td><td>${r[2]?'<span class="chip ask">perf probe</span>':""}</td></tr>`).join("");
+}
+</script>
+</body>
+</html>
