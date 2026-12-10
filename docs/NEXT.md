@@ -20,13 +20,13 @@ Builds are gitignored, so make the playtest build on that PC:
 & $env:GODOT_BIN --headless --path godot --export-release Windows ../build/windows/Game.exe
 ```
 
-Optional sanity check (from `godot/`): `.\addons\gdUnit4\runtest.cmd -a res://tests/unit -a res://tests/e2e --ignoreHeadlessMode --headless` should report 859 test cases, 0 failures.
+Optional sanity check (from `godot/`): `.\addons\gdUnit4\runtest.cmd -a res://tests/unit -a res://tests/e2e --ignoreHeadlessMode --headless` should report 863 test cases, 0 failures.
 
 ## 2. Things to look at in the build
 
 - **Ammo cap:** you start full at 350 and can't carry more. At the cap, ammo boxes stay on the ground and the ammo machine refuses (deny click). Both numbers are in `godot/data/player.json`.
 - **HAUL** on the HUD is now the value of carried items only; BITS is the bits.
-- **Bits are pixels:** one pastel pixel per bit, fixed colours with an occasional white twinkle. Check they read at your screen size, that piles don't get confused with your shots or enemy fire, and whether the spread (`grain_speed_scale` 1.3 in `godot/data/loot_rules.json`) feels right.
+- **Bits are squares:** one 4x4 pastel square per bit, each cycling the prismatic colours from a random start. Size, cycle speed and spread are `grain_size`, `grain_cycle_seconds` and `grain_speed_scale` in `godot/data/loot_rules.json` (F3, Loot tab, live).
 
 ## 3. Step 10: close Stage 3
 

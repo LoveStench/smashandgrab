@@ -19,7 +19,9 @@ const SCHEMA := {
 	"merge_radius": { "type": TYPE_FLOAT, "min": 0.0, "max": 128.0 },
 	"grain_cap": { "type": TYPE_INT, "min": 1.0, "max": 8192.0 },
 	"grain_hues": { "type": TYPE_INT, "min": 1.0, "max": 64.0 },
+	"grain_size": { "type": TYPE_INT, "min": 1.0, "max": 4.0 },
 	"grain_saturation": { "type": TYPE_FLOAT, "min": 0.0, "max": 1.0 },
+	"grain_cycle_seconds": { "type": TYPE_FLOAT, "min": 0.0, "max": 60.0 },
 	"grain_twinkle_period": { "type": TYPE_FLOAT, "min": 0.1, "max": 60.0 },
 	"grain_twinkle_seconds": { "type": TYPE_FLOAT, "min": 0.0, "max": 1.0 },
 	"grain_speed_scale": { "type": TYPE_FLOAT, "min": 0.1, "max": 4.0 },
@@ -53,8 +55,14 @@ var grain_cap: int = 1500
 ## Hues the prismatic wheel is split into, and their saturation (pastel, as
 ## prismatic items).
 var grain_hues: int = 12
+## Game pixels square each bit is drawn (1 or 2; nuggets are twice that).
+var grain_size: int = 1
 var grain_saturation: float = 0.55
-## Each pixel flashes white for twinkle_seconds once every twinkle_period.
+## Each pixel cycles the prismatic wheel once every cycle_seconds, out of step
+## with the others (0 = fixed hue).
+var grain_cycle_seconds: float = 3.0
+## Each pixel flashes white for twinkle_seconds once every twinkle_period
+## (twinkle_seconds 0 = never).
 var grain_twinkle_period: float = 6.0
 var grain_twinkle_seconds: float = 0.1
 ## Pixels fly this much further than item pieces, so piles spread out.

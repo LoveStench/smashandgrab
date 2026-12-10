@@ -1,7 +1,8 @@
 class_name BitGrainView
 extends Node2D
-## Draws BitGrains in one batch: a 1x1 quad per pixel, snapped to whole game
-## pixels, or a 2x2 nugget for a pixel worth more than 1 (folded at the cap).
+## Draws BitGrains in one batch: a grain_size square quad per pixel (1x1 or
+## 2x2, live-tunable), snapped to whole game pixels, doubled for a nugget
+## (a pixel worth more than 1, folded at the cap).
 ## Hue and twinkle phase go in instance custom data and the shader colours
 ## them, so only pixels BitGrains marked dirty are rewritten (a moved pixel
 ## only its place, a reslotted one its colour too), found with the native
@@ -13,18 +14,25 @@ const NUGGET_SCALE := 2.0
 
 var _pixels: MultiMeshInstance2D
 var _hues: float = 12.0
+var _rules: LootRulesDef
+var _size: int = 1
+var _cycle: float = 0.0
 
 
 func setup(capacity: int, rules: LootRulesDef) -> void:
 	_hues = float(maxi(rules.grain_hues, 1))
+	_rules = rules
+	_size = rules.grain_size
 	_pixels = MultiMeshInstance2D.new()
 	_pixels.multimesh = SpriteBatch.batch(1.0, capacity, true)
 	var material := ShaderMaterial.new()
 	material.shader = SHADER
 	material.set_shader_parameter("saturation", rules.grain_saturation)
+	material.set_shader_parameter("cycle_seconds", rules.grain_cycle_seconds)
 	material.set_shader_parameter("twinkle_period", rules.grain_twinkle_period)
 	material.set_shader_parameter("twinkle_seconds", rules.grain_twinkle_seconds)
 	_pixels.material = material
+	_cycle = rules.grain_cycle_seconds
 	for i: int in capacity:
 		_pixels.multimesh.set_instance_color(i, Color.WHITE)
 	add_child(_pixels)
@@ -32,6 +40,14 @@ func setup(capacity: int, rules: LootRulesDef) -> void:
 
 func sync(grains: BitGrains) -> void:
 	var mm: MultiMesh = _pixels.multimesh
+	if _rules.grain_cycle_seconds != _cycle:
+		_cycle = _rules.grain_cycle_seconds
+		(_pixels.material as ShaderMaterial).set_shader_parameter("cycle_seconds", _cycle)
+	if _rules.grain_size != _size:
+		_size = _rules.grain_size
+		for i: int in grains.count:
+			if grains.dirty[i] == BitGrains.CLEAN:
+				grains.dirty[i] = BitGrains.MOVED
 	_redraw(mm, grains, BitGrains.MOVED, false)
 	_redraw(mm, grains, BitGrains.RESLOTTED, true)
 	mm.visible_instance_count = grains.count
@@ -41,7 +57,10 @@ func sync(grains: BitGrains) -> void:
 func _redraw(mm: MultiMesh, grains: BitGrains, flag: int, colour: bool) -> void:
 	var i: int = grains.dirty.find(flag)
 	while i >= 0 and i < grains.count:
-		mm.set_instance_transform_2d(i, pixel_transform(grains.positions[i], grains.values[i]))
+		mm.set_instance_transform_2d(
+			i,
+			pixel_transform(grains.positions[i], grains.values[i], _size),
+		)
 		if colour:
 			mm.set_instance_custom_data(
 				i,
@@ -60,14 +79,14 @@ static func nuggets_drawn(grains: BitGrains) -> int:
 	return nuggets
 
 
-## Where a pixel at `position` worth `value` is drawn. A 1x1 quad centred on a
-## pixel's middle covers exactly that pixel; a 2x2 nugget centred on its
-## corner covers four.
-static func pixel_transform(position: Vector2, value: int) -> Transform2D:
+## Where a pixel at `position` worth `value` is drawn, `size` game pixels
+## square (doubled for a nugget). An odd size is centred on a pixel's middle,
+## an even one on its corner, so either covers whole game pixels.
+static func pixel_transform(position: Vector2, value: int, size: int = 1) -> Transform2D:
 	var cell: Vector2 = position.floor()
-	if value > 1:
-		return Transform2D(Vector2(NUGGET_SCALE, 0), Vector2(0, NUGGET_SCALE), cell)
-	return Transform2D(Vector2(1, 0), Vector2(0, 1), cell + Vector2(0.5, 0.5))
+	var side: float = maxi(size, 1) * (NUGGET_SCALE if value > 1 else 1.0)
+	var at: Vector2 = cell if int(side) % 2 == 0 else cell + Vector2(0.5, 0.5)
+	return Transform2D(Vector2(side, 0), Vector2(0, side), at)
 
 
 func pixels_drawn() -> int:

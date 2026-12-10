@@ -57,3 +57,32 @@ func test_bit_grain_view_clears_dirty_after_drawing() -> void:
 	_view.sync(_grains)
 	for i: int in _grains.count:
 		assert_int(_grains.dirty[i]).is_equal(0)
+
+
+func test_bit_grain_view_size_two_covers_a_2x2_block() -> void:
+	var xf: Transform2D = BitGrainView.pixel_transform(SPOT, 1, 2)
+	assert_vector(xf.origin).is_equal(Vector2(320, 192))
+	assert_float(xf.x.x).is_equal(2.0)
+
+
+func test_bit_grain_view_size_two_nugget_is_4x4() -> void:
+	var xf: Transform2D = BitGrainView.pixel_transform(SPOT, 3, 2)
+	assert_vector(xf.origin).is_equal(Vector2(320, 192))
+	assert_float(xf.x.x).is_equal(4.0)
+
+
+func test_bit_grain_view_size_change_redraws_resting_pixels() -> void:
+	_grains.add(SPOT, 3)
+	_view.sync(_grains)
+	_rules.grain_size = 2
+	_view.sync(_grains)
+	for i: int in _grains.count:
+		assert_int(_grains.dirty[i]).is_equal(BitGrains.CLEAN)
+	assert_int(_view.pixels_drawn()).is_equal(3)
+
+
+func test_bit_grain_view_cycle_speed_follows_live_tuning() -> void:
+	_rules.grain_cycle_seconds = 7.0
+	_view.sync(_grains)
+	var material: ShaderMaterial = (_view.get_child(0) as MultiMeshInstance2D).material
+	assert_float(material.get_shader_parameter("cycle_seconds")).is_equal(7.0)
