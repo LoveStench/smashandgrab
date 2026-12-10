@@ -166,6 +166,7 @@ Draft 26. Single source of truth for the design. Tags: [DECIDED] (owner said so)
 - Stash and pod capacity upgrade steps (first-pass numbers decided in Draft 26).
 - Threat details: kill weights per enemy type, whether anything lowers the meter, where each target's starting fill sits.
 - How the quest re-offer works (if accepted).
+- UI look and feel: a styling pass over the placeholder UI (pod screen, HUD, run end panel) once the screens exist; owner wants it "at some point" (2026-12-10), not yet scheduled.
 - Consumable caps; bulkhead HP and bash timings; mod slots and tags for buff matching; buff list; save format; palette and lighting.
 
 ## Changelog

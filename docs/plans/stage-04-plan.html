@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage 4 plan: procgen</title>
+<meta name="claude:search" content="Plan for procedural level generation in a top-down swarm extraction game: authored chunk format, graph-on-a-grid assembly, biome zones, hulk sets, solvability and seed sweeps, with a working generator mock.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: build plan in the house style of the Stage 3 plans.
+   IDEA: a level is a graph of authored rooms laid on a grid of slots; the mock lets the owner see seeds before the chunk format is fixed.
+   PICTURE: a live generator in the game's palette, and three hulk cards showing the biome guarantee.
+   COLOUR and TYPE: as the other plans. */
+:root{color-scheme:light dark;--bg:light-dark(#f2f1ec,#141519);--panel:light-dark(#ffffff,#1c1e24);--ink:light-dark(#17181c,#ebe7de);--mute:light-dark(#585a62,#a29e95);--line:light-dark(#d8d6ce,#30333c);--rec:light-dark(#08775d,#35d6a9);--ask:light-dark(#b3124f,#ff6b9a);--soft:light-dark(#e8e7e1,#22252c)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Saira Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:10px}h3{font-size:20px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:74ch}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.hero{background:#101116;color:#ebe7de}
+.hero .lede{font-size:18px;max-width:72ch;color:#cfcac0;margin-top:12px}.hero .lede b{color:#fff}
+.small{font-size:13px;color:var(--mute)}.hero .small{color:#a29e95}
+.chip{display:inline-block;font-size:13px;padding:1px 8px;border-radius:99px;border:1px solid currentColor;white-space:nowrap;vertical-align:middle}
+.ask{color:var(--ask)}.rec{color:var(--rec)}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px);display:flex;gap:6px 18px;flex-wrap:wrap;font-size:15px}
+.nav a{color:var(--ink);text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}
+.nav a:hover,.nav a:focus-visible{border-color:var(--rec)}
+@media(max-width:900px){.nav{position:static}}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+code{font:500 14px "IBM Plex Mono",monospace}
+.dec{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px;margin:0 0 14px}
+.dec legend{padding:0 4px;font-weight:600}.dec .why{color:var(--mute);font-size:15px}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opt{position:relative;display:block;border:1px solid var(--line);border-radius:6px;padding:12px 12px 12px 40px;cursor:pointer;min-height:44px;background:var(--bg)}
+.opt input{position:absolute;left:13px;top:15px;width:18px;height:18px;accent-color:var(--rec)}
+.opt:has(input:checked){border-color:var(--rec);box-shadow:inset 0 0 0 1px var(--rec)}
+.opt:has(input:focus-visible){outline:2px solid var(--rec);outline-offset:2px}
+.opt b{display:block}.opt span{font-size:14px;color:var(--mute)}
+.note{display:block;width:100%;margin-top:8px;font:14px "IBM Plex Sans",sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+button{font:600 15px "IBM Plex Sans",sans-serif;min-height:40px;padding:0 16px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.big{border-color:var(--rec);background:var(--rec);color:var(--bg)}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px;overflow-x:auto;font-size:13px;white-space:pre}
+pre.ans{white-space:pre-wrap}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.steps li::before{counter-increment:s;content:counter(s);font:700 26px "Saira Condensed",sans-serif;color:var(--mute);grid-row:span 3}
+.steps .meta{font-size:14px;color:var(--mute)}.steps .perf{color:var(--ask);font-weight:600;font-size:14px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}
+.gen{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+@media(max-width:980px){.gen{grid-template-columns:1fr}}
+.mapbox{background:#07080b;border-radius:8px;padding:12px;overflow:auto}
+canvas{display:block;image-rendering:pixelated;max-width:100%;height:auto}
+.ctl{display:grid;gap:12px}
+.ctl label{display:grid;gap:2px;font-size:14px}
+.ctl label span{display:flex;justify-content:space-between}
+.ctl input[type=range]{accent-color:var(--rec);width:100%}
+.ctl input[type=number]{font:15px "IBM Plex Mono",monospace;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:100%}
+.stats{font:13px/1.6 "IBM Plex Mono",monospace;color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;margin-top:10px;color:#cfcac0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.hulks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-top:12px}
+.hulk{background:#0d0e12;color:#e8e2c8;border:2px solid #2c2f38;border-radius:8px;padding:10px;cursor:pointer;text-align:left;font:inherit;min-height:auto}
+.hulk.on{border-color:var(--rec)}
+.hulk b{font-family:"Saira Condensed",sans-serif;font-size:20px;letter-spacing:.02em}
+.hulk .bi{font-size:13px;color:#a29e95}
+.ok{color:var(--rec);font-weight:600}.bad{color:var(--ask);font-weight:600}
+</style></head><body>
+
+<header class="band hero"><div class="wrap">
+<div class="small">Stage 4 · branch <code>stage/04-procgen</code> (cut after Stages 3 and 3b are merged) · 2026-12-10 · design Draft 26</div>
+<h1>Stage 4: levels from authored chunks</h1>
+<p class="lede">Every raid gets a fresh slice of a hulk: <b>hand-authored rooms ("chunks") assembled by a seeded generator</b>, tagged by biome (Industrial, Science, Flesh), with pods, nests, vending machines and loot placed from data. Tight corridors and vents, per §8. The chunk format is on the §10 hardest-to-change list (later stages, the hand-built big hulk and every tile set build on it), so this page brings the options and <b>a working generator mock</b> to try before anything is built.</p>
+</div></header>
+
+<nav class="nav" aria-label="Sections"><a href="#mock">Try the generator</a><a href="#chunks">Chunks</a><a href="#scope">In and out</a><a href="#decide">Your calls</a><a href="#build">Build order</a><a href="#tests">Tests and perf</a></nav>
+
+<section class="band" id="mock"><div class="wrap">
+<h2>Try it</h2>
+<p>This runs the recommended method (D2, D3) in your browser on a simplified chunk set. Same seed, same level, every time. Pick one of the three offered hulks below, or change the numbers.</p>
+<div class="gen">
+ <div>
+  <div class="mapbox"><canvas id="map" width="640" height="480" aria-label="Generated level map"></canvas>
+   <div class="legend">
+    <span><i style="background:#5b616d"></i>Industrial</span><span><i style="background:#b8c4ca"></i>Science</span><span><i style="background:#7a3448"></i>Flesh</span>
+    <span><i style="background:#06070a;border:1px solid #2a3a50"></i>gap (flyers only)</span><span><i style="background:#35d6a9"></i>bulkhead</span><span><i style="background:#a66bff"></i>bit door</span>
+    <span><i style="background:repeating-linear-gradient(90deg,#9aa0aa 0 2px,transparent 2px 4px)"></i>vent (swarm only)</span>
+    <span><i style="background:#e8e2c8"></i>dock (start)</span><span><i style="background:#7fe0ff;border-radius:50%"></i>pod</span><span><i style="background:#d0305a;border-radius:50%"></i>nest</span>
+    <span><i style="background:#ffb04a;transform:rotate(45deg)"></i>quest room</span><span><i style="background:#a66bff;border-radius:50%"></i>vault</span><span><i style="background:#e8e2c8;width:6px"></i>vending</span>
+   </div>
+  </div>
+  <h3 style="margin-top:20px">Three hulks on offer (D6)</h3>
+  <p class="small">Each small hulk blends 2-3 biomes; together they must cover all three (§8). The check runs on every new set.</p>
+  <div class="hulks" id="hulks"></div>
+ </div>
+ <div class="ctl">
+  <label><span>Seed</span><input type="number" id="seed" value="7"></label>
+  <button type="button" class="big" id="reroll">New hulk set</button>
+  <label><span>Width (slots) <b id="wOut"></b></span><input type="range" id="w" min="4" max="10" value="7"></label>
+  <label><span>Height (slots) <b id="hOut"></b></span><input type="range" id="h" min="3" max="8" value="5"></label>
+  <label><span>Fill <b id="fOut"></b></span><input type="range" id="fill" min="40" max="95" value="70"></label>
+  <label><span>Extra loops <b id="lOut"></b></span><input type="range" id="loops" min="0" max="60" value="20"></label>
+  <label><span>Base threat <b id="tOut"></b></span><input type="range" id="threat" min="0" max="100" value="25"></label>
+  <div class="stats" id="stats"></div>
+ </div>
+</div>
+</div></section>
+
+<section class="band" id="chunks" style="background:var(--soft)"><div class="wrap">
+<h2>What a chunk looks like (D1, D3, D4)</h2>
+<p>A chunk is a JSON file in <code>godot/data/chunks/</code>: tags and a drawing in the same character legend the test level already uses, so the raid code that reads it doesn't change. A chunk covers whole slots (16x16 tiles each); its doorways sit at the centre of slot edges, 4 tiles wide, so any two chunks fit together. Chunks mark <b>spots</b> (where a nest, sleepers, a container or a pod could go); the generator fills them from data budgets set by the hulk's base threat.</p>
+<div class="cols">
+<pre>{
+  "id": "ind_pump_room",
+  "biomes": ["industrial"],
+  "room": "hall",
+  "slots": [1, 1],
+  "doors": ["N", "E", "S", "W"],
+  "vents": ["W"],
+  "weight": 3,
+  "rows": [
+    "######....######",
+    "#....e.....c..##",
+    "#.cc......~~~..#",
+    "#.....e...~~~..#",
+    "#..##.........e#",
+    "#..##...n......#",
+    "......e.........",
+    "................",
+    "................",
+    "......m.........",
+    "#..e......##...#",
+    "#.........##.c.#",
+    "vvvv..e........#",
+    "#v###......s...#",
+    "#v###.....c....#",
+    "######....######"
+  ]
+}</pre>
+<div class="card"><h3>Legend (new marks in bold)</h3>
+<table><tbody>
+<tr><td><code># . ~ D</code></td><td>wall, floor, gap, bulkhead (as today)</td></tr>
+<tr><td><b><code>v</code></b></td><td>vent: floor for the swarm, wall for you (D7). A vent reaching an edge at a vent socket (tiles 12-13 of the edge, listed in <code>vents</code>) joins the neighbour's vent</td></tr>
+<tr><td><b><code>e</code></b></td><td>sleeper spot: the generator puts 0-3 enemies here by budget</td></tr>
+<tr><td><b><code>n</code></b></td><td>nest spot (used if the hulk's nest count asks for it)</td></tr>
+<tr><td><b><code>c</code></b></td><td>container spot (crate or locker by budget)</td></tr>
+<tr><td><b><code>m</code></b></td><td>vending spot</td></tr>
+<tr><td><b><code>s</code></b></td><td>horde spawn point</td></tr>
+<tr><td><b><code>B</code></b></td><td>bit door cell (vault chunks, D8)</td></tr>
+<tr><td><b><code>Q</code></b></td><td>quest item spot (quest room chunks, D9)</td></tr>
+<tr><td><code>P O</code></td><td>dock start and pod (dock and pod room chunks only)</td></tr>
+</tbody></table>
+<p class="small" style="margin-top:10px">The lint checks every chunk: size matches its slots, each listed door is open floor and every other edge is wall, every floor cell is reachable from a door, marks are valid, tags exist.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="scope"><div class="wrap">
+<h2>What Stage 4 builds, and what waits</h2>
+<div class="cols">
+ <div class="card"><h3>In Stage 4</h3><ul style="margin:0;padding-left:18px">
+  <li>The chunk format, its lint, and a tool that renders every chunk to a PNG sheet for review.</li>
+  <li>A starter set of about 36 placeholder chunks, 12 per biome (rooms, corridors, junctions, dead ends, a dock, pod rooms, nest dens), plus a vault and a quest room. You can edit or add any of them.</li>
+  <li>The generator: seeded, pure (no scenes), a level in well under a frame budget's worth of load time.</li>
+  <li>Biome zones, pods spread by level size, nests from base threat, sleepers, containers and vending from budgets.</li>
+  <li>Vents, bit doors and a vault, a dev quest room holding the flight recorder (if you agree: D7-D9).</li>
+  <li>Three hulks offered after each launch, meeting the biome guarantee; a plain picker until the map (D6).</li>
+  <li>Seed sweeps for reproducibility, solvability and the guarantees.</li>
+ </ul></div>
+ <div class="card"><h3>Waits</h3><ul style="margin:0;padding-left:18px">
+  <li>Real tile sets per biome and blends between them: Stage 7. Stage 4 has one tile set, tinted per biome (D5).</li>
+  <li>The map screen (solar system view): Stage 7.</li>
+  <li>The hand-built big hulk and its persistence: later (the format allows it).</li>
+  <li>Real quests and quest rooms tied to them: Stage 5.</li>
+  <li>Vent ambushes and sealable vents: Stage 7 ideas.</li>
+  <li>The other four biomes: later content (the biome list is data).</li>
+  <li>The UI look and feel pass: noted as open in §12.</li>
+ </ul></div>
+</div>
+</div></section>
+
+<section class="band" id="decide" style="background:var(--soft)"><div class="wrap">
+<h2>Your calls</h2>
+<p>Each recommended option starts out selected. <span class="chip ask">§10</span> marks the hardest-to-change ones. Add a note if you want, then press <b>Copy answers</b> and paste the text back to me.</p>
+<div id="decs"></div>
+<button type="button" class="big" id="copy">Copy answers</button> <span class="small" id="copied" role="status"></span>
+<pre class="ans" id="out" aria-label="Your answers"></pre>
+</div></section>
+
+<section class="band" id="build"><div class="wrap">
+<h2>Build order</h2>
+<p>One branch, one playtest. Each step brings its cues, tests, art and manifest rows and bible entries in the same commit.</p>
+<ol class="steps">
+ <li><b>Chunk format and lint</b><span class="meta"><code>ChunkDef</code> (pure), the new legend marks in <code>LevelLayout</code>, lint rules, and <code>tools/render_chunks.gd</code> (a PNG sheet of every chunk, for review). Tests for each lint rule on fixtures.</span></li>
+ <li><b>Starter chunks</b><span class="meta">About 36 placeholder chunks across the three biomes, the dock, pod rooms, nest dens, a vault and the quest room. Tight corridors and vents, per §8. Reviewed on the PNG sheet.</span></li>
+ <li><b>The generator</b><span class="meta"><code>LevelGenerator</code> (pure, seeded): grow a room graph on the slot grid from the dock, add loops, assign biome zones, pick a chunk per slot that matches its doors and biome, stitch the rows. Same seed, same rows, on Windows and Linux.</span><span class="perf">perf: generation time</span></li>
+ <li><b>Filling it</b><span class="meta">Pods spread by distance (count by level size), nests from base threat, sleeper, container and vending budgets per biome (data), bulkheads on zone borders and some doorways, the vault behind a bit door, the quest room. Solvability sweep.</span></li>
+ <li><b>The raid on a generated level</b><span class="meta"><code>RaidLevel</code> builds from a generated layout; vents in the grid (the swarm's fields see floor, your collision sees wall); bit doors (E with bits, price in data, cue and marker); biome tint on the tile set; the gore canvas sized or split for bigger levels. The test level stays as a dev level (D10).</span><span class="perf">perf: all raid probes, plus a new one on a big generated level</span></li>
+ <li><b>Hulks and the picker</b><span class="meta"><code>HulkSet</code>: three hulks per launch (biomes, size, base threat, seed) meeting the guarantee; a plain three-card picker after the pod screen. Base threat sets the threat meter's start, nest count and density.</span></li>
+ <li><b>Close</b><span class="meta">Bibles (vent grate, bit door, biome tints, picker), manifest, DESIGN draft, changelog. Every test, probes, screenshots, the playtest build and handover.</span></li>
+</ol>
+</div></section>
+
+<section class="band" id="tests" style="background:var(--soft)"><div class="wrap">
+<h2>Tests and performance</h2>
+<table><thead><tr><th>Test</th><th>Checks</th></tr></thead><tbody>
+<tr><td><code>gen_same_seed_same_level</code></td><td>Required. A fixed seed gives identical rows, spots and placements; a checksum is pinned so a platform or code change that shifts levels shows up.</td></tr>
+<tr><td><code>gen_sweep_every_level_solvable</code></td><td>Required. 500 seeds across sizes: dock to every pod reachable on foot (gaps and closed bit doors count as walls, bulkheads open), every floor cell reachable by the swarm, the quest spot reachable.</td></tr>
+<tr><td><code>hulks_sweep_every_biome_offered</code></td><td>Required. 500 hulk sets: every implemented biome is in at least one of the three.</td></tr>
+<tr><td><code>hulks_sweep_quest_room_exists</code></td><td>Required. Every active (dev) quest's room is in at least one offered hulk.</td></tr>
+<tr><td><code>gen_pods_spread_and_counted</code></td><td>Pod count by level size; no two pods in the same or neighbouring slots; none in the dock.</td></tr>
+<tr><td><code>gen_nests_follow_base_threat</code></td><td>Nest count from the base threat table; never in the dock or next to it.</td></tr>
+<tr><td><code>chunk_lint_*</code></td><td>One per lint rule (size, doors, reachability, marks, tags) on fixtures.</td></tr>
+<tr><td>e2e <code>raid_on_generated_level</code></td><td>Start, walk through a vent cell (blocked), open a bit door with bits, extract.</td></tr>
+</tbody></table>
+<h3 style="margin-top:22px">Performance risks I'll measure</h3>
+<ul>
+<li><b>Gore canvas.</b> Blood is painted into one canvas the size of the level. The test level is 93x56 tiles (about 3000x1800 px); a 7x5-slot hulk is 112x80 tiles (3584x2560 px, about 37 MB). Past about 8x6 slots it nears texture size limits on some cards. If the probe shows a problem, the canvas splits into tiles that are only allocated where blood lands.</li>
+<li><b>Generation time</b> on the throttled profile, with a budget (I'd start at 100 ms; it runs once, behind the launch).</li>
+<li><b>The raid probes</b> on a big generated level: fields are bounded to 60x40 tiles, so the swarm cost shouldn't grow with level size, but grid caches and the floor draw might.</li>
+</ul>
+</div></section>
+
+<script>
+/* ---------- decisions ---------- */
+const decs=[
+ {id:'D1',ten:1,q:'Chunk file format',why:'§10: content is JSON in godot/data (diffable, lintable outside the editor). The test level is already rows of text with a legend, parsed by LevelLayout.',o:[
+  ['JSON with rows of text (recommended)','Tags plus a drawing in the existing legend, as in the example. Edit in any text editor, review on the rendered PNG sheet, lint catches mistakes. No new tools or addons.'],
+  ['Godot TileMap scenes','Paint chunks in the editor. Visual, but scene files diff badly, the lint needs the editor, and it breaks the JSON-over-Resources rule (§10).'],
+  ['An external level editor (Tiled or LDtk) exporting JSON','A proper painting tool, but a new tool on both PCs and an importer to maintain.']]},
+ {id:'D2',ten:1,q:'How a level is assembled',why:'§8 proposes "authored chunks on a graph". The generator must guarantee reachable, spread-out pods, placeable quest items and the dock.',o:[
+  ['A room graph grown on a grid of slots (recommended)','As in the mock: grow from the dock slot by slot, add a few loops, then fill each slot with a chunk whose doors match. Connected by construction, easy to place things by distance, loops keep it from being a tree.'],
+  ['Grow from open doorways','Attach chunks at free sockets until the level is big enough. More organic shapes, but overlaps, dead ends and guarantees need repair and retries.'],
+  ['A fixed grid of rooms','Every slot used, Spelunky-style. Simplest, but every level is a rectangle.']]},
+ {id:'D3',ten:1,q:'Slot size and doorways',why:'A fixed slot and doorway rule is what lets any two chunks fit. The screen is 30x17 tiles.',o:[
+  ['16x16-tile slots, 4-wide doorways at each edge centre (recommended)','About half a screen per slot: room for a hall or a tight corridor piece. 4 wide matches today\'s bulkheads. Big rooms are 2x1, 2x2 chunks. A typical hulk is 7x5 slots (112x80 tiles).'],
+  ['12x12 slots, 3-wide doorways','Tighter and more corridor-heavy, more chunks per level.'],
+  ['Free-form sizes with declared door sockets','Most flexible, much harder to fit and to author for.']]},
+ {id:'D4',q:'What chunks place',why:'Chunks could place exact enemies (like the test level) or mark spots the generator fills.',o:[
+  ['Spots filled from data budgets (recommended)','One chunk serves every base threat: the hulk\'s budget decides how many sleepers, nests, crates and machines go in the marked spots. Biome enemy mixes are data.'],
+  ['Exact placements in each chunk','Full control per room; less variety and threat can\'t scale a chunk.']]},
+ {id:'D5',q:'Biomes with one tile set',why:'Real per-biome tile sets come in Stage 7. Until then a biome needs to read somehow.',o:[
+  ['Tint the one tile set per biome (recommended)','Grey steel for Industrial, near-white for Science, dark red for Flesh, checked against the reserved raid colours and blood (gore must stay readable on Flesh). Cheap and replaced in Stage 7.'],
+  ['No biome look yet','Biomes only change the enemy mix and loot until Stage 7.']]},
+ {id:'D6',q:'Choosing a hulk before the map screen',why:'The map (solar system view) is Stage 7, but the biome guarantee only means something if you choose.',o:[
+  ['A plain three-card picker after launch (recommended)','After the pod screen: three hulks with their biomes, size and base threat; press 1, 2 or 3. Placeholder for the map.'],
+  ['A random hulk each raid','A dev key rerolls. Simpler, but the offer and the guarantee go untested in play.']]},
+ {id:'D7',q:'Vents in Stage 4',why:'§8: tight corridors and lots of vents the swarm uses and you can\'t. The mechanics were meant to land with chunks.',o:[
+  ['Yes, basic vents (recommended)','Floor grates the swarm walks through and you can\'t; the fields see floor, your collision sees wall. No sealing or ambushes yet.'],
+  ['Later','Corridors only for now.']]},
+ {id:'D8',q:'Bit doors and a vault in Stage 4',why:'Decided in §4 to arrive with procgen: special doors opened with bits.',o:[
+  ['Yes: one vault behind a bit door per hulk (recommended)','A dead-end room with extra containers; E at the door with enough bits opens it (price in data). Gives bits a second use besides vending.'],
+  ['Later','Bits keep only vending for now.']]},
+ {id:'D9',q:'A dev quest room',why:'The required sweep checks every active quest\'s room exists in an offered hulk. Real quests come in Stage 5.',o:[
+  ['Yes: a black-box room in Industrial holds the flight recorder (recommended)','One dev quest, "recover the flight recorder", always active; the room is a quest chunk, the generator must place it, and the item finally comes from a raid instead of F6.'],
+  ['Test-only dev quest','The sweep uses a fake quest in tests; nothing changes in play.']]},
+ {id:'D10',q:'The hand-made test level',why:'Perf probes and many e2e tests use it.',o:[
+  ['Keep it as a dev level (recommended)','Probes and tests stay stable; a dev key plays it. Raids use generated hulks.'],
+  ['Retire it','Move tests and probes to a fixed-seed generated level.']]},
+];
+const answers={},notes={};
+const host=document.getElementById('decs');
+for(const d of decs){answers[d.id]=d.o[0][0];notes[d.id]='';const f=document.createElement('fieldset');f.className='dec';
+ f.innerHTML=`<legend>${d.id}. ${d.q} ${d.ten?'<span class="chip ask">§10</span>':''}</legend><p class="why">${d.why}</p><div class="opts">`+d.o.map((o,i)=>`<label class="opt"><input type="radio" name="${d.id}" value="${o[0]}" ${i===0?'checked':''}><b>${o[0]}</b><span>${o[1]}</span></label>`).join('')+`</div><input class="note" type="text" aria-label="Note for ${d.id}" placeholder="Note (optional)">`;
+ f.addEventListener('change',e=>{if(e.target.type==='radio')answers[d.id]=e.target.value;write()});
+ f.querySelector('.note').addEventListener('input',e=>{notes[d.id]=e.target.value;write()});
+ host.appendChild(f)}
+function write(){document.getElementById('out').textContent='Stage 4 answers:\n'+decs.map(d=>`${d.id} ${d.q}: ${answers[d.id]}${notes[d.id]?' (note: '+notes[d.id]+')':''}`).join('\n')}
+write();
+document.getElementById('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(document.getElementById('out').textContent);document.getElementById('copied').textContent='Copied'}catch(err){document.getElementById('copied').textContent='Select the text below and copy it'}});
+
+/* ---------- generator mock ---------- */
+const S=16,DIRS=[[0,-1,'N'],[1,0,'E'],[0,1,'S'],[-1,0,'W']],OPP={N:'S',S:'N',E:'W',W:'E'};
+const BIOMES=['industrial','science','flesh'];
+const FLOOR={industrial:'#5b616d',science:'#b8c4ca',flesh:'#7a3448'},WALL={industrial:'#22252c',science:'#3a4248',flesh:'#2a1018'};
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const pick=(r,arr)=>arr[Math.floor(r()*arr.length)];
+function shuffle(r,a){for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function generate(o){
+ const r=rng(o.seed),W=o.w,H=o.h,at=new Map(),rooms=[];
+ const key=(x,y)=>x+','+y;
+ function add(x,y){const room={i:rooms.length,x,y,edges:{},kind:'room'};rooms.push(room);at.set(key(x,y),room);return room}
+ const dock=add(0,Math.floor(H/2));dock.kind='dock';
+ const target=Math.max(4,Math.round(W*H*o.fill));let frontier=[];
+ const push=room=>{for(const[dx,dy,d]of DIRS){const x=room.x+dx,y=room.y+dy;if(x>=0&&y>=0&&x<W&&y<H&&!at.has(key(x,y)))frontier.push([room,d,x,y])}};
+ push(dock);
+ while(rooms.length<target&&frontier.length){const k=Math.floor(r()*frontier.length);const[from,d,x,y]=frontier.splice(k,1)[0];if(at.has(key(x,y)))continue;const n=add(x,y);from.edges[d]='open';n.edges[OPP[d]]='open';push(n)}
+ const vents=[];
+ for(const room of rooms)for(const[dx,dy,d]of DIRS.slice(1,3)){const n=at.get(key(room.x+dx,room.y+dy));if(!n||room.edges[d])continue;
+  if(r()<o.loops){room.edges[d]='open';n.edges[OPP[d]]='open'}else if(r()<0.5)vents.push([room,d])}
+ const dist=bfs([dock]);
+ function bfs(starts){const dd=new Map(starts.map(s=>[s,0])),q=[...starts];while(q.length){const c=q.shift();for(const[dx,dy,d]of DIRS){if(!c.edges[d])continue;const n=at.get(key(c.x+dx,c.y+dy));if(n&&!dd.has(n)){dd.set(n,dd.get(c)+1);q.push(n)}}}return dd}
+ // biome zones: farthest-point seeds, then grow by graph distance
+ const zoneSeeds=[dock];while(zoneSeeds.length<o.biomes.length){const d2=bfs(zoneSeeds);let best=null,bd=-1;for(const room of rooms){const v=d2.get(room);if(v>bd){bd=v;best=room}}zoneSeeds.push(best)}
+ const zoneOf=new Map(),q=[];zoneSeeds.forEach((s,i)=>{zoneOf.set(s,i);q.push(s)});
+ while(q.length){const c=q.shift();for(const[dx,dy,d]of DIRS){if(!c.edges[d])continue;const n=at.get(key(c.x+dx,c.y+dy));if(n&&!zoneOf.has(n)){zoneOf.set(n,zoneOf.get(c));q.push(n)}}}
+ for(const room of rooms)room.biome=o.biomes[zoneOf.get(room)];
+ const free=()=>rooms.filter(x=>x.kind==='room');
+ const leaves=()=>free().filter(x=>Object.keys(x.edges).length===1&&dist.get(x)>=2);
+ let vault=null;const lv=leaves();if(lv.length){vault=pick(r,lv);vault.kind='vault';const d=Object.keys(vault.edges)[0];vault.edges[d]='bit';const[dx,dy]=DIRS.find(z=>z[2]===d);at.get(key(vault.x+dx,vault.y+dy)).edges[OPP[d]]='bit'}
+ let quest=null;const qc=free().filter(x=>x.biome==='industrial'&&dist.get(x)>=2);if(qc.length){qc.sort((a,b)=>Object.keys(a.edges).length-Object.keys(b.edges).length||dist.get(b)-dist.get(a));quest=qc[0];quest.kind='quest'}
+ const podCount=Math.max(2,Math.round(rooms.length/9)),pods=[];
+ for(let k=0;k<podCount;k++){const d2=bfs([dock,...pods]);let best=null,bd=-1;for(const room of free()){const v=d2.get(room);if(v>bd){bd=v;best=room}}if(!best)break;best.kind='pod';pods.push(best)}
+ const nestCount=Math.min(2+Math.round(o.threat/25),free().length);const nests=[];
+ const nc=shuffle(r,free().filter(x=>dist.get(x)>=3));nc.sort((a,b)=>(b.biome==='flesh')-(a.biome==='flesh'));
+ for(const room of nc.slice(0,nestCount)){room.nest=true;nests.push(room)}
+ const vend=shuffle(r,free().filter(x=>!x.nest&&dist.get(x)>=1)).slice(0,3);vend.forEach(x=>x.vend=true);
+ for(const room of rooms)for(const d of Object.keys(room.edges)){if(room.edges[d]!=='open')continue;const[dx,dy]=DIRS.find(z=>z[2]===d);const n=at.get(key(room.x+dx,room.y+dy));
+  if(d==='E'||d==='S'){if(n.biome!==room.biome||r()<0.2){room.edges[d]='door';n.edges[OPP[d]]='door'}}}
+ // tiles: 0 wall 1 floor 2 gap 3 bulkhead 4 bit door 9 outside
+ const TW=W*S,TH=H*S,tiles=new Uint8Array(TW*TH).fill(9),biomeAt=new Array(TW*TH).fill(null);
+ const set=(x,y,v)=>{tiles[y*TW+x]=v};
+ for(const room of rooms){const tx=room.x*S,ty=room.y*S;
+  for(let y=0;y<S;y++)for(let x=0;x<S;x++){set(tx+x,ty+y,0);biomeAt[(ty+y)*TW+tx+x]=room.biome}
+  const carve=(x0,y0,x1,y1)=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)set(tx+x,ty+y,1)};
+  const isRoom=room.kind!=='room'||r()<0.55;
+  if(isRoom){const w=8+Math.floor(r()*5),h=8+Math.floor(r()*5),x0=Math.floor((S-w)/2)+Math.floor(r()*3)-1,y0=Math.floor((S-h)/2)+Math.floor(r()*3)-1;carve(Math.max(1,x0),Math.max(1,y0),Math.min(14,x0+w-1),Math.min(14,y0+h-1));
+   if(r()<(room.biome==='flesh'?0.45:0.25)){const gx=r()<0.5?Math.max(2,x0+1):Math.min(11,x0+w-4),gy=r()<0.5?Math.max(2,y0+1):Math.min(12,y0+h-3);for(let y=gy;y<gy+2;y++)for(let x=gx;x<gx+3;x++)if((x<6||x>9)&&(y<6||y>9))set(tx+x,ty+y,2)}}
+  else carve(6,6,9,9);
+  for(const d of Object.keys(room.edges)){const v=room.edges[d];
+   if(d==='N')carve(6,0,9,7);if(d==='S')carve(6,8,9,15);if(d==='W')carve(0,6,7,9);if(d==='E')carve(8,6,15,9);
+   const mark=v==='door'?3:v==='bit'?4:0;if(!mark)continue;
+   for(let k=6;k<=9;k++){if(d==='N')set(tx+k,ty,mark);if(d==='S')set(tx+k,ty+15,mark);if(d==='W')set(tx,ty+k,mark);if(d==='E')set(tx+15,ty+k,mark)}}}
+ return{W,H,TW,TH,tiles,biomeAt,rooms,dock,pods,nests,vault,quest,vents,dist,podCount}}
+function draw(canvas,g,scaleFit){
+ const s=Math.max(1,Math.floor(scaleFit/g.TW));canvas.width=g.TW*s;canvas.height=g.TH*s;const c=canvas.getContext('2d');
+ c.fillStyle='#07080b';c.fillRect(0,0,canvas.width,canvas.height);
+ for(let y=0;y<g.TH;y++)for(let x=0;x<g.TW;x++){const v=g.tiles[y*g.TW+x];if(v===9)continue;const b=g.biomeAt[y*g.TW+x];
+  c.fillStyle=v===0?WALL[b]:v===1?FLOOR[b]:v===2?'#06070a':v===3?'#35d6a9':'#a66bff';c.fillRect(x*s,y*s,s,s)}
+ c.strokeStyle='#9aa0aa';c.setLineDash([s,s]);c.lineWidth=Math.max(1,s/2);
+ for(const[room,d]of g.vents){const cx=(room.x*S+8)*s,cy=(room.y*S+8)*s;c.beginPath();if(d==='E'){c.moveTo(cx+4*s,cy);c.lineTo(cx+12*s,cy)}else{c.moveTo(cx,cy+4*s);c.lineTo(cx,cy+12*s)}c.stroke()}
+ c.setLineDash([]);
+ const mark=(room,fn)=>fn((room.x*S+8)*s,(room.y*S+8)*s,Math.max(3,s*2.2));
+ const dot=(col)=>(x,y,rad)=>{c.fillStyle=col;c.beginPath();c.arc(x,y,rad,0,7);c.fill();c.strokeStyle='#000';c.lineWidth=1;c.stroke()};
+ mark(g.dock,(x,y,rad)=>{c.fillStyle='#e8e2c8';c.fillRect(x-rad,y-rad,rad*2,rad*2)});
+ for(const p of g.pods)mark(p,dot('#7fe0ff'));
+ for(const n of g.nests)mark(n,(x,y,rad)=>dot('#d0305a')(x+rad*1.4,y-rad*1.4,rad*0.8));
+ if(g.vault)mark(g.vault,dot('#a66bff'));
+ if(g.quest)mark(g.quest,(x,y,rad)=>{c.save();c.translate(x,y);c.rotate(Math.PI/4);c.fillStyle='#ffb04a';c.fillRect(-rad,-rad,rad*2,rad*2);c.restore()});
+ for(const v of g.rooms.filter(x=>x.vend))mark(v,(x,y,rad)=>{c.fillStyle='#e8e2c8';c.fillRect(x-rad*1.8,y+rad*0.6,rad*0.7,rad*1.6)});
+}
+/* hulk sets: three hulks, 2-3 biomes each, together all three */
+function hulkSet(seed){const r=rng(seed*977+13);const b=shuffle(r,[...BIOMES]);
+ const sets=[[b[0],b[1]],[b[1],b[2]],r()<0.5?[...BIOMES]:[b[2],b[0]]];
+ return sets.map((biomes,i)=>({name:['Hulk A','Hulk B','Hulk C'][i],biomes:shuffle(r,biomes),seed:seed*31+i,w:5+Math.floor(r()*4),h:4+Math.floor(r()*3),threat:Math.floor(r()*70)}))}
+let hulks=[],chosen=0;
+const $=id=>document.getElementById(id);
+function opts(){return{seed:+$('seed').value,w:+$('w').value,h:+$('h').value,fill:+$('fill').value/100,loops:+$('loops').value/100,threat:+$('threat').value,biomes:hulks[chosen]?hulks[chosen].biomes:BIOMES}}
+function render(){
+ $('wOut').textContent=$('w').value;$('hOut').textContent=$('h').value;$('fOut').textContent=$('fill').value+'%';$('lOut').textContent=$('loops').value+'%';$('tOut').textContent=$('threat').value;
+ const o=opts(),g=generate(o);draw($('map'),g,Math.min(900,$('map').parentElement.clientWidth-24));
+ const far=Math.max(...g.pods.map(p=>g.dist.get(p)));
+ $('stats').innerHTML=`${g.TW} x ${g.TH} tiles, ${g.rooms.length} chunks<br>biomes: ${o.biomes.join(', ')}<br>pods: ${g.pods.length} (farthest ${far} rooms from the dock)<br>nests: ${g.nests.length}<br>vault: ${g.vault?'yes':'no dead end free'}<br>quest room: ${g.quest?'yes':'<span class="bad">no Industrial here</span>'}<br>vents: ${g.vents.length}<br><br>same seed, same level: change a number and back.`;
+}
+function renderHulks(){const box=$('hulks');box.innerHTML='';
+ const covered=new Set(hulks.flatMap(h=>h.biomes));const quest=hulks.some(h=>h.biomes.includes('industrial'));
+ hulks.forEach((h,i)=>{const b=document.createElement('button');b.type='button';b.className='hulk'+(i===chosen?' on':'');
+  const cv=document.createElement('canvas');const g=generate({seed:h.seed,w:h.w,h:h.h,fill:0.7,loops:0.2,threat:h.threat,biomes:h.biomes});draw(cv,g,220);
+  b.innerHTML=`<b>${h.name}</b> <span class="bi">${h.w}x${h.h} slots · threat ${h.threat}</span><br><span class="bi">${h.biomes.join(' + ')}</span>`;b.appendChild(cv);cv.style.marginTop='8px';
+  b.onclick=()=>{chosen=i;$('seed').value=h.seed;$('w').value=h.w;$('h').value=h.h;$('threat').value=h.threat;renderHulks();render()};box.appendChild(b)});
+ const p=document.createElement('p');p.className='small';p.style.gridColumn='1/-1';
+ p.innerHTML=`Every biome offered: <span class="${covered.size===3?'ok':'bad'}">${covered.size===3?'yes':'no'}</span> · flight recorder quest room (Industrial) offered: <span class="${quest?'ok':'bad'}">${quest?'yes':'no'}</span>`;box.appendChild(p)}
+function newSet(){const s=Math.floor(Math.random()*100000);hulks=hulkSet(s);chosen=0;const h=hulks[0];$('seed').value=h.seed;$('w').value=h.w;$('h').value=h.h;$('threat').value=h.threat;renderHulks();render()}
+for(const id of['seed','w','h','fill','loops','threat'])$(id).addEventListener('input',render);
+$('reroll').addEventListener('click',newSet);
+addEventListener('resize',render);
+hulks=hulkSet(7);chosen=0;{const h=hulks[0];$('seed').value=h.seed;$('w').value=h.w;$('h').value=h.h;$('threat').value=h.threat}
+renderHulks();render();
+</script>
+</body>
+</html>
