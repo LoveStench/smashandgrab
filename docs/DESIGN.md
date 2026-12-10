@@ -1,6 +1,6 @@
 # DESIGN.md (working title: TBD)
 
-Draft 23. Single source of truth for the design. Tags: [DECIDED] (owner said so), [PROPOSED] (Claude's lean, not yet approved), [OPEN] (unanswered; do not build on it).
+Draft 24. Single source of truth for the design. Tags: [DECIDED] (owner said so), [PROPOSED] (Claude's lean, not yet approved), [OPEN] (unanswered; do not build on it).
 
 ## 1. Pillars
 1. **Smash and grab.** Everything is quick. [DECIDED]
@@ -74,7 +74,7 @@ Draft 23. Single source of truth for the design. Tags: [DECIDED] (owner said so)
 
 ## 6. Death, loadouts, stakes
 - Death loses everything carried, including equipped weapons, armour and carried bits. [DECIDED] There is no safe pocket; the game is balanced to be more casual than Tarkov-style extraction, and a safe pocket can be added later by retooling the inventory screens.
-- **Balance goal:** combat must be satisfying, which needs real danger; balance as we go. It is a solo game, so deaths come only from enemies. [DECIDED] [PROPOSED] a dev-only run log (CSV) records outcome, death cause, threat percentage at death, oxygen left, loot value and run length.
+- **Balance goal:** combat must be satisfying, which needs real danger; balance as we go. It is a solo game, so deaths come only from enemies. [DECIDED] [PROPOSED] a dev-only run log (CSV) records outcome, death cause, threat percentage at death, oxygen left, loot value and run length. [DECIDED, close plan, Draft 24] Loot is two columns: `loot_value` is what you carried out (0 on a death) and `loot_lost` what a death took (bits plus item recycle value in both).
 - A **freebie kit** is always available: a locked loadout you cannot add to. If you survive with it, its contents become yours. [DECIDED]
 - The ship is free at base if lost. [DECIDED]
 - [PROPOSED] Permanent **unlocks** (upgrade trees) and carried **items** are separate systems, never mixed in code or save data.
@@ -112,7 +112,7 @@ Draft 23. Single source of truth for the design. Tags: [DECIDED] (owner said so)
 - [DECIDED, drops plan] **Nest payout is a fountain:** a destroyed nest's loot comes out in 3 waves 0.2 s apart, flung 1.6x as far as a normal burst, with an ivory ring and a `loot_jackpot` chime on top of `nest_destroyed`. Waves, spread and the extra cue are fields on the loot table, so any table can use them. **Spawned creatures drop like any other:** nest output, howler summons and the angered horde all roll their tables (the nest budget caps nest farming; staying in the horde for loot is the greed trap). **The loot burst sound plays only for drops that carry an item;** bits-only drops are silent and still glint, so the sound means "something worth a look".
 - Pick-up is automatic with a **magnet radius**: decently sized so it is not fiddly, small enough not to hoover up whole rooms. Gear can carry attributes that increase it, and power-ups can buff it briefly. [DECIDED] [DECIDED, Stage 3 plan] base radius 72 px (never below 32, capped at 192, all data); pieces bounce outward for 0.35 s before the magnet can take them, then fly straight at the player, speeding up to 600 px/s (always aimed at the player, so pieces never orbit; Stage 3 playtest fix); at most 500 item pieces on the ground, same-item stacks within 16 px merge, and at the cap the oldest common piece folds into bit pixels worth its recycle value (up to 8 pixels). Real levels have tighter rooms than the test level (§8), so the radius is tuned there, not in the open test halls.
 - **Carry space in the raid is unlimited.** There are no pick-up prompts, no backpack screen and no combat lock. [DECIDED]
-- [DECIDED, Stage 3 plan] The HUD shows **BITS** (spendable now) and **HAUL** (the recycle value of carried items, not bits; kit playtest); a rare or better pickup shows a 2 s toast with its rarity frame. The run end panel lists the haul on extraction or shows it lost on death. This is placeholder UI, kept as clean and readable as possible; proper UI design comes later. [DECIDED]
+- [DECIDED, Stage 3 plan] The HUD shows **BITS** (spendable now) and **HAUL** (the recycle value of carried items, not bits; kit playtest); a rare or better pickup shows a 2 s toast with its rarity frame. The run end panel lists the haul on extraction or shows it lost on death. [DECIDED, close plan, Draft 24] It shows bits and items apart, as the HUD does: on extraction "Bits", then the item count and their worth (recycle value) and up to four stacks; on death one red LOST line with the bits, item count and worth. This is placeholder UI, kept as clean and readable as possible; proper UI design comes later. [DECIDED]
 - [PROPOSED] A loot value number on the HUD rises as you collect. Common loot is bits or stackable materials; only gear, mods, blueprints, components, quest items and rare items are individual items.
 - Death loses everything carried. There is no safe pocket; the game is balanced to be more casual than Tarkov-style extraction. A safe pocket can be added later by retooling the inventory screens. [DECIDED]
 - Bits are spent in the raid at vending machines (ammo, grenades, power-ups) and on bit doors. There is no sell-everything button; the player always sees what they recycle. Carried bits are lost on death; bits taken home go into the bit pool at the mothership. [DECIDED]
@@ -169,6 +169,7 @@ Draft 23. Single source of truth for the design. Tags: [DECIDED] (owner said so)
 - Consumable caps; bulkhead HP and bash timings; mod slots and tags for buff matching; buff list; save format; palette and lighting.
 
 ## Changelog
+- Draft 24, Stage 3 close (2026-12-10): the run end panel shows bits and items apart with a red LOST line on death; the run log splits loot into `loot_value` (carried out, 0 on death) and `loot_lost`.
 - Draft 23, bits as prismatic pixels (2026-12-10): one square per bit, 4x4 game pixels, starting on a random colour and cycling the prismatic wheel every 3 s, pastel (first built 1x1 with fixed hues and a twinkle; changed after trying it); no merging; a cap of 1500 with double-size nuggets for folded value; the pickup tick becomes a rattle; the ivory bits fleck is gone.
 - Draft 22, kit and vending playtest (2026-12-10): ammo cap 350 and a full start (was 450 uncapped); ammo boxes wait on the ground while full; the HUD's HAUL counts items only, not bits (the run end panel and run log still total both).
 - Draft 21, vending machines (2026-12-10): prices 20/40/40, unlimited stock, hold-to-repeat timing, refusals at the kit cap, amber for unaffordable prices, three machines in the test level, bits spent in the run log.
