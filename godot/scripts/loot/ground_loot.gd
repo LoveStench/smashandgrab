@@ -1,13 +1,15 @@
 class_name GroundLoot
 extends RefCounted
 ## Loot lying in the raid, as packed arrays (one draw per layer, no node per
-## piece). A burst throws pieces outward; after bounce_seconds they rest and
-## the magnet may take them: a piece inside the radius is pulled in with
-## acceleration and collected at the player. Bits and same-item stacks that
-## land near a resting one merge into it. At ground_cap the oldest common
-## piece merges into the nearest bits pile so its value is kept. Pieces
-## never rest on gaps (they slide as walkers). Collections are reported in
-## the collected_* arrays; the caller applies them and clears them.
+## piece). Item pieces live here; bits are pixels in `grains` (BitGrains,
+## Draft 23), which bursts and step() hand on to. A burst throws pieces
+## outward; after bounce_seconds they rest and the magnet may take them: a
+## piece inside the radius is pulled in with acceleration and collected at
+## the player. Same-item stacks that land near a resting one merge into it.
+## At ground_cap the oldest common piece folds into bit pixels worth its
+## recycle value, so its value is kept. Pieces never rest on gaps (they slide
+## as walkers). Collections are reported in the collected_* arrays (bits in
+## grains.collected_value); the caller applies them and clears them.
 ## Pieces [0, moving) are bouncing or pulled and stepped every tick; pieces
 ## [moving, count) rest and are only scanned by the magnet, a quarter a tick.
 ## A fountain burst (waves above 1) holds its later waves in a small pending
@@ -37,6 +39,10 @@ var collected_ids := PackedStringArray()
 var collected_counts := PackedInt32Array()
 var collected_tiers := PackedByteArray()
 var collected_at := PackedVector2Array()
+## The bits on the ground, one pixel per bit.
+var grains: BitGrains
+## Microseconds the last step() spent on the bit pixels (perf probes).
+var grain_usec: int = 0
 ## Item ids the magnet leaves alone for now (ammo while the pool is full);
 ## a pulled piece of one drops back to rest where it is.
 var refused: Dictionary[String, bool] = { }
@@ -62,6 +68,7 @@ func _init(catalog: ItemCatalog, rules: LootRulesDef, rng_seed: int) -> void:
 	_rules = rules
 	_rng.seed = rng_seed
 	capacity = rules.ground_cap
+	grains = BitGrains.new(rules, rng_seed + 7)
 	positions.resize(capacity)
 	_velocities.resize(capacity)
 	item_ids.resize(capacity)
@@ -74,18 +81,14 @@ func _init(catalog: ItemCatalog, rules: LootRulesDef, rng_seed: int) -> void:
 	_born.resize(capacity)
 
 
-## Throws a drop out from `at`: bits as a few chips, one piece per item stack.
-## With `waves` above 1, piece k comes out in wave k % waves, one wave every
-## burst_wave_interval; `speed_scale` flings the pieces further.
+## Throws a drop out from `at`: one pixel per bit (into grains) and one
+## piece per item stack. With `waves` above 1, piece k comes out in wave
+## k % waves, one wave every burst_wave_interval; `speed_scale` flings the
+## pieces further.
 func burst(at: Vector2, drop: LootDrop, waves: int = 1, speed_scale: float = 1.0) -> void:
-	var ids := PackedStringArray()
-	var amounts := PackedInt32Array()
-	var chips: int = mini(drop.bits, _rules.bits_chips_max)
-	for k: int in chips:
-		ids.append(BITS)
-		amounts.append(drop.bits / chips + (1 if k < drop.bits % chips else 0))
-	ids.append_array(drop.ids)
-	amounts.append_array(drop.counts)
+	grains.burst(at, drop.bits, waves, speed_scale * _rules.grain_speed_scale)
+	var ids: PackedStringArray = drop.ids
+	var amounts: PackedInt32Array = drop.counts
 	var wave_count: int = maxi(waves, 1)
 	for k: int in ids.size():
 		var wave: int = k % wave_count
@@ -102,7 +105,8 @@ func pending_count() -> int:
 
 ## Adds one piece. With `bounce` it flies outward first (`speed_scale` times
 ## the usual speed); otherwise it lands at rest. Returns its index, the index
-## it merged into, or -1 if dropped.
+## it merged into, or -1 if dropped. Bits become `amount` pixels in grains
+## (and return -1).
 func add_piece(
 	at: Vector2,
 	item_id: String,
@@ -111,6 +115,9 @@ func add_piece(
 	speed_scale: float = 1.0,
 ) -> int:
 	if amount <= 0:
+		return -1
+	if item_id == BITS:
+		grains.add(at, amount, bounce, speed_scale * _rules.grain_speed_scale)
 		return -1
 	if not bounce:
 		var into: int = _merge_target(at, item_id)
@@ -164,6 +171,9 @@ func step(delta: float, grid: RoomGrid, player_pos: Vector2, magnet: float) -> v
 				continue
 		i += 1
 	_scan_magnet(player_pos, magnet * magnet)
+	var grain_start: int = Time.get_ticks_usec()
+	grains.step(delta, grid, player_pos, magnet)
+	grain_usec = Time.get_ticks_usec() - grain_start
 
 
 func _queue(at: Vector2, item_id: String, amount: int, speed_scale: float, delay: float) -> void:
@@ -269,64 +279,39 @@ func _collect(i: int) -> void:
 
 
 ## A resting piece of the same item within merge_radius that can take more
-## (stack limit), or -1. Only bits and stackable items merge.
+## (stack limit), or -1. Only stackable items merge.
 func _merge_target(at: Vector2, item_id: String, skip: int = -1) -> int:
 	var def: ItemDef = _catalog.item(item_id)
 	var stack: int = def.stack if def != null else 1
-	if item_id != BITS and stack <= 1:
+	if stack <= 1:
 		return -1
 	var reach_sq: float = _rules.merge_radius * _rules.merge_radius
 	for j: int in range(moving, count):
 		if j == skip or item_ids[j] != item_id:
 			continue
-		if (
-			positions[j].distance_squared_to(at) <= reach_sq
-			and (item_id == BITS or counts[j] < stack)
-		):
+		if (positions[j].distance_squared_to(at) <= reach_sq and counts[j] < stack):
 			return j
 	return -1
 
 
-## At the cap: merges the oldest common piece (items before bits piles) into
-## the nearest bits pile, as its value in bits. Returns false if no slot frees.
+## At the cap: folds the oldest resting common piece into bit pixels worth
+## its value. Returns false if no slot frees.
 func _make_room() -> bool:
-	var victim: int = _oldest_common(false)
-	if victim < 0:
-		victim = _oldest_common(true)
+	var victim: int = _oldest_common()
 	if victim < 0:
 		return false
 	var value: int = bits_value(item_ids[victim], counts[victim])
-	var pile: int = _nearest_bits(positions[victim], victim)
-	if pile < 0:
-		_set_piece(victim, positions[victim], BITS, value)
-		ages[victim] = _rules.bounce_seconds
-		return false
-	counts[pile] += value
+	grains.spill(positions[victim], value, _rules.grain_fold_pixels)
 	_swap_remove(victim)
 	return true
 
 
-## The oldest common piece that is (or with `bits` false, is not) a bits pile.
-func _oldest_common(bits: bool) -> int:
+func _oldest_common() -> int:
 	var victim: int = -1
 	for j: int in range(moving, count):
-		if tiers[j] != Rarity.COMMON or (item_ids[j] == BITS) != bits:
-			continue
-		if victim < 0 or _born[j] < _born[victim]:
+		if tiers[j] == Rarity.COMMON and (victim < 0 or _born[j] < _born[victim]):
 			victim = j
 	return victim
-
-
-func _nearest_bits(at: Vector2, skip: int) -> int:
-	var best: int = -1
-	var best_sq: float = INF
-	for j: int in range(moving, count):
-		if j != skip and item_ids[j] == BITS:
-			var d: float = positions[j].distance_squared_to(at)
-			if d < best_sq:
-				best = j
-				best_sq = d
-	return best
 
 
 ## What `amount` of an item is worth in bits when merged away (at least 1 each).

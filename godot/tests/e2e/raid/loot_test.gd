@@ -122,3 +122,30 @@ func test_loot_hud_haul_counts_items_not_bits() -> void:
 		await get_tree().process_frame
 	var items: int = GameData.catalog().item("gyro_core").recycle_bits * 2
 	assert_str(_level.hud().haul_text()).is_equal("BITS 30  HAUL %d" % items)
+
+
+func test_loot_pixels_brute_kill_counts_up_one_by_one() -> void:
+	await _start()
+	await _kill_brute_by_player()
+	var steps: int = 0
+	var last: int = _level.loot.haul.bits
+	for k: int in 120:
+		await _ticks(1)
+		var now: int = _level.loot.haul.bits
+		if now > last:
+			steps += 1
+		last = now
+	assert_int(_level.loot.haul.bits).is_greater_equal(GameData.catalog().table("brute").bits_min)
+	assert_int(steps).is_greater(1)
+	assert_array(_cues).contains([&"pickup_bits"])
+
+
+func test_loot_bit_pixels_are_drawn_under_the_item_loot() -> void:
+	await _start()
+	var at: Vector2 = RoomGrid.cell_center(Vector2i(20, 2))
+	_level.loot.ground.add_piece(at, "bits", 7)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var layer: LootLayer = _level.get_node("Loot")
+	assert_int(layer.grain_view().pixels_drawn()).is_equal(7)
+	assert_int(layer.grain_view().get_index()).is_less(layer.view().get_index())

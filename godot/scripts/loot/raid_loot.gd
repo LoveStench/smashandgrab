@@ -1,7 +1,8 @@
 class_name RaidLoot
 extends RefCounted
 ## One raid's loot, scene-free: rolls tables into bursts on the ground, runs
-## the magnet, and applies what the player picks up. Bits go to the haul;
+## the magnet, and applies what the player picks up. Bits (pixels on the
+## ground, one per bit) go to the haul;
 ## ammo, stims and grenades apply at once (run power); everything else is
 ## take-home loot in the haul. Pickup events feed the cues and the HUD toast;
 ## the caller clears them each tick. Only drops that carry an item raise a
@@ -70,6 +71,16 @@ func step(delta: float, grid: RoomGrid, player_pos: Vector2) -> void:
 	for k: int in ground.collected_ids.size():
 		_apply(ground.collected_ids[k], ground.collected_counts[k], ground.collected_at[k])
 	ground.clear_collected()
+	_collect_bits(ground.grains)
+
+
+## Bit pixels that reached the player this tick: their bits go to the haul,
+## and one pickup_bits event per tick (a stream of pixels makes a rattle).
+func _collect_bits(grains: BitGrains) -> void:
+	if grains.collected_value > 0:
+		haul.add_bits(grains.collected_value)
+		picked_bits.append(grains.collected_at)
+	grains.clear_collected()
 
 
 ## While the ammo pool is full the magnet leaves ammo on the ground, so it

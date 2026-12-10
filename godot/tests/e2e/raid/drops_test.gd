@@ -73,13 +73,9 @@ func _kill(creature: String) -> void:
 	await _ticks(2)
 
 
+## Bits on the ground: pixels, one per bit (Draft 23), pending waves included.
 func _ground_bits() -> int:
-	var ground: GroundLoot = _level.loot.ground
-	var total: int = 0
-	for i: int in ground.count:
-		if ground.item_ids[i] == GroundLoot.BITS:
-			total += ground.counts[i]
-	return total
+	return _level.loot.ground.grains.total_value()
 
 
 func _ground_items() -> int:

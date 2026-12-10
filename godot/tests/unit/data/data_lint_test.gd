@@ -188,3 +188,15 @@ func test_lint_container_missing_sprite_is_reported() -> void:
 
 func test_lint_player_starting_ammo_above_the_cap_is_reported() -> void:
 	assert_str(_fixture_errors()).contains("starting_ammo 1 is above ammo_cap 0")
+
+
+func test_lint_loot_rules_grain_cap_below_one_is_reported() -> void:
+	assert_str(_fixture_errors()).contains("field 'grain_cap' must be at least 1")
+
+
+func test_lint_loot_rules_grain_saturation_above_one_is_reported() -> void:
+	assert_str(_fixture_errors()).contains("field 'grain_saturation' must be at most 1")
+
+
+func test_lint_loot_rules_stale_bits_chips_max_is_reported() -> void:
+	assert_str(_fixture_errors()).contains("unknown field 'bits_chips_max'")

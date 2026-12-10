@@ -39,7 +39,6 @@ const LIFETIMES := {
 	&"stim_use": 0.6,
 	&"kit_deny": 0.3,
 	&"grenade_blast": 0.4,
-	&"pickup_bits": 0.12,
 	&"pickup_power": 0.2,
 	&"pickup_item": 0.2,
 	&"pickup_rare": 0.4,
@@ -253,11 +252,6 @@ func _draw_loot(id: StringName, at: Vector2, t: float) -> bool:
 			draw_arc(at, 8.0 + 22.0 * t, 0.0, TAU, 20, LOOT_IVORY * fade, 2.0)
 		&"loot_jackpot":
 			_draw_jackpot(at, t, fade)
-		&"pickup_bits":
-			draw_rect(
-				Rect2(at - Vector2(1, 1) - Vector2(0, 6.0 * t), Vector2(2, 2)),
-				LOOT_IVORY * fade,
-			)
 		&"pickup_power", &"pickup_item":
 			draw_arc(at, 4.0 + 8.0 * t, 0.0, TAU, 12, RING * fade, 1.5)
 		&"pickup_rare":

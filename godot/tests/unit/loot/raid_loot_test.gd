@@ -27,7 +27,9 @@ func _pick(item_id: String, amount: int) -> void:
 func test_raid_loot_bits_go_to_the_haul() -> void:
 	_pick("bits", 7)
 	assert_int(_loot.haul.bits).is_equal(7)
-	assert_int(_loot.picked_bits.size()).is_equal(1)
+	# Bits are pixels now (Draft 23): they arrive over a few ticks, with at most
+	# one pickup event per tick, so never more events than pixels.
+	assert_int(_loot.picked_bits.size()).is_between(1, 7)
 
 
 func test_raid_loot_ammo_box_fills_the_pool_not_the_haul() -> void:
@@ -145,7 +147,8 @@ func test_raid_loot_bits_only_drop_raises_no_burst() -> void:
 	var loot: RaidLoot = _with_table({ "roll_chance": 0.0 })
 	var drop: LootDrop = loot.drop_from("t", SPOT, 0.0)
 	assert_int(drop.bits).is_equal(2)
-	assert_int(loot.ground.count).is_greater(0)
+	# Bits land as pixels, one per bit (Draft 23).
+	assert_int(loot.ground.grains.count).is_equal(2)
 	assert_int(loot.bursts.size()).is_equal(0)
 
 

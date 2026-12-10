@@ -125,6 +125,35 @@ func test_raid_level_loot_screenshot_saved() -> void:
 	assert_bool(FileAccess.file_exists(path)).is_true()
 
 
+## Bits as pixels (Draft 23): a nest fountain settling out of reach, a
+## brute's and a crate's worth of pixels, two folded 2x2 nuggets, and a
+## pile inside the magnet streaming into the player.
+func test_raid_level_bit_pixels_screenshot_saved() -> void:
+	var path: String = _out("raid_level_bit_pixels_1080p.png")
+	await _capture(
+		SIZES["1080p"],
+		_level(
+			func(level: RaidLevel) -> void:
+				var at: Vector2 = RoomGrid.cell_center(Vector2i(28, 26))
+				level.player.position = at
+				var grains: BitGrains = level.loot.ground.grains
+				level.loot.drop_from("nest", at + Vector2(150, -40), 60.0)
+				grains.burst(at + Vector2(-140, -60), 9)
+				grains.burst(at + Vector2(-120, 70), 6)
+				grains.spill(at + Vector2(100, 90), 6, 2)
+				for i: int in 24:
+					level._physics_process(1.0 / 60.0)
+				grains.burst(at + Vector2(50, 10), 14)
+				for i: int in 30:
+					level._physics_process(1.0 / 60.0)
+				for i: int in 3:
+					level._process(1.0 / 60.0),
+		),
+		path,
+	)
+	assert_bool(FileAccess.file_exists(path)).is_true()
+
+
 ## Hall cover: a crate cluster, one just broken (debris and loot in the
 ## air), one chipped; lockers and crates elsewhere stay out of frame.
 func test_raid_level_containers_screenshot_saved() -> void:
