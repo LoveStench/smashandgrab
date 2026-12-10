@@ -79,6 +79,11 @@ func _recipes() -> Dictionary:
 			return _mix(_whoosh(0.35, 0.9, 0.3), _delay(_sweep(0.4, 300, 700, 0.25), 0.05)),
 		"kit_deny": func() -> PackedFloat32Array:
 			return _concat([_square(0.05, 220, 0.03), _silence(0.03), _square(0.07, 165, 0.04)]),
+		"vend_buy": func() -> PackedFloat32Array:
+			return _mix(
+				_concat([_sweep(0.12, 160, 90, 0.06), _silence(0.02)]),
+				_delay(_concat([_square(0.03, 2400, 0.015), _square(0.04, 3000, 0.02)]), 0.08),
+			),
 		"grenade_throw": func() -> PackedFloat32Array:
 			return _mix(_whoosh(0.2, 0.4, 0.8), _square(0.02, 900, 0.01)),
 		"grenade_blast": func() -> PackedFloat32Array:

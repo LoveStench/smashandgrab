@@ -123,6 +123,7 @@ var loot: RaidLoot
 var consumables: Consumables
 ## Stims and grenades (Q and G); consumables is its carried counts.
 var kit: RaidKit
+var vending: Vending
 var sim_usec: int = 0
 var frame_sim_usec: int = 0
 var view_usec: int = 0
@@ -159,6 +160,8 @@ var _haul_at_end: int = 0
 @onready var _gibs: GibView = $Gibs
 @onready var _loot_layer: LootLayer = $Loot
 @onready var tuning: TuningPanel = $Tuning
+
+var _vending_view: VendingView
 
 
 func _ready() -> void:
@@ -247,6 +250,7 @@ func _physics_process(delta: float) -> void:
 	_step_enemies(delta)
 	projectiles.step(delta, grid, swarm)
 	_step_kit(delta)
+	_tick_vending(delta)
 	profiler.lap("sim_projectiles")
 	if not player.state.is_dead():
 		var loot_start: int = Time.get_ticks_usec()
@@ -281,6 +285,7 @@ func _process(delta: float) -> void:
 	_howler_view.sync(swarm, delta)
 	profiler.lap("view_howler")
 	_bulkhead_view.sync(bulkheads, bulkheads.nearest(player.position, raid_def.bulkhead_reach))
+	_vending_view.sync(loot.haul.bits, _vending_in_reach())
 	_pod_view.sync(run.pods, raid_def.pod_radius, delta)
 	_container_view.sync(delta)
 	_step_gore(delta)
@@ -327,9 +332,19 @@ func _build_sims() -> void:
 	containers = Containers.new(grid, layout.container_cells, _container_defs())
 	for problem: String in containers.problems:
 		push_warning("containers: " + problem)
+	vending = Vending.new(grid, layout.vending_cells, _vending_defs())
+	for problem: String in vending.problems:
+		push_warning("vending: " + problem)
 	run = RaidRun.new(raid_def, layout.pods, rng_seed)
 	fields = FieldPair.new(grid, raid_def.field_box())
 	fields.build_now(RoomGrid.world_to_cell(layout.player_start))
+
+
+func _vending_defs() -> Dictionary:
+	var defs: Dictionary = { }
+	for id: String in layout.used_vending_ids():
+		defs[id] = GameData.vending(id)
+	return defs
 
 
 func _container_defs() -> Dictionary:
@@ -350,6 +365,11 @@ func _setup_loot() -> void:
 	add_child(grenade_view)
 	move_child(grenade_view, _effects.get_index())
 	grenade_view.grenades = kit.grenades
+	_vending_view = VendingView.new()
+	_vending_view.name = "Vending"
+	add_child(_vending_view)
+	move_child(_vending_view, _container_view.get_index() + 1)
+	_vending_view.setup(vending)
 	loot.armament = player.armament
 	loot.consumables = consumables
 	_loot_layer.setup(loot, _hud)
@@ -579,6 +599,21 @@ func _shoot_containers() -> void:
 			CueBus.play(&"bullet_wall", at)
 
 
+## E (held or pressed) buys from the machine in reach; each purchase or
+## refusal plays its cue at the machine.
+func _tick_vending(delta: float) -> void:
+	var i: int = -1
+	if not _ended and not player.state.is_dead():
+		i = vending.in_reach(player.position, raid_def.vend_reach)
+	var held: bool = i >= 0 and Input.is_action_pressed("interact")
+	if not vending.want_buy(held, delta, raid_def.vend_repeat_delay, raid_def.vend_repeat_interval):
+		return
+	var def: VendingDef = vending.def_of(i)
+	var result: StringName = loot.buy(def.item, def.price)
+	CueBus.play(&"vend_buy" if result == RaidLoot.BOUGHT else &"kit_deny", vending.centre(i))
+	player.refresh_status()
+
+
 ## Steps grenades in the air; each one bursting hurts enemies, the player
 ## (if in reach) and containers, with the bloater's blast rules.
 func _step_kit(delta: float) -> void:
@@ -665,6 +700,13 @@ func _emit_raid_cues() -> void:
 		CueBus.play(&"oxygen_low", player.position)
 
 
+## The machine showing the E prompt, or -1 (none once the raid is over).
+func _vending_in_reach() -> int:
+	if _ended or player.state.is_dead():
+		return -1
+	return vending.in_reach(player.position, raid_def.vend_reach)
+
+
 func _update_hud() -> void:
 	_hud.set_kit(consumables.stims, consumables.grenades)
 	_hud.set_threat(run.threat.value, raid_def.threat_warning, raid_def.threat_angered)
@@ -710,7 +752,7 @@ func _check_end() -> void:
 		_haul_at_end = loot.haul_value()
 	_hud.show_run_end(RunSummary.text(run, loot.haul, loot.catalog, _haul_at_end))
 	if write_run_log and OS.is_debug_build():
-		RunLog.append(run.log_row(_haul_at_end, player.armament))
+		RunLog.append(run.log_row(_haul_at_end, player.armament, loot.bits_spent))
 	run_ended.emit(run.outcome)
 
 

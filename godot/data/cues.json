@@ -287,6 +287,12 @@
 		"max_voices": 1,
 		"min_interval": 0.3
 	},
+	"vend_buy": {
+		"stream": "res://assets/audio/raid/vend_buy.wav",
+		"volume_db": -5,
+		"max_voices": 1,
+		"min_interval": 0.08
+	},
 	"stim_use": {
 		"stream": "res://assets/audio/raid/stim_use.wav",
 		"volume_db": -4,

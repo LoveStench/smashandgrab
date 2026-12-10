@@ -69,3 +69,10 @@ func test_run_log_row_carries_ammo_from_the_armament() -> void:
 	assert_int(row["ammo_spent"]).is_equal(armament.ammo_spent)
 	assert_int(row["ammo_found"]).is_equal(60)
 	assert_int(row["ammo_left"]).is_equal(armament.ammo)
+
+
+func test_run_log_row_carries_bits_spent() -> void:
+	var pods: Array[Vector2] = [Vector2(100, 100)]
+	var row: Dictionary = RaidRun.new(GameData.raid(), pods, 1).log_row(0, null, 60)
+	assert_bool(RunLog.COLUMNS.has("bits_spent")).is_true()
+	assert_int(row["bits_spent"]).is_equal(60)

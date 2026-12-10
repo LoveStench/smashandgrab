@@ -187,6 +187,34 @@ func test_raid_level_kit_screenshot_saved() -> void:
 	assert_bool(FileAccess.file_exists(path)).is_true()
 
 
+## Three machines (ammo, stim, grenade) with 30 bits: ammo affordable with
+## the E prompt, stims and grenades dimmed with amber prices.
+func test_raid_level_vending_screenshot_saved() -> void:
+	var rows: Array[String] = []
+	for y: int in 9:
+		var row: String = ""
+		for x: int in 30:
+			if x == 0 or y == 0 or x == 29 or y == 8:
+				row += "#"
+			elif Vector2i(x, y) == Vector2i(5, 4):
+				row += "P"
+			elif x in [6, 12, 18] and y in [3, 4]:
+				row += { 6: "A", 12: "H", 18: "G" }[x]
+			else:
+				row += "."
+		rows.append(row)
+	for size: String in ["1080p", "1440p"]:
+		var path: String = _out("raid_level_vending_%s.png" % size)
+		var level: RaidLevel = _level(
+			func(lvl: RaidLevel) -> void:
+				lvl.loot.haul.add_bits(30)
+				lvl._process(1.0 / 60.0),
+		)
+		level.rows_override = PackedStringArray(rows)
+		await _capture(SIZES[size], level, path)
+		assert_bool(FileAccess.file_exists(path)).is_true()
+
+
 func test_raid_level_roster_screenshot_saved() -> void:
 	var rows: Array[String] = []
 	for y: int in 17:

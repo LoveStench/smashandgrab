@@ -74,7 +74,7 @@ func died(death_cause: String) -> void:
 
 ## The dev run log row for this raid; ammo columns come from `armament`
 ## (zeros without one).
-func log_row(loot_value: int = 0, armament: Armament = null) -> Dictionary:
+func log_row(loot_value: int = 0, armament: Armament = null, bits_spent: int = 0) -> Dictionary:
 	return {
 		"finished_at": Time.get_datetime_string_from_system(),
 		"outcome": outcome,
@@ -87,4 +87,5 @@ func log_row(loot_value: int = 0, armament: Armament = null) -> Dictionary:
 		"ammo_spent": armament.ammo_spent if armament != null else 0,
 		"ammo_found": armament.ammo_found if armament != null else 0,
 		"ammo_left": armament.ammo if armament != null else 0,
+		"bits_spent": bits_spent,
 	}
