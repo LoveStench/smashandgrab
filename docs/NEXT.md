@@ -1,6 +1,6 @@
 # This is what you need to do next
 
-Written 2026-12-10, at the end of Stage 3 step 9 (vending machines). Branch `stage/03-loot`, last commit before this note `ac4e16c`. Everything is committed and pushed; nothing is on `main` beyond the first half of Stage 3.
+Written 2026-12-10, after the kit and vending playtest fixes (Draft 22) and bits as prismatic pixels (Draft 23). Branch `stage/03-loot`. Nothing is on `main` beyond the first half of Stage 3.
 
 ## 1. Set up on the other PC
 
@@ -17,35 +17,18 @@ $env:GODOT_BIN = "$HOME\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_
 Builds are gitignored, so make the playtest build on that PC:
 
 ```powershell
-cd godot
-& $env:GODOT_BIN --headless --path . --export-release Windows ../build/windows/Game.exe
+& $env:GODOT_BIN --headless --path godot --export-release Windows ../build/windows/Game.exe
 ```
 
-Optional sanity check (from `godot/`): `.\addons\gdUnit4\runtest.cmd -a res://tests/unit -a res://tests/e2e --ignoreHeadlessMode --headless` should report 810 test cases, 0 failures.
+Optional sanity check (from `godot/`): `.\addons\gdUnit4\runtest.cmd -a res://tests/unit -a res://tests/e2e --ignoreHeadlessMode --headless` should report 859 test cases, 0 failures.
 
-## 2. Playtest (one session covers steps 8 and 9)
+## 2. Things to look at in the build
 
-Run `build/windows/Game.exe` and play the test level a few times. Things to try:
+- **Ammo cap:** you start full at 350 and can't carry more. At the cap, ammo boxes stay on the ground and the ammo machine refuses (deny click). Both numbers are in `godot/data/player.json`.
+- **HAUL** on the HUD is now the value of carried items only; BITS is the bits.
+- **Bits are pixels:** one pastel pixel per bit, fixed colours with an occasional white twinkle. Check they read at your screen size, that piles don't get confused with your shots or enemy fire, and whether the spread (`grain_speed_scale` 1.3 in `godot/data/loot_rules.json`) feels right.
 
-- **Finite ammo:** you start with 450 rounds. Running dry switches to the revolver; an ammo box switches back.
-- **Stims (Q):** heal 40 over 1 s. Refused (deny click) at full health, while one is healing, or with none.
-- **Grenades (G):** land at the cursor (max 224 px), burst after 1 s, 72 px radius, 120 to enemies, **30 to you**, and break crates.
-- **Vending machines (E):** ammo in the dock by the start, stims in the hall beside the first bulkhead, grenades in the south-west room by pod B. Ammo box 20 bits, stim 40, grenade 40. Hold E to keep buying. Short of bits or at the cap of 5 gives the deny click.
-- Start kit is 2 stims and 2 grenades.
-
-Questions to answer:
-
-1. Does ammo run out too soon, too late or about right? The dev run log (`ammo_spent`, `ammo_found`, `ammo_left`, `bits_spent` columns) records each run, so a few runs give real numbers.
-2. Are the prices right? Did you buy things, and did it feel like a real choice against what you take home?
-3. Is the grenade's self-damage (30) fair, and is the throw readable?
-4. Are the machines easy to spot and read (price, E prompt, the amber "can't afford" state)?
-5. Anything else that felt off.
-
-## 3. Then tell Claude
-
-Paste your notes and say "playtest notes for kit and vending". Claude fixes what comes out of them first, then does step 10.
-
-## 4. Step 10: close Stage 3
+## 3. Step 10: close Stage 3
 
 From the plan (`docs/plans/stage-03-plan.html`):
 
@@ -58,6 +41,6 @@ From the plan (`docs/plans/stage-03-plan.html`):
 
 ## Where things are
 
-- Plans: `docs/plans/stage-03-plan.html` (whole stage), `stage-03-kit-plan.html`, `stage-03-vending-plan.html`
-- Design: `docs/DESIGN.md` Draft 21; history in `docs/changelog.md`
+- Plans: `docs/plans/stage-03-plan.html` (whole stage), `stage-03-kit-plan.html`, `stage-03-vending-plan.html`, `stage-03-bit-pixels-plan.html`
+- Design: `docs/DESIGN.md` Draft 23; history in `docs/changelog.md`
 - Perf notes: `docs/performance.md` (the laptop's raid probes can miss by a few percent depending on its thermal state)
