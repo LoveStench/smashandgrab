@@ -1,0 +1,22 @@
+{
+	"id": "science",
+	"name": "Science",
+	"status": "implemented",
+	"floor_tint": "e4f4ff",
+	"wall_tint": "bcd4e4",
+	"sleepers": [
+		"swarmer",
+		"swarmer",
+		"swarmer",
+		"swarmer",
+		"swarmer",
+		"drifter",
+		"drifter",
+		"drifter",
+		"spitter",
+		"spitter",
+		"lasso",
+		"howler"
+	],
+	"nest_weight": 1
+}

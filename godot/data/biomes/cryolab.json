@@ -1,0 +1,11 @@
+{
+	"id": "cryolab",
+	"name": "Broken cryolab",
+	"status": "planned",
+	"floor_tint": "d0e8f8",
+	"wall_tint": "a0b8d0",
+	"sleepers": [
+		"swarmer"
+	],
+	"nest_weight": 1
+}

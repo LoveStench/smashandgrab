@@ -1,0 +1,21 @@
+{
+	"id": "industrial",
+	"name": "Industrial",
+	"status": "implemented",
+	"floor_tint": "b8b2a4",
+	"wall_tint": "8c8678",
+	"sleepers": [
+		"swarmer",
+		"swarmer",
+		"swarmer",
+		"swarmer",
+		"swarmer",
+		"swarmer",
+		"spitter",
+		"spitter",
+		"brute",
+		"bloater",
+		"drifter"
+	],
+	"nest_weight": 1
+}

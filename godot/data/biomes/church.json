@@ -1,0 +1,11 @@
+{
+	"id": "church",
+	"name": "Church",
+	"status": "planned",
+	"floor_tint": "e8dcc0",
+	"wall_tint": "b8a890",
+	"sleepers": [
+		"swarmer"
+	],
+	"nest_weight": 1
+}

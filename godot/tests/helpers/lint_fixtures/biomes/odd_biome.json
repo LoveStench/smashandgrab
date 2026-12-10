@@ -1,0 +1,9 @@
+{
+	"id": "odd_biome",
+	"name": "Odd",
+	"status": "implemented",
+	"floor_tint": "ffffff",
+	"wall_tint": "ffffff",
+	"sleepers": ["nobody"],
+	"nest_weight": 1
+}

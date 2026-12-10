@@ -1,0 +1,11 @@
+{
+	"id": "biodome",
+	"name": "Biodome",
+	"status": "planned",
+	"floor_tint": "c8e0b0",
+	"wall_tint": "98b088",
+	"sleepers": [
+		"swarmer"
+	],
+	"nest_weight": 1
+}

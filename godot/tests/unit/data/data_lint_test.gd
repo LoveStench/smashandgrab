@@ -200,3 +200,21 @@ func test_lint_loot_rules_grain_saturation_above_one_is_reported() -> void:
 
 func test_lint_loot_rules_stale_bits_chips_max_is_reported() -> void:
 	assert_str(_fixture_errors()).contains("unknown field 'bits_chips_max'")
+
+
+func test_lint_chunk_open_edge_without_door_is_reported() -> void:
+	assert_str(_fixture_errors()).contains("open_edge.json: edge cell (0, 7) must be wall")
+
+
+func test_lint_biome_sleeper_without_enemy_file_is_reported() -> void:
+	assert_str(_fixture_errors()).contains("odd_biome.json: sleeper 'nobody' has no enemy file")
+
+
+func test_lint_quest_item_not_a_story_item_is_reported() -> void:
+	assert_str(_fixture_errors()).contains(
+		"wrong_item.json: item 'lonely_part' must be a quest_story item"
+	)
+
+
+func test_lint_implemented_biome_without_chunks_is_reported() -> void:
+	assert_str(_fixture_errors()).contains("biome 'odd_biome' has no a four-door pod chunk")

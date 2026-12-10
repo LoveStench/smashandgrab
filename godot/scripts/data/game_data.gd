@@ -92,3 +92,13 @@ static func catalog() -> ItemCatalog:
 	if not errors.is_empty():
 		push_error("\n".join(errors))
 	return loaded
+
+
+## Chunks, biomes, quests and generator numbers (Stage 4). Files are checked
+## by the lint; read errors are pushed here.
+static func level_content() -> LevelContent:
+	var errors := PackedStringArray()
+	var loaded: LevelContent = LevelContent.load_from(ROOT.trim_suffix("/"), errors)
+	if not errors.is_empty():
+		push_error("\n".join(errors))
+	return loaded
