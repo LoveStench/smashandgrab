@@ -235,3 +235,61 @@ func test_raid_loot_buy_take_home_or_unknown_item_is_refused() -> void:
 	assert_str(String(_loot.buy("no_such_item", 10))).is_equal(String(RaidLoot.FULL))
 	assert_str(String(_loot.buy("bits", 10))).is_equal(String(RaidLoot.FULL))
 	assert_int(_loot.haul.bits).is_equal(500)
+
+
+func _fill_ammo() -> void:
+	_loot.armament = Armament.new(
+		TestDefs.weapon(),
+		TestDefs.weapon({ "id": "side", "ammo_per_shot": 0 }),
+		350,
+		350,
+	)
+
+
+func _steps(count: int) -> void:
+	for k: int in count:
+		_loot.step(TICK, _grid, SPOT)
+
+
+func test_raid_loot_ammo_box_stays_on_the_ground_while_full() -> void:
+	_fill_ammo()
+	_pick("ammo_box", 1)
+	assert_int(_loot.ground.count).is_equal(1)
+	assert_int(_loot.armament.ammo).is_equal(350)
+	assert_int(_loot.picked_power.size()).is_equal(0)
+
+
+func test_raid_loot_ammo_box_is_taken_once_there_is_room() -> void:
+	_fill_ammo()
+	_pick("ammo_box", 1)
+	_loot.armament.ammo = 300
+	_steps(60)
+	assert_int(_loot.ground.count).is_equal(0)
+	assert_int(_loot.armament.ammo).is_equal(350)
+
+
+func test_raid_loot_full_ammo_still_takes_other_loot() -> void:
+	_fill_ammo()
+	_pick("scrap_plating", 2)
+	assert_int(_loot.haul.items["scrap_plating"]).is_equal(2)
+
+
+func test_raid_loot_buy_ammo_when_full_is_refused_and_spends_nothing() -> void:
+	_fill_ammo()
+	_loot.haul.add_bits(50)
+	assert_str(String(_loot.buy("ammo_box", 20))).is_equal(String(RaidLoot.FULL))
+	assert_int(_loot.haul.bits).is_equal(50)
+	assert_int(_loot.bits_spent).is_equal(0)
+
+
+func test_raid_haul_item_value_leaves_bits_out() -> void:
+	_loot.haul.add_bits(10)
+	_loot.haul.add_item("gyro_core", 2)
+	var items: int = _loot.catalog.item("gyro_core").recycle_bits * 2
+	assert_int(_loot.haul.item_value(_loot.catalog)).is_equal(items)
+	assert_int(_loot.haul_value()).is_equal(10 + items)
+
+
+func test_raid_haul_item_value_of_bits_only_is_zero() -> void:
+	_loot.haul.add_bits(25)
+	assert_int(_loot.haul.item_value(_loot.catalog)).is_equal(0)

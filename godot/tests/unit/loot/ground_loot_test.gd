@@ -292,3 +292,40 @@ func test_ground_loot_speed_scale_flings_pieces_further() -> void:
 		near.step(TICK, _grid, FAR, 72.0)
 		far.step(TICK, _grid, FAR, 72.0)
 	assert_float(_mean_distance(far, SPOT)).is_greater(_mean_distance(near, SPOT) * 1.5)
+
+
+func test_ground_loot_refused_item_is_not_pulled() -> void:
+	_loot.refused = { "scrap": true }
+	_loot.add_piece(SPOT, "scrap", 1)
+	_run(1.0, SPOT)
+	assert_int(_loot.count).is_equal(1)
+	assert_int(_loot.collected_ids.size()).is_equal(0)
+
+
+func test_ground_loot_refusal_leaves_other_items_pulled() -> void:
+	_loot.refused = { "scrap": true }
+	_loot.add_piece(SPOT, "gun", 1)
+	_run(1.0, SPOT)
+	assert_array(Array(_loot.collected_ids)).is_equal(["gun"])
+
+
+func test_ground_loot_refused_while_pulled_drops_back_to_rest() -> void:
+	_loot.add_piece(SPOT + Vector2(60, 0), "scrap", 1)
+	_run(0.1, SPOT)
+	assert_int(_loot.moving).is_equal(1)
+	_loot.refused = { "scrap": true }
+	var at: Vector2 = _loot.positions[0]
+	_run(1.0, SPOT)
+	assert_int(_loot.moving).is_equal(0)
+	assert_int(_loot.pulled[0]).is_equal(0)
+	assert_vector(_loot.positions[0]).is_equal(at)
+	assert_int(_loot.collected_ids.size()).is_equal(0)
+
+
+func test_ground_loot_cleared_refusal_pulls_again() -> void:
+	_loot.refused = { "scrap": true }
+	_loot.add_piece(SPOT, "scrap", 1)
+	_run(0.5, SPOT)
+	_loot.refused = { }
+	_run(0.5, SPOT)
+	assert_int(_loot.count).is_equal(0)

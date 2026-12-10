@@ -148,3 +148,17 @@ func test_kit_g_with_none_left_is_refused() -> void:
 	await _press("grenade")
 	assert_array(_cues).contains([&"kit_deny"])
 	assert_int(_level.kit.grenades.count()).is_equal(0)
+
+
+func test_kit_full_ammo_leaves_an_ammo_box_on_the_ground() -> void:
+	await _start()
+	var full: int = GameData.player().ammo_cap
+	assert_int(_level.player.armament.ammo).is_equal(full)
+	_level.loot.ground.add_piece(_level.player.position + Vector2(24, 0), "ammo_box", 1)
+	await _ticks(30)
+	assert_int(_level.loot.ground.count).is_equal(1)
+	assert_int(_level.player.armament.ammo).is_equal(full)
+	_level.player.armament.ammo = full - 100
+	await _ticks(30)
+	assert_int(_level.loot.ground.count).is_equal(0)
+	assert_array(_cues).contains([&"pickup_power"])

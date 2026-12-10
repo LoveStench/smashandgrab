@@ -40,7 +40,8 @@ func set_weapon(weapon_name: String, ammo: int, on_sidearm: bool) -> void:
 	_weapon.text = "%s  %s" % [weapon_name.to_upper(), "INF" if infinite else str(ammo)]
 
 
-## Carried bits (spendable now) and the haul's total value.
+## Carried bits (spendable now) and the recycle value of carried items
+## (HAUL leaves bits out, kit playtest).
 func set_haul(bits: int, value: int) -> void:
 	_bits.visible = true
 	_haul.visible = true

@@ -52,6 +52,8 @@ func _start(bits: int) -> void:
 	_level.restart_on_interact = false
 	_runner = scene_runner(_level)
 	await _ticks(2)
+	# A raid starts with a full ammo pool (kit playtest cap); leave room to buy.
+	_level.player.armament.ammo = 100
 	_level.loot.haul.add_bits(bits)
 
 

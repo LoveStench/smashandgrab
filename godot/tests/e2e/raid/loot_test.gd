@@ -112,3 +112,13 @@ func test_loot_extraction_lists_the_haul() -> void:
 	_level.player.position = RoomGrid.cell_center(Vector2i(25, 2))
 	await _ticks(roundi((_level.raid_def.pod_seconds + 0.5) * 60.0))
 	assert_str(_level.hud().run_end_text()).contains("Gyro core x2")
+
+
+func test_loot_hud_haul_counts_items_not_bits() -> void:
+	await _start()
+	_level.loot.haul.add_bits(30)
+	_level.loot.haul.add_item("gyro_core", 2)
+	for i: int in 3:
+		await get_tree().process_frame
+	var items: int = GameData.catalog().item("gyro_core").recycle_bits * 2
+	assert_str(_level.hud().haul_text()).is_equal("BITS 30  HAUL %d" % items)

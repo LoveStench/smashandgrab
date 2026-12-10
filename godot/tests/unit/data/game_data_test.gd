@@ -85,3 +85,9 @@ func test_game_data_locker_is_two_cells_tall() -> void:
 	var locker: ContainerDef = GameData.container("locker")
 	assert_that(locker.footprint()).is_equal(Vector2i(1, 2))
 	assert_float(locker.hp).is_greater(GameData.container("crate").hp)
+
+
+func test_game_data_player_starts_within_the_ammo_cap() -> void:
+	var def: PlayerDef = GameData.player()
+	assert_int(def.ammo_cap).is_greater(0)
+	assert_int(def.starting_ammo).is_less_equal(def.ammo_cap)

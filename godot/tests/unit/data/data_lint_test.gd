@@ -184,3 +184,7 @@ func test_lint_container_zero_hp_is_reported() -> void:
 
 func test_lint_container_missing_sprite_is_reported() -> void:
 	assert_str(_fixture_errors()).contains("bad_crate.json: sprite res://nope.png does not exist")
+
+
+func test_lint_player_starting_ammo_above_the_cap_is_reported() -> void:
+	assert_str(_fixture_errors()).contains("starting_ammo 1 is above ammo_cap 0")

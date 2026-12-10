@@ -43,6 +43,7 @@ func setup(def: PlayerDef, spawn_at: Vector2, rng_seed: int) -> void:
 		GameData.weapon(def.primary_weapon),
 		GameData.weapon(def.sidearm),
 		def.starting_ammo,
+		def.ammo_cap,
 	)
 	melee = MeleeAttack.new(GameData.melee(def.melee))
 	_rng.seed = rng_seed

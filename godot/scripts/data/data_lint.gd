@@ -33,6 +33,7 @@ static func _lint_file(root: String, path: String, errors: PackedStringArray) ->
 	if relative == "player.json":
 		_add(errors, path, DataSchema.validate(data, PlayerDef.SCHEMA))
 		_check_player_refs(root, path, data, errors)
+		_check_player_ammo(path, data, errors)
 	elif relative == "feel.json":
 		_add(errors, path, DataSchema.validate(data, FeelDef.SCHEMA))
 	elif relative == "raid.json":
@@ -80,6 +81,14 @@ static func _check_player_refs(
 		var target: String = root.path_join(refs[field]).path_join("%s.json" % data.get(field, ""))
 		if not FileAccess.file_exists(target):
 			errors.append("%s: %s '%s' has no file %s" % [path, field, data.get(field, ""), target])
+
+
+## The starting ammo must fit in the ammo cap.
+static func _check_player_ammo(path: String, data: Dictionary, errors: PackedStringArray) -> void:
+	var start: float = float(data.get("starting_ammo", 0))
+	var cap: float = float(data.get("ammo_cap", start))
+	if start > cap:
+		errors.append("%s: starting_ammo %d is above ammo_cap %d" % [path, start, cap])
 
 
 ## A field naming an enemy id (if present) must have a file in enemies/.

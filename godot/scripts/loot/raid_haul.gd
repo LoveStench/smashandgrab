@@ -28,9 +28,15 @@ func spend_bits(amount: int) -> bool:
 	return true
 
 
-## Bits plus the recycle value of every carried item.
+## Bits plus the recycle value of every carried item (run end panel, run log).
 func value(catalog: ItemCatalog) -> int:
-	var total: int = bits
+	return bits + item_value(catalog)
+
+
+## The recycle value of the carried items alone, without bits (the HUD's
+## HAUL, kit playtest).
+func item_value(catalog: ItemCatalog) -> int:
+	var total: int = 0
 	for item_id: String in items:
 		var def: ItemDef = catalog.item(item_id)
 		if def != null:

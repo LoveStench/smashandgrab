@@ -13,6 +13,7 @@ const SCHEMA := {
 	"primary_weapon": { "type": TYPE_STRING },
 	"sidearm": { "type": TYPE_STRING },
 	"starting_ammo": { "type": TYPE_INT, "min": 0.0 },
+	"ammo_cap": { "type": TYPE_INT, "min": 1.0 },
 	"melee": { "type": TYPE_STRING },
 	"stim_cap": { "type": TYPE_INT, "min": 0.0, "max": 99.0 },
 	"grenade_cap": { "type": TYPE_INT, "min": 0.0, "max": 99.0 },
@@ -31,6 +32,8 @@ var contact_guard_seconds: float = 0.35
 var primary_weapon: String = ""
 var sidearm: String = ""
 var starting_ammo: int = 0
+## Most rounds carried (kit playtest: no hoarding). The bandolier will raise it.
+var ammo_cap: int = 350
 var melee: String = ""
 ## Stims and grenades carried at most, and the kit a raid starts with
 ## (caps are still an open design question; these are first-pass numbers).

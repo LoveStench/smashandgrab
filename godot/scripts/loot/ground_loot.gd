@@ -37,6 +37,9 @@ var collected_ids := PackedStringArray()
 var collected_counts := PackedInt32Array()
 var collected_tiers := PackedByteArray()
 var collected_at := PackedVector2Array()
+## Item ids the magnet leaves alone for now (ammo while the pool is full);
+## a pulled piece of one drops back to rest where it is.
+var refused: Dictionary[String, bool] = { }
 
 var _rules: LootRulesDef
 var _catalog: ItemCatalog
@@ -146,6 +149,10 @@ func step(delta: float, grid: RoomGrid, player_pos: Vector2, magnet: float) -> v
 	var i: int = 0
 	while i < moving:
 		if pulled[i] == 1:
+			if not refused.is_empty() and refused.has(item_ids[i]):
+				pulled[i] = 0
+				_come_to_rest(i)
+				continue
 			if _pull(i, delta, grid, player_pos):
 				_collect(i)
 				continue
@@ -188,7 +195,11 @@ func _release_waves(delta: float) -> void:
 ## of them is checked each tick.
 func _scan_magnet(player_pos: Vector2, magnet_sq: float) -> void:
 	var j: int = moving + _tick % MAGNET_STAGGER
+	var any_refused: bool = not refused.is_empty()
 	while j < count:
+		if any_refused and refused.has(item_ids[j]):
+			j += MAGNET_STAGGER
+			continue
 		if positions[j].distance_squared_to(player_pos) <= magnet_sq:
 			_swap(j, moving)
 			pulled[moving] = 1

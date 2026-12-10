@@ -9,6 +9,8 @@ const MAX_CATCH_UP := 1.0 / 60.0
 var primary: WeaponDef
 var sidearm: WeaponDef
 var ammo: int = 0
+## Most rounds the pool holds (DESIGN §3, kit playtest); 0 or less = no cap.
+var max_ammo: int = 0
 ## Test scenes: the primary never runs dry (until ammo drops exist).
 var infinite: bool = false
 ## True only after the try_fire() call that spent the last primary shot.
@@ -20,10 +22,16 @@ var ammo_found: int = 0
 var _cooldown: float = 0.0
 
 
-func _init(primary_def: WeaponDef, sidearm_def: WeaponDef, starting_ammo: int) -> void:
+func _init(
+	primary_def: WeaponDef,
+	sidearm_def: WeaponDef,
+	starting_ammo: int,
+	ammo_cap: int = 0,
+) -> void:
 	primary = primary_def
 	sidearm = sidearm_def
-	ammo = maxi(starting_ammo, 0)
+	max_ammo = ammo_cap
+	ammo = _capped(starting_ammo)
 
 
 func current() -> WeaponDef:
@@ -59,14 +67,27 @@ func set_primary(weapon: WeaponDef) -> void:
 		_cooldown = minf(_cooldown, 0.0)
 
 
+## Adds rounds up to the cap; rounds that do not fit are lost (and not
+## counted as found).
 func add_ammo(amount: int) -> void:
-	ammo += maxi(amount, 0)
-	ammo_found += maxi(amount, 0)
+	var before: int = ammo
+	ammo = _capped(ammo + maxi(amount, 0))
+	ammo_found += maxi(ammo - before, 0)
+
+
+## True when the pool is at its cap (ammo pickups wait on the ground).
+func is_full() -> bool:
+	return max_ammo > 0 and ammo >= max_ammo
 
 
 ## Back to the starting pool with the counters cleared (respawn).
 func reset(starting_ammo: int) -> void:
-	ammo = maxi(starting_ammo, 0)
+	ammo = _capped(starting_ammo)
 	ammo_spent = 0
 	ammo_found = 0
 	just_emptied = false
+
+
+func _capped(rounds: int) -> int:
+	var at_least: int = maxi(rounds, 0)
+	return mini(at_least, max_ammo) if max_ammo > 0 else at_least

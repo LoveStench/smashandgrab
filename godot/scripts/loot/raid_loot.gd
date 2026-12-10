@@ -34,12 +34,19 @@ var bits_spent: int = 0
 ## Rare-or-better take-home pickups this tick, for the HUD toast.
 var toasts: Array[ItemDef] = []
 
+## Ammo item ids, refused by the magnet while the ammo pool is full.
+var _ammo_ids: Dictionary[String, bool] = { }
+var _no_refusals: Dictionary[String, bool] = { }
+
 
 func _init(item_catalog: ItemCatalog, loot_rules: LootRulesDef, rng_seed: int) -> void:
 	catalog = item_catalog
 	rules = loot_rules
 	ground = GroundLoot.new(item_catalog, loot_rules, rng_seed)
 	roller = LootRoller.new(item_catalog, rng_seed + 1)
+	for item_id: String in item_catalog.items:
+		if item_catalog.item(item_id).kind == "ammo":
+			_ammo_ids[item_id] = true
 
 
 ## Rolls `table_id` at `threat` and bursts it out at `at`. Returns the drop.
@@ -58,10 +65,21 @@ func drop_from(table_id: String, at: Vector2, threat: float) -> LootDrop:
 
 
 func step(delta: float, grid: RoomGrid, player_pos: Vector2) -> void:
+	_refuse_ammo_when_full()
 	ground.step(delta, grid, player_pos, rules.magnet(magnet_bonus))
 	for k: int in ground.collected_ids.size():
 		_apply(ground.collected_ids[k], ground.collected_counts[k], ground.collected_at[k])
 	ground.clear_collected()
+
+
+## While the ammo pool is full the magnet leaves ammo on the ground, so it
+## waits for the player to come back (kit playtest: no hoarding).
+func _refuse_ammo_when_full() -> void:
+	var full: bool = armament != null and armament.is_full()
+	if full and ground.refused.is_empty():
+		ground.refused = _ammo_ids
+	elif not full and not ground.refused.is_empty():
+		ground.refused = _no_refusals
 
 
 ## Buys one `item_id` for `price` bits (a vending machine): applied at once
@@ -86,7 +104,7 @@ func _at_cap(def: ItemDef) -> bool:
 		"grenade":
 			return consumables == null or consumables.grenades >= consumables.max_grenades
 		"ammo":
-			return armament == null
+			return armament == null or armament.is_full()
 	return true
 
 

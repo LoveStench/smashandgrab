@@ -38,7 +38,7 @@ func emit_cues() -> void:
 
 func sync(delta: float) -> void:
 	_view.sync(loot.ground, delta)
-	_hud.set_haul(loot.haul.bits, loot.haul_value())
+	_hud.set_haul(loot.haul.bits, loot.haul.item_value(loot.catalog))
 
 
 static func _play(id: StringName, positions: PackedVector2Array) -> void:
