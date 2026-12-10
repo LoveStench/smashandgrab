@@ -74,7 +74,7 @@ func nearest_shut(at: Vector2, reach: float) -> int:
 func try_open(i: int, haul: RaidHaul) -> bool:
 	if i < 0 or i >= count() or _open[i]:
 		return false
-	if not haul.spend_bits(price):
+	if price > 0 and not haul.spend_bits(price):
 		_event(DENY_CUE, centre(i))
 		return false
 	_open[i] = true

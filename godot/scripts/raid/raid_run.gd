@@ -94,4 +94,9 @@ func log_row(
 		"ammo_found": armament.ammo_found if armament != null else 0,
 		"ammo_left": armament.ammo if armament != null else 0,
 		"bits_spent": bits_spent,
+		"kept_slots": "",
+		"recycled_bits": "",
+		"level": "test level",
+		"level_seed": "",
+		"base_threat": roundi(def.threat_start),
 	}

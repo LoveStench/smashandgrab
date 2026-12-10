@@ -874,8 +874,10 @@ func _check_end() -> void:
 	if run.outcome == "extracted" or _haul_at_end == null:
 		_haul_at_end = loot.haul.snapshot()
 	var worth: int = _haul_at_end.item_value(loot.catalog)
-	var next: String = "E  to the pod" if _opens_pod_screen() else (
-		"E  choose a hulk" if generated else "E  raid again"
+	var next: String = (
+		"E  to the pod"
+		if _opens_pod_screen()
+		else ("E  choose a hulk" if generated else "E  raid again")
 	)
 	_hud.show_run_end(RunSummary.text(run, _haul_at_end, loot.catalog, worth, next))
 	if write_run_log and OS.is_debug_build() and not _opens_pod_screen():
@@ -894,9 +896,10 @@ func _log_row() -> Dictionary:
 		loot.bits_spent,
 		0 if extracted else value,
 	)
-	row["level"] = level.hulk.name if level != null else "test level"
-	row["level_seed"] = level.hulk.level_seed if level != null else ""
-	row["base_threat"] = level.hulk.base_threat if level != null else roundi(raid_def.threat_start)
+	if level != null:
+		row["level"] = level.hulk.name
+		row["level_seed"] = level.hulk.level_seed
+		row["base_threat"] = level.hulk.base_threat
 	return row
 
 

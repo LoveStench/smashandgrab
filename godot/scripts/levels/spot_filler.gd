@@ -124,10 +124,14 @@ func _fill_packs() -> void:
 	for slot: Vector2i in starts:
 		if placed >= _gen.packs_for(_level.hulk.base_threat):
 			return
+		if _free_spots(slot).is_empty():
+			continue
+		var start: Vector2i = _take_spot(slot)
 		var turn: Vector2i = _patrol_turn(slot)
 		if turn.x < 0:
+			_level.set_char(start, "e")
 			continue
-		_level.set_char(_take_spot(slot), "K")
+		_level.set_char(start, "K")
 		_level.set_char(turn, "k")
 		placed += 1
 

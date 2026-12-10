@@ -111,8 +111,8 @@ func test_chunk_check_vending_without_floor_below_is_reported() -> void:
 
 
 func test_chunk_check_vending_above_the_edge_is_reported() -> void:
-	assert_str(_problems(_chunk(_put(_rows(), Vector2i(3, 13), "m")))).contains(
-		"vending spot at (3, 13)"
+	assert_str(_problems(_chunk(_put(_rows(), Vector2i(7, 14), "m")))).contains(
+		"vending spot at (7, 14)"
 	)
 
 
