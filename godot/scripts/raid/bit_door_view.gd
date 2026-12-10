@@ -31,7 +31,7 @@ func _draw() -> void:
 				_draw_open(rect)
 			else:
 				_draw_shut(rect)
-		if not doors.is_open(i):
+		if not doors.is_open(i) and i != highlight:
 			_label(doors.bounds(i), "%d BITS" % doors.price, COLOR)
 	if highlight >= 0:
 		_label(doors.bounds(highlight).grow(12), "E  OPEN  %d BITS" % doors.price, Color.WHITE)

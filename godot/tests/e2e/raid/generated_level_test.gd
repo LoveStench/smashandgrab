@@ -152,6 +152,22 @@ func test_generated_level_death_offers_the_hulk_picker() -> void:
 	assert_int(_restarts).is_equal(0)
 
 
+func test_generated_level_hulk_picker_fills_the_screen() -> void:
+	await _start(false)
+	var picker: HulkPicker = _level.open_hulk_picker()
+	await _ticks(2)
+	assert_vector(picker.size).is_equal(picker.get_viewport_rect().size)
+
+
+func test_generated_level_hulk_picker_cards_fit_at_960x540() -> void:
+	await _start(false)
+	var picker: HulkPicker = _level.open_hulk_picker()
+	picker.size = Vector2(960, 540)
+	var screen := Rect2(Vector2.ZERO, picker.size)
+	for i: int in picker.hulks.size():
+		assert_bool(screen.encloses(picker.card_rect(i))).is_true()
+
+
 func test_generated_level_picking_a_hulk_restarts_on_it() -> void:
 	await _start(false)
 	_level.player.take_hit(100000.0)
