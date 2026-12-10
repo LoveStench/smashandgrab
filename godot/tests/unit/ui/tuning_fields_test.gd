@@ -94,3 +94,21 @@ func test_tuning_write_invalid_data_is_refused_with_reason() -> void:
 	var data := { "id": "x", "speed": 120, "share": 4.0, "count": 3 }
 	assert_str(TuningFields.write(_out_path(), data, SCHEMA)).contains("share")
 	assert_bool(FileAccess.file_exists(_out_path())).is_false()
+
+
+## Bug (2026-12-10): Save rewrote untouched files because 1.0 read from JSON
+## never equalled the 1 it would write, so every file looked changed.
+func test_tuning_save_dict_untouched_whole_floats_is_no_change() -> void:
+	var original := { "id": "test_gun", "fire_rate": 15.0, "spread_degrees": 3.0 }
+	var weapon: WeaponDef = TestDefs.weapon({ "fire_rate": 15.0, "spread_degrees": 3.0 })
+	var out: Dictionary = TuningFields.save_dict(original, weapon, WeaponDef.SCHEMA)
+	assert_bool(out == original).is_true()
+
+
+func test_tuning_save_dict_keeps_untouched_values_as_written() -> void:
+	var original := { "fire_rate": 15.0, "spread_degrees": 3.0 }
+	var weapon: WeaponDef = TestDefs.weapon({ "fire_rate": 20.0, "spread_degrees": 3.0 })
+	var out: Dictionary = TuningFields.save_dict(original, weapon, WeaponDef.SCHEMA)
+	assert_int(typeof(out["spread_degrees"])).is_equal(TYPE_FLOAT)
+	assert_float(out["spread_degrees"]).is_equal(3.0)
+	assert_int(out["fire_rate"]).is_equal(20)
