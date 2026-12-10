@@ -3,7 +3,8 @@ extends RefCounted
 ## Player health and dash rules. The dash is a short burst of speed with a
 ## cooldown; it does not make the player invincible. A swarm contact hit
 ## starts a short guard during which further contact hits do nothing, so a
-## crowd cannot stack bites faster than the player can read them.
+## crowd cannot stack bites faster than the player can read them. A stim
+## heals over time: damage does not cancel it, death and reset do.
 
 var def: PlayerDef
 var health: float = 0.0
@@ -12,6 +13,8 @@ var dash_direction := Vector2.ZERO
 var _dash_time: float = 0.0
 var _dash_cooldown: float = 0.0
 var _contact_guard: float = 0.0
+var _heal_left: float = 0.0
+var _heal_rate: float = 0.0
 
 
 func _init(player_def: PlayerDef) -> void:
@@ -24,6 +27,8 @@ func reset() -> void:
 	_dash_time = 0.0
 	_dash_cooldown = 0.0
 	_contact_guard = 0.0
+	_heal_left = 0.0
+	_heal_rate = 0.0
 	dash_direction = Vector2.ZERO
 
 
@@ -51,6 +56,24 @@ func take_contact(amount: float) -> float:
 	return taken
 
 
+func is_full_health() -> bool:
+	return health >= def.max_health
+
+
+func is_healing() -> bool:
+	return _heal_left > 0.0
+
+
+## Starts healing `amount` spread evenly over `seconds`. False if dead or
+## the amount is not positive.
+func start_heal(amount: float, seconds: float) -> bool:
+	if is_dead() or amount <= 0.0:
+		return false
+	_heal_left = amount
+	_heal_rate = amount / maxf(seconds, 0.001)
+	return true
+
+
 func is_guarded() -> bool:
 	return _contact_guard > 0.0
 
@@ -73,6 +96,20 @@ func tick(delta: float) -> void:
 	_dash_time = maxf(_dash_time - delta, 0.0)
 	_dash_cooldown = maxf(_dash_cooldown - delta, 0.0)
 	_contact_guard = maxf(_contact_guard - delta, 0.0)
+	_tick_heal(delta)
+
+
+func _tick_heal(delta: float) -> void:
+	if _heal_left <= 0.0:
+		return
+	if is_dead():
+		_heal_left = 0.0
+		return
+	var amount: float = minf(_heal_rate * delta, _heal_left)
+	_heal_left -= amount
+	health = minf(health + amount, def.max_health)
+	if is_full_health() or _heal_left < 0.0001:
+		_heal_left = 0.0
 
 
 ## Velocity for this tick given the move input (length is clamped to 1).

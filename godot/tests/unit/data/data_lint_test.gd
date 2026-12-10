@@ -138,6 +138,16 @@ func test_lint_loot_table_unknown_burst_cue_is_reported() -> void:
 	)
 
 
+func test_lint_kit_out_of_range_value_is_reported() -> void:
+	assert_str(_fixture_errors()).contains("kit.json: field 'grenade_range' must be at least 32")
+
+
+func test_lint_kit_fuse_shorter_than_flight_is_reported() -> void:
+	assert_str(_fixture_errors()).contains(
+		"kit.json: grenade_fuse_seconds must be at least grenade_flight_seconds"
+	)
+
+
 func test_lint_enemy_without_loot_table_is_reported() -> void:
 	assert_str(_fixture_errors()).contains("bad_field.json: enemy needs a 'loot' table")
 

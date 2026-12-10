@@ -90,3 +90,39 @@ func test_armament_set_primary_null_is_ignored() -> void:
 	var armament := Armament.new(first, TestDefs.weapon({ "id": "side", "ammo_per_shot": 0 }), 50)
 	armament.set_primary(null)
 	assert_object(armament.primary).is_same(first)
+
+
+func test_armament_counts_rounds_spent_and_found() -> void:
+	var armament: Armament = _armament(5)
+	armament.try_fire()
+	armament.tick(1.0)
+	armament.try_fire()
+	armament.add_ammo(60)
+	assert_int(armament.ammo_spent).is_equal(2)
+	assert_int(armament.ammo_found).is_equal(60)
+
+
+func test_armament_infinite_and_sidearm_count_nothing_spent() -> void:
+	var armament: Armament = _armament(0)
+	armament.try_fire()
+	assert_int(armament.ammo_spent).is_equal(0)
+	armament.infinite = true
+	armament.add_ammo(1)
+	armament.tick(1.0)
+	armament.try_fire()
+	assert_int(armament.ammo_spent).is_equal(0)
+
+
+func test_armament_negative_add_counts_nothing_found() -> void:
+	var armament: Armament = _armament(5)
+	armament.add_ammo(-10)
+	assert_int(armament.ammo_found).is_equal(0)
+
+
+func test_armament_reset_restores_pool_and_clears_counters() -> void:
+	var armament: Armament = _armament(5)
+	armament.try_fire()
+	armament.add_ammo(60)
+	armament.reset(450)
+	assert_int(armament.ammo).is_equal(450)
+	assert_int(armament.ammo_spent + armament.ammo_found).is_equal(0)

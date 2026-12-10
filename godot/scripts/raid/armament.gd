@@ -13,6 +13,9 @@ var ammo: int = 0
 var infinite: bool = false
 ## True only after the try_fire() call that spent the last primary shot.
 var just_emptied: bool = false
+## Rounds fired and rounds picked up this raid (dev run log, A1).
+var ammo_spent: int = 0
+var ammo_found: int = 0
 
 var _cooldown: float = 0.0
 
@@ -43,6 +46,7 @@ func try_fire() -> WeaponDef:
 	var weapon: WeaponDef = current()
 	if not infinite:
 		ammo -= weapon.ammo_per_shot
+		ammo_spent += weapon.ammo_per_shot
 	_cooldown += 1.0 / weapon.fire_rate
 	just_emptied = weapon == primary and is_on_sidearm()
 	return weapon
@@ -57,3 +61,12 @@ func set_primary(weapon: WeaponDef) -> void:
 
 func add_ammo(amount: int) -> void:
 	ammo += maxi(amount, 0)
+	ammo_found += maxi(amount, 0)
+
+
+## Back to the starting pool with the counters cleared (respawn).
+func reset(starting_ammo: int) -> void:
+	ammo = maxi(starting_ammo, 0)
+	ammo_spent = 0
+	ammo_found = 0
+	just_emptied = false

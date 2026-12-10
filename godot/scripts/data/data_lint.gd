@@ -37,6 +37,9 @@ static func _lint_file(root: String, path: String, errors: PackedStringArray) ->
 	elif relative == "raid.json":
 		_add(errors, path, DataSchema.validate(data, RaidDef.SCHEMA))
 		_check_enemy_ref(root, path, "pack_creature", data, errors)
+	elif relative == "kit.json":
+		_add(errors, path, DataSchema.validate(data, KitDef.SCHEMA))
+		_add(errors, path, KitDef.cross_check(data))
 	elif relative == "loot_rules.json":
 		_add(errors, path, DataSchema.validate(data, LootRulesDef.SCHEMA))
 	elif relative == "crafting.json":

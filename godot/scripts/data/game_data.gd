@@ -64,6 +64,10 @@ static func raid() -> RaidDef:
 	return RaidDef.from_dict(load_checked("raid.json", RaidDef.SCHEMA))
 
 
+static func kit() -> KitDef:
+	return KitDef.from_dict(load_checked("kit.json", KitDef.SCHEMA))
+
+
 static func loot_rules() -> LootRulesDef:
 	return LootRulesDef.from_dict(load_checked("loot_rules.json", LootRulesDef.SCHEMA))
 

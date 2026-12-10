@@ -115,3 +115,72 @@ func test_guard_blink_alpha_alternates_dim_and_full() -> void:
 	assert_float(RaidPlayer.guard_blink_alpha(RaidPlayer.GUARD_BLINK_MSEC * 2)).is_equal(
 		RaidPlayer.GUARD_BLINK_ALPHA
 	)
+
+
+func _tick(state: PlayerState, seconds: float) -> void:
+	for k: int in roundi(seconds * 60.0):
+		state.tick(1.0 / 60.0)
+
+
+func test_start_heal_spreads_the_amount_over_the_time() -> void:
+	var state: PlayerState = _state()
+	state.take_damage(60.0)
+	state.start_heal(40.0, 1.0)
+	_tick(state, 0.5)
+	assert_float(state.health).is_equal_approx(60.0, 0.5)
+	_tick(state, 0.6)
+	assert_float(state.health).is_equal_approx(80.0, 0.01)
+	assert_bool(state.is_healing()).is_false()
+
+
+func test_start_heal_never_goes_past_max_health() -> void:
+	var state: PlayerState = _state()
+	state.take_damage(10.0)
+	state.start_heal(40.0, 1.0)
+	_tick(state, 1.2)
+	assert_float(state.health).is_equal(100.0)
+	assert_bool(state.is_healing()).is_false()
+
+
+func test_start_heal_continues_through_damage() -> void:
+	var state: PlayerState = _state()
+	state.take_damage(50.0)
+	state.start_heal(40.0, 1.0)
+	_tick(state, 0.5)
+	state.take_damage(10.0)
+	assert_bool(state.is_healing()).is_true()
+	_tick(state, 0.6)
+	assert_float(state.health).is_equal_approx(80.0, 0.01)
+
+
+func test_start_heal_when_dead_or_not_positive_is_refused() -> void:
+	var state: PlayerState = _state()
+	assert_bool(state.start_heal(0.0, 1.0)).is_false()
+	assert_bool(state.start_heal(-5.0, 1.0)).is_false()
+	state.take_damage(500.0)
+	assert_bool(state.start_heal(40.0, 1.0)).is_false()
+
+
+func test_death_mid_heal_stops_it() -> void:
+	var state: PlayerState = _state()
+	state.take_damage(50.0)
+	state.start_heal(40.0, 1.0)
+	state.take_damage(500.0)
+	_tick(state, 0.5)
+	assert_float(state.health).is_equal(0.0)
+	assert_bool(state.is_healing()).is_false()
+
+
+func test_reset_clears_healing() -> void:
+	var state: PlayerState = _state()
+	state.take_damage(50.0)
+	state.start_heal(40.0, 1.0)
+	state.reset()
+	assert_bool(state.is_healing()).is_false()
+
+
+func test_is_full_health() -> void:
+	var state: PlayerState = _state()
+	assert_bool(state.is_full_health()).is_true()
+	state.take_damage(1.0)
+	assert_bool(state.is_full_health()).is_false()
