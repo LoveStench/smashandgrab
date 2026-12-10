@@ -1,7 +1,8 @@
 class_name RunLog
 extends RefCounted
 ## Dev-only run log for balancing: one CSV row per finished raid (outcome,
-## death cause, threat at the end, oxygen left, loot value, run length,
+## death cause, threat at the end, oxygen left, loot value carried out (0 on
+## death) and lost (on death), run length,
 ## kills, ammo spent, found (pickups and purchases) and left, bits spent at
 ## vending machines). Appends; writes the header when the
 ## file is new. A file with an older header is renamed aside (run_log_old_*)
@@ -15,6 +16,7 @@ const COLUMNS: Array[String] = [
 	"threat_pct",
 	"oxygen_left_s",
 	"loot_value",
+	"loot_lost",
 	"run_s",
 	"kills",
 	"ammo_spent",

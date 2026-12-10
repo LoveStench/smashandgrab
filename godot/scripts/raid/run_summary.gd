@@ -1,7 +1,9 @@
 class_name RunSummary
 extends RefCounted
 ## The run end panel's text for a finished RaidRun, with the haul carried
-## out (extracted) or what was lost (died).
+## out (extracted: bits and items apart, as on the HUD) or what was lost
+## (died: one LOST line in red). The text is BBCode for the panel's
+## RichTextLabel; haul_lines() is plain.
 
 const CAUSES := {
 	"swarm": "TORN APART BY THE SWARM",
@@ -13,15 +15,17 @@ const CAUSES := {
 ## Most item stacks listed in the haul, two to a line (the rest are summed up).
 const MAX_ITEMS := 4
 const ITEMS_PER_LINE := 2
+## The LOST line on death: the angered vignette's red ("leave now").
+const LOST_COLOR := RaidPalette.VIGNETTE
 
 
-## `haul` and `catalog` add the haul section; `value` is the haul's value
-## when the run ended (a death has already emptied the haul).
+## `haul` (what was carried when the run ended, kept before a death empties
+## it), `catalog` and `worth` (the items' recycle value) add the haul section.
 static func text(
 	run: RaidRun,
 	haul: RaidHaul = null,
 	catalog: ItemCatalog = null,
-	value: int = 0,
+	worth: int = 0,
 ) -> String:
 	var title: String = "EXTRACTED" if run.outcome == "extracted" else CAUSES.get(run.cause, "DEAD")
 	var whole: int = floori(run.seconds)
@@ -34,22 +38,30 @@ static func text(
 		"Oxygen left  %ds" % roundi(run.oxygen.seconds_left),
 	]
 	if haul != null:
+		var extracted: bool = run.outcome == "extracted"
+		var haul_section: PackedStringArray = haul_lines(extracted, haul, catalog, worth)
+		if not extracted:
+			haul_section[0] = "[color=#%s]%s[/color]" % [LOST_COLOR.to_html(false), haul_section[0]]
 		lines.append("")
-		lines.append_array(haul_lines(run.outcome == "extracted", haul, catalog, value))
+		lines.append_array(haul_section)
 	lines.append_array(PackedStringArray(["", "E  raid again"]))
 	return "\n".join(lines)
 
 
-## What you carry out, or that it was all lost.
+## What you carry out (bits, then items with their worth), or what was lost.
 static func haul_lines(
 	extracted: bool,
 	haul: RaidHaul,
 	catalog: ItemCatalog,
-	value: int,
+	worth: int,
 ) -> PackedStringArray:
+	var count: int = haul.item_count()
 	if not extracted:
-		return PackedStringArray(["Haul LOST  (worth %d)" % value])
-	var lines := PackedStringArray(["Haul  %d bits, worth %d" % [haul.bits, value]])
+		if haul.is_empty():
+			return PackedStringArray(["Nothing carried"])
+		return PackedStringArray(["LOST  %d bits, %d items (worth %d)" % [haul.bits, count, worth]])
+	var lines := PackedStringArray(["Bits  %d" % haul.bits])
+	lines.append("Items  %d, worth %d" % [count, worth] if count > 0 else "Items  none")
 	var ids: Array[String] = haul.items.keys()
 	var entries := PackedStringArray()
 	for k: int in mini(ids.size(), MAX_ITEMS):

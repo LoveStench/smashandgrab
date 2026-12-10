@@ -139,8 +139,9 @@ var _toggle_requested: bool = false
 var _last_hurt: String = "swarm"
 var _ended: bool = false
 var _dev_weapons: Array[WeaponDef] = []
-## Haul value when the run ended (kept for the summary and log after death empties it).
-var _haul_at_end: int = 0
+## What was carried when the run ended (kept for the summary and log after
+## a death empties the haul).
+var _haul_at_end: RaidHaul
 
 @onready var player: RaidPlayer = $Player
 @onready var _floor: TileMapLayer = $Floor
@@ -737,7 +738,7 @@ func _step_gore(delta: float) -> void:
 
 func _on_player_died() -> void:
 	run.died(_last_hurt)
-	_haul_at_end = loot.haul_value()
+	_haul_at_end = loot.haul.snapshot()
 	loot.haul.lose()
 
 
@@ -748,12 +749,31 @@ func _check_end() -> void:
 	if run.outcome == "extracted":
 		player.visible = false
 	_hud.set_angered(false)
-	if run.outcome == "extracted":
-		_haul_at_end = loot.haul_value()
-	_hud.show_run_end(RunSummary.text(run, loot.haul, loot.catalog, _haul_at_end))
+	if run.outcome == "extracted" or _haul_at_end == null:
+		_haul_at_end = loot.haul.snapshot()
+	var worth: int = _haul_at_end.item_value(loot.catalog)
+	_hud.show_run_end(RunSummary.text(run, _haul_at_end, loot.catalog, worth))
 	if write_run_log and OS.is_debug_build():
-		RunLog.append(run.log_row(_haul_at_end, player.armament, loot.bits_spent))
+		RunLog.append(_log_row())
 	run_ended.emit(run.outcome)
+
+
+## The dev run log row (D1, close plan): loot_value is what was carried out
+## (0 on death), loot_lost what a death took.
+func _log_row() -> Dictionary:
+	var value: int = _haul_at_end.value(loot.catalog)
+	var extracted: bool = run.outcome == "extracted"
+	return run.log_row(
+		value if extracted else 0,
+		player.armament,
+		loot.bits_spent,
+		0 if extracted else value,
+	)
+
+
+## The run log row the level would write now (tests).
+func log_row_now() -> Dictionary:
+	return _log_row() if _haul_at_end != null else { }
 
 
 func _restart() -> void:

@@ -19,7 +19,7 @@ const TOAST_SECONDS := 2.0
 @onready var _banner: Label = $Banner
 @onready var _vignette: AngeredVignette = $Vignette
 @onready var _run_end: PanelContainer = $RunEnd
-@onready var _run_end_text: Label = $RunEnd/Text
+@onready var _run_end_text: RichTextLabel = $RunEnd/Text
 @onready var _bits: Label = $Bits
 @onready var _haul: Label = $Haul
 @onready var _toast: Label = $Toast
@@ -114,6 +114,7 @@ func set_angered(on: bool) -> void:
 	_vignette.set_active(on)
 
 
+## `text` may carry BBCode (the LOST line is red).
 func show_run_end(text: String) -> void:
 	_run_end_text.text = text
 	_run_end.visible = true
@@ -136,7 +137,7 @@ func pod_text() -> String:
 
 
 func run_end_text() -> String:
-	return _run_end_text.text if _run_end.visible else ""
+	return _run_end_text.get_parsed_text() if _run_end.visible else ""
 
 
 func message_text() -> String:

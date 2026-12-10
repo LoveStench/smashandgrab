@@ -55,6 +55,15 @@ func is_empty() -> bool:
 	return bits == 0 and items.is_empty()
 
 
+## A copy of what is carried now (the run end keeps one before a death
+## empties the haul).
+func snapshot() -> RaidHaul:
+	var copy := RaidHaul.new()
+	copy.bits = bits
+	copy.items = items.duplicate()
+	return copy
+
+
 ## Death: everything carried is lost.
 func lose() -> void:
 	bits = 0

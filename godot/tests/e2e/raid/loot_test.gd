@@ -102,7 +102,7 @@ func test_loot_death_loses_the_haul_on_the_run_end_panel() -> void:
 	_level.player.take_hit(99999.0)
 	await _ticks(3)
 	assert_bool(_level.loot.haul.is_empty()).is_true()
-	assert_str(_level.hud().run_end_text()).contains("Haul LOST")
+	assert_str(_level.hud().run_end_text()).contains("LOST  30 bits, 1 items")
 
 
 func test_loot_extraction_lists_the_haul() -> void:
@@ -149,3 +149,29 @@ func test_loot_bit_pixels_are_drawn_under_the_item_loot() -> void:
 	var layer: LootLayer = _level.get_node("Loot")
 	assert_int(layer.grain_view().pixels_drawn()).is_equal(7)
 	assert_int(layer.grain_view().get_index()).is_less(layer.view().get_index())
+
+
+func test_loot_death_logs_zero_carried_out_and_the_loss() -> void:
+	await _start(false)
+	_level.loot.haul.add_bits(30)
+	_level.loot.haul.add_item("gyro_core", 1)
+	var worth: int = 30 + GameData.catalog().item("gyro_core").recycle_bits
+	_level.player.take_hit(99999.0)
+	await _ticks(3)
+	var row: Dictionary = _level.log_row_now()
+	assert_int(row["loot_value"]).is_equal(0)
+	assert_int(row["loot_lost"]).is_equal(worth)
+
+
+func test_loot_extraction_logs_the_value_carried_out() -> void:
+	await _start()
+	_level.loot.haul.add_bits(30)
+	_level.loot.haul.add_item("gyro_core", 2)
+	_level.player.position = RoomGrid.cell_center(Vector2i(25, 2))
+	await _ticks(roundi((_level.raid_def.pod_seconds + 0.5) * 60.0))
+	var row: Dictionary = _level.log_row_now()
+	assert_int(row["loot_value"]).is_equal(
+		30 + GameData.catalog().item("gyro_core").recycle_bits * 2
+	)
+	assert_int(row["loot_lost"]).is_equal(0)
+	assert_str(_level.hud().run_end_text()).contains("Bits  30")

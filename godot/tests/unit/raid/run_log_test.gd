@@ -76,3 +76,21 @@ func test_run_log_row_carries_bits_spent() -> void:
 	var row: Dictionary = RaidRun.new(GameData.raid(), pods, 1).log_row(0, null, 60)
 	assert_bool(RunLog.COLUMNS.has("bits_spent")).is_true()
 	assert_int(row["bits_spent"]).is_equal(60)
+
+
+func test_run_log_has_loot_lost_after_loot_value() -> void:
+	var at: int = RunLog.COLUMNS.find("loot_value")
+	assert_int(at).is_greater_equal(0)
+	assert_str(RunLog.COLUMNS[at + 1]).is_equal("loot_lost")
+
+
+func test_run_log_row_carries_loot_lost() -> void:
+	var pods: Array[Vector2] = [Vector2(100, 100)]
+	var row: Dictionary = RaidRun.new(GameData.raid(), pods, 1).log_row(0, null, 0, 85)
+	assert_int(row["loot_value"]).is_equal(0)
+	assert_int(row["loot_lost"]).is_equal(85)
+
+
+func test_run_log_row_loot_lost_defaults_to_zero() -> void:
+	var pods: Array[Vector2] = [Vector2(100, 100)]
+	assert_int(RaidRun.new(GameData.raid(), pods, 1).log_row(40)["loot_lost"]).is_equal(0)

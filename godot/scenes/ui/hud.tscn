@@ -190,10 +190,15 @@ offset_right = 680.0
 offset_bottom = 390.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_run_end")
 
-[node name="Text" type="Label" parent="RunEnd"]
+[node name="Text" type="RichTextLabel" parent="RunEnd"]
 layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/normal_font_size = 16
+bbcode_enabled = true
 text = "EXTRACTED"
-label_settings = SubResource("LabelSettings_hud")
+fit_content = true
+scroll_active = false
+autowrap_mode = 2
 horizontal_alignment = 1
 vertical_alignment = 1
-autowrap_mode = 2

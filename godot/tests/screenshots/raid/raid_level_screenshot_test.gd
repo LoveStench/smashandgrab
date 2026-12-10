@@ -95,6 +95,24 @@ func test_raid_level_run_end_screenshot_saved() -> void:
 	assert_bool(FileAccess.file_exists(path)).is_true()
 
 
+## Death with a haul: the red LOST line.
+func test_raid_level_run_end_death_screenshot_saved() -> void:
+	var path: String = _out("raid_level_run_end_death_1080p.png")
+	await _capture(
+		SIZES["1080p"],
+		_level(
+			func(level: RaidLevel) -> void:
+				level.loot.haul.add_bits(148)
+				level.loot.haul.add_item("scrap_plating", 12)
+				level.loot.haul.add_item("neural_cluster", 2)
+				level.player.take_hit(99999.0)
+				_play_ahead(level, 10),
+		),
+		path,
+	)
+	assert_bool(FileAccess.file_exists(path)).is_true()
+
+
 ## Ground loot of every tier just outside the magnet (beams, frames, bits),
 ## a haul on the HUD and a rare pickup toast.
 func test_raid_level_loot_screenshot_saved() -> void:
