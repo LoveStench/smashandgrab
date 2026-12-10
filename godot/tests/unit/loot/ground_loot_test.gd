@@ -233,3 +233,62 @@ func test_ground_loot_regions_hold_at_the_cap() -> void:
 		_loot.step(TICK, _grid, FAR + Vector2(0, 300), 72.0)
 		_assert_regions()
 	assert_int(_loot.count).is_less_equal(_rules.ground_cap)
+
+
+func _mean_distance(loot: GroundLoot, from: Vector2) -> float:
+	var total: float = 0.0
+	for i: int in loot.count:
+		total += loot.positions[i].distance_to(from)
+	return total / maxf(loot.count, 1.0)
+
+
+func test_ground_loot_one_wave_bursts_everything_at_once() -> void:
+	_loot.burst(SPOT, _drop(3, { "scrap": 1, "gun": 1 }), 1)
+	assert_int(_loot.count).is_equal(5)
+	assert_int(_loot.pending_count()).is_equal(0)
+
+
+func test_ground_loot_waves_hold_later_pieces_back() -> void:
+	# 5 pieces in 3 waves: pieces 0 and 3 now, 1 and 4 next, 2 last.
+	_loot.burst(SPOT, _drop(3, { "scrap": 1, "gun": 1 }), 3)
+	assert_int(_loot.count).is_equal(2)
+	assert_int(_loot.pending_count()).is_equal(3)
+
+
+func test_ground_loot_waves_release_one_interval_apart() -> void:
+	_rules.burst_wave_interval = 0.2
+	_loot.burst(SPOT, _drop(3, { "scrap": 1, "gun": 1 }), 3)
+	_run(11.0 / 60.0)
+	assert_int(_loot.pending_count()).is_equal(3)
+	_run(2.0 / 60.0)
+	assert_int(_loot.pending_count()).is_equal(1)
+	_run(12.0 / 60.0)
+	assert_int(_loot.pending_count()).is_equal(0)
+
+
+func test_ground_loot_waves_keep_the_whole_drop() -> void:
+	var plain := GroundLoot.new(_catalog, _rules, 1)
+	plain.burst(SPOT, _drop(3, { "scrap": 1, "gun": 1 }), 1)
+	_loot.burst(SPOT, _drop(3, { "scrap": 1, "gun": 1 }), 3)
+	_run(1.0)
+	var expected: int = 0
+	for i: int in plain.count:
+		expected += plain.bits_value(plain.item_ids[i], plain.counts[i])
+	assert_int(_total_value()).is_equal(expected)
+
+
+func test_ground_loot_zero_waves_bursts_at_once() -> void:
+	_loot.burst(SPOT, _drop(3, { "scrap": 1 }), 0)
+	assert_int(_loot.pending_count()).is_equal(0)
+	assert_int(_loot.count).is_equal(4)
+
+
+func test_ground_loot_speed_scale_flings_pieces_further() -> void:
+	var near := GroundLoot.new(_catalog, _rules, 7)
+	var far := GroundLoot.new(_catalog, _rules, 7)
+	near.burst(SPOT, _drop(3, { "scrap": 1, "gun": 1 }), 1, 1.0)
+	far.burst(SPOT, _drop(3, { "scrap": 1, "gun": 1 }), 1, 2.0)
+	for k: int in 15:
+		near.step(TICK, _grid, FAR, 72.0)
+		far.step(TICK, _grid, FAR, 72.0)
+	assert_float(_mean_distance(far, SPOT)).is_greater(_mean_distance(near, SPOT) * 1.5)

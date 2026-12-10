@@ -10,6 +10,9 @@ extends RefCounted
 ## the collected_* arrays; the caller applies them and clears them.
 ## Pieces [0, moving) are bouncing or pulled and stepped every tick; pieces
 ## [moving, count) rest and are only scanned by the magnet, a quarter a tick.
+## A fountain burst (waves above 1) holds its later waves in a small pending
+## queue and releases one every burst_wave_interval; the queue costs nothing
+## while it is empty.
 
 const BITS := "bits"
 const PIECE_RADIUS := 4.0
@@ -43,6 +46,12 @@ var _tick: int = 0
 ## Spawn order per piece (lower = older), for merging the oldest at the cap.
 var _born := PackedInt32Array()
 var _next_born: int = 0
+## Pieces of fountain bursts waiting for their wave, with seconds left.
+var _pending_at := PackedVector2Array()
+var _pending_ids := PackedStringArray()
+var _pending_counts := PackedInt32Array()
+var _pending_scales := PackedFloat32Array()
+var _pending_delays := PackedFloat32Array()
 
 
 func _init(catalog: ItemCatalog, rules: LootRulesDef, rng_seed: int) -> void:
@@ -63,18 +72,41 @@ func _init(catalog: ItemCatalog, rules: LootRulesDef, rng_seed: int) -> void:
 
 
 ## Throws a drop out from `at`: bits as a few chips, one piece per item stack.
-func burst(at: Vector2, drop: LootDrop) -> void:
+## With `waves` above 1, piece k comes out in wave k % waves, one wave every
+## burst_wave_interval; `speed_scale` flings the pieces further.
+func burst(at: Vector2, drop: LootDrop, waves: int = 1, speed_scale: float = 1.0) -> void:
+	var ids := PackedStringArray()
+	var amounts := PackedInt32Array()
 	var chips: int = mini(drop.bits, _rules.bits_chips_max)
 	for k: int in chips:
-		var share: int = drop.bits / chips + (1 if k < drop.bits % chips else 0)
-		add_piece(at, BITS, share, true)
-	for k: int in drop.ids.size():
-		add_piece(at, drop.ids[k], drop.counts[k], true)
+		ids.append(BITS)
+		amounts.append(drop.bits / chips + (1 if k < drop.bits % chips else 0))
+	ids.append_array(drop.ids)
+	amounts.append_array(drop.counts)
+	var wave_count: int = maxi(waves, 1)
+	for k: int in ids.size():
+		var wave: int = k % wave_count
+		if wave == 0:
+			add_piece(at, ids[k], amounts[k], true, speed_scale)
+		else:
+			_queue(at, ids[k], amounts[k], speed_scale, wave * _rules.burst_wave_interval)
 
 
-## Adds one piece. With `bounce` it flies outward first; otherwise it lands
-## at rest. Returns its index, the index it merged into, or -1 if dropped.
-func add_piece(at: Vector2, item_id: String, amount: int, bounce: bool = false) -> int:
+## Pieces still waiting for their wave.
+func pending_count() -> int:
+	return _pending_delays.size()
+
+
+## Adds one piece. With `bounce` it flies outward first (`speed_scale` times
+## the usual speed); otherwise it lands at rest. Returns its index, the index
+## it merged into, or -1 if dropped.
+func add_piece(
+	at: Vector2,
+	item_id: String,
+	amount: int,
+	bounce: bool = false,
+	speed_scale: float = 1.0,
+) -> int:
 	if amount <= 0:
 		return -1
 	if not bounce:
@@ -89,7 +121,7 @@ func add_piece(at: Vector2, item_id: String, amount: int, bounce: bool = false) 
 	_set_piece(i, at, item_id, amount)
 	if bounce:
 		var speed: float = _rng.randf_range(_rules.bounce_speed_min, _rules.bounce_speed_max)
-		_velocities[i] = Vector2.from_angle(_rng.randf() * TAU) * speed
+		_velocities[i] = Vector2.from_angle(_rng.randf() * TAU) * speed * speed_scale
 		_swap(i, moving)
 		i = moving
 		moving += 1
@@ -108,6 +140,8 @@ func clear_collected() -> void:
 ## Moves pieces and runs the magnet (radius `magnet` px round `player_pos`).
 func step(delta: float, grid: RoomGrid, player_pos: Vector2, magnet: float) -> void:
 	_tick += 1
+	if not _pending_delays.is_empty():
+		_release_waves(delta)
 	var bounce_end: float = _rules.bounce_seconds - AGE_EPSILON
 	var i: int = 0
 	while i < moving:
@@ -123,6 +157,31 @@ func step(delta: float, grid: RoomGrid, player_pos: Vector2, magnet: float) -> v
 				continue
 		i += 1
 	_scan_magnet(player_pos, magnet * magnet)
+
+
+func _queue(at: Vector2, item_id: String, amount: int, speed_scale: float, delay: float) -> void:
+	_pending_at.append(at)
+	_pending_ids.append(item_id)
+	_pending_counts.append(amount)
+	_pending_scales.append(speed_scale)
+	_pending_delays.append(delay)
+
+
+## Counts down the pending pieces and bursts out those whose wave is due, in
+## the order they were queued (so a seed gives the same pieces).
+func _release_waves(delta: float) -> void:
+	var k: int = 0
+	while k < _pending_delays.size():
+		_pending_delays[k] -= delta
+		if _pending_delays[k] > 0.0:
+			k += 1
+			continue
+		add_piece(_pending_at[k], _pending_ids[k], _pending_counts[k], true, _pending_scales[k])
+		_pending_at.remove_at(k)
+		_pending_ids.remove_at(k)
+		_pending_counts.remove_at(k)
+		_pending_scales.remove_at(k)
+		_pending_delays.remove_at(k)
 
 
 ## Resting pieces inside the magnet start being pulled; one in MAGNET_STAGGER

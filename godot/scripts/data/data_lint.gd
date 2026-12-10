@@ -54,6 +54,7 @@ static func _lint_file(root: String, path: String, errors: PackedStringArray) ->
 			_add(errors, path, ItemDef.cross_check(data))
 		elif folder == "loot":
 			_add(errors, path, LootTableDef.cross_check(data))
+			_check_burst_cue(root, path, data, errors)
 		elif folder == "containers":
 			_check_container_refs(root, path, data, errors)
 		if data.get("id", "") != relative.get_file().get_basename():
@@ -102,6 +103,21 @@ static func _check_loot_ref(
 		errors.append("%s: enemy needs a 'loot' table (bits drop from every source)" % path)
 	elif not FileAccess.file_exists(root.path_join("loot").path_join("%s.json" % id)):
 		errors.append("%s: loot '%s' has no loot table file" % [path, id])
+
+
+## A loot table's burst_cue (if any) must be a cue in cues.json.
+static func _check_burst_cue(
+	root: String,
+	path: String,
+	data: Dictionary,
+	errors: PackedStringArray,
+) -> void:
+	var cue_id: String = str(data.get("burst_cue", ""))
+	if cue_id.is_empty():
+		return
+	var cues: Dictionary = GameData.read_json(root.path_join("cues.json"), errors)
+	if not cues.has(cue_id):
+		errors.append("%s: burst_cue '%s' is not a cue in cues.json" % [path, cue_id])
 
 
 ## A container's loot table and sprite must exist.

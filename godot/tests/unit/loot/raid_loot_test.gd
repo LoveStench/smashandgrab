@@ -119,3 +119,63 @@ func test_consumables_negative_add_takes_nothing() -> void:
 func test_loot_icons_cover_every_item_icon() -> void:
 	for def: ItemDef in GameData.catalog().items.values():
 		assert_bool(LootIcons.NAMES.has(def.icon)).override_failure_message(def.id).is_true()
+
+
+## A RaidLoot whose catalog has the real items plus a test table `t`.
+func _with_table(overrides: Dictionary) -> RaidLoot:
+	var catalog := ItemCatalog.new()
+	catalog.items = GameData.catalog().items
+	var data := {
+		"id": "t",
+		"bits_chance": 1.0,
+		"bits_min": 2.0,
+		"bits_max": 2.0,
+		"rolls": 1.0,
+		"roll_chance": 1.0,
+		"rarity_low": { "common": 1.0 },
+		"rarity_high": { "common": 1.0 },
+		"entries": [{ "item": "scrap_plating", "weight": 1.0, "min": 1.0, "max": 1.0 }],
+	}
+	data.merge(overrides, true)
+	catalog.tables["t"] = LootTableDef.from_dict(data)
+	return RaidLoot.new(catalog, GameData.loot_rules(), 1)
+
+
+func test_raid_loot_bits_only_drop_raises_no_burst() -> void:
+	var loot: RaidLoot = _with_table({ "roll_chance": 0.0 })
+	var drop: LootDrop = loot.drop_from("t", SPOT, 0.0)
+	assert_int(drop.bits).is_equal(2)
+	assert_int(loot.ground.count).is_greater(0)
+	assert_int(loot.bursts.size()).is_equal(0)
+
+
+func test_raid_loot_drop_with_an_item_raises_a_burst() -> void:
+	var loot: RaidLoot = _with_table({ })
+	loot.drop_from("t", SPOT, 0.0)
+	assert_int(loot.bursts.size()).is_equal(1)
+	assert_vector(loot.bursts[0]).is_equal(SPOT)
+
+
+func test_raid_loot_table_without_burst_cue_raises_none() -> void:
+	_loot.drop_from("crate", SPOT, 50.0)
+	assert_int(_loot.burst_cues.size()).is_equal(0)
+
+
+func test_raid_loot_nest_drop_raises_the_jackpot_cue_where_it_burst() -> void:
+	_loot.drop_from("nest", SPOT, 50.0)
+	assert_array(_loot.burst_cues).is_equal([&"loot_jackpot"])
+	assert_vector(_loot.burst_cue_at[0]).is_equal(SPOT)
+
+
+func test_raid_loot_nest_drop_comes_out_in_waves() -> void:
+	_loot.drop_from("nest", SPOT, 50.0)
+	assert_int(_loot.ground.pending_count()).is_greater(0)
+	for k: int in 60:
+		_loot.step(TICK, _grid, Vector2(1200, 64))
+	assert_int(_loot.ground.pending_count()).is_equal(0)
+
+
+func test_raid_loot_clear_events_empties_burst_cues() -> void:
+	_loot.drop_from("nest", SPOT, 50.0)
+	_loot.clear_events()
+	assert_int(_loot.burst_cues.size() + _loot.burst_cue_at.size()).is_equal(0)

@@ -11,5 +11,6 @@
 	"pickup_reach": 12,
 	"ground_cap": 500,
 	"merge_radius": 16,
-	"bits_chips_max": 3
+	"bits_chips_max": 3,
+	"burst_wave_interval": 0.2
 }

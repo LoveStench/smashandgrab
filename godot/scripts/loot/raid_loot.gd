@@ -4,7 +4,8 @@ extends RefCounted
 ## the magnet, and applies what the player picks up. Bits go to the haul;
 ## ammo, stims and grenades apply at once (run power); everything else is
 ## take-home loot in the haul. Pickup events feed the cues and the HUD toast;
-## the caller clears them each tick.
+## the caller clears them each tick. Only drops that carry an item raise a
+## burst event, so bits-only kills stay quiet (Draft 19, N3).
 
 var catalog: ItemCatalog
 var rules: LootRulesDef
@@ -15,7 +16,11 @@ var armament: Armament
 var consumables: Consumables
 ## Extra magnet radius from gear and buffs (none yet).
 var magnet_bonus: float = 0.0
+## Drops this tick that carried at least one item (the loot_burst cue).
 var bursts := PackedVector2Array()
+## A table's own burst cue (the nest's loot_jackpot) and where it played.
+var burst_cues: Array[StringName] = []
+var burst_cue_at := PackedVector2Array()
 var picked_bits := PackedVector2Array()
 var picked_power := PackedVector2Array()
 var picked_items := PackedVector2Array()
@@ -33,10 +38,16 @@ func _init(item_catalog: ItemCatalog, loot_rules: LootRulesDef, rng_seed: int) -
 
 ## Rolls `table_id` at `threat` and bursts it out at `at`. Returns the drop.
 func drop_from(table_id: String, at: Vector2, threat: float) -> LootDrop:
-	var drop: LootDrop = roller.roll(catalog.table(table_id), threat)
-	if not drop.is_empty():
-		ground.burst(at, drop)
+	var table: LootTableDef = catalog.table(table_id)
+	var drop: LootDrop = roller.roll(table, threat)
+	if drop.is_empty():
+		return drop
+	ground.burst(at, drop, table.burst_waves, table.burst_speed_scale)
+	if not drop.ids.is_empty():
 		bursts.append(at)
+	if not table.burst_cue.is_empty():
+		burst_cues.append(table.burst_cue)
+		burst_cue_at.append(at)
 	return drop
 
 
@@ -54,6 +65,8 @@ func haul_value() -> int:
 
 func clear_events() -> void:
 	bursts.clear()
+	burst_cues.clear()
+	burst_cue_at.clear()
 	picked_bits.clear()
 	picked_power.clear()
 	picked_items.clear()

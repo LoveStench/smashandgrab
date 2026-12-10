@@ -6,6 +6,9 @@
 	"rolls": 5,
 	"roll_chance": 1.0,
 	"guaranteed": "uncommon",
+	"burst_waves": 3,
+	"burst_speed_scale": 1.6,
+	"burst_cue": "loot_jackpot",
 	"rarity_low": {
 		"common": 30,
 		"uncommon": 45,

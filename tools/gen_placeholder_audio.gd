@@ -57,6 +57,20 @@ func _recipes() -> Dictionary:
 			return _concat(
 				[_square(0.06, 660, 0.04), _square(0.06, 990, 0.04), _square(0.18, 1320, 0.1)]
 			),
+		"loot_jackpot": func() -> PackedFloat32Array:
+			var arpeggio: PackedFloat32Array = _concat(
+				[
+					_square(0.08, 392, 0.05),
+					_square(0.08, 523, 0.05),
+					_square(0.08, 659, 0.05),
+					_square(0.36, 784, 0.18),
+				]
+			)
+			var landings: PackedFloat32Array = _mix(
+				_patter(0.3, 8, 0.9),
+				_mix(_delay(_patter(0.3, 8, 0.9), 0.2), _delay(_patter(0.3, 8, 0.9), 0.4)),
+			)
+			return _mix(arpeggio, landings),
 		"ammo_empty": func() -> PackedFloat32Array:
 			return _concat(
 				[_square(0.012, 1800, 0.006), _silence(0.05), _square(0.012, 1200, 0.006)]

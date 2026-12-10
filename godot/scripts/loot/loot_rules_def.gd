@@ -18,6 +18,7 @@ const SCHEMA := {
 	"ground_cap": { "type": TYPE_INT, "min": 8.0, "max": 4096.0 },
 	"merge_radius": { "type": TYPE_FLOAT, "min": 0.0, "max": 128.0 },
 	"bits_chips_max": { "type": TYPE_INT, "min": 1.0, "max": 16.0 },
+	"burst_wave_interval": { "type": TYPE_FLOAT, "min": 0.0, "max": 2.0 },
 }
 
 ## Pickup radius round the player (px), never below the min, never above the max.
@@ -41,6 +42,8 @@ var ground_cap: int = 500
 var merge_radius: float = 16.0
 ## A burst's bits fly out as at most this many chips.
 var bits_chips_max: int = 3
+## Seconds between the waves of a fountain burst (a table's burst_waves).
+var burst_wave_interval: float = 0.2
 
 
 static func from_dict(data: Dictionary) -> LootRulesDef:

@@ -281,6 +281,12 @@
 		"max_voices": 3,
 		"min_interval": 0.05
 	},
+	"loot_jackpot": {
+		"stream": "res://assets/audio/raid/loot_jackpot.wav",
+		"volume_db": -2,
+		"max_voices": 1,
+		"min_interval": 0.3
+	},
 	"pickup_bits": {
 		"stream": "res://assets/audio/raid/pickup_bits.wav",
 		"volume_db": -16,

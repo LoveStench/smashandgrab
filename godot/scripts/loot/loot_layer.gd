@@ -25,6 +25,8 @@ func view() -> GroundLootView:
 ## Plays this tick's loot cues and shows toasts; then clears the events.
 func emit_cues() -> void:
 	_play(&"loot_burst", loot.bursts)
+	for k: int in loot.burst_cues.size():
+		CueBus.play(loot.burst_cues[k], loot.burst_cue_at[k])
 	_play(&"pickup_bits", loot.picked_bits)
 	_play(&"pickup_power", loot.picked_power)
 	_play(&"pickup_item", loot.picked_items)

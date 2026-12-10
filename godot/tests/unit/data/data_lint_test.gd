@@ -128,6 +128,16 @@ func test_lint_loot_entry_unknown_item_is_reported() -> void:
 	)
 
 
+func test_lint_loot_table_burst_waves_out_of_range_is_reported() -> void:
+	assert_str(_fixture_errors()).contains("no_bits.json: field 'burst_waves' must be at most 5")
+
+
+func test_lint_loot_table_unknown_burst_cue_is_reported() -> void:
+	assert_str(_fixture_errors()).contains(
+		"loot/no_bits.json: burst_cue 'no_such_cue' is not a cue in cues.json"
+	)
+
+
 func test_lint_enemy_without_loot_table_is_reported() -> void:
 	assert_str(_fixture_errors()).contains("bad_field.json: enemy needs a 'loot' table")
 

@@ -35,6 +35,7 @@ const LIFETIMES := {
 	&"nest_destroyed": 0.7,
 	&"pack_alert": 0.5,
 	&"loot_burst": 0.25,
+	&"loot_jackpot": 0.8,
 	&"pickup_bits": 0.12,
 	&"pickup_power": 0.2,
 	&"pickup_item": 0.2,
@@ -245,6 +246,8 @@ func _draw_loot(id: StringName, at: Vector2, t: float) -> bool:
 	match id:
 		&"loot_burst":
 			draw_arc(at, 8.0 + 22.0 * t, 0.0, TAU, 20, LOOT_IVORY * fade, 2.0)
+		&"loot_jackpot":
+			_draw_jackpot(at, t, fade)
 		&"pickup_bits":
 			draw_rect(
 				Rect2(at - Vector2(1, 1) - Vector2(0, 6.0 * t), Vector2(2, 2)),
@@ -257,3 +260,15 @@ func _draw_loot(id: StringName, at: Vector2, t: float) -> bool:
 		_:
 			return false
 	return true
+
+
+## Nest fountain (Draft 19, N1): an ivory double ring opening to 96px with
+## eight short rays, so it reads as loot (ivory, like bits) next to the red
+## nest_destroyed ring.
+func _draw_jackpot(at: Vector2, t: float, fade: Color) -> void:
+	var reach: float = 16.0 + 80.0 * t
+	draw_arc(at, reach, 0.0, TAU, 40, LOOT_IVORY * fade, 3.0)
+	draw_arc(at, reach * 0.7, 0.0, TAU, 32, LOOT_IVORY * fade, 1.5)
+	for k: int in 8:
+		var way: Vector2 = Vector2.from_angle(TAU * k / 8.0 + 0.2)
+		draw_line(at + way * (reach + 4.0), at + way * (reach + 12.0), LOOT_IVORY * fade, 2.0)
