@@ -61,6 +61,10 @@ In the raid probe 43% of enemy steps are off screen (outside the screen plus 64 
 
 **Bits as pixels** (2026-12-10, dev PC, throttled): bits left GroundLoot for BitGrains (one pixel per bit), so item loot got cheaper (loot p95 0.785 -> 0.57 ms, same probe). Pixels cost by how many are in the air, not how many lie on the ground: a headless benchmark measured about 0.05 ms for 1500 resting pixels and about 3 us per moving pixel per frame (step plus view). The probe keeps about 100 in the air (240 new a second); a real heavy fight about 20-40, so about 0.2-0.3 ms. First version cost 1.16 ms p95 at 480 a second; three changes brought it down: pulled pixels fly over walls (no collision test for a pixel inside the magnet for a fraction of a second), bouncing pixels on clear cells skip the GridMover call, and the view finds changed pixels with the native `PackedByteArray.find` and rewrites colour data only when a slot changes. Folding at the cap is constant cost (round-robin, nearest of the next 32). Full set that session: swarm_300 5.04 / 6.34, raid_level 5.27 / 6.64, idle 0.268, ground_loot as above, all pass. The flow field probe sits right on its 1.5 ms budget on this PC whatever the change (1.47 before the session's changes; 1.49-1.84 after, untouched code): a pre-existing borderline, not caused by the pixels.
 
+**Flow field probe, left for Stage 4** (close plan D3, 2026-12-10): on this dev PC the bounded rebuild measures 1.47-1.84 ms against its 1.5 ms budget, in code Stage 3 never touched (2026-12-08 runs were 0.63-1.06). Stage 4 (procgen) rebuilds the field code for real levels, so it is looked at there rather than patched now.
+
+**Stage 3 close run** (2026-12-10): the first full run was taken with another game running (about 45% CPU load) and every probe, the untouched swarm included, came in at about double; those numbers are not recorded. The fair run is in `docs/NEXT.md` once taken on an idle PC.
+
 ## What the swarm costs (Stage 1, GDScript)
 Measured headless on the dev PC:
 - Swarm step, 300 converged enemies: about 3.5 ms (about 11 us per enemy). Separation runs for half the swarm each tick, on 16px buckets.

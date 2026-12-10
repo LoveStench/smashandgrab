@@ -1,6 +1,6 @@
 # This is what you need to do next
 
-Written 2026-12-10, after the kit and vending playtest fixes (Draft 22) and bits as prismatic pixels (Draft 23). Branch `stage/03-loot`. Nothing is on `main` beyond the first half of Stage 3.
+Written 2026-12-10, after Stage 3 step 10 (close, Draft 24). Branch `stage/03-loot`. Nothing is on `main` beyond the first half of Stage 3. Stage 3 is built; what's left is the stage playtest and your sign-off.
 
 ## 1. Set up on the other PC
 
@@ -12,35 +12,29 @@ git config core.hooksPath .githooks          # if not done on this clone
 # GDScript Formatter 0.28.0 at .tools/gdscript-formatter.exe (gitignored)
 $env:GODOT_BIN = "$HOME\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe"
 & $env:GODOT_BIN --headless --path godot --import   # look for ERROR / SCRIPT ERROR lines
-```
-
-Builds are gitignored, so make the playtest build on that PC:
-
-```powershell
 & $env:GODOT_BIN --headless --path godot --export-release Windows ../build/windows/Game.exe
 ```
 
-Optional sanity check (from `godot/`): `.\addons\gdUnit4\runtest.cmd -a res://tests/unit -a res://tests/e2e --ignoreHeadlessMode --headless` should report 863 test cases, 0 failures.
+Sanity check (from `godot/`): `.\addons\gdUnit4\runtest.cmd -a res://tests/unit -a res://tests/e2e --ignoreHeadlessMode --headless` should report 891 test cases, 0 failures.
 
-## 2. Things to look at in the build
+## 2. Perf probes on an idle PC
 
-- **Ammo cap:** you start full at 350 and can't carry more. At the cap, ammo boxes stay on the ground and the ammo machine refuses (deny click). Both numbers are in `godot/data/player.json`.
-- **HAUL** on the HUD is now the value of carried items only; BITS is the bits.
-- **Bits are squares:** one 4x4 pastel square per bit, each cycling the prismatic colours from a random start. Size, cycle speed and spread are `grain_size`, `grain_cycle_seconds` and `grain_speed_scale` in `godot/data/loot_rules.json` (F3, Loot tab, live).
+The close run was taken with another game running, so every probe read about double and nothing was recorded. Close other games, then from `godot/`:
 
-## 3. Step 10: close Stage 3
+```powershell
+..\tools\throttle.ps1 addons\gdUnit4\runtest.cmd -a res://tests/perf
+```
 
-From the plan (`docs/plans/stage-03-plan.html`):
+Expected from earlier today: ground_loot sim p95 about 5.6 (budget 6), loot 0.57 (0.8), bit pixels 0.61 (0.8); raid_level 5.3 / 6.6; swarm 5.0 / 6.3; idle 0.27 (0.3). The flow field probe may read 1.5-1.8 against 1.5: known, left for Stage 4 (close plan D3). Then the screenshot suite (`.\addons\gdUnit4\runtest.cmd -a res://tests/screenshots`) and look at `out/screenshots/`.
 
-- Run end panel and dev run log finished.
-- Art bible, audio bible, manifest and README credits checked against each other.
-- All perf probes (they need the throttled profile and an untouched PC: `..\tools\throttle.ps1 addons\gdUnit4\runtest.cmd -a res://tests/perf`) and the screenshot suite.
-- The stage playtest build.
+## 3. The stage playtest
 
-**Stage 3 exit** (`docs/build-order.md`): looting-while-fighting playtested; tests that bits drop from every source and death loses everything carried; ground loot perf probe within budget. Then you sign off, Claude merges `stage/03-loot` to `main` (merge commit), tags `stage-03`, and Stage 3b (the pod screen) starts.
+- Fight through the test level and loot as you go: does pick-up feel automatic, and do bits, items and beams read in a full swarm?
+- Does pushing threat pay (better loot at higher threat)?
+- Ammo cap, stims, grenades and vending in one run: does the run power economy hold together?
+- Extract once and die once: is the run end panel clear? It now shows Bits and Items apart, and a red LOST line on death.
+- The dev run log (`%APPDATA%\Godot\app_userdata\<project>\run_log.csv`) has a new `loot_lost` column; `loot_value` is 0 on a death. The old file is set aside automatically.
 
-## Where things are
+## 4. Sign-off
 
-- Plans: `docs/plans/stage-03-plan.html` (whole stage), `stage-03-kit-plan.html`, `stage-03-vending-plan.html`, `stage-03-bit-pixels-plan.html`
-- Design: `docs/DESIGN.md` Draft 23; history in `docs/changelog.md`
-- Perf notes: `docs/performance.md` (the laptop's raid probes can miss by a few percent depending on its thermal state)
+**Stage 3 exit** (`docs/build-order.md`): looting while fighting playtested; bits drop from every source (`loot_roller_test`, `drops_test`); death loses everything carried (`loot_test`: panel and run log); ground loot probe within budget. When you sign off, Claude merges `stage/03-loot` to `main` (merge commit), tags `stage-03`, and plans Stage 3b (the pod screen).
