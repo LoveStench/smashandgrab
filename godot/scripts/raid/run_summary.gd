@@ -26,6 +26,7 @@ static func text(
 	haul: RaidHaul = null,
 	catalog: ItemCatalog = null,
 	worth: int = 0,
+	next: String = "E  raid again",
 ) -> String:
 	var title: String = "EXTRACTED" if run.outcome == "extracted" else CAUSES.get(run.cause, "DEAD")
 	var whole: int = floori(run.seconds)
@@ -44,7 +45,7 @@ static func text(
 			haul_section[0] = "[color=#%s]%s[/color]" % [LOST_COLOR.to_html(false), haul_section[0]]
 		lines.append("")
 		lines.append_array(haul_section)
-	lines.append_array(PackedStringArray(["", "E  raid again"]))
+	lines.append_array(PackedStringArray(["", next]))
 	return "\n".join(lines)
 
 

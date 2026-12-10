@@ -1,0 +1,337 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/pod_screen.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/ui/pod_grid_view.gd" id="2_grid"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.082, 0.086, 0.11, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.227, 0.239, 0.275, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_box"]
+bg_color = Color(0.082, 0.086, 0.11, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.91, 0.886, 0.784, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_title"]
+font_size = 24
+font_color = Color(1, 1, 1, 1)
+outline_size = 4
+outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_text"]
+font_size = 14
+font_color = Color(0.91, 0.886, 0.784, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_head"]
+font_size = 13
+font_color = Color(0.635, 0.62, 0.584, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_message"]
+font_size = 13
+font_color = Color(1, 0.69, 0.29, 1)
+
+[node name="PodScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.051, 0.055, 0.071, 0.97)
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 8.0
+offset_right = 80.0
+offset_bottom = 44.0
+text = "POD"
+label_settings = SubResource("LabelSettings_title")
+
+[node name="Count" type="Label" parent="."]
+layout_mode = 0
+offset_left = 84.0
+offset_top = 16.0
+offset_right = 220.0
+offset_bottom = 40.0
+text = "0 / 12 slots"
+label_settings = SubResource("LabelSettings_text")
+
+[node name="Limits" type="Label" parent="."]
+layout_mode = 0
+offset_left = 228.0
+offset_top = 17.0
+offset_right = 480.0
+offset_bottom = 40.0
+text = "pod 12   stash free 60"
+label_settings = SubResource("LabelSettings_head")
+
+[node name="Bits" type="Label" parent="."]
+layout_mode = 0
+offset_left = 600.0
+offset_top = 16.0
+offset_right = 944.0
+offset_bottom = 40.0
+text = "BITS 0  to the bit pool"
+label_settings = SubResource("LabelSettings_text")
+horizontal_alignment = 2
+
+[node name="PodPanel" type="Panel" parent="."]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 52.0
+offset_right = 556.0
+offset_bottom = 440.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="Header" type="Label" parent="PodPanel"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 6.0
+offset_right = 200.0
+offset_bottom = 24.0
+text = "TAKE HOME"
+label_settings = SubResource("LabelSettings_head")
+
+[node name="Filters" type="HBoxContainer" parent="PodPanel"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 28.0
+offset_right = 530.0
+offset_bottom = 52.0
+theme_override_constants/separation = 6
+
+[node name="All" type="Button" parent="PodPanel/Filters"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+toggle_mode = true
+text = "All"
+
+[node name="Components" type="Button" parent="PodPanel/Filters"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+toggle_mode = true
+text = "Components"
+
+[node name="Weapons" type="Button" parent="PodPanel/Filters"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+toggle_mode = true
+text = "Weapons"
+
+[node name="Blueprints" type="Button" parent="PodPanel/Filters"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+toggle_mode = true
+text = "Blueprints"
+
+[node name="Quest" type="Button" parent="PodPanel/Filters"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+toggle_mode = true
+text = "Quest"
+
+[node name="Grid" type="Control" parent="PodPanel"]
+layout_mode = 0
+offset_left = 30.0
+offset_top = 62.0
+offset_right = 510.0
+offset_bottom = 322.0
+script = ExtResource("2_grid")
+
+[node name="RecycleSelected" type="Button" parent="PodPanel"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 350.0
+offset_right = 190.0
+offset_bottom = 378.0
+theme_override_font_sizes/font_size = 13
+text = "Recycle selected >"
+
+[node name="Clear" type="Button" parent="PodPanel"]
+layout_mode = 0
+offset_left = 198.0
+offset_top = 350.0
+offset_right = 258.0
+offset_bottom = 378.0
+theme_override_font_sizes/font_size = 13
+text = "Clear"
+
+[node name="Hint" type="Label" parent="PodPanel"]
+layout_mode = 0
+offset_left = 266.0
+offset_top = 350.0
+offset_right = 530.0
+offset_bottom = 378.0
+text = "Click to pick  Shift+click to send  Ctrl+A all  Esc clear"
+label_settings = SubResource("LabelSettings_head")
+horizontal_alignment = 2
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="RecPanel" type="Panel" parent="."]
+layout_mode = 0
+offset_left = 572.0
+offset_top = 52.0
+offset_right = 944.0
+offset_bottom = 440.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="Header" type="Label" parent="RecPanel"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 6.0
+offset_right = 160.0
+offset_bottom = 24.0
+text = "RECYCLER"
+label_settings = SubResource("LabelSettings_head")
+
+[node name="Worth" type="Label" parent="RecPanel"]
+layout_mode = 0
+offset_left = 160.0
+offset_top = 6.0
+offset_right = 362.0
+offset_bottom = 24.0
+text = "empty"
+label_settings = SubResource("LabelSettings_head")
+horizontal_alignment = 2
+
+[node name="Grid" type="Control" parent="RecPanel"]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 30.0
+offset_right = 360.0
+offset_bottom = 334.0
+script = ExtResource("2_grid")
+columns = 8
+rows = 7
+
+[node name="BackToPod" type="Button" parent="RecPanel"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 350.0
+offset_right = 190.0
+offset_bottom = 378.0
+theme_override_font_sizes/font_size = 13
+text = "< Back to pod (all)"
+
+[node name="Recycle" type="Button" parent="RecPanel"]
+layout_mode = 0
+offset_left = 238.0
+offset_top = 344.0
+offset_right = 362.0
+offset_bottom = 380.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 16
+text = "RECYCLE  [R]"
+
+[node name="Info" type="Panel" parent="."]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 452.0
+offset_right = 944.0
+offset_bottom = 526.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="What" type="RichTextLabel" parent="Info"]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 10.0
+offset_right = 560.0
+offset_bottom = 66.0
+theme_override_colors/default_color = Color(0.91, 0.886, 0.784, 1)
+theme_override_font_sizes/normal_font_size = 13
+bbcode_enabled = true
+text = "Hover an item to see what it is and what it's worth."
+scroll_active = false
+
+[node name="Message" type="Label" parent="Info"]
+layout_mode = 0
+offset_left = 568.0
+offset_top = 10.0
+offset_right = 772.0
+offset_bottom = 66.0
+label_settings = SubResource("LabelSettings_message")
+horizontal_alignment = 2
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="Launch" type="Button" parent="Info"]
+layout_mode = 0
+offset_left = 780.0
+offset_top = 14.0
+offset_right = 916.0
+offset_bottom = 60.0
+theme_override_font_sizes/font_size = 16
+text = "LAUNCH  [Enter]"
+
+[node name="Confirm" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="Confirm"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.6)
+
+[node name="Box" type="Panel" parent="Confirm"]
+layout_mode = 0
+offset_left = 270.0
+offset_top = 190.0
+offset_right = 690.0
+offset_bottom = 330.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_box")
+
+[node name="Text" type="Label" parent="Confirm/Box"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 404.0
+offset_bottom = 76.0
+label_settings = SubResource("LabelSettings_text")
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="Yes" type="Button" parent="Confirm/Box"]
+layout_mode = 0
+offset_left = 80.0
+offset_top = 88.0
+offset_right = 200.0
+offset_bottom = 120.0
+theme_override_font_sizes/font_size = 15
+text = "RECYCLE  [R]"
+
+[node name="No" type="Button" parent="Confirm/Box"]
+layout_mode = 0
+offset_left = 220.0
+offset_top = 88.0
+offset_right = 340.0
+offset_bottom = 120.0
+theme_override_font_sizes/font_size = 15
+text = "CANCEL  [Esc]"

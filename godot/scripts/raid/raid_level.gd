@@ -7,11 +7,16 @@ extends Node2D
 ## simulations and steps them in a fixed order each physics tick; the rules
 ## live in RaidRun, Bulkheads, CreatureDirector and the sims.
 ## F1/F2 change a debug population of awake mixed enemies; F3 tuning; F4
-## cycles the primary between the guns (until loadouts exist).
+## cycles the primary between the guns (until loadouts exist); F6 adds the
+## dev quest item to the haul, F7 empties the session stash. After an
+## extraction, E opens the pod screen; its launch starts the next raid.
 
 signal run_ended(outcome: String)
 signal restart_requested
 
+const POD_SCREEN := preload("res://scenes/ui/pod_screen.tscn")
+## The dev story quest item F6 adds (never in a loot table until quest rooms exist).
+const DEV_QUEST_ITEM := "flight_recorder"
 const MAX_ENEMIES := 640
 const MAX_PROJECTILES := 256
 const MAX_ENEMY_SHOTS := 256
@@ -101,6 +106,8 @@ const DEV_PRIMARIES: Array[String] = ["rifle", "smg", "shotgun"]
 @export var debug_population: int = 0
 @export var restart_on_interact: bool = true
 @export var write_run_log: bool = true
+## After an extraction, E opens the pod screen (Stage 3b plan D7); off, E restarts.
+@export var pod_screen_on_extract: bool = true
 ## Tests can swap in a small level (same legend as TestLevel.ROWS).
 @export var rows_override: PackedStringArray = PackedStringArray()
 
@@ -142,6 +149,8 @@ var _dev_weapons: Array[WeaponDef] = []
 ## What was carried when the run ended (kept for the summary and log after
 ## a death empties the haul).
 var _haul_at_end: RaidHaul
+var pod_def: PodDef = GameData.pod()
+var _pod_screen: PodScreen
 
 @onready var player: RaidPlayer = $Player
 @onready var _floor: TileMapLayer = $Floor
@@ -304,10 +313,17 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("toggle_bulkhead"):
 		_toggle_requested = true
-	elif event.is_action_pressed("interact") and _ended:
-		restart_requested.emit()
-		if restart_on_interact:
-			_restart()
+	elif event.is_action_pressed("interact") and _ended and _pod_screen == null:
+		if _opens_pod_screen():
+			open_pod_screen()
+		else:
+			_request_restart()
+	elif event.is_action_pressed("debug_quest_item") and not _ended:
+		loot.haul.add_item(DEV_QUEST_ITEM, 1)
+		_hud.show_message("DEV: FLIGHT RECORDER ADDED (QUEST ITEM)", 1.5)
+	elif event.is_action_pressed("debug_empty_stash"):
+		Session.stash.clear()
+		_hud.show_message("DEV: STASH EMPTIED", 1.5)
 	elif event.is_action_pressed("debug_more_enemies"):
 		debug_population = mini(debug_population + POPULATION_STEP, MAX_ENEMIES)
 	elif event.is_action_pressed("debug_cycle_weapon"):
@@ -445,6 +461,7 @@ func _add_tuning_sources() -> void:
 	tuning.add_source("Raid", "raid.json", raid_def, RaidDef.SCHEMA)
 	tuning.add_source("Feel", "feel.json", feel, FeelDef.SCHEMA)
 	tuning.add_source("Loot", "loot_rules.json", loot.rules, LootRulesDef.SCHEMA)
+	tuning.add_source("Pod", "pod.json", pod_def, PodDef.SCHEMA)
 	tuning.add_source("Player", "player.json", player.state.def, PlayerDef.SCHEMA)
 	for id: String in CREATURES:
 		var def: EnemyDef = swarm.def_of_type(_type_of[id])
@@ -752,8 +769,9 @@ func _check_end() -> void:
 	if run.outcome == "extracted" or _haul_at_end == null:
 		_haul_at_end = loot.haul.snapshot()
 	var worth: int = _haul_at_end.item_value(loot.catalog)
-	_hud.show_run_end(RunSummary.text(run, _haul_at_end, loot.catalog, worth))
-	if write_run_log and OS.is_debug_build():
+	var next: String = "E  to the pod" if _opens_pod_screen() else "E  raid again"
+	_hud.show_run_end(RunSummary.text(run, _haul_at_end, loot.catalog, worth, next))
+	if write_run_log and OS.is_debug_build() and not _opens_pod_screen():
 		RunLog.append(_log_row())
 	run_ended.emit(run.outcome)
 
@@ -774,6 +792,42 @@ func _log_row() -> Dictionary:
 ## The run log row the level would write now (tests).
 func log_row_now() -> Dictionary:
 	return _log_row() if _haul_at_end != null else { }
+
+
+func _opens_pod_screen() -> bool:
+	return pod_screen_on_extract and run.outcome == "extracted"
+
+
+## The pod screen over the run end panel, sorting what was carried out into
+## the session stash and bit pool (Stage 3b plan).
+func open_pod_screen() -> PodScreen:
+	Session.stash.capacity = pod_def.stash_capacity
+	_pod_screen = POD_SCREEN.instantiate()
+	_pod_screen.open(_haul_at_end, loot.catalog, pod_def, Session.stash, Session.bit_pool)
+	_pod_screen.cue_at = player.position
+	_pod_screen.launched.connect(_on_pod_launched)
+	_hud.hide_run_end()
+	_hud.add_child(_pod_screen)
+	return _pod_screen
+
+
+func pod_screen() -> PodScreen:
+	return _pod_screen
+
+
+func _on_pod_launched(kept_slots: int, recycled_bits: int) -> void:
+	if write_run_log and OS.is_debug_build():
+		var row: Dictionary = _log_row()
+		row["kept_slots"] = kept_slots
+		row["recycled_bits"] = recycled_bits
+		RunLog.append(row)
+	_request_restart()
+
+
+func _request_restart() -> void:
+	restart_requested.emit()
+	if restart_on_interact:
+		_restart()
 
 
 func _restart() -> void:

@@ -120,6 +120,10 @@ func show_run_end(text: String) -> void:
 	_run_end.visible = true
 
 
+func hide_run_end() -> void:
+	_run_end.visible = false
+
+
 func banner_visible() -> bool:
 	return _banner.visible
 
