@@ -1,15 +1,19 @@
 class_name RaidLevel
 extends Node2D
-## Stage 2 test level: one full raid in the hand-made TestLevel (throwaway;
-## real levels come from chunks in Stage 4). Walk in from the dock, fight the
+## One raid: in a level generated from chunks for the chosen hulk (Stage 4;
+## generated), or in the hand-made TestLevel (tests, perf probes and the
+## F8 dev key; Stage 4 plan D10). Walk in from the dock, fight the
 ## full roster, nests and roaming packs, close bulkheads, watch the threat
 ## thermometer and the oxygen, and extract from a pod, or die. Owns the
 ## simulations and steps them in a fixed order each physics tick; the rules
 ## live in RaidRun, Bulkheads, CreatureDirector and the sims.
 ## F1/F2 change a debug population of awake mixed enemies; F3 tuning; F4
 ## cycles the primary between the guns (until loadouts exist); F6 adds the
-## dev quest item to the haul, F7 empties the session stash. After an
-## extraction, E opens the pod screen; its launch starts the next raid.
+## dev quest item to the haul, F7 empties the session stash, F8 restarts on
+## the other level source (generated or test level). After an extraction, E
+## opens the pod screen; its launch (or E after a death) opens the hulk
+## picker on a generated level, and the chosen hulk starts the next raid.
+## E at a bit door with enough bits opens it.
 
 signal run_ended(outcome: String)
 signal restart_requested
@@ -110,8 +114,13 @@ const DEV_PRIMARIES: Array[String] = ["rifle", "smg", "shotgun"]
 @export var pod_screen_on_extract: bool = true
 ## Tests can swap in a small level (same legend as TestLevel.ROWS).
 @export var rows_override: PackedStringArray = PackedStringArray()
+## Build the level from the session's hulk (the game sets this; tests and
+## probes leave it off and get the test level).
+@export var generated: bool = false
 
 var layout: LevelLayout
+## The generated level (null on the test level or a rows override).
+var level: GeneratedLevel
 var grid: RoomGrid
 var fields: FieldPair
 var raid_def: RaidDef
@@ -131,6 +140,7 @@ var consumables: Consumables
 ## Stims and grenades (Q and G); consumables is its carried counts.
 var kit: RaidKit
 var vending: Vending
+var bit_doors: BitDoors
 var sim_usec: int = 0
 var frame_sim_usec: int = 0
 var view_usec: int = 0
@@ -151,6 +161,9 @@ var _dev_weapons: Array[WeaponDef] = []
 var _haul_at_end: RaidHaul
 var pod_def: PodDef = GameData.pod()
 var _pod_screen: PodScreen
+var _picker: HulkPicker
+var _vent_view: VentView
+var _bit_door_view: BitDoorView
 
 @onready var player: RaidPlayer = $Player
 @onready var _floor: TileMapLayer = $Floor
@@ -175,13 +188,9 @@ var _vending_view: VendingView
 
 
 func _ready() -> void:
-	_rng.seed = rng_seed
 	raid_def = GameData.raid()
-	var rows: PackedStringArray = (
-		rows_override
-		if not rows_override.is_empty()
-		else PackedStringArray(TestLevel.ROWS)
-	)
+	var rows: PackedStringArray = _level_rows()
+	_rng.seed = rng_seed
 	layout = LevelLayout.parse(rows)
 	grid = layout.grid
 	_paint_floor()
@@ -191,6 +200,8 @@ func _ready() -> void:
 	player.setup(GameData.player(), layout.player_start, rng_seed)
 	player.armament.infinite = infinite_ammo
 	_setup_loot()
+	_setup_level_views()
+	_place_quest_items()
 	_setup_feel()
 	_add_tuning_sources()
 	_set_camera_limits()
@@ -198,6 +209,47 @@ func _ready() -> void:
 		_place_sleepers()
 		_place_packs()
 	_update_hud()
+
+
+## The rows to play: a test override, the session hulk's generated level
+## (its seed drives the raid; its base threat starts the meter), or the test
+## level. A hulk whose level cannot be built falls back to the test level.
+func _level_rows() -> PackedStringArray:
+	if not rows_override.is_empty():
+		return rows_override
+	if generated:
+		var built: GeneratedLevel = LevelGenerator.generate(
+			Session.level_content(),
+			Session.current_hulk(),
+		)
+		if built.problems.is_empty():
+			level = built
+			rng_seed = level.hulk.level_seed
+			raid_def.threat_start = level.hulk.base_threat
+			return level.rows()
+		push_error("level for %s failed: %s" % [built.hulk.name, built.problems])
+	return PackedStringArray(TestLevel.ROWS)
+
+
+## Vent grates and bit doors, drawn over the floor and the bulkheads.
+func _setup_level_views() -> void:
+	_vent_view = VentView.new()
+	_vent_view.name = "Vents"
+	add_child(_vent_view)
+	move_child(_vent_view, _gap_cover.get_index() + 1)
+	_vent_view.setup(grid, layout.vent_cells)
+	_bit_door_view = BitDoorView.new()
+	_bit_door_view.name = "BitDoors"
+	add_child(_bit_door_view)
+	move_child(_bit_door_view, _bulkhead_view.get_index() + 1)
+
+
+## Each quest item lies on the floor of its quest room.
+func _place_quest_items() -> void:
+	if level == null:
+		return
+	for cell: Vector2i in level.quest_items:
+		loot.ground.add_piece(RoomGrid.cell_center(cell), level.quest_items[cell], 1)
 
 
 ## Adds one enemy (tests and debug). Returns its index, or -1 if full.
@@ -295,6 +347,7 @@ func _process(delta: float) -> void:
 	_howler_view.sync(swarm, delta)
 	profiler.lap("view_howler")
 	_bulkhead_view.sync(bulkheads, bulkheads.nearest(player.position, raid_def.bulkhead_reach))
+	_bit_door_view.sync(bit_doors, _bit_door_in_reach())
 	_vending_view.sync(loot.haul.bits, _vending_in_reach())
 	_pod_view.sync(run.pods, raid_def.pod_radius, delta)
 	_container_view.sync(delta)
@@ -313,11 +366,15 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("toggle_bulkhead"):
 		_toggle_requested = true
-	elif event.is_action_pressed("interact") and _ended and _pod_screen == null:
+	elif event.is_action_pressed("interact") and _ended and _pod_screen == null and _picker == null:
 		if _opens_pod_screen():
 			open_pod_screen()
 		else:
 			_request_restart()
+	elif event.is_action_pressed("interact") and _bit_door_in_reach() >= 0:
+		open_bit_door(_bit_door_in_reach())
+	elif event.is_action_pressed("debug_test_level"):
+		_restart_with(not generated)
 	elif event.is_action_pressed("debug_quest_item") and not _ended:
 		loot.haul.add_item(DEV_QUEST_ITEM, 1)
 		_hud.show_message("DEV: FLIGHT RECORDER ADDED (QUEST ITEM)", 1.5)
@@ -352,6 +409,7 @@ func _build_sims() -> void:
 	vending = Vending.new(grid, layout.vending_cells, _vending_defs())
 	for problem: String in vending.problems:
 		push_warning("vending: " + problem)
+	bit_doors = BitDoors.new(grid, layout.bit_doors, Session.level_content().gen.bit_door_price)
 	run = RaidRun.new(raid_def, layout.pods, rng_seed)
 	fields = FieldPair.new(grid, raid_def.field_box())
 	fields.build_now(RoomGrid.world_to_cell(layout.player_start))
@@ -396,7 +454,11 @@ static func _creature_texture(id: String) -> Texture2D:
 	return load("res://assets/art/raid/%s.png" % id)
 
 
+## Paints the tiles; a vent is a wall tile (its grate is drawn over it). On a
+## generated level each biome's floors and walls go in their own copy of the
+## floor layer, tinted (Stage 4 plan D5).
 func _paint_floor() -> void:
+	var layers: Dictionary[String, TileMapLayer] = _biome_layers()
 	for y: int in grid.height:
 		for x: int in grid.width:
 			var cell := Vector2i(x, y)
@@ -404,9 +466,31 @@ func _paint_floor() -> void:
 			if grid.is_gap(cell):
 				tile = TILE_GAP
 				_gap_cover.set_cell(cell, 0, TILE_GAP)
-			elif grid.is_solid(cell):
+			elif grid.is_solid(cell) or grid.is_vent(cell):
 				tile = TILE_WALL
-			_floor.set_cell(cell, 0, tile)
+			var key: String = level.biome_at(cell) if level != null else ""
+			key += "#" if tile == TILE_WALL else ""
+			var target: TileMapLayer = layers.get(key, _floor)
+			target.set_cell(cell, 0, tile)
+
+
+## A tinted copy of the floor layer per biome, for floors and for walls
+## (keys "industrial" and "industrial#"), just above the floor layer.
+func _biome_layers() -> Dictionary[String, TileMapLayer]:
+	var layers: Dictionary[String, TileMapLayer] = { }
+	if level == null:
+		return layers
+	var content: LevelContent = Session.level_content()
+	for id: String in level.hulk.biomes:
+		var biome: BiomeDef = content.biomes.get(id)
+		for wall: bool in [false, true]:
+			var layer: TileMapLayer = _floor.duplicate()
+			layer.name = "Floor_%s%s" % [id, "_walls" if wall else ""]
+			layer.modulate = (biome.wall_tint if wall else biome.floor_tint) if biome != null else Color.WHITE
+			add_child(layer)
+			move_child(layer, _floor.get_index() + 1)
+			layers[id + ("#" if wall else "")] = layer
+	return layers
 
 
 ## Each 'K' start gets a sleeping pack in formation, patrolling to its 'k'.
@@ -462,6 +546,7 @@ func _add_tuning_sources() -> void:
 	tuning.add_source("Feel", "feel.json", feel, FeelDef.SCHEMA)
 	tuning.add_source("Loot", "loot_rules.json", loot.rules, LootRulesDef.SCHEMA)
 	tuning.add_source("Pod", "pod.json", pod_def, PodDef.SCHEMA)
+	tuning.add_source("Generator", "generator.json", Session.level_content().gen, GenDef.SCHEMA)
 	tuning.add_source("Player", "player.json", player.state.def, PlayerDef.SCHEMA)
 	for id: String in CREATURES:
 		var def: EnemyDef = swarm.def_of_type(_type_of[id])
@@ -512,9 +597,10 @@ func _tick_bulkheads() -> void:
 	if _toggle_requested:
 		_toggle_requested = false
 		bulkheads.toggle_nearest(player.position, swarm, player.position, player.state.def.radius)
-	if bulkheads.changed or containers.changed:
+	if bulkheads.changed or containers.changed or bit_doors.changed:
 		bulkheads.changed = false
 		containers.changed = false
+		bit_doors.changed = false
 		fields.invalidate()
 
 
@@ -535,7 +621,7 @@ func _step_enemies(delta: float) -> void:
 	)
 	profiler.lap("sim_behaviours")
 	if pull != Vector2.ZERO and not player.state.is_dead():
-		player.position = GridMover.move(grid, player.position, pull, radius)
+		player.position = GridMover.move_player(grid, player.position, pull, radius)
 	_hurt(swarm.step(delta, grid, fields.ground, player.position, radius, fields.air), "swarm")
 	for k: int in swarm.bash_cells.size():
 		bulkheads.damage(bulkheads.index_at(swarm.bash_cells[k]), swarm.bash_damage[k])
@@ -702,6 +788,9 @@ func _emit_raid_cues() -> void:
 	for k: int in bulkheads.event_ids.size():
 		CueBus.play(bulkheads.event_ids[k], bulkheads.event_positions[k])
 	bulkheads.clear_events()
+	for k: int in bit_doors.event_ids.size():
+		CueBus.play(bit_doors.event_ids[k], bit_doors.event_positions[k])
+	bit_doors.clear_events()
 	_open_containers()
 	for k: int in run.pods.event_ids.size():
 		CueBus.play(run.pods.event_ids[k], run.pods.event_positions[k])
@@ -716,6 +805,22 @@ func _emit_raid_cues() -> void:
 	if run.oxygen.just_low:
 		run.oxygen.just_low = false
 		CueBus.play(&"oxygen_low", player.position)
+
+
+## The shut bit door showing the E prompt, or -1 (none once the raid is over).
+func _bit_door_in_reach() -> int:
+	if _ended or player.state.is_dead():
+		return -1
+	return bit_doors.nearest_shut(player.position, raid_def.vend_reach)
+
+
+## Pays bits from the haul to open bit door i (the deny cue if short).
+func open_bit_door(i: int) -> bool:
+	if not bit_doors.try_open(i, loot.haul):
+		return false
+	loot.bits_spent += bit_doors.price
+	player.refresh_status()
+	return true
 
 
 ## The machine showing the E prompt, or -1 (none once the raid is over).
@@ -769,7 +874,9 @@ func _check_end() -> void:
 	if run.outcome == "extracted" or _haul_at_end == null:
 		_haul_at_end = loot.haul.snapshot()
 	var worth: int = _haul_at_end.item_value(loot.catalog)
-	var next: String = "E  to the pod" if _opens_pod_screen() else "E  raid again"
+	var next: String = "E  to the pod" if _opens_pod_screen() else (
+		"E  choose a hulk" if generated else "E  raid again"
+	)
 	_hud.show_run_end(RunSummary.text(run, _haul_at_end, loot.catalog, worth, next))
 	if write_run_log and OS.is_debug_build() and not _opens_pod_screen():
 		RunLog.append(_log_row())
@@ -781,12 +888,16 @@ func _check_end() -> void:
 func _log_row() -> Dictionary:
 	var value: int = _haul_at_end.value(loot.catalog)
 	var extracted: bool = run.outcome == "extracted"
-	return run.log_row(
+	var row: Dictionary = run.log_row(
 		value if extracted else 0,
 		player.armament,
 		loot.bits_spent,
 		0 if extracted else value,
 	)
+	row["level"] = level.hulk.name if level != null else "test level"
+	row["level_seed"] = level.hulk.level_seed if level != null else ""
+	row["base_threat"] = level.hulk.base_threat if level != null else roundi(raid_def.threat_start)
+	return row
 
 
 ## The run log row the level would write now (tests).
@@ -824,14 +935,50 @@ func _on_pod_launched(kept_slots: int, recycled_bits: int) -> void:
 	_request_restart()
 
 
+## After a raid: a generated level offers the hulk picker first; the test
+## level restarts at once.
 func _request_restart() -> void:
+	if generated and _picker == null:
+		open_hulk_picker()
+		return
+	restart_requested.emit()
+	if restart_on_interact:
+		_restart()
+
+
+## The three-card hulk picker over everything (Stage 4 plan D6).
+func open_hulk_picker() -> HulkPicker:
+	_picker = HulkPicker.new()
+	_picker.name = "HulkPicker"
+	_picker.cue_at = player.position
+	_picker.open(Session.offer(), Session.level_content())
+	_picker.chosen.connect(_on_hulk_chosen)
+	_hud.hide_run_end()
+	if _pod_screen != null:
+		_pod_screen.visible = false
+	_hud.add_child(_picker)
+	return _picker
+
+
+func hulk_picker() -> HulkPicker:
+	return _picker
+
+
+func _on_hulk_chosen(index: int) -> void:
+	Session.choose(index)
 	restart_requested.emit()
 	if restart_on_interact:
 		_restart()
 
 
 func _restart() -> void:
-	var fresh: Node = load(scene_file_path).instantiate()
+	_restart_with(generated)
+
+
+## Replaces this level with a fresh one, generated or on the test level.
+func _restart_with(use_generated: bool) -> void:
+	var fresh: RaidLevel = load(scene_file_path).instantiate()
+	fresh.generated = use_generated
 	get_parent().add_child(fresh)
 	queue_free()
 

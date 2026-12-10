@@ -1,5 +1,5 @@
 extends SceneTree
-## Synthesises the Stage 1-3 placeholder sound effects (status: placeholder in
+## Synthesises the Stage 1-4 placeholder sound effects (status: placeholder in
 ## the manifest). 16-bit mono 44.1 kHz WAV, peak-normalised to -1 dBFS.
 ## Deterministic (fixed noise seed): rerunning gives identical files.
 ## Run from the project root:
@@ -90,6 +90,24 @@ func _recipes() -> Dictionary:
 			return _mix(crunch, _delay(tally, 0.25)),
 		"pod_launch": func() -> PackedFloat32Array:
 			return _mix(_whoosh(0.9, 0.2, 0.9), _sweep(0.9, 70, 220, 0.5)),
+		"bit_door_open": func() -> PackedFloat32Array:
+			var clunk: PackedFloat32Array = _mix(
+				_noise(0.1, 0.03, 0.35),
+				_sweep(0.12, 120, 55, 0.05),
+			)
+			var slide: PackedFloat32Array = _mix(
+				_whoosh(0.7, 0.25, 0.5),
+				_sweep(0.7, 80, 150, 0.35),
+			)
+			var chime: PackedFloat32Array = _concat(
+				[_square(0.06, 520, 0.04), _square(0.06, 780, 0.04), _square(0.22, 1040, 0.12)]
+			)
+			return _mix(_mix(clunk, _delay(slide, 0.08)), _delay(chime, 0.12)),
+		"hulk_select": func() -> PackedFloat32Array:
+			return _mix(
+				_concat([_square(0.04, 660, 0.02), _square(0.1, 990, 0.06)]),
+				_delay(_whoosh(0.4, 0.3, 0.7), 0.05),
+			),
 		"kit_deny": func() -> PackedFloat32Array:
 			return _concat([_square(0.05, 220, 0.03), _silence(0.03), _square(0.07, 165, 0.04)]),
 		"vend_buy": func() -> PackedFloat32Array:
