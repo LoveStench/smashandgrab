@@ -47,10 +47,10 @@ Generation from authored chunks with one tile set; biome and room tags (Industri
 Freebie kit, stash, bit pool, loadout, one quest, saves (3 slots, atomic, run-in-progress loss).
 
 ## 6. Entry
-Bullet-hell entry and the smash-in cutscene; bullet pool perf probe.
+Bullet-hell entry and the smash-in cutscene; bullet pool perf probe. Seamless from the cannon shot: flash, fast space flight into the shmup, "PREPARE FOR INSERTION" at its end, the ship smashing through the hull into the level and the character jumping out (DESIGN §2, Draft 28).
 
 ## 7. Map and tile sets
-Map screen, a second tile set and blends.
+Map screen, a second tile set and blends. The map is the launch cannon: a first-person view across a starfield, hovering a hulk shows its readout, off-screen hulks get arrows, a big LAUNCH button fires (DESIGN §2, Draft 28; details still to be broken down with the owner).
 
 ## 8. NPCs, unlocks, polish
 NPC comms, unlock trees, crafting, blueprints and the component pool (after crafting is designed), market, hand-built level, story, credits and Licences screens.
