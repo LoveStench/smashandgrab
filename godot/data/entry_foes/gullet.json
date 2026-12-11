@@ -2,7 +2,7 @@
 	"id": "gullet",
 	"name": "Gullet",
 	"sprite": "spitter",
-	"health": 45,
+	"health": 27,
 	"radius": 12,
 	"speed": 70,
 	"pattern": "aimed",

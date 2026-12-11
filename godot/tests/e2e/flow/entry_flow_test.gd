@@ -106,7 +106,8 @@ func test_entry_flow_finished_entry_opens_the_raid_on_the_insertion() -> void:
 	var raid: RaidLevel = _main.raid()
 	assert_bool(raid.insertion).is_true()
 	assert_object(raid.intro).is_not_null()
-	assert_array(_cues).contains([&"insertion_land"])
+	await _ticks(130)
+	assert_array(_cues).contains([&"insertion_crash", &"insertion_land"])
 
 
 func test_entry_flow_insertion_holds_the_raid_then_lands_at_the_start() -> void:
@@ -115,7 +116,7 @@ func test_entry_flow_insertion_holds_the_raid_then_lands_at_the_start() -> void:
 	await _ticks(40)
 	var raid: RaidLevel = _main.raid()
 	assert_bool(raid.intro.holding()).is_true()
-	await _ticks(70)
+	await _ticks(130)
 	assert_bool(raid.intro.holding()).is_false()
 	assert_vector(raid.player.position).is_equal(raid.layout.player_start)
 

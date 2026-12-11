@@ -27,6 +27,9 @@ var finished: bool = false
 ## The shmup ran its full length (not skipped or quit).
 var completed: bool = false
 var kills: int = 0
+## Foes still on screen when the shmup ran out, burst by the closing blast
+## (owner playtest, Draft 35); they drop nothing.
+var cleared: int = 0
 ## Where the laser stops this step (a foe or the top), or -1 when it is off.
 var laser_end_y: float = -1.0
 var events: Array[StringName] = []
@@ -82,6 +85,7 @@ func step(delta: float, move: Vector2, spread: bool, laser: bool) -> void:
 	_collect(delta)
 	if clock >= def.shmup_seconds:
 		completed = true
+		_clear_field()
 		_finish()
 
 
@@ -107,6 +111,18 @@ func _finish() -> void:
 	shots.clear()
 	power_ups.clear()
 	laser_end_y = -1.0
+
+
+## The closing blast: a pulse from the ship bursts every foe left, with no
+## power-ups (they are not kills).
+func _clear_field() -> void:
+	if foes.count == 0:
+		return
+	_event(&"defence_pulse", ship.position)
+	for i: int in range(foes.count - 1, -1, -1):
+		_event(&"entry_foe_pop", foes.positions[i])
+		foes.remove(i)
+		cleared += 1
 
 
 func _spawn_due() -> void:

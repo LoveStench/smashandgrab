@@ -246,6 +246,7 @@ func test_game_data_entry_cues_are_all_in_the_cue_table() -> void:
 		"entry_flight",
 		"insertion_warning",
 		"hull_impact",
+		"insertion_crash",
 		"insertion_land",
 	]:
 		assert_bool(cues.has(id)).override_failure_message(id).is_true()

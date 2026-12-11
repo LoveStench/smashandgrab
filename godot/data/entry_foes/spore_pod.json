@@ -2,7 +2,7 @@
 	"id": "spore_pod",
 	"name": "Spore pod",
 	"sprite": "bloater",
-	"health": 70,
+	"health": 42,
 	"radius": 14,
 	"speed": 55,
 	"pattern": "ring",

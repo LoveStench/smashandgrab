@@ -1,6 +1,6 @@
 # DESIGN.md (working title: TBD)
 
-Draft 34. Single source of truth for the design. Tags: [DECIDED] (owner said so), [PROPOSED] (Claude's lean, not yet approved), [OPEN] (unanswered; do not build on it).
+Draft 35. Single source of truth for the design. Tags: [DECIDED] (owner said so), [PROPOSED] (Claude's lean, not yet approved), [OPEN] (unanswered; do not build on it).
 
 ## 1. Pillars
 1. **Smash and grab.** Everything is quick. [DECIDED]
@@ -37,6 +37,7 @@ Draft 34. Single source of truth for the design. Tags: [DECIDED] (owner said so)
   - **D8 Smash-in:** about 3 s: **"PREPARE FOR INSERTION"** as the hull scrolls in, the hull wall rushes up to fill the screen, an impact flash and shake; then the raid **fades in at the dock** with your **wrecked ship in the wall** and debris, and your character jumps out before play starts. (The full sequence: flash 0.35 s, flight 2 s, shmup 30 s, warning 1.2 s, rush 1.2 s, impact 0.6 s; then the raid's 0.9 s landing.) This settles §2 item 4's timings for now; the cannon view (§2 item 2) is still open.
   - **D9 Controls:** holding the **laser slows you to half speed**. **Esc pauses** with the raid's pause menu; its bottom button is **GO IN NOW**, which goes straight to the raid with the buffs you have (no confirm, and it does not count as a finished entry).
   - **D10 Drops:** entry kills drop **power-ups only** (set enemies, the "carriers", always drop one; others by chance); **bits stay a raid thing**.
+  - [DECIDED, owner early playtest, Draft 35] The **starfield stays fast** through the shmup (stars rush down the field as short streaks; the flight is faster still). Foes **die quicker** (health cut about 40%: drifter 11, gullet 27, spore pod 42, brood-mother 540). When the clock runs out, a **closing blast** (a Defence Pulse ring from the ship, not spending one) bursts every foe still on screen; they **drop nothing**. In the raid you **see the ship crash in**: it streaks in from beyond the dock wall and crashes (cue `insertion_crash`, a full shake, debris), lies there as the wreck, and your character jumps out of it (about 1.7 s; cue `insertion_land` on landing).
 - [DECIDED, Draft 34] A data-driven timeline of waves and bullet patterns (`aimed`, `fan`, `ring`, `spiral`). Bullets are pooled in packed arrays (cap 1,500), drawn in one MultiMesh, with circle hit checks; budget set by the entry perf probe (`docs/performance.md`).
 - [OPEN] How buffs are tagged to match loadouts (see 9), and found-in-raid buffs.
 
@@ -196,6 +197,7 @@ Draft 34. Single source of truth for the design. Tags: [DECIDED] (owner said so)
 - Consumable caps; bulkhead HP and bash timings; mod slots and tags for buff matching (the starter buff list is set in §3 D3, Draft 34); found-in-raid buffs; palette and lighting.
 
 ## Changelog
+- Draft 35, Stage 6 early playtest (2026-12-11): the shmup starfield stays fast; entry foes die quicker; a closing blast clears the foes left at the end with no drops; the raid shows the ship crashing into the dock wall and the character jumping out (§3).
 - Draft 34, Stage 6 plan (2026-12-11): the entry's ten calls D1-D10 (§3): a 405x540 column with side panels; the hulk's creatures adapted to the void; six whole-raid buffs; 3 slots, stacking to 3, oldest replaced; a hit with no pulses loses the newest buff and you always reach the hulk; base threat scales enemies, bullet speed and power-ups (+50% at threat 70); hold Space to skip after a finished entry (no buffs; `entries_finished` in the save stats); the ~3 s smash-in and the dock landing (§2 item 4); the laser halves your speed and Esc pauses with GO IN NOW; kills drop power-ups only. "Bombs" renamed **Defence Pulses**.
 - Draft 33, Stage 5 playtest (2026-12-11): quests are available and must be accepted on COMMS before their room is placed (§7); the freebie SMG is grey and never found (§6); a fourth gun, the RPG, with exploding rockets bigger than a grenade; shotgun ammo counted in shells and RPG ammo in rockets on the HUD (§9 weapons); every item gets a flavour line on hover (§9); the gun card loses "lost on death" and the freebie note says you keep the SMG if you extract (§6).
 - Draft 32, Stage 5 close (2026-12-11): §11 marks Stage 5 built; §12 gains the character sheet and the UI pass now names the title and mothership screens.

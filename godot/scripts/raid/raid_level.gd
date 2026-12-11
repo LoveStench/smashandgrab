@@ -485,14 +485,14 @@ func _apply_buffs(buffs: RunBuffs) -> void:
 	player.refresh_status()
 
 
-## Opens on the insertion (D8): the wreck in the wall, the fade and the jump.
+## Opens on the insertion (D8, Draft 35): the ship crashing into the wall at
+## the dock, the fade and the jump out.
 func _start_insertion() -> void:
 	intro = InsertionIntro.new()
 	intro.name = "Insertion"
 	add_child(intro)
 	move_child(intro, player.get_index())
 	intro.setup(player, layout.player_start, grid, rng_seed)
-	CueBus.play(&"insertion_land", layout.player_start)
 
 
 ## What is left of the kit now: [ammo, stims, grenades].

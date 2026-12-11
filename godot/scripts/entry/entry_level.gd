@@ -65,6 +65,10 @@ func hud() -> EntryHud:
 	return _hud
 
 
+func backdrop() -> EntryBackdrop:
+	return _backdrop
+
+
 func overlay() -> EntryOverlay:
 	return _overlay
 

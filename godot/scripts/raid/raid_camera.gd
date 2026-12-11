@@ -1,7 +1,8 @@
 class_name RaidCamera
 extends Camera2D
 ## The raid camera's feel: leads towards the aim, kicks back on each shot and
-## shakes on kills, melee hits and damage (trauma model, see ScreenShake).
+## shakes on kills, melee hits, damage and the insertion crash (trauma model,
+## see ScreenShake).
 ## Kills, melee hits and damage come from cues on CueBus; shots come from the
 ## player through shot(), scaled by the weapon's punch. The player sets `aim`
 ## and `feel`.
@@ -49,3 +50,5 @@ func _on_cue(id: StringName, _at: Vector2, _direction: Vector2) -> void:
 			shake.add(feel.shake_melee_hit)
 		&"player_hurt", &"player_death":
 			shake.add(feel.shake_hurt)
+		&"insertion_crash":
+			shake.add(1.0)

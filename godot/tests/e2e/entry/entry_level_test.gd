@@ -179,3 +179,35 @@ func test_entry_threat_and_seed_come_from_the_hulk() -> void:
 	_entry.hulk = hulk
 	_runner = scene_runner(_entry)
 	assert_float(_entry.run.boost).is_equal_approx(0.5, 0.0001)
+
+
+## Owner playtest (Draft 35): the stars stay fast through the shmup.
+func test_entry_starfield_stays_fast_in_the_shmup() -> void:
+	await _open(6.0)
+	await _to_shmup()
+	assert_float(_entry.backdrop().speed()).is_greater_equal(EntryBackdrop.NEAR_SPEED)
+	assert_float(EntryBackdrop.NEAR_SPEED).is_greater(500.0)
+
+
+## Owner playtest (Draft 35): foes left when the clock runs out are blasted.
+func test_entry_end_blast_clears_the_foes_left_with_a_ring() -> void:
+	await _open(30.0)
+	await _to_shmup()
+	_entry.run.foes.add(_spawn(0.5))
+	_entry.run.foes.add(_spawn(0.3))
+	_entry.def.shmup_seconds = _entry.run.clock + 0.05
+	await _ticks(8)
+	assert_int(_entry.run.foes.count).is_equal(0)
+	assert_int(_entry.run.cleared).is_equal(2)
+	assert_array(_cues).contains([&"defence_pulse", &"entry_foe_pop"])
+	assert_int(_entry.run.ship.pulses).is_equal(_entry.def.pulses)
+
+
+func _spawn(x: float) -> EntrySpawn:
+	var spawn := EntrySpawn.new()
+	spawn.foe = "brood_mother"
+	spawn.x = x
+	spawn.path = "hover"
+	spawn.stop_y = 0.25
+	spawn.hold = 10.0
+	return spawn

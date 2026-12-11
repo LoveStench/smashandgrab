@@ -183,3 +183,38 @@ func test_entry_run_same_seed_same_entry() -> void:
 	assert_int(a.foes.count).is_equal(b.foes.count)
 	for k: int in a.foes.count:
 		assert_vector(a.foes.positions[k]).is_equal(b.foes.positions[k])
+
+
+## Owner playtest (Draft 35): when the clock runs out, a closing blast
+## bursts every foe still on screen, and they drop nothing.
+func test_entry_run_end_bursts_the_foes_left_on_screen() -> void:
+	var run: EntryRun = _run([_wave("tough", 4.0, 0.2), _wave("tough", 4.0, 0.8)])
+	_steps(run, 5 * 60 + 2)
+	assert_int(run.foes.count).is_equal(0)
+	assert_int(run.cleared).is_equal(2)
+
+
+func test_entry_run_end_blast_drops_no_power_ups() -> void:
+	var run: EntryRun = _run([_wave("tough", 4.0, 0.5, 1)])
+	_steps(run, 5 * 60 + 2)
+	assert_int(run.power_ups.count()).is_equal(0)
+	assert_int(run.kills).is_equal(0)
+
+
+func test_entry_run_end_blast_plays_the_pulse_and_pops() -> void:
+	var run: EntryRun = _run([_wave("tough", 4.0)])
+	var seen: Array[StringName] = _steps(run, 5 * 60 + 2)
+	assert_array(seen).contains([&"defence_pulse", &"entry_foe_pop"])
+
+
+func test_entry_run_end_with_an_empty_screen_has_no_blast() -> void:
+	var run: EntryRun = _run([])
+	var seen: Array[StringName] = _steps(run, 5 * 60 + 2)
+	assert_array(seen).not_contains([&"defence_pulse"])
+	assert_int(run.cleared).is_equal(0)
+
+
+func test_entry_run_end_blast_keeps_the_pulses() -> void:
+	var run: EntryRun = _run([_wave("tough", 4.0)])
+	_steps(run, 5 * 60 + 2)
+	assert_int(run.ship.pulses).is_equal(run.def.pulses)

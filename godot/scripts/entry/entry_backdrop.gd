@@ -3,14 +3,18 @@ extends Node2D
 ## Behind the entry: deep space with two layers of scrolling stars in the
 ## field, stretched into fast streaks across the whole screen during the
 ## flight after the launch flash (DESIGN §2: an extremely fast background).
+## The shmup keeps the speed (owner playtest, Draft 35): its stars rush past
+## as short streaks in the field, slower than the flight but never slow.
 ## Drawn in code; the stars are fixed (seeded), so screenshots match.
 
 const SPACE := Color("05060a")
 const STAR_NEAR := Color("c9d6ea")
 const STAR_FAR := Color("6f7f9a")
 const STARS := 90
-const NEAR_SPEED := 90.0
-const FAR_SPEED := 35.0
+const NEAR_SPEED := 760.0
+const FAR_SPEED := 340.0
+const NEAR_STREAK := 16.0
+const FAR_STREAK := 7.0
 const FLIGHT_SPEED := 2600.0
 const STREAK := 46.0
 
@@ -32,6 +36,11 @@ func sync(delta: float) -> void:
 	var fast: bool = level.sequence.phase <= EntrySequence.Phase.FLIGHT
 	scroll += delta * (FLIGHT_SPEED if fast else 1.0)
 	queue_redraw()
+
+
+## How fast the near stars move now, in px a second (tests).
+func speed() -> float:
+	return FLIGHT_SPEED if level.sequence.phase <= EntrySequence.Phase.FLIGHT else NEAR_SPEED
 
 
 func _draw() -> void:
@@ -57,6 +66,12 @@ func _draw_stars() -> void:
 		var near: bool = k % 2 == 0
 		var star: Vector2 = _stars[k]
 		var x: float = origin.x + fposmod(star.x, width)
-		var y: float = fposmod(star.y + scroll * (NEAR_SPEED if near else FAR_SPEED), 540.0)
-		var size: Vector2 = Vector2(1, 3) if near else Vector2(1, 2)
-		draw_rect(Rect2(Vector2(x, y), size), STAR_NEAR if near else STAR_FAR)
+		var y: float = fposmod(
+			star.y + scroll * (NEAR_SPEED if near else FAR_SPEED),
+			540.0 + NEAR_STREAK,
+		)
+		var length: float = NEAR_STREAK if near else FAR_STREAK
+		draw_rect(
+			Rect2(Vector2(x, y - length), Vector2(1, length)),
+			STAR_NEAR if near else STAR_FAR,
+		)

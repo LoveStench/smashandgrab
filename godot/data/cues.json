@@ -520,5 +520,11 @@
 		"volume_db": -6,
 		"max_voices": 1,
 		"min_interval": 0.3
+	},
+	"insertion_crash": {
+		"stream": "res://assets/audio/raid/insertion_crash.wav",
+		"volume_db": -2,
+		"max_voices": 1,
+		"min_interval": 0.5
 	}
 }

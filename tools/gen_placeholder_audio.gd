@@ -192,6 +192,11 @@ func _recipes() -> Dictionary:
 				_mix(_noise(1.4, 0.5, 0.5), _sweep(1.4, 70, 20, 0.6)),
 				_delay(_noise(0.6, 0.2, 0.95), 0.02),
 			),
+		"insertion_crash": func() -> PackedFloat32Array:
+			return _mix(
+				_mix(_noise(0.9, 0.3, 0.35), _sweep(0.9, 160, 35, 0.35)),
+				_delay(_noise(0.4, 0.12, 0.9), 0.05),
+			),
 		"insertion_land": func() -> PackedFloat32Array:
 			return _mix(_sweep(0.18, 110, 50, 0.07), _noise(0.06, 0.02, 0.6)),
 		"melee_swing": func() -> PackedFloat32Array:

@@ -2,9 +2,9 @@ extends GdUnitTestSuite
 ## Saves PNGs of the entry (Stage 6) to out/screenshots/: each step of the
 ## launch-to-raid sequence at 1080p and 1440p (flash, flight, the shmup mid
 ## fight with buffs held, a defence pulse, the insertion warning, the hull
-## rush, the impact), the entry's pause menu, and the raid's insertion intro
-## (the wreck and the fade). Each state is set up with the entry's physics
-## stopped, so the picture holds still. Needs a real renderer.
+## rush, the impact) and the entry's pause menu; and at 1080p the raid's
+## insertion intro (the ship flying in, the crash, the jump out). Each state
+## is set up with physics stopped, so the picture holds still. Needs a real renderer.
 
 const MAIN := preload("res://scenes/main/main.tscn")
 const ENTRY := preload("res://scenes/entry/entry_level.tscn")
@@ -31,19 +31,28 @@ func test_entry_sequence_screenshots_saved() -> void:
 			assert_bool(FileAccess.file_exists(path)).is_true()
 
 
-func test_entry_raid_insertion_screenshot_saved() -> void:
+func test_entry_raid_insertion_screenshots_saved() -> void:
+	var moments: Dictionary = { "fly_in": 0.55, "crash": 0.85, "jump_out": 1.4 }
+	for moment: String in moments:
+		var path: String = _out("entry_raid_insertion_%s_1080p.png" % moment)
+		await _capture(SIZES["1080p"], _insertion(moments[moment]), path)
+		assert_bool(FileAccess.file_exists(path)).is_true()
+
+
+## The raid opening on the insertion, held `seconds` in.
+func _insertion(seconds: float) -> RaidLevel:
 	var level: RaidLevel = LEVEL.instantiate()
 	level.place_sleepers = false
 	level.write_run_log = false
 	level.insertion = true
-	level.ready.connect(
-		func() -> void:
-			level.set_physics_process(false)
-			level.intro.advance(0.45),
-	)
-	var path: String = _out("entry_raid_insertion_1080p.png")
-	await _capture(SIZES["1080p"], level, path)
-	assert_bool(FileAccess.file_exists(path)).is_true()
+	level.ready.connect(_hold_insertion.bind(level, seconds))
+	return level
+
+
+func _hold_insertion(level: RaidLevel, seconds: float) -> void:
+	level.set_physics_process(false)
+	while level.intro.time < seconds:
+		level.intro.advance(TICK)
 
 
 ## State name -> a prepare callable taking the EntryLevel.

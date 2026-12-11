@@ -2,7 +2,7 @@
 	"id": "drifter",
 	"name": "Void drifter",
 	"sprite": "drifter",
-	"health": 18,
+	"health": 11,
 	"radius": 10,
 	"speed": 110,
 	"pattern": "aimed",

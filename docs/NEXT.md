@@ -28,6 +28,7 @@ New tests for Stage 6:
   - `tests/e2e/entry/entry_level_test.gd`: the sequence, the spread and laser, the skip, GO IN NOW, the pulse, power-ups, the warning and threat.
   - `tests/e2e/flow/entry_flow_test.gd`: launch to the entry to the raid's insertion, buffs reaching the raid, `entries_finished` saved.
   - `tests/e2e/raid/buffs_test.gd`: each of the six buffs in a raid, plus the HUD line.
+  - `tests/e2e/raid/insertion_test.gd`: the ship flying in, the crash, the character hidden until the jump, the landing.
 - **Perf** (`tests/perf/entry_perf_test.gd`):
   - `entry_bullets`: the pool held at 1,500 bullets. Budget 2 ms for the step plus its draw sync.
   - `entry_peak`: the real entry at threat 100 through the brood-mother. Budget 8 ms of game CPU.
@@ -62,7 +63,9 @@ Everything bursts into gore.
 - With a pulse left: the pulse goes off, the screen clears, and the pip empties.
 - With no pulses left: you lose your newest buff, its slot flashes red, and you blink for a moment. You always get to the hulk.
 
-**The smash-in:** at 30 s you'll see "PREPARE FOR INSERTION", the hull rushing up, an impact flash and a shake. The raid then fades in at the dock, with your wrecked ship in the wall and your character jumping out. The raid HUD lists your buffs under the stats, for example "BUFFS  DMG +10%  MAGNET +25%".
+**Your early feedback (built, Draft 35):** the stars stay fast through the shmup; foes die quicker (about 40% less health); when the clock runs out, a closing blast bursts every foe still on screen (no power-ups from them); and the raid now shows your ship streak in and crash into the dock wall, with a big shake and debris, before your character jumps out. Check all four.
+
+**The smash-in:** at 30 s you'll see "PREPARE FOR INSERTION", the hull rushing up, an impact flash and a shake. The raid then fades in at the dock: your ship streaks in and crashes into the wall, and your character jumps out of the wreck. The raid HUD lists your buffs under the stats, for example "BUFFS  DMG +10%  MAGNET +25%".
 
 **Check the buffs in the raid:** do they work? Stack DMG or SPEED to feel it. Does HEALTH start you on 115? Does OXYGEN give 20 s more?
 
@@ -81,14 +84,14 @@ Everything bursts into gore.
 - Are the pulses too forgiving?
 - Is the smash-in too long or too short?
 
-**Placeholders (all in-house):** the ship, the bullets, the power-up and the wreck (`tools/gen_entry_art.gd`), and 14 synthesised cues:
+**Placeholders (all in-house):** the ship, the bullets, the power-up and the wreck (`tools/gen_entry_art.gd`), and 15 synthesised cues:
 
 | Cue group | Cues |
 |---|---|
 | Firing and hits | `entry_spread`, `entry_laser`, `entry_foe_hit`, `entry_foe_pop`, `entry_foe_shot` |
 | Your ship | `defence_pulse`, `ship_hit`, `buff_lost` |
 | Power-ups | `power_up`, `buff_replaced` |
-| Flight and smash-in | `entry_flight`, `insertion_warning`, `hull_impact`, `insertion_land` |
+| Flight and smash-in | `entry_flight`, `insertion_warning`, `hull_impact`, `insertion_crash`, `insertion_land` |
 
 "Bombs" are now called **Defence Pulses** everywhere.
 

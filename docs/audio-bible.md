@@ -118,7 +118,8 @@ These are synthesised in-house with scripts in `tools/` so they stay consistent 
 | sfx_entry_flight | Fast flight | The flight after the launch flash (`entry_flight`) | 1.4 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | A long rising whoosh into the shmup. -4 dB, 1 voice |
 | sfx_insertion_warning | Insertion warning | "PREPARE FOR INSERTION" (`insertion_warning`) | 0.7 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Three alarm beeps. -4 dB, 1 voice |
 | sfx_hull_impact | Hull impact | The ship smashes into the hulk's hull (`hull_impact`) | 1.4 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | The biggest crash in the game: a long rumbling boom with debris. 0 dB, 1 voice |
-| sfx_insertion_land | Insertion landing | The character jumps out of the wreck at the dock as the raid starts (`insertion_land`) | 0.18 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | A boot-on-metal thud. -6 dB, 1 voice |
+| sfx_insertion_crash | Insertion crash | Your ship streaks in and crashes into the hull wall at the dock as the raid opens (`insertion_crash`, with a full camera shake) | 0.9 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | A metal crunch and scrape with a low thud, shorter and tighter than the entry's `hull_impact` that plays just before it. -2 dB, 1 voice |
+| sfx_insertion_land | Insertion landing | The character lands after jumping out of the wreck, and the raid starts (`insertion_land`) | 0.18 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | A boot-on-metal thud. -6 dB, 1 voice |
 
 Volumes, voice caps and minimum gaps live in `godot/data/cues.json`; the audio pool enforces them. Placeholders are synthesised by `tools/gen_placeholder_audio.gd`. Sounds are positional (AudioStreamPlayer2D, audible to 900px).
 
