@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage 5 plan: mothership</title>
+<meta name="claude:search" content="Plan for the mothership hub of a top-down swarm extraction game: save slots with atomic writes and run-in-progress loss, freebie kit, loadout, quartermaster, stash and recycler, one quest, with a clickable screen mockup.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: build plan in the house style of the Stage 3 and 4 plans.
+   IDEA: Stage 5 closes the loop: the game remembers you. Everything hangs off one save write at launch and one at the result.
+   PICTURE: the loop with its save writes marked, and a clickable mockup of the mothership screen at 960x540.
+   COLOUR and TYPE: as the other plans. */
+:root{color-scheme:light dark;--bg:light-dark(#f2f1ec,#141519);--panel:light-dark(#ffffff,#1c1e24);--ink:light-dark(#17181c,#ebe7de);--mute:light-dark(#585a62,#a29e95);--line:light-dark(#d8d6ce,#30333c);--rec:light-dark(#08775d,#35d6a9);--ask:light-dark(#b3124f,#ff6b9a);--soft:light-dark(#e8e7e1,#22252c)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Saira Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:10px}h3{font-size:20px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:74ch}
+ul{margin:0 0 12px;padding-left:20px;max-width:74ch}li{margin-bottom:4px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.hero{background:#101116;color:#ebe7de}
+.hero .lede{font-size:18px;max-width:72ch;color:#cfcac0;margin-top:12px}.hero .lede b{color:#fff}
+.small{font-size:13px;color:var(--mute)}.hero .small{color:#a29e95}
+.chip{display:inline-block;font-size:13px;padding:1px 8px;border-radius:99px;border:1px solid currentColor;white-space:nowrap;vertical-align:middle}
+.ask{color:var(--ask)}.rec{color:var(--rec)}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px);display:flex;gap:6px 18px;flex-wrap:wrap;font-size:15px}
+.nav a{color:var(--ink);text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}
+.nav a:hover,.nav a:focus-visible{border-color:var(--rec)}
+@media(max-width:900px){.nav{position:static}}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+code{font:500 14px "IBM Plex Mono",monospace}
+.dec{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px;margin:0 0 14px}
+.dec legend{padding:0 4px;font-weight:600}.dec .why{color:var(--mute);font-size:15px}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opt{position:relative;display:block;border:1px solid var(--line);border-radius:6px;padding:12px 12px 12px 40px;cursor:pointer;min-height:44px;background:var(--bg)}
+.opt input{position:absolute;left:13px;top:15px;width:18px;height:18px;accent-color:var(--rec)}
+.opt:has(input:checked){border-color:var(--rec);box-shadow:inset 0 0 0 1px var(--rec)}
+.opt:has(input:focus-visible){outline:2px solid var(--rec);outline-offset:2px}
+.opt b{display:block}.opt span{font-size:14px;color:var(--mute)}
+.note{display:block;width:100%;margin-top:8px;font:14px "IBM Plex Sans",sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+button{font:600 15px "IBM Plex Sans",sans-serif;min-height:40px;padding:0 16px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.big{border-color:var(--rec);background:var(--rec);color:var(--bg)}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px;overflow-x:auto;font-size:13px;white-space:pre}
+pre.ans{white-space:pre-wrap}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--line);max-width:none}
+.steps li::before{counter-increment:s;content:counter(s);font:700 26px "Saira Condensed",sans-serif;color:var(--mute);grid-row:span 3}
+.steps .meta{font-size:14px;color:var(--mute)}.steps .perf{color:var(--ask);font-weight:600;font-size:14px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}
+
+/* the loop */
+.loop{display:flex;flex-wrap:wrap;align-items:stretch;gap:0;margin:18px 0 8px}
+.node{background:#1c1e24;border:1px solid #30333c;border-radius:8px;padding:10px 12px;color:#ebe7de;min-width:120px;flex:1 1 120px}
+.node b{display:block;font-family:"Saira Condensed",sans-serif;font-size:20px}
+.node span{font-size:13px;color:#a29e95}
+.node.new{border-color:#35d6a9}
+.arrow{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:0 6px;color:#a29e95;font-size:12px;min-width:46px;text-align:center}
+.arrow i{font-style:normal;font-size:20px;color:#ebe7de}
+.save{display:inline-block;background:#ffb04a;color:#101116;border-radius:4px;padding:0 5px;font:600 11px "IBM Plex Mono",monospace}
+
+/* mockup: 960x540 game screen */
+.screenbox{background:#07080b;border-radius:8px;padding:12px;overflow:auto}
+.scr{width:960px;height:540px;position:relative;background:#0b0d12;color:#d9d4c8;font:500 13px/1.3 "IBM Plex Mono",monospace;margin:0 auto;transform-origin:top left;overflow:hidden;image-rendering:pixelated}
+.scr .top{position:absolute;left:0;right:0;top:0;height:40px;border-bottom:2px solid #262a33;display:flex;align-items:center;gap:22px;padding:0 16px;background:#11141a}
+.scr .top .t{font:700 22px "Saira Condensed",sans-serif;letter-spacing:.06em;color:#ebe7de}
+.scr .top .v{color:#a29e95}.scr .top .v b{color:#ebe7de}
+.scr .bits b{color:#c9a7ff}
+.scr .tabs{position:absolute;left:0;top:42px;bottom:0;width:150px;border-right:2px solid #262a33;padding:10px 0;background:#0e1016}
+.scr .tab{display:block;width:100%;text-align:left;background:none;border:0;border-left:4px solid transparent;color:#a29e95;font:700 18px "Saira Condensed",sans-serif;letter-spacing:.06em;padding:8px 14px;border-radius:0;min-height:0}
+.scr .tab.on{color:#ebe7de;border-left-color:#35d6a9;background:#161a22}
+.scr .tab small{display:block;font:500 11px "IBM Plex Mono",monospace;color:#6f6c66;letter-spacing:0}
+.scr .tab .dot{display:inline-block;width:8px;height:8px;background:#ffd23f;margin-left:6px;vertical-align:middle}
+.scr .hint{position:absolute;left:14px;bottom:10px;font-size:11px;color:#6f6c66;width:130px}
+.scr .pane{position:absolute;left:152px;right:0;top:42px;bottom:0;padding:14px 16px;display:none}
+.scr .pane.on{display:block}
+.scr h4{margin:0 0 8px;font:700 16px "Saira Condensed",sans-serif;letter-spacing:.06em;color:#a29e95}
+.scr .box{border:2px solid #262a33;background:#11141a;padding:10px}
+.scr .row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #1d2028}
+.scr .pm{display:inline-flex;gap:6px;align-items:center}
+.scr .pm i{font-style:normal;display:inline-block;width:20px;height:20px;border:1px solid #3a3f4a;text-align:center;line-height:18px;color:#ebe7de}
+.scr .btn{display:inline-block;border:2px solid #35d6a9;color:#35d6a9;padding:6px 14px;font:700 16px "Saira Condensed",sans-serif;letter-spacing:.08em}
+.scr .btn.fill{background:#35d6a9;color:#0b0d12}
+.scr .btn.off{border-color:#3a3f4a;color:#55585f}
+.scr .grid{display:grid;grid-template-columns:repeat(10,34px);gap:4px}
+.scr .sl{width:34px;height:34px;border:2px solid #262a33;background:#0e1016;position:relative}
+.scr .sl.c{border-color:#8c8f96}.scr .sl.u{border-color:#4fc46a}.scr .sl.r{border-color:#4a8cff}.scr .sl.e{border-color:#a66bff}.scr .sl.q{border-color:#ffd23f}
+.scr .sl.pick{outline:2px solid #ebe7de;outline-offset:1px}
+.scr .sl::after{content:"";position:absolute;left:11px;top:11px;width:8px;height:8px;transform:rotate(45deg);background:currentColor}
+.scr .sl.c{color:#8c8f96}.scr .sl.u{color:#4fc46a}.scr .sl.r{color:#4a8cff}.scr .sl.e{color:#a66bff}.scr .sl.q{color:#ffd23f}
+.scr .sl.empty::after{display:none}
+.scr .sl b{position:absolute;right:1px;bottom:-1px;font-size:9px;color:#d9d4c8}
+.scr .gun{display:flex;gap:10px;align-items:center;border:2px solid #4a8cff;padding:8px;background:#0e1016}
+.scr .gun .ic{width:64px;height:32px;background:linear-gradient(90deg,#4a8cff 0 70%,transparent 70%);clip-path:polygon(0 30%,100% 30%,100% 55%,40% 55%,32% 100%,18% 100%,22% 55%,0 55%)}
+.scr .lock{color:#ffb04a}
+.scr .portrait{width:96px;height:96px;background:repeating-linear-gradient(0deg,#1a1d25 0 4px,#14161d 4px 8px);border:2px solid #262a33;display:flex;align-items:center;justify-content:center;color:#55585f;font-size:11px}
+.scr .hk{border:2px solid #262a33;background:#0e1016;padding:8px;flex:1}
+.scr .hk.on{border-color:#35d6a9}
+.scr .hk .map{height:92px;margin-top:6px;background:#07080b;position:relative;overflow:hidden}
+.scr .hk .map i{position:absolute;background:#3a3f4a}
+.mockctl{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0;justify-content:center}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin-top:10px}
+</style>
+</head>
+<body>
+
+<header class="band hero"><div class="wrap">
+<p class="small">smashandgrab · build plan · 2026-12-11 · for Draft 29</p>
+<h1>Stage 5: the mothership</h1>
+<p class="lede">Stage 5 closes the loop, and <b>the game starts to remember you</b>. You pick one of three save slots. Between raids you are at the mothership: you manage the stash, choose a loadout or take the free kit, buy supplies with the bit pool, hand in the flight recorder, and launch. A run either comes home through the pod screen or is lost. A close mid-run counts as a loss.</p>
+<p class="lede">The hard part is the save, not the screens. The save format is on the §10 list and is still <b>[OPEN]</b>, so it is decision D1 below. Everything else follows a single rule that DESIGN already sets: <b>the loadout leaves the stash in the same write that marks the run in progress</b>, and the result is the next write.</p>
+<p class="small">Branch <code>stage/05-mothership</code>, cut from <code>stage/04-procgen</code> as before (or from <code>main</code> if 3, 3b and 4 are merged first).</p>
+<p class="small"><b>Answered 2026-12-11 (Draft 29):</b> D1-D11 all as recommended, and the mockup approved as shown. Recorded in DESIGN.</p>
+</div></header>
+
+<nav class="nav" aria-label="Sections"><a href="#loop">The loop</a><a href="#mock">Mockup</a><a href="#save">The save</a><a href="#scope">In and out</a><a href="#push">Pushback</a><a href="#decide">Your calls</a><a href="#build">Build order</a><a href="#tests">Tests and perf</a></nav>
+
+<section class="band" id="loop"><div class="wrap">
+<h2>The loop, with its save writes</h2>
+<p>Green nodes are new. <span class="save">S</span> marks an autosave. Only two writes matter for the stakes, <span class="save">S2</span> and <span class="save">S3</span>. The rest record what you did at the mothership.</p>
+<div class="loop">
+ <div class="node new"><b>Title</b><span>3 slots: continue, new, delete</span></div>
+ <div class="arrow"><i>→</i></div>
+ <div class="node new"><b>Mothership</b><span>loadout, stash, comms, launch</span><br><span class="save">S1</span> <span>on each change</span></div>
+ <div class="arrow"><span class="save">S2</span><i>→</i><span>loadout out,<br>run flag on</span></div>
+ <div class="node"><b>Hulk picker</b><span>moved here from after the pod screen; the launch cannon replaces it in Stage 7</span></div>
+ <div class="arrow"><i>→</i></div>
+ <div class="node"><b>Raid</b><span>unchanged, plus a pause menu</span></div>
+ <div class="arrow"><i>→</i></div>
+ <div class="node"><b>Pod screen</b><span>or the death panel</span></div>
+ <div class="arrow"><span class="save">S3</span><i>→</i><span>result in,<br>run flag off</span></div>
+ <div class="node new"><b>Mothership</b><span>with what came home</span></div>
+</div>
+<p class="small">If the game loads with the run flag still on, the run is lost: the loadout already left the stash at S2, so loading only clears the flag, counts a death in the stats and shows a "Last run lost" notice. No mid-run save exists, and a crash can't duplicate items.</p>
+</div></section>
+
+<section class="band" id="mock" style="background:var(--soft)"><div class="wrap">
+<h2>Mockup: the mothership screen</h2>
+<p>One screen at 960x540 (the game's internal size), with four tabs on the left. The tabs are clickable here. This is placeholder UI in the style of the pod screen and the hulk picker, kept clean and readable; the look-and-feel pass comes later (§12). <b>Approve it or mark it up in D11.</b></p>
+<div class="screenbox"><div class="scr" id="scr">
+ <div class="top"><span class="t">MOTHERSHIP</span><span class="v">SLOT <b>1</b></span><span class="v bits">BIT POOL <b>1,240</b></span><span class="v">STASH <b>34</b>/60</span><span class="v">RUNS <b>12</b> · HOME <b>9</b></span></div>
+ <div class="tabs">
+  <button class="tab on" data-p="loadout">LOADOUT<small>gun and supplies</small></button>
+  <button class="tab" data-p="stash">STASH<small>sort and recycle</small></button>
+  <button class="tab" data-p="comms">COMMS<span class="dot"></span><small>quest ready to hand in</small></button>
+  <button class="tab" data-p="launch">LAUNCH<small>choose a hulk</small></button>
+  <div class="hint">1-4 tabs · Esc title<br>autosaves after every change</div>
+ </div>
+
+ <div class="pane on" id="p-loadout">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+   <div>
+    <h4>KIT</h4>
+    <div class="box" style="display:flex;gap:8px;margin-bottom:10px">
+     <span class="btn fill" style="flex:1;text-align:center">YOUR GEAR</span><span class="btn" style="flex:1;text-align:center">FREEBIE KIT</span>
+    </div>
+    <h4>PRIMARY</h4>
+    <div class="gun"><div class="ic"></div><div>RIFLE <span style="color:#4a8cff">RARE</span><br><span style="color:#6f6c66">long range · lost on death</span></div></div>
+    <div style="margin:6px 0 12px;color:#6f6c66">click to choose from the stash (3 guns)</div>
+    <h4>SIDEARM</h4>
+    <div class="box">REVOLVER <span style="color:#6f6c66">· always carried, never lost</span></div>
+   </div>
+   <div>
+    <h4>QUARTERMASTER</h4>
+    <div class="box">
+     <div class="row"><span>AMMO <span style="color:#6f6c66">100 free</span></span><span class="pm"><i>-</i>250<i>+</i></span><span style="color:#c9a7ff">150 b</span></div>
+     <div class="row"><span>STIMS <span style="color:#6f6c66">max 5</span></span><span class="pm"><i>-</i>2<i>+</i></span><span style="color:#c9a7ff">80 b</span></div>
+     <div class="row"><span>GRENADES <span style="color:#6f6c66">max 5</span></span><span class="pm"><i>-</i>1<i>+</i></span><span style="color:#c9a7ff">50 b</span></div>
+     <div class="row" style="border:0"><span>TOTAL</span><span></span><span style="color:#c9a7ff">280 b</span></div>
+    </div>
+    <p style="color:#6f6c66;margin:8px 0 12px;font-size:12px">Bits are spent when you launch. If you die, unused supplies are lost; on extraction they come home as bits at the buy price (D6).</p>
+    <span class="btn fill">LAUNCH ▸</span>
+   </div>
+  </div>
+ </div>
+
+ <div class="pane" id="p-stash">
+  <div style="display:grid;grid-template-columns:auto 1fr;gap:16px">
+   <div>
+    <h4>STASH 34/60 <span style="color:#6f6c66;font-weight:500">· ALL · GUNS · PARTS · BLUEPRINTS · QUEST</span></h4>
+    <div class="grid" id="stashgrid"></div>
+   </div>
+   <div>
+    <h4>RECYCLER</h4>
+    <div class="grid" style="grid-template-columns:repeat(4,34px)" id="recgrid"></div>
+    <div style="margin:12px 0;color:#6f6c66">3 stacks · <span style="color:#c9a7ff">+95 b</span></div>
+    <span class="btn">RECYCLE (R)</span>
+    <p style="color:#6f6c66;margin-top:14px;font-size:12px">Same grids and controls as the pod screen: click, drag, Shift+click, Ctrl+A. The flight recorder can't be moved here.</p>
+   </div>
+  </div>
+ </div>
+
+ <div class="pane" id="p-comms">
+  <div style="display:flex;gap:14px">
+   <div class="portrait">NPC<br>portrait</div>
+   <div style="flex:1">
+    <h4>DOCKMASTER VOSS <span style="color:#6f6c66;font-weight:500">· placeholder name</span></h4>
+    <div class="box" style="margin-bottom:10px">"The black box from that Industrial wreck. Bring it in and I'll make it worth your while."</div>
+    <div class="box" style="border-color:#ffd23f">
+     <div class="row"><span style="color:#ffd23f">RECOVER THE FLIGHT RECORDER</span><span>STORY</span></div>
+     <div class="row"><span>Industrial hulks · black-box room</span><span style="color:#4fc46a">IN STASH ✓</span></div>
+     <div class="row" style="border:0"><span>Reward</span><span><span style="color:#c9a7ff">250 b</span> + RIFLE (D7)</span></div>
+    </div>
+    <div style="margin-top:12px"><span class="btn fill">HAND IN</span></div>
+   </div>
+  </div>
+ </div>
+
+ <div class="pane" id="p-launch">
+  <h4>CHOOSE A HULK <span style="color:#6f6c66;font-weight:500">· the picker from Stage 4, moved here</span></h4>
+  <div style="display:flex;gap:10px" id="hulks"></div>
+  <div class="box" style="margin-top:12px;display:flex;justify-content:space-between;align-items:center">
+   <span>RIFLE · REVOLVER · 250 AMMO · 2 STIMS · 1 GRENADE · <span style="color:#c9a7ff">280 b</span></span>
+   <span class="btn fill">LAUNCH ▸</span>
+  </div>
+ </div>
+</div></div>
+<div class="mockctl"><button type="button" id="freebie">Show the freebie kit loadout</button><button type="button" id="fit">Fit to width</button></div>
+<div class="legend"><span>Rarity borders: <b style="color:#8c8f96">common</b> · <b style="color:#4fc46a">uncommon</b> · <b style="color:#4a8cff">rare</b> · <b style="color:#a66bff">epic</b> · <b style="color:#ffd23f">story quest</b></span><span>Bits in violet, as in the raid HUD</span></div>
+</div></section>
+
+<section class="band" id="save"><div class="wrap">
+<h2>The save (D1, §10)</h2>
+<div class="cols">
+<div>
+<p>The recommended format is one JSON file per slot in <code>user://saves/</code>, with an integer <code>version</code> and a step-by-step upgrade chain. It is the same choice as the data files: diffable, readable when a bug report comes in, and easy to test.</p>
+<ul>
+<li><b>Items and unlocks are separate top-level sections.</b> No code path writes one into the other, and a test checks that. <code>unlocks</code> is empty in Stage 5, but it exists and round-trips now, so Stage 8 has nothing to retrofit.</li>
+<li><b>Atomic write:</b> the save goes to <code>slot_1.json.tmp</code> and is closed; the current good file is copied to <code>slot_1.bak</code>; then the temp file is renamed over the main file. On load: if the main file is good, the backup is ignored (it never rolls back). If the main file is corrupt or missing, the backup is used, then a good leftover <code>.tmp</code>. If none of them parse, the slot shows "damaged" and is never overwritten silently.</li>
+<li><b>Versions:</b> an older file goes through the upgrade chain once on load. A newer file (from a later build) is refused rather than downgraded.</li>
+<li>Pure parts, as everywhere else: <code>Profile</code> (stash, bit pool, loadout, quests, unlocks, stats, run flag) and <code>SaveCodec</code> (profile to and from a dictionary, plus upgrades) are <code>RefCounted</code> with no file access. Only <code>SaveStore</code> touches disk, and tests point it at a scratch folder.</li>
+</ul>
+</div>
+<pre>{
+  "version": 1,
+  "slot": 1,
+  "saved_at": "2026-12-11T20:14:03",
+  "run_in_progress": false,
+  "items": {
+    "stash":    [{"uid": 41, "id": "scrap_plating", "count": 50}, ...],
+    "loadout":  {"primary": {"uid": 7, "id": "rifle", "count": 1}},
+    "claims":   []
+  },
+  "bit_pool": 1240,
+  "unlocks": {},
+  "quests": {
+    "recover_flight_recorder": "active"
+  },
+  "stats": {"runs": 12, "extracted": 9, "died": 3, "lost_at_close": 0},
+  "next_uid": 212,
+  "offer": {"seed": 48211, "made": 13}
+}</pre>
+</div>
+<p class="small">The hulk offer is saved too (seed and count), so quitting at the mothership and coming back shows the same three hulks instead of a reroll.</p>
+</div></section>
+
+<section class="band" id="scope" style="background:var(--soft)"><div class="wrap">
+<h2>What Stage 5 builds, and what waits</h2>
+<div class="cols">
+<div class="card"><h3>In Stage 5</h3><ul>
+<li>Title screen: three slots (continue, new game, delete with a confirm) and a slot summary (bits, stash, runs, last played).</li>
+<li>Saves: format, atomic writes, backup recovery, run-in-progress loss, autosave after every mothership action, at launch and at the result.</li>
+<li>Mothership screen (mockup above): loadout, stash and recycler, comms, launch.</li>
+<li>Loadout: one primary slot taken from the stash (rifle, SMG or shotgun); the revolver is always carried.</li>
+<li>Freebie kit: a locked loadout. If you extract, its gun comes home.</li>
+<li>Quartermaster: ammo, stims and grenades bought from the bit pool; prices and the free ration are in data.</li>
+<li>One quest end to end: the flight recorder handed in at comms, a reward, a claim queue if the stash is full, and the quest room retired once the quest is done.</li>
+<li>A pause menu in the raid (Esc): resume, or quit to the mothership, which counts as a loss (with a confirm), as §10 already decides.</li>
+<li>Flow moved out of <code>RaidLevel</code> (now 1001 lines): a small <code>GameFlow</code> under <code>Main</code> owns title, mothership, raid and pod screen; the raid just reports its result.</li>
+<li>Run log columns: <code>kit</code> (own or freebie), <code>supplies_bits</code>, <code>slot</code>.</li>
+</ul></div>
+<div class="card"><h3>Waits</h3><ul>
+<li>The launch cannon (Stage 7, your notes in DESIGN Draft 28) and the seamless cannon-to-raid sequence (Stage 6). Until then LAUNCH opens the three-card picker.</li>
+<li>Unlock trees, crafting, learning blueprints, the market, more NPCs, story (Stage 8). The <code>unlocks</code> save section exists but stays empty.</li>
+<li>Armour and gear slots: no such items exist yet. The loadout slot list is data, so adding them later means adding data, not code.</li>
+<li>A walkable mothership hub (D3 option b), if you want one later.</li>
+<li>Pod and stash upgrade steps ([OPEN]).</li>
+<li>Settings menu (volume, key rebinding), unless you want a minimal one now. Tell me in a note.</li>
+<li>Steam Cloud and similar: saves are local files only.</li>
+</ul></div>
+</div>
+</div></section>
+
+<section class="band" id="push"><div class="wrap">
+<h2>Pushback and risks</h2>
+<div class="cols">
+<div class="card"><h3>The freebie kit can be farmed for bits</h3><p>"If you survive, its contents become yours" means every freebie run that extracts sends a gun home. With the SMG (15 bits to recycle), you could run in, jump in the nearest pod and recycle the gun. One minute for 15 bits is a poor trade next to a real raid, so I'd accept it for now and watch it in the run log (<code>kit</code> column). If it turns out to matter, the fix is a freebie-only "salvage" gun with almost no recycle value (D4 option b).</p></div>
+<div class="card"><h3>Closing on the pod screen</h3><p>The recommendation (D2) keeps the run in progress until you press LAUNCH on the pod screen, so closing the game while sorting loses the haul. That is harsh, but it is the only version with no exploit and no half-written state. The other option saves the haul at extraction and reopens the pod screen on load. It is safe too, but it adds a third save state to test.</p></div>
+<div class="card"><h3>Rename-over on Windows</h3><p>An atomic replace depends on the file rename overwriting the target. Linux does this atomically. On Windows, Godot's rename should replace the target, but I'll check it with a test on both PCs before trusting it. If it can't, the fallback (remove, then rename) leaves a short gap, and the <code>.tmp</code> and <code>.bak</code> recovery covers that gap.</p></div>
+<div class="card"><h3>Supplies need a sink and a floor</h3><p>Without a free ammo ration, a player with 0 bits and their own rifle would start on the revolver alone. With the ration, launching your own gear is never worse than the freebie. That keeps pillar 4 ("always a way back in") true even when you're broke.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="decide" style="background:var(--soft)"><div class="wrap">
+<h2>Your calls</h2>
+<p>Each recommended option starts out selected. <span class="chip ask">§10</span> marks the hardest-to-change ones. Add a note if you want, then press <b>Copy answers</b> and paste the text back to me.</p>
+<div id="decs"></div>
+<button type="button" class="big" id="copy">Copy answers</button> <span class="small" id="copied" role="status"></span>
+<pre class="ans" id="out" aria-label="Your answers"></pre>
+</div></section>
+
+<section class="band" id="build"><div class="wrap">
+<h2>Build order</h2>
+<p>One branch, one playtest. Each step brings its cues, tests, art, manifest rows and bible entries in the same commit.</p>
+<ol class="steps">
+ <li><b>Profile and the save</b><span class="meta"><code>Profile</code>, <code>SaveCodec</code> (version 1, upgrade chain, newer-version refusal), <code>SaveStore</code> (tmp, bak, rename, recovery order) and the run flag. The session stash and bit pool move into the profile, and <code>Session</code> holds the current profile and slot. Tests cover each write and recovery path, including a forced crash between steps.</span><span class="perf">perf: save write time with a full stash</span></li>
+ <li><b>GameFlow</b><span class="meta"><code>GameFlow</code> (a pure state machine: title, mothership, raid, pod screen, mothership) and <code>main.gd</code> driving it. The pod screen and the picker leave <code>RaidLevel</code>, which emits a <code>RaidResult</code> (outcome, haul, bits, kit). The test level and F8 keep working; tests and probes still build the raid directly.</span><span class="perf">perf: every raid probe (the raid scene changes)</span></li>
+ <li><b>Launch and result rules</b><span class="meta"><code>LaunchRules</code>: the loadout leaves the stash and supplies are paid in the S2 write. <code>ResultRules</code>: extraction brings the gun back to its slot and the pod screen's keep and recycle go into the stash and pool; death loses the gun and supplies; the freebie's gun goes home on extraction. Pause menu, with quit as a loss.</span></li>
+ <li><b>Title screen</b><span class="meta">Three slot cards, new, continue, delete (with a confirm), the damaged-slot state and the "Last run lost" notice. Cues <code>ui_select</code>, <code>run_lost</code>.</span></li>
+ <li><b>Mothership: loadout and launch</b><span class="meta">The loadout tab (gun chooser from the stash, freebie toggle, quartermaster with prices in <code>data/mothership.json</code>) and the launch tab (the picker moved here). Cues <code>equip</code>, <code>ship_launch</code>; buying reuses <code>vend_buy</code>.</span></li>
+ <li><b>Mothership: stash and comms</b><span class="meta">The stash tab reuses <code>PodGridView</code> and the recycler (cue <code>pod_recycle</code>). The comms tab has the quest card, hand-in, reward and claim queue (cue <code>quest_complete</code>). The quest status feeds <code>HulkSet</code>, so the black-box room stops appearing once the quest is done.</span></li>
+ <li><b>Close</b><span class="meta">Bibles (title, mothership backdrop, tab frames, NPC portrait placeholder, new cues), manifest, DESIGN Draft 29 (§6, §7, §9, §10 save format resolved, §12), changelog, build order and status. Every test, probes, screenshots, the export, the playtest build and the handover in <code>docs/NEXT.md</code>.</span></li>
+</ol>
+</div></section>
+
+<section class="band" id="tests" style="background:var(--soft)"><div class="wrap">
+<h2>Tests and performance</h2>
+<table><thead><tr><th>Test</th><th>Checks</th></tr></thead><tbody>
+<tr><td><code>save_write_is_atomic</code></td><td>Required. A write stopped after the temp file (simulated) leaves the old save loadable and unchanged.</td></tr>
+<tr><td><code>save_corrupt_main_uses_backup</code></td><td>Required. A truncated or garbled main file loads from <code>.bak</code>; a good main file never loads the backup, even if the backup is newer.</td></tr>
+<tr><td><code>save_all_copies_bad_slot_damaged</code></td><td>The slot reports damaged and a new game there needs a confirm; nothing is overwritten silently.</td></tr>
+<tr><td><code>save_newer_version_refused</code> · <code>save_upgrade_chain_runs_once</code></td><td>Versioning: refuse newer files, upgrade older ones (with a fixture v0 file).</td></tr>
+<tr><td><code>save_items_and_unlocks_never_mixed</code></td><td>Required by the §10 rule. Item ids in <code>unlocks</code>, or unlock keys in <code>items</code>, fail the codec.</td></tr>
+<tr><td><code>save_three_slots_independent</code> · <code>save_delete_slot_only_that_slot</code></td><td>Required (3 slots). Writing or deleting one slot leaves the others byte-identical.</td></tr>
+<tr><td><code>launch_removes_loadout_in_same_write</code></td><td>Required. After S2 the file has the run flag on and the gun out of the stash; no state on disk has one without the other.</td></tr>
+<tr><td><code>load_with_run_flag_counts_loss</code></td><td>Required (close mid-run counts as a loss). The gun stays gone, the flag clears, <code>lost_at_close</code> goes up and the notice shows.</td></tr>
+<tr><td><code>pause_quit_counts_loss</code> (e2e)</td><td>Quitting from the pause menu with the confirm is the same as a death; cancelling resumes.</td></tr>
+<tr><td><code>extract_returns_gun_to_slot</code> · <code>death_loses_gun_and_supplies</code></td><td>Required (death loses everything carried).</td></tr>
+<tr><td><code>freebie_cannot_add</code> · <code>freebie_extract_gun_goes_home</code> · <code>freebie_death_costs_nothing</code></td><td>The freebie kit rules (§6).</td></tr>
+<tr><td><code>quartermaster_*</code></td><td>Buying takes bits, can't overspend, stops at the caps, gives the free ration at 0 bits, and refunds on cancel; edge cases at 0 and at the max.</td></tr>
+<tr><td><code>quest_hand_in_*</code></td><td>Hand-in removes the story item and pays the reward; the reward waits in the claim queue when the stash is full; a finished quest's room is no longer guaranteed in offers (the sweep is updated, not weakened).</td></tr>
+<tr><td><code>mothership_recycle_*</code></td><td>Same rules as the pod screen: the story item can't be recycled and the bits shown match the bits paid.</td></tr>
+<tr><td>e2e <code>full_loop_*</code></td><td>New game, launch, extract, pod screen, mothership: the stash and pool persist across a reload. New game, launch, die, mothership: the gun is lost. Close mid-run, reload: lost.</td></tr>
+<tr><td>Cues</td><td>Each new cue (<code>ui_select</code>, <code>equip</code>, <code>ship_launch</code>, <code>quest_complete</code>, <code>run_lost</code>) fires from its action.</td></tr>
+<tr><td>Screenshots</td><td>Title, mothership (each tab), freebie loadout, a full stash, a damaged slot, the pause confirm: at 1080p and 1440p, every image looked at.</td></tr>
+</tbody></table>
+<h3 style="margin-top:22px">Performance</h3>
+<p>The mothership is UI outside the raid, so it adds no per-frame cost there. Two things to measure: <b>a save write</b> (full stash plus backup, p95 under 10 ms headless; it runs on actions, not every frame) and <b>every raid probe</b> after step 2, because the flow refactor touches the raid scene even though the per-frame path should not change. A hitch when launching is fine, but a hitch at the result screen is not: the S3 write happens after the panel is already on screen.</p>
+</div></section>
+
+<script>
+const decs=[
+ {id:'D1',hard:true,q:'Save file format and versioning',why:'§10 list, [OPEN] in DESIGN. Hard to change once players have saves.',o:[
+  ['JSON per slot, integer version, upgrade chain, tmp + rename + one backup','Matches the data files, readable in bug reports, easy to test. Recommended.'],
+  ['Godot binary (var_to_bytes)','Smaller and harder to edit by hand, but opaque, harder to upgrade, and tied to Godot\'s encoding.'],
+  ['Godot Resource (.tres)','Not recommended: a resource file can carry script code, so loading one is a code-execution risk.']]},
+ {id:'D2',hard:true,q:'Closing the game on the pod screen',why:'§10 says a run in progress at close is a loss. Does "in progress" end at extraction or at LAUNCH on the pod screen?',o:[
+  ['The run ends at pod LAUNCH: closing while sorting loses the haul','Simplest, with no exploit and only two save states. Recommended.'],
+  ['The haul is saved at extraction; the pod screen reopens on load','Kinder, but adds a third state (pending haul) to every save path.']]},
+ {id:'D3',q:'What the mothership is',why:'Pillar 1: everything is quick.',o:[
+  ['One screen with four tabs (mockup above)','Fast to use and fast to build. Recommended for Stage 5.'],
+  ['A small walkable hub with terminals to walk up to','More flavour, but needs art, a room and walking between stations. Could come in Stage 8 polish.']]},
+ {id:'D4',q:'Freebie kit contents',why:'§6: a locked loadout you can\'t add to; if you survive, its contents become yours.',o:[
+  ['SMG + 150 ammo + 1 stim + 1 grenade; the SMG goes home if you extract','Uses existing content. A small bit faucet (15 bits a run), watched in the run log. Recommended.'],
+  ['A new freebie-only "salvage" gun with almost no recycle value','Removes the faucet, but adds a weapon, an icon and a sound, and makes the freebie gun pointless to bring home.'],
+  ['Revolver only + 1 stim (nothing to take home)','No faucet, but a weak start, and "contents become yours" has nothing to give.']]},
+ {id:'D5',hard:true,q:'Your equipped gun on extraction',why:'Pod and stash rules (§10). Does the gun you brought take a pod slot on the way home?',o:[
+  ['It returns to its loadout slot, outside the pod and stash limits','Bringing your own gun never squeezes the haul. The loadout slots do not count against the stash. Recommended.'],
+  ['It counts as haul and takes a pod slot like anything else','Stricter, but with a 12-slot pod it feels like a tax on using your own gear.']]},
+ {id:'D6',q:'Supplies (ammo, stims, grenades)',why:'They are run power, never items, so they come from the quartermaster, not the stash.',o:[
+  ['Quartermaster: 100 free ammo, buy the rest from the bit pool up to the caps; unused supplies come back as bits at the buy price on extraction','A bit-pool sink from day one, and broke players still launch. Prices are in data. Recommended.'],
+  ['The same, but unused supplies are lost even on extraction','A stronger sink; makes buying stims feel worse.'],
+  ['Fixed starting supplies as now (player.json); the bit pool waits for Stage 8','No sink for the pool in Stage 5.']]},
+ {id:'D7',q:'Flight recorder reward',why:'The first quest reward. A permanent unlock would touch [OPEN] upgrade steps.',o:[
+  ['250 bits + a rifle into the stash (claim queue if the stash is full)','Exercises items, the pool and the claim queue. Recommended.'],
+  ['Bits + the first permanent unlock (pod +2 slots)','Exercises the unlock section now, but sets a pod upgrade step, which is [OPEN].'],
+  ['Bits only','Simplest; proves the least.']]},
+ {id:'D8',q:'After the flight recorder is handed in',why:'How quests are re-offered is [OPEN].',o:[
+  ['Done for good; its room stops being guaranteed in offers','Recommended. Re-offers wait for the quest design.'],
+  ['It repeats (a new recorder can be found)','Implies a re-offer rule, which is [OPEN].']]},
+ {id:'D9',q:'Recycling at the mothership',why:'DESIGN [PROPOSED]: "the recycler is also available at the mothership". Today F7 is the only way to clear a full stash.',o:[
+  ['Yes: the stash tab with the recycler, reusing the pod screen grids','Recommended. Confirms the [PROPOSED] line.'],
+  ['No: view only; recycle only on the pod screen','A full stash then blocks hauls with no way out.']]},
+ {id:'D10',q:'A new game starts with',why:'Pillar 4: always a way back in.',o:[
+  ['An empty stash, 0 bits and the freebie kit','The first raid teaches the loop. Recommended.'],
+  ['200 bits and a rifle in the stash','Skips the freebie on day one.']]},
+ {id:'D11',q:'The mothership mockup',why:'CLAUDE.md: UI follows an approved mockup.',o:[
+  ['Build to the mockup as shown','Recommended.'],
+  ['Build it with the changes in my note','Say what you want changed.']]},
+];
+const answers={},notes={};
+const box=document.getElementById('decs');
+for(const d of decs){answers[d.id]=d.o[0][0];notes[d.id]='';const f=document.createElement('fieldset');f.className='dec';
+ f.innerHTML=`<legend>${d.id} ${d.q} ${d.hard?'<span class="chip ask">§10</span>':''}</legend><div class="why">${d.why}</div><div class="opts">${d.o.map((o,i)=>`<label class="opt"><input type="radio" name="${d.id}" value="${o[0].replace(/"/g,'&quot;')}" ${i===0?'checked':''}><b>${o[0]}</b><span>${o[1]}</span></label>`).join('')}</div><input class="note" type="text" placeholder="Note (optional)" aria-label="Note for ${d.id}">`;
+ f.addEventListener('change',e=>{if(e.target.type==='radio')answers[d.id]=e.target.value;write()});
+ f.querySelector('.note').addEventListener('input',e=>{notes[d.id]=e.target.value;write()});
+ box.appendChild(f)}
+function write(){document.getElementById('out').textContent='Stage 5 answers:\n'+decs.map(d=>`${d.id} ${d.q}: ${answers[d.id]}${notes[d.id]?' (note: '+notes[d.id]+')':''}`).join('\n')}
+write();
+document.getElementById('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(document.getElementById('out').textContent);document.getElementById('copied').textContent='Copied'}catch(err){document.getElementById('copied').textContent='Select the text below and copy it'}});
+
+/* mockup */
+const $=id=>document.getElementById(id);
+document.querySelectorAll('.scr .tab').forEach(t=>t.addEventListener('click',()=>{
+ document.querySelectorAll('.scr .tab').forEach(x=>x.classList.toggle('on',x===t));
+ document.querySelectorAll('.scr .pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+t.dataset.p))}));
+const stash=['q','e','r','r','r','u','u','u','u','u','u','u','c','c','c','c','c','c','c','c','c','c','c','c','c','c','c','c','c','c','c','c','c','c'];
+const g=$('stashgrid');stash.forEach((k,i)=>{const s=document.createElement('div');s.className='sl '+k+(i===14||i===15?' pick':'');if(k==='c'&&i%3===0){s.innerHTML='<b>50</b>'}g.appendChild(s)});
+for(let i=stash.length;i<60;i++){const s=document.createElement('div');s.className='sl empty';g.appendChild(s)}
+const rg=$('recgrid');['c','c','u'].forEach(k=>{const s=document.createElement('div');s.className='sl '+k;rg.appendChild(s)});for(let i=0;i<9;i++){const s=document.createElement('div');s.className='sl empty';rg.appendChild(s)}
+const hk=[['HULK KESTREL','Industrial + Flesh','6x5 · threat 20',true,'#5b616d'],['HULK ORISON','Science + Industrial','7x5 · threat 35',false,'#b8c4ca'],['HULK MAW','Flesh + Science','5x4 · threat 55',false,'#7a3448']];
+const hb=$('hulks');let seed=3;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;
+hk.forEach((h,i)=>{const d=document.createElement('div');d.className='hk'+(i===0?' on':'');
+ d.innerHTML=`<b style="font:700 16px 'Saira Condensed',sans-serif">${h[0]}</b><br><span style="color:#6f6c66">${h[1]}<br>${h[2]}</span>${h[3]?'<br><span style="color:#ffd23f">◆ black-box room</span>':'<br>&nbsp;'}<div class="map"></div>`;
+ const m=d.querySelector('.map');for(let k=0;k<14;k++){const c=document.createElement('i');c.style.left=(8+r()*200)+'px';c.style.top=(6+r()*70)+'px';c.style.width=(14+r()*24)+'px';c.style.height=(10+r()*14)+'px';c.style.background=k%3?h[4]:'#3a3f4a';m.appendChild(c)}
+ hb.appendChild(d)});
+let free=false;
+$('freebie').addEventListener('click',()=>{free=!free;$('freebie').textContent=free?'Show your own loadout':'Show the freebie kit loadout';
+ const p=$('p-loadout');const btns=p.querySelectorAll('.box .btn');btns[0].className='btn'+(free?'':' fill');btns[1].className='btn'+(free?' fill':'');
+ p.querySelector('.gun').style.borderColor=free?'#4fc46a':'#4a8cff';
+ p.querySelector('.gun div:last-child').innerHTML=free?'SMG <span style="color:#4fc46a">UNCOMMON</span> <span class="lock">LOCKED</span><br><span style="color:#6f6c66">freebie kit · yours if you extract</span>':'RIFLE <span style="color:#4a8cff">RARE</span><br><span style="color:#6f6c66">long range · lost on death</span>';
+ p.querySelectorAll('.row').forEach((row,i)=>{const vals=free?['150','1','1','0 b']:['250','2','1','280 b'];const pm=row.querySelector('.pm');if(pm){pm.innerHTML=free?`<span class="lock">${vals[i]} LOCKED</span>`:`<i>-</i>${vals[i]}<i>+</i>`;row.lastElementChild.textContent=free?'free':['150 b','80 b','50 b'][i]}else row.lastElementChild.textContent=vals[3]});
+ p.querySelector('div[style*="margin:6px"]').textContent=free?'the freebie kit cannot be changed or added to':'click to choose from the stash (3 guns)'});
+function fit(){const s=$('scr'),w=s.parentElement.clientWidth-24;const k=Math.min(1,w/960);s.style.transform=`scale(${k})`;s.parentElement.style.height=(540*k+24)+'px'}
+$('fit').addEventListener('click',fit);addEventListener('resize',fit);fit();
+</script>
+</body>
+</html>

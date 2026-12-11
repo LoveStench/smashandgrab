@@ -5,8 +5,9 @@ extends GdUnitTestSuite
 ## carries the bits spent.
 
 const LEVEL := preload("res://scenes/raid/raid_level.tscn")
-## Ammo machine at (6,3)-(6,4); the player starts at (5,4), 16 px from it.
-const MACHINE := Vector2i(6, 3)
+## Ammo machine at (6,4), one tile (Draft 28); the player starts at (5,4),
+## 16 px from it.
+const MACHINE := Vector2i(6, 4)
 
 var _cues: Array[StringName] = []
 var _runner: GdUnitSceneRunner
@@ -33,7 +34,7 @@ func _arena() -> Array[String]:
 				row += "#"
 			elif cell == Vector2i(5, 4):
 				row += "P"
-			elif cell == MACHINE or cell == MACHINE + Vector2i(0, 1):
+			elif cell == MACHINE:
 				row += "A"
 			elif cell == Vector2i(27, 7):
 				row += "O"
@@ -125,7 +126,7 @@ func test_vending_out_of_reach_does_nothing() -> void:
 func test_vending_machine_is_solid() -> void:
 	await _start(0)
 	assert_bool(_level.grid.is_solid(MACHINE)).is_true()
-	assert_bool(_level.grid.is_solid(MACHINE + Vector2i(0, 1))).is_true()
+	assert_bool(_level.grid.is_solid(MACHINE + Vector2i(0, -1))).is_false()
 	_runner.simulate_action_press("move_right")
 	await _ticks(40)
 	_runner.simulate_action_release("move_right")

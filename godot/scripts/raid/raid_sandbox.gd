@@ -192,6 +192,7 @@ func _build_room() -> void:
 func _setup_feel() -> void:
 	feel = GameData.feel()
 	player.set_feel(feel)
+	_hud.set_feel(feel)
 	_effects.melee_def = player.melee.def
 	_effects.feel = feel
 	gore = GoreSim.new(feel, MAX_DROPLETS, MAX_STAINS, rng_seed)
@@ -239,8 +240,14 @@ func _step_gore(delta: float) -> void:
 	_gore_droplets.sync(gore)
 
 
+## Low-health heartbeat (Draft 29), at the player.
+func _on_heartbeat() -> void:
+	CueBus.play(&"low_health_heartbeat", player.position)
+
+
 func _connect_player() -> void:
 	player.health_changed.connect(_hud.set_health)
+	_hud.connect("heartbeat", _on_heartbeat)
 	player.weapon_changed.connect(_hud.set_weapon)
 	player.died.connect(_on_player_died)
 
@@ -340,5 +347,9 @@ func _on_cue(id: StringName, _at: Vector2, _direction: Vector2) -> void:
 			)
 		&"enemy_death":
 			_hitstop.request(feel.hitstop_kill, feel.hitstop_min_interval)
+		&"player_hurt":
+			_hitstop.request(feel.hitstop_hurt, feel.hitstop_min_interval)
+		&"stim_use":
+			_hud.flash_stim()
 		&"melee_hit":
 			_hitstop.request(feel.hitstop_melee, 0.0)

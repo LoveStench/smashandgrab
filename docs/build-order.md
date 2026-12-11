@@ -10,7 +10,7 @@ Stages and exit criteria. Each stage is a branch `stage/NN-name` cut from `main`
 | 2b | Roster | `stage/02b-roster` | Done (`stage-02b`); playtested, fixes folded into 3 |
 | 3 | Loot | `stage/03-loot` | In progress (plan: `docs/plans/stage-03-plan.html`) |
 | 3b | Pod screen | `stage/03b-pod-screen` | Built, waiting on Stage 3 sign-off and the 3b playtest (plan: `docs/plans/stage-03b-plan.html`) |
-| 4 | Procgen | `stage/04-procgen` | |
+| 4 | Procgen | `stage/04-procgen` | Built on 3b, all tests, probes and screenshots pass; waiting on Stages 3 and 3b, then its own test run and playtest (plan: `docs/plans/stage-04-plan.html`) |
 | 5 | Mothership | `stage/05-mothership` | |
 | 6 | Entry | `stage/06-entry` | |
 | 7 | Map and tile sets | `stage/07-map` | |
@@ -47,10 +47,10 @@ Generation from authored chunks with one tile set; biome and room tags (Industri
 Freebie kit, stash, bit pool, loadout, one quest, saves (3 slots, atomic, run-in-progress loss).
 
 ## 6. Entry
-Bullet-hell entry and the smash-in cutscene; bullet pool perf probe.
+Bullet-hell entry and the smash-in cutscene; bullet pool perf probe. Seamless from the cannon shot: flash, fast space flight into the shmup, "PREPARE FOR INSERTION" at its end, the ship smashing through the hull into the level and the character jumping out (DESIGN §2, Draft 28).
 
 ## 7. Map and tile sets
-Map screen, a second tile set and blends.
+Map screen, a second tile set and blends. The map is the launch cannon: a first-person view across a starfield, hovering a hulk shows its readout, off-screen hulks get arrows, a big LAUNCH button fires (DESIGN §2, Draft 28; details still to be broken down with the owner).
 
 ## 8. NPCs, unlocks, polish
 NPC comms, unlock trees, crafting, blueprints and the component pool (after crafting is designed), market, hand-built level, story, credits and Licences screens.

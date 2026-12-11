@@ -17,6 +17,7 @@ const SCHEMA := {
 	"punch": { "type": TYPE_FLOAT, "min": 0.0, "max": 8.0 },
 	"ammo_per_shot": { "type": TYPE_INT, "min": 0.0 },
 	"fire_cue": { "type": TYPE_STRING },
+	"noise": { "type": TYPE_FLOAT, "min": 0.0, "max": 3200.0, "optional": true },
 	"pellets": { "type": TYPE_INT, "min": 1.0, "max": 16.0, "optional": true },
 }
 
@@ -33,6 +34,9 @@ var shot_radius: float = 2.0 ## Added to the enemy radius for hits (bigger = eas
 var punch: float = 1.0 ## Scales the shot's feel: shake, camera kick, recoil, muzzle flash.
 var ammo_per_shot: int = 0
 var fire_cue: String = ""
+## Gunfire noise (Draft 28): firing wakes sleepers within this many pixels,
+## through walls (louder guns reach further). 0 = silent.
+var noise: float = 0.0
 ## Projectiles per shot, each with its own random angle inside the spread
 ## (the shotgun); 1 for everything else.
 var pellets: int = 1

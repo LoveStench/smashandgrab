@@ -158,3 +158,70 @@ func test_nest_alt_spawn_unknown_type_falls_back_to_main() -> void:
 	_swarm.spawn(Vector2(500, 500), nest, true)
 	_run(Vector2(600, 500), 2.0)
 	assert_int(_swarm.count - 1).is_equal(5)
+
+# Draft 29 (Stage 4 playtest): nests never wake through walls, and walkers
+# never spawn into holes.
+
+
+func _small_swarm(grid: RoomGrid) -> void:
+	_swarm = SwarmSim.new(TestDefs.enemy(), 64, grid.size_pixels())
+	_swarm.add_type(
+		TestDefs.enemy(
+			{
+				"id": "nest",
+				"behaviour": "nest",
+				"move_speed": 0.0,
+				"radius": 20.0,
+				"nest_spawn": "test_enemy",
+				"nest_spawn_interval": 0.2,
+				"nest_spawn_budget": 40,
+			}
+		)
+	)
+
+
+func test_nest_behind_a_wall_stays_dormant() -> void:
+	var grid := RoomGrid.from_rows(
+		PackedStringArray(
+			["############", "#....#.....#", "#....#.....#", "#....#.....#", "############"]
+		)
+	)
+	_small_swarm(grid)
+	_swarm.spawn(RoomGrid.cell_center(Vector2i(8, 2)), 1, false)
+	for k: int in 120:
+		_nests.step(_swarm, TICK, RoomGrid.cell_center(Vector2i(3, 2)), RANGE, 0.0, _type_of, grid)
+	assert_int(_spawned()).is_equal(0)
+
+
+func test_nest_in_sight_activates_with_a_grid() -> void:
+	var grid: RoomGrid = TestDefs.open_grid(12, 5)
+	_small_swarm(grid)
+	_swarm.spawn(RoomGrid.cell_center(Vector2i(8, 2)), 1, false)
+	for k: int in 120:
+		_nests.step(_swarm, TICK, RoomGrid.cell_center(Vector2i(3, 2)), RANGE, 0.0, _type_of, grid)
+	assert_int(_spawned()).is_greater(0)
+
+
+func test_nest_never_spawns_walkers_into_gaps() -> void:
+	var grid := RoomGrid.from_rows(
+		PackedStringArray(
+			[
+				"##########",
+				"#~~~~~~~~#",
+				"#~~~~~~~~#",
+				"#~~~..~~~#",
+				"#~~~~~~~~#",
+				"#~~~~~~~~#",
+				"##########",
+			]
+		)
+	)
+	_small_swarm(grid)
+	# A one-tile strip: most spawn directions land in the gaps round it.
+	var nest_at := Vector2(5 * RoomGrid.TILE, 3.5 * RoomGrid.TILE)
+	_swarm.spawn(nest_at, 1, true)
+	for k: int in 600:
+		_nests.step(_swarm, TICK, nest_at, RANGE, 0.0, _type_of, grid)
+	for i: int in _swarm.count:
+		if _swarm.types[i] == 0:
+			assert_bool(grid.is_gap(RoomGrid.world_to_cell(_swarm.positions[i]))).is_false()

@@ -99,3 +99,32 @@ func test_creature_drops_nest_bursts_as_a_fountain() -> void:
 	assert_int(table.burst_waves).is_equal(3)
 	assert_float(table.burst_speed_scale).is_equal_approx(1.6, 0.0001)
 	assert_str(String(table.burst_cue)).is_equal("loot_jackpot")
+
+
+## Draft 29 (owner: "ammo should drop more often"): about one swarmer kill in
+## 40 drops ammo (was about one in 100).
+func test_creature_drops_swarmer_drops_ammo_more_often() -> void:
+	var table: LootTableDef = _table_of("swarmer")
+	var roller := LootRoller.new(GameData.catalog(), 21)
+	var with_ammo: int = 0
+	for k: int in 20000:
+		if roller.roll(table, 50.0).ids.has("ammo_box"):
+			with_ammo += 1
+	assert_float(float(with_ammo) / 20000).is_between(0.02, 0.035)
+
+
+## Tables roll rarity first, so ammo (common) is a smaller share of the
+## rarer tables; it is still the item each table drops most.
+func test_creature_drops_ammo_is_every_tables_most_common_item() -> void:
+	for id: String in ["small_creature", "medium_creature", "brute", "nest", "crate", "locker"]:
+		var table: LootTableDef = GameData.catalog().table(id)
+		var roller := LootRoller.new(GameData.catalog(), 22)
+		var tally: Dictionary[String, int] = { }
+		for k: int in 3000:
+			for item: String in roller.roll(table, 50.0).ids:
+				tally[item] = tally.get(item, 0) + 1
+		var top: String = ""
+		for item: String in tally:
+			if top == "" or tally[item] > tally[top]:
+				top = item
+		assert_str(top).override_failure_message(id).is_equal("ammo_box")

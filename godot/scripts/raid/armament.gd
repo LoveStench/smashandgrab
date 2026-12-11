@@ -18,6 +18,8 @@ var just_emptied: bool = false
 ## Rounds fired and rounds picked up this raid (dev run log, A1).
 var ammo_spent: int = 0
 var ammo_found: int = 0
+## The weapon of the last shot, until the raid reads it for gunfire noise.
+var last_fired: WeaponDef
 
 var _cooldown: float = 0.0
 
@@ -57,6 +59,7 @@ func try_fire() -> WeaponDef:
 		ammo_spent += weapon.ammo_per_shot
 	_cooldown += 1.0 / weapon.fire_rate
 	just_emptied = weapon == primary and is_on_sidearm()
+	last_fired = weapon
 	return weapon
 
 

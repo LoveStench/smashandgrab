@@ -5,6 +5,10 @@ extends RefCounted
 ## (0-100) blends each table's rarity weights from rarity_low towards
 ## rarity_high, so pushing the meter gives better drops, not more of them.
 
+## Items never rolled (blueprints already owned or dropped this raid; Draft
+## 29: a blueprint is never a dupe). A tier left empty falls to the next.
+var excluded: Dictionary[String, bool] = { }
+
 var _catalog: ItemCatalog
 var _rng := RandomNumberGenerator.new()
 
@@ -103,13 +107,13 @@ static func _tier_order(tier: int, upward_first: bool) -> Array[int]:
 func _pick_in_tier(table: LootTableDef, tier: int) -> int:
 	var total: float = 0.0
 	for k: int in table.entry_items.size():
-		if _tier_of(table.entry_items[k]) == tier:
+		if _tier_of(table.entry_items[k]) == tier and not excluded.has(table.entry_items[k]):
 			total += table.entry_weights[k]
 	if total <= 0.0:
 		return -1
 	var pick: float = _rng.randf() * total
 	for k: int in table.entry_items.size():
-		if _tier_of(table.entry_items[k]) == tier:
+		if _tier_of(table.entry_items[k]) == tier and not excluded.has(table.entry_items[k]):
 			pick -= table.entry_weights[k]
 			if pick < 0.0:
 				return k

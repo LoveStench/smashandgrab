@@ -1,17 +1,19 @@
 class_name LevelLayout
 extends RefCounted
-## Parses a level drawn as rows of text (dev and test format; the real chunk
-## format is Stage 4). Legend:
+## Parses a level drawn as rows of text: the test level, test rooms and every
+## generated level (chunks use the same legend plus spots; see ChunkDef). Legend:
 ##   '#' wall   '.' floor   '~' gap (tear or water)   'P' player start
 ##   'D' bulkhead cell (adjacent D cells form one bulkhead, open at start)
 ##   'O' escape pod (centre of its zone)   'S' horde / sandbox spawn point
 ##   'K' roaming pack start (patrols to the nearest 'k' waypoint and back)
 ##   lower case (and 'N' nest): a sleeping enemy placed there (ENEMY_CHARS)
 ##   'C' crate, 'L' locker (CONTAINER_CHARS): a container on floor; a bigger
-##   one is drawn with its char on every cell of its footprint (a locker is
-##   two 'L' cells, one above the other)
+##   one is drawn with its char on every cell of its footprint (crates and
+##   lockers are one cell; data/containers sets each footprint)
 ##   'A' ammo, 'H' stim, 'G' grenade (VENDING_CHARS): a vending machine,
-##   drawn on two cells, one above the other
+##   one cell
+##   'v' vent (the swarm walks it, the player cannot)
+##   'B' bit door cell (adjacent B cells form one door, shut at start)
 
 const ENEMY_CHARS := {
 	"w": "swarmer",
@@ -34,6 +36,9 @@ var pack_starts: Array[Vector2] = []
 var pack_waypoints: Array[Vector2] = []
 ## One entry per bulkhead: its cells.
 var bulkheads: Array[Array] = []
+## One entry per bit door: its cells.
+var bit_doors: Array[Array] = []
+var vent_cells: Array[Vector2i] = []
 ## Placed enemies: world position and enemy id, in reading order.
 var enemy_positions: Array[Vector2] = []
 var enemy_ids: Array[String] = []
@@ -47,10 +52,14 @@ static func parse(rows: PackedStringArray) -> LevelLayout:
 	var layout := LevelLayout.new()
 	layout.grid = RoomGrid.from_rows(rows)
 	var doors: Dictionary = { }
+	var bits: Dictionary = { }
 	for y: int in rows.size():
 		for x: int in rows[y].length():
 			layout._read_cell(rows[y][x], Vector2i(x, y), doors)
-	layout._group_bulkheads(doors)
+			if rows[y][x] == "B":
+				bits[Vector2i(x, y)] = true
+	layout.bulkheads = LevelLayout._group(doors)
+	layout.bit_doors = LevelLayout._group(bits)
 	return layout
 
 
@@ -65,6 +74,8 @@ func _read_cell(ch: String, cell: Vector2i, doors: Dictionary) -> void:
 			pods.append(at)
 		"D":
 			doors[cell] = true
+		"v":
+			vent_cells.append(cell)
 		"K":
 			pack_starts.append(at)
 		"k":
@@ -79,8 +90,9 @@ func _read_cell(ch: String, cell: Vector2i, doors: Dictionary) -> void:
 				enemy_ids.append(ENEMY_CHARS[ch])
 
 
-## Flood-fills adjacent door cells into bulkheads.
-func _group_bulkheads(doors: Dictionary) -> void:
+## Flood-fills adjacent cells (keys of doors) into groups, in reading order.
+static func _group(doors: Dictionary) -> Array[Array]:
+	var groups: Array[Array] = []
 	var seen: Dictionary = { }
 	for start: Vector2i in doors:
 		if seen.has(start):
@@ -96,7 +108,8 @@ func _group_bulkheads(doors: Dictionary) -> void:
 				if doors.has(next) and not seen.has(next):
 					seen[next] = true
 					stack.append(next)
-		bulkheads.append(cells)
+		groups.append(cells)
+	return groups
 
 
 ## The waypoint nearest `start` (the pack's patrol turn point), or `start`.

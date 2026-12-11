@@ -162,3 +162,25 @@ func test_kit_full_ammo_leaves_an_ammo_box_on_the_ground() -> void:
 	await _ticks(30)
 	assert_int(_level.loot.ground.count).is_equal(0)
 	assert_array(_cues).contains([&"pickup_power"])
+
+
+## Draft 29: a stim pulses the screen blue, like the red hit flash.
+func test_kit_stim_pulses_the_screen_blue() -> void:
+	await _start()
+	_level.feel.stim_flash_time = 5.0
+	_level.player.state.health = 50.0
+	await _press("stim")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var colour: Color = _level.hud().flash_colour()
+	assert_float(colour.a).is_greater(0.0)
+	assert_float(colour.b).is_greater(colour.r)
+
+
+func test_kit_refused_stim_does_not_pulse() -> void:
+	await _start()
+	_level.feel.stim_flash_time = 5.0
+	await _press("stim")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_float(_level.hud().flash_colour().a).is_equal(0.0)

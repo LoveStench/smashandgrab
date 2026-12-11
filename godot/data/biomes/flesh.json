@@ -1,0 +1,16 @@
+{
+	"id": "flesh",
+	"name": "Flesh",
+	"status": "implemented",
+	"floor_tint": "d89aa4",
+	"wall_tint": "9c5c68",
+	"sleepers": {
+		"swarmer": 78,
+		"spitter": 10,
+		"bloater": 6,
+		"brute": 2,
+		"lasso": 3,
+		"howler": 1
+	},
+	"nest_weight": 3
+}

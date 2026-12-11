@@ -2,7 +2,7 @@
 	"id": "smg_blueprint",
 	"name": "SMG blueprint",
 	"kind": "blueprint",
-	"rarity": "rare",
+	"rarity": "prismatic",
 	"stack": 1,
 	"recycle_bits": 15,
 	"uses": [

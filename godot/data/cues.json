@@ -179,6 +179,24 @@
 		"max_voices": 1,
 		"min_interval": 1.0
 	},
+	"hunters_called": {
+		"stream": "res://assets/audio/raid/hunters_called.wav",
+		"volume_db": -4,
+		"max_voices": 1,
+		"min_interval": 2.0
+	},
+	"low_health_heartbeat": {
+		"stream": "res://assets/audio/raid/low_health_heartbeat.wav",
+		"volume_db": -3,
+		"max_voices": 1,
+		"min_interval": 0.3
+	},
+	"horde_calmed": {
+		"stream": "res://assets/audio/raid/horde_calmed.wav",
+		"volume_db": -4,
+		"max_voices": 1,
+		"min_interval": 1.0
+	},
 	"oxygen_low": {
 		"stream": "res://assets/audio/raid/oxygen_low.wav",
 		"volume_db": -4,
@@ -358,5 +376,17 @@
 		"volume_db": -4,
 		"max_voices": 1,
 		"min_interval": 0.5
+	},
+	"bit_door_open": {
+		"stream": "res://assets/audio/raid/bit_door_open.wav",
+		"volume_db": -5,
+		"max_voices": 2,
+		"min_interval": 0.2
+	},
+	"hulk_select": {
+		"stream": "res://assets/audio/raid/hulk_select.wav",
+		"volume_db": -6,
+		"max_voices": 1,
+		"min_interval": 0.2
 	}
 }

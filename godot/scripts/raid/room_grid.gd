@@ -4,7 +4,8 @@ extends RefCounted
 ## grid count as solid, so nothing can leave the map. Gaps (tears, water)
 ## block walkers but not flyers or shots. A closed bulkhead is solid (it stops
 ## movement and shots) but carries a field cost, so flow fields can route
-## through it at a price (enemies then bash it).
+## through it at a price (enemies then bash it). A vent (Stage 4) is open to
+## the swarm, flyers and shots but blocks the player (the player mask).
 
 const TILE := 32
 const LINE_STEP := 8.0
@@ -18,6 +19,12 @@ var _door_cost := PackedByteArray() ## 0 unless the cell is a closed bulkhead.
 ## every setter so movers read one byte instead of calling blocks().
 var _block_ground := PackedByteArray()
 var _block_air := PackedByteArray()
+## Vents, and the player's block mask (walker blocks plus vents).
+var _vent := PackedByteArray()
+var _block_player := PackedByteArray()
+## 1 where a vent is in the cell's 3x3 block (the player's fast path is off).
+var _vent_near := PackedByteArray()
+var _vent_count: int = 0
 var _clear := PackedByteArray()
 var _clear_air := PackedByteArray()
 var _clear_dirty: bool = true
@@ -35,10 +42,14 @@ func _init(grid_width: int = 0, grid_height: int = 0) -> void:
 	_door_cost.resize(width * height)
 	_block_ground.resize(width * height)
 	_block_air.resize(width * height)
+	_vent.resize(width * height)
+	_block_player.resize(width * height)
+	_vent_near.resize(width * height)
 
 
-## Builds a grid from rows of text: '#' is wall, '~' is a gap, anything else is floor.
-## Short rows are padded with wall. Dev and test helper; not the chunk format.
+## Builds a grid from rows of text: '#' (and 'B', a shut bit door) is wall,
+## '~' a gap, 'v' a vent, anything else floor. Short rows are padded with
+## wall. Generated levels and the dev and test levels all come through here.
 static func from_rows(rows: PackedStringArray) -> RoomGrid:
 	var row_width: int = 0
 	for row: String in rows:
@@ -46,9 +57,11 @@ static func from_rows(rows: PackedStringArray) -> RoomGrid:
 	var grid := RoomGrid.new(row_width, rows.size())
 	for y: int in rows.size():
 		for x: int in row_width:
-			grid.set_solid(Vector2i(x, y), x >= rows[y].length() or rows[y][x] == "#")
+			grid.set_solid(Vector2i(x, y), x >= rows[y].length() or "#B".contains(rows[y][x]))
 			if x < rows[y].length() and rows[y][x] == "~":
 				grid.set_gap(Vector2i(x, y), true)
+			if x < rows[y].length() and rows[y][x] == "v":
+				grid.set_vent(Vector2i(x, y))
 	return grid
 
 
@@ -76,6 +89,37 @@ func set_gap(cell: Vector2i, gap: bool) -> void:
 	if in_bounds(cell):
 		_gap[cell.y * width + cell.x] = 1 if gap else 0
 		_cell_changed(cell)
+
+
+## Makes a cell a vent (vents are not removed yet: no sealing in Stage 4).
+func set_vent(cell: Vector2i) -> void:
+	if not in_bounds(cell) or is_vent(cell):
+		return
+	_vent[cell.y * width + cell.x] = 1
+	_vent_count += 1
+	for y: int in range(maxi(cell.y - 1, 0), mini(cell.y + 2, height)):
+		for x: int in range(maxi(cell.x - 1, 0), mini(cell.x + 2, width)):
+			_vent_near[y * width + x] = 1
+	_cell_changed(cell)
+
+
+func is_vent(cell: Vector2i) -> bool:
+	return in_bounds(cell) and _vent[cell.y * width + cell.x] != 0
+
+
+func has_vents() -> bool:
+	return _vent_count > 0
+
+
+## True if a vent is in the 3x3 block round the cell.
+func vent_near(cell: Vector2i) -> bool:
+	return in_bounds(cell) and _vent_near[cell.y * width + cell.x] != 0
+
+
+## One byte per cell, 1 where the player cannot enter (walls, gaps, vents).
+## Read-only.
+func player_mask() -> PackedByteArray:
+	return _block_player
 
 
 ## True if a walker (ground) or flyer cannot enter the cell.
@@ -137,6 +181,7 @@ func _cell_changed(cell: Vector2i) -> void:
 	var i: int = cell.y * width + cell.x
 	_block_air[i] = _solid[i]
 	_block_ground[i] = 1 if _solid[i] != 0 or _gap[i] != 0 else 0
+	_block_player[i] = 1 if _block_ground[i] != 0 or _vent[i] != 0 else 0
 	if not _walkable_dirty:
 		_update_costs_at(i)
 	if _clear_dirty:

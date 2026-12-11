@@ -42,11 +42,20 @@ func on_kill(enemy: EnemyDef) -> void:
 	threat.add(enemy.threat * def.threat_kill_scale)
 
 
-## Advances the clock, pods and oxygen. Returns oxygen damage for this tick.
+## Advances the clock, threat, pods and oxygen. Returns oxygen damage for
+## this tick. A horde that calms starts its ramp again next time.
 func tick(delta: float, player_pos: Vector2) -> float:
 	if is_over():
 		return 0.0
 	seconds += delta
+	# Copied each tick so F3 edits to the raid data apply at once.
+	threat.quiet_seconds = def.threat_quiet_seconds
+	threat.drain_rate = def.threat_drain_per_second
+	threat.angered_drain_rate = def.threat_angered_drain_per_second
+	var was_angered: bool = threat.is_angered()
+	threat.tick(delta)
+	if was_angered and not threat.is_angered():
+		horde.reset()
 	pods.tick(delta, player_pos)
 	if pods.launched >= 0:
 		outcome = "extracted"
@@ -54,11 +63,15 @@ func tick(delta: float, player_pos: Vector2) -> float:
 	return oxygen.tick(delta)
 
 
-## Horde spawns due this tick (zero until the horde is angered).
-func horde_due(delta: float) -> int:
+## Horde spawns due this tick (zero until the horde is angered), never
+## taking the awake swarm past horde_max_awake.
+func horde_due(delta: float, awake: int = 0) -> int:
 	if is_over() or not threat.is_angered():
 		return 0
-	return horde.tick(delta)
+	var due: int = horde.tick(delta)
+	if def.horde_max_awake > 0:
+		due = clampi(due, 0, maxi(def.horde_max_awake - awake, 0))
+	return due
 
 
 ## Agro range multiplier: wider while a pod alarm sounds.
@@ -94,4 +107,9 @@ func log_row(
 		"ammo_found": armament.ammo_found if armament != null else 0,
 		"ammo_left": armament.ammo if armament != null else 0,
 		"bits_spent": bits_spent,
+		"kept_slots": "",
+		"recycled_bits": "",
+		"level": "test level",
+		"level_seed": "",
+		"base_threat": roundi(def.threat_start),
 	}

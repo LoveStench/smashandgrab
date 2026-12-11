@@ -31,6 +31,24 @@ static func move(
 	return pos
 
 
+## Moves the player: like a walker, but vents block too. Off the vents'
+## neighbourhood (and on levels without vents) it is the walker move.
+static func move_player(grid: RoomGrid, from: Vector2, motion: Vector2, radius: float) -> Vector2:
+	if not grid.has_vents():
+		return move(grid, from, motion, radius, true)
+	if radius + maxf(absf(motion.x), absf(motion.y)) < FAST_PATH_LIMIT:
+		var cell: Vector2i = RoomGrid.world_to_cell(from)
+		if grid.is_clear(cell, true) and not grid.vent_near(cell):
+			return from + motion
+	var pos: Vector2 = from
+	var mask: PackedByteArray = grid.player_mask()
+	if motion.x != 0.0:
+		pos.x = _resolve_axis(grid, mask, pos, motion.x, radius, 0)
+	if motion.y != 0.0:
+		pos.y = _resolve_axis(grid, mask, pos, motion.y, radius, 1)
+	return pos
+
+
 ## Slides along one axis, reading the grid's block mask directly (cells
 ## outside the grid block).
 static func _resolve_axis(

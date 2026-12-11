@@ -1,0 +1,11 @@
+{
+	"id": "mycelium",
+	"name": "Mycelium outbreak",
+	"status": "planned",
+	"floor_tint": "d8d0e8",
+	"wall_tint": "a898b8",
+	"sleepers": {
+		"swarmer": 1
+	},
+	"nest_weight": 1
+}

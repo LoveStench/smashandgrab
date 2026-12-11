@@ -13,18 +13,20 @@
 		"common": 30,
 		"uncommon": 45,
 		"rare": 20,
-		"epic": 5
+		"epic": 5,
+		"prismatic": 0.3
 	},
 	"rarity_high": {
 		"common": 10,
 		"uncommon": 40,
 		"rare": 36,
-		"epic": 14
+		"epic": 14,
+		"prismatic": 1.5
 	},
 	"entries": [
 		{
 			"item": "ammo_box",
-			"weight": 30,
+			"weight": 70,
 			"min": 1,
 			"max": 2
 		},

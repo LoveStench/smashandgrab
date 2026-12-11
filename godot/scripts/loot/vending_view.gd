@@ -4,11 +4,11 @@ extends Node2D
 ## product's loot icon on its screen and the price on a tag above it,
 ## readable at a glance. A machine you cannot afford dims and its price
 ## turns amber (red is reserved for the horde). The machine in reach shows
-## an E prompt beside the price.
+## an F prompt beside the price.
 
 const BODY := "res://assets/art/loot/vending_machine.png"
 ## Top-left of the 16px icon on the machine's screen (the screen is 22x30 at 5,7).
-const ICON_AT := Vector2(8, 13)
+const ICON_AT := Vector2(8, 5)
 const FONT_SIZE := 10
 const TAG_BACK := Color(0, 0, 0, 0.7)
 const DIM := Color(0.45, 0.45, 0.5)
@@ -73,7 +73,7 @@ func _draw() -> void:
 		_draw_tag(font, i, top)
 
 
-## Price tag centred above the machine; the E prompt sits to its left in reach.
+## Price tag centred above the machine; the F prompt sits to its left in reach.
 func _draw_tag(font: Font, i: int, top: Vector2) -> void:
 	var text: String = str(_vending.def_of(i).price)
 	var width: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
@@ -84,4 +84,4 @@ func _draw_tag(font: Font, i: int, top: Vector2) -> void:
 	if i == _reach:
 		var e_spot := Vector2(spot.x - 18.0, spot.y)
 		draw_rect(Rect2(e_spot + Vector2(-3, -10), Vector2(14, 13)), TAG_BACK)
-		draw_string(font, e_spot, "E", HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Color.WHITE)
+		draw_string(font, e_spot, "F", HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Color.WHITE)

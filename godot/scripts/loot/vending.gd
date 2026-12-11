@@ -1,14 +1,14 @@
 class_name Vending
 extends RefCounted
 ## Every vending machine in a level (DESIGN §5, Draft 21). One machine, one
-## product: a machine is two cells, one above the other, solid for good
+## product: a machine is one cell (Draft 28; was two), solid for good
 ## (it blocks the player, enemies and both kinds of shot; enemies ignore
 ## it). The player buys from the machine in reach: a press buys once and
 ## holding buys again after repeat_delay, then every repeat_interval.
 
-const HEIGHT := 2
+const HEIGHT := 1
 
-## Layout problems found while placing (a machine missing its second cell).
+## Layout problems found while placing (an unknown machine kind).
 var problems := PackedStringArray()
 
 var _defs: Array[VendingDef] = []
@@ -19,8 +19,8 @@ var _held: float = -1.0
 var _next_buy: float = 0.0
 
 
-## `cell_ids`: machine id per cell, as LevelLayout reads them (top cell
-## first; the cell below carries the same id). `defs`: id -> VendingDef.
+## `cell_ids`: machine id per cell, as LevelLayout reads them (one cell per
+## machine). `defs`: id -> VendingDef.
 func _init(grid: RoomGrid, cell_ids: Dictionary, defs: Dictionary) -> void:
 	for cell: Vector2i in cell_ids:
 		if not _index_of_cell.has(cell):
@@ -92,10 +92,6 @@ func _place(
 	if not defs.has(id):
 		problems.append("%s: no vending machine kind '%s'" % [cell, id])
 		return
-	var below: Vector2i = cell + Vector2i(0, 1)
-	if cell_ids.get(below, "") != id or _index_of_cell.has(below):
-		problems.append("%s: %s machine needs its cell below too" % [cell, id])
-		return
 	var def: VendingDef = defs[id]
 	var kind: int = _defs.find(def)
 	if kind < 0:
@@ -104,6 +100,5 @@ func _place(
 	var index: int = count()
 	_kind.append(kind)
 	_origin.append(cell)
-	for part: Vector2i in [cell, below]:
-		_index_of_cell[part] = index
-		grid.set_solid(part, true)
+	_index_of_cell[cell] = index
+	grid.set_solid(cell, true)

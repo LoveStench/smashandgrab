@@ -1,0 +1,131 @@
+extends GdUnitTestSuite
+## The hulk offer (DESIGN §8, Stage 4 plan D6) and the required procgen
+## sweeps: every implemented biome is among the three hulks on offer, and
+## every active quest's room exists in at least one of them.
+
+const SWEEP := 500
+const QUEST_SWEEP := 60
+
+var _content: LevelContent
+
+
+func before() -> void:
+	_content = GameData.level_content()
+
+
+func test_hulks_offer_has_three_hulks() -> void:
+	assert_int(HulkSet.offer(_content, 1).size()).is_equal(3)
+
+
+func test_hulks_same_seed_same_offer() -> void:
+	var a: Array[HulkDef] = HulkSet.offer(_content, 99)
+	var b: Array[HulkDef] = HulkSet.offer(_content, 99)
+	for k: int in 3:
+		assert_str(a[k].name).is_equal(b[k].name)
+		assert_array(Array(a[k].biomes)).is_equal(Array(b[k].biomes))
+		assert_int(a[k].level_seed).is_equal(b[k].level_seed)
+
+
+func test_hulks_sweep_every_biome_offered() -> void:
+	var failed := PackedStringArray()
+	for k: int in SWEEP:
+		var missing: PackedStringArray = HulkSet.missing_biomes(
+			_content,
+			HulkSet.offer(_content, k),
+		)
+		if not missing.is_empty():
+			failed.append("offer %d misses %s" % [k, missing])
+	assert_array(Array(failed)).override_failure_message("\n".join(failed)).is_empty()
+
+
+func test_hulks_sweep_quest_room_exists() -> void:
+	var failed := PackedStringArray()
+	for k: int in QUEST_SWEEP:
+		var hulks: Array[HulkDef] = HulkSet.offer(_content, 5000 + k)
+		for quest: QuestDef in _content.active_quests():
+			if not _quest_room_offered(hulks, quest):
+				failed.append("offer %d has no room for %s" % [5000 + k, quest.id])
+	assert_array(Array(failed)).override_failure_message("\n".join(failed)).is_empty()
+
+
+func _quest_room_offered(hulks: Array[HulkDef], quest: QuestDef) -> bool:
+	for hulk: HulkDef in hulks:
+		if hulk.has_biome(quest.biome):
+			var level: GeneratedLevel = LevelGenerator.generate(_content, hulk)
+			if level.problems.is_empty() and level.quest_rooms.has(quest.id):
+				return true
+	return false
+
+
+func test_hulks_each_blend_two_or_three_distinct_biomes() -> void:
+	for k: int in 100:
+		for hulk: HulkDef in HulkSet.offer(_content, k):
+			assert_int(hulk.biomes.size()).is_between(HulkSet.MIN_BIOMES, HulkSet.MAX_BIOMES)
+			for biome: String in hulk.biomes:
+				assert_int(hulk.biomes.count(biome)).is_equal(1)
+
+
+func test_hulks_only_implemented_biomes() -> void:
+	for hulk: HulkDef in HulkSet.offer(_content, 3):
+		for biome: String in hulk.biomes:
+			assert_bool(_content.implemented_biomes().has(biome)).is_true()
+
+
+func test_hulks_size_and_threat_within_the_generator_ranges() -> void:
+	var gen: GenDef = _content.gen
+	for k: int in 100:
+		for hulk: HulkDef in HulkSet.offer(_content, k):
+			assert_int(hulk.width_slots).is_between(gen.hulk_width_min, gen.hulk_width_max)
+			assert_int(hulk.height_slots).is_between(gen.hulk_height_min, gen.hulk_height_max)
+			assert_int(hulk.base_threat).is_between(gen.hulk_threat_min, gen.hulk_threat_max)
+
+
+func test_hulks_names_are_distinct() -> void:
+	var hulks: Array[HulkDef] = HulkSet.offer(_content, 12)
+	assert_str(hulks[0].name).is_not_equal(hulks[1].name)
+	assert_str(hulks[1].name).is_not_equal(hulks[2].name)
+
+
+func test_hulks_names_numbered_when_the_list_runs_short() -> void:
+	var content := LevelContent.new()
+	content.gen = GenDef.new()
+	content.biomes = _content.biomes
+	var hulks: Array[HulkDef] = HulkSet.offer(content, 1)
+	assert_str(hulks[2].name).is_equal("Hulk 3")
+
+
+func test_hulks_missing_biomes_names_the_gap() -> void:
+	var hulks: Array[HulkDef] = [
+		HulkDef.make("A", PackedStringArray(["industrial"]), Vector2i(5, 4), 10, 1)
+	]
+	assert_array(Array(HulkSet.missing_biomes(_content, hulks))).contains_exactly(
+		["flesh", "science"]
+	)
+
+
+func test_session_offer_is_made_once_and_used_up_by_choose() -> void:
+	Session.reset()
+	Session.offer_seed = 321
+	var offer: Array[HulkDef] = Session.offer()
+	assert_bool(Session.offer() == offer).is_true()
+	var picked: HulkDef = Session.choose(1)
+	assert_object(picked).is_same(offer[1])
+	assert_bool(Session.hulk_offer.is_empty()).is_true()
+	Session.reset()
+
+
+func test_session_next_offer_differs() -> void:
+	Session.reset()
+	Session.offer_seed = 321
+	var first: int = Session.offer()[0].level_seed
+	Session.choose(0)
+	assert_int(Session.offer()[0].level_seed).is_not_equal(first)
+	Session.reset()
+
+
+func test_session_current_hulk_takes_the_first_of_an_offer() -> void:
+	Session.reset()
+	Session.offer_seed = 321
+	var first: HulkDef = Session.offer()[0]
+	assert_object(Session.current_hulk()).is_same(first)
+	Session.reset()

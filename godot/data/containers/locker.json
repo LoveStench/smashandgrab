@@ -3,7 +3,7 @@
 	"display_name": "Locker",
 	"hp": 120,
 	"width": 1,
-	"height": 2,
+	"height": 1,
 	"loot": "locker",
 	"debris": 6,
 	"sprite": "res://assets/art/loot/locker.png"

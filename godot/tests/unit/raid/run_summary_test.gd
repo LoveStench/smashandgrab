@@ -111,5 +111,5 @@ func test_raid_haul_snapshot_survives_lose() -> void:
 func test_summary_ends_with_the_next_step() -> void:
 	var run: RaidRun = _run()
 	run.outcome = "extracted"
-	assert_str(RunSummary.text(run, null, null, 0, "E  to the pod")).ends_with("E  to the pod")
-	assert_str(RunSummary.text(run)).ends_with("E  raid again")
+	assert_str(RunSummary.text(run, null, null, 0, "F  to the pod")).ends_with("F  to the pod")
+	assert_str(RunSummary.text(run)).ends_with("F  raid again")

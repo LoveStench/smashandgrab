@@ -19,6 +19,12 @@ func _init(raid_def: RaidDef, rng_seed: int) -> void:
 	_rng.seed = rng_seed
 
 
+## Back to the start of the ramp (the horde calmed).
+func reset() -> void:
+	elapsed = 0.0
+	_owed = 0.0
+
+
 ## Spawns per second `seconds` after the horde was angered.
 func rate_at(seconds: float) -> float:
 	var rate: float = _def.horde_spawn_rate * pow(2.0, seconds / _def.horde_ramp_seconds)

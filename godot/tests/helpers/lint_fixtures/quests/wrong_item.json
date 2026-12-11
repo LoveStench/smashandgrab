@@ -1,0 +1,7 @@
+{
+	"id": "wrong_item",
+	"name": "Wrong item",
+	"status": "inactive",
+	"item": "lonely_part",
+	"biome": "odd_biome"
+}

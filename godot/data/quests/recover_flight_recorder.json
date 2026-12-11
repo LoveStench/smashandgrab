@@ -1,0 +1,7 @@
+{
+	"id": "recover_flight_recorder",
+	"name": "Recover the flight recorder",
+	"status": "active",
+	"item": "flight_recorder",
+	"biome": "industrial"
+}

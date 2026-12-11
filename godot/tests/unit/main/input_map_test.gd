@@ -8,9 +8,8 @@ const KEY_ACTIONS := {
 	"move_right": KEY_D,
 	"dash": KEY_SPACE,
 	"stim": KEY_Q,
-	"grenade": KEY_G,
-	"toggle_bulkhead": KEY_F,
-	"interact": KEY_E,
+	"grenade": KEY_E,
+	"interact": KEY_F,
 	"pause": KEY_ESCAPE,
 }
 
@@ -50,3 +49,9 @@ func test_input_map_debug_tuning_is_f3() -> void:
 	var event := InputEventKey.new()
 	event.physical_keycode = KEY_F3
 	assert_bool(InputMap.event_is_action(event, "debug_tuning", true)).is_true()
+
+
+## Draft 29 (owner): F is the one interact key (vending, bit doors and
+## bulkheads); the separate bulkhead action is gone.
+func test_input_map_has_no_separate_bulkhead_action() -> void:
+	assert_bool(InputMap.has_action("toggle_bulkhead")).is_false()

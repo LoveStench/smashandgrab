@@ -81,9 +81,9 @@ func test_game_data_crate_loads_one_cell() -> void:
 	assert_str(crate.loot).is_equal("crate")
 
 
-func test_game_data_locker_is_two_cells_tall() -> void:
+func test_game_data_locker_is_one_tile() -> void:
 	var locker: ContainerDef = GameData.container("locker")
-	assert_that(locker.footprint()).is_equal(Vector2i(1, 2))
+	assert_that(locker.footprint()).is_equal(Vector2i(1, 1))
 	assert_float(locker.hp).is_greater(GameData.container("crate").hp)
 
 
@@ -91,3 +91,47 @@ func test_game_data_player_starts_within_the_ammo_cap() -> void:
 	var def: PlayerDef = GameData.player()
 	assert_int(def.ammo_cap).is_greater(0)
 	assert_int(def.starting_ammo).is_less_equal(def.ammo_cap)
+
+
+func test_game_data_every_gun_is_louder_than_agro() -> void:
+	for id: String in ["rifle", "smg", "shotgun", "revolver"]:
+		assert_float(GameData.weapon(id).noise).is_greater(GameData.raid().agro_radius)
+
+
+func test_game_data_brute_smashes_containers_swarmer_does_not() -> void:
+	assert_float(GameData.enemy("brute").container_bash).is_greater(0.0)
+	assert_float(GameData.enemy("swarmer").container_bash).is_equal(0.0)
+
+
+func test_game_data_raid_drains_threat_faster_when_angered() -> void:
+	var raid: RaidDef = GameData.raid()
+	assert_float(raid.threat_drain_per_second).is_greater(0.0)
+	assert_float(raid.threat_angered_drain_per_second).is_greater(raid.threat_drain_per_second)
+	assert_float(raid.wake_chain_radius).is_greater(0.0)
+
+
+func test_game_data_feel_has_damage_feedback() -> void:
+	var feel: FeelDef = GameData.feel()
+	assert_float(feel.hurt_flash_alpha).is_greater(0.0)
+	assert_float(feel.low_health_fraction).is_between(0.05, 0.5)
+	assert_float(feel.hitstop_hurt).is_greater(0.0)
+
+
+func test_game_data_horde_cap_within_swarm_budget() -> void:
+	assert_int(GameData.raid().horde_max_awake).is_between(1, 300)
+
+
+## Draft 29: every blueprint is prismatic, so they are the rarest drops.
+func test_game_data_blueprints_are_prismatic() -> void:
+	for id: String in ["rifle_blueprint", "smg_blueprint", "shotgun_blueprint"]:
+		assert_int(GameData.catalog().item(id).tier).override_failure_message(id).is_equal(
+			Rarity.PRISMATIC
+		)
+
+
+func test_game_data_prismatic_rolls_are_under_two_percent() -> void:
+	for id: String in ["small_creature", "medium_creature", "brute", "nest", "crate", "locker"]:
+		var table: LootTableDef = GameData.catalog().table(id)
+		assert_float(LootRoller.share_at_least(table, 100.0, Rarity.PRISMATIC)) \
+				.override_failure_message(id) \
+				.is_less(0.02)

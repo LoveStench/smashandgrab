@@ -163,3 +163,49 @@ func test_field_box_is_clamped_inside_grid_near_edge() -> void:
 	var field := FlowField.new(TestDefs.open_grid(40, 30), false, Vector2i(10, 10))
 	field.build(Vector2i(1, 1))
 	assert_bool(field.box == Rect2i(0, 0, 10, 10)).is_true()
+
+
+## Stage 4 playtest bug: walled-off enemies pushed straight at the player
+## and stuck on the wall. Inside the box with no route they now wait.
+func test_heading_walled_off_inside_box_waits() -> void:
+	var grid := RoomGrid.from_rows(
+		PackedStringArray(["##########", "#...#....#", "#...#....#", "##########"])
+	)
+	var field := FlowField.new(grid)
+	field.build(Vector2i(1, 1))
+	var from: Vector2 = RoomGrid.cell_center(Vector2i(7, 1))
+	assert_vector(field.heading(from, RoomGrid.cell_center(Vector2i(1, 1)), 1)).is_equal(
+		Vector2.ZERO
+	)
+
+
+func test_heading_outside_box_still_closes_in() -> void:
+	var grid: RoomGrid = TestDefs.open_grid(40, 6)
+	var field := FlowField.new(grid, false, Vector2i(10, 6))
+	field.build(Vector2i(2, 2))
+	var from: Vector2 = RoomGrid.cell_center(Vector2i(35, 2))
+	var heading: Vector2 = field.heading(from, RoomGrid.cell_center(Vector2i(2, 2)), 1)
+	assert_float(heading.x).is_less(-0.9)
+
+
+func test_path_pixels_is_walking_distance() -> void:
+	var grid := RoomGrid.from_rows(
+		PackedStringArray(["#######", "#.....#", "#.###.#", "#.....#", "#######"])
+	)
+	var field := FlowField.new(grid)
+	field.build(Vector2i(1, 1))
+	assert_float(field.path_pixels(RoomGrid.cell_center(Vector2i(1, 3)))).is_equal(
+		2.0 * RoomGrid.TILE
+	)
+	assert_float(field.path_pixels(RoomGrid.cell_center(Vector2i(5, 3)))).is_equal(
+		6.0 * RoomGrid.TILE
+	)
+
+
+func test_path_pixels_walled_off_is_inf() -> void:
+	var grid := RoomGrid.from_rows(
+		PackedStringArray(["##########", "#...#....#", "#...#....#", "##########"])
+	)
+	var field := FlowField.new(grid)
+	field.build(Vector2i(1, 1))
+	assert_float(field.path_pixels(RoomGrid.cell_center(Vector2i(7, 1)))).is_equal(INF)

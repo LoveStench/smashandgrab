@@ -319,7 +319,7 @@ func test_raid_level_kit_screenshot_saved() -> void:
 
 
 ## Three machines (ammo, stim, grenade) with 30 bits: ammo affordable with
-## the E prompt, stims and grenades dimmed with amber prices.
+## the F prompt, stims and grenades dimmed with amber prices.
 func test_raid_level_vending_screenshot_saved() -> void:
 	var rows: Array[String] = []
 	for y: int in 9:

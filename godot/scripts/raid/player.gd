@@ -136,7 +136,12 @@ func _move(delta: float, grid: RoomGrid) -> void:
 	if Input.is_action_just_pressed("dash"):
 		if state.try_dash(input if input != Vector2.ZERO else aim):
 			CueBus.play(&"dash", position, state.dash_direction)
-	position = GridMover.move(grid, position, state.velocity(input) * delta, state.def.radius)
+	position = GridMover.move_player(
+		grid,
+		position,
+		state.velocity(input) * delta,
+		state.def.radius,
+	)
 
 
 func _fire(shots: ProjectileSim) -> void:

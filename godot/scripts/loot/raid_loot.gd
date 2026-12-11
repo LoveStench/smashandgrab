@@ -56,6 +56,7 @@ func drop_from(table_id: String, at: Vector2, threat: float) -> LootDrop:
 	var drop: LootDrop = roller.roll(table, threat)
 	if drop.is_empty():
 		return drop
+	_exclude_blueprints(drop.ids)
 	ground.burst(at, drop, table.burst_waves, table.burst_speed_scale)
 	if not drop.ids.is_empty():
 		bursts.append(at)
@@ -63,6 +64,22 @@ func drop_from(table_id: String, at: Vector2, threat: float) -> LootDrop:
 		burst_cues.append(table.burst_cue)
 		burst_cue_at.append(at)
 	return drop
+
+
+## Blueprints in `stash` never drop (Draft 29: one unlocks the craft for good,
+## so a second is a dupe). The raid calls this at its start.
+func exclude_owned(stash: Stash) -> void:
+	for id: String in catalog.items:
+		if catalog.items[id].kind == "blueprint" and stash.count_of(id) > 0:
+			roller.excluded[id] = true
+
+
+## A blueprint that dropped this raid never drops again in it.
+func _exclude_blueprints(ids: PackedStringArray) -> void:
+	for id: String in ids:
+		var def: ItemDef = catalog.item(id)
+		if def != null and def.kind == "blueprint":
+			roller.excluded[id] = true
 
 
 func step(delta: float, grid: RoomGrid, player_pos: Vector2) -> void:

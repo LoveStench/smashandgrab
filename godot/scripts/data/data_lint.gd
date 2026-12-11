@@ -12,6 +12,9 @@ const FOLDER_SCHEMAS := {
 	"loot": LootTableDef.SCHEMA,
 	"containers": ContainerDef.SCHEMA,
 	"vending": VendingDef.SCHEMA,
+	"chunks": ChunkDef.SCHEMA,
+	"biomes": BiomeDef.SCHEMA,
+	"quests": QuestDef.SCHEMA,
 }
 
 
@@ -21,6 +24,8 @@ static func lint(root: String) -> PackedStringArray:
 		_lint_file(root, path, errors)
 	if DirAccess.dir_exists_absolute(root.path_join("items")):
 		_add(errors, root, ItemCatalog.load_from(root, errors).check())
+	if DirAccess.dir_exists_absolute(root.path_join("chunks")):
+		_add(errors, root, LevelContent.load_from(root, errors).check())
 	return errors
 
 
@@ -44,6 +49,9 @@ static func _lint_file(root: String, path: String, errors: PackedStringArray) ->
 		_add(errors, path, KitDef.cross_check(data))
 	elif relative == "loot_rules.json":
 		_add(errors, path, DataSchema.validate(data, LootRulesDef.SCHEMA))
+	elif relative == "generator.json":
+		_add(errors, path, DataSchema.validate(data, GenDef.SCHEMA))
+		_add(errors, path, GenDef.cross_check(data))
 	elif relative == "pod.json":
 		_add(errors, path, DataSchema.validate(data, PodDef.SCHEMA))
 	elif relative == "crafting.json":
@@ -66,6 +74,13 @@ static func _lint_file(root: String, path: String, errors: PackedStringArray) ->
 			_check_container_refs(root, path, data, errors)
 		elif folder == "vending":
 			_check_vending_item(root, path, data, errors)
+		elif folder == "chunks":
+			_add(errors, path, ChunkDef.from_dict(data).check())
+		elif folder == "biomes":
+			_add(errors, path, BiomeDef.cross_check(data))
+			_check_sleepers(root, path, data, errors)
+		elif folder == "quests":
+			_check_quest_item(root, path, data, errors)
 		if data.get("id", "") != relative.get_file().get_basename():
 			errors.append("%s: id '%s' must match the file name" % [path, data.get("id", "")])
 	else:
@@ -168,6 +183,38 @@ static func _check_container_refs(
 	var sprite: String = str(data.get("sprite", ""))
 	if not ResourceLoader.exists(sprite):
 		errors.append("%s: sprite %s does not exist" % [path, sprite])
+
+
+## A biome's sleepers are enemies with files and a layout character.
+static func _check_sleepers(
+	root: String,
+	path: String,
+	data: Dictionary,
+	errors: PackedStringArray,
+) -> void:
+	for enemy: Variant in data.get("sleepers", []):
+		var id: String = str(enemy)
+		if not FileAccess.file_exists(root.path_join("enemies").path_join("%s.json" % id)):
+			errors.append("%s: sleeper '%s' has no enemy file" % [path, id])
+		elif SpotFiller.enemy_mark(id).is_empty() or id == "nest":
+			errors.append(
+				"%s: sleeper '%s' cannot sleep in a spot (no layout character)" % [path, id]
+			)
+
+
+## A quest's item exists and is a story quest item.
+static func _check_quest_item(
+	root: String,
+	path: String,
+	data: Dictionary,
+	errors: PackedStringArray,
+) -> void:
+	var item_path: String = root.path_join("items").path_join("%s.json" % data.get("item", ""))
+	if not FileAccess.file_exists(item_path):
+		errors.append("%s: item '%s' has no item file" % [path, data.get("item", "")])
+		return
+	if str(GameData.read_json(item_path, errors).get("kind", "")) != "quest_story":
+		errors.append("%s: item '%s' must be a quest_story item" % [path, data.get("item", "")])
 
 
 static func _lint_cues(path: String, data: Dictionary, errors: PackedStringArray) -> void:

@@ -12,5 +12,6 @@
 	"punch": 2.2,
 	"ammo_per_shot": 4,
 	"fire_cue": "shotgun_shot",
-	"pellets": 9
+	"pellets": 9,
+	"noise": 720
 }
