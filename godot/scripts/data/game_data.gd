@@ -120,3 +120,41 @@ static func level_content() -> LevelContent:
 	if not errors.is_empty():
 		push_error("\n".join(errors))
 	return loaded
+
+
+## The entry's numbers (data/entry.json, Stage 6).
+static func entry() -> EntryDef:
+	return EntryDef.from_dict(load_checked("entry.json", EntryDef.SCHEMA))
+
+
+## The entry's wave timeline (data/entry_waves.json).
+static func entry_waves() -> EntryWaves:
+	return EntryWaves.from_dict(load_checked("entry_waves.json", EntryWaves.SCHEMA))
+
+
+## Every entry foe kind (data/entry_foes), in file-name order.
+static func entry_foes() -> Array[EntryFoeDef]:
+	var out: Array[EntryFoeDef] = []
+	for id: String in ids_in("entry_foes"):
+		out.append(
+			EntryFoeDef.from_dict(load_checked("entry_foes/%s.json" % id, EntryFoeDef.SCHEMA))
+		)
+	return out
+
+
+## Every raid buff (data/buffs), in file-name order.
+static func buffs() -> Array[BuffDef]:
+	var out: Array[BuffDef] = []
+	for id: String in ids_in("buffs"):
+		out.append(BuffDef.from_dict(load_checked("buffs/%s.json" % id, BuffDef.SCHEMA)))
+	return out
+
+
+## The ids (file names less .json) in data/<folder>, sorted.
+static func ids_in(folder: String) -> PackedStringArray:
+	var ids := PackedStringArray()
+	for file: String in DirAccess.get_files_at(ROOT + folder):
+		if file.get_extension() == "json":
+			ids.append(file.get_basename())
+	ids.sort()
+	return ids

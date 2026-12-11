@@ -121,6 +121,10 @@ const DEV_PRIMARIES: Array[String] = ["rifle", "smg", "shotgun", "rpg"]
 ## What Main launched with (gun and supplies); null on its own, which keeps
 ## player.json's starting gun and supplies.
 var run_kit: RunKit
+## Main sets this after the entry: the raid opens with the insertion intro
+## (D8, Stage 6) at the dock, and waits for it.
+var insertion: bool = false
+var intro: InsertionIntro
 ## Tests can swap in a small level (same legend as TestLevel.ROWS).
 @export var rows_override: PackedStringArray = PackedStringArray()
 ## Build the level from the session's hulk (the game sets this; tests and
@@ -223,6 +227,8 @@ func _ready() -> void:
 		_place_sleepers()
 		_place_packs()
 	_update_hud()
+	if insertion:
+		_start_insertion()
 
 
 ## The rows to play: a test override, the session hulk's generated level
@@ -313,6 +319,9 @@ func howler_view() -> HowlerView:
 
 func _physics_process(delta: float) -> void:
 	if _hitstop.tick(delta) or _ended:
+		return
+	if intro != null and intro.holding():
+		intro.advance(delta)
 		return
 	var start: int = Time.get_ticks_usec()
 	profiler.begin()
@@ -457,6 +466,33 @@ func _apply_run_kit() -> void:
 	consumables.grenades = 0
 	consumables.add_stims(run_kit.stims)
 	consumables.add_grenades(run_kit.grenades)
+	_apply_buffs(run_kit.buffs)
+
+
+## The entry's buffs (D3, Draft 34): each stat for the whole raid. Null or
+## empty changes nothing.
+func _apply_buffs(buffs: RunBuffs) -> void:
+	if buffs == null or buffs.is_empty():
+		return
+	projectiles.damage_scale = 1.0 + buffs.total("damage")
+	player.armament.fire_rate_scale = 1.0 + buffs.total("fire_rate")
+	player.state.speed_scale = 1.0 + buffs.total("move_speed")
+	loot.magnet_bonus += loot.rules.magnet_radius * buffs.total("magnet")
+	player.state.bonus_health = buffs.total("max_health")
+	player.state.health = player.state.max_health()
+	run.oxygen.seconds_left += buffs.total("oxygen")
+	_hud.set_buffs(buffs.labels())
+	player.refresh_status()
+
+
+## Opens on the insertion (D8, Draft 35): the ship crashing into the wall at
+## the dock, the fade and the jump out.
+func _start_insertion() -> void:
+	intro = InsertionIntro.new()
+	intro.name = "Insertion"
+	add_child(intro)
+	move_child(intro, player.get_index())
+	intro.setup(player, layout.player_start, grid, rng_seed)
 
 
 ## What is left of the kit now: [ammo, stims, grenades].

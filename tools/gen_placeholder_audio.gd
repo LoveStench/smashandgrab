@@ -1,5 +1,5 @@
 extends SceneTree
-## Synthesises the Stage 1-5 placeholder sound effects (status: placeholder in
+## Synthesises the Stage 1-6 placeholder sound effects (status: placeholder in
 ## the manifest). 16-bit mono 44.1 kHz WAV, peak-normalised to -1 dBFS.
 ## Deterministic (fixed noise seed): rerunning gives identical files.
 ## Run from the project root:
@@ -160,6 +160,45 @@ func _recipes() -> Dictionary:
 				_mix(_noise(1.2, 0.4, 0.7), _sweep(1.2, 100, 22, 0.55)),
 				_delay(_noise(0.7, 0.25, 0.95), 0.03),
 			),
+		"entry_spread": func() -> PackedFloat32Array:
+			return _mix(_square(0.05, 1300, 0.02), _noise(0.04, 0.01, 0.6)),
+		"entry_laser": func() -> PackedFloat32Array:
+			return _mix(_square(0.14, 220, 0.2), _sweep(0.14, 880, 860, 0.2)),
+		"entry_foe_hit": func() -> PackedFloat32Array:
+			return _noise(0.03, 0.008, 0.9),
+		"entry_foe_pop": func() -> PackedFloat32Array:
+			return _mix(_noise(0.25, 0.07, 0.3), _sweep(0.25, 260, 80, 0.1)),
+		"entry_foe_shot": func() -> PackedFloat32Array:
+			return _sweep(0.08, 900, 600, 0.04),
+		"defence_pulse": func() -> PackedFloat32Array:
+			return _mix(_sweep(0.7, 80, 30, 0.35), _whoosh(0.6, 0.9, 0.2)),
+		"ship_hit": func() -> PackedFloat32Array:
+			return _mix(_square(0.2, 140, 0.08), _noise(0.1, 0.03, 0.5)),
+		"buff_lost": func() -> PackedFloat32Array:
+			return _concat([_square(0.08, 523, 0.05), _square(0.18, 330, 0.1)]),
+		"power_up": func() -> PackedFloat32Array:
+			return _concat(
+				[_square(0.05, 784, 0.03), _square(0.05, 988, 0.03), _square(0.12, 1319, 0.08)],
+			),
+		"buff_replaced": func() -> PackedFloat32Array:
+			return _concat([_square(0.06, 988, 0.04), _square(0.1, 784, 0.06)]),
+		"entry_flight": func() -> PackedFloat32Array:
+			return _whoosh(1.4, 0.2, 0.95),
+		"insertion_warning": func() -> PackedFloat32Array:
+			var beep: PackedFloat32Array = _square(0.18, 880, 0.15)
+			return _concat([beep, _silence(0.08), beep, _silence(0.08), beep]),
+		"hull_impact": func() -> PackedFloat32Array:
+			return _mix(
+				_mix(_noise(1.4, 0.5, 0.5), _sweep(1.4, 70, 20, 0.6)),
+				_delay(_noise(0.6, 0.2, 0.95), 0.02),
+			),
+		"insertion_crash": func() -> PackedFloat32Array:
+			return _mix(
+				_mix(_noise(0.9, 0.3, 0.35), _sweep(0.9, 160, 35, 0.35)),
+				_delay(_noise(0.4, 0.12, 0.9), 0.05),
+			),
+		"insertion_land": func() -> PackedFloat32Array:
+			return _mix(_sweep(0.18, 110, 50, 0.07), _noise(0.06, 0.02, 0.6)),
 		"melee_swing": func() -> PackedFloat32Array:
 			return _whoosh(0.18, 0.15, 0.6),
 		"melee_hit": func() -> PackedFloat32Array:

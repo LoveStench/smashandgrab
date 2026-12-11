@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage 6 plan: the entry</title>
+<meta name="claude:search" content="Plan for Stage 6: the bullet-hell entry between the mothership and the raid, with raid buffs, the bullet pool perf probe, the launch-to-insertion sequence, a clickable mockup and ten calls.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: build plan in the house style of the Stage 5 plans.
+   IDEA: Stage 6 puts the 30-second bullet-hell entry between LAUNCH and the raid.
+   PICTURE: a 960x540 mockup of the whole sequence, launch flash to raid start.
+   COLOUR and TYPE: as the other plans. */
+:root{color-scheme:light dark;--bg:light-dark(#f2f1ec,#141519);--panel:light-dark(#ffffff,#1c1e24);--ink:light-dark(#17181c,#ebe7de);--mute:light-dark(#585a62,#a29e95);--line:light-dark(#d8d6ce,#30333c);--rec:light-dark(#08775d,#35d6a9);--ask:light-dark(#b3124f,#ff6b9a);--soft:light-dark(#e8e7e1,#22252c)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Saira Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:10px}h3{font-size:20px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:74ch}
+ul{margin:0 0 12px;padding-left:20px;max-width:74ch}li{margin-bottom:4px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.hero{background:#101116;color:#ebe7de}
+.hero .lede{font-size:18px;max-width:72ch;color:#cfcac0;margin-top:12px}.hero .lede b{color:#fff}
+.small{font-size:13px;color:var(--mute)}.hero .small{color:#a29e95}
+.chip{display:inline-block;font-size:13px;padding:1px 8px;border-radius:99px;border:1px solid currentColor;white-space:nowrap;vertical-align:middle}
+.ask{color:var(--ask)}.rec{color:var(--rec)}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px);display:flex;gap:6px 18px;flex-wrap:wrap;font-size:15px}
+.nav a{color:var(--ink);text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}
+.nav a:hover,.nav a:focus-visible{border-color:var(--rec)}
+@media(max-width:900px){.nav{position:static}}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+code{font:500 14px "IBM Plex Mono",monospace}
+.dec{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px;margin:0 0 14px}
+.dec legend{padding:0 4px;font-weight:600}.dec .why{color:var(--mute);font-size:15px}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opt{position:relative;display:block;border:1px solid var(--line);border-radius:6px;padding:12px 12px 12px 40px;cursor:pointer;min-height:44px;background:var(--bg)}
+.opt input{position:absolute;left:13px;top:15px;width:18px;height:18px;accent-color:var(--rec)}
+.opt:has(input:checked){border-color:var(--rec);box-shadow:inset 0 0 0 1px var(--rec)}
+.opt:has(input:focus-visible){outline:2px solid var(--rec);outline-offset:2px}
+.opt b{display:block}.opt span{font-size:14px;color:var(--mute)}
+.note{display:block;width:100%;margin-top:8px;font:14px "IBM Plex Sans",sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+button{font:600 15px "IBM Plex Sans",sans-serif;min-height:40px;padding:0 16px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.big{border-color:var(--rec);background:var(--rec);color:var(--bg)}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px;overflow-x:auto;font-size:13px;white-space:pre}
+pre.ans{white-space:pre-wrap}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--line);max-width:none}
+.steps li::before{counter-increment:s;content:counter(s);font:700 26px "Saira Condensed",sans-serif;color:var(--mute);grid-row:span 3}
+.steps .meta{font-size:14px;color:var(--mute)}.steps .perf{color:var(--ask);font-weight:600;font-size:14px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}
+.loop{display:flex;flex-wrap:wrap;align-items:stretch;gap:0;margin:18px 0 8px}
+.node{background:#1c1e24;border:1px solid #30333c;border-radius:8px;padding:10px 12px;color:#ebe7de;min-width:120px;flex:1 1 120px}
+.node b{display:block;font-family:"Saira Condensed",sans-serif;font-size:20px}
+.node span{font-size:13px;color:#a29e95}
+.node.new{border-color:#35d6a9}
+.arrow{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:0 6px;color:#a29e95;font-size:12px;min-width:46px;text-align:center}
+.arrow i{font-style:normal;font-size:20px;color:#ebe7de}
+.save{display:inline-block;background:#ffb04a;color:#101116;border-radius:4px;padding:0 5px;font:600 11px "IBM Plex Mono",monospace}
+.flow{display:grid;grid-template-columns:150px repeat(4,minmax(0,1fr));gap:8px;align-items:stretch;margin:14px 0}
+.flow .lab{font:700 18px "Saira Condensed",sans-serif;align-self:center}
+.flow .cell{background:#1c1e24;border:1px solid #30333c;border-radius:8px;padding:8px 10px;color:#ebe7de;font-size:14px}
+.flow .cell b{display:block;font:700 16px "Saira Condensed",sans-serif}
+.flow .cell span{color:#a29e95;font-size:13px}
+.flow .cell.gone{border-color:#ff6b9a}.flow .cell.home{border-color:#35d6a9}
+.flow .head{font-size:13px;color:var(--mute);font-weight:600;align-self:end}
+@media(max-width:820px){.flow{grid-template-columns:1fr}.flow .head{display:none}}
+.mocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:16px}
+.scr{aspect-ratio:16/9;position:relative;background:#0b0d12;color:#d9d4c8;font:500 13px/1.35 "IBM Plex Mono",monospace;overflow:hidden;border:1px solid var(--line);border-radius:6px}
+.scr .game{position:absolute;inset:0;background:radial-gradient(circle at 40% 55%,#3a2a2e 0 6%,transparent 7%),radial-gradient(circle at 62% 40%,#3a2a2e 0 4%,transparent 5%),repeating-linear-gradient(90deg,#1a1d24 0 31px,#15171d 31px 32px),#15171d;filter:saturate(.4) brightness(.55)}
+.scr .dim{position:absolute;inset:0;background:rgba(5,6,9,.6)}
+.scr .panel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#12141a;border:2px solid #ebe7de;padding:16px 22px;text-align:center;min-width:52%}
+.scr .panel h4{margin:0 0 10px;font:700 26px "Saira Condensed",sans-serif;letter-spacing:.06em;color:#ebe7de}
+.scr .btn{display:block;margin:6px auto;border:2px solid #30333c;color:#d9d4c8;padding:5px 12px;font:700 15px "Saira Condensed",sans-serif;letter-spacing:.06em;width:80%}
+.scr .btn.on{border-color:#35d6a9;color:#35d6a9}
+.scr .btn.bad{border-color:#ff6b9a;color:#ff6b9a}
+.scr .warn{color:#ff8f8f;font-size:12px;margin:2px 0 10px}
+.scr .top{position:absolute;left:0;right:0;top:0;padding:10px 14px;display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid #1d2028}
+.scr .top b{font:700 24px "Saira Condensed",sans-serif;color:#ebe7de}
+.scr .lines{position:absolute;left:14px;right:14px;top:58px;display:grid;gap:6px}
+.scr .line{border:1px solid #262a33;background:#0e1016;padding:6px 10px;display:flex;justify-content:space-between}
+.scr .grid{position:absolute;left:14px;top:136px;display:grid;grid-template-columns:repeat(8,32px);gap:4px}
+.scr .grid i{width:32px;height:32px;border:2px solid #30333c;display:block}
+.scr .grid i.q{border-color:#ffd23f}.scr .grid i.r{border-color:#4a8cff}.scr .grid i.u{border-color:#4fc46a}.scr .grid i.c{border-color:#8c8f96}
+.cap{font-size:13px;color:var(--mute);margin-top:6px}
+.mockctl{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 0}
+.screenbox{background:#07080b;border-radius:8px;padding:12px;overflow:auto}
+.scr{width:960px;height:540px;position:relative;background:#0b0d12;color:#d9d4c8;font:500 13px/1.3 "IBM Plex Mono",monospace;margin:0 auto;transform-origin:top left;overflow:hidden;image-rendering:pixelated}
+.scr .top{position:absolute;left:0;right:0;top:0;height:40px;border-bottom:2px solid #262a33;display:flex;align-items:center;gap:22px;padding:0 16px;background:#11141a}
+.scr .top .t{font:700 22px "Saira Condensed",sans-serif;letter-spacing:.06em;color:#ebe7de}
+.scr .top .v{color:#a29e95}.scr .top .v b{color:#ebe7de}
+.scr .bits b{color:#c9a7ff}
+.scr .tabs{position:absolute;left:0;top:42px;bottom:0;width:150px;border-right:2px solid #262a33;padding:10px 0;background:#0e1016}
+.scr .tab{display:block;width:100%;text-align:left;background:none;border:0;border-left:4px solid transparent;color:#a29e95;font:700 18px "Saira Condensed",sans-serif;letter-spacing:.06em;padding:8px 14px;border-radius:0;min-height:0}
+.scr .tab.on{color:#ebe7de;border-left-color:#35d6a9;background:#161a22}
+.scr .tab small{display:block;font:500 11px "IBM Plex Mono",monospace;color:#6f6c66;letter-spacing:0}
+.scr .tab .dot{display:inline-block;width:8px;height:8px;background:#ffd23f;margin-left:6px;vertical-align:middle}
+.scr .hint{position:absolute;left:14px;bottom:10px;font-size:11px;color:#6f6c66;width:130px}
+.scr .pane{position:absolute;left:152px;right:0;top:42px;bottom:0;padding:14px 16px;display:none}
+.scr .pane.on{display:block}
+.scr h4{margin:0 0 8px;font:700 16px "Saira Condensed",sans-serif;letter-spacing:.06em;color:#a29e95}
+.scr .box{border:2px solid #262a33;background:#11141a;padding:10px}
+.scr .row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #1d2028}
+.scr .pm{display:inline-flex;gap:6px;align-items:center}
+.scr .pm i{font-style:normal;display:inline-block;width:20px;height:20px;border:1px solid #3a3f4a;text-align:center;line-height:18px;color:#ebe7de}
+.scr .btn{display:inline-block;border:2px solid #35d6a9;color:#35d6a9;padding:6px 14px;font:700 16px "Saira Condensed",sans-serif;letter-spacing:.08em}
+.scr .btn.fill{background:#35d6a9;color:#0b0d12}
+.scr .btn.off{border-color:#3a3f4a;color:#55585f}
+.scr .grid{display:grid;grid-template-columns:repeat(10,34px);gap:4px}
+.scr .sl{width:34px;height:34px;border:2px solid #262a33;background:#0e1016;position:relative}
+.scr .sl.c{border-color:#8c8f96}.scr .sl.u{border-color:#4fc46a}.scr .sl.r{border-color:#4a8cff}.scr .sl.e{border-color:#a66bff}.scr .sl.q{border-color:#ffd23f}
+.scr .sl.pick{outline:2px solid #ebe7de;outline-offset:1px}
+.scr .sl::after{content:"";position:absolute;left:11px;top:11px;width:8px;height:8px;transform:rotate(45deg);background:currentColor}
+.scr .sl.c{color:#8c8f96}.scr .sl.u{color:#4fc46a}.scr .sl.r{color:#4a8cff}.scr .sl.e{color:#a66bff}.scr .sl.q{color:#ffd23f}
+.scr .sl.empty::after{display:none}
+.scr .sl b{position:absolute;right:1px;bottom:-1px;font-size:9px;color:#d9d4c8}
+.scr .gun{display:flex;gap:10px;align-items:center;border:2px solid #4a8cff;padding:8px;background:#0e1016}
+.scr .gun .ic{width:64px;height:32px;background:linear-gradient(90deg,#4a8cff 0 70%,transparent 70%);clip-path:polygon(0 30%,100% 30%,100% 55%,40% 55%,32% 100%,18% 100%,22% 55%,0 55%)}
+.scr .lock{color:#ffb04a}
+.scr .portrait{width:96px;height:96px;background:repeating-linear-gradient(0deg,#1a1d25 0 4px,#14161d 4px 8px);border:2px solid #262a33;display:flex;align-items:center;justify-content:center;color:#55585f;font-size:11px}
+.scr .hk{border:2px solid #262a33;background:#0e1016;padding:8px;flex:1}
+.scr .hk.on{border-color:#35d6a9}
+.scr .hk .map{height:92px;margin-top:6px;background:#07080b;position:relative;overflow:hidden}
+.screenbox{background:#07080b;border-radius:8px;padding:12px;overflow:auto}
+.scr .modal{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:440px;background:#12141a;border:2px solid #ebe7de;padding:16px;z-index:3}
+.scr .dimmer{position:absolute;inset:0;background:rgba(5,6,9,.62);z-index:2}
+.scr .modal h5{margin:0 0 8px;font:700 22px "Saira Condensed",sans-serif;letter-spacing:.06em;color:#fff;text-align:center}
+.scr .opt5{display:flex;justify-content:space-between;padding:6px 8px;border:2px solid #262a33;margin-bottom:6px}
+.scr .opt5.on{border-color:#35d6a9;color:#35d6a9}
+.scr .warn{color:#ff8f8f}
+.scr .mute{color:#6f6c66}
+.scr .vio{color:#c9a7ff}
+.mockctl button[aria-pressed="true"]{border-color:var(--rec);color:var(--rec)}
+.stepname{font:700 13px "IBM Plex Mono",monospace;color:var(--mute);letter-spacing:.06em;text-transform:uppercase;margin:26px 0 6px}
+/* entry mockup */
+.scr .field{position:absolute;left:277px;top:0;width:405px;height:540px;background:#05060a;overflow:hidden;border-left:2px solid #262a33;border-right:2px solid #262a33}
+.scr .side{position:absolute;top:0;bottom:0;width:275px;background:#0e1016;padding:16px}
+.scr .side.l{left:0}.scr .side.r{right:0}
+.scr .side h6{margin:0 0 6px;font:700 15px "Saira Condensed",sans-serif;letter-spacing:.08em;color:#a29e95}
+.scr .stars{position:absolute;inset:0;background:radial-gradient(1px 6px at 20% 10%,#8fa3c0,transparent),radial-gradient(1px 9px at 70% 30%,#c9d6ea,transparent),radial-gradient(1px 5px at 40% 60%,#8fa3c0,transparent),radial-gradient(1px 8px at 85% 80%,#c9d6ea,transparent),radial-gradient(1px 7px at 12% 75%,#8fa3c0,transparent),radial-gradient(1px 6px at 55% 92%,#c9d6ea,transparent)}
+.scr .ship{position:absolute;width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-bottom:30px solid #9fb4d0}
+.scr .core{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #35d6a9}
+.scr .eb{position:absolute;width:8px;height:8px;border-radius:50%;background:#ff2fd0;box-shadow:0 0 0 2px #5a0f4c}
+.scr .ps{position:absolute;width:3px;height:12px;background:#ffcc33}
+.scr .laser{position:absolute;width:8px;background:linear-gradient(90deg,#ffcc33,#fff6c8,#ffcc33)}
+.scr .foe{position:absolute;width:30px;height:24px;border-radius:50% 50% 40% 40%;background:#7a3a52;border:2px solid #3a1424}
+.scr .pu{position:absolute;width:18px;height:18px;transform:rotate(45deg);border:2px solid #a66bff;background:#1c1030}
+.scr .pill{display:inline-block;width:16px;height:16px;transform:rotate(45deg);border:2px solid #a66bff;margin:4px 10px 4px 4px;vertical-align:middle}
+.scr .bomb{display:inline-block;width:14px;height:14px;border-radius:50%;background:#ffb04a;margin-right:6px}
+.scr .bomb.off{background:#2a2e38}
+.scr .bar{height:8px;background:#1d2028;margin-top:6px}.scr .bar i{display:block;height:100%;background:#35d6a9}
+.scr .big{position:absolute;left:0;right:0;text-align:center;font:700 40px "Saira Condensed",sans-serif;letter-spacing:.12em;color:#fff}
+.scr .flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 70%,#fff 0 18%,#fff6c8 30%,#ffb04a 50%,#11141a 80%)}
+.scr .hull{position:absolute;left:0;right:0;top:0;height:300px;background:repeating-linear-gradient(90deg,#2a2e38 0 31px,#20232b 31px 32px),#2a2e38;border-bottom:6px solid #444a58}
+.scr .crack{position:absolute;left:150px;top:230px;width:110px;height:90px;background:#05060a;clip-path:polygon(10% 0,90% 8%,100% 60%,70% 100%,20% 90%,0 40%)}
+.scr .floor{position:absolute;inset:0;background:repeating-linear-gradient(0deg,#1a1d24 0 31px,#15171d 31px 32px),repeating-linear-gradient(90deg,transparent 0 31px,#15171d 31px 32px),#1a1d24}
+.scr .wreck{position:absolute;left:390px;top:180px;width:120px;height:70px;background:#9fb4d0;clip-path:polygon(0 50%,30% 0,100% 20%,100% 80%,30% 100%);opacity:.85}
+.scr .pl{position:absolute;left:470px;top:300px;width:22px;height:22px;border-radius:50%;background:#35d6a9;border:3px solid #0b0d12}
+.scr .debris{position:absolute;width:6px;height:6px;background:#8a93a3}
+</style>
+</head>
+<body>
+<header class="band hero"><div class="wrap">
+<p class="small">smashandgrab · build plan · 2026-12-11 · Stage 6 · branch <code>stage/06-entry</code> (cut from <code>main</code> after Stage 5 is signed off)</p>
+<h1>Stage 6: the entry</h1>
+<p class="lede">Stage 6 puts the <b>30-second bullet-hell entry</b> between LAUNCH and the raid (DESIGN §2-§3). You press LAUNCH, the screen flashes, you're flying through fast space, and a short vertical shmup starts: spread shot, laser and three bombs that go off on their own when you're hit. Power-ups you grab are <b>buffs for the raid</b>. At the end, <b>"PREPARE FOR INSERTION"</b>, your ship smashes into the hulk's side, and the raid starts with your character jumping out of the wreck.</p>
+<p class="lede">Two things in this stage are still <b>[OPEN]</b> in the design: the buff list, and how the smash-in looks. They are calls D3 to D6 and D8 below (D6, difficulty, is also only [PROPOSED] today). The launch cannon (the map, Draft 28) is <b>Stage 7</b>, and it will slot in front of this sequence later. There are ten calls, each with a recommended option.</p>
+</div></header>
+
+<nav class="nav" aria-label="Sections"><a href="#mock">Mockup</a><a href="#steps">Steps</a><a href="#mine">Technical calls I've made</a><a href="#push">Pushback</a><a href="#decide">Your calls</a><a href="#tests">Tests and perf</a></nav>
+
+<section class="band" id="mock"><div class="wrap">
+<h2>Mockup: launch to raid</h2>
+<p>Every step of the sequence at the game's 960x540. Click through it in order. It shows the recommended options: a 3:4 playfield with side panels (D1), hulk creatures for enemies (D2) and buff slots on the right (D4). It is placeholder art only.</p>
+<div class="screenbox"><div class="scr" id="scr"></div></div>
+<div class="mockctl" role="group" aria-label="Mockup state">
+ <button type="button" data-v="flash" aria-pressed="true">1 Launch flash</button>
+ <button type="button" data-v="fly" aria-pressed="false">2 Fast flight</button>
+ <button type="button" data-v="shmup" aria-pressed="false">3 The shmup</button>
+ <button type="button" data-v="bomb" aria-pressed="false">4 Hit: auto-bomb</button>
+ <button type="button" data-v="insert" aria-pressed="false">5 Prepare for insertion</button>
+ <button type="button" data-v="smash" aria-pressed="false">6 Smash into the hull</button>
+ <button type="button" data-v="raid" aria-pressed="false">7 Raid starts</button>
+</div>
+<p class="cap" id="mockcap"></p>
+</div></section>
+
+<section class="band" id="steps"><div class="wrap">
+<h2>Steps</h2>
+<ol class="steps">
+<li><b>Answers, data and the bullet pool probe</b><span class="meta">Draft 34 with your answers. Then <code>data/entry/</code> (ship, enemy types, bullet patterns and a wave timeline) with schemas and lint, and <code>data/buffs/</code>. Then the <b>bullet perf spike</b> first, as DESIGN §10 asks: a pooled BulletField (packed arrays, one MultiMesh draw, circle hit checks against one ship) and pattern emitters (aimed fan, ring, spiral). The perf probe sets the bullet budget, and performance.md records it.</span><span class="perf">Perf gate: the budget is set before any content goes in.</span></li>
+<li><b>The shmup</b><span class="meta">EntryShip: WASD; spread shot on left click; laser on right click, which slows you (D9); a tiny visible hitbox core. Three bombs fire on their own when you're hit: they clear the screen's bullets and give a moment of invulnerability. Enemies come from the wave timeline, seeded from the hulk's seed, so the same hulk gets the same entry. Also a scrolling starfield and the side-panel HUD (bombs, buffs, a progress bar), and it scales with base threat (D6).</span><span class="perf">Probe: the full shmup at peak density, on the same budget as the spike.</span></li>
+<li><b>Power-ups and raid buffs</b><span class="meta">The starter buff list (D3) in data. Power-ups drop from set enemies and fly to the ship; they fill buff slots (D4), and what happens when you're hit with no bombs left is D5. On the raid side: RunBuffs (pure rules) apply the buffs to the player's numbers, the raid HUD shows them, and the run log records them. Buffs are run power: never items and never saved (§9). Vending machines that sell buffs stay deferred.</span></li>
+<li><b>The sequence</b><span class="meta">GameFlow gains ENTRY: LAUNCH on the mothership (S2 is written here, as today), then the flash, fast flight, the shmup, "PREPARE FOR INSERTION", the smash-in (D8) and the raid at the dock. RaidResult carries the buffs into the raid. Closing the game during the entry counts as a lost run, as it does in a raid. Skipping on repeat runs is D7.</span></li>
+<li><b>Art, audio and cues</b><span class="meta">In-house placeholders: the ship, the bullets (magenta for enemy fire, as in the raid), the player shots and laser, the power-up diamonds, the bomb wave, the starfield and the hull wall. Enemy sprites come from the raid's creature atlases (D2). Cues: spread, laser loop, bomb, ship hit, enemy pop, power-up, buff lost, insertion warning, hull impact. Every asset goes in the manifest and the bibles, and every cue gets a test that it fires.</span></li>
+<li><b>Close</b><span class="meta">All unit, e2e and screenshot tests and every probe; the export and a smoke run; the changelog, NEXT and status; then a playable build for your playtest.</span></li>
+</ol>
+</div></section>
+
+<section class="band" id="mine"><div class="wrap">
+<h2>Technical calls I've made</h2>
+<p>You've said to just decide technical calls, so these are decided. Tell me if you want any of them changed.</p>
+<ul>
+<li><b>The entry is its own scene</b> inside GameScreen (DESIGN §10), using the same 960x540 viewport and the same input map with new actions (<code>entry_fire</code>, <code>entry_laser</code>; WASD reuses the move actions).</li>
+<li><b>Bullets</b> live in one pooled BulletField: packed arrays, one MultiMesh, and circle checks against the ship's core only. There are no nodes per bullet and no physics engine. This follows the swarm's pattern, which already handles 300 enemies within budget.</li>
+<li><b>The wave timeline is JSON</b> (<code>data/entry/waves.json</code>): at time t, spawn enemy type X on path Y with pattern Z. The lint checks it, and an F3 tab tunes it.</li>
+<li><b>It's seeded from the hulk's seed</b>, so one hulk always gets the same entry, on Windows and Linux alike.</li>
+<li><b>Buffs are run power</b>, held in the RunKit next to ammo and grenades. They aren't items, the save never sees them, and they end with the raid.</li>
+<li><b>No new save data.</b> The launch write (S2) already marks the run as in progress, so the entry needs nothing more.</li>
+</ul>
+</div></section>
+
+<section class="band" id="push"><div class="wrap">
+<h2>Pushback and risks</h2>
+<div class="cols">
+<div class="card"><h3>30 seconds, every run</h3><p>Fun the first ten times, a chore by the fiftieth. The pillars call it "low stakes" and "spectacle". D7 offers a hold-to-skip that only appears after you've finished an entry once; skipping means you go in with no buffs. That makes skipping a choice rather than a free pass.</p></div>
+<div class="card"><h3>The buff list is still open</h3><p>"Build matching" (pillar 5) needs buffs that pair with gear, and gear has no mods yet. D3 proposes a small first set that is readable on its own; tagging buffs to loadouts waits for mods (Stage 8). That's fine for a first playtest.</p></div>
+<div class="card"><h3>Bullets in GDScript</h3><p>A bullet hell can put 1,000+ bullets on screen. The swarm probe measured about 11 µs per enemy, but a bullet does far less (move and one distance check), so I expect about 1 µs each. That's why the probe comes first. If it fails, the options are to cap the density or to move the bullet core to a native GDExtension, and the second one is your call.</p></div>
+<div class="card"><h3>Readable bullets</h3><p>Enemy fire is hot magenta in the raid, and it stays magenta here with a dark rim so it reads over the starfield. The ship's hitbox is a small, always-visible core, as in DoDonPachi, so a dodge feels fair.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="decide" style="background:var(--soft)"><div class="wrap">
+<h2>Your calls</h2>
+<p>Each recommended option starts out selected. <span class="chip ask">§3 open</span> marks the ones that settle something the design leaves [OPEN]. Add a note if you want, then press <b>Copy answers</b> and paste the text back to me.</p>
+<div id="decs"></div>
+<button type="button" class="big" id="copy">Copy answers</button> <span class="small" id="copied" role="status"></span>
+<pre class="ans" id="out" aria-label="Your answers"></pre>
+</div></section>
+
+<section class="band" id="tests"><div class="wrap">
+<h2>Tests and performance</h2>
+<table><thead><tr><th>Step</th><th>Tests</th></tr></thead><tbody>
+<tr><td>1</td><td><code>bullet_field_*</code>: spawn, move, cull off-screen, pool full, hit only inside the core radius. <code>patterns_*</code>: a fan, ring or spiral fires the right count at the right angles, and the same seed gives the same bullets. Lint fixtures for the entry and buff data. Perf probe <code>entry_bullets</code>.</td></tr>
+<tr><td>2</td><td><code>entry_ship_*</code>: the laser slows you, the bombs fire only when you're hit and clear the bullets, invulnerability after a bomb. <code>wave_timeline_*</code>: the same seed gives the same waves, and base threat scales density within its limits. e2e: the full 30 s with no input ends at insertion.</td></tr>
+<tr><td>3</td><td><code>run_buffs_*</code>: each buff changes exactly its own number and stacks to its cap; slots fill; a hit with no bombs follows D5; buffs never reach the save. e2e: a power-up collected in the entry shows in the raid HUD and changes the stat.</td></tr>
+<tr><td>4</td><td><code>game_flow_*</code>: LAUNCH, then ENTRY, then RAID; closing during the entry counts as a loss; skip follows D7. e2e: from the mothership through the entry into the raid at the dock with the buffs.</td></tr>
+<tr><td>5</td><td>Every new cue fires (the e2e records cues). Screenshots: each mockup state at 1080p and 1440p.</td></tr>
+<tr><td>6</td><td>Everything, plus the export and a smoke run.</td></tr>
+</tbody></table>
+<h3 style="margin-top:22px">Performance</h3>
+<p>New probes: <code>entry_bullets</code> (the spike) and <code>entry_peak</code> (the real shmup at its densest), both run under throttle.ps1. The raid probes are rerun in step 3, because buffs touch the player's numbers, but nothing changes per enemy.</p>
+</div></section>
+
+<script>
+const decs=[
+ {id:'D1',q:'The playfield',why:'A vertical shooter on a 16:9 screen: the arcade way is a tall column in the middle.',o:[
+  ['A 3:4 column (405x540) in the middle, with side panels for bombs, buffs and progress','Arcade feel, dodges read clearly, and the HUD never covers bullets. Recommended.'],
+  ['The full 960x540 width','More room, but very wide for a vertical scroller, and bullets come from far off to the sides.']]},
+ {id:'D2',q:'What shoots at you',hard:true,why:'Raid enemies are all biological and burst into gore (CLAUDE.md). The art bible says "enemy ships".',o:[
+  ['Things living on the hulk: void-adapted creatures (flying drifters, spore pods, a brood-mother wave) that burst into gore, drawn from the raid\'s creature atlases','Matches the raid, and the hulk feels alive before you land. Recommended.'],
+  ['The hulk\'s old defences: turrets and drones','Classic shmup, but mechanical, against the all-biological rule.'],
+  ['A mix: dead turrets taken over by growths','Both, but twice the placeholder art.']]},
+ {id:'D3',q:'The first buffs (how long they last)',open:true,why:'The buff list is [OPEN] (§3). Matching buffs to gear waits for mods.',o:[
+  ['Six simple buffs that last the whole raid: damage +10%, fire rate +10%, move speed +8%, magnet radius +25%, max health +15, oxygen +20 s','Readable, no timers to watch, easy to balance from the run log. Recommended.'],
+  ['The same six, timed (60-90 s from the raid start)','A stronger opening that fades.'],
+  ['Fewer, bigger buffs (3 kinds)','Simpler, but less to choose between.']]},
+ {id:'D4',q:'Buff slots',open:true,why:'The ship tree will raise the starting buff slots (§3). Something has to happen when the slots are full.',o:[
+  ['3 slots, and the same buff stacks up to 3 times. Once full, a new pickup replaces your oldest buff (with a flash on the panel)','Always worth grabbing. Recommended.'],
+  ['3 slots; once full, pickups turn into bits for the raid','Keeps your picks, and gives bits a second source.'],
+  ['No slots: keep everything you grab','Simplest, but the ship tree loses an upgrade.']]},
+ {id:'D5',q:'Hit with no bombs left',open:true,why:'[PROPOSED] in §3: you lose the buffs gathered and still go in. Dying here loses nothing carried (§3).',o:[
+  ['You lose your newest buff, with a brief invulnerability; you always reach the hulk','Low stakes but still a sting, and it fits "dying loses nothing". Recommended.'],
+  ['You lose every buff gathered (the current proposal)','Harsh for a 30-second minigame.'],
+  ['Nothing is lost; you only lose time','No stakes at all.']]},
+ {id:'D6',q:'Difficulty',open:true,why:'[PROPOSED]: the target\'s base threat sets the entry\'s difficulty.',o:[
+  ['Base threat scales enemy count and bullet speed (about +50% at threat 70) and gives more power-ups','A dangerous hulk is dangerous from the start, and pays more. Recommended.'],
+  ['The same entry every time','Easier to learn, but flat.']]},
+ {id:'D7',q:'Repeat runs',why:'30 seconds every run adds up (see Pushback).',o:[
+  ['After your first finished entry, holding Space for 1 s skips it, and you go in with no buffs','Skip when you want speed; play when you want buffs. Recommended.'],
+  ['Never skippable','Pure, but it may wear thin.'],
+  ['A setting that turns the entry off','Clean, but buffs then only come from the raid.']]},
+ {id:'D8',q:'The smash-in',open:true,why:'The breakdown is [OPEN] (§2, Draft 28). This is the version I can build well in this stage.',o:[
+  ['A ~3 s sequence: "PREPARE FOR INSERTION", the hull wall rushes up, impact flash and shake, then the raid fades in at the dock with your wrecked ship in the wall and debris; your character jumps out and play starts','One seamless beat, in the game\'s own 2D. Recommended.'],
+  ['A plain cut: the warning, a flash, then the raid','Quick, but loses the smash.'],
+  ['A bigger cinematic (camera zoom, slow-motion)','More spectacle; I\'d want to storyboard it with you first.']]},
+ {id:'D9',q:'Controls',why:'§3: spread on left click, laser on right click, WASD; [PROPOSED] the laser slows you.',o:[
+  ['As written: holding the laser slows you to half speed for precise weaving; Esc pauses with the same menu as the raid (quitting there goes straight to the raid with what you have)','The DoDonPachi feel. Recommended.'],
+  ['The laser doesn\'t slow you','Simpler, but the two shots then feel the same.']]},
+ {id:'D10',q:'Kills in the entry',why:'Only power-ups drop here today. Bits come from the raid.',o:[
+  ['Kills drop power-ups only (set enemies always drop one); bits stay a raid thing','Keeps the entry about buffs. Recommended.'],
+  ['Kills also drop a few bits that you carry into the raid','A small reward for aggression; at risk if you die in the raid.']]},
+];
+const answers={},notes={};
+const box=document.getElementById('decs');
+for(const d of decs){answers[d.id]=d.o[0][0];notes[d.id]='';
+ const f=document.createElement('fieldset');f.className='dec';
+ const chip=d.open?'<span class="chip ask">§3 open</span>':(d.hard?'<span class="chip ask">rule</span>':'');
+ f.innerHTML=`<legend>${d.id} ${d.q} ${chip}</legend><div class="why">${d.why}</div><div class="opts">${d.o.map((o,i)=>`<label class="opt"><input type="radio" name="${d.id}" value="${o[0].replace(/"/g,'&quot;')}" ${i===0?'checked':''}><b>${o[0]}</b><span>${o[1]}</span></label>`).join('')}</div><input class="note" type="text" placeholder="Note (optional)" aria-label="Note for ${d.id}">`;
+ f.addEventListener('change',e=>{if(e.target.type==='radio')answers[d.id]=e.target.value;write()});
+ f.querySelector('.note').addEventListener('input',e=>{notes[d.id]=e.target.value;write()});
+ box.appendChild(f)}
+function write(){document.getElementById('out').textContent='Stage 6 answers:\n'+decs.map(d=>`${d.id} ${d.q}: ${answers[d.id]}${notes[d.id]?' (note: '+notes[d.id]+')':''}`).join('\n')}
+write();
+document.getElementById('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(document.getElementById('out').textContent);document.getElementById('copied').textContent='Copied'}catch(err){document.getElementById('copied').textContent='Select the text below and copy it'}});
+
+/* mockup */
+const scr=document.getElementById('scr');
+const cap=document.getElementById('mockcap');
+function sides(bombs,buffs,progress){
+ const b=[0,1,2].map(k=>`<span class="bomb${k<bombs?'':' off'}"></span>`).join('');
+ const names=['DAMAGE +10%','MAGNET +25%','FIRE RATE +10%'];
+ const s=[0,1,2].map(k=>k<buffs?`<div><span class="pill"></span>${names[k]}</div>`:'<div style="color:#55585f"><span class="pill" style="border-color:#30333c"></span>empty slot</div>').join('');
+ return `<div class="side l"><h6>ENTRY · NINTH LANTERN</h6><div class="mute">base threat 65%</div><h6 style="margin-top:22px">BOMBS</h6>${b}<div class="mute" style="margin-top:6px;font-size:11px">go off on their own when you're hit</div><h6 style="margin-top:22px">TO THE HULK</h6><div class="bar"><i style="width:${progress}%"></i></div><div class="mute" style="font-size:11px;margin-top:4px">${Math.round(30-progress*0.3)} s</div><div class="mute" style="position:absolute;bottom:14px;font-size:11px">WASD move · LMB spread<br>RMB laser (slow) · Esc pause</div></div>
+ <div class="side r"><h6>RAID BUFFS ${buffs}/3</h6>${s}<div class="mute" style="font-size:11px;margin-top:10px">last the whole raid (D3)</div></div>`}
+function dot(x,y,c){return `<i class="${c}" style="left:${x}px;top:${y}px"></i>`}
+const views={
+ flash:()=>`<div class="flash"></div><div class="big" style="top:420px;color:#11141a;font-size:28px">LAUNCH</div>`,
+ fly:()=>`<div class="field" style="left:0;width:960px;border:0"><div class="stars" style="background-size:100% 140px"></div></div><div class="ship" style="left:467px;top:380px"></div><div class="big" style="top:60px;font-size:22px;color:#a29e95">en route · 4 s</div>`,
+ shmup:()=>{let b='';for(let k=0;k<26;k++){const a=k/26*Math.PI*2;b+=dot(200+Math.cos(a)*(60+k*3),140+Math.sin(a)*(50+k*2),'eb')}
+   let p='';for(let k=0;k<6;k++)p+=dot(186+(k-2.5)*9,420-k*40,'ps');
+   return `${sides(3,2,45)}<div class="field"><div class="stars"></div><i class="foe" style="left:186px;top:120px"></i><i class="foe" style="left:80px;top:60px"></i><i class="foe" style="left:300px;top:70px"></i>${b}${p}<i class="pu" style="left:110px;top:250px"></i><div class="ship" style="left:179px;top:440px"></div><i class="core" style="left:189px;top:458px"></i></div>`},
+ bomb:()=>`${sides(2,2,60)}<div class="field"><div class="stars"></div><div style="position:absolute;left:-60px;top:240px;width:520px;height:520px;border-radius:50%;border:6px solid #ffb04a;box-shadow:0 0 40px #ffb04a inset"></div><div class="ship" style="left:179px;top:440px;opacity:.5"></div><i class="core" style="left:189px;top:458px"></i><div class="big" style="top:200px;font-size:26px;color:#ffb04a">BOMB</div></div>`,
+ insert:()=>`${sides(2,3,100)}<div class="field"><div class="stars"></div><div class="hull" style="height:90px"></div><div class="big" style="top:230px;font-size:30px;color:#ffb04a">PREPARE FOR<br>INSERTION</div><div class="ship" style="left:179px;top:440px"></div></div>`,
+ smash:()=>`<div class="field" style="left:0;width:960px;border:0;background:#05060a"><div class="hull" style="height:540px"></div><div class="crack" style="left:400px;top:200px;width:180px;height:150px"></div>${dot(380,180,'debris')}${dot(600,210,'debris')}${dot(450,380,'debris')}${dot(560,360,'debris')}<div class="ship" style="left:477px;top:300px;transform:scale(2.4)"></div></div><div class="big" style="top:40px;font-size:24px;color:#fff">IMPACT</div>`,
+ raid:()=>`<div class="floor"></div><div class="wreck"></div>${dot(370,170,'debris')}${dot(520,260,'debris')}${dot(430,270,'debris')}<i class="pl"></i><div style="position:absolute;left:12px;top:10px;color:#d9d4c8">RIFLE  350 · HP ▮▮▮▮▮▮▮▮</div><div style="position:absolute;right:12px;top:10px;color:#c9a7ff"><span class="pill"></span>DAMAGE +10% <span class="pill"></span>MAGNET +25% <span class="pill"></span>FIRE RATE +10%</div>`,
+};
+const caps={
+ flash:'1. LAUNCH on the mothership (S2 saves as today). The screen flashes from the shot. Later the launch cannon (Stage 7) goes in front of this.',
+ fly:'2. A few seconds of very fast space: the starfield streaks, the ship settles at the bottom, the side panels slide in.',
+ shmup:'3. The shmup, about 30 s: hulk creatures in waves from the timeline, magenta bullets, your spread shot and the small white-cored hitbox. Power-up diamonds fill the buff slots on the right (D4).',
+ bomb:'4. Hit with bombs in hand: a bomb goes off on its own, clears the bullets and gives a moment of safety. Hit with none left: D5.',
+ insert:'5. The timeline ends; "PREPARE FOR INSERTION"; the hull scrolls in.',
+ smash:'6. The hull wall rushes up, then impact flash and shake (D8). About 3 s from the warning to here.',
+ raid:'7. The raid fades in at the dock: your wreck in the wall, debris, your character jumps out, and the buffs show on the HUD.',
+};
+function show(v){scr.innerHTML=views[v]();cap.textContent=caps[v];document.querySelectorAll('.mockctl button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
+document.querySelectorAll('.mockctl button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.v)));
+show('flash');
+function fit(){const w=scr.parentElement.clientWidth-24;const s=Math.min(1,w/960);scr.style.transform=`scale(${s})`;scr.parentElement.style.height=(540*s+24)+'px'}
+addEventListener('resize',fit);fit();
+</script>
+</body>
+</html>

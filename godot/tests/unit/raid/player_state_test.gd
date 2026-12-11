@@ -184,3 +184,31 @@ func test_is_full_health() -> void:
 	assert_bool(state.is_full_health()).is_true()
 	state.take_damage(1.0)
 	assert_bool(state.is_full_health()).is_false()
+
+
+## Stage 6: the max-health buff raises the cap healing and resets reach.
+func test_player_state_bonus_health_raises_max_health() -> void:
+	var state: PlayerState = _state()
+	state.bonus_health = 15.0
+	state.reset()
+	assert_float(state.max_health()).is_equal(115.0)
+	assert_float(state.health).is_equal(115.0)
+	assert_bool(state.is_full_health()).is_true()
+
+
+func test_player_state_heal_stops_at_the_buffed_max() -> void:
+	var state: PlayerState = _state()
+	state.bonus_health = 15.0
+	state.reset()
+	state.take_damage(10.0)
+	state.start_heal(100.0, 0.1)
+	_tick(state, 0.5)
+	assert_float(state.health).is_equal(115.0)
+
+
+## Stage 6: the move-speed buff scales walking, not the dash.
+func test_player_state_speed_scale_scales_walking() -> void:
+	var state: PlayerState = _state()
+	state.speed_scale = 1.08
+	var expected: float = state.def.move_speed * 1.08
+	assert_float(state.velocity(Vector2.RIGHT).x).is_equal_approx(expected, 0.001)

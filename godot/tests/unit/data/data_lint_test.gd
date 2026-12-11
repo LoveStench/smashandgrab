@@ -268,3 +268,30 @@ func test_lint_item_flavour_too_long_is_reported() -> void:
 
 func test_lint_item_with_short_flavour_is_fine() -> void:
 	assert_str(_fixture_errors()).not_contains("listed_part.json: flavour")
+
+
+## Stage 6: the entry's data.
+func test_lint_entry_out_of_range_value_is_reported() -> void:
+	assert_str(_fixture_errors()).contains("entry.json: field 'pulses' must be at most 9")
+
+
+func test_lint_entry_wave_with_unknown_foe_is_reported() -> void:
+	assert_str(_fixture_errors()).contains(
+		"entry_waves.json: wave 0: foe 'nobody' has no file in entry_foes"
+	)
+
+
+func test_lint_entry_foe_with_unknown_sprite_is_reported() -> void:
+	assert_str(_fixture_errors()).contains(
+		"ghost_sprite.json: sprite 'phantom' has no file in enemies"
+	)
+
+
+func test_lint_entry_foe_spiral_without_spin_is_reported() -> void:
+	assert_str(_fixture_errors()).contains(
+		"spiral_no_spin.json: a spiral needs a non-zero spin_degrees"
+	)
+
+
+func test_lint_buff_short_too_long_is_reported() -> void:
+	assert_str(_fixture_errors()).contains("long_short.json: short is longer than 8 characters")

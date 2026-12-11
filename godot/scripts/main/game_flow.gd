@@ -1,8 +1,9 @@
 class_name GameFlow
 extends RefCounted
 ## The game's screens in order (Stage 5 plan, step 2): title, mothership,
-## raid, then the pod screen after an extraction (a death goes straight
-## home), then the mothership again. Pure: Main shows the screen for each
+## the entry (Stage 6: the bullet hell between LAUNCH and the raid), raid,
+## then the pod screen after an extraction (a death goes straight home),
+## then the mothership again. Pure: Main shows the screen for each
 ## state and calls a transition when that screen is done. A transition that
 ## does not apply in the current state is refused and changes nothing.
 
@@ -11,6 +12,7 @@ signal changed(state: State)
 enum State {
 	TITLE,
 	MOTHERSHIP,
+	ENTRY,
 	RAID,
 	POD,
 }
@@ -31,9 +33,15 @@ func enter_mothership() -> bool:
 	return _move(State.TITLE, State.MOTHERSHIP)
 
 
-## Mothership: launch into a raid.
-func launch() -> bool:
-	return _move(State.MOTHERSHIP, State.RAID)
+## Mothership: launch, through the entry (`through_entry`) or straight into
+## the raid (tests and probes).
+func launch(through_entry: bool = false) -> bool:
+	return _move(State.MOTHERSHIP, State.ENTRY if through_entry else State.RAID)
+
+
+## Entry over (finished, skipped or quit from its pause menu): the raid.
+func entry_finished() -> bool:
+	return _move(State.ENTRY, State.RAID)
 
 
 ## Raid over: an extraction goes to the pod screen, a death home.

@@ -1,0 +1,15 @@
+{
+	"id": "gullet",
+	"name": "Gullet",
+	"sprite": "spitter",
+	"health": 27,
+	"radius": 12,
+	"speed": 70,
+	"pattern": "aimed",
+	"bullets": 5,
+	"spread_degrees": 44,
+	"bullet_speed": 135,
+	"fire_every": 1.6,
+	"first_shot": 0.8,
+	"power_up_chance": 0.15
+}

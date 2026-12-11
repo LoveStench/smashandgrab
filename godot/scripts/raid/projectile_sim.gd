@@ -41,6 +41,8 @@ var _blast := PackedFloat32Array() ## Blast radius; 0 for an ordinary shot.
 var _blast_player := PackedFloat32Array()
 var _blast_container := PackedFloat32Array()
 var _candidates := PackedInt32Array()
+## Raid buff (Stage 6): every player shot deals this much more damage.
+var damage_scale: float = 1.0
 
 
 func _init(max_projectiles: int) -> void:
@@ -66,7 +68,7 @@ func fire(origin: Vector2, direction: Vector2, def: WeaponDef, style: int) -> bo
 	positions[count] = origin
 	velocities[count] = direction.normalized() * def.projectile_speed
 	styles[count] = style
-	_damage[count] = def.damage
+	_damage[count] = def.damage * damage_scale
 	_knockback[count] = def.knockback
 	_radius[count] = def.shot_radius
 	_pierce[count] = def.pierce

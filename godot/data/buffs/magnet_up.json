@@ -1,0 +1,8 @@
+{
+	"id": "magnet_up",
+	"name": "Magnet",
+	"short": "MAGNET",
+	"stat": "magnet",
+	"amount": 0.25,
+	"colour": "a66bff"
+}

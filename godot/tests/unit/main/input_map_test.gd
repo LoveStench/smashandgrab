@@ -7,6 +7,7 @@ const KEY_ACTIONS := {
 	"move_left": KEY_A,
 	"move_right": KEY_D,
 	"dash": KEY_SPACE,
+	"entry_skip": KEY_SPACE,
 	"stim": KEY_Q,
 	"grenade": KEY_E,
 	"interact": KEY_F,

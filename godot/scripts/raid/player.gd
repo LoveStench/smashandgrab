@@ -69,7 +69,7 @@ func physics_tick(delta: float, grid: RoomGrid, swarm: SwarmSim, shots: Projecti
 	var was_healing: bool = state.is_healing()
 	state.tick(delta)
 	if was_healing:
-		health_changed.emit(state.health, state.def.max_health)
+		health_changed.emit(state.health, state.max_health())
 	armament.tick(delta)
 	melee.tick(delta)
 	_hurt_flash = maxf(_hurt_flash - delta, 0.0)
@@ -93,7 +93,7 @@ func take_hit(amount: float, contact: bool = false) -> void:
 	if taken <= 0.0:
 		return
 	_hurt_flash = HURT_FLASH_TIME
-	health_changed.emit(state.health, state.def.max_health)
+	health_changed.emit(state.health, state.max_health())
 	if state.is_dead():
 		CueBus.play(&"player_death", position)
 		died.emit()
@@ -200,7 +200,7 @@ func refresh_status() -> void:
 
 
 func _emit_status() -> void:
-	health_changed.emit(state.health, state.def.max_health)
+	health_changed.emit(state.health, state.max_health())
 	_emit_weapon()
 
 

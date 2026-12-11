@@ -13,12 +13,17 @@ extends Node
 ## the mothership with a profile they made (`start_at_title` off).
 ## Mothership (Stage 5 steps 5-6): the four-tab screen; each change it makes
 ## to the profile is saved (S1), Esc goes back to the title.
+## Entry (Stage 6): after the launch write, the bullet-hell entry plays; its
+## buffs ride in the run kit and the raid opens on the insertion.
 
 @export var raid_scene: PackedScene
 @export var generated_levels: bool = true
 @export var write_run_log: bool = true
 ## Off in flow tests that start at the mothership with their own profile.
 @export var start_at_title: bool = true
+## LAUNCH plays the entry first (Stage 6); flow tests and probes that want
+## the raid straight away turn it off.
+@export var play_entry: bool = true
 
 var flow := GameFlow.new()
 var mothership_def: MothershipDef = GameData.mothership()
@@ -33,6 +38,11 @@ var run_kit: RunKit
 var make_raid: Callable = _default_raid
 
 var _raid: RaidLevel
+var _entry: EntryLevel
+## How the last entry ended for the run log: played, skipped, quit or none.
+var _entry_outcome: String = "none"
+## The next raid opens on the insertion (it came from the entry).
+var _insert_next: bool = false
 var _pod_screen: PodScreen
 var _mothership: MothershipScreen
 var _title: TitleScreen
@@ -49,6 +59,10 @@ func _ready() -> void:
 
 func raid() -> RaidLevel:
 	return _raid
+
+
+func entry() -> EntryLevel:
+	return _entry
 
 
 func pod_screen() -> PodScreen:
@@ -69,6 +83,7 @@ func licences_screen() -> LicencesScreen:
 
 func _show(state: GameFlow.State) -> void:
 	_raid = null
+	_entry = null
 	_pod_screen = null
 	_mothership = null
 	_title = null
@@ -78,6 +93,8 @@ func _show(state: GameFlow.State) -> void:
 			_show_title()
 		GameFlow.State.MOTHERSHIP:
 			_show_mothership()
+		GameFlow.State.ENTRY:
+			_show_entry()
 		GameFlow.State.RAID:
 			_show_raid()
 		GameFlow.State.POD:
@@ -158,7 +175,34 @@ func launch(loadout: Loadout) -> bool:
 		return false
 	run_kit = kit
 	_save()
-	return flow.launch()
+	_entry_outcome = "none"
+	_insert_next = false
+	return flow.launch(play_entry)
+
+
+## The entry (Stage 6): the bullet hell between LAUNCH and the raid, at the
+## chosen hulk. It can be skipped once one has been finished on this save.
+func _show_entry() -> void:
+	_entry = load("res://scenes/entry/entry_level.tscn").instantiate()
+	_entry.hulk = Session.hulk
+	_entry.skip_allowed = Session.profile.entries_finished > 0
+	_entry.finished.connect(_on_entry_finished)
+	_game_screen.show_content(_menu_host(_entry))
+
+
+## The entry is over: its buffs ride in the run kit, a finished one is
+## counted (and saved, so the skip unlocks), and the raid opens on the
+## insertion.
+func _on_entry_finished(buffs: RunBuffs, completed: bool) -> void:
+	if run_kit != null:
+		run_kit.buffs = buffs
+	var skipped: bool = _entry != null and _entry.skipped
+	_entry_outcome = "played" if completed else ("skipped" if skipped else "quit")
+	if completed:
+		Session.profile.entries_finished += 1
+		_save()
+	_insert_next = true
+	flow.entry_finished()
 
 
 ## `source`: -1 as built, 0 the test level, 1 generated (F8).
@@ -166,6 +210,8 @@ func _show_raid(source: int = -1) -> void:
 	_raid = make_raid.call()
 	_raid.run_kit = run_kit
 	_raid.mothership_def = mothership_def
+	_raid.insertion = _insert_next and source < 0
+	_insert_next = false
 	if source >= 0:
 		_raid.generated = source == 1
 	_raid.driven = true
@@ -238,6 +284,9 @@ func _row(base: Dictionary, refund: int) -> Dictionary:
 	row["supplies_bits"] = 0 if run_kit == null else run_kit.paid
 	row["refund_bits"] = refund
 	row["slot"] = Session.profile.slot
+	row["entry"] = _entry_outcome
+	var buffs: RunBuffs = null if run_kit == null else run_kit.buffs
+	row["buffs"] = "" if buffs == null else " ".join(buffs.labels())
 	return row
 
 
@@ -247,7 +296,7 @@ func _log(row: Dictionary) -> void:
 
 
 ## A screen outside the raid, with its own audio pool (the raid has one).
-func _menu_host(screen: Control) -> Node:
+func _menu_host(screen: Node) -> Node:
 	var host := Node.new()
 	host.name = "Screen"
 	host.add_child(load("res://scenes/audio/audio_pool.tscn").instantiate())

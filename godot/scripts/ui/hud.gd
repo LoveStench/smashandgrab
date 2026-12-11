@@ -9,6 +9,7 @@ extends CanvasLayer
 
 const OXYGEN_BLINK_HZ := 2.0
 const TOAST_SECONDS := 2.0
+const BUFF_COLOUR := Color("c9a7ff")
 
 ## A low-health heartbeat is due (the level plays the cue at the player).
 signal heartbeat
@@ -37,10 +38,19 @@ var _oxygen_low: bool = false
 var _time: float = 0.0
 var _toast_time: float = 0.0
 var _hurt := HurtFeedback.new(GameData.feel())
+## Raid buffs from the entry (Stage 6), under the kit line; made in code.
+var _buffs: Label
 
 
 func _ready() -> void:
 	_health.feedback = _hurt
+	_buffs = Label.new()
+	_buffs.name = "Buffs"
+	_buffs.position = Vector2(8, 66)
+	_buffs.size = Vector2(420, 22)
+	_buffs.label_settings = _kit.label_settings.duplicate()
+	_buffs.label_settings.font_color = BUFF_COLOUR
+	add_child(_buffs)
 
 
 ## Shares the level's FeelDef so F3 edits reach the damage feedback.
@@ -114,6 +124,15 @@ func show_toast(item_name: String, colour: Color) -> void:
 	_toast.modulate = colour
 	_toast.visible = true
 	_toast_time = TOAST_SECONDS
+
+
+## The raid buffs line ("BUFFS  DMG +10%  MAGNET +25%"), empty with none.
+func set_buffs(labels: PackedStringArray) -> void:
+	_buffs.text = "" if labels.is_empty() else "BUFFS  " + "  ".join(labels)
+
+
+func buffs_text() -> String:
+	return _buffs.text
 
 
 func toast_text() -> String:

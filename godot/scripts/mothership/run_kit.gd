@@ -16,3 +16,6 @@ var ammo_bought: int = 0
 var stims_bought: int = 0
 var grenades_bought: int = 0
 var paid: int = 0
+## Buffs from the entry (Stage 6); null when the entry was not played or
+## skipped. Run power: never saved.
+var buffs: RunBuffs

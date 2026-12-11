@@ -20,6 +20,8 @@ var ammo_spent: int = 0
 var ammo_found: int = 0
 ## The weapon of the last shot, until the raid reads it for gunfire noise.
 var last_fired: WeaponDef
+## Raid buff (Stage 6): every weapon fires this much faster.
+var fire_rate_scale: float = 1.0
 
 var _cooldown: float = 0.0
 
@@ -57,7 +59,7 @@ func try_fire() -> WeaponDef:
 	if not infinite:
 		ammo -= weapon.ammo_per_shot
 		ammo_spent += weapon.ammo_per_shot
-	_cooldown += 1.0 / weapon.fire_rate
+	_cooldown += 1.0 / (weapon.fire_rate * maxf(fire_rate_scale, 0.01))
 	just_emptied = weapon == primary and is_on_sidearm()
 	last_fired = weapon
 	return weapon

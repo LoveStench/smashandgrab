@@ -1,0 +1,16 @@
+{
+	"id": "brood_mother",
+	"name": "Brood-mother",
+	"sprite": "nest",
+	"health": 540,
+	"radius": 30,
+	"speed": 45,
+	"pattern": "spiral",
+	"bullets": 4,
+	"spread_degrees": 360,
+	"bullet_speed": 115,
+	"fire_every": 0.12,
+	"first_shot": 1.5,
+	"spin_degrees": 110,
+	"power_up_chance": 1.0
+}

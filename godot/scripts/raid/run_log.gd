@@ -7,9 +7,11 @@ extends RefCounted
 ## vending machines, and on extraction the pod screen's kept slots and
 ## recycled bits), and the level: the hulk's name, seed and base threat, or
 ## "test level" (Stage 4), and the launch (Stage 5): kit (own or freebie),
-## bits paid for supplies, the refund and the save slot. Appends; writes the header when the
-## file is new. A file with an older header is renamed aside (run_log_old_*)
-## and a new one started, so columns never misalign.
+## bits paid for supplies, the refund and the save slot, and the entry
+## (Stage 6): played, skipped or none, and the buffs taken in. Appends;
+## writes the header when the file is new. A file with an older header is
+## renamed aside (run_log_old_*) and a new one started, so columns never
+## misalign.
 
 const PATH := "user://run_log.csv"
 const COLUMNS: Array[String] = [
@@ -35,6 +37,8 @@ const COLUMNS: Array[String] = [
 	"supplies_bits",
 	"refund_bits",
 	"slot",
+	"entry",
+	"buffs",
 ]
 
 

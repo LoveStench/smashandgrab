@@ -1,0 +1,16 @@
+{
+	"id": "spore_pod",
+	"name": "Spore pod",
+	"sprite": "bloater",
+	"health": 42,
+	"radius": 14,
+	"speed": 55,
+	"pattern": "ring",
+	"bullets": 14,
+	"spread_degrees": 360,
+	"bullet_speed": 105,
+	"fire_every": 1.8,
+	"first_shot": 1.0,
+	"spin_degrees": 9,
+	"power_up_chance": 0.25
+}

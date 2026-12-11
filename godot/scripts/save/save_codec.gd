@@ -47,6 +47,7 @@ static func encode(profile: Profile) -> Dictionary:
 			"extracted": profile.extracted,
 			"died": profile.died,
 			"lost_at_close": profile.lost_at_close,
+			"entries_finished": profile.entries_finished,
 		},
 		"next_uid": profile.next_uid,
 		"offer": { "seed": profile.offer_seed, "made": profile.offers_made },
@@ -169,6 +170,7 @@ static func _read_plain(data: Dictionary, profile: Profile) -> void:
 	profile.extracted = int(stats.get("extracted", 0))
 	profile.died = int(stats.get("died", 0))
 	profile.lost_at_close = int(stats.get("lost_at_close", 0))
+	profile.entries_finished = maxi(int(stats.get("entries_finished", 0)), 0)
 	profile.next_uid = maxi(int(data.get("next_uid", 1)), 1)
 	var offer: Dictionary = data.get("offer", { }) if data.get("offer") is Dictionary else { }
 	profile.offer_seed = int(offer.get("seed", 0))

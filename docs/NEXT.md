@@ -1,6 +1,111 @@
 # This is what you need to do next
 
-Written 2026-12-11 (late evening). Stages 0 to 4 are merged (tags `stage-00` to `stage-04`). **Stage 5 (the mothership) is built** on `stage/05-mothership`, steps 1 to 7, and pushed. It's ready for your playtest. When you're happy, sign it off and I'll merge it to `main` (merge commit) and tag `stage-05`.
+Written 2026-12-11 (night). Stages 0 to 4 are merged (tags `stage-00` to `stage-04`). **Stage 5 (the mothership) is built** on `stage/05-mothership` and waiting on your second playtest. **Stage 6 (the entry) is built** on `stage/06-entry`, which branches from Stage 5 plus your feedback.
+
+**No tests have been run since the Stage 5 feedback** (you asked to run them after gaming). Both lots are untested: the feedback commit `fe60bc4` and all of Stage 6. Only the import, a script load check and the data lint were run, and all were clean.
+
+## 0. Run the tests (Stage 5 feedback plus Stage 6)
+
+```powershell
+git fetch origin
+git switch stage/06-entry
+$env:GODOT_BIN = "$HOME\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe"
+& $env:GODOT_BIN --headless --path godot --import   # look for ERROR / SCRIPT ERROR lines
+.\tools\lint.ps1
+cd godot
+.\addons\gdUnit4\runtest.cmd -a res://tests/unit --ignoreHeadlessMode --headless
+.\addons\gdUnit4\runtest.cmd -a res://tests/e2e --ignoreHeadlessMode --headless
+.\addons\gdUnit4\runtest.cmd -a res://tests/screenshots     # then look at out/screenshots/entry_*
+..\tools\throttle.ps1 addons\gdUnit4\runtest.cmd -a res://tests/perf   # read the PERF entry_* lines
+```
+
+Or hand me the session and I'll run them and fix what fails. Expect some first-run failures: about 1,500 lines of new code have not been run yet.
+
+New tests for Stage 6:
+- **Unit** (`tests/unit/entry/`): `bullet_field`, `bullet_patterns`, `entry_foes`, `entry_ship`, `run_buffs`, `buff_def`, `entry_waves`, `entry_def`, `entry_sequence`, `power_ups` and `entry_run`.
+- **Added to existing unit tests:** player state (max health bonus, speed scale), armament (fire rate scale), projectile sim (damage scale), game data (entry content, cues), data lint (five new fixtures), game flow (ENTRY state), save codec (`entries_finished`) and the input map (Space).
+- **e2e:**
+  - `tests/e2e/entry/entry_level_test.gd`: the sequence, the spread and laser, the skip, GO IN NOW, the pulse, power-ups, the warning and threat.
+  - `tests/e2e/flow/entry_flow_test.gd`: launch to the entry to the raid's insertion, buffs reaching the raid, `entries_finished` saved.
+  - `tests/e2e/raid/buffs_test.gd`: each of the six buffs in a raid, plus the HUD line.
+  - `tests/e2e/raid/insertion_test.gd`: the ship flying in, the crash, the character hidden until the jump, the landing.
+- **Perf** (`tests/perf/entry_perf_test.gd`):
+  - `entry_bullets`: the pool held at 1,500 bullets. Budget 2 ms for the step plus its draw sync.
+  - `entry_peak`: the real entry at threat 100 through the brood-mother. Budget 8 ms of game CPU.
+  - Both budgets are first guesses, to settle on the first run.
+- **Screenshots** (`tests/screenshots/entry/`):
+  - At 1080p and 1440p: flash, flight, shmup, pulse, warning, rush, impact and pause.
+  - At 1080p only: the raid's insertion intro.
+
+## Stage 6: what to playtest (after the Stage 5 one below)
+
+**Launch:** LAUNCH on the mothership now goes through the entry. First comes a white flash, then a fast flight, then the shmup in a tall column with panels on both sides.
+- **Left panel:** the hulk and its threat, your Defence Pulses, TO THE HULK with the seconds left, and the controls.
+- **Right panel:** RAID BUFFS.
+
+**Controls:**
+- Left mouse fires the spread. Right mouse fires the laser, and you move at half speed while it's held.
+- WASD moves. Your hitbox is the small white dot at the ship's centre.
+
+**Enemies:** the enemies are the hulk's own creatures:
+- Drifters dive in with aimed shots.
+- Gullets fire fans.
+- Spore pods fire rings.
+- Near the end a brood-mother hovers and spins a spiral.
+
+Everything bursts into gore.
+
+**Power-ups:** coloured diamonds pop out of some kills, and always out of the marked ones and the brood-mother. They fly to you, and each one fills a buff slot on the right panel:
+- Collect the same buff twice: it stacks (DMG +20%), up to 3 times.
+- Fill all three slots, then collect a new buff: the oldest is replaced and its slot flashes white.
+
+**Getting hit:**
+- With a pulse left: the pulse goes off, the screen clears, and the pip empties.
+- With no pulses left: you lose your newest buff, its slot flashes red, and you blink for a moment. You always get to the hulk.
+
+**Your early feedback (built, Draft 35):** the stars stream past as fast as in the flight; foes die quicker (about 40% less health); when the clock runs out, a closing blast bursts every foe still on screen (no power-ups from them); and the raid now shows your ship streak in and crash into the dock wall, with a big shake and debris, before your character jumps out. Check all four.
+
+**The smash-in:** at 30 s you'll see "PREPARE FOR INSERTION", the hull rushing up, an impact flash and a shake. The raid then fades in at the dock: your ship streaks in and crashes into the wall, and your character jumps out of the wreck. The raid HUD lists your buffs under the stats, for example "BUFFS  DMG +10%  MAGNET +25%".
+
+**Check the buffs in the raid:** do they work? Stack DMG or SPEED to feel it. Does HEALTH start you on 115? Does OXYGEN give 20 s more?
+
+**Pause and skip:**
+- Esc in the entry pauses. GO IN NOW takes you straight in with what you have.
+- After one finished entry, holding Space for 1 s skips it on the next launch (you go in with no buffs). The skip bar is on the left panel.
+
+**Threat:** pick a high-threat hulk (60+). The entry should be busier and faster, with more power-ups.
+
+**Write down:**
+- Is it fun?
+- Is 30 s right?
+- Is the column too narrow at your resolution?
+- Are the bullets readable?
+- Are the buff numbers worth chasing?
+- Are the pulses too forgiving?
+- Is the smash-in too long or too short?
+
+**Placeholders (all in-house):** the ship, the bullets, the power-up and the wreck (`tools/gen_entry_art.gd`), and 15 synthesised cues:
+
+| Cue group | Cues |
+|---|---|
+| Firing and hits | `entry_spread`, `entry_laser`, `entry_foe_hit`, `entry_foe_pop`, `entry_foe_shot` |
+| Your ship | `defence_pulse`, `ship_hit`, `buff_lost` |
+| Power-ups | `power_up`, `buff_replaced` |
+| Flight and smash-in | `entry_flight`, `insertion_warning`, `hull_impact`, `insertion_crash`, `insertion_land` |
+
+"Bombs" are now called **Defence Pulses** everywhere.
+
+**Not built in Stage 6:**
+- The cannon view (DESIGN §2, still open).
+- The Spacers' ship tree upgrades.
+- Found-in-raid buffs.
+- Buffs matched to loadouts.
+
+---
+
+# Stage 5 playtest (still to do)
+
+When you're happy with Stage 5, sign it off and I'll merge it to `main` (merge commit) and tag `stage-05`. Stage 6 then has its own playtest and sign-off.
 
 ## Your playtest feedback (built 2026-12-11, tests not run yet)
 
@@ -93,4 +198,4 @@ If ground loot still fails on a healthy PC, tell me. The pixel step is where I'd
 
 ## 4. After sign-off
 
-I merge `stage/05-mothership` to `main` with a merge commit and tag `stage-05`. Next is **Stage 6: the entry**. Its plan is ready for you: `docs/plans/stage-06-plan.html` (ten calls; copy your answers back to me).
+I merge `stage/05-mothership` to `main` with a merge commit and tag `stage-05`. Then Stage 6 (the entry, `stage/06-entry`) gets its own playtest (top of this file) and sign-off, and merges the same way (tag `stage-06`).
