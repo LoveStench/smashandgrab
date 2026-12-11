@@ -1,0 +1,13 @@
+{
+	"id": "bad_reward",
+	"name": "Bad reward",
+	"status": "inactive",
+	"item": "lonely_part",
+	"biome": "odd_biome",
+	"giver": "nobody_here",
+	"reward_bits": 10,
+	"reward_items": {
+		"golden_toaster": 1,
+		"lonely_part": 0
+	}
+}

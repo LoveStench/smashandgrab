@@ -4,7 +4,9 @@ extends RefCounted
 ## plan). The haul arrives as slots in the pod; the player picks slots and
 ## moves them between the pod and the recycler, recycles the recycler into
 ## bits, and launches once what is left in the pod fits the limit. Quest
-## items can never be got rid of: the recycler refuses them (Draft 25).
+## items can never be got rid of while their quest is open: the recycler
+## refuses them (Draft 25). Once the quest is done a spare copy is an
+## ordinary item (Draft 32, D5): `freed` lists those item ids.
 ## Carried and recycled bits go to the bit pool; kept slots go to the stash.
 
 const POD := PodSlot.Place.POD
@@ -19,6 +21,8 @@ var selected: Dictionary[int, bool] = { }
 ## Bits carried out (never a slot) and bits recycled on this screen.
 var bits_carried: int = 0
 var bits_recycled: int = 0
+## Story items whose quests are done (QuestRules.freed_items).
+var freed: Dictionary[String, bool] = { }
 
 
 func _init(haul: RaidHaul, item_catalog: ItemCatalog, pod_def: PodDef, free_in_stash: int) -> void:
@@ -27,6 +31,29 @@ func _init(haul: RaidHaul, item_catalog: ItemCatalog, pod_def: PodDef, free_in_s
 	stash_free = free_in_stash
 	bits_carried = haul.bits
 	slots = PodRules.slots_for(haul.items, catalog)
+
+
+## The stash tab's sorter (Stage 5 step 6): the stash's slots (same uids) in
+## the grid, nothing carried, no pod limit. After a recycle,
+## remove_recycled() takes the recycled slots out of the stash.
+static func of_stash(stash: Stash, item_catalog: ItemCatalog, pod_def: PodDef) -> PodSort:
+	var sort := PodSort.new(RaidHaul.new(), item_catalog, pod_def, stash.capacity)
+	for kept: PodSlot in stash.slots:
+		sort.slots.append(PodSlot.make(kept.uid, kept.item_id, kept.count))
+	return sort
+
+
+## Takes the slots recycled here out of `stash`.
+func remove_recycled(stash: Stash) -> void:
+	var gone: Dictionary[int, bool] = { }
+	for found: PodSlot in slots:
+		if found.place == PodSlot.Place.GONE:
+			gone[found.uid] = true
+	var kept: Array[PodSlot] = []
+	for found: PodSlot in stash.slots:
+		if not gone.has(found.uid):
+			kept.append(found)
+	stash.slots = kept
 
 
 ## Slots in `place`, in display order: quest items first, then rarity, recycle
@@ -43,8 +70,9 @@ func in_place(place: PodSlot.Place) -> Array[PodSlot]:
 	return found
 
 
+## A story item that must go home (its quest is still open).
 func is_quest(slot: PodSlot) -> bool:
-	return catalog.item(slot.item_id).kind == "quest_story"
+	return catalog.item(slot.item_id).kind == "quest_story" and not freed.has(slot.item_id)
 
 
 func quest_slots() -> int:

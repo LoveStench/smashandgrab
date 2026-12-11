@@ -9,6 +9,9 @@ var gen: GenDef
 var biomes: Dictionary[String, BiomeDef] = { }
 var quests: Dictionary[String, QuestDef] = { }
 var chunks: Array[ChunkDef] = []
+## Quests done in the current save (Draft 32): their rooms are no longer
+## placed. Set from the profile by the Session.
+var done_quests: Dictionary[String, bool] = { }
 
 
 static func load_from(root: String, errors: PackedStringArray) -> LevelContent:
@@ -49,12 +52,14 @@ func implemented_biomes() -> PackedStringArray:
 	return ids
 
 
+## Quests whose rooms the generator places: active in data and not done in
+## the current save.
 func active_quests() -> Array[QuestDef]:
 	var active: Array[QuestDef] = []
 	var ids: Array[String] = quests.keys()
 	ids.sort()
 	for id: String in ids:
-		if quests[id].is_active():
+		if quests[id].is_active() and not done_quests.has(id):
 			active.append(quests[id])
 	return active
 

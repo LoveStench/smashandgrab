@@ -238,3 +238,19 @@ func test_lint_mothership_real_freebie_gun_passes() -> void:
 	)
 	DataLint._check_mothership("res://data", "mothership.json", data, errors)
 	assert_array(Array(errors)).is_empty()
+
+
+func test_lint_quest_reward_item_without_file_is_reported() -> void:
+	assert_str(_fixture_errors()).contains(
+		"bad_reward.json: reward item 'golden_toaster' has no item file"
+	)
+
+
+func test_lint_quest_reward_count_below_one_is_reported() -> void:
+	assert_str(_fixture_errors()).contains(
+		"bad_reward.json: reward_items 'lonely_part' must be a whole number of at least 1"
+	)
+
+
+func test_lint_quest_giver_without_npc_file_is_reported() -> void:
+	assert_str(_fixture_errors()).contains("bad_reward.json: giver 'nobody_here' has no npc file")

@@ -1,0 +1,96 @@
+class_name QuestRules
+extends RefCounted
+## Quests at the mothership (Stage 5 step 6, Draft 32): a quest's state in a
+## save, the hand-in, and which story items are free of their quest. The
+## hand-in is one change to the profile: one story item leaves the stash, the
+## reward bits go to the pool, the reward items to the stash (or the claim
+## queue when it is full) and the quest is done. The caller autosaves after.
+
+const ACTIVE := "active"
+const DONE := "done"
+
+
+## The quest's state in this save: "active", "done" or "inactive".
+static func state_of(profile: Profile, quest: QuestDef) -> String:
+	return profile.quests.get(quest.id, quest.status)
+
+
+static func is_open(profile: Profile, quest: QuestDef) -> bool:
+	return state_of(profile, quest) == ACTIVE
+
+
+## Open, and its story item is in the stash.
+static func can_hand_in(profile: Profile, quest: QuestDef) -> bool:
+	return is_open(profile, quest) and profile.stash.count_of(quest.item) > 0
+
+
+## Hands the quest in. False, and no change, unless can_hand_in.
+static func hand_in(profile: Profile, quest: QuestDef, catalog: ItemCatalog) -> bool:
+	if not can_hand_in(profile, quest):
+		return false
+	_take_one(profile.stash, quest.item)
+	profile.bit_pool.add(quest.reward_bits)
+	for slot: PodSlot in reward_slots(profile, quest, catalog):
+		if profile.stash.free_slots() > 0:
+			var kept: Array[PodSlot] = [slot]
+			profile.stash.store(kept)
+		else:
+			profile.claims.append(slot)
+	profile.quests[quest.id] = DONE
+	return true
+
+
+## The reward items as stacks (each no larger than its stack size), with
+## fresh uids from the profile.
+static func reward_slots(profile: Profile, quest: QuestDef, catalog: ItemCatalog) -> Array[PodSlot]:
+	var slots: Array[PodSlot] = []
+	for item_id: String in quest.reward_items:
+		var def: ItemDef = catalog.item(item_id)
+		var stack: int = def.stack if def != null else 1
+		var left: int = int(quest.reward_items[item_id])
+		while left > 0:
+			var amount: int = mini(stack, left)
+			slots.append(PodSlot.make(profile.take_uid(), item_id, amount))
+			left -= amount
+	return slots
+
+
+## Ids of quests done in this save, sorted.
+static func done_ids(profile: Profile) -> PackedStringArray:
+	var ids := PackedStringArray()
+	for id: String in profile.quests:
+		if profile.quests[id] == DONE:
+			ids.append(id)
+	ids.sort()
+	return ids
+
+
+## Story items whose every quest is done (Draft 32, D5): a spare copy is an
+## ordinary item, recyclable for 0 bits. A story item with no quest at all
+## stays locked.
+static func freed_items(
+	profile: Profile,
+	quests: Dictionary[String, QuestDef],
+) -> Dictionary[String, bool]:
+	var freed: Dictionary[String, bool] = { }
+	var locked: Dictionary[String, bool] = { }
+	for quest: QuestDef in quests.values():
+		if state_of(profile, quest) == DONE:
+			freed[quest.item] = true
+		else:
+			locked[quest.item] = true
+	for item_id: String in locked:
+		freed.erase(item_id)
+	return freed
+
+
+static func _take_one(stash: Stash, item_id: String) -> void:
+	for k: int in stash.slots.size():
+		var slot: PodSlot = stash.slots[k]
+		if slot.item_id != item_id:
+			continue
+		if slot.count > 1:
+			stash.slots[k] = PodSlot.make(slot.uid, item_id, slot.count - 1)
+		else:
+			stash.slots.remove_at(k)
+		return

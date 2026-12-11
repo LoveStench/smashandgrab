@@ -53,6 +53,7 @@ func reset() -> void:
 	profile.offer_seed = seed_value
 	hulk_offer.clear()
 	hulk = null
+	level_content().done_quests.clear()
 
 
 ## Chunks, biomes, quests and generator numbers, loaded once.
@@ -83,6 +84,7 @@ func use_profile(loaded: Profile) -> void:
 	profile = loaded
 	hulk_offer.clear()
 	hulk = null
+	sync_quests()
 
 
 ## The hulk the next generated raid uses (the first of an offer if none was
@@ -91,3 +93,12 @@ func current_hulk() -> HulkDef:
 	if hulk == null:
 		choose(0)
 	return hulk
+
+
+## Tells the generator which quests this save has done (after loading a
+## profile and after a hand-in), so their rooms stop being placed.
+func sync_quests() -> void:
+	var done: Dictionary[String, bool] = { }
+	for id: String in QuestRules.done_ids(profile):
+		done[id] = true
+	level_content().done_quests = done

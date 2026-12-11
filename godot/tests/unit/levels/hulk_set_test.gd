@@ -149,3 +149,23 @@ func test_session_offer_survives_reload() -> void:
 	Session.choose(0)
 	assert_int(Session.offer()[0].level_seed).is_not_equal(seeds[0])
 	Session.reset()
+
+
+## Draft 32: once a quest is done in the save its room stops being placed.
+func test_hulks_sweep_done_quest_room_is_not_placed() -> void:
+	var content: LevelContent = GameData.level_content()
+	var quest_id: String = "recover_flight_recorder"
+	content.done_quests[quest_id] = true
+	var failed := PackedStringArray()
+	for k: int in 20:
+		for hulk: HulkDef in HulkSet.offer(content, 7000 + k):
+			var level: GeneratedLevel = LevelGenerator.generate(content, hulk)
+			if level.quest_rooms.has(quest_id) or level.quest_items.size() > 0:
+				failed.append("offer %d %s still has the room" % [7000 + k, hulk.name])
+	assert_array(Array(failed)).override_failure_message("\n".join(failed)).is_empty()
+
+
+func test_hulks_done_quest_is_not_active() -> void:
+	var content: LevelContent = GameData.level_content()
+	content.done_quests["recover_flight_recorder"] = true
+	assert_array(content.active_quests()).is_empty()

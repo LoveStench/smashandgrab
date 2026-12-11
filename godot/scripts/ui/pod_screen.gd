@@ -317,7 +317,7 @@ func _describe(found: PodSlot, index: int) -> String:
 	]
 	if index >= 0 and sort.state_at(index) != PodRules.SlotState.OK:
 		head += "  " + _state_text(sort.state_at(index))
-	if def.kind == "quest_story":
+	if sort.is_quest(found):
 		return head + "\nQuest item: hand it in at the mothership. It always goes home and can't be recycled."
 	return head + "\nRecycles for %d each (%d for this slot)" % [
 		def.recycle_bits,

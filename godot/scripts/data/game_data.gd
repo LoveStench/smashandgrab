@@ -88,6 +88,11 @@ static func feel() -> FeelDef:
 	return FeelDef.from_dict(load_checked("feel.json", FeelDef.SCHEMA))
 
 
+## An NPC on the COMMS tab (data/npcs, Stage 5 step 6).
+static func npc(id: String) -> NpcDef:
+	return NpcDef.from_dict(load_checked("npcs/%s.json" % id, NpcDef.SCHEMA))
+
+
 ## Every item and loot table (data/items, data/loot, crafting.json). Files are
 ## checked by the lint; read errors are pushed here.
 ## The Licences list (data/licences.json, built by tools/gen_licences.gd).

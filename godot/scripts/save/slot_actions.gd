@@ -6,10 +6,16 @@ extends RefCounted
 ## notice can't show twice; delete removes only that slot's files.
 
 
-## The quest ids a new game starts with: the active quests in the content.
+## The quest ids a new game starts with: the quests active in the data
+## (whatever the current save has done).
 static func starting_quests(content: LevelContent) -> PackedStringArray:
 	var ids := PackedStringArray()
-	for quest: QuestDef in content.active_quests():
+	var ids_sorted: Array[String] = content.quests.keys()
+	ids_sorted.sort()
+	for id: String in ids_sorted:
+		var quest: QuestDef = content.quests[id]
+		if not quest.is_active():
+			continue
 		ids.append(quest.id)
 	return ids
 

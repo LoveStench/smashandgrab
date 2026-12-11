@@ -15,6 +15,7 @@ const FOLDER_SCHEMAS := {
 	"chunks": ChunkDef.SCHEMA,
 	"biomes": BiomeDef.SCHEMA,
 	"quests": QuestDef.SCHEMA,
+	"npcs": NpcDef.SCHEMA,
 }
 
 
@@ -91,6 +92,7 @@ static func _lint_file(root: String, path: String, errors: PackedStringArray) ->
 			_check_sleepers(root, path, data, errors)
 		elif folder == "quests":
 			_check_quest_item(root, path, data, errors)
+			_check_quest_reward(root, path, data, errors)
 		if data.get("id", "") != relative.get_file().get_basename():
 			errors.append("%s: id '%s' must match the file name" % [path, data.get("id", "")])
 	else:
@@ -245,6 +247,28 @@ static func _check_quest_item(
 		return
 	if str(GameData.read_json(item_path, errors).get("kind", "")) != "quest_story":
 		errors.append("%s: item '%s' must be a quest_story item" % [path, data.get("item", "")])
+
+
+## A quest's reward items and giver exist (Draft 32, D8 and D9).
+static func _check_quest_reward(
+	root: String,
+	path: String,
+	data: Dictionary,
+	errors: PackedStringArray,
+) -> void:
+	_add(errors, path, QuestDef.cross_check(data))
+	var items: Variant = data.get("reward_items", { })
+	if typeof(items) == TYPE_DICTIONARY:
+		for item_id: Variant in items:
+			var item_path: String = root.path_join("items").path_join("%s.json" % item_id)
+			if not FileAccess.file_exists(item_path):
+				errors.append("%s: reward item '%s' has no item file" % [path, item_id])
+	var giver: String = str(data.get("giver", ""))
+	if (
+		not giver.is_empty()
+		and not FileAccess.file_exists(root.path_join("npcs").path_join("%s.json" % giver))
+	):
+		errors.append("%s: giver '%s' has no npc file" % [path, giver])
 
 
 static func _lint_cues(path: String, data: Dictionary, errors: PackedStringArray) -> void:

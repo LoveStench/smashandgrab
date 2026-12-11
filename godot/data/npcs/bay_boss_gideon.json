@@ -1,0 +1,8 @@
+{
+	"id": "bay_boss_gideon",
+	"name": "Bay Boss Gideon",
+	"title": "Launch bay",
+	"portrait": "ui_portrait_gideon",
+	"line_idle": "Nothing on the board. Go on, take a launcher. I'll start building the next one.",
+	"line_claims": "Your reward's in the rack. Clear some stash space and it's yours. I'm not your storage."
+}

@@ -83,3 +83,10 @@ func test_slot_starting_quests_are_the_active_ones() -> void:
 	var content: LevelContent = GameData.level_content()
 	var ids: PackedStringArray = SlotActions.starting_quests(content)
 	assert_int(ids.size()).is_equal(content.active_quests().size())
+
+
+func test_slot_starting_quests_ignore_quests_done_in_another_save() -> void:
+	var content: LevelContent = GameData.level_content()
+	content.done_quests["recover_flight_recorder"] = true
+	var ids: PackedStringArray = SlotActions.starting_quests(content)
+	assert_bool(ids.has("recover_flight_recorder")).is_true()
