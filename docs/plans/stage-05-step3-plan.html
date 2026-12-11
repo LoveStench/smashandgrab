@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage 5 step 3 plan: launch, result and pause</title>
+<meta name="claude:search" content="Plan for step 3 of the mothership stage: what leaves the save at launch, what comes back after extraction or death, supply refunds, the freebie kit, and a pause menu where quitting counts as a loss.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: build plan in the house style of the Stage 5 plan.
+   IDEA: step 3 makes the stakes real: what you take out can be lost, and two writes (launch and result) carry it.
+   PICTURE: three rows (your gun, supplies, the freebie) showing where each thing is at each moment, plus mockups of the pause menu and the pod screen lines.
+   COLOUR and TYPE: as the other plans. */
+:root{color-scheme:light dark;--bg:light-dark(#f2f1ec,#141519);--panel:light-dark(#ffffff,#1c1e24);--ink:light-dark(#17181c,#ebe7de);--mute:light-dark(#585a62,#a29e95);--line:light-dark(#d8d6ce,#30333c);--rec:light-dark(#08775d,#35d6a9);--ask:light-dark(#b3124f,#ff6b9a);--soft:light-dark(#e8e7e1,#22252c)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Saira Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:10px}h3{font-size:20px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:74ch}
+ul{margin:0 0 12px;padding-left:20px;max-width:74ch}li{margin-bottom:4px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.hero{background:#101116;color:#ebe7de}
+.hero .lede{font-size:18px;max-width:72ch;color:#cfcac0;margin-top:12px}.hero .lede b{color:#fff}
+.small{font-size:13px;color:var(--mute)}.hero .small{color:#a29e95}
+.chip{display:inline-block;font-size:13px;padding:1px 8px;border-radius:99px;border:1px solid currentColor;white-space:nowrap;vertical-align:middle}
+.ask{color:var(--ask)}.rec{color:var(--rec)}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px);display:flex;gap:6px 18px;flex-wrap:wrap;font-size:15px}
+.nav a{color:var(--ink);text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}
+.nav a:hover,.nav a:focus-visible{border-color:var(--rec)}
+@media(max-width:900px){.nav{position:static}}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+code{font:500 14px "IBM Plex Mono",monospace}
+.dec{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px;margin:0 0 14px}
+.dec legend{padding:0 4px;font-weight:600}.dec .why{color:var(--mute);font-size:15px}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opt{position:relative;display:block;border:1px solid var(--line);border-radius:6px;padding:12px 12px 12px 40px;cursor:pointer;min-height:44px;background:var(--bg)}
+.opt input{position:absolute;left:13px;top:15px;width:18px;height:18px;accent-color:var(--rec)}
+.opt:has(input:checked){border-color:var(--rec);box-shadow:inset 0 0 0 1px var(--rec)}
+.opt:has(input:focus-visible){outline:2px solid var(--rec);outline-offset:2px}
+.opt b{display:block}.opt span{font-size:14px;color:var(--mute)}
+.note{display:block;width:100%;margin-top:8px;font:14px "IBM Plex Sans",sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+button{font:600 15px "IBM Plex Sans",sans-serif;min-height:40px;padding:0 16px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.big{border-color:var(--rec);background:var(--rec);color:var(--bg)}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px;overflow-x:auto;font-size:13px;white-space:pre}
+pre.ans{white-space:pre-wrap}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--line);max-width:none}
+.steps li::before{counter-increment:s;content:counter(s);font:700 26px "Saira Condensed",sans-serif;color:var(--mute);grid-row:span 3}
+.steps .meta{font-size:14px;color:var(--mute)}.steps .perf{color:var(--ask);font-weight:600;font-size:14px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}
+.loop{display:flex;flex-wrap:wrap;align-items:stretch;gap:0;margin:18px 0 8px}
+.node{background:#1c1e24;border:1px solid #30333c;border-radius:8px;padding:10px 12px;color:#ebe7de;min-width:120px;flex:1 1 120px}
+.node b{display:block;font-family:"Saira Condensed",sans-serif;font-size:20px}
+.node span{font-size:13px;color:#a29e95}
+.node.new{border-color:#35d6a9}
+.arrow{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:0 6px;color:#a29e95;font-size:12px;min-width:46px;text-align:center}
+.arrow i{font-style:normal;font-size:20px;color:#ebe7de}
+.save{display:inline-block;background:#ffb04a;color:#101116;border-radius:4px;padding:0 5px;font:600 11px "IBM Plex Mono",monospace}
+.flow{display:grid;grid-template-columns:150px repeat(4,minmax(0,1fr));gap:8px;align-items:stretch;margin:14px 0}
+.flow .lab{font:700 18px "Saira Condensed",sans-serif;align-self:center}
+.flow .cell{background:#1c1e24;border:1px solid #30333c;border-radius:8px;padding:8px 10px;color:#ebe7de;font-size:14px}
+.flow .cell b{display:block;font:700 16px "Saira Condensed",sans-serif}
+.flow .cell span{color:#a29e95;font-size:13px}
+.flow .cell.gone{border-color:#ff6b9a}.flow .cell.home{border-color:#35d6a9}
+.flow .head{font-size:13px;color:var(--mute);font-weight:600;align-self:end}
+@media(max-width:820px){.flow{grid-template-columns:1fr}.flow .head{display:none}}
+.mocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:16px}
+.scr{aspect-ratio:16/9;position:relative;background:#0b0d12;color:#d9d4c8;font:500 13px/1.35 "IBM Plex Mono",monospace;overflow:hidden;border:1px solid var(--line);border-radius:6px}
+.scr .game{position:absolute;inset:0;background:radial-gradient(circle at 40% 55%,#3a2a2e 0 6%,transparent 7%),radial-gradient(circle at 62% 40%,#3a2a2e 0 4%,transparent 5%),repeating-linear-gradient(90deg,#1a1d24 0 31px,#15171d 31px 32px),#15171d;filter:saturate(.4) brightness(.55)}
+.scr .dim{position:absolute;inset:0;background:rgba(5,6,9,.6)}
+.scr .panel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#12141a;border:2px solid #ebe7de;padding:16px 22px;text-align:center;min-width:52%}
+.scr .panel h4{margin:0 0 10px;font:700 26px "Saira Condensed",sans-serif;letter-spacing:.06em;color:#ebe7de}
+.scr .btn{display:block;margin:6px auto;border:2px solid #30333c;color:#d9d4c8;padding:5px 12px;font:700 15px "Saira Condensed",sans-serif;letter-spacing:.06em;width:80%}
+.scr .btn.on{border-color:#35d6a9;color:#35d6a9}
+.scr .btn.bad{border-color:#ff6b9a;color:#ff6b9a}
+.scr .warn{color:#ff8f8f;font-size:12px;margin:2px 0 10px}
+.scr .top{position:absolute;left:0;right:0;top:0;padding:10px 14px;display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid #1d2028}
+.scr .top b{font:700 24px "Saira Condensed",sans-serif;color:#ebe7de}
+.scr .lines{position:absolute;left:14px;right:14px;top:58px;display:grid;gap:6px}
+.scr .line{border:1px solid #262a33;background:#0e1016;padding:6px 10px;display:flex;justify-content:space-between}
+.scr .grid{position:absolute;left:14px;top:136px;display:grid;grid-template-columns:repeat(8,32px);gap:4px}
+.scr .grid i{width:32px;height:32px;border:2px solid #30333c;display:block}
+.scr .grid i.q{border-color:#ffd23f}.scr .grid i.r{border-color:#4a8cff}.scr .grid i.u{border-color:#4fc46a}.scr .grid i.c{border-color:#8c8f96}
+.cap{font-size:13px;color:var(--mute);margin-top:6px}
+.mockctl{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 0}
+</style>
+</head>
+<body>
+
+<header class="band hero"><div class="wrap">
+<p class="small">smashandgrab · build plan · 2026-12-11 · Stage 5, step 3 of 7 · branch <code>stage/05-mothership</code></p>
+<h1>Step 3: launch, result and pause</h1>
+<p class="lede">Step 3 makes the stakes real. <b>What you take into a raid leaves your save at launch</b>, and the result decides what comes back. Extract, and your gun returns to its loadout slot and your unused supplies come back as bits. Die or quit, and the gun, the supplies and the haul are gone. The freebie kit costs nothing to lose, and its gun becomes yours if you get out.</p>
+<p class="lede">Each side is one save write: <span class="save">S2</span> at launch (gun out, bits paid, run flag on) and <span class="save">S3</span> at the result (gun and refund in, keep and recycle stored, run flag off). The rules are pure classes. <code>Main</code> calls them and writes the save, and the raid just takes a kit in and hands a result back.</p>
+<p class="small">DESIGN already settles most of this (Draft 29, §6 and §10, plan answers D2 and D4-D7). Five details are open: they are the calls below. There's no screen to pick a loadout until step 5, and no save slot until step 4, so step 3 runs on a default loadout and writes only in tests (scratch slots).</p>
+</div></header>
+
+<nav class="nav" aria-label="Sections"><a href="#where">Where things go</a><a href="#builds">What it builds</a><a href="#mock">Mockups</a><a href="#push">Pushback</a><a href="#decide">Your calls</a><a href="#build">Commits</a><a href="#tests">Tests and perf</a></nav>
+
+<section class="band" id="where"><div class="wrap">
+<h2>Where things go</h2>
+<p>Each row is something you take in. Each column is a moment in the loop. Green borders mean it comes home, pink means it's lost.</p>
+<div class="flow" role="table" aria-label="Where the gun, supplies and freebie kit are at each moment">
+ <div class="head" role="columnheader"></div><div class="head" role="columnheader">At the mothership</div><div class="head" role="columnheader"><span class="save">S2</span> launch</div><div class="head" role="columnheader">Extract, then <span class="save">S3</span> at pod LAUNCH</div><div class="head" role="columnheader">Death or quit, then <span class="save">S3</span></div>
+
+ <div class="lab" role="rowheader">Your gun</div>
+ <div class="cell"><b>Loadout slot</b><span>equipped from the stash (picker in step 5); outside the stash limit</span></div>
+ <div class="cell"><b>Out</b><span>leaves the loadout slot in the same write as the run flag</span></div>
+ <div class="cell home"><b>Back in its loadout slot</b><span>never takes pod or stash room (D5)</span></div>
+ <div class="cell gone"><b>Lost</b><span>the slot stays empty</span></div>
+
+ <div class="lab" role="rowheader">Supplies</div>
+ <div class="cell"><b>Quartermaster</b><span>100 ammo free; buy more ammo, stims and grenades from the bit pool, up to the caps</span></div>
+ <div class="cell"><b>Paid</b><span>bits leave the pool</span></div>
+ <div class="cell home"><b>Refund</b><span>unused bought supplies come back as bits at the buy price (call D1)</span></div>
+ <div class="cell gone"><b>Lost</b><span>no refund</span></div>
+
+ <div class="lab" role="rowheader">Freebie kit</div>
+ <div class="cell"><b>Always there</b><span>SMG, 150 ammo, 1 stim, 1 grenade; locked, so the quartermaster is closed</span></div>
+ <div class="cell"><b>Free</b><span>nothing leaves the save, but the run flag still goes on</span></div>
+ <div class="cell home"><b>The SMG is yours</b><span>to the loadout slot, or the stash if the slot is taken (call D3)</span></div>
+ <div class="cell"><b>Nothing lost</b><span>only the haul, as always</span></div>
+</div>
+<p class="small">The haul works as it does today: the pod screen sorts it into the stash and the bit pool, and a death loses it. The difference is the write: S3 stores the gun, the refund, the kept slots and the recycled bits together, so the save never holds half a result.</p>
+</div></section>
+
+<section class="band" id="builds" style="background:var(--soft)"><div class="wrap">
+<h2>What step 3 builds</h2>
+<div class="cols">
+<div class="card"><h3>Rules (pure, unit tested)</h3><ul>
+<li><code>Loadout</code>: the launch choice, your gun or the freebie, plus the supply cart.</li>
+<li><code>Quartermaster</code>: the free ammo ration, buying and selling back in lots, the caps, what you can afford, and locked while you have the freebie. Numbers live in a new <code>data/mothership.json</code> (free ration, lot sizes, prices, freebie contents), with a schema, lint and an F3 tab.</li>
+<li><code>LaunchRules</code>: profile plus loadout gives the <code>RunKit</code> the raid starts with, and the profile after S2 (gun out, bits paid, flag on, runs +1).</li>
+<li><code>ResultRules</code>: profile plus kit plus result (plus the pod screen's keep and recycle) gives the profile after S3: the gun and refund in, the stats, the flag off.</li>
+</ul></div>
+<div class="card"><h3>Wiring</h3><ul>
+<li>The raid starts from a <code>RunKit</code> (gun, ammo, stims, grenades) instead of <code>player.json</code>'s starting values when <code>Main</code> drives it. On its own (tests, probes, sandbox) it is unchanged.</li>
+<li><code>RaidResult</code> gains what's left of the kit (ammo, stims, grenades).</li>
+<li><code>Main</code> applies the rules and writes the save at S2 and S3, but only for a slotted profile. Until the title screen (step 4) the session profile has no slot, so nothing is written yet.</li>
+<li>The pod screen gets two lines: the gun going home and the supplies refund (mockup below).</li>
+<li>Run log columns: <code>kit</code> (own or freebie), <code>supplies_bits</code>, <code>refund_bits</code> and <code>slot</code>.</li>
+</ul></div>
+<div class="card"><h3>Pause menu</h3><ul>
+<li><kbd>Esc</kbd> in a raid (the <code>pause</code> action already exists) pauses the game with RESUME and QUIT TO MOTHERSHIP.</li>
+<li>Quitting asks to confirm ("counts as a death") and then ends the run exactly like a death, with cause <code>abandoned</code> (call D4).</li>
+<li>Pause is off once the run is over, and the F3 tuning panel still works (it pauses the same way).</li>
+<li>Its own scene, <code>pause_menu.tscn</code> under the HUD, so <code>RaidLevel</code> only forwards it.</li>
+<li>Cues: <code>ui_select</code> on buttons (brought forward from step 4), <code>run_lost</code> when a quit is confirmed (also used by the title's "Last run lost" notice in step 4). Both are placeholder recipes in <code>tools/</code>, with audio bible and manifest rows.</li>
+</ul></div>
+</div>
+</div></section>
+
+<section class="band" id="mock"><div class="wrap">
+<h2>Mockups</h2>
+<p>Placeholder UI at the game's 16:9 shape, in the style of the pod screen and the hulk picker. Use the buttons to switch the pause mockup between its two states.</p>
+<div class="mocks">
+<div>
+<div class="scr" id="pause" aria-label="Pause menu mockup">
+ <div class="game"></div><div class="dim"></div>
+ <div class="panel" id="pausepanel"></div>
+</div>
+<div class="mockctl"><button type="button" id="mp1" aria-pressed="true">Paused</button><button type="button" id="mp2" aria-pressed="false">Quit confirm</button></div>
+<p class="cap">Esc pauses and Esc again resumes. Up, Down and Enter or a click choose. In the confirm, Esc goes back.</p>
+</div>
+<div>
+<div class="scr" aria-label="Pod screen with the gun and refund lines">
+ <div class="top"><span><b>POD</b> &nbsp;9 / 12 slots</span><span>BITS 148 to the bit pool</span></div>
+ <div class="lines">
+  <div class="line"><span style="color:#4a8cff">RIFLE</span><span>returns to your loadout</span></div>
+  <div class="line"><span>Unused supplies: 150 ammo, 1 stim</span><span style="color:#c9a7ff">+85 bits refund</span></div>
+ </div>
+ <div class="grid"><i class="q"></i><i class="r"></i><i class="u"></i><i class="u"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i></div>
+</div>
+<p class="cap">Two lines under the pod screen's header; the grids sit below them as today. With the freebie, the first line reads "SMG becomes yours (loadout)" or "(stash)". After a death, the end panel's LOST line also names the gun.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="push" style="background:var(--soft)"><div class="wrap">
+<h2>Pushback and risks</h2>
+<div class="cols">
+<div class="card"><h3>Refunds could become a bit faucet</h3><p>If everything left at extraction were refunded, every ammo box found in a raid would sell for bits at the mothership. Refunding only what you bought (D1) closes that. The free ration, the freebie's supplies, anything found and anything bought from a vending machine are never refunded.</p></div>
+<div class="card"><h3>F4 changes the gun in your hands</h3><p>The dev key that cycles guns stays, but what comes home is always the loadout gun, never the one you happen to hold. Otherwise F4 could turn a freebie SMG into a shotgun at home.</p></div>
+<div class="card"><h3>Esc already means something</h3><p>On the pod screen Esc clears a selection, but the pause menu exists only in the raid, so they don't clash. In the raid Esc wasn't used yet. The input map test is updated rather than weakened.</p></div>
+<div class="card"><h3>Nothing persists in this step's playtest</h3><p>There are no slots until the title screen (step 4), so the S2 and S3 writes run only in tests, against scratch slots. In play you'll see the rules (gun lost or kept, refunds, the freebie) within one session, but closing the game still resets everything.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="decide"><div class="wrap">
+<h2>Your calls</h2>
+<p>Each recommended option starts out selected. <span class="chip ask">§10</span> marks the ones that touch save data. Add a note if you want, then press <b>Copy answers</b> and paste the text back to me.</p>
+<div id="decs"></div>
+<button type="button" class="big" id="copy">Copy answers</button> <span class="small" id="copied" role="status"></span>
+<pre class="ans" id="out" aria-label="Your answers"></pre>
+</div></section>
+
+<section class="band" id="build" style="background:var(--soft)"><div class="wrap">
+<h2>Commits</h2>
+<p>One step, four commits, each with its tests. The step ends with every check green and a playable build. The stage's playtest stays at the end of Stage 5.</p>
+<ol class="steps">
+ <li><b>Supplies data and the quartermaster</b><span class="meta"><code>data/mothership.json</code> with <code>MothershipDef</code> (schema, lint, F3 tab), <code>Loadout</code> and <code>Quartermaster</code>. No UI.</span></li>
+ <li><b>Launch and result rules, and the raid's kit</b><span class="meta"><code>RunKit</code>, <code>LaunchRules</code>, <code>ResultRules</code>. The raid starts from a <code>RunKit</code> when driven, and <code>RaidResult</code> carries what's left of it.</span><span class="perf">perf: every raid probe (the raid's setup changes; the per-frame path does not)</span></li>
+ <li><b>The writes</b><span class="meta"><code>Main</code> applies S2 at launch and S3 at pod LAUNCH or on leaving the death panel, through <code>SaveStore</code> for a slotted profile. Also the pod screen's gun and refund lines, the end panel's lost gun, and the run log columns.</span><span class="perf">perf: save probe</span></li>
+ <li><b>Pause menu</b><span class="meta"><code>pause_menu.tscn</code> and <code>PauseMenu</code>, quit as a loss, the cues <code>ui_select</code> and <code>run_lost</code> (placeholders, bible and manifest rows), and screenshots. DESIGN, changelog and NEXT updates.</span></li>
+</ol>
+</div></section>
+
+<section class="band" id="tests"><div class="wrap">
+<h2>Tests and performance</h2>
+<table><thead><tr><th>Test</th><th>Checks</th></tr></thead><tbody>
+<tr><td><code>launch_removes_loadout_in_same_write</code></td><td>Required (§10). After S2 the file has the run flag on, the gun out and the bits paid. A write stopped part way leaves the old save whole, and nothing on disk has one change without the others.</td></tr>
+<tr><td><code>load_with_run_flag_counts_loss</code></td><td>Required. Launch, "close" (drop the session), reload: the gun stays gone, the bits stay paid, the flag clears and <code>lost_at_close</code> goes up.</td></tr>
+<tr><td><code>extract_returns_gun_to_slot</code> · <code>death_loses_gun_and_supplies</code></td><td>Required (death loses everything carried). Also tested for quitting from the pause menu.</td></tr>
+<tr><td><code>freebie_cannot_add</code> · <code>freebie_extract_gun_goes_home</code> · <code>freebie_death_costs_nothing</code></td><td>The freebie kit rules, including the SMG going to the stash, or the claim queue, when the loadout slot is taken (D3).</td></tr>
+<tr><td><code>quartermaster_*</code></td><td>Buying takes bits, can't overspend, stops at the caps, gives the free ration at 0 bits, and selling back refunds; edge cases at 0, at the cap and with exactly enough bits.</td></tr>
+<tr><td><code>refund_*</code></td><td>Only bought supplies come back, at the buy price: found ammo, the free ration and vending buys never do; 0 left refunds 0; a death refunds nothing.</td></tr>
+<tr><td><code>result_*</code></td><td>S3 stores the pod screen's keep and recycle, the gun and the refund in one write; the stats count runs, extractions and deaths; the flag clears.</td></tr>
+<tr><td>e2e <code>raid_starts_from_run_kit</code></td><td>A driven raid starts with the kit's gun, ammo, stims and grenades. A standalone raid still uses <code>player.json</code>.</td></tr>
+<tr><td>e2e <code>pause_*</code></td><td>Esc pauses (oxygen and enemies freeze) and resumes. Quitting needs the confirm, then counts as a death (cause <code>abandoned</code>), and cancelling returns to the menu. There's no pause after the run ends.</td></tr>
+<tr><td>e2e <code>flow_full_loop_*</code></td><td>Through <code>Main</code>: launch with your gun, extract, LAUNCH: the gun is back and the refund paid. Launch, die: the gun is gone. Launch with the freebie, extract: the SMG is yours.</td></tr>
+<tr><td>Cues</td><td><code>ui_select</code> fires on the pause buttons, and <code>run_lost</code> fires on a confirmed quit.</td></tr>
+<tr><td>Screenshots</td><td>The pause menu, the quit confirm, and the pod screen with the gun and refund lines (own gun and freebie), at 1080p and 1440p. I'll look at every image.</td></tr>
+</tbody></table>
+<h3 style="margin-top:22px">Performance</h3>
+<p>Nothing new runs per frame. The raid's setup reads a kit instead of <code>player.json</code>, and pausing stops the tree. I'll rerun every raid probe after commit 2 and the save probe after commit 3 (a write at S3 now carries the result too, still on an action, never per frame).</p>
+</div></section>
+
+<script>
+const decs=[
+ {id:'D1',hard:true,q:'What comes back on extraction',why:'DESIGN says "unused supplies come back as bits at the buy price" but not which supplies count. Ammo boxes, stims and grenades also drop in raids and sell from vending machines.',o:[
+  ['Only what you bought: per kind, the refund is the smaller of what is left and what you bought, at the buy price','Found, free and vending supplies never turn into bits. It counts bought ones as used last, the kindest reading. Recommended.'],
+  ['Everything left, at the buy price','Simple, but every ammo box found becomes about 20 bits at home: a faucet into the pool.'],
+  ['No refunds at all','The strongest sink, but buying stims feels bad. It changes a Draft 29 decision.']]},
+ {id:'D2',q:'Quartermaster lots and prices',why:'Data, so F3 can tune it later. Vending machines sell 60 ammo for 20 bits and stims and grenades for 40.',o:[
+  ['Ammo in lots of 50 for 15 bits (100 free + 5 lots = the 350 cap); stims 40, grenades 40','Slightly cheaper than vending (0.30 against 0.33 bits a round), so planning ahead pays. A full kit (250 ammo, 5 stims, 5 grenades) costs 475 bits. Recommended.'],
+  ['The vending prices exactly: lots of 60 for 20, stims 40, grenades 40','The same price everywhere, but 100 + 60k never lands on 350, so the last lot is cut short at the cap.'],
+  ['Ammo by the round at 1 bit; stims 40, grenades 40','Fine control, but ammo becomes expensive next to vending.']]},
+ {id:'D3',hard:true,q:'The freebie SMG comes home but your loadout slot already holds a gun',why:'D5 puts a returning gun in its loadout slot, outside the limits. With the freebie, your own gun stayed home in that slot.',o:[
+  ['Into the stash, or the claim queue if the stash is full','Never lost and never takes pod room; the claim queue already exists for quest rewards. Recommended.'],
+  ['It takes a pod slot like a find, so you can keep or recycle it on the pod screen','You decide right away, but it can push loot out of a full pod.'],
+  ['It replaces nothing and is left behind','Simplest, but it breaks "its contents become yours".']]},
+ {id:'D4',q:'Quitting from the pause menu',why:'§10 already makes it a loss. This is about how it looks.',o:[
+  ['Confirm, then the usual death panel headed ABANDONED (what you lost), then F to the mothership','Reuses the end panel, and you see what it cost. It counts as a death in the stats (cause "abandoned" in the run log). Recommended.'],
+  ['Confirm, then straight to the mothership','Faster, but the loss happens off screen.'],
+  ['As the first option, but counted in a separate "abandoned" stat','One more save field. Useful only if the title should show it apart from deaths.']]},
+ {id:'D5',q:'What launches until the loadout tab exists (step 5)',why:'Step 3 has the rules but no screen to choose a loadout or buy supplies.',o:[
+  ['Your loadout gun if you have one, else the freebie; supplies are the free ration only','After a freebie extraction the SMG becomes your gun, so the next run risks it with 100 ammo. It shows the stakes straight away. Recommended.'],
+  ['Always the freebie until step 5','Safe, but the rules for your own gun only show up in tests.'],
+  ['As the first option, plus a dev key (F9) on the picker to switch between your gun and the freebie','More control while playtesting; one more dev key to remove later.']]},
+];
+const answers={},notes={};
+const box=document.getElementById('decs');
+for(const d of decs){answers[d.id]=d.o[0][0];notes[d.id]='';const f=document.createElement('fieldset');f.className='dec';
+ f.innerHTML=`<legend>${d.id} ${d.q} ${d.hard?'<span class="chip ask">§10</span>':''}</legend><div class="why">${d.why}</div><div class="opts">${d.o.map((o,i)=>`<label class="opt"><input type="radio" name="${d.id}" value="${o[0].replace(/"/g,'&quot;')}" ${i===0?'checked':''}><b>${o[0]}</b><span>${o[1]}</span></label>`).join('')}</div><input class="note" type="text" placeholder="Note (optional)" aria-label="Note for ${d.id}">`;
+ f.addEventListener('change',e=>{if(e.target.type==='radio')answers[d.id]=e.target.value;write()});
+ f.querySelector('.note').addEventListener('input',e=>{notes[d.id]=e.target.value;write()});
+ box.appendChild(f)}
+function write(){document.getElementById('out').textContent='Stage 5 step 3 answers:\n'+decs.map(d=>`${d.id} ${d.q}: ${answers[d.id]}${notes[d.id]?' (note: '+notes[d.id]+')':''}`).join('\n')}
+write();
+document.getElementById('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(document.getElementById('out').textContent);document.getElementById('copied').textContent='Copied'}catch(err){document.getElementById('copied').textContent='Select the text below and copy it'}});
+
+const views={
+ paused:'<h4>PAUSED</h4><span class="btn on">RESUME [Esc]</span><span class="btn">QUIT TO MOTHERSHIP</span><div class="warn" style="margin-top:10px;color:#a29e95">oxygen and the swarm are frozen</div>',
+ confirm:'<h4>QUIT THIS RUN?</h4><div class="warn">This counts as a death. You lose your RIFLE,<br>your supplies and everything you carry.</div><span class="btn bad">QUIT, IT\'S LOST [Enter]</span><span class="btn on">BACK [Esc]</span>'};
+function show(v){document.getElementById('pausepanel').innerHTML=views[v];
+ document.getElementById('mp1').setAttribute('aria-pressed',v==='paused');document.getElementById('mp2').setAttribute('aria-pressed',v==='confirm')}
+document.getElementById('mp1').addEventListener('click',()=>show('paused'));
+document.getElementById('mp2').addEventListener('click',()=>show('confirm'));
+show('paused');
+</script>
+</body>
+</html>
