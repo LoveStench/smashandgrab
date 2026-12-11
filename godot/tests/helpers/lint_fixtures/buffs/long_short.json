@@ -1,0 +1,8 @@
+{
+	"id": "long_short",
+	"name": "Fixture",
+	"short": "TOOLONGNAME",
+	"stat": "damage",
+	"amount": 0.1,
+	"colour": "e85d5d"
+}

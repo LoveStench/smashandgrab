@@ -1,0 +1,8 @@
+{
+	"id": "max_health_up",
+	"name": "Max health",
+	"short": "HEALTH",
+	"stat": "max_health",
+	"amount": 15,
+	"colour": "5ee05e"
+}

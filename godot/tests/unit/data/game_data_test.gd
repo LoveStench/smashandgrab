@@ -190,3 +190,62 @@ func test_game_data_every_item_has_flavour() -> void:
 	for path: String in DirAccess.get_files_at("res://data/items"):
 		var def: ItemDef = GameData.catalog().item(path.get_basename())
 		assert_str(def.flavour).override_failure_message(path).is_not_empty()
+
+
+## Stage 6: the entry's content loads and hangs together.
+func test_game_data_entry_foes_are_the_four_hulk_creatures() -> void:
+	var ids: Array[String] = []
+	for foe: EntryFoeDef in GameData.entry_foes():
+		ids.append(foe.id)
+	assert_array(ids).is_equal(["brood_mother", "drifter", "gullet", "spore_pod"])
+
+
+func test_game_data_entry_foes_draw_from_raid_creature_atlases() -> void:
+	for foe: EntryFoeDef in GameData.entry_foes():
+		assert_bool(FileAccess.file_exists("res://data/enemies/%s.json" % foe.sprite)) \
+				.override_failure_message(foe.id).is_true()
+
+
+func test_game_data_buffs_cover_the_six_starter_stats() -> void:
+	var stats: Array[String] = []
+	for buff: BuffDef in GameData.buffs():
+		stats.append(buff.stat)
+	stats.sort()
+	var expected: Array[String] = BuffDef.STATS.duplicate()
+	expected.sort()
+	assert_array(stats).is_equal(expected)
+
+
+func test_game_data_entry_waves_fit_inside_the_shmup() -> void:
+	var length: float = GameData.entry().shmup_seconds
+	for spawn: EntrySpawn in GameData.entry_waves().spawns(0.0, 1):
+		assert_float(spawn.at).is_less(length)
+
+
+func test_game_data_entry_waves_have_set_carriers() -> void:
+	var carriers: int = 0
+	for spawn: EntrySpawn in GameData.entry_waves().spawns(0.0, 1):
+		if spawn.carrier:
+			carriers += 1
+	assert_int(carriers).is_greater_equal(GameData.entry().buff_slots)
+
+
+func test_game_data_entry_cues_are_all_in_the_cue_table() -> void:
+	var cues: Dictionary[String, CueDef] = CueDef.load_all()
+	for id: String in [
+		"entry_spread",
+		"entry_laser",
+		"entry_foe_hit",
+		"entry_foe_pop",
+		"entry_foe_shot",
+		"defence_pulse",
+		"ship_hit",
+		"buff_lost",
+		"power_up",
+		"buff_replaced",
+		"entry_flight",
+		"insertion_warning",
+		"hull_impact",
+		"insertion_land",
+	]:
+		assert_bool(cues.has(id)).override_failure_message(id).is_true()

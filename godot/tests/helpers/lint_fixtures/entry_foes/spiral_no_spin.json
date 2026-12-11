@@ -1,0 +1,15 @@
+{
+	"id": "spiral_no_spin",
+	"name": "Fixture",
+	"sprite": "bad_field",
+	"health": 10,
+	"radius": 8,
+	"speed": 50,
+	"pattern": "spiral",
+	"bullets": 2,
+	"spread_degrees": 0,
+	"bullet_speed": 100,
+	"fire_every": 1,
+	"first_shot": 0.5,
+	"power_up_chance": 0
+}

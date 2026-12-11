@@ -1,0 +1,8 @@
+{
+	"id": "move_speed_up",
+	"name": "Move speed",
+	"short": "SPEED",
+	"stat": "move_speed",
+	"amount": 0.08,
+	"colour": "4fc4e8"
+}

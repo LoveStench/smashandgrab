@@ -1,0 +1,8 @@
+{
+	"id": "damage_up",
+	"name": "Damage",
+	"short": "DMG",
+	"stat": "damage",
+	"amount": 0.1,
+	"colour": "e85d5d"
+}

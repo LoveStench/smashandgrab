@@ -16,6 +16,8 @@ const FOLDER_SCHEMAS := {
 	"biomes": BiomeDef.SCHEMA,
 	"quests": QuestDef.SCHEMA,
 	"npcs": NpcDef.SCHEMA,
+	"entry_foes": EntryFoeDef.SCHEMA,
+	"buffs": BuffDef.SCHEMA,
 }
 
 
@@ -58,6 +60,11 @@ static func _lint_file(root: String, path: String, errors: PackedStringArray) ->
 	elif relative == "mothership.json":
 		_add(errors, path, DataSchema.validate(data, MothershipDef.SCHEMA))
 		_check_mothership(root, path, data, errors)
+	elif relative == "entry.json":
+		_add(errors, path, DataSchema.validate(data, EntryDef.SCHEMA))
+	elif relative == "entry_waves.json":
+		_add(errors, path, DataSchema.validate(data, EntryWaves.SCHEMA))
+		_add(errors, path, EntryWaves.cross_check(data, _ids(root, "entry_foes")))
 	elif relative == "crafting.json":
 		_add(errors, path, DataSchema.validate(data, ItemCatalog.CRAFTING_SCHEMA))
 	elif relative == "cues.json":
@@ -93,6 +100,11 @@ static func _lint_file(root: String, path: String, errors: PackedStringArray) ->
 		elif folder == "quests":
 			_check_quest_item(root, path, data, errors)
 			_check_quest_reward(root, path, data, errors)
+		elif folder == "entry_foes":
+			_add(errors, path, EntryFoeDef.cross_check(data))
+			_check_foe_sprite(root, path, data, errors)
+		elif folder == "buffs":
+			_add(errors, path, BuffDef.cross_check(data))
 		if data.get("id", "") != relative.get_file().get_basename():
 			errors.append("%s: id '%s' must match the file name" % [path, data.get("id", "")])
 	else:
@@ -269,6 +281,30 @@ static func _check_quest_reward(
 		and not FileAccess.file_exists(root.path_join("npcs").path_join("%s.json" % giver))
 	):
 		errors.append("%s: giver '%s' has no npc file" % [path, giver])
+
+
+## An entry foe is drawn from a raid creature's atlas: that creature must exist.
+static func _check_foe_sprite(
+	root: String,
+	path: String,
+	data: Dictionary,
+	errors: PackedStringArray,
+) -> void:
+	var sprite: String = str(data.get("sprite", ""))
+	if (
+		not sprite.is_empty()
+		and not FileAccess.file_exists(root.path_join("enemies/%s.json" % sprite))
+	):
+		errors.append("%s: sprite '%s' has no file in enemies" % [path, sprite])
+
+
+## The ids (file names less .json) in `root`/`folder`.
+static func _ids(root: String, folder: String) -> PackedStringArray:
+	var ids := PackedStringArray()
+	for file: String in DirAccess.get_files_at(root.path_join(folder)):
+		if file.get_extension() == "json":
+			ids.append(file.get_basename())
+	return ids
 
 
 static func _lint_cues(path: String, data: Dictionary, errors: PackedStringArray) -> void:

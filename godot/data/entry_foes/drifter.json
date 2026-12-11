@@ -1,0 +1,15 @@
+{
+	"id": "drifter",
+	"name": "Void drifter",
+	"sprite": "drifter",
+	"health": 18,
+	"radius": 10,
+	"speed": 110,
+	"pattern": "aimed",
+	"bullets": 1,
+	"spread_degrees": 0,
+	"bullet_speed": 150,
+	"fire_every": 1.4,
+	"first_shot": 0.6,
+	"power_up_chance": 0.06
+}

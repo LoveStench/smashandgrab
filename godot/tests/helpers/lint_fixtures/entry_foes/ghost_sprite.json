@@ -1,0 +1,15 @@
+{
+	"id": "ghost_sprite",
+	"name": "Fixture",
+	"sprite": "phantom",
+	"health": 10,
+	"radius": 8,
+	"speed": 50,
+	"pattern": "aimed",
+	"bullets": 2,
+	"spread_degrees": 0,
+	"bullet_speed": 100,
+	"fire_every": 1,
+	"first_shot": 0.5,
+	"power_up_chance": 0
+}
