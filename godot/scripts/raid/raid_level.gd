@@ -167,6 +167,8 @@ var _dev_weapons: Array[WeaponDef] = []
 ## a death empties the haul).
 var _haul_at_end: RaidHaul
 var pod_def: PodDef = GameData.pod()
+## Quartermaster and freebie numbers (Main shares its own; F3 tunes them).
+var mothership_def: MothershipDef = GameData.mothership()
 var _finished_sent: bool = false
 var _vent_view: VentView
 var _bit_door_view: BitDoorView
@@ -555,6 +557,7 @@ func _add_tuning_sources() -> void:
 	tuning.add_source("Feel", "feel.json", feel, FeelDef.SCHEMA)
 	tuning.add_source("Loot", "loot_rules.json", loot.rules, LootRulesDef.SCHEMA)
 	tuning.add_source("Pod", "pod.json", pod_def, PodDef.SCHEMA)
+	tuning.add_source("Mothership", "mothership.json", mothership_def, MothershipDef.SCHEMA)
 	tuning.add_source("Generator", "generator.json", Session.level_content().gen, GenDef.SCHEMA)
 	tuning.add_source("Player", "player.json", player.state.def, PlayerDef.SCHEMA)
 	for id: String in CREATURES:

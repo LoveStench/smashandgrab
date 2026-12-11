@@ -218,3 +218,23 @@ func test_lint_quest_item_not_a_story_item_is_reported() -> void:
 
 func test_lint_implemented_biome_without_chunks_is_reported() -> void:
 	assert_str(_fixture_errors()).contains("biome 'odd_biome' has no a four-door pod chunk")
+
+
+func test_lint_mothership_freebie_gun_with_no_weapon_is_reported() -> void:
+	var errors := PackedStringArray()
+	DataLint._check_mothership(
+		"res://data",
+		"mothership.json",
+		{ "freebie_weapon": "laser" },
+		errors,
+	)
+	assert_str("\n".join(errors)).contains("freebie_weapon 'laser' has no file")
+
+
+func test_lint_mothership_real_freebie_gun_passes() -> void:
+	var errors := PackedStringArray()
+	var data: Dictionary = JSON.parse_string(
+		FileAccess.get_file_as_string("res://data/mothership.json")
+	)
+	DataLint._check_mothership("res://data", "mothership.json", data, errors)
+	assert_array(Array(errors)).is_empty()

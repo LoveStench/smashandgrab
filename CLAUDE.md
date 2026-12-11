@@ -104,4 +104,4 @@ A pre-commit hook (`.githooks/pre-commit`) runs GDScript Formatter on staged `.g
 - After finishing, summarise what changed, which files were touched, and the tests added.
 
 ## Status
-Design draft 29. Stages 0, 1, 2a, 2b, 3, 3b and 4 merged (tags `stage-00` to `stage-04`; 3, 3b and 4 signed off 2026-12-11 after the Stage 4 playtest fixes). Next: Stage 5 (mothership) on `stage/05-mothership`, cut from `main`; plan `docs/plans/stage-05-plan.html` (answers in Draft 29). Keep this section to a few lines; milestone history goes in `docs/changelog.md`.
+Design draft 30. Stages 0, 1, 2a, 2b, 3, 3b and 4 merged (tags `stage-00` to `stage-04`; 3, 3b and 4 signed off 2026-12-11 after the Stage 4 playtest fixes). Next: Stage 5 (mothership) on `stage/05-mothership`, cut from `main`; plan `docs/plans/stage-05-plan.html` (answers in Draft 29). Keep this section to a few lines; milestone history goes in `docs/changelog.md`.

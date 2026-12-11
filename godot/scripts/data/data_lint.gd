@@ -54,6 +54,9 @@ static func _lint_file(root: String, path: String, errors: PackedStringArray) ->
 		_add(errors, path, GenDef.cross_check(data))
 	elif relative == "pod.json":
 		_add(errors, path, DataSchema.validate(data, PodDef.SCHEMA))
+	elif relative == "mothership.json":
+		_add(errors, path, DataSchema.validate(data, MothershipDef.SCHEMA))
+		_check_mothership(root, path, data, errors)
 	elif relative == "crafting.json":
 		_add(errors, path, DataSchema.validate(data, ItemCatalog.CRAFTING_SCHEMA))
 	elif relative == "cues.json":
@@ -98,6 +101,26 @@ static func _check_player_refs(
 		var target: String = root.path_join(refs[field]).path_join("%s.json" % data.get(field, ""))
 		if not FileAccess.file_exists(target):
 			errors.append("%s: %s '%s' has no file %s" % [path, field, data.get(field, ""), target])
+
+
+## The freebie gun must be a weapon with an item, and its kit must fit the
+## player's caps.
+static func _check_mothership(
+	root: String,
+	path: String,
+	data: Dictionary,
+	errors: PackedStringArray,
+) -> void:
+	var gun: String = str(data.get("freebie_weapon", ""))
+	for folder: String in ["weapons", "items"]:
+		var target: String = root.path_join(folder).path_join("%s.json" % gun)
+		if not FileAccess.file_exists(target):
+			errors.append("%s: freebie_weapon '%s' has no file %s" % [path, gun, target])
+	var player: Variant = JSON.parse_string(
+		FileAccess.get_file_as_string(root.path_join("player.json"))
+	)
+	if player is Dictionary:
+		_add(errors, path, MothershipDef.cross_check(data, player))
 
 
 ## The starting ammo must fit in the ammo cap.

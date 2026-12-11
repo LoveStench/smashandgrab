@@ -135,3 +135,35 @@ func test_game_data_prismatic_rolls_are_under_two_percent() -> void:
 		assert_float(LootRoller.share_at_least(table, 100.0, Rarity.PRISMATIC)) \
 				.override_failure_message(id) \
 				.is_less(0.02)
+
+
+## Draft 30: the quartermaster and freebie numbers.
+func test_game_data_mothership_matches_draft_30() -> void:
+	var def: MothershipDef = GameData.mothership()
+	assert_array(
+		[def.free_ammo, def.ammo_lot, def.ammo_lot_price, def.stim_price, def.grenade_price]
+	).is_equal([100, 50, 15, 40, 40])
+	assert_array([def.freebie_weapon, def.freebie_ammo, def.freebie_stims, def.freebie_grenades]).is_equal(
+		["smg", 150, 1, 1]
+	)
+
+
+func test_game_data_free_ration_plus_five_lots_fills_the_ammo_cap() -> void:
+	var def: MothershipDef = GameData.mothership()
+	assert_int(def.free_ammo + 5 * def.ammo_lot).is_equal(GameData.player().ammo_cap)
+
+
+func test_mothership_cross_check_freebie_over_a_cap() -> void:
+	var problems: PackedStringArray = MothershipDef.cross_check(
+		{ "freebie_ammo": 400, "freebie_stims": 1, "freebie_grenades": 9, "free_ammo": 100 },
+		{ "ammo_cap": 350, "stim_cap": 5, "grenade_cap": 5 },
+	)
+	assert_int(problems.size()).is_equal(2)
+
+
+func test_mothership_cross_check_clean_data_passes() -> void:
+	var problems: PackedStringArray = MothershipDef.cross_check(
+		{ "freebie_ammo": 150, "freebie_stims": 1, "freebie_grenades": 1, "free_ammo": 100 },
+		{ "ammo_cap": 350, "stim_cap": 5, "grenade_cap": 5 },
+	)
+	assert_int(problems.size()).is_equal(0)

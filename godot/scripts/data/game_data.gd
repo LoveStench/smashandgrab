@@ -80,6 +80,10 @@ static func pod() -> PodDef:
 	return PodDef.from_dict(load_checked("pod.json", PodDef.SCHEMA))
 
 
+static func mothership() -> MothershipDef:
+	return MothershipDef.from_dict(load_checked("mothership.json", MothershipDef.SCHEMA))
+
+
 static func feel() -> FeelDef:
 	return FeelDef.from_dict(load_checked("feel.json", FeelDef.SCHEMA))
 
