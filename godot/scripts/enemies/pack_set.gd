@@ -1,20 +1,22 @@
 class_name PackSet
 extends RefCounted
-## Roaming packs: sleeping groups that patrol back and forth between their
-## start and a waypoint, cheaply (straight moves with wall collision, no
-## field). When any member wakes (agro range, hurt) the whole pack is
+## Roaming packs: sleeping groups that patrol back and forth along a route
+## from their start to a waypoint, cheaply (straight moves between the
+## route's corners with wall collision, no field; the route is found once by
+## PatrolRoute). When any member wakes (agro range, hurt) the whole pack is
 ## alerted: every member wakes and the caller wakes nests within the alert
 ## radius. Members are tracked by stable swarm id.
 
 const ARRIVE := 24.0
 
-## Per pack: member ids, its two patrol points, which one it walks to, alerted.
+## Per pack: member ids, its route (start, corners, waypoint), alerted.
 var members: Array[PackedInt32Array] = []
 var routes: Array[PackedVector2Array] = []
 var alerts := PackedVector2Array() ## Where packs were alerted this step (caller clears).
 
 var _offsets: Array[PackedVector2Array] = [] ## Each member's place in the formation.
-var _target := PackedInt32Array()
+var _target := PackedInt32Array() ## The route point the pack walks to.
+var _way := PackedInt32Array() ## +1 out to the waypoint, -1 back.
 var _alerted := PackedByteArray()
 
 
@@ -26,10 +28,20 @@ func add(
 	start: Vector2,
 	waypoint: Vector2,
 ) -> int:
+	return add_route(member_ids, offsets, PackedVector2Array([start, waypoint]))
+
+
+## Adds a pack walking `route` (from PatrolRoute.find; one point: it stays).
+func add_route(
+	member_ids: PackedInt32Array,
+	offsets: PackedVector2Array,
+	route: PackedVector2Array,
+) -> int:
 	members.append(member_ids)
 	_offsets.append(offsets)
-	routes.append(PackedVector2Array([start, waypoint]))
-	_target.append(1)
+	routes.append(route)
+	_target.append(mini(1, route.size() - 1))
+	_way.append(1)
 	_alerted.append(0)
 	return members.size() - 1
 
@@ -88,6 +100,8 @@ func _patrol(
 	indices: PackedInt32Array,
 	distance: float,
 ) -> void:
+	if routes[p].size() < 2:
+		return
 	var goal: Vector2 = routes[p][_target[p]]
 	var arrived: bool = false
 	for k: int in indices.size():
@@ -95,7 +109,10 @@ func _patrol(
 		if i < 0:
 			continue
 		var pos: Vector2 = swarm.positions[i]
-		var to_goal: Vector2 = goal + _offsets[p][k] - pos
+		var spot: Vector2 = goal + _offsets[p][k]
+		if grid.blocks(RoomGrid.world_to_cell(spot), true):
+			spot = goal
+		var to_goal: Vector2 = spot - pos
 		if to_goal.length() <= ARRIVE:
 			arrived = true
 			continue
@@ -103,4 +120,13 @@ func _patrol(
 		swarm.positions[i] = GridMover.move(grid, pos, step, swarm.radius_of(i))
 		swarm.facings[i] = step.angle()
 	if arrived:
-		_target[p] = 1 - _target[p]
+		_next_point(p)
+
+
+## On to the next route point, turning round at either end.
+func _next_point(p: int) -> void:
+	var next: int = _target[p] + _way[p]
+	if next < 0 or next >= routes[p].size():
+		_way[p] = -_way[p]
+		next = _target[p] + _way[p]
+	_target[p] = next

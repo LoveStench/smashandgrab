@@ -541,7 +541,12 @@ func _place_packs() -> void:
 			if i >= 0:
 				ids.append(swarm.ids[i])
 				offsets.append(offset)
-		director.packs.add(ids, offsets, start, layout.waypoint_for(start))
+		var radius: float = swarm.def_of_type(type).radius
+		director.packs.add_route(
+			ids,
+			offsets,
+			PatrolRoute.find(grid, start, layout.waypoint_for(start), radius),
+		)
 	swarm.reindex()
 
 

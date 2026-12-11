@@ -70,3 +70,31 @@ func test_move_walker_stops_at_gap_flyer_crosses() -> void:
 	var flyer: Vector2 = GridMover.move(grid, start, Vector2(20, 0), 8.0, false)
 	assert_float(walker.x).is_less_equal(64.0 - 8.0)
 	assert_float(flyer.x).is_equal_approx(68.0, 0.001)
+
+
+## Bug (playtest 2026-12-11, bugs/ screenshot): enemies stood on gaps. Knocks
+## add up (eight shotgun pellets, half-rate ticks), and a step over a tile
+## jumped past the gap's near edge into it.
+func test_move_big_step_never_lands_in_a_gap() -> void:
+	var grid := RoomGrid.from_rows(
+		PackedStringArray(["#########", "#..~~...#", "#..~~...#", "#########"])
+	)
+	for amount: float in [20.0, 40.0, 60.0, 90.0]:
+		var to: Vector2 = GridMover.move(grid, Vector2(80, 48), Vector2(amount, 0), 8.0)
+		assert_float(to.x).override_failure_message("step %s" % amount).is_less_equal(
+			96.0 - 8.0 + 0.02
+		)
+
+
+func test_move_big_step_never_crosses_a_wall() -> void:
+	var grid := RoomGrid.from_rows(PackedStringArray(["#######", "#..#..#", "#..#..#", "#######"]))
+	var to: Vector2 = GridMover.move(grid, Vector2(80, 48), Vector2(70, 0), 8.0)
+	assert_float(to.x).is_less_equal(96.0 - 8.0 + 0.02)
+
+
+func test_move_big_step_in_open_space_moves_fully() -> void:
+	var grid := RoomGrid.from_rows(
+		PackedStringArray(["##########", "#........#", "#........#", "##########"])
+	)
+	var to: Vector2 = GridMover.move(grid, Vector2(48, 48), Vector2(100, 10), 8.0)
+	assert_vector(to).is_equal_approx(Vector2(148, 58), Vector2(0.01, 0.01))

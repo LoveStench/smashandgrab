@@ -94,3 +94,44 @@ func test_pack_all_dead_does_not_crash_or_alert() -> void:
 	_swarm.count = 0
 	_run(1.0)
 	assert_bool(_packs.is_alerted(pack)).is_false()
+
+
+## Playtest bug 2026-12-11: a pack whose turn point is behind a wall walked
+## into the wall and stayed there. It follows its route round now.
+func test_pack_route_round_a_wall_reaches_the_waypoint() -> void:
+	var grid := RoomGrid.from_rows(
+		PackedStringArray(
+			[
+				"############",
+				"#....#.....#",
+				"#....#.....#",
+				"#..........#",
+				"#..........#",
+				"############",
+			]
+		)
+	)
+	var start := Vector2(64, 64)
+	var goal := Vector2(288, 64)
+	var a: int = _swarm.spawn(start, 0, false)
+	_packs.add_route(
+		PackedInt32Array([_swarm.ids[a]]),
+		PackedVector2Array([Vector2.ZERO]),
+		PatrolRoute.find(grid, start, goal, 10.0),
+	)
+	var nearest: float = INF
+	for k: int in 60 * 12:
+		_packs.step(_swarm, grid, TICK, 60.0)
+		nearest = minf(nearest, _swarm.positions[a].distance_to(goal))
+	assert_float(nearest).is_less_equal(PackSet.ARRIVE)
+
+
+func test_pack_route_of_one_point_stays_put() -> void:
+	var a: int = _swarm.spawn(Vector2(100, 192), 0, false)
+	_packs.add_route(
+		PackedInt32Array([_swarm.ids[a]]),
+		PackedVector2Array([Vector2.ZERO]),
+		PackedVector2Array([Vector2(100, 192)]),
+	)
+	_run(2.0)
+	assert_vector(_swarm.positions[a]).is_equal(Vector2(100, 192))
