@@ -8,6 +8,11 @@
 	"contact_guard_seconds": 0.35,
 	"primary_weapon": "rifle",
 	"sidearm": "revolver",
-	"starting_ammo": 450,
-	"melee": "punch"
+	"starting_ammo": 350,
+	"ammo_cap": 350,
+	"melee": "punch",
+	"stim_cap": 5,
+	"grenade_cap": 5,
+	"starting_stims": 2,
+	"starting_grenades": 2
 }

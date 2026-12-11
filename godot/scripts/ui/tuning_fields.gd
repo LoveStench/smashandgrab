@@ -50,16 +50,25 @@ static func apply(def: Object, field: String, rule: Dictionary, value: float) ->
 		def.set(field, value)
 
 
-## The original JSON with its numeric fields replaced by the def's values.
-## Whole numbers are written as ints so files stay tidy.
+## The original JSON with the numeric fields whose value changed replaced by
+## the def's values (whole numbers written as ints). Untouched fields keep
+## exactly what the file had, so an untouched file compares equal and is not
+## rewritten (a 1.0 read from JSON is not the int 1).
 static func save_dict(original: Dictionary, def: Object, schema: Dictionary) -> Dictionary:
 	var out: Dictionary = original.duplicate()
 	for field: String in numeric_fields(schema):
 		if not out.has(field):
 			continue
 		var value: float = snappedf(float(def.get(field)), 0.0001)
+		if _same_number(out[field], value):
+			continue
 		out[field] = int(value) if value == floorf(value) else value
 	return out
+
+
+static func _same_number(written: Variant, value: float) -> bool:
+	var numeric: bool = typeof(written) == TYPE_FLOAT or typeof(written) == TYPE_INT
+	return numeric and is_equal_approx(snappedf(float(written), 0.0001), value)
 
 
 ## Validates and writes `data` to a JSON file. Returns "" or the problem.

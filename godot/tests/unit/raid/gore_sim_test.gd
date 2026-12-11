@@ -305,3 +305,18 @@ func test_gore_shared_burst_still_reports_its_landing() -> void:
 	gore.burst(Vector2(400, 300), Vector2.RIGHT, 0, 0, 1)
 	_run(gore, 20)
 	assert_int(gore.landings.size()).is_equal(1)
+
+
+func test_gore_debris_throws_chunks_without_blood() -> void:
+	var gore := GoreSim.new(_feel(), 64, 256)
+	gore.debris(Vector2(400, 300), Vector2.RIGHT, 6, 9)
+	assert_int(gore.gib_count).is_equal(6)
+	assert_int(gore.gib_sources[5]).is_equal(9)
+	assert_int(gore.droplet_count).is_equal(0)
+	assert_int(gore.stain_count()).is_equal(0)
+
+
+func test_gore_debris_zero_chunks_throws_none() -> void:
+	var gore := GoreSim.new(_feel(), 64, 256)
+	gore.debris(Vector2(400, 300), Vector2.ZERO, 0, 9)
+	assert_int(gore.gib_count).is_equal(0)

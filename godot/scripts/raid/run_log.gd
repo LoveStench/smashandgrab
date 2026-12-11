@@ -1,8 +1,12 @@
 class_name RunLog
 extends RefCounted
 ## Dev-only run log for balancing: one CSV row per finished raid (outcome,
-## death cause, threat at the end, oxygen left, loot value, run length,
-## kills). Appends; writes the header when the file is new.
+## death cause, threat at the end, oxygen left, loot value carried out (0 on
+## death) and lost (on death), run length,
+## kills, ammo spent, found (pickups and purchases) and left, bits spent at
+## vending machines). Appends; writes the header when the
+## file is new. A file with an older header is renamed aside (run_log_old_*)
+## and a new one started, so columns never misalign.
 
 const PATH := "user://run_log.csv"
 const COLUMNS: Array[String] = [
@@ -12,13 +16,19 @@ const COLUMNS: Array[String] = [
 	"threat_pct",
 	"oxygen_left_s",
 	"loot_value",
+	"loot_lost",
 	"run_s",
 	"kills",
+	"ammo_spent",
+	"ammo_found",
+	"ammo_left",
+	"bits_spent",
 ]
 
 
 ## Appends `row` (keys from COLUMNS; missing ones are blank). Returns OK or an error.
 static func append(row: Dictionary, path: String = PATH) -> Error:
+	_set_aside_if_old(path)
 	var is_new: bool = not FileAccess.file_exists(path)
 	var file: FileAccess = FileAccess.open(
 		path,
@@ -35,3 +45,21 @@ static func append(row: Dictionary, path: String = PATH) -> Error:
 	file.store_line(",".join(cells))
 	file.close()
 	return OK
+
+
+## Renames `path` aside if its header is not the current one.
+static func _set_aside_if_old(path: String) -> void:
+	if not FileAccess.file_exists(path):
+		return
+	var file: FileAccess = FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		return
+	var header: String = file.get_line()
+	file.close()
+	if header == ",".join(COLUMNS):
+		return
+	var aside: String = "%s_old_%d.csv" % [path.get_basename(), Time.get_unix_time_from_system()]
+	DirAccess.rename_absolute(
+		ProjectSettings.globalize_path(path),
+		ProjectSettings.globalize_path(aside),
+	)

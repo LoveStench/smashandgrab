@@ -11,5 +11,14 @@
 	"pickup_reach": 12,
 	"ground_cap": 500,
 	"merge_radius": 16,
-	"bits_chips_max": 3
+	"grain_cap": 1500,
+	"grain_hues": 12,
+	"grain_size": 4,
+	"grain_saturation": 0.55,
+	"grain_cycle_seconds": 3.0,
+	"grain_twinkle_period": 6.0,
+	"grain_twinkle_seconds": 0,
+	"grain_speed_scale": 1.3,
+	"grain_fold_pixels": 8,
+	"burst_wave_interval": 0.2
 }

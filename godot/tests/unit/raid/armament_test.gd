@@ -90,3 +90,91 @@ func test_armament_set_primary_null_is_ignored() -> void:
 	var armament := Armament.new(first, TestDefs.weapon({ "id": "side", "ammo_per_shot": 0 }), 50)
 	armament.set_primary(null)
 	assert_object(armament.primary).is_same(first)
+
+
+func test_armament_counts_rounds_spent_and_found() -> void:
+	var armament: Armament = _armament(5)
+	armament.try_fire()
+	armament.tick(1.0)
+	armament.try_fire()
+	armament.add_ammo(60)
+	assert_int(armament.ammo_spent).is_equal(2)
+	assert_int(armament.ammo_found).is_equal(60)
+
+
+func test_armament_infinite_and_sidearm_count_nothing_spent() -> void:
+	var armament: Armament = _armament(0)
+	armament.try_fire()
+	assert_int(armament.ammo_spent).is_equal(0)
+	armament.infinite = true
+	armament.add_ammo(1)
+	armament.tick(1.0)
+	armament.try_fire()
+	assert_int(armament.ammo_spent).is_equal(0)
+
+
+func test_armament_negative_add_counts_nothing_found() -> void:
+	var armament: Armament = _armament(5)
+	armament.add_ammo(-10)
+	assert_int(armament.ammo_found).is_equal(0)
+
+
+func test_armament_reset_restores_pool_and_clears_counters() -> void:
+	var armament: Armament = _armament(5)
+	armament.try_fire()
+	armament.add_ammo(60)
+	armament.reset(450)
+	assert_int(armament.ammo).is_equal(450)
+	assert_int(armament.ammo_spent + armament.ammo_found).is_equal(0)
+
+
+func _capped(ammo: int, cap: int) -> Armament:
+	return Armament.new(
+		TestDefs.weapon({ "id": "main", "fire_rate": 10.0 }),
+		TestDefs.weapon({ "id": "side", "ammo_per_shot": 0, "fire_rate": 2.0 }),
+		ammo,
+		cap,
+	)
+
+
+func test_armament_add_ammo_stops_at_the_cap() -> void:
+	var armament: Armament = _capped(300, 350)
+	armament.add_ammo(60)
+	assert_int(armament.ammo).is_equal(350)
+
+
+func test_armament_add_ammo_counts_only_rounds_that_fit() -> void:
+	var armament: Armament = _capped(320, 350)
+	armament.add_ammo(60)
+	assert_int(armament.ammo_found).is_equal(30)
+
+
+func test_armament_add_ammo_when_full_adds_and_counts_nothing() -> void:
+	var armament: Armament = _capped(350, 350)
+	armament.add_ammo(60)
+	assert_int(armament.ammo).is_equal(350)
+	assert_int(armament.ammo_found).is_equal(0)
+
+
+func test_armament_starting_ammo_above_the_cap_is_clamped() -> void:
+	assert_int(_capped(450, 350).ammo).is_equal(350)
+
+
+func test_armament_reset_above_the_cap_is_clamped() -> void:
+	var armament: Armament = _capped(10, 350)
+	armament.reset(450)
+	assert_int(armament.ammo).is_equal(350)
+
+
+func test_armament_is_full_only_at_the_cap() -> void:
+	var armament: Armament = _capped(350, 350)
+	assert_bool(armament.is_full()).is_true()
+	armament.try_fire()
+	assert_bool(armament.is_full()).is_false()
+
+
+func test_armament_zero_cap_is_never_full_and_unlimited() -> void:
+	var armament: Armament = _capped(10, 0)
+	armament.add_ammo(5000)
+	assert_int(armament.ammo).is_equal(5010)
+	assert_bool(armament.is_full()).is_false()

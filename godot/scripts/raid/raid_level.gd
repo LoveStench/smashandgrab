@@ -94,8 +94,8 @@ const DEV_PRIMARIES: Array[String] = ["rifle", "smg", "shotgun"]
 
 @export var rng_seed: int = 1
 @export var invulnerable: bool = false
-## The test level fires forever until ammo drops exist (Stage 3).
-@export var infinite_ammo: bool = true
+## Ammo is finite (Draft 20, D4); true only for debugging.
+@export var infinite_ammo: bool = false
 @export var place_sleepers: bool = true
 ## Awake mixed enemies kept topped up (debug and perf probe); 0 = off.
 @export var debug_population: int = 0
@@ -115,11 +115,15 @@ var projectiles: ProjectileSim
 var shots: EnemyShotSim
 var director: CreatureDirector
 var bulkheads: Bulkheads
+var containers: Containers
 var run: RaidRun
 var feel: FeelDef
 var gore: GoreSim
 var loot: RaidLoot
 var consumables: Consumables
+## Stims and grenades (Q and G); consumables is its carried counts.
+var kit: RaidKit
+var vending: Vending
 var sim_usec: int = 0
 var frame_sim_usec: int = 0
 var view_usec: int = 0
@@ -135,8 +139,9 @@ var _toggle_requested: bool = false
 var _last_hurt: String = "swarm"
 var _ended: bool = false
 var _dev_weapons: Array[WeaponDef] = []
-## Haul value when the run ended (kept for the summary and log after death empties it).
-var _haul_at_end: int = 0
+## What was carried when the run ended (kept for the summary and log after
+## a death empties the haul).
+var _haul_at_end: RaidHaul
 
 @onready var player: RaidPlayer = $Player
 @onready var _floor: TileMapLayer = $Floor
@@ -147,6 +152,7 @@ var _haul_at_end: int = 0
 @onready var _lasso_view: LassoView = $Lasso
 @onready var _howler_view: HowlerView = $Howlers
 @onready var _bulkhead_view: BulkheadView = $Bulkheads
+@onready var _container_view: ContainerView = $Containers
 @onready var _pod_view: PodView = $Pods
 @onready var _effects: Node2D = $Effects
 @onready var _hud: CanvasLayer = $Hud
@@ -155,6 +161,8 @@ var _haul_at_end: int = 0
 @onready var _gibs: GibView = $Gibs
 @onready var _loot_layer: LootLayer = $Loot
 @onready var tuning: TuningPanel = $Tuning
+
+var _vending_view: VendingView
 
 
 func _ready() -> void:
@@ -169,6 +177,7 @@ func _ready() -> void:
 	grid = layout.grid
 	_paint_floor()
 	_build_sims()
+	_container_view.setup(containers)
 	_connect_player()
 	player.setup(GameData.player(), layout.player_start, rng_seed)
 	player.armament.infinite = infinite_ammo
@@ -218,6 +227,10 @@ func lasso_view() -> LassoView:
 	return _lasso_view
 
 
+func container_view() -> ContainerView:
+	return _container_view
+
+
 func howler_view() -> HowlerView:
 	return _howler_view
 
@@ -237,6 +250,8 @@ func _physics_process(delta: float) -> void:
 	profiler.lap("sim_idle_nests")
 	_step_enemies(delta)
 	projectiles.step(delta, grid, swarm)
+	_step_kit(delta)
+	_tick_vending(delta)
 	profiler.lap("sim_projectiles")
 	if not player.state.is_dead():
 		var loot_start: int = Time.get_ticks_usec()
@@ -244,6 +259,7 @@ func _physics_process(delta: float) -> void:
 		loot_sim_usec = Time.get_ticks_usec() - loot_start
 	profiler.lap("sim_loot")
 	_hurt(director.on_deaths(player.position, player.state.def.radius), "bloater")
+	_blast_containers()
 	_hurt(run.tick(delta, player.position), "oxygen")
 	_spawn_horde(delta)
 	_top_up_debug()
@@ -270,7 +286,9 @@ func _process(delta: float) -> void:
 	_howler_view.sync(swarm, delta)
 	profiler.lap("view_howler")
 	_bulkhead_view.sync(bulkheads, bulkheads.nearest(player.position, raid_def.bulkhead_reach))
+	_vending_view.sync(loot.haul.bits, _vending_in_reach())
 	_pod_view.sync(run.pods, raid_def.pod_radius, delta)
+	_container_view.sync(delta)
 	_step_gore(delta)
 	profiler.lap("view_gore")
 	var loot_start: int = Time.get_ticks_usec()
@@ -312,14 +330,47 @@ func _build_sims() -> void:
 	_enemy_shot_view.setup(MAX_ENEMY_SHOTS)
 	director = CreatureDirector.new(swarm, grid, raid_def, _type_of, rng_seed)
 	bulkheads = Bulkheads.new(grid, raid_def, layout.bulkheads)
+	containers = Containers.new(grid, layout.container_cells, _container_defs())
+	for problem: String in containers.problems:
+		push_warning("containers: " + problem)
+	vending = Vending.new(grid, layout.vending_cells, _vending_defs())
+	for problem: String in vending.problems:
+		push_warning("vending: " + problem)
 	run = RaidRun.new(raid_def, layout.pods, rng_seed)
 	fields = FieldPair.new(grid, raid_def.field_box())
 	fields.build_now(RoomGrid.world_to_cell(layout.player_start))
 
 
+func _vending_defs() -> Dictionary:
+	var defs: Dictionary = { }
+	for id: String in layout.used_vending_ids():
+		defs[id] = GameData.vending(id)
+	return defs
+
+
+func _container_defs() -> Dictionary:
+	var defs: Dictionary = { }
+	for id: String in layout.used_container_ids():
+		defs[id] = GameData.container(id)
+	return defs
+
+
 func _setup_loot() -> void:
 	loot = RaidLoot.new(GameData.catalog(), GameData.loot_rules(), rng_seed)
-	consumables = Consumables.new()
+	kit = RaidKit.new(GameData.kit(), player.state.def)
+	consumables = kit.consumables
+	player.kit = kit
+	_effects.grenade_radius = kit.def.grenade_radius
+	var grenade_view := GrenadeView.new()
+	grenade_view.name = "Grenades"
+	add_child(grenade_view)
+	move_child(grenade_view, _effects.get_index())
+	grenade_view.grenades = kit.grenades
+	_vending_view = VendingView.new()
+	_vending_view.name = "Vending"
+	add_child(_vending_view)
+	move_child(_vending_view, _container_view.get_index() + 1)
+	_vending_view.setup(vending)
 	loot.armament = player.armament
 	loot.consumables = consumables
 	_loot_layer.setup(loot, _hud)
@@ -383,6 +434,8 @@ func _setup_feel() -> void:
 	var gib_textures: Array[Texture2D] = []
 	for t: int in swarm.type_count():
 		gib_textures.append(SpriteBatch.base_frame(_swarm_view.texture_of(t)))
+	for def: ContainerDef in containers.kinds():
+		gib_textures.append(load(def.sprite))
 	_gibs.textures = gib_textures
 	_gore_stains.gib_textures = gib_textures
 
@@ -419,6 +472,7 @@ func _connect_player() -> void:
 	player.health_changed.connect(_hud.set_health)
 	player.weapon_changed.connect(_hud.set_weapon)
 	player.died.connect(_on_player_died)
+	player.meleed.connect(_on_player_meleed)
 
 
 func _enter_tree() -> void:
@@ -441,8 +495,9 @@ func _tick_bulkheads() -> void:
 	if _toggle_requested:
 		_toggle_requested = false
 		bulkheads.toggle_nearest(player.position, swarm, player.position, player.state.def.radius)
-	if bulkheads.changed:
+	if bulkheads.changed or containers.changed:
 		bulkheads.changed = false
+		containers.changed = false
 		fields.invalidate()
 
 
@@ -518,8 +573,7 @@ func _spawn_mixed(amount: int, mix: Array[String]) -> void:
 func _emit_combat_cues() -> void:
 	for at: Vector2 in projectiles.enemy_hits:
 		CueBus.play(&"enemy_hit", at)
-	for at: Vector2 in projectiles.wall_hits:
-		CueBus.play(&"bullet_wall", at)
+	_shoot_containers()
 	var droplets: int = GoreSim.droplet_share(feel, swarm.deaths.size())
 	for k: int in swarm.deaths.size():
 		var at: Vector2 = swarm.deaths[k]
@@ -530,11 +584,90 @@ func _emit_combat_cues() -> void:
 		CueBus.play(&"gore_splat", at, direction)
 		gore.burst(at, direction, def.gibs, swarm.death_types[k], droplets)
 		loot.drop_from(def.loot, at, run.threat.value)
-	projectiles.enemy_hits.clear()
-	projectiles.wall_hits.clear()
+	projectiles.clear_hits()
 	swarm.deaths.clear()
 	swarm.death_directions.clear()
 	swarm.death_types.clear()
+
+
+## Player shots that hit a wall: a container there takes the damage (and
+## plays its own cue), plain walls play bullet_wall.
+func _shoot_containers() -> void:
+	for k: int in projectiles.wall_hits.size():
+		var at: Vector2 = projectiles.wall_hits[k]
+		var dir: Vector2 = projectiles.wall_hit_directions[k]
+		if containers.damage_at(at, projectiles.wall_hit_damage[k], dir) < 0:
+			CueBus.play(&"bullet_wall", at)
+
+
+## E (held or pressed) buys from the machine in reach; each purchase or
+## refusal plays its cue at the machine.
+func _tick_vending(delta: float) -> void:
+	var i: int = -1
+	if not _ended and not player.state.is_dead():
+		i = vending.in_reach(player.position, raid_def.vend_reach)
+	var held: bool = i >= 0 and Input.is_action_pressed("interact")
+	if not vending.want_buy(held, delta, raid_def.vend_repeat_delay, raid_def.vend_repeat_interval):
+		return
+	var def: VendingDef = vending.def_of(i)
+	var result: StringName = loot.buy(def.item, def.price)
+	CueBus.play(&"vend_buy" if result == RaidLoot.BOUGHT else &"kit_deny", vending.centre(i))
+	player.refresh_status()
+
+
+## Steps grenades in the air; each one bursting hurts enemies, the player
+## (if in reach) and containers, with the bloater's blast rules.
+func _step_kit(delta: float) -> void:
+	kit.step(delta)
+	var def: KitDef = kit.def
+	for at: Vector2 in kit.grenades.blasts:
+		var hurt: float = Blasts.explode_at(
+			swarm,
+			at,
+			def.grenade_radius,
+			def.grenade_enemy_damage,
+			def.grenade_player_damage,
+			player.position,
+			player.state.def.radius,
+		)
+		_hurt(hurt, "grenade")
+		containers.damage_circle(at, def.grenade_radius, def.grenade_container_damage)
+		CueBus.play(&"grenade_blast", at)
+	kit.grenades.blasts.clear()
+
+
+## This tick's bloater blasts damage containers they reach.
+func _blast_containers() -> void:
+	for k: int in director.bursts.size():
+		containers.damage_circle(
+			director.bursts[k],
+			director.burst_radii[k],
+			director.burst_damage[k],
+		)
+
+
+func _on_player_meleed(origin: Vector2, facing: Vector2) -> void:
+	var def: MeleeDef = player.melee.def
+	containers.damage_arc(origin, facing, def.reach, def.arc_degrees, def.damage)
+
+
+## Container cues; each one broken bursts its loot table (at the current
+## threat) and throws debris. Breaking adds no threat.
+func _open_containers() -> void:
+	for k: int in containers.event_ids.size():
+		CueBus.play(containers.event_ids[k], containers.event_positions[k])
+	for k: int in containers.broken.size():
+		var i: int = containers.broken[k]
+		var def: ContainerDef = containers.def_of(i)
+		var at: Vector2 = containers.centre(i)
+		loot.drop_from(def.loot, at, run.threat.value)
+		gore.debris(at, containers.broken_directions[k], def.debris, _debris_source(i))
+	containers.clear_events()
+
+
+## Gib source id for container i's debris (after the creature sprites).
+func _debris_source(i: int) -> int:
+	return swarm.type_count() + containers.kind_of(i)
 
 
 func _emit_creature_cues(delta: float) -> void:
@@ -552,6 +685,7 @@ func _emit_raid_cues() -> void:
 	for k: int in bulkheads.event_ids.size():
 		CueBus.play(bulkheads.event_ids[k], bulkheads.event_positions[k])
 	bulkheads.clear_events()
+	_open_containers()
 	for k: int in run.pods.event_ids.size():
 		CueBus.play(run.pods.event_ids[k], run.pods.event_positions[k])
 	run.pods.clear_events()
@@ -567,7 +701,15 @@ func _emit_raid_cues() -> void:
 		CueBus.play(&"oxygen_low", player.position)
 
 
+## The machine showing the E prompt, or -1 (none once the raid is over).
+func _vending_in_reach() -> int:
+	if _ended or player.state.is_dead():
+		return -1
+	return vending.in_reach(player.position, raid_def.vend_reach)
+
+
 func _update_hud() -> void:
+	_hud.set_kit(consumables.stims, consumables.grenades)
 	_hud.set_threat(run.threat.value, raid_def.threat_warning, raid_def.threat_angered)
 	_hud.set_oxygen(run.oxygen.seconds_left, run.oxygen.is_low())
 	_hud.set_pod(-1.0 if _ended else run.pods.seconds_left())
@@ -596,7 +738,7 @@ func _step_gore(delta: float) -> void:
 
 func _on_player_died() -> void:
 	run.died(_last_hurt)
-	_haul_at_end = loot.haul_value()
+	_haul_at_end = loot.haul.snapshot()
 	loot.haul.lose()
 
 
@@ -607,12 +749,31 @@ func _check_end() -> void:
 	if run.outcome == "extracted":
 		player.visible = false
 	_hud.set_angered(false)
-	if run.outcome == "extracted":
-		_haul_at_end = loot.haul_value()
-	_hud.show_run_end(RunSummary.text(run, loot.haul, loot.catalog, _haul_at_end))
+	if run.outcome == "extracted" or _haul_at_end == null:
+		_haul_at_end = loot.haul.snapshot()
+	var worth: int = _haul_at_end.item_value(loot.catalog)
+	_hud.show_run_end(RunSummary.text(run, _haul_at_end, loot.catalog, worth))
 	if write_run_log and OS.is_debug_build():
-		RunLog.append(run.log_row(_haul_at_end))
+		RunLog.append(_log_row())
 	run_ended.emit(run.outcome)
+
+
+## The dev run log row (D1, close plan): loot_value is what was carried out
+## (0 on death), loot_lost what a death took.
+func _log_row() -> Dictionary:
+	var value: int = _haul_at_end.value(loot.catalog)
+	var extracted: bool = run.outcome == "extracted"
+	return run.log_row(
+		value if extracted else 0,
+		player.armament,
+		loot.bits_spent,
+		0 if extracted else value,
+	)
+
+
+## The run log row the level would write now (tests).
+func log_row_now() -> Dictionary:
+	return _log_row() if _haul_at_end != null else { }
 
 
 func _restart() -> void:

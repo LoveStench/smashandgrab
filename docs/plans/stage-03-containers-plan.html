@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Containers plan</title>
+<meta name="claude:search" content="A planning page for adding breakable containers (crates and lockers) to a top-down swarm extraction game. A top-down room diagram shows containers as cover, a shot breaking one and the swarm's path reopening. Below are decisions to pick and copy, the rules, a commit-by-commit build order with tests and perf probes, and what follows in the stage.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: build plan in the house style of the Stage 2/3 plans: decisions first, then rules, then commits.
+   IDEA: a deck plan of one hulk room, drawn the way the game reads it: 32px cells, crates and lockers as cover, the swarm's route.
+   PICTURE: two top-down panels of the same room, before and after a crate breaks: the route arrows reroute through the gap and loot bursts out.
+   COLOUR and TYPE: hull steel ground, bone ink; teal = recommendation, pink = your call; crate wood amber, locker steel blue, enemy magenta. Saira Condensed + IBM Plex Sans.
+   LAYOUT: dark hero with the diagram, section links, decisions, rules, build order, what follows. */
+:root{color-scheme:light dark;--bg:light-dark(#f2f1ec,#141519);--panel:light-dark(#ffffff,#1c1e24);--ink:light-dark(#17181c,#ebe7de);--mute:light-dark(#585a62,#a29e95);--line:light-dark(#d8d6ce,#30333c);--rec:light-dark(#08775d,#35d6a9);--ask:light-dark(#b3124f,#ff6b9a);--soft:light-dark(#e8e7e1,#22252c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Saira Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:10px}h3{font-size:22px;margin-bottom:4px}
+p{margin:0 0 12px;max-width:72ch}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.hero{background:#101116;color:#ebe7de}
+.hero .lede{font-size:18px;max-width:70ch;color:#cfcac0;margin-top:12px}.hero .lede b{color:#fff}
+.small{font-size:13px;color:var(--mute)}.hero .small{color:#a29e95}
+.chip{display:inline-block;font-size:13px;padding:1px 8px;border-radius:99px;border:1px solid currentColor;white-space:nowrap;vertical-align:middle}
+.ask{color:var(--ask)}.rec{color:var(--rec)}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px);display:flex;gap:6px 18px;flex-wrap:wrap;font-size:15px}
+.nav a{color:var(--ink);text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}
+.nav a:hover,.nav a:focus-visible{border-color:var(--rec)}
+@media(max-width:900px){.nav{position:static}}
+.maps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;margin-top:24px}
+.map{background:#17181e;border:1px solid #2c2f38;border-radius:8px;padding:12px}
+.map svg{width:100%;height:auto;display:block}
+.map h3{font-size:18px;color:#ebe7de;margin:2px 0 8px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:14px;font-size:13px;color:#cfcac0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dec{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px;margin:0 0 14px}
+.dec legend{padding:0 4px}.dec .why{color:var(--mute);font-size:15px}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opt{position:relative;display:block;border:1px solid var(--line);border-radius:6px;padding:12px 12px 12px 40px;cursor:pointer;min-height:44px;background:var(--bg)}
+.opt input{position:absolute;left:13px;top:15px;width:18px;height:18px;accent-color:var(--rec)}
+.opt:has(input:checked){border-color:var(--rec);box-shadow:inset 0 0 0 1px var(--rec)}
+.opt:has(input:focus-visible){outline:2px solid var(--rec);outline-offset:2px}
+.opt b{display:block}.opt span{font-size:14px;color:var(--mute)}
+button{font:600 16px "IBM Plex Sans",sans-serif;min-height:44px;padding:0 18px;border-radius:6px;border:1px solid var(--rec);background:var(--rec);color:var(--bg);cursor:pointer}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px;overflow-x:auto;font-size:14px;white-space:pre-wrap}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.steps li::before{counter-increment:s;content:counter(s);font:700 26px "Saira Condensed",sans-serif;color:var(--mute);grid-row:span 3}
+.steps .meta{font-size:14px;color:var(--mute)}.steps .perf{color:var(--ask);font-weight:600;font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.flow{stroke-dasharray:6 6;animation:dash 1.2s linear infinite}@keyframes dash{to{stroke-dashoffset:-12}}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<header class="band hero"><div class="wrap">
+<div class="small">Stage 3, step 6 of 10 · branch <code>stage/03-loot</code> · 2026-12-09 · perf pass merged to <code>main</code></div>
+<h1>Containers: cover you can break open for loot, and the swarm's path changes when you do</h1>
+<p class="lede">Crates and lockers are <b>solid until broken</b> (decided in the Stage 3 plan). They block you and the swarm and stop enemy fire. Shoot or melee one open and it bursts into loot, throws debris, and the cell opens up. The flow fields then route enemies through the gap. Placeholder art for both is already made and registered; this step adds the rules, the level placement, the sounds and the tests.</p>
+<div class="maps" id="maps"></div>
+<div class="legend" id="legend"></div>
+<p class="small" style="margin-top:10px">Illustration of one room, 32px cells. Arrows show the ground flow field towards the player.</p>
+</div></header>
+
+<nav class="nav scroll" aria-label="Sections"><a href="#decide">Your calls</a><a href="#rules">The rules</a><a href="#build">Build order</a><a href="#after">After containers</a></nav>
+
+<section class="band" id="decide" style="background:var(--soft)"><div class="wrap">
+<h2>Four calls before I build</h2>
+<p>Recommendations are preselected. Change any, then copy the answers back into the chat.</p>
+<div id="decs"></div>
+<button type="button" id="copy">Copy answers</button> <span class="small" id="copied" role="status"></span>
+<pre id="out" aria-label="Your answers"></pre>
+</div></section>
+
+<section class="band" id="rules"><div class="wrap">
+<h2>The rules, as data</h2>
+<p>Each container kind is a JSON file in <code>godot/data/containers/</code>, checked by the data lint (the loot table must exist, footprint 1x1 or 1x2, HP above 0). Breaking one adds no threat, because threat comes from kills only.</p>
+<table class="stack"><thead><tr><th>Kind</th><th>Footprint</th><th>HP</th><th>Shots to break</th><th>Loot</th><th>Debris</th><th>Legend</th></tr></thead><tbody id="kinds"></tbody></table>
+<p class="small" style="margin-top:8px">Shots to break: rifle 14 damage, revolver 55, punch from <code>data/melee/punch.json</code>. Loot tables already exist and blend rarity by threat like every other source.</p>
+<div class="cards" style="margin-top:18px">
+<div class="card"><h3>What hits them</h3>Player shots stop in them (piercing shots too, like a brute) and damage them; so do melee and blasts (see C1). Enemy shots stop in them, so they work as cover.</div>
+<div class="card"><h3>The grid</h3>An intact container is a solid cell with no field cost: the swarm routes round it and never bashes it. Breaking one opens its cells (only the 3x3 cache round them updates, thanks to the perf pass) and queues one staggered field rebuild, the same as a broken bulkhead.</div>
+<div class="card"><h3>Loot and feedback</h3>Break: the loot table bursts from the centre (pieces bounce, then the magnet takes them), the sprite flies apart into chunks through the gib system (no blood), and you hear a crack. Each hit flashes it white and thunks.</div>
+</div>
+</div></section>
+
+<section class="band" id="build"><div class="wrap">
+<h2>Build order: five commits, then the next step</h2>
+<p>Each commit carries its cues, tests, manifest rows and bible entries. Steps marked <span class="chip ask">perf</span> touch the per-frame path or the fields and rerun the probes (A/B on the slower PC, as in the perf pass).</p>
+<ol class="steps" id="steps"></ol>
+</div></section>
+
+<section class="band" id="after" style="background:var(--soft)"><div class="wrap">
+<h2>Then the rest of Stage 3</h2>
+<table class="stack"><thead><tr><th>Step</th><th>What</th><th>Probe</th></tr></thead><tbody id="rest"></tbody></table>
+<p class="small" style="margin-top:10px">Stage 3 exit: looting-while-fighting playtested; tests that bits drop from every source and death loses everything carried; ground loot probe within budget. Then merge, tag <code>stage-03</code>, and the pod screen (3b). C4 below decides whether you playtest containers on their own first.</p>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const C=32,W=14,H=9;
+const ROOM=["##############","#............#","#..C.....L....#","#..C.....L....#","#......CC.....#","#####C####.####","#.............#","#.............#","##############"];
+const COL={wall:"#2a2d36",floor:"#1b1d24",grid:"#22252d",crate:"#c98b3c",locker:"#5d86b8",enemy:"#ff3df2",player:"#ebe7de",flow:"#35d6a9",loot:"#5ee05e",rare:"#5a6bff"};
+function room(broken){
+let s=`<svg viewBox="0 0 ${W*C} ${H*C}" role="img" aria-label="${broken?"After: the crate in the wall gap is broken; the swarm routes through it and loot has burst out":"Before: a crate fills the gap in the wall; the swarm must go round through the far door"}">`;
+for(let y=0;y<H;y++)for(let x=0;x<W;x++){const ch=ROOM[y][x];const wall=ch==="#";s+=`<rect x="${x*C}" y="${y*C}" width="${C}" height="${C}" fill="${wall?COL.wall:COL.floor}" stroke="${COL.grid}" stroke-width="1"/>`}
+for(let y=0;y<H;y++)for(let x=0;x<W;x++){const ch=ROOM[y][x];
+if(ch==="C"&&!(broken&&x===5&&y===5)){s+=`<rect x="${x*C+3}" y="${y*C+3}" width="${C-6}" height="${C-6}" rx="3" fill="${COL.crate}"/><path d="M${x*C+6} ${y*C+6}L${x*C+C-6} ${y*C+C-6}M${x*C+C-6} ${y*C+6}L${x*C+6} ${y*C+C-6}" stroke="#7a5220" stroke-width="2"/>`}
+if(ch==="L"&&ROOM[y-1][x]!=="L"){s+=`<rect x="${x*C+4}" y="${y*C+3}" width="${C-8}" height="${C*2-6}" rx="3" fill="${COL.locker}"/><path d="M${x*C+C/2} ${y*C+6}V${y*C+C*2-6}" stroke="#2d4a6e" stroke-width="2"/>`}}
+const P=[6.5,7.5];s+=`<circle cx="${P[0]*C}" cy="${P[1]*C}" r="9" fill="${COL.player}"/><circle cx="${P[0]*C}" cy="${P[1]*C}" r="13" fill="none" stroke="${COL.player}" stroke-opacity=".35"/>`;
+const en=[[2,1.5],[3,1.5],[5.5,1.5],[1.6,2.6],[11.5,2.2],[12.3,3]];en.forEach(([x,y])=>s+=`<circle cx="${x*C}" cy="${y*C}" r="7" fill="${COL.enemy}"/>`);
+const path=broken?`M${3.5*C} ${2.2*C} C ${4.8*C} ${3.6*C}, ${5.5*C} ${4.2*C}, ${5.5*C} ${5.5*C} S ${6*C} ${7*C}, ${6.2*C} ${7.3*C}`:`M${3.5*C} ${2.2*C} C ${7*C} ${2*C}, ${10.5*C} ${3.6*C}, ${10.5*C} ${5.4*C} S ${8*C} ${7.4*C}, ${6.9*C} ${7.5*C}`;
+s+=`<path class="flow" d="${path}" fill="none" stroke="${COL.flow}" stroke-width="3" marker-end="url(#ah${broken?1:0})"/>`;
+s+=`<defs><marker id="ah${broken?1:0}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="${COL.flow}"/></marker></defs>`;
+if(broken){const bx=5.5*C,by=5.5*C;[[-14,-10],[12,-8],[-6,14],[15,10],[-17,6]].forEach(([dx,dy],k)=>s+=`<rect x="${bx+dx-3}" y="${by+dy-3}" width="6" height="6" transform="rotate(${k*37} ${bx+dx} ${by+dy})" fill="#a06a2c"/>`);
+[[bx-22,by+30,COL.loot],[bx+20,by+26,COL.loot],[bx+4,by+40,COL.rare]].forEach(([x,y,c])=>s+=`<rect x="${x-5}" y="${y-5}" width="10" height="10" transform="rotate(45 ${x} ${y})" fill="${c}" stroke="#000"/>`);
+s+=`<path d="M${bx} ${by}l-18 -28" stroke="#ffcc33" stroke-width="2" stroke-opacity=".0"/>`}
+else{s+=`<path d="M${6.5*C} ${7.2*C}L${5.6*C} ${5.8*C}" stroke="#ffcc33" stroke-width="2"/><circle cx="${5.55*C}" cy="${5.7*C}" r="3" fill="#ffcc33"/>`}
+return s+`</svg>`}
+$("maps").innerHTML=`<div class="map"><h3>Before: a crate plugs the wall gap</h3>${room(false)}</div><div class="map"><h3>After: broken, loot bursts out, the swarm takes the short way</h3>${room(true)}</div>`;
+$("legend").innerHTML=[["Crate (1x1)",COL.crate],["Locker (1x2)",COL.locker],["Swarm",COL.enemy],["Player",COL.player],["Flow field route",COL.flow],["Loot (rarity frames)",COL.loot]].map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join("");
+
+const K=[["Crate","1x1","40","rifle 3, revolver 1","crate: 3-8 bits, 1 roll","4 chunks","C"],["Locker","1x2 (top cell marked)","120","rifle 9, revolver 3","locker: bits, 2 rolls","6 chunks","L"]];
+$("kinds").innerHTML=K.map(r=>`<tr>${r.map((c,i)=>`<td${i===2?' class="n"':""}>${esc(c)}</td>`).join("")}</tr>`).join("");
+
+const D=[
+{id:"C1",t:"What else breaks containers",why:"Your shots and melee always do. The question is blasts and enemies.",o:[["Blasts too, enemies never","Bloater bursts and your grenades break them (a chain reaction can crack open a room), but enemy shots and bites never touch them, so cover stays reliable.",1],["Everything","Enemy shots chip them too: cover wears away under spitter fire. More dynamic, harder to read."],["Only you","Shots and melee only; blasts pass them by."]]},
+{id:"C2",t:"How the swarm treats them",why:"A bulkhead is routed through at a cost and bashed. A container could be either.",o:[["Route round, never bash","The fields treat an intact container as wall. Breaking one is your move: it opens a short cut for them too.",1],["Bash like bulkheads","Enemies chew through containers in their way. Containers become a weaker bulkhead; loot would burst for nobody."]]},
+{id:"C3",t:"How many in the test level",why:"The test level is throwaway (real levels come from chunks in Stage 4), but it sets the feel.",o:[["About 28 crates and 8 lockers","Along walls and in corridor gaps, plus small cover clusters in the hall and gallery; lockers against walls in the side rooms.",1],["About 15 crates, 4 lockers","Sparser: loot mostly from kills."],["About 45 crates, 12 lockers","Dense: a looting run between fights."]]},
+{id:"C4",t:"When you playtest",why:"The stage exit is one playtest at the end; containers change the level a lot.",o:[["Playable build after containers","I stop after this step for a short playtest, then go on with drops, ammo and vending.",1],["At the end of Stage 3","Carry on to step 10, one playtest for everything."]]}];
+$("decs").innerHTML=D.map(d=>`<fieldset class="dec"><legend><h3>${d.id}. ${esc(d.t)} <span class="chip ask">your call</span></h3></legend><p class="why">${esc(d.why)}</p><div class="opts">${d.o.map((o,i)=>`<label class="opt"><input type="radio" name="${d.id}" value="${i}" ${o[2]?"checked":""}><b>${esc(o[0])}${o[2]?' <span class="chip rec">recommended</span>':""}</b><span>${esc(o[1])}</span></label>`).join("")}</div></fieldset>`).join("");
+function answers(){return D.map(d=>{const v=document.querySelector(`input[name=${d.id}]:checked`);return `${d.id} ${d.t}: ${v?d.o[+v.value][0]:"(no answer)"}`}).join("\n")}
+function show(){$("out").textContent=answers()}
+document.addEventListener("change",e=>{if(e.target.matches(".opt input"))show()});show();
+$("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(answers());$("copied").textContent="Copied."}catch(e){$("copied").textContent="Copy was blocked; select the text below instead."}});
+
+const S=[
+["Container data, defs and lint","data/containers/crate.json and locker.json (hp, footprint, loot table, debris, sprite); ContainerDef with a schema; the lint fails on a missing loot table, a bad footprint or HP at or under 0.","Tests: each lint rule with a bad fixture; defs load from the real data.",0],
+["Containers rules (pure)","A RefCounted like Bulkheads: containers placed from the layout, damage by cell, break once, open the cells on the grid, report hit and break events, no threat. 'C' and 'L' join the level legend (a locker is its 'L' cell plus the one below).","Tests: break by damage exactly once; overkill and hits after breaking ignored; cells walkable after; locker takes both cells; legend parse; nothing added to threat.",0],
+["Wired into the raid","Player shots that reach a container cell damage it and stop; melee arcs and blasts hit containers in reach (C1); enemy shots stop at them; a break bursts its loot table at the current threat and invalidates the fields once. Test level gets its containers (C3).","Tests (e2e): break by shot and by melee, loot bursts and gets picked up, enemy shot stopped by a crate, a broken crate's gap gets used by the swarm.",1],
+["View, debris and cues","One batched sprite layer per kind with a white hit flash; break debris through the gib system (chunks of the container sprite, no blood); container_hit and container_break placeholder sounds from tools/gen_placeholder_audio.gd; manifest rows, audio and art bible entries, README credits unchanged (in-house).","Tests: each cue fires on hit and break; debris thrown on break; flash on hit; screenshot of the test level checked.",1],
+["Probes and docs","Raid-level and ground-loot probes with containers in the level (A/B against the current commit); DESIGN (container rules to DECIDED), changelog, performance.md.","Full unit and e2e suites, probes, screenshots. Then C4.",1]];
+$("steps").innerHTML=S.map(([t,d,m,p])=>`<li><h3>${esc(t)} ${p?'<span class="chip ask">perf</span>':""}</h3><p style="margin:0">${esc(d)}</p><div class="meta">${esc(m)}</div></li>`).join("");
+
+const R=[["7","Enemy and nest drops: per-creature tables (already in data), nest destruction burst with its guaranteed uncommon",""],["8","Finite ammo in the test level, stims on Q, grenades on G, with their cues",""],["9","Vending machines: one product each, E to buy, hold to repeat, deny cue",""],["10","Run end panel and run log, bibles, manifest, credits; all probes and screenshots; playable build","probe"]];
+$("rest").innerHTML=R.map(r=>`<tr><td>${r[0]}</td><td>${esc(r[1])}</td><td>${r[2]?'<span class="chip ask">perf probe</span>':""}</td></tr>`).join("");
+}
+</script>
+</body>
+</html>

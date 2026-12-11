@@ -5,7 +5,9 @@ extends RefCounted
 ## rolls, each happening with `roll_chance`: a rarity is picked from weights
 ## blended between rarity_low (0% threat) and rarity_high (100% threat), then
 ## an entry of that rarity by weight. `guaranteed` makes the first roll
-## always happen and be at least that rarity.
+## always happen and be at least that rarity. A burst can be a fountain
+## (Draft 19, N1): `burst_waves` releases the pieces in waves, flung
+## `burst_speed_scale` times as far, and `burst_cue` plays with it.
 
 const SCHEMA := {
 	"id": { "type": TYPE_STRING },
@@ -18,6 +20,9 @@ const SCHEMA := {
 	"rarity_low": { "type": TYPE_DICTIONARY },
 	"rarity_high": { "type": TYPE_DICTIONARY },
 	"entries": { "type": TYPE_ARRAY, "min_items": 1 },
+	"burst_waves": { "type": TYPE_INT, "min": 1.0, "max": 5.0, "optional": true },
+	"burst_speed_scale": { "type": TYPE_FLOAT, "min": 1.0, "max": 3.0, "optional": true },
+	"burst_cue": { "type": TYPE_STRING, "optional": true },
 }
 const ENTRY_FIELDS: Array[String] = ["item", "weight", "min", "max"]
 
@@ -36,6 +41,11 @@ var entry_items := PackedStringArray()
 var entry_weights := PackedFloat32Array()
 var entry_min := PackedInt32Array()
 var entry_max := PackedInt32Array()
+## Waves the burst comes out in (1 = all at once), its bounce speed factor,
+## and an extra cue played where it bursts ("" for none).
+var burst_waves: int = 1
+var burst_speed_scale: float = 1.0
+var burst_cue: StringName = &""
 
 
 static func from_dict(data: Dictionary) -> LootTableDef:
@@ -49,6 +59,9 @@ static func from_dict(data: Dictionary) -> LootTableDef:
 	def.guaranteed = Rarity.index(data.get("guaranteed", ""))
 	def.rarity_low = _weights(data.get("rarity_low", { }))
 	def.rarity_high = _weights(data.get("rarity_high", { }))
+	def.burst_waves = maxi(int(data.get("burst_waves", 1)), 1)
+	def.burst_speed_scale = maxf(float(data.get("burst_speed_scale", 1.0)), 1.0)
+	def.burst_cue = StringName(str(data.get("burst_cue", "")))
 	for entry: Variant in data.get("entries", []):
 		if typeof(entry) == TYPE_DICTIONARY:
 			def.entry_items.append(str(entry.get("item", "")))

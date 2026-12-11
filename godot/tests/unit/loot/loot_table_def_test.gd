@@ -72,3 +72,36 @@ func test_loot_table_entry_unknown_field_rejected() -> void:
 	assert_array(Array(LootTableDef.cross_check(_data({ "entries": entries })))).contains(
 		["entry 0: unknown field 'wieght'"]
 	)
+
+
+func test_loot_table_burst_fields_default_to_a_plain_burst() -> void:
+	var def := LootTableDef.from_dict(_data())
+	assert_int(def.burst_waves).is_equal(1)
+	assert_float(def.burst_speed_scale).is_equal(1.0)
+	assert_str(String(def.burst_cue)).is_empty()
+
+
+func test_loot_table_burst_fields_are_read() -> void:
+	var def := LootTableDef.from_dict(
+		_data({ "burst_waves": 3.0, "burst_speed_scale": 1.6, "burst_cue": "loot_jackpot" })
+	)
+	assert_int(def.burst_waves).is_equal(3)
+	assert_float(def.burst_speed_scale).is_equal_approx(1.6, 0.0001)
+	assert_str(String(def.burst_cue)).is_equal("loot_jackpot")
+
+
+func test_loot_table_burst_waves_out_of_range_rejected() -> void:
+	for waves: float in [0.0, 6.0, 1.5]:
+		var problems := DataSchema.validate(_data({ "burst_waves": waves }), LootTableDef.SCHEMA)
+		assert_str("\n".join(problems)).override_failure_message(str(waves)).contains("burst_waves")
+
+
+func test_loot_table_burst_speed_scale_out_of_range_rejected() -> void:
+	for scale: float in [0.5, 3.5]:
+		var problems := DataSchema.validate(
+			_data({ "burst_speed_scale": scale }),
+			LootTableDef.SCHEMA,
+		)
+		assert_str("\n".join(problems)).override_failure_message(str(scale)).contains(
+			"burst_speed_scale"
+		)

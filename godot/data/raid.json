@@ -22,5 +22,8 @@
 	"pack_creature": "swarmer",
 	"pack_size": 6,
 	"pack_patrol_speed": 45,
-	"pack_alert_radius": 640
+	"pack_alert_radius": 640,
+	"vend_reach": 40,
+	"vend_repeat_delay": 0.4,
+	"vend_repeat_interval": 0.3
 }

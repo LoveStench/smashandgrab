@@ -95,6 +95,24 @@ func test_raid_level_run_end_screenshot_saved() -> void:
 	assert_bool(FileAccess.file_exists(path)).is_true()
 
 
+## Death with a haul: the red LOST line.
+func test_raid_level_run_end_death_screenshot_saved() -> void:
+	var path: String = _out("raid_level_run_end_death_1080p.png")
+	await _capture(
+		SIZES["1080p"],
+		_level(
+			func(level: RaidLevel) -> void:
+				level.loot.haul.add_bits(148)
+				level.loot.haul.add_item("scrap_plating", 12)
+				level.loot.haul.add_item("neural_cluster", 2)
+				level.player.take_hit(99999.0)
+				_play_ahead(level, 10),
+		),
+		path,
+	)
+	assert_bool(FileAccess.file_exists(path)).is_true()
+
+
 ## Ground loot of every tier just outside the magnet (beams, frames, bits),
 ## a haul on the HUD and a rare pickup toast.
 func test_raid_level_loot_screenshot_saved() -> void:
@@ -125,6 +143,55 @@ func test_raid_level_loot_screenshot_saved() -> void:
 	assert_bool(FileAccess.file_exists(path)).is_true()
 
 
+## Bits as pixels (Draft 23): a nest fountain settling out of reach, a
+## brute's and a crate's worth of pixels, two folded 2x2 nuggets, and a
+## pile inside the magnet streaming into the player.
+func test_raid_level_bit_pixels_screenshot_saved() -> void:
+	var path: String = _out("raid_level_bit_pixels_1080p.png")
+	await _capture(
+		SIZES["1080p"],
+		_level(
+			func(level: RaidLevel) -> void:
+				var at: Vector2 = RoomGrid.cell_center(Vector2i(28, 26))
+				level.player.position = at
+				var grains: BitGrains = level.loot.ground.grains
+				level.loot.drop_from("nest", at + Vector2(150, -40), 60.0)
+				grains.burst(at + Vector2(-140, -60), 9)
+				grains.burst(at + Vector2(-120, 70), 6)
+				grains.spill(at + Vector2(100, 90), 6, 2)
+				for i: int in 24:
+					level._physics_process(1.0 / 60.0)
+				grains.burst(at + Vector2(50, 10), 14)
+				for i: int in 30:
+					level._physics_process(1.0 / 60.0)
+				for i: int in 3:
+					level._process(1.0 / 60.0),
+		),
+		path,
+	)
+	assert_bool(FileAccess.file_exists(path)).is_true()
+
+
+## Hall cover: a crate cluster, one just broken (debris and loot in the
+## air), one chipped; lockers and crates elsewhere stay out of frame.
+func test_raid_level_containers_screenshot_saved() -> void:
+	var path: String = _out("raid_level_containers_1080p.png")
+	await _capture(
+		SIZES["1080p"],
+		_level(
+			func(level: RaidLevel) -> void:
+				level.player.position = RoomGrid.cell_center(Vector2i(25, 22))
+				var boxes: Containers = level.containers
+				boxes.damage(boxes.index_at(Vector2i(28, 20)), 40.0, Vector2.RIGHT)
+				boxes.damage(boxes.index_at(Vector2i(29, 19)), 10.0, Vector2.RIGHT)
+				for i: int in 8:
+					level._physics_process(1.0 / 60.0),
+		),
+		path,
+	)
+	assert_bool(FileAccess.file_exists(path)).is_true()
+
+
 const LOOT_SHOWN: Array[String] = [
 	"bits",
 	"scrap_plating",
@@ -143,6 +210,58 @@ const LOOT_SHOWN: Array[String] = [
 
 ## Roster arena: lasso holding the player, howler charging, nest, bloater
 ## and a line of swarmers showing their variants. No firing.
+## The kit (Draft 20): two grenades in flight (one high in its arc, one
+## landed with its fuse lit), a grenade blast ring and the stim rings.
+func test_raid_level_kit_screenshot_saved() -> void:
+	var path: String = _out("raid_level_kit_1080p.png")
+	await _capture(
+		SIZES["1080p"],
+		_level(
+			func(level: RaidLevel) -> void:
+				level.player.position = RoomGrid.cell_center(Vector2i(28, 26))
+				var at: Vector2 = level.player.position
+				level.kit.throw_grenade(at, at + Vector2(-150, 60), level.grid)
+				for i: int in 25:
+					level._physics_process(1.0 / 60.0)
+				level.kit.throw_grenade(at, at + Vector2(180, -40), level.grid)
+				for i: int in 10:
+					level._physics_process(1.0 / 60.0)
+				CueBus.play(&"grenade_blast", at + Vector2(40, 150))
+				CueBus.play(&"stim_use", at),
+		),
+		path,
+	)
+	assert_bool(FileAccess.file_exists(path)).is_true()
+
+
+## Three machines (ammo, stim, grenade) with 30 bits: ammo affordable with
+## the E prompt, stims and grenades dimmed with amber prices.
+func test_raid_level_vending_screenshot_saved() -> void:
+	var rows: Array[String] = []
+	for y: int in 9:
+		var row: String = ""
+		for x: int in 30:
+			if x == 0 or y == 0 or x == 29 or y == 8:
+				row += "#"
+			elif Vector2i(x, y) == Vector2i(5, 4):
+				row += "P"
+			elif x in [6, 12, 18] and y in [3, 4]:
+				row += { 6: "A", 12: "H", 18: "G" }[x]
+			else:
+				row += "."
+		rows.append(row)
+	for size: String in ["1080p", "1440p"]:
+		var path: String = _out("raid_level_vending_%s.png" % size)
+		var level: RaidLevel = _level(
+			func(lvl: RaidLevel) -> void:
+				lvl.loot.haul.add_bits(30)
+				lvl._process(1.0 / 60.0),
+		)
+		level.rows_override = PackedStringArray(rows)
+		await _capture(SIZES[size], level, path)
+		assert_bool(FileAccess.file_exists(path)).is_true()
+
+
 func test_raid_level_roster_screenshot_saved() -> void:
 	var rows: Array[String] = []
 	for y: int in 17:

@@ -1,0 +1,10 @@
+{
+	"id": "crate",
+	"display_name": "Crate",
+	"hp": 40,
+	"width": 1,
+	"height": 1,
+	"loot": "crate",
+	"debris": 4,
+	"sprite": "res://assets/art/loot/crate.png"
+}

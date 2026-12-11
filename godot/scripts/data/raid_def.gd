@@ -28,6 +28,9 @@ const SCHEMA := {
 	"pack_size": { "type": TYPE_INT, "min": 1.0, "max": 24.0 },
 	"pack_patrol_speed": { "type": TYPE_FLOAT, "min": 0.0, "max": 400.0 },
 	"pack_alert_radius": { "type": TYPE_FLOAT, "min": 0.0, "max": 3200.0 },
+	"vend_reach": { "type": TYPE_FLOAT, "min": 8.0, "max": 256.0 },
+	"vend_repeat_delay": { "type": TYPE_FLOAT, "min": 0.0, "max": 3.0 },
+	"vend_repeat_interval": { "type": TYPE_FLOAT, "min": 0.05, "max": 3.0 },
 }
 
 ## Sleeping enemies wake within this distance (pixels); the pod alarm scales it.
@@ -68,6 +71,11 @@ var pack_creature: String = "swarmer"
 var pack_size: int = 6
 var pack_patrol_speed: float = 45.0
 var pack_alert_radius: float = 640.0
+## E buys from a vending machine within this distance of its edge (pixels).
+var vend_reach: float = 40.0
+## Holding E buys again after this pause, then every interval (seconds).
+var vend_repeat_delay: float = 0.4
+var vend_repeat_interval: float = 0.3
 
 
 static func from_dict(data: Dictionary) -> RaidDef:

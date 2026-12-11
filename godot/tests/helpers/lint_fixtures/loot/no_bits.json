@@ -5,6 +5,8 @@
 	"bits_max": 0,
 	"rolls": 1,
 	"roll_chance": 1.0,
+	"burst_waves": 9,
+	"burst_cue": "no_such_cue",
 	"rarity_low": {
 		"common": 1
 	},

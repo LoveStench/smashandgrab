@@ -1,0 +1,10 @@
+{
+	"id": "bad_crate",
+	"display_name": "Bad crate",
+	"hp": 0,
+	"width": 3,
+	"height": 1,
+	"loot": "nothing_here",
+	"debris": 4,
+	"sprite": "res://nope.png"
+}

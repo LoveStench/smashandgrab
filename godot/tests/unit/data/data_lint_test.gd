@@ -128,5 +128,75 @@ func test_lint_loot_entry_unknown_item_is_reported() -> void:
 	)
 
 
+func test_lint_loot_table_burst_waves_out_of_range_is_reported() -> void:
+	assert_str(_fixture_errors()).contains("no_bits.json: field 'burst_waves' must be at most 5")
+
+
+func test_lint_loot_table_unknown_burst_cue_is_reported() -> void:
+	assert_str(_fixture_errors()).contains(
+		"loot/no_bits.json: burst_cue 'no_such_cue' is not a cue in cues.json"
+	)
+
+
+func test_lint_kit_out_of_range_value_is_reported() -> void:
+	assert_str(_fixture_errors()).contains("kit.json: field 'grenade_range' must be at least 32")
+
+
+func test_lint_kit_fuse_shorter_than_flight_is_reported() -> void:
+	assert_str(_fixture_errors()).contains(
+		"kit.json: grenade_fuse_seconds must be at least grenade_flight_seconds"
+	)
+
+
+func test_lint_vending_item_not_run_power_is_reported() -> void:
+	assert_str(_fixture_errors()).contains(
+		"vending/bad_vend.json: item 'listed_part' must be run power"
+	)
+
+
+func test_lint_vending_zero_price_is_reported() -> void:
+	assert_str(_fixture_errors()).contains("bad_vend.json: field 'price' must be at least")
+
+
+func test_lint_vending_unknown_item_is_reported() -> void:
+	assert_str(_fixture_errors()).contains(
+		"vending/ghost_vend.json: item 'ghost_item' has no item file"
+	)
+
+
 func test_lint_enemy_without_loot_table_is_reported() -> void:
 	assert_str(_fixture_errors()).contains("bad_field.json: enemy needs a 'loot' table")
+
+
+func test_lint_container_missing_loot_table_is_reported() -> void:
+	assert_str(_fixture_errors()).contains(
+		"containers/bad_crate.json: loot 'nothing_here' has no loot table file"
+	)
+
+
+func test_lint_container_bad_footprint_is_reported() -> void:
+	assert_str(_fixture_errors()).contains("bad_crate.json: field 'width' must be at most 2")
+
+
+func test_lint_container_zero_hp_is_reported() -> void:
+	assert_str(_fixture_errors()).contains("bad_crate.json: field 'hp' must be at least 1")
+
+
+func test_lint_container_missing_sprite_is_reported() -> void:
+	assert_str(_fixture_errors()).contains("bad_crate.json: sprite res://nope.png does not exist")
+
+
+func test_lint_player_starting_ammo_above_the_cap_is_reported() -> void:
+	assert_str(_fixture_errors()).contains("starting_ammo 1 is above ammo_cap 0")
+
+
+func test_lint_loot_rules_grain_cap_below_one_is_reported() -> void:
+	assert_str(_fixture_errors()).contains("field 'grain_cap' must be at least 1")
+
+
+func test_lint_loot_rules_grain_saturation_above_one_is_reported() -> void:
+	assert_str(_fixture_errors()).contains("field 'grain_saturation' must be at most 1")
+
+
+func test_lint_loot_rules_stale_bits_chips_max_is_reported() -> void:
+	assert_str(_fixture_errors()).contains("unknown field 'bits_chips_max'")

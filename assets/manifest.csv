@@ -23,6 +23,8 @@ sfx_bulkhead_open,res://assets/audio/raid/bulkhead_open.wav,sfx,tools/gen_placeh
 sfx_bulkhead_blocked,res://assets/audio/raid/bulkhead_blocked.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'bulkhead_blocked' (data/cues.json): F refused: something in the doorway
 sfx_bulkhead_hit,res://assets/audio/raid/bulkhead_hit.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'bulkhead_hit' (data/cues.json): enemy bashes a closed bulkhead
 sfx_bulkhead_break,res://assets/audio/raid/bulkhead_break.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'bulkhead_break' (data/cues.json): a bulkhead is smashed open
+sfx_container_hit,res://assets/audio/raid/container_hit.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-09,placeholder,Cue 'container_hit' (data/cues.json): a crate or locker is shot or punched
+sfx_container_break,res://assets/audio/raid/container_break.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-09,placeholder,Cue 'container_break' (data/cues.json): a crate or locker breaks open
 sfx_spitter_windup,res://assets/audio/raid/spitter_windup.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'spitter_windup' (data/cues.json): spitter tell before it fires
 sfx_spitter_shot,res://assets/audio/raid/spitter_shot.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'spitter_shot' (data/cues.json): spitter fires
 sfx_enemy_shot_wall,res://assets/audio/raid/enemy_shot_wall.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'enemy_shot_wall' (data/cues.json): enemy shot splashes on a wall
@@ -56,7 +58,8 @@ art_raid_nest,res://assets/art/raid/nest.png,sprite,tools/gen_placeholder_art.gd
 sfx_smg_shot,res://assets/audio/raid/smg_shot.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'smg_shot' (data/cues.json)
 sfx_shotgun_shot,res://assets/audio/raid/shotgun_shot.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'shotgun_shot' (data/cues.json)
 sfx_weapon_swap,res://assets/audio/raid/weapon_swap.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'weapon_swap' (data/cues.json): dev weapon cycle (F4)
-sfx_loot_burst,res://assets/audio/raid/loot_burst.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'loot_burst' (data/cues.json): loot bursts from a kill or container
+sfx_loot_burst,res://assets/audio/raid/loot_burst.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'loot_burst' (data/cues.json): a kill or container drop that carries an item
+sfx_loot_jackpot,res://assets/audio/raid/loot_jackpot.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-10,placeholder,Cue 'loot_jackpot' (data/cues.json): a destroyed nest's loot fountain (the nest table's burst_cue)
 sfx_pickup_bits,res://assets/audio/raid/pickup_bits.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'pickup_bits' (data/cues.json)
 sfx_pickup_power,res://assets/audio/raid/pickup_power.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'pickup_power' (data/cues.json): ammo box or stim or grenade picked up
 sfx_pickup_item,res://assets/audio/raid/pickup_item.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'pickup_item' (data/cues.json): common or uncommon take-home item
@@ -66,4 +69,9 @@ art_loot_frame,res://assets/art/loot/loot_frame.png,effect,tools/gen_loot_art.gd
 art_loot_beam,res://assets/art/loot/loot_beam.png,effect,tools/gen_loot_art.gd,in-house (generated),project,2026-12-08,placeholder,Rarity beam over rare and better ground loot
 art_crate,res://assets/art/loot/crate.png,sprite,tools/gen_loot_art.gd,in-house (generated),project,2026-12-08,placeholder,Crate container and its debris
 art_locker,res://assets/art/loot/locker.png,sprite,tools/gen_loot_art.gd,in-house (generated),project,2026-12-08,placeholder,Locker container and its debris
-art_vending_machine,res://assets/art/loot/vending_machine.png,sprite,tools/gen_loot_art.gd,in-house (generated),project,2026-12-08,placeholder,Vending machine body (product icon and price drawn on its screen)
+art_vending_machine,res://assets/art/loot/vending_machine.png,sprite,tools/gen_loot_art.gd,in-house (generated),project,2026-12-08,placeholder,Vending machine body (VendingView draws the product icon on its screen and the price on a tag above)
+sfx_stim_use,res://assets/audio/raid/stim_use.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-10,placeholder,Cue 'stim_use' (data/cues.json): Q used a stim (heals over 1 s)
+sfx_kit_deny,res://assets/audio/raid/kit_deny.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-10,placeholder,Cue 'kit_deny' (data/cues.json): Q or G refused (full health; mid-heal; none left; too many grenades in the air)
+sfx_grenade_throw,res://assets/audio/raid/grenade_throw.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-10,placeholder,Cue 'grenade_throw' (data/cues.json): G threw a frag grenade
+sfx_grenade_blast,res://assets/audio/raid/grenade_blast.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-10,placeholder,Cue 'grenade_blast' (data/cues.json): a frag grenade bursts
+sfx_vend_buy,res://assets/audio/raid/vend_buy.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-10,placeholder,Cue 'vend_buy' (data/cues.json): a vending machine purchase

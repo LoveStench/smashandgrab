@@ -1,17 +1,25 @@
 class_name LootLayer
 extends Node2D
-## The raid's loot on screen: draws the ground loot (GroundLootView child),
+## The raid's loot on screen: draws the bit pixels (BitGrainView child,
+## underneath) and the ground loot (GroundLootView child),
 ## turns RaidLoot's events into cues and keeps the HUD's BITS, HAUL and
 ## pickup toast current. The raid scene owns RaidLoot and steps it.
 
 var loot: RaidLoot
 var _view: GroundLootView
+var _grain_view: BitGrainView
+## Microseconds the last sync() spent drawing bit pixels (perf probes).
+var grain_view_usec: int = 0
 var _hud: Node
 
 
 func setup(raid_loot: RaidLoot, hud: Node) -> void:
 	loot = raid_loot
 	_hud = hud
+	_grain_view = BitGrainView.new()
+	_grain_view.name = "Bits"
+	add_child(_grain_view)
+	_grain_view.setup(raid_loot.ground.grains.capacity, raid_loot.rules)
 	_view = GroundLootView.new()
 	_view.name = "Ground"
 	add_child(_view)
@@ -22,9 +30,15 @@ func view() -> GroundLootView:
 	return _view
 
 
+func grain_view() -> BitGrainView:
+	return _grain_view
+
+
 ## Plays this tick's loot cues and shows toasts; then clears the events.
 func emit_cues() -> void:
 	_play(&"loot_burst", loot.bursts)
+	for k: int in loot.burst_cues.size():
+		CueBus.play(loot.burst_cues[k], loot.burst_cue_at[k])
 	_play(&"pickup_bits", loot.picked_bits)
 	_play(&"pickup_power", loot.picked_power)
 	_play(&"pickup_item", loot.picked_items)
@@ -35,8 +49,11 @@ func emit_cues() -> void:
 
 
 func sync(delta: float) -> void:
+	var grain_start: int = Time.get_ticks_usec()
+	_grain_view.sync(loot.ground.grains)
+	grain_view_usec = Time.get_ticks_usec() - grain_start
 	_view.sync(loot.ground, delta)
-	_hud.set_haul(loot.haul.bits, loot.haul_value())
+	_hud.set_haul(loot.haul.bits, loot.haul.item_value(loot.catalog))
 
 
 static func _play(id: StringName, positions: PackedVector2Array) -> void:

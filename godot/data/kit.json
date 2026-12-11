@@ -1,0 +1,12 @@
+{
+	"stim_heal": 40,
+	"stim_seconds": 1.0,
+	"grenade_range": 224,
+	"grenade_flight_seconds": 0.35,
+	"grenade_fuse_seconds": 1.0,
+	"grenade_radius": 72,
+	"grenade_enemy_damage": 120,
+	"grenade_player_damage": 30,
+	"grenade_container_damage": 120,
+	"grenade_max_in_air": 4
+}

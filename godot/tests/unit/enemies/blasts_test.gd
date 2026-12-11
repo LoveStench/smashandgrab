@@ -73,3 +73,35 @@ func test_swarm_bloater_in_reach_bursts_itself() -> void:
 	assert_float(dealt).is_equal(0.0)
 	assert_int(_swarm.count).is_equal(0)
 	assert_int(_swarm.deaths.size()).is_equal(1)
+
+
+func test_blasts_explode_at_uses_the_given_radius_and_damages() -> void:
+	_swarm.spawn(Vector2(280, 200))
+	_swarm.spawn(Vector2(320, 200))
+	_swarm.reindex()
+	var hurt: float = Blasts.explode_at(
+		_swarm,
+		Vector2(200, 200),
+		90.0,
+		70.0,
+		15.0,
+		Vector2(250, 200),
+		9.0,
+	)
+	assert_float(hurt).is_equal(15.0)
+	assert_float(_swarm.health[0]).is_equal(30.0)
+	assert_float(_swarm.health[1]).is_equal(100.0)
+
+
+func test_blasts_explode_at_zero_player_damage_spares_the_player() -> void:
+	_swarm.reindex()
+	var hurt: float = Blasts.explode_at(
+		_swarm,
+		Vector2(200, 200),
+		90.0,
+		70.0,
+		0.0,
+		Vector2(200, 200),
+		9.0,
+	)
+	assert_float(hurt).is_equal(0.0)

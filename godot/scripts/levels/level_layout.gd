@@ -7,6 +7,11 @@ extends RefCounted
 ##   'O' escape pod (centre of its zone)   'S' horde / sandbox spawn point
 ##   'K' roaming pack start (patrols to the nearest 'k' waypoint and back)
 ##   lower case (and 'N' nest): a sleeping enemy placed there (ENEMY_CHARS)
+##   'C' crate, 'L' locker (CONTAINER_CHARS): a container on floor; a bigger
+##   one is drawn with its char on every cell of its footprint (a locker is
+##   two 'L' cells, one above the other)
+##   'A' ammo, 'H' stim, 'G' grenade (VENDING_CHARS): a vending machine,
+##   drawn on two cells, one above the other
 
 const ENEMY_CHARS := {
 	"w": "swarmer",
@@ -18,6 +23,8 @@ const ENEMY_CHARS := {
 	"h": "howler",
 	"N": "nest",
 }
+const CONTAINER_CHARS := { "C": "crate", "L": "locker" }
+const VENDING_CHARS := { "A": "ammo", "H": "stim", "G": "grenade" }
 
 var grid: RoomGrid
 var player_start := Vector2.ZERO
@@ -30,6 +37,10 @@ var bulkheads: Array[Array] = []
 ## Placed enemies: world position and enemy id, in reading order.
 var enemy_positions: Array[Vector2] = []
 var enemy_ids: Array[String] = []
+## Container id per cell, in reading order (see Containers).
+var container_cells: Dictionary[Vector2i, String] = { }
+## Vending machine id per cell, in reading order (see Vending).
+var vending_cells: Dictionary[Vector2i, String] = { }
 
 
 static func parse(rows: PackedStringArray) -> LevelLayout:
@@ -59,7 +70,11 @@ func _read_cell(ch: String, cell: Vector2i, doors: Dictionary) -> void:
 		"k":
 			pack_waypoints.append(at)
 		_:
-			if ENEMY_CHARS.has(ch):
+			if CONTAINER_CHARS.has(ch):
+				container_cells[cell] = CONTAINER_CHARS[ch]
+			elif VENDING_CHARS.has(ch):
+				vending_cells[cell] = VENDING_CHARS[ch]
+			elif ENEMY_CHARS.has(ch):
 				enemy_positions.append(at)
 				enemy_ids.append(ENEMY_CHARS[ch])
 
@@ -93,6 +108,24 @@ func waypoint_for(start: Vector2) -> Vector2:
 			best = point
 			best_dist = point.distance_to(start)
 	return best
+
+
+## Container ids used by the layout, each once.
+func used_container_ids() -> PackedStringArray:
+	var ids := PackedStringArray()
+	for id: String in container_cells.values():
+		if not ids.has(id):
+			ids.append(id)
+	return ids
+
+
+## Vending machine ids used by the layout, each once.
+func used_vending_ids() -> PackedStringArray:
+	var ids := PackedStringArray()
+	for id: String in vending_cells.values():
+		if not ids.has(id):
+			ids.append(id)
+	return ids
 
 
 ## Enemy ids used by the placements, each once.

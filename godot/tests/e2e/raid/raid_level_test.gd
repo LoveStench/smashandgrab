@@ -128,7 +128,9 @@ func test_raid_level_spitter_fires_at_once_without_windup() -> void:
 	assert_int(_cues.count(&"spitter_shot")).is_greater_equal(2)
 
 
-func test_raid_level_fire_in_test_level_never_runs_dry() -> void:
+## D4 (Draft 20): ammo is finite in the test level (it was infinite until
+## ammo drops existed).
+func test_raid_level_fire_in_test_level_spends_ammo() -> void:
 	await _start(CORRIDOR)
 	var ammo: int = _level.player.armament.ammo
 	_runner.simulate_mouse_move(
@@ -137,8 +139,8 @@ func test_raid_level_fire_in_test_level_never_runs_dry() -> void:
 	_runner.simulate_action_press("fire")
 	await _ticks(30)
 	_runner.simulate_action_release("fire")
-	assert_int(_level.player.armament.ammo).is_equal(ammo)
-	assert_str(_level.hud().get_node("Weapon").text).ends_with("INF")
+	assert_int(_level.player.armament.ammo).is_less(ammo)
+	assert_str(_level.hud().get_node("Weapon").text).ends_with(str(_level.player.armament.ammo))
 	assert_array(_cues).contains([&"rifle_shot"])
 
 

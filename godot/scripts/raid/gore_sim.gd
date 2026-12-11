@@ -161,6 +161,13 @@ func burst(
 		_add_droplet(at, velocity, k == 0)
 
 
+## Container debris: `chunks` pieces of source `source`'s sprite thrown
+## along `direction`, with no blood (no stains, no droplets).
+func debris(at: Vector2, direction: Vector2, chunks: int, source: int) -> void:
+	for k: int in chunks:
+		_add_gib(at, direction, source, k % GIB_REGIONS)
+
+
 ## Moves droplets and gibs; ones that hit a wall or run out of flight time land.
 func step(delta: float, grid: RoomGrid) -> void:
 	var slow: float = maxf(0.0, 1.0 - feel.gore_drag * delta)

@@ -57,9 +57,39 @@ func _recipes() -> Dictionary:
 			return _concat(
 				[_square(0.06, 660, 0.04), _square(0.06, 990, 0.04), _square(0.18, 1320, 0.1)]
 			),
+		"loot_jackpot": func() -> PackedFloat32Array:
+			var arpeggio: PackedFloat32Array = _concat(
+				[
+					_square(0.08, 392, 0.05),
+					_square(0.08, 523, 0.05),
+					_square(0.08, 659, 0.05),
+					_square(0.36, 784, 0.18),
+				]
+			)
+			var landings: PackedFloat32Array = _mix(
+				_patter(0.3, 8, 0.9),
+				_mix(_delay(_patter(0.3, 8, 0.9), 0.2), _delay(_patter(0.3, 8, 0.9), 0.4)),
+			)
+			return _mix(arpeggio, landings),
 		"ammo_empty": func() -> PackedFloat32Array:
 			return _concat(
 				[_square(0.012, 1800, 0.006), _silence(0.05), _square(0.012, 1200, 0.006)]
+			),
+		"stim_use": func() -> PackedFloat32Array:
+			return _mix(_whoosh(0.35, 0.9, 0.3), _delay(_sweep(0.4, 300, 700, 0.25), 0.05)),
+		"kit_deny": func() -> PackedFloat32Array:
+			return _concat([_square(0.05, 220, 0.03), _silence(0.03), _square(0.07, 165, 0.04)]),
+		"vend_buy": func() -> PackedFloat32Array:
+			return _mix(
+				_concat([_sweep(0.12, 160, 90, 0.06), _silence(0.02)]),
+				_delay(_concat([_square(0.03, 2400, 0.015), _square(0.04, 3000, 0.02)]), 0.08),
+			),
+		"grenade_throw": func() -> PackedFloat32Array:
+			return _mix(_whoosh(0.2, 0.4, 0.8), _square(0.02, 900, 0.01)),
+		"grenade_blast": func() -> PackedFloat32Array:
+			return _mix(
+				_mix(_noise(0.9, 0.3, 0.6), _sweep(0.9, 120, 30, 0.4)),
+				_delay(_noise(0.5, 0.2, 0.9), 0.02),
 			),
 		"melee_swing": func() -> PackedFloat32Array:
 			return _whoosh(0.18, 0.15, 0.6),
@@ -102,6 +132,13 @@ func _recipes() -> Dictionary:
 			return _mix(
 				_mix(_noise(0.7, 0.25, 0.5), _sweep(0.7, 110, 30, 0.3)),
 				_delay(_patter(0.5, 12, 0.7), 0.1),
+			),
+		"container_hit": func() -> PackedFloat32Array:
+			return _mix(_sweep(0.12, 260, 170, 0.04), _noise(0.06, 0.012, 0.6)),
+		"container_break": func() -> PackedFloat32Array:
+			return _mix(
+				_mix(_noise(0.45, 0.12, 0.7), _sweep(0.4, 180, 60, 0.12)),
+				_delay(_patter(0.35, 8, 0.8), 0.05),
 			),
 		"spitter_windup": func() -> PackedFloat32Array:
 			return _mix(_squelch(0.45, 0.4, 0.3, 9.0), _sweep(0.45, 200, 520, 0.4)),

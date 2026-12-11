@@ -1,10 +1,16 @@
 class_name RaidLoot
 extends RefCounted
 ## One raid's loot, scene-free: rolls tables into bursts on the ground, runs
-## the magnet, and applies what the player picks up. Bits go to the haul;
+## the magnet, and applies what the player picks up. Bits (pixels on the
+## ground, one per bit) go to the haul;
 ## ammo, stims and grenades apply at once (run power); everything else is
 ## take-home loot in the haul. Pickup events feed the cues and the HUD toast;
-## the caller clears them each tick.
+## the caller clears them each tick. Only drops that carry an item raise a
+## burst event, so bits-only kills stay quiet (Draft 19, N3).
+
+const BOUGHT := &"bought"
+const SHORT := &"short"
+const FULL := &"full"
 
 var catalog: ItemCatalog
 var rules: LootRulesDef
@@ -15,13 +21,23 @@ var armament: Armament
 var consumables: Consumables
 ## Extra magnet radius from gear and buffs (none yet).
 var magnet_bonus: float = 0.0
+## Drops this tick that carried at least one item (the loot_burst cue).
 var bursts := PackedVector2Array()
+## A table's own burst cue (the nest's loot_jackpot) and where it played.
+var burst_cues: Array[StringName] = []
+var burst_cue_at := PackedVector2Array()
 var picked_bits := PackedVector2Array()
 var picked_power := PackedVector2Array()
 var picked_items := PackedVector2Array()
 var picked_rare := PackedVector2Array()
+## Bits spent at vending machines this raid (dev run log).
+var bits_spent: int = 0
 ## Rare-or-better take-home pickups this tick, for the HUD toast.
 var toasts: Array[ItemDef] = []
+
+## Ammo item ids, refused by the magnet while the ammo pool is full.
+var _ammo_ids: Dictionary[String, bool] = { }
+var _no_refusals: Dictionary[String, bool] = { }
 
 
 func _init(item_catalog: ItemCatalog, loot_rules: LootRulesDef, rng_seed: int) -> void:
@@ -29,22 +45,78 @@ func _init(item_catalog: ItemCatalog, loot_rules: LootRulesDef, rng_seed: int) -
 	rules = loot_rules
 	ground = GroundLoot.new(item_catalog, loot_rules, rng_seed)
 	roller = LootRoller.new(item_catalog, rng_seed + 1)
+	for item_id: String in item_catalog.items:
+		if item_catalog.item(item_id).kind == "ammo":
+			_ammo_ids[item_id] = true
 
 
 ## Rolls `table_id` at `threat` and bursts it out at `at`. Returns the drop.
 func drop_from(table_id: String, at: Vector2, threat: float) -> LootDrop:
-	var drop: LootDrop = roller.roll(catalog.table(table_id), threat)
-	if not drop.is_empty():
-		ground.burst(at, drop)
+	var table: LootTableDef = catalog.table(table_id)
+	var drop: LootDrop = roller.roll(table, threat)
+	if drop.is_empty():
+		return drop
+	ground.burst(at, drop, table.burst_waves, table.burst_speed_scale)
+	if not drop.ids.is_empty():
 		bursts.append(at)
+	if not table.burst_cue.is_empty():
+		burst_cues.append(table.burst_cue)
+		burst_cue_at.append(at)
 	return drop
 
 
 func step(delta: float, grid: RoomGrid, player_pos: Vector2) -> void:
+	_refuse_ammo_when_full()
 	ground.step(delta, grid, player_pos, rules.magnet(magnet_bonus))
 	for k: int in ground.collected_ids.size():
 		_apply(ground.collected_ids[k], ground.collected_counts[k], ground.collected_at[k])
 	ground.clear_collected()
+	_collect_bits(ground.grains)
+
+
+## Bit pixels that reached the player this tick: their bits go to the haul,
+## and one pickup_bits event per tick (a stream of pixels makes a rattle).
+func _collect_bits(grains: BitGrains) -> void:
+	if grains.collected_value > 0:
+		haul.add_bits(grains.collected_value)
+		picked_bits.append(grains.collected_at)
+	grains.clear_collected()
+
+
+## While the ammo pool is full the magnet leaves ammo on the ground, so it
+## waits for the player to come back (kit playtest: no hoarding).
+func _refuse_ammo_when_full() -> void:
+	var full: bool = armament != null and armament.is_full()
+	if full and ground.refused.is_empty():
+		ground.refused = _ammo_ids
+	elif not full and not ground.refused.is_empty():
+		ground.refused = _no_refusals
+
+
+## Buys one `item_id` for `price` bits (a vending machine): applied at once
+## like a pickup. Returns BOUGHT, SHORT (not enough bits) or FULL (that kit
+## item is at its cap, or not something that can be bought); a refusal
+## spends nothing.
+func buy(item_id: String, price: int) -> StringName:
+	var def: ItemDef = catalog.item(item_id)
+	if def == null or not def.is_run_power() or def.kind == "bits" or _at_cap(def):
+		return FULL
+	if not haul.spend_bits(price):
+		return SHORT
+	bits_spent += price
+	_apply_power(def, 1)
+	return BOUGHT
+
+
+func _at_cap(def: ItemDef) -> bool:
+	match def.kind:
+		"stim":
+			return consumables == null or consumables.stims >= consumables.max_stims
+		"grenade":
+			return consumables == null or consumables.grenades >= consumables.max_grenades
+		"ammo":
+			return armament == null or armament.is_full()
+	return true
 
 
 ## Total carried value for the HUD (bits plus recycle value of items).
@@ -54,6 +126,8 @@ func haul_value() -> int:
 
 func clear_events() -> void:
 	bursts.clear()
+	burst_cues.clear()
+	burst_cue_at.clear()
 	picked_bits.clear()
 	picked_power.clear()
 	picked_items.clear()

@@ -19,9 +19,24 @@ func add_bits(amount: int) -> void:
 	bits += maxi(amount, 0)
 
 
-## Bits plus the recycle value of every carried item.
+## Spends `amount` carried bits. False (and nothing spent) if short or the
+## amount is not positive.
+func spend_bits(amount: int) -> bool:
+	if amount <= 0 or amount > bits:
+		return false
+	bits -= amount
+	return true
+
+
+## Bits plus the recycle value of every carried item (run end panel, run log).
 func value(catalog: ItemCatalog) -> int:
-	var total: int = bits
+	return bits + item_value(catalog)
+
+
+## The recycle value of the carried items alone, without bits (the HUD's
+## HAUL, kit playtest).
+func item_value(catalog: ItemCatalog) -> int:
+	var total: int = 0
 	for item_id: String in items:
 		var def: ItemDef = catalog.item(item_id)
 		if def != null:
@@ -38,6 +53,15 @@ func item_count() -> int:
 
 func is_empty() -> bool:
 	return bits == 0 and items.is_empty()
+
+
+## A copy of what is carried now (the run end keeps one before a death
+## empties the haul).
+func snapshot() -> RaidHaul:
+	var copy := RaidHaul.new()
+	copy.bits = bits
+	copy.items = items.duplicate()
+	return copy
 
 
 ## Death: everything carried is lost.

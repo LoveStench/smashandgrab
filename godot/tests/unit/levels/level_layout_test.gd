@@ -91,3 +91,36 @@ func test_test_level_has_many_shooters() -> void:
 
 func test_horde_mix_includes_spitters() -> void:
 	assert_bool(RaidLevel.HORDE_MIX.has("spitter")).is_true()
+
+
+func test_parse_reads_container_cells_by_id() -> void:
+	var layout: LevelLayout = LevelLayout.parse(
+		PackedStringArray(["#####", "#C.L#", "#..L#", "#####"])
+	)
+	assert_str(layout.container_cells[Vector2i(1, 1)]).is_equal("crate")
+	assert_str(layout.container_cells[Vector2i(3, 1)]).is_equal("locker")
+	assert_str(layout.container_cells[Vector2i(3, 2)]).is_equal("locker")
+	assert_array(Array(layout.used_container_ids())).is_equal(["crate", "locker"])
+
+
+func test_parse_container_cells_are_floor_in_the_grid() -> void:
+	var layout: LevelLayout = LevelLayout.parse(PackedStringArray(["###", "#C#", "###"]))
+	assert_bool(layout.grid.is_solid(Vector2i(1, 1))).is_false()
+
+
+func test_test_level_containers_all_place_cleanly() -> void:
+	var layout: LevelLayout = LevelLayout.parse(PackedStringArray(TestLevel.ROWS))
+	var defs: Dictionary = { }
+	for id: String in layout.used_container_ids():
+		defs[id] = GameData.container(id)
+	var boxes := Containers.new(layout.grid, layout.container_cells, defs)
+	assert_array(Array(boxes.problems)).is_empty()
+	assert_int(boxes.count()).is_equal(36)
+
+
+func test_parse_reads_vending_machines_by_id() -> void:
+	var layout := LevelLayout.parse(PackedStringArray(["#####", "#AHG#", "#AHG#", "#####"]))
+	assert_str(layout.vending_cells[Vector2i(1, 1)]).is_equal("ammo")
+	assert_str(layout.vending_cells[Vector2i(2, 2)]).is_equal("stim")
+	assert_str(layout.vending_cells[Vector2i(3, 1)]).is_equal("grenade")
+	assert_array(Array(layout.used_vending_ids())).is_equal(["ammo", "stim", "grenade"])

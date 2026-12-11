@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vending machines plan</title>
+<meta name="claude:search" content="A planning page for one-product vending machines in a top-down swarm extraction game: the bits economy, decisions to pick and copy, the rules as data, and a commit-by-commit build order with tests.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: build plan in the house style of the Stage 3 plans: what exists, decisions, rules, commits.
+   IDEA: most of this step already exists; the page is honest about that and focuses on the nest payoff.
+   PICTURE: two bursts side by side, a swarmer kill (a couple of bit chips) and a nest (a wide fountain with a ring).
+   COLOUR and TYPE: as the containers plan. */
+:root{color-scheme:light dark;--bg:light-dark(#f2f1ec,#141519);--panel:light-dark(#ffffff,#1c1e24);--ink:light-dark(#17181c,#ebe7de);--mute:light-dark(#585a62,#a29e95);--line:light-dark(#d8d6ce,#30333c);--rec:light-dark(#08775d,#35d6a9);--ask:light-dark(#b3124f,#ff6b9a);--soft:light-dark(#e8e7e1,#22252c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Saira Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:10px}h3{font-size:22px;margin-bottom:4px}
+p{margin:0 0 12px;max-width:72ch}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.hero{background:#101116;color:#ebe7de}
+.hero .lede{font-size:18px;max-width:70ch;color:#cfcac0;margin-top:12px}.hero .lede b{color:#fff}
+.small{font-size:13px;color:var(--mute)}.hero .small{color:#a29e95}
+.chip{display:inline-block;font-size:13px;padding:1px 8px;border-radius:99px;border:1px solid currentColor;white-space:nowrap;vertical-align:middle}
+.ask{color:var(--ask)}.rec{color:var(--rec)}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px);display:flex;gap:6px 18px;flex-wrap:wrap;font-size:15px}
+.nav a{color:var(--ink);text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}
+.nav a:hover,.nav a:focus-visible{border-color:var(--rec)}
+@media(max-width:900px){.nav{position:static}}
+.maps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;margin-top:24px}
+.map{background:#17181e;border:1px solid #2c2f38;border-radius:8px;padding:12px}
+.map svg{width:100%;height:auto;display:block}
+.map h3{font-size:18px;color:#ebe7de;margin:2px 0 8px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:14px;font-size:13px;color:#cfcac0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dec{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px;margin:0 0 14px}
+.dec legend{padding:0 4px}.dec .why{color:var(--mute);font-size:15px}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opt{position:relative;display:block;border:1px solid var(--line);border-radius:6px;padding:12px 12px 12px 40px;cursor:pointer;min-height:44px;background:var(--bg)}
+.opt input{position:absolute;left:13px;top:15px;width:18px;height:18px;accent-color:var(--rec)}
+.opt:has(input:checked){border-color:var(--rec);box-shadow:inset 0 0 0 1px var(--rec)}
+.opt:has(input:focus-visible){outline:2px solid var(--rec);outline-offset:2px}
+.opt b{display:block}.opt span{font-size:14px;color:var(--mute)}
+button{font:600 16px "IBM Plex Sans",sans-serif;min-height:44px;padding:0 18px;border-radius:6px;border:1px solid var(--rec);background:var(--rec);color:var(--bg);cursor:pointer}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px;overflow-x:auto;font-size:14px;white-space:pre-wrap}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.steps li::before{counter-increment:s;content:counter(s);font:700 26px "Saira Condensed",sans-serif;color:var(--mute);grid-row:span 3}
+.steps .meta{font-size:14px;color:var(--mute)}.steps .perf{color:var(--ask);font-weight:600;font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.flow{stroke-dasharray:6 6;animation:dash 1.2s linear infinite}@keyframes dash{to{stroke-dashoffset:-12}}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+<header class="band hero"><div class="wrap">
+<div class="small">Stage 3, step 9 of 10 · branch <code>stage/03-loot</code> · 2026-12-10 · kit done (777 tests pass), its playtest still open</div>
+<h1>Vending machines: spend bits mid-raid on ammo, stims and grenades, and take home less</h1>
+<p class="lede">The interaction is decided (D6): <b>one machine, one product</b>, price on its face, E buys one, holding E keeps buying, and a refusal cue plays when you are short. The machine art already exists (32x64 placeholder). This step adds the rules, three machines in the test level, the buy and refusal feedback, and a <b>bits_spent</b> column in the run log. The real question is price: every bit spent here is a bit you don't take home.</p>
+<div class="maps" id="maps"></div>
+<div class="legend" id="legend"></div>
+<p class="small" style="margin-top:10px">Illustration, 32px cells. Left: in reach of an ammo machine you can afford (E prompt). Right: a grenade machine you cannot afford: dimmed, price in amber.</p>
+</div></header>
+
+<nav class="nav scroll" aria-label="Sections"><a href="#econ">Bits economy</a><a href="#decide">Your calls</a><a href="#rules">The rules</a><a href="#build">Build order</a><a href="#after">After this</a></nav>
+
+<section class="band" id="econ"><div class="wrap">
+<h2>What a raid earns in bits</h2>
+<p>From the same loot simulation as the kit plan (real tables, threat 25 and 75 averaged), times what the test level holds.</p>
+<table class="stack"><thead><tr><th>Source</th><th>In the test level</th><th>Bits each</th><th>Bits if all cleared</th></tr></thead><tbody id="econrows"></tbody></table>
+<p class="small" style="margin-top:8px">A typical raid clears part of the level, so expect something like 250-450 bits. Bits also count towards the HAUL value you extract with.</p>
+</div></section>
+
+<section class="band" id="decide" style="background:var(--soft)"><div class="wrap">
+<h2>Four calls before I build</h2>
+<p>Recommendations are preselected. Change any, then copy the answers back into the chat.</p>
+<div id="decs"></div>
+<button type="button" id="copy">Copy answers</button> <span class="small" id="copied" role="status"></span>
+<pre id="out" aria-label="Your answers"></pre>
+</div></section>
+
+<section class="band" id="rules"><div class="wrap">
+<h2>The rules, as data</h2>
+<p>Each machine kind is a JSON file in <code>godot/data/vending/</code> (the item it sells, the price, the level legend character), checked by the lint: the item must exist and be run power, and the price must be above 0. Hold-to-repeat timing lives in <code>raid.json</code>.</p>
+<table class="stack"><thead><tr><th>Machine</th><th>Sells (per press)</th><th>Price (V1)</th><th>Legend</th><th>Refused when</th></tr></thead><tbody id="kinds"></tbody></table>
+<div class="cards" style="margin-top:18px">
+<div class="card"><h3>In the world</h3>Solid and indestructible: it blocks you, the swarm and shots both ways, and the fields route round it, like an intact locker that never breaks. Enemies ignore it.</div>
+<div class="card"><h3>Buying</h3>E within 40 px of the machine buys one: bits come off the haul and the item is applied straight away, the same as picking it up (ammo to the pool, stims and grenades to the kit). Holding E buys again every 0.3 s after a 0.4 s pause. Short of bits, or a stim or grenade at its cap (5): refused with the deny click, nothing spent.</div>
+<div class="card"><h3>Readable at a glance</h3>The screen shows the product icon at 2x and the price. It dims and the price turns amber when you can't afford it. Amber, not red: red is reserved for the horde. An E prompt appears in reach, like the bulkhead's F.</div>
+</div>
+</div></section>
+
+<section class="band" id="build"><div class="wrap">
+<h2>Build order: four commits</h2>
+<p>Each commit carries its cues, tests, manifest rows and bible entries. No perf step: three machines, checked against the player once a tick, and their cells are solid from the start.</p>
+<ol class="steps" id="steps"></ol>
+</div></section>
+
+<section class="band" id="after" style="background:var(--soft)"><div class="wrap">
+<h2>Then Stage 3 closes</h2>
+<table class="stack"><thead><tr><th>Step</th><th>What</th><th>Probe</th></tr></thead><tbody id="rest"></tbody></table>
+<p class="small" style="margin-top:10px">Stage 3 exit: looting-while-fighting playtested; tests that bits drop from every source and death loses everything carried; ground loot probe within budget. Then you sign off, I merge to <code>main</code> and tag <code>stage-03</code>, and the pod screen (3b) starts.</p>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const C=32,W=7,H=5;
+const COL={floor:"#1b1d24",grid:"#22252d",wall:"#2a2d36",body:"#4a5568",screen:"#101820",player:"#ebe7de",ivory:"#e8e2c8",amber:"#ffb04a",prompt:"#ebe7de"};
+function panel(afford){const s=[`<svg viewBox="0 0 ${W*C} ${H*C}" role="img" aria-label="${afford?"A vending machine selling ammo boxes for 20 bits, lit, with an E prompt above it and the player next to it":"A vending machine selling grenades for 40 bits, dimmed, with the price in amber because the player has too few bits"}">`];
+for(let y=0;y<H;y++)for(let x=0;x<W;x++){const wall=y===0;s.push(`<rect x="${x*C}" y="${y*C}" width="${C}" height="${C}" fill="${wall?COL.wall:COL.floor}" stroke="${COL.grid}"/>`)}
+const mx=3*C,my=1*C,o=afford?1:0.45;
+s.push(`<g opacity="${o}"><rect x="${mx+2}" y="${my+1}" width="${C-4}" height="${2*C-2}" rx="3" fill="${COL.body}" stroke="#15160f" stroke-width="2"/><rect x="${mx+6}" y="${my+6}" width="${C-12}" height="26" fill="${COL.screen}"/>`);
+if(afford){s.push(`<rect x="${mx+11}" y="${my+11}" width="10" height="8" fill="#c9a14a" stroke="#000"/><path d="M${mx+12} ${my+14}h8M${mx+12} ${my+16}h8" stroke="#6b5520"/>`)}else{s.push(`<circle cx="${mx+16}" cy="${my+17}" r="5" fill="#a8b26c" stroke="#000"/>`)}
+s.push(`<rect x="${mx+8}" y="${my+40}" width="${C-16}" height="14" fill="#15160f"/></g>`);
+s.push(`<text x="${mx+16}" y="${my+51}" text-anchor="middle" font-size="10" font-family="IBM Plex Sans,sans-serif" font-weight="600" fill="${afford?COL.ivory:COL.amber}">${afford?"20":"40"}</text>`);
+const px=afford?4.6*C:1.6*C;s.push(`<circle cx="${px}" cy="${2.4*C}" r="9" fill="${COL.player}"/>`);
+if(afford){s.push(`<rect x="${mx+9}" y="${my-24}" width="14" height="14" fill="#15160f" stroke="${COL.prompt}"/><text x="${mx+16}" y="${my-13}" text-anchor="middle" font-size="10" font-family="IBM Plex Sans,sans-serif" font-weight="700" fill="${COL.prompt}">E</text>`)}
+s.push(`<text x="${0.3*C}" y="${4.6*C}" font-size="11" font-family="IBM Plex Sans,sans-serif" fill="#cfcac0">BITS ${afford?"148":"23"}</text>`);
+return s.join("")+`</svg>`}
+$("maps").innerHTML=`<div class="map"><h3>Ammo machine, affordable, in reach</h3>${panel(true)}</div><div class="map"><h3>Grenade machine, too dear right now</h3>${panel(false)}</div>`;
+$("legend").innerHTML=[["Price you can pay",COL.ivory],["Price you can't (amber)",COL.amber],["Player",COL.player]].map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join("");
+
+const E=[["Small creatures","~350 (with nest spawns)","0.6","~210"],["Medium creatures","~68","3","~200"],["Brutes","3","8","~25"],["Nests","3","22.5","~70"],["Crates","28","5.5","~155"],["Lockers","8","10","~80"],["Total","","","~740"]];
+$("econrows").innerHTML=E.map(r=>`<tr>${r.map((c,i)=>`<td${i>=2?' class="n"':""}>${r[0]==="Total"&&i===0?"<b>Total</b>":esc(c)}</td>`).join("")}</tr>`).join("");
+
+const D=[
+{id:"V1",t:"Prices",why:"Bits you spend here don't go home. A crate gives about 5.5 bits, a swarmer kill about 0.6.",o:[["Mid: ammo 20, stim 40, grenade 40","An ammo box (60 rounds) costs about 4 crates; a stim or grenade about 7. A full-clear raid could buy a lot, a typical one a few things. A real choice between surviving and taking home.",1],["Cheap: ammo 10, stim 20, grenade 20","Shopping is a small cost; machines become the main ammo source."],["Dear: ammo 40, stim 80, grenade 80","An emergency option only; most supply comes from loot."]]},
+{id:"V2",t:"Stock",why:"With unlimited stock, the price is the only limit.",o:[["Unlimited","Price alone limits buying, and spending eats the take-home. Simplest to read.",1],["5 per machine","Each machine runs dry after 5 sales and shows SOLD OUT. Stops camping a machine for ammo."]]},
+{id:"V3",t:"Machines in the test level",why:"Real levels place them through procgen in Stage 4. The test level sets the feel.",o:[["Three, one per product, spread out","Ammo near the start, stims in the central hall, grenades near the second pod: each is worth a detour from a different part of the level.",1],["Three together near the start","One shop corner: easy to find, less of a trip."],["Six, two per product","Easy to reach from anywhere; shopping becomes routine."]]},
+{id:"V4",t:"When you playtest",why:"The kit playtest is still open (you moved straight on).",o:[["One playtest after vending","Play ammo, stims, grenades and vending together, then step 10 closes the stage with docs and probes.",1],["Kit first, then vending","Play the kit build you have now first; I hold vending until your notes."]]}];
+$("decs").innerHTML=D.map(d=>`<fieldset class="dec"><legend><h3>${d.id}. ${esc(d.t)} <span class="chip ask">your call</span></h3></legend><p class="why">${esc(d.why)}</p><div class="opts">${d.o.map((o,i)=>`<label class="opt"><input type="radio" name="${d.id}" value="${i}" ${o[2]?"checked":""}><b>${esc(o[0])}${o[2]?' <span class="chip rec">recommended</span>':""}</b><span>${esc(o[1])}</span></label>`).join("")}</div></fieldset>`).join("");
+function answers(){return D.map(d=>{const v=document.querySelector(`input[name=${d.id}]:checked`);return `${d.id} ${d.t}: ${v?d.o[+v.value][0]:"(no answer)"}`}).join("\n")}
+function show(){$("out").textContent=answers()}
+document.addEventListener("change",e=>{if(e.target.matches(".opt input"))show()});show();
+$("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(answers());$("copied").textContent="Copied."}catch(e){$("copied").textContent="Copy was blocked; select the text below instead."}});
+
+const K=[["Ammo","1 ammo box (60 rounds)","20","A","short of bits"],["Stims","1 stim","40","H","short of bits, or 5 stims carried"],["Grenades","1 frag grenade","40","G","short of bits, or 5 grenades carried"]];
+$("kinds").innerHTML=K.map(r=>`<tr>${r.map((c,i)=>`<td${i===2?' class="n"':""}>${esc(c)}</td>`).join("")}</tr>`).join("");
+
+const S=[
+["Vending data and rules","data/vending/ammo.json, stim.json, grenade.json (item, price, legend char) with VendingDef, schema and lint; legend chars A, H, G (a machine is its cell plus the one below, like a locker); a pure Vending RefCounted: placed from the layout, solid cells, the machine in reach, buy (spend bits, apply the item, or refuse with a reason), hold-to-repeat timing from raid.json; RaidHaul.spend_bits.","Tests: each lint rule with a bad fixture; placement and solid cells; in reach and out of reach; a buy spends exactly the price and applies the item; refused when short or at the cap with nothing spent; hold repeats at the set rate after the pause; release stops it; spend_bits never goes negative.",0],
+["Wired into the raid","E (interact) pressed and held in the raid buys from the machine in reach (the run-end restart keeps E); vend_buy and kit_deny cues; bits_spent in the dev run log; three machines in the test level (V3).","Tests (e2e): in reach with bits, E buys one and the HUD BITS drops by the price; held E buys several at the set rate; short of bits plays the deny cue and spends nothing; out of reach E does nothing; a machine blocks the player and enemy shots; the run log row has bits_spent.",0],
+["View and sound","VendingView draws the body (existing art), the product icon at 2x and the price on its screen, dimmed with an amber price when you can't afford it, and an E prompt in reach; vend_buy placeholder sound (clunk and coin rattle); manifest, art and audio bible entries.","Tests: affordability state follows your bits; the prompt shows only in reach; the buy cue fires; screenshot of the three states checked at 1080p and 1440p.",0],
+["Docs and handover","DESIGN (V1-V3 to DECIDED; vending numbers), changelog, status; a playable build for the playtest (V4).","Full unit and e2e suites, data lint, import check, screenshots.",0]];
+$("steps").innerHTML=S.map(([t,d,m,p])=>`<li><h3>${esc(t)} ${p?'<span class="chip ask">perf</span>':""}</h3><p style="margin:0">${esc(d)}</p><div class="meta">${esc(m)}</div></li>`).join("");
+
+const R=[["10","Run end panel and run log, bibles, manifest, credits checked; all probes and screenshots; the stage playtest build and sign-off","probe"]];
+$("rest").innerHTML=R.map(r=>`<tr><td>${r[0]}</td><td>${esc(r[1])}</td><td>${r[2]?'<span class="chip ask">perf probe</span>':""}</td></tr>`).join("");
+}
+</script>
+</body>
+</html>

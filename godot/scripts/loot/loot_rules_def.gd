@@ -17,7 +17,16 @@ const SCHEMA := {
 	"pickup_reach": { "type": TYPE_FLOAT, "min": 1.0, "max": 64.0 },
 	"ground_cap": { "type": TYPE_INT, "min": 8.0, "max": 4096.0 },
 	"merge_radius": { "type": TYPE_FLOAT, "min": 0.0, "max": 128.0 },
-	"bits_chips_max": { "type": TYPE_INT, "min": 1.0, "max": 16.0 },
+	"grain_cap": { "type": TYPE_INT, "min": 1.0, "max": 8192.0 },
+	"grain_hues": { "type": TYPE_INT, "min": 1.0, "max": 64.0 },
+	"grain_size": { "type": TYPE_INT, "min": 1.0, "max": 4.0 },
+	"grain_saturation": { "type": TYPE_FLOAT, "min": 0.0, "max": 1.0 },
+	"grain_cycle_seconds": { "type": TYPE_FLOAT, "min": 0.0, "max": 60.0 },
+	"grain_twinkle_period": { "type": TYPE_FLOAT, "min": 0.1, "max": 60.0 },
+	"grain_twinkle_seconds": { "type": TYPE_FLOAT, "min": 0.0, "max": 1.0 },
+	"grain_speed_scale": { "type": TYPE_FLOAT, "min": 0.1, "max": 4.0 },
+	"grain_fold_pixels": { "type": TYPE_INT, "min": 1.0, "max": 64.0 },
+	"burst_wave_interval": { "type": TYPE_FLOAT, "min": 0.0, "max": 2.0 },
 }
 
 ## Pickup radius round the player (px), never below the min, never above the max.
@@ -35,12 +44,33 @@ var pull_accel: float = 2400.0
 var pull_speed: float = 600.0
 ## A pulled piece is collected within this distance of the player.
 var pickup_reach: float = 12.0
-## Most pieces on the ground at once; past it the oldest common piece merges into bits.
+## Most item pieces on the ground at once; past it the oldest common piece
+## folds into bit pixels worth its recycle value.
 var ground_cap: int = 500
-## Bits and same-item stacks landing within this distance of a resting one merge.
+## Same-item stacks landing within this distance of a resting one merge.
 var merge_radius: float = 16.0
-## A burst's bits fly out as at most this many chips.
-var bits_chips_max: int = 3
+## Bits are pixels, one per bit (BitGrains, Draft 23): most on the ground
+## at once (past it the oldest folds into a neighbour, keeping its value).
+var grain_cap: int = 1500
+## Hues the prismatic wheel is split into, and their saturation (pastel, as
+## prismatic items).
+var grain_hues: int = 12
+## Game pixels square each bit is drawn (1 or 2; nuggets are twice that).
+var grain_size: int = 1
+var grain_saturation: float = 0.55
+## Each pixel cycles the prismatic wheel once every cycle_seconds, out of step
+## with the others (0 = fixed hue).
+var grain_cycle_seconds: float = 3.0
+## Each pixel flashes white for twinkle_seconds once every twinkle_period
+## (twinkle_seconds 0 = never).
+var grain_twinkle_period: float = 6.0
+var grain_twinkle_seconds: float = 0.1
+## Pixels fly this much further than item pieces, so piles spread out.
+var grain_speed_scale: float = 1.3
+## Pixels an item makes when it folds into bits at the item cap.
+var grain_fold_pixels: int = 8
+## Seconds between the waves of a fountain burst (a table's burst_waves).
+var burst_wave_interval: float = 0.2
 
 
 static func from_dict(data: Dictionary) -> LootRulesDef:

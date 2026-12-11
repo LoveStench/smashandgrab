@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage 3 close plan</title>
+<meta name="claude:search" content="Plan for closing the loot stage of a top-down swarm extraction game: exit checklist, run end panel and dev run log decisions, a tuning panel save fix, a docs consistency test, final probes, playtest build and merge.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: build plan in the house style of the Stage 3 plans: what exists, decisions, steps, tests.
+   IDEA: most of step 10 is already done piecemeal; the page shows the exit checklist honestly and asks only what is left.
+   PICTURE: the run end panel as it is now next to the proposed one, in the HUD's own colours.
+   COLOUR and TYPE: as the vending and bit pixels plans. */
+:root{color-scheme:light dark;--bg:light-dark(#f2f1ec,#141519);--panel:light-dark(#ffffff,#1c1e24);--ink:light-dark(#17181c,#ebe7de);--mute:light-dark(#585a62,#a29e95);--line:light-dark(#d8d6ce,#30333c);--rec:light-dark(#08775d,#35d6a9);--ask:light-dark(#b3124f,#ff6b9a);--soft:light-dark(#e8e7e1,#22252c)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Saira Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:10px}h3{font-size:20px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:74ch}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.hero{background:#101116;color:#ebe7de}
+.hero .lede{font-size:18px;max-width:72ch;color:#cfcac0;margin-top:12px}.hero .lede b{color:#fff}
+.small{font-size:13px;color:var(--mute)}.hero .small{color:#a29e95}
+.chip{display:inline-block;font-size:13px;padding:1px 8px;border-radius:99px;border:1px solid currentColor;white-space:nowrap;vertical-align:middle}
+.ask{color:var(--ask)}.rec{color:var(--rec)}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px);display:flex;gap:6px 18px;flex-wrap:wrap;font-size:15px}
+.nav a{color:var(--ink);text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}
+.nav a:hover,.nav a:focus-visible{border-color:var(--rec)}
+@media(max-width:900px){.nav{position:static}}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+.ok{color:var(--rec);font-weight:600;white-space:nowrap}.todo{color:var(--ask);font-weight:600;white-space:nowrap}
+.dec{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px;margin:0 0 14px}
+.dec legend{padding:0 4px;font-weight:600}.dec .why{color:var(--mute);font-size:15px}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opt{position:relative;display:block;border:1px solid var(--line);border-radius:6px;padding:12px 12px 12px 40px;cursor:pointer;min-height:44px;background:var(--bg)}
+.opt input{position:absolute;left:13px;top:15px;width:18px;height:18px;accent-color:var(--rec)}
+.opt:has(input:checked){border-color:var(--rec);box-shadow:inset 0 0 0 1px var(--rec)}
+.opt:has(input:focus-visible){outline:2px solid var(--rec);outline-offset:2px}
+.opt b{display:block}.opt span{font-size:14px;color:var(--mute)}
+button{font:600 16px "IBM Plex Sans",sans-serif;min-height:44px;padding:0 18px;border-radius:6px;border:1px solid var(--rec);background:var(--rec);color:var(--bg);cursor:pointer}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px;overflow-x:auto;font-size:14px;white-space:pre-wrap}
+.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin-top:18px}
+.endp{background:#0b0c10;border:1px solid #2c2f38;border-radius:8px;padding:14px}
+.endp h3{color:#ebe7de;font-size:18px;margin:0 0 10px}
+.screen{background:rgba(16,17,22,.92);border:2px solid #3a3d46;border-radius:2px;padding:14px 18px;font:500 15px/1.5 "IBM Plex Mono",monospace;color:#e8e2c8;white-space:pre;overflow-x:auto}
+.screen .t{color:#fff;font-weight:600}.screen .lost{color:#e01e2b}.screen .bits{color:#e8e2c8}.screen .it{color:#5ee05e}.screen .dim{color:#8a8478}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.steps li::before{counter-increment:s;content:counter(s);font:700 26px "Saira Condensed",sans-serif;color:var(--mute);grid-row:span 3}
+.steps .meta{font-size:14px;color:var(--mute)}.steps .perf{color:var(--ask);font-weight:600;font-size:14px}
+.warn{border-left:3px solid var(--ask);padding:2px 0 2px 14px;margin:14px 0}
+@media(max-width:600px){table{font-size:13px}}
+</style></head><body>
+
+<header class="band hero"><div class="wrap">
+<div class="small">Stage 3, step 10 of 10 · branch <code>stage/03-loot</code> · 2026-12-10 · 863 tests pass · Draft 23</div>
+<h1>Close Stage 3: finish the run end, check the docs, run everything, hand over the build</h1>
+<p class="lede">Most of step 10 already went in piece by piece: the run end panel lists the haul, the run log has a loot value, and each feature brought its own bible rows. What's left is <b>two small decisions about what the run end and run log say</b>, one dev-tool bug, <b>a test that keeps the docs honest</b>, then the full validation pass, the playtest build and your sign-off. After that I merge to <code>main</code> and tag <code>stage-03</code>, and Stage 3b (the pod screen) starts.</p>
+</div></header>
+
+<nav class="nav" aria-label="Sections"><a href="#exit">Exit checklist</a><a href="#decide">Your calls</a><a href="#build">Build order</a><a href="#tests">Tests</a><a href="#handover">Playtest and sign-off</a></nav>
+
+<section class="band" id="exit"><div class="wrap">
+<h2>Where the exit criteria stand</h2>
+<p>From <code>docs/build-order.md</code> (Stage 3 exit) and the stage plan's "required by CLAUDE.md" list.</p>
+<table><thead><tr><th>Criterion</th><th>Status</th><th>Evidence or what's left</th></tr></thead><tbody>
+<tr><td>Bits drop from every source</td><td class="ok">done</td><td><code>loot_roller_test: roller_bits_drop_from_every_source</code> (every table, many seeds); <code>drops_test</code> (every creature, nest and spawned creatures); every table is linted for a bits entry.</td></tr>
+<tr><td>Death loses everything carried</td><td class="ok">mostly</td><td>Haul is empty after death and the panel says "Haul LOST" (<code>loot_test</code>, <code>raid_loot_test</code>). The stage plan said the run log should show zero, but it logs what was lost. D1 settles it.</td></tr>
+<tr><td>Threat thermometer angers past the top 10%</td><td class="ok">done</td><td>Covered since Stage 2a; rechecked in the final full run.</td></tr>
+<tr><td>Ground loot perf probe within budget</td><td class="ok">done</td><td>2026-12-10: loot 0.57 ms, bit pixels 0.61 ms, sim 5.60, CPU 7.36 (all within budget). Rerun in the final pass.</td></tr>
+<tr><td>Looting while fighting playtested</td><td class="todo">to do</td><td>The final stage playtest on the step 10 build.</td></tr>
+<tr><td>Run end panel and dev run log finished</td><td class="todo">D1, D2</td><td>Panel and log exist. Since Draft 22 the HUD shows bits and items apart, but the panel still says "worth" with bits mixed in.</td></tr>
+<tr><td>Art bible, audio bible, manifest and README credits agree</td><td class="todo">to do</td><td>Each feature added its rows, but nothing checks they agree. Step 3 adds a test for that.</td></tr>
+<tr><td>All perf probes and screenshots</td><td class="todo">to do</td><td>Final pass. The flow field probe sits on its 1.5 ms budget on this PC (1.47-1.84 in untouched code), see D3.</td></tr>
+<tr><td>Stage playtest build</td><td class="todo">to do</td><td>Export, test results, handover note.</td></tr>
+</tbody></table>
+</div></section>
+
+<section class="band" id="decide" style="background:var(--soft)"><div class="wrap">
+<h2>Three calls</h2>
+<p>The run end panel as it is now, and as D2 proposes (both placeholder UI, in the HUD's colours):</p>
+<div class="panels">
+ <div class="endp"><h3>Now</h3><div class="screen"><span class="t">EXTRACTED</span>
+
+Time  4:12
+Kills  187
+Threat  82%
+Oxygen left  108s
+
+Haul  148 bits, worth 412
+Gyro core x2   Servo motor x3
+Scrap plating x12   Reagent vial x1
++2 more
+
+E  raid again</div></div>
+ <div class="endp"><h3>Proposed (D2)</h3><div class="screen"><span class="t">EXTRACTED</span>
+
+Time  4:12
+Kills  187
+Threat  82%
+Oxygen left  108s
+
+<span class="bits">Bits  148</span>
+<span class="it">Items  21, worth 264</span>
+Gyro core x2   Servo motor x3
+Scrap plating x12   Reagent vial x1
++2 more
+
+E  raid again</div></div>
+ <div class="endp"><h3>Proposed (D2), on death</h3><div class="screen"><span class="t">TORN APART BY THE SWARM</span>
+
+Time  2:47
+Kills  96
+Threat  64%
+Oxygen left  171s
+
+<span class="lost">LOST  148 bits, 21 items (worth 264)</span>
+
+E  raid again</div></div>
+</div>
+<p class="small" style="margin-top:10px">Illustration with made-up numbers. "Worth" is the items' recycle value, which matches HAUL on the HUD now.</p>
+
+<div id="decs" style="margin-top:22px"></div>
+<button type="button" id="copy">Copy answers</button> <span class="small" id="copied" role="status"></span>
+<pre id="out" aria-label="Your answers"></pre>
+</div></section>
+
+<section class="band" id="build"><div class="wrap">
+<h2>Build order</h2>
+<p>Commits on <code>stage/03-loot</code>. None of these touch the per-frame path except the final probe pass.</p>
+<ol class="steps">
+ <li><b>close 1: tuning panel save fix</b><span class="meta">F3 Save rewrites every data file it shows, even untouched ones: it compares the JSON it read (where <code>1.0</code> is a decimal) with the values it would write (where whole numbers become <code>1</code>), sees a difference, and rewrites the file. That's where today's enemy-file churn came from. Fix: compare numbers by value and write only files with a real change. Bug fix, so it starts with a failing test. The panel also saved <code>pickup_reach</code> 11 and <code>merge_radius</code> 15 today; I couldn't reproduce a cause in the code, so I'll add a test that untouched fields save unchanged. If it was a slip of the mouse, the fix still means only files you touched get written.</span></li>
+ <li><b>close 2: run end panel and run log</b><span class="meta">As D1 and D2 decide: bits and items apart on the panel, "worth" as the items' recycle value, a clear LOST line on death, and the run log columns. Screenshot of the panel on extraction and on death.</span></li>
+ <li><b>close 3: docs consistency test and audit</b><span class="meta">A unit test that reads <code>assets/manifest.csv</code>, <code>docs/art-bible.md</code>, <code>docs/audio-bible.md</code> and <code>README.md</code>: every manifest id has a bible row, every bible id that names a file has a manifest row, and every row that isn't in-house is credited in the README with the same author and licence. Then fix whatever it finds. Code-drawn effects (fx_*) live only in the art bible, by design.</span></li>
+ <li><b>close 4: final validation and handover</b><span class="meta">Import, data lint, every unit and e2e test, all perf probes on the throttled profile (PC left alone), the screenshot suite with every image looked at, the export. DESIGN changelog, <code>docs/changelog.md</code>, performance notes, build order status, CLAUDE.md status, and <code>docs/NEXT.md</code> as the playtest handover with the results.</span><span class="perf">perf: all probes</span></li>
+ <li><b>After your sign-off: merge</b><span class="meta">Merge commit of <code>stage/03-loot</code> into <code>main</code> (no squash, no rebase), keep the branch, tag <code>stage-03</code>, push. Then Stage 3b's plan.</span></li>
+</ol>
+</div></section>
+
+<section class="band" id="tests" style="background:var(--soft)"><div class="wrap">
+<h2>Tests</h2>
+<table><thead><tr><th>Test</th><th>Checks</th></tr></thead><tbody>
+<tr><td><code>tuning_fields_save_untouched_whole_floats_is_no_change</code></td><td>A file holding <code>1.0</code> with the def unchanged saves as "nothing changed" (fails today).</td></tr>
+<tr><td><code>tuning_fields_save_keeps_untouched_values</code></td><td>Every untouched numeric field saves the value it was read with.</td></tr>
+<tr><td><code>run_summary_extracted_shows_bits_and_items_apart</code></td><td>Bits line, items line with count and worth.</td></tr>
+<tr><td><code>run_summary_death_shows_what_was_lost</code></td><td>One LOST line with bits, item count and worth; edge: nothing carried says so.</td></tr>
+<tr><td><code>run_log_row_after_death_*</code></td><td>Per D1: carried-out value 0 and the lost value in its own column.</td></tr>
+<tr><td>e2e <code>loot_death_logs_zero_carried_out</code></td><td>Die with a haul; the log row and the panel agree with D1.</td></tr>
+<tr><td><code>docs_every_manifest_id_has_a_bible_row</code></td><td>Manifest ids appear in the art or audio bible.</td></tr>
+<tr><td><code>docs_every_free_asset_is_credited</code></td><td>Rows that aren't in-house appear in the README credits with the same author and licence.</td></tr>
+<tr><td><code>docs_every_bible_file_asset_has_a_manifest_row</code></td><td>Bible rows for file assets (not fx_*) have manifest rows.</td></tr>
+</tbody></table>
+<p class="small" style="margin-top:10px">Existing tests that read the old panel text (<code>run_summary_test</code>, <code>loot_test</code>) change to match the new wording, with the same checks. I'll list each one in the summary.</p>
+</div></section>
+
+<section class="band" id="handover"><div class="wrap">
+<h2>The stage playtest</h2>
+<p>What I'll ask you to look at in the build, to sign off "looting while fighting":</p>
+<ul>
+<li>Fight through the test level and loot as you go: does picking up feel automatic, and do bits, items and beams read in a full swarm?</li>
+<li>Does pushing threat feel like it pays (better loot at higher threat)?</li>
+<li>Ammo cap, stims, grenades and vending all in one run: does the run power economy hold together?</li>
+<li>Extract once and die once: is the run end panel clear?</li>
+</ul>
+<p>After the playtest, small fixes go in before the merge; anything bigger is noted for a later stage.</p>
+</div></section>
+
+<script>
+const decs=[
+ {id:'D1',q:'Run log on death',why:'The stage plan said the log shows zero after a death, but it records the value you lost. For balancing, both are useful.',o:[
+  ['Two columns: carried out and lost (recommended)','loot_value is what you extracted with (0 on death); a new loot_lost column is what death took. Sums stay honest and you still see what deaths cost.'],
+  ['Zero only','As the stage plan said: loot_value 0 on death, nothing about what was lost.'],
+  ['Keep as is','loot_value is the haul whether you extracted or died; the outcome column tells them apart.']]},
+ {id:'D2',q:'Run end panel wording',why:'Since Draft 22 the HUD shows BITS and HAUL (items only) apart; the panel still mixes bits into "worth".',o:[
+  ['Bits and items apart, LOST in red on death (recommended)','As in the proposed mockups above.'],
+  ['Keep the current panel','Only the HUD separates them.']]},
+ {id:'D3',q:'Flow field probe on its budget',why:'It measures 1.47-1.84 ms against 1.5 on this PC in code this stage never touched. It is not a Stage 3 exit criterion.',o:[
+  ['Note it and leave it for Stage 4 (recommended)','Procgen rebuilds the field code for real levels anyway; I record the numbers in performance.md and the handover.'],
+  ['Look for a quick win now','Profile the rebuild in this step; if nothing simple turns up, note it as above.']]},
+];
+const answers={};
+const host=document.getElementById('decs');
+for(const d of decs){answers[d.id]=d.o[0][0];const f=document.createElement('fieldset');f.className='dec';
+ f.innerHTML=`<legend>${d.id}. ${d.q}</legend><p class="why">${d.why}</p><div class="opts">`+d.o.map((o,i)=>`<label class="opt"><input type="radio" name="${d.id}" value="${o[0]}" ${i===0?'checked':''}><b>${o[0]}</b><span>${o[1]}</span></label>`).join('')+'</div>';
+ f.addEventListener('change',e=>{answers[d.id]=e.target.value;write()});host.appendChild(f)}
+function write(){document.getElementById('out').textContent='Stage 3 close answers:\n'+decs.map(d=>`${d.id} ${d.q}: ${answers[d.id]}`).join('\n')}
+write();
+document.getElementById('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(document.getElementById('out').textContent);document.getElementById('copied').textContent='Copied'}catch{document.getElementById('copied').textContent='Select the text below and copy it'}});
+</script>
+</body>
+</html>

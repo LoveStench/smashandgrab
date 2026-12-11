@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bits as prismatic pixels plan</title>
+<meta name="claude:search" content="A planning page with live pixel mockups: loot bits in a top-down swarm extraction game drawn as single prismatic pixels, one pixel per bit, with decisions, rules as data, performance budget and a commit-by-commit build order.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: build plan in the house style of the Stage 3 plans: what exists, decisions, rules, commits.
+   IDEA: a bit is a pixel. The page shows it moving, in the game's own 960x540 pixels, before asking anything.
+   PICTURE: canvases drawn at the game's internal resolution and scaled up with nearest-neighbour, so a "pixel" here is a real game pixel.
+   COLOUR and TYPE: as the vending plan. */
+:root{color-scheme:light dark;--bg:light-dark(#f2f1ec,#141519);--panel:light-dark(#ffffff,#1c1e24);--ink:light-dark(#17181c,#ebe7de);--mute:light-dark(#585a62,#a29e95);--line:light-dark(#d8d6ce,#30333c);--rec:light-dark(#08775d,#35d6a9);--ask:light-dark(#b3124f,#ff6b9a);--soft:light-dark(#e8e7e1,#22252c)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Saira Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:10px}h3{font-size:20px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:74ch}
+code{font-size:.92em}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.hero{background:#101116;color:#ebe7de}
+.hero .lede{font-size:18px;max-width:72ch;color:#cfcac0;margin-top:12px}.hero .lede b{color:#fff}
+.small{font-size:13px;color:var(--mute)}.hero .small{color:#a29e95}
+.chip{display:inline-block;font-size:13px;padding:1px 8px;border-radius:99px;border:1px solid currentColor;white-space:nowrap;vertical-align:middle}
+.ask{color:var(--ask)}.rec{color:var(--rec)}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px);display:flex;gap:6px 18px;flex-wrap:wrap;font-size:15px}
+.nav a{color:var(--ink);text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}
+.nav a:hover,.nav a:focus-visible{border-color:var(--rec)}
+@media(max-width:900px){.nav{position:static}}
+.screen{background:#0b0c10;border:1px solid #2c2f38;border-radius:8px;padding:10px}
+.screen canvas{display:block;width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges;border-radius:3px}
+.screen .cap{font-size:13px;color:#a29e95;margin:8px 2px 0}
+.screen h3{color:#ebe7de;font-size:18px;margin:2px 2px 8px}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:16px;margin-top:20px}
+.grid5{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin-top:16px}
+.ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dec{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px;margin:0 0 14px}
+.dec legend{padding:0 4px;font-weight:600}.dec .why{color:var(--mute);font-size:15px}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opt{position:relative;display:block;border:1px solid var(--line);border-radius:6px;padding:12px 12px 12px 40px;cursor:pointer;min-height:44px;background:var(--bg)}
+.opt input{position:absolute;left:13px;top:15px;width:18px;height:18px;accent-color:var(--rec)}
+.opt:has(input:checked){border-color:var(--rec);box-shadow:inset 0 0 0 1px var(--rec)}
+.opt:has(input:focus-visible){outline:2px solid var(--rec);outline-offset:2px}
+.opt b{display:block}.opt span{font-size:14px;color:var(--mute)}
+button{font:600 16px "IBM Plex Sans",sans-serif;min-height:44px;padding:0 18px;border-radius:6px;border:1px solid var(--rec);background:var(--rec);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--rec)}
+.screen button{border-color:#35d6a9;color:#35d6a9;background:transparent;min-height:36px;font-size:14px}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px;overflow-x:auto;font-size:14px;white-space:pre-wrap}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.steps li::before{counter-increment:s;content:counter(s);font:700 26px "Saira Condensed",sans-serif;color:var(--mute);grid-row:span 3}
+.steps .meta{font-size:14px;color:var(--mute)}.steps .perf{color:var(--ask);font-weight:600;font-size:14px}
+.swatches{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0 4px}
+.swatches i{width:26px;height:26px;border-radius:3px;display:block}
+.warn{border-left:3px solid var(--ask);padding:2px 0 2px 14px;margin:14px 0}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+
+<header class="band hero"><div class="wrap">
+<div class="small">Stage 3 side quest · branch <code>stage/03-loot</code> · 2026-12-10 · answers in: D1 twinkle, D2 pastel, D3 1x1, D4 nugget, D5 full wheel, D6 rattle (after trying the build: D1 cycling from a random start, D3 4x4); the four test swaps approved</div>
+<h1>Bits as prismatic pixels: one pixel per bit</h1>
+<p class="lede">Today a drop's bits come out as <b>at most 3 ivory chips</b> (a 16px round icon each) that merge with other bits nearby, so a nest's 30 bits look the same as a crate's 3. The idea: <b>every bit is one game pixel</b> in a colour from the prismatic wheel, thrown out in a spray, pulled in one by one, and the BITS counter ticks up as each one arrives. A swarmer leaves 1 or 2 pixels, a brute 6 to 10, a nest a fountain of up to 30. You can see what a kill was worth.</p>
+<div class="pair">
+ <div class="screen"><h3>Now: chips (up to 3 per drop, merged)</h3><canvas id="cvNow" width="320" height="180" aria-label="Mockup of current bits: a few ivory round chips per drop"></canvas></div>
+ <div class="screen"><h3>Proposed: one prismatic pixel per bit</h3><canvas id="cvNew" width="320" height="180" aria-label="Mockup of proposed bits: a spray of single coloured pixels per drop"></canvas></div>
+</div>
+<p class="small" style="margin-top:10px">Drawn at the game's internal resolution (a 320x180 crop of the 960x540 frame) and scaled up with nearest-neighbour, so one square here is one real game pixel. At 1080p a game pixel is 2x2 screen pixels; at 1440p about 2.7; at 4K 4x4. Left to right: swarmer kill (2 bits), crate (6 bits), brute (9 bits and 2 items), nest (30 bits and 3 items).</p>
+</div></header>
+
+<nav class="nav" aria-label="Sections"><a href="#live">Live mockup</a><a href="#looks">Look options</a><a href="#read">Readability</a><a href="#decide">Your calls</a><a href="#how">How it works</a><a href="#build">Build order</a><a href="#tests">Tests and docs</a></nav>
+
+<section class="band" id="live"><div class="wrap">
+<h2>In motion: burst, settle, magnet, count</h2>
+<p>A brute and two swarmers die, then the nest. Pixels fly out, slow down and settle for 0.35 s (the same timings as loot today). Then the player walks through, and each pixel inside the 72 px magnet radius (the faint ring) speeds up straight at the player. BITS goes up by 1 for each pixel that arrives.</p>
+<div class="screen">
+ <canvas id="cvLive" width="480" height="270" aria-label="Animated mockup: enemies burst into prismatic pixels which the player's magnet pulls in while the bits counter counts up"></canvas>
+ <div class="ctl"><button type="button" id="livePlay">Pause</button><button type="button" id="liveRestart">Restart</button><span class="cap" id="liveNote"></span></div>
+</div>
+<p class="small" style="margin-top:8px">The mockup uses the look options selected in "Your calls" below, so changing a choice there changes this animation.</p>
+</div></section>
+
+<section class="band" id="looks" style="background:var(--soft)"><div class="wrap">
+<h2>Which prismatic?</h2>
+<p>Prismatic is the top rarity tier. In code it cycles round the whole hue wheel every 3 s at saturation 0.55 and full brightness (<code>Rarity.color</code>), a pastel rainbow. "All of the colours that make up prismatic" means that wheel. I've split it into <b>12 hues, 30° apart</b>, at the same saturation:</p>
+<div class="swatches" id="sw"></div>
+<p class="small">The same 12 hues at saturation 0.85 (vivid option):</p>
+<div class="swatches" id="swv"></div>
+<div class="grid5" id="looksGrid"></div>
+<p class="small" style="margin-top:10px">Each panel is a 20-bit pile at 4x zoom, on the Industrial floor.</p>
+</div></section>
+
+<section class="band" id="read"><div class="wrap">
+<h2>Does it still read in a fight?</h2>
+<p>The art bible reserves colours for gameplay: <b>gold</b> is your fire, <b>magenta</b> hurts you, <b>dark red</b> is blood. Every rarity colour keeps 25° of hue away from them, and a test checks it. Prismatic is exempt from that test because it shifts colour. A full wheel of bit pixels will include yellow and pink-violet pixels, so here they are next to the real thing:</p>
+<div class="pair">
+ <div class="screen"><h3>Industrial floor: bits, your fire, enemy fire, blood</h3><canvas id="cvRead1" width="240" height="135" aria-label="Readability mockup on a grey floor"></canvas></div>
+ <div class="screen"><h3>Flesh floor (red and purple biome)</h3><canvas id="cvRead2" width="240" height="135" aria-label="Readability mockup on a red flesh floor"></canvas></div>
+</div>
+<div class="warn"><p><b>My read:</b> size and motion do the separating, not hue. Enemy fire is a 6-8 px magenta ball with a white core; your shots are gold streaks; bit pixels are single dots lying still or flying straight at you. The pastel saturation (0.55) also keeps the yellow and pink pixels softer than the saturated reserved colours. The vivid option loses some of that on the Flesh floor. Check it in the playtest build either way.</p></div>
+<div class="warn"><p><b>Push-back on prismatic itself:</b> bits are the most common thing in the game. If they wear prismatic colours, a prismatic item (the rarest tier, kept for unique components) could feel less special. I think it holds, because a prismatic item still has its diamond frame, the tallest beam and a 16 px icon, and a bit is one pixel. If it doesn't hold in play, the fallback is a narrower set for bits (for example the cool half of the wheel) and the full wheel stays for prismatic items. Answer D5 below.</p></div>
+</div></section>
+
+<section class="band" id="decide" style="background:var(--soft)"><div class="wrap">
+<h2>Calls before I build</h2>
+<p>My recommendations are preselected. The live mockup above follows your choices. Change any, then copy the answers into the chat.</p>
+<div id="decs"></div>
+<button type="button" id="copy">Copy answers</button> <span class="small" id="copied" role="status"></span>
+<pre id="out" aria-label="Your answers"></pre>
+</div></section>
+
+<section class="band" id="how"><div class="wrap">
+<h2>How it works</h2>
+<div class="cards">
+ <div class="card"><h3>A separate sim for bits: <code>BitGrains</code></h3><p>Bits leave <code>GroundLoot</code>, which goes back to holding items only. A new scene-free <code>BitGrains</code> (RefCounted, packed arrays, seeded RNG) holds positions, velocities, value (normally 1) and a hue index for each pixel. It has the same bounce, rest, magnet and pull rules and reads the same <code>loot_rules.json</code> numbers. Pixels need no icons, frames, beams, stack limits or merge searches on landing, so each one is much cheaper than a loot piece.</p></div>
+ <div class="card"><h3>Drawn in one batch: <code>BitGrainView</code></h3><p>One MultiMesh of 1x1 quads, positions snapped to whole pixels, so all the bits are a single draw call. The hue index (and a per-pixel phase for the shimmer) goes in instance custom data, and a small shader turns it into colour with <code>TIME</code>. Shimmering costs the CPU nothing; today's prismatic items rewrite their colour on the CPU every frame. Only pixels that moved are rewritten, as with loot now. Drawn above gore, below enemy fire and below item loot.</p></div>
+ <div class="card"><h3>1 pixel = 1 bit, except at the cap</h3><p>A drop of N bits makes N pixels (fountain waves still apply, so a nest's 30 come out in 3 waves). The field holds up to <code>grain_cap</code> pixels (1500 proposed). If a drop would go over the cap, the oldest resting pixel's value is added to its nearest neighbour, so no bits are lost. That neighbour is now worth 2 or more and shows as a 2x2 nugget (D4). In normal play the cap is never reached: a whole test level is roughly 250-450 bits.</p></div>
+ <div class="card"><h3>Picking up and sound</h3><p>Each pixel adds its value to the haul when it reaches the player, so BITS ticks up one at a time. <code>pickup_bits</code> already allows at most 3 voices, 0.04 s apart, so a stream of 30 pixels makes a quick rattle, not 30 clicks. The per-pickup ivory fleck effect is dropped for bits: 30 of them would hide the player, and the pixel flying in is the effect. Bits-only kills still play no burst cue (Draft 19).</p></div>
+ <div class="card"><h3>Items that fold into bits</h3><p>When item loot hits its own cap of 500, the oldest common item still turns into its value in bits. Today it merges into a bits chip; now it becomes up to 8 pixels at its spot, with any remainder added to their value. Same total value, and you can see it.</p></div>
+ <div class="card"><h3>Not changing</h3><p>Drop amounts in the loot tables, the haul, vending prices, the HUD's BITS and HAUL, death losing carried bits, the run log. The icon atlas keeps its bits frame, because vending and the pod screen may use it.</p></div>
+</div>
+
+<h3 style="margin-top:28px">New rules in <code>loot_rules.json</code></h3>
+<table class="stack"><thead><tr><th>Field</th><th>Proposed</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>grain_cap</code></td><td class="n">1500</td><td>Most bit pixels on the ground at once (the perf probe confirms it).</td></tr>
+<tr><td><code>grain_hues</code></td><td class="n">12</td><td>How many hues the wheel is split into.</td></tr>
+<tr><td><code>grain_saturation</code></td><td class="n">0.55</td><td>Pastel, as prismatic (D2).</td></tr>
+<tr><td><code>grain_cycle_seconds</code></td><td class="n">3.0</td><td>Shimmer speed, as prismatic; 0 = fixed hue (D1).</td></tr>
+<tr><td><code>grain_speed_scale</code></td><td class="n">1.3</td><td>Pixels fly a little further than item pieces so piles spread out.</td></tr>
+<tr><td><code>grain_fold_pixels</code></td><td class="n">8</td><td>Pixels an item makes when it folds into bits at the item cap.</td></tr>
+<tr><td><s><code>bits_chips_max</code></s></td><td class="n">removed</td><td>No longer used. The lint flags it if it's left in.</td></tr>
+</tbody></table>
+
+<h3 style="margin-top:28px">Performance</h3>
+<p>Per frame, the cost is the pixels that are moving: bouncing ones (a nest makes 30 for 0.35 s) and pulled ones. Resting pixels are checked for the magnet a quarter of them per tick, as loot is now. At the 1500 cap that is about 375 distance checks a tick. <span class="chip ask">perf probe</span> The <code>ground_loot_perf_test</code> gains a grain field held at its cap with 200 pixels pulled at once. Budget: grains step plus view sync under 0.4 ms on the throttled profile, and the whole-frame budgets unchanged.</p>
+</div></section>
+
+<section class="band" id="build" style="background:var(--soft)"><div class="wrap">
+<h2>Build order</h2>
+<p>Each step is one commit on <code>stage/03-loot</code>. It is loot, so it stays in this stage. I'd do it after your kit and vending playtest fixes and before step 10, so the stage playtest build has it.</p>
+<ol class="steps">
+ <li><b>bits 1: BitGrains rules</b><span class="meta">Scene-free sim: burst N pixels, bounce, rest, magnet scan (staggered), pull, collect, fold at the cap into a neighbour, seeded hues. New <code>loot_rules.json</code> fields with LootRulesDef and lint. Unit tests.</span><span class="perf">No per-frame path is wired in yet.</span></li>
+ <li><b>bits 2: wire into the raid</b><span class="meta"><code>RaidLoot</code> sends drop bits to <code>BitGrains</code>; <code>GroundLoot</code> drops bits (bursts, merge, its cap folds items into pixels); pickup applies per pixel; cues as before minus the bits fleck. Update tests (see below).</span><span class="perf">Perf probe: ground loot probe gains the grain field at its cap.</span></li>
+ <li><b>bits 3: BitGrainView and shader</b><span class="meta">One MultiMesh of 1x1 quads, shader hue from instance data and TIME, 2x2 nuggets for values above 1, draw order. Screenshot of a nest fountain and a pulled stream.</span><span class="perf">Perf probes: raid_level and ground_loot.</span></li>
+ <li><b>bits 4: docs</b><span class="meta">DESIGN Draft 22 (§9 loot shape and merge lines, changelog), art bible rows (new <code>fx_bit_grains</code>, <code>art_loot_icons</code> and <code>fx_loot_events</code> updated), manifest row, audio bible note on the pickup rattle, performance.md results, status.</span></li>
+</ol>
+</div></section>
+
+<section class="band" id="tests"><div class="wrap">
+<h2>Tests and docs</h2>
+<h3>New tests</h3>
+<table class="stack"><thead><tr><th>Test</th><th>Checks</th></tr></thead><tbody>
+<tr><td><code>bit_grains_burst_makes_one_pixel_per_bit</code></td><td>A drop of 30 bits makes 30 pixels worth 1 each; 0 bits makes none.</td></tr>
+<tr><td><code>bit_grains_same_seed_same_hues</code></td><td>Seeded: same seed gives the same hues and positions; hues stay within <code>grain_hues</code>.</td></tr>
+<tr><td><code>bit_grains_rest_then_magnet_pulls_and_collects</code></td><td>Nothing is pulled while bouncing; inside the radius pixels fly in and are collected; outside they stay.</td></tr>
+<tr><td><code>bit_grains_collect_reports_value_per_pixel</code></td><td>Collected values add up to what dropped; the haul matches.</td></tr>
+<tr><td><code>bit_grains_at_cap_folds_oldest_keeps_value</code></td><td>At the cap the total value is unchanged; the oldest resting pixel folds into its neighbour, which reports value 2.</td></tr>
+<tr><td><code>bit_grains_at_cap_with_one_pixel_keeps_value</code></td><td>Edge: a cap of 1 still keeps every bit.</td></tr>
+<tr><td><code>bit_grains_never_rest_in_a_wall_or_gap</code></td><td>Bursts beside walls and gaps end on floor.</td></tr>
+<tr><td><code>bit_grains_fountain_waves_release_in_order</code></td><td>Nest table: waves of pixels 0.2 s apart.</td></tr>
+<tr><td><code>ground_loot_item_at_cap_folds_into_pixels</code></td><td>An evicted common item becomes pixels worth its recycle value.</td></tr>
+<tr><td><code>bit_grain_view_draws_one_quad_per_pixel</code></td><td>Visible instances match the pixel count; nuggets are 2x2.</td></tr>
+<tr><td><code>loot_rules_lint_rejects_bad_grain_fields</code></td><td>Cap and hues above 0, saturation within 0-1, stale <code>bits_chips_max</code> flagged.</td></tr>
+<tr><td>e2e <code>loot_pixels_brute_kill_counts_up_one_by_one</code></td><td>Kill a brute beside the player: BITS rises in steps of 1 over several frames, and <code>pickup_bits</code> fires.</td></tr>
+</tbody></table>
+
+<div class="warn"><p class="ask"><b>Existing tests this replaces. I need your OK:</b> four <code>ground_loot_test</code> tests check behaviour this plan removes on purpose: <code>burst_splits_bits_into_chips_and_items_into_stacks</code>, <code>resting_bits_merge</code>, <code>far_bits_do_not_merge</code>, <code>bounced_bits_merge_when_they_settle</code>. I'd rewrite the first to check items only and replace the three merge tests with the BitGrains tests above. Tests that use bits to fill the item cap would use a common stackable item instead, with the same assertions. The helpers in <code>drops_test</code> and <code>loot_test</code> that count bits on the ground would read <code>BitGrains</code>; their assertions stay the same. Nothing is skipped or loosened.</p></div>
+
+<h3>Docs touched</h3>
+<p><code>docs/DESIGN.md</code> §9 (bits are pixels, not round chips; bits no longer merge; the cap rule) and changelog Draft 22 · <code>docs/art-bible.md</code> (new <code>fx_bit_grains</code> row; <code>fx_loot_events</code> loses the bits fleck) · <code>assets/manifest.csv</code> (row for the in-house grain shader effect, status placeholder) · <code>docs/audio-bible.md</code> (pickup_bits now fires as a rattle) · <code>docs/performance.md</code> · CLAUDE.md status.</p>
+<p class="small">The cue for this feature is the existing <code>pickup_bits</code> sound plus the visible pixel stream; the e2e test above checks it fires.</p>
+</div></section>
+
+<script>
+/* ---------- shared pixel drawing ---------- */
+const HUES=12, PAL={sat:.55};
+function hsv(h,s,v){const f=n=>{const k=(n+h*6)%6;return v-v*s*Math.max(0,Math.min(k,4-k,1))};return `rgb(${Math.round(f(5)*255)},${Math.round(f(3)*255)},${Math.round(f(1)*255)})`}
+function rng(seed){let s=seed>>>0||1;return()=>{s^=s<<13;s>>>=0;s^=s>>17;s^=s<<5;s>>>=0;return s/4294967296}}
+const opts={shimmer:'shimmer',sat:'pastel',size:'1',cap:'nugget',pal:'full'};
+function grainColour(g,t){
+ const sat=opts.sat==='vivid'?.85:.55;
+ let u=g.hue/HUES;
+ if(opts.shimmer==='shimmer') u=(u+t/3+g.ph)%1;
+ const h=opts.pal==='cool'?.38+u*.42:u;
+ let v=1;
+ if(opts.shimmer==='twinkle' && ((t*7+g.ph*97)%9)<.35) return '#ffffff';
+ return hsv(((h%1)+1)%1,sat,v);
+}
+function floor(ctx,w,h,kind){
+ const base=kind==='flesh'?['#3a1420','#43172a','#4c1a2e']:['#23252b','#272a31','#2b2e36'];
+ for(let y=0;y<h;y+=32)for(let x=0;x<w;x+=32){
+  ctx.fillStyle=base[((x/32)+(y/32))%3];ctx.fillRect(x,y,32,32);
+  ctx.fillStyle=kind==='flesh'?'#2a0d16':'#1b1d22';ctx.fillRect(x,y,32,1);ctx.fillRect(x,y,1,32);
+  if(kind==='flesh'){ctx.fillStyle='#5a2040';ctx.fillRect(x+9,y+12,3,2);ctx.fillRect(x+21,y+23,2,2)}
+  else{ctx.fillStyle='#31343c';ctx.fillRect(x+3,y+3,1,1);ctx.fillRect(x+28,y+3,1,1);ctx.fillRect(x+3,y+28,1,1);ctx.fillRect(x+28,y+28,1,1)}
+ }
+}
+function blood(ctx,x,y,r,seed){const R=rng(seed);const c=['#6e0b14','#84101a','#99141f'];for(let i=0;i<r*4;i++){const a=R()*6.283,d=R()*r;ctx.fillStyle=c[i%3];ctx.fillRect(Math.round(x+Math.cos(a)*d),Math.round(y+Math.sin(a)*d*.7),1+(R()<.4),1)}}
+function player(ctx,x,y){x=Math.round(x);y=Math.round(y);ctx.fillStyle='#0c0d10';ctx.fillRect(x-5,y-7,10,14);ctx.fillStyle='#c9d3dc';ctx.fillRect(x-4,y-6,8,12);ctx.fillStyle='#7fe0ff';ctx.fillRect(x-2,y-4,4,2);ctx.fillStyle='#ffcc33';ctx.fillRect(x+4,y,4,2)}
+function chip(ctx,x,y){x=Math.round(x);y=Math.round(y);ctx.fillStyle='#0c0d10';ctx.fillRect(x-3,y-2,6,4);ctx.fillRect(x-2,y-3,4,6);ctx.fillStyle='#e8e2c8';ctx.fillRect(x-2,y-2,4,4);ctx.fillRect(x-1,y-3,2,1);ctx.fillRect(x-1,y+2,2,1);ctx.fillStyle='#fffbea';ctx.fillRect(x-1,y-1,1,1)}
+function item(ctx,x,y,col,beam){x=Math.round(x);y=Math.round(y);
+ if(beam){for(let i=0;i<40;i++){ctx.globalAlpha=.75*(1-i/40);ctx.fillStyle=col;ctx.fillRect(x-1,y-8-i,3,1)}ctx.globalAlpha=1}
+ for(let r=0;r<=8;r++){const w=8-Math.abs(r-4)*2+1;ctx.fillStyle=(r===0||r===8)?col:'#15161a';ctx.fillRect(x-Math.floor(w/2)-1,y-4+r-1,w+2,1)}
+ ctx.fillStyle=col;ctx.fillRect(x-5,y-1,1,1);ctx.fillRect(x+5,y-1,1,1);ctx.fillStyle='#9aa0a8';ctx.fillRect(x-2,y-2,4,3)}
+function drawGrain(ctx,g,t){
+ const big=(g.v>1&&opts.cap==='nugget')||opts.size==='2';
+ ctx.fillStyle=grainColour(g,t);
+ const x=Math.round(g.x),y=Math.round(g.y);
+ if(big){ctx.fillRect(x,y,2,2)}else ctx.fillRect(x,y,1,1);
+}
+function spray(R,cx,cy,n,spread){const out=[];for(let i=0;i<n;i++){const a=R()*6.283,d=Math.sqrt(R())*spread;out.push({x:cx+Math.cos(a)*d,y:cy+Math.sin(a)*d*.8,hue:Math.floor(R()*HUES),ph:R(),v:1})}return out}
+function blit(cv,draw){const ctx=cv.getContext('2d');ctx.imageSmoothingEnabled=false;draw(ctx)}
+function label(ctx,x,y,t){ctx.font='7px "IBM Plex Mono",monospace';ctx.fillStyle='#0b0c10';ctx.fillText(t,x+1,y+1);ctx.fillStyle='#cfcac0';ctx.fillText(t,x,y)}
+
+/* ---------- hero: now vs proposed ---------- */
+const sources=[{x:42,y:100,bits:2,items:[],name:'swarmer'},{x:118,y:80,bits:6,items:[],name:'crate'},{x:196,y:110,bits:9,items:[['#c9c9c4',0],['#5ee05e',0]],name:'brute'},{x:272,y:84,bits:30,items:[['#5ee05e',0],['#5a6bff',1],['#c9c9c4',0]],name:'nest'}];
+const heroGrains=[];{const R=rng(7);for(const s of sources)heroGrains.push(spray(R,s.x,s.y,s.bits,s.bits>20?34:s.bits>5?18:9))}
+function heroScene(ctx,proposed,t){
+ floor(ctx,320,180,'ind');
+ const R=rng(3);
+ sources.forEach((s,i)=>{
+  if(s.name!=='crate')blood(ctx,s.x,s.y,s.name==='nest'?16:s.name==='brute'?10:6,11+i);
+  else{ctx.fillStyle='#5b4a33';ctx.fillRect(s.x-8,s.y-3,3,2);ctx.fillRect(s.x+5,s.y+4,2,2);ctx.fillRect(s.x-2,s.y+7,3,1)}
+  if(proposed){for(const g of heroGrains[i])drawGrain(ctx,g,t)}
+  else{const chips=Math.min(3,s.bits);for(let k=0;k<chips;k++){const a=R()*6.283,d=4+R()*(s.bits>20?16:9);chip(ctx,s.x+Math.cos(a)*d,s.y+Math.sin(a)*d*.8)}}
+  s.items.forEach((it,k)=>{const a=1.2+k*2.1;item(ctx,s.x+Math.cos(a)*(s.bits>20?22:12),s.y+Math.sin(a)*12,it[0],it[1])});
+  label(ctx,s.x-14,170,s.name+' '+s.bits);
+ });
+ player(ctx,160,30);
+}
+/* ---------- look options ---------- */
+const looks=[
+ {id:'fixed',t:'Fixed hue per pixel',d:'Each pixel keeps one of the 12 hues. Reads like confetti.',o:{shimmer:'fixed',sat:'pastel',size:'1'}},
+ {id:'shimmer',t:'Shimmer (prismatic)',d:'Each pixel cycles the wheel every 3 s, out of step with the others. Matches prismatic items.',o:{shimmer:'shimmer',sat:'pastel',size:'1'}},
+ {id:'twinkle',t:'Fixed hue + twinkle',d:'Fixed hues; now and then a pixel flashes white for a frame or two.',o:{shimmer:'twinkle',sat:'pastel',size:'1'}},
+ {id:'vivid',t:'Vivid (saturation 0.85)',d:'Stronger colour; clashes more with the reserved colours.',o:{shimmer:'shimmer',sat:'vivid',size:'1'}},
+ {id:'big',t:'2x2 pixels',d:'Easier to see at 1440p, but a nest pile looks crowded.',o:{shimmer:'shimmer',sat:'pastel',size:'2'}},
+];
+const lookGrains=spray(rng(21),40,22,20,15);
+function buildLooks(){
+ const grid=document.getElementById('looksGrid');
+ for(const L of looks){const d=document.createElement('div');d.className='screen';d.innerHTML=`<h3>${L.t}</h3><canvas width="80" height="45" aria-label="${L.t}"></canvas><p class="cap">${L.d}</p>`;grid.appendChild(d);L.cv=d.querySelector('canvas')}
+ const sw=document.getElementById('sw'),swv=document.getElementById('swv');
+ for(let k=0;k<HUES;k++){const a=document.createElement('i');a.style.background=hsv(k/HUES,.55,1);sw.appendChild(a);const b=document.createElement('i');b.style.background=hsv(k/HUES,.85,1);swv.appendChild(b)}
+}
+function drawLooks(t){const keep={...opts};for(const L of looks){Object.assign(opts,L.o);blit(L.cv,ctx=>{floor(ctx,80,45,'ind');player(ctx,10,30);for(const g of lookGrains)drawGrain(ctx,g,t)})}Object.assign(opts,keep)}
+/* ---------- readability ---------- */
+const readGrains=spray(rng(5),120,72,24,20);
+function readScene(ctx,kind,t){
+ floor(ctx,240,135,kind);blood(ctx,150,80,14,4);blood(ctx,60,40,8,9);
+ for(const g of readGrains)drawGrain(ctx,g,t);
+ player(ctx,30,100);
+ for(let k=0;k<4;k++){const x=Math.round((40+t*260+k*48)%240),y=98-Math.round(k*3);ctx.fillStyle='#ffcc33';ctx.fillRect(x,y,5,1);ctx.fillStyle='#fff3c0';ctx.fillRect(x+4,y,1,1)}
+ for(let k=0;k<3;k++){const x=Math.round(230-((t*90+k*70)%240)),y=30+k*12;ctx.fillStyle='#ff3df2';ctx.fillRect(x-3,y-2,7,5);ctx.fillRect(x-2,y-3,5,7);ctx.fillStyle='#ffffff';ctx.fillRect(x-1,y-1,3,3)}
+ item(ctx,184,62,'#a66bff',true);
+}
+/* ---------- live loop ---------- */
+const live={t:0,playing:!matchMedia('(prefers-reduced-motion: reduce)').matches,last:0,grains:[],bits:0,ev:0,px:40,py:200};
+const kills=[{at:.4,x:150,y:150,n:9,name:'brute'},{at:.9,x:120,y:190,n:2},{at:1.1,x:185,y:185,n:1},{at:2.2,x:330,y:120,n:30,nest:true}];
+function liveReset(){live.t=0;live.grains=[];live.bits=0;live.ev=0;live.px=30;live.py=215;live.R=rng(99)}
+function liveStep(dt){
+ live.t+=dt;const t=live.t;
+ while(live.ev<kills.length&&t>=kills[live.ev].at){const k=kills[live.ev];const waves=k.nest?3:1;
+  for(let i=0;i<k.n;i++){const w=i%waves;const a=live.R()*6.283,sp=(70+live.R()*80)*1.3*(k.nest?1.6:1);live.grains.push({x:k.x,y:k.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,age:-w*.2,hue:Math.floor(live.R()*HUES),ph:live.R(),v:1,pulled:false})}
+  live.ev++}
+ // player path
+ const path=[[30,215],[150,165],[190,180],[330,125],[420,70]];const seg=Math.min(path.length-2,Math.floor(Math.max(0,t-1.4)/1.3));const f=Math.min(1,Math.max(0,(t-1.4)/1.3-seg));
+ if(t>1.4){live.px=path[seg][0]+(path[seg+1][0]-path[seg][0])*f;live.py=path[seg][1]+(path[seg+1][1]-path[seg][1])*f}
+ for(let i=live.grains.length-1;i>=0;i--){const g=live.grains[i];
+  if(g.age<0){g.age+=dt;continue}
+  if(g.pulled){const dx=live.px-g.x,dy=live.py-g.y,d=Math.hypot(dx,dy);if(d<=12){live.bits+=g.v;live.grains.splice(i,1);continue}
+   g.sp=Math.min((g.sp||0)+2400*dt,600);const m=Math.min(g.sp*dt,d);g.x+=dx/d*m;g.y+=dy/d*m;continue}
+  g.age+=dt;
+  if(g.age<.35){g.x+=g.vx*dt;g.y+=g.vy*dt;const dr=Math.max(0,1-6*dt);g.vx*=dr;g.vy*=dr}
+  else if(Math.hypot(live.px-g.x,live.py-g.y)<=72)g.pulled=true;
+ }
+ if(t>9)liveReset();
+}
+function liveDraw(){
+ const cv=document.getElementById('cvLive');const ctx=cv.getContext('2d');ctx.imageSmoothingEnabled=false;
+ floor(ctx,480,270,'ind');
+ for(const k of kills.slice(0,live.ev))blood(ctx,k.x,k.y,k.nest?16:k.n>5?10:6,k.x);
+ if(live.ev<4){ctx.fillStyle='#5a2a4a';ctx.fillRect(322,112,16,16);ctx.fillStyle='#8a3d6e';ctx.fillRect(325,115,10,10)}
+ ctx.strokeStyle='rgba(232,226,200,.18)';ctx.beginPath();ctx.arc(Math.round(live.px)+.5,Math.round(live.py)+.5,72,0,6.283);ctx.stroke();
+ for(const g of live.grains)if(g.age>=0)drawGrain(ctx,g,live.t);
+ player(ctx,live.px,live.py);
+ ctx.font='600 10px "IBM Plex Mono",monospace';ctx.textAlign='right';ctx.fillStyle='#0b0c10';ctx.fillText('BITS '+live.bits,473,15);ctx.fillStyle='#e8e2c8';ctx.fillText('BITS '+live.bits,472,14);ctx.textAlign='left';
+ document.getElementById('liveNote').textContent=`${live.grains.length} pixels on the ground · ${live.bits} collected`;
+}
+/* ---------- decisions ---------- */
+const decs=[
+ {id:'D1',key:'shimmer',q:'Colour over time',why:'Prismatic items cycle hue. Should each bit pixel cycle too?',o:[
+  ['shimmer','Shimmer: each pixel cycles the wheel every 3 s, out of step (recommended)','Literally prismatic. Done in the shader, so it costs the CPU nothing.'],
+  ['fixed','Fixed hue per pixel','Calmer, reads like confetti. Still uses all 12 hues across a pile.'],
+  ['twinkle','Fixed hue plus an occasional white twinkle','Draws the eye to piles without everything moving.']]},
+ {id:'D2',key:'sat',q:'Saturation',why:'The reserved colours (gold fire, magenta enemy fire) are saturated. Pastel keeps bits clear of them.',o:[
+  ['pastel','Pastel 0.55, the same as prismatic items (recommended)','Matches the tier and reads well on both floors.'],
+  ['vivid','Vivid 0.85','Pops more, but pink and yellow pixels sit closer to enemy and player fire.']]},
+ {id:'D3',key:'size',q:'Pixel size',why:'You asked for single pixels. At 1440p a game pixel is about 2.7 screen pixels.',o:[
+  ['1','1x1 game pixel (recommended)','What you asked for. A pile reads as glitter.'],
+  ['2','2x2','Easier to see, but piles look crowded and nuggets (D4) no longer stand out.']]},
+ {id:'D4',key:'cap',q:'Over the cap (1500 on the ground)',why:'Rare in practice, but value must never be lost.',o:[
+  ['nugget','Fold into a neighbour, which shows as a 2x2 nugget (recommended)','Honest: a bigger dot is worth more.'],
+  ['silent','Fold into a neighbour that stays 1x1','Looks the same; slightly fewer pixels than bits.']]},
+ {id:'D5',key:'pal',q:'Which colours bits use',why:'Bits are the most common drop; prismatic is the rarest tier.',o:[
+  ['full','The full prismatic wheel (recommended, what you asked for)','Prismatic items keep their frame, tallest beam and icon to stay special.'],
+  ['cool','Cool half only (green to violet); the full wheel stays for prismatic items','Keeps prismatic unique, and avoids gold and red near your fire and blood.']]},
+ {id:'D6',key:'sound',q:'Pickup sound for a stream of pixels',why:'pickup_bits already allows 3 voices, 0.04 s apart.',o:[
+  ['rattle','Keep the current tick; it becomes a quick rattle (recommended)','No new audio.'],
+  ['chain','Pitch rises with each pixel in a stream, then resets','Fun feedback for a nest pile. Needs a small change to the cue player and a test.']]},
+];
+const answers={};
+function buildDecs(){const host=document.getElementById('decs');
+ for(const d of decs){answers[d.id]=d.o[0][0];const f=document.createElement('fieldset');f.className='dec';
+  f.innerHTML=`<legend>${d.id}. ${d.q}</legend><p class="why">${d.why}</p><div class="opts">`+d.o.map((o,i)=>`<label class="opt"><input type="radio" name="${d.id}" value="${o[0]}" ${i===0?'checked':''}><b>${o[1]}</b><span>${o[2]}</span></label>`).join('')+'</div>';
+  f.addEventListener('change',e=>{answers[d.id]=e.target.value;if(d.key in opts)opts[d.key]=e.target.value;writeOut()});host.appendChild(f)}
+ writeOut()}
+function writeOut(){document.getElementById('out').textContent='Bit pixels plan answers:\n'+decs.map(d=>{const o=d.o.find(x=>x[0]===answers[d.id]);return `${d.id} ${d.q}: ${o[1]}`}).join('\n')}
+document.getElementById('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(document.getElementById('out').textContent);document.getElementById('copied').textContent='Copied'}catch{document.getElementById('copied').textContent='Select the text below and copy it'}});
+/* ---------- run ---------- */
+buildLooks();buildDecs();liveReset();
+document.getElementById('livePlay').addEventListener('click',e=>{live.playing=!live.playing;e.target.textContent=live.playing?'Pause':'Play'});
+document.getElementById('liveRestart').addEventListener('click',()=>{liveReset();liveDraw()});
+if(!live.playing){document.getElementById('livePlay').textContent='Play';for(let i=0;i<150;i++)liveStep(1/60)}
+let clock=0;
+function frame(ts){const dt=Math.min(.05,(ts-(live.last||ts))/1000);live.last=ts;
+ if(live.playing){clock+=dt;liveStep(dt)}
+ const t=clock;
+ blit(document.getElementById('cvNow'),c=>heroScene(c,false,t));
+ blit(document.getElementById('cvNew'),c=>heroScene(c,true,t));
+ blit(document.getElementById('cvRead1'),c=>readScene(c,'ind',t));
+ blit(document.getElementById('cvRead2'),c=>readScene(c,'flesh',t));
+ drawLooks(t);liveDraw();
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
