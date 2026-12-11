@@ -8,10 +8,10 @@ Stages and exit criteria. Each stage is a branch `stage/NN-name` cut from `main`
 | 1 | Raid sandbox | `stage/01-raid-sandbox` | Done (`stage-01`) |
 | 2a | Raid systems | `stage/02a-raid-systems` | Done (`stage-02a`) |
 | 2b | Roster | `stage/02b-roster` | Done (`stage-02b`); playtested, fixes folded into 3 |
-| 3 | Loot | `stage/03-loot` | In progress (plan: `docs/plans/stage-03-plan.html`) |
-| 3b | Pod screen | `stage/03b-pod-screen` | Built, waiting on Stage 3 sign-off and the 3b playtest (plan: `docs/plans/stage-03b-plan.html`) |
-| 4 | Procgen | `stage/04-procgen` | Built on 3b, all tests, probes and screenshots pass; waiting on Stages 3 and 3b, then its own test run and playtest (plan: `docs/plans/stage-04-plan.html`) |
-| 5 | Mothership | `stage/05-mothership` | |
+| 3 | Loot | `stage/03-loot` | Done (`stage-03`) |
+| 3b | Pod screen | `stage/03b-pod-screen` | Done (`stage-03b`) |
+| 4 | Procgen | `stage/04-procgen` | Done (`stage-04`) |
+| 5 | Mothership | `stage/05-mothership` | Built (steps 1-7), waiting on the playtest and sign-off (plan: `docs/plans/stage-05-plan.html`) |
 | 6 | Entry | `stage/06-entry` | |
 | 7 | Map and tile sets | `stage/07-map` | |
 | 8 | NPCs, unlocks, polish | `stage/08-npcs` | |
