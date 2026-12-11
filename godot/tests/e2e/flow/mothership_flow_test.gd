@@ -1,0 +1,528 @@
+extends GdUnitTestSuite
+## The mothership through Main (Stage 5 steps 5-6, Draft 32): the four tabs
+## and their keys, the LOADOUT tab (kit switch, quartermaster, gun chooser),
+## the STASH tab (recycler, story items, claims), the COMMS tab (hand-in) and
+## the LAUNCH tab (select, then launch). Also the game flow it sits in: a
+## death goes home to the mothership, an extraction through the pod screen.
+## Generated levels; saves go to a scratch folder.
+
+const MAIN := preload("res://scenes/main/main.tscn")
+const LEVEL := preload("res://scenes/raid/raid_level.tscn")
+const QUEST_ID := "recover_flight_recorder"
+
+var _cues: Array[StringName] = []
+var _runner: GdUnitSceneRunner
+var _main: Main
+var _root: String
+var _store: SaveStore
+
+
+func before_test() -> void:
+	_cues.clear()
+	Session.reset()
+	Session.offer_seed = 4242
+	_root = SaveScratch.make()
+	_store = SaveStore.new(_root, GameData.catalog())
+	CueBus.cue.connect(_record_cue)
+
+
+func after_test() -> void:
+	CueBus.cue.disconnect(_record_cue)
+	get_tree().paused = false
+	Session.reset()
+	SaveScratch.remove(_root)
+
+
+func _record_cue(id: StringName, _at: Vector2, _direction: Vector2) -> void:
+	_cues.append(id)
+
+
+func _ticks(count: int) -> void:
+	for i: int in count:
+		await get_tree().physics_frame
+
+
+func _press(action: String) -> void:
+	_runner.simulate_action_pressed(action)
+	await _ticks(2)
+
+
+## A generated raid on the chosen hulk, quiet and (optionally) unkillable.
+func _raid(invulnerable: bool) -> RaidLevel:
+	var level: RaidLevel = LEVEL.instantiate()
+	level.generated = true
+	level.place_sleepers = false
+	level.invulnerable = invulnerable
+	level.write_run_log = false
+	return level
+
+
+## A slot 1 profile with `bits`, a rifle in the loadout slot if `armed`, and
+## `stash_ids` in the stash.
+func _profile(bits: int, armed: bool, stash_ids: Array[String] = []) -> Profile:
+	var profile: Profile = Profile.new_game(1, PackedStringArray([QUEST_ID]), 4242)
+	profile.bit_pool.bits = bits
+	if armed:
+		profile.loadout_primary = PodSlot.make(profile.take_uid(), "rifle", 1)
+	for id: String in stash_ids:
+		var kept: Array[PodSlot] = [PodSlot.make(profile.take_uid(), id, 1)]
+		profile.stash.store(kept)
+	return profile
+
+
+func _start(profile: Profile = null, invulnerable: bool = false) -> MothershipScreen:
+	Session.use_profile(profile if profile != null else _profile(0, false))
+	_main = auto_free(MAIN.instantiate())
+	_main.start_at_title = false
+	_main.write_run_log = false
+	_main.store = _store
+	_main.make_raid = _raid.bind(invulnerable)
+	_runner = scene_runner(_main)
+	await _ticks(2)
+	return _main.mothership_screen()
+
+
+func _disk() -> Profile:
+	return _store.load_profile(1)
+
+
+func _extract() -> void:
+	var raid: RaidLevel = _main.raid()
+	raid.raid_def.pod_seconds = 1.0
+	raid.player.position = raid.layout.pods[0]
+	await _ticks(70)
+	await _press("interact")
+
+# --- the frame and the flow ---
+
+
+func test_flow_game_opens_at_the_mothership_on_loadout() -> void:
+	var screen: MothershipScreen = await _start()
+	assert_int(_main.flow.state).is_equal(GameFlow.State.MOTHERSHIP)
+	assert_object(screen).is_not_null()
+	assert_int(screen.tab).is_equal(MothershipScreen.Tab.LOADOUT)
+	assert_bool(screen.loadout_tab().visible).is_true()
+	assert_object(_main.raid()).is_null()
+
+
+func test_flow_mothership_fills_the_screen() -> void:
+	var screen: MothershipScreen = await _start()
+	assert_vector(screen.size).is_equal(screen.get_viewport_rect().size)
+
+
+func test_mothership_tabs_switch_with_number_keys() -> void:
+	var screen: MothershipScreen = await _start()
+	var expected: Array[MothershipScreen.Tab] = [
+		MothershipScreen.Tab.STASH,
+		MothershipScreen.Tab.COMMS,
+		MothershipScreen.Tab.LAUNCH,
+		MothershipScreen.Tab.LOADOUT,
+	]
+	var keys: Array[String] = [
+		"mothership_tab_2",
+		"mothership_tab_3",
+		"mothership_tab_4",
+		"mothership_tab_1",
+	]
+	for k: int in keys.size():
+		await _press(keys[k])
+		assert_int(screen.tab).is_equal(expected[k])
+		assert_bool(screen.tab_button(expected[k]).button_pressed).is_true()
+	assert_array(_cues).contains([&"ui_select"])
+
+
+func test_mothership_tab_click_switches() -> void:
+	var screen: MothershipScreen = await _start()
+	screen.tab_button(MothershipScreen.Tab.COMMS).pressed.emit()
+	await _ticks(1)
+	assert_bool(screen.comms_tab().visible).is_true()
+	assert_bool(screen.loadout_tab().visible).is_false()
+
+
+func test_mothership_esc_goes_to_the_title() -> void:
+	await _start()
+	await _press("pause")
+	assert_int(_main.flow.state).is_equal(GameFlow.State.TITLE)
+
+
+func test_mothership_hulk_cards_fit_the_pane() -> void:
+	var screen: MothershipScreen = await _start()
+	await _press("mothership_tab_4")
+	var cards: HulkCards = screen.launch_tab().cards()
+	var pane := Rect2(Vector2.ZERO, cards.size)
+	assert_int(cards.hulks.size()).is_equal(3)
+	for i: int in cards.hulks.size():
+		assert_bool(pane.encloses(cards.card_rect(i))).is_true()
+
+
+func test_mothership_launch_selecting_a_hulk_does_not_launch() -> void:
+	var screen: MothershipScreen = await _start()
+	await _press("mothership_tab_4")
+	await _press("ui_right")
+	assert_int(screen.launch_tab().cards().selected).is_equal(1)
+	assert_int(_main.flow.state).is_equal(GameFlow.State.MOTHERSHIP)
+	assert_array(_cues).contains([&"hulk_select"])
+
+
+func test_mothership_launch_enter_launches_on_the_selected_hulk() -> void:
+	var screen: MothershipScreen = await _start()
+	var offer: Array[HulkDef] = screen.offer
+	await _press("mothership_tab_4")
+	await _press("ui_right")
+	await _press("ui_right")
+	await _press("ui_accept")
+	assert_int(_main.flow.state).is_equal(GameFlow.State.RAID)
+	assert_object(Session.hulk).is_same(offer[2])
+	assert_object(_main.raid().level.hulk).is_same(offer[2])
+	assert_array(_cues).contains([&"ship_launch"])
+	assert_bool(_disk().run_in_progress).is_true()
+
+
+func test_mothership_launch_button_on_loadout_opens_the_launch_tab() -> void:
+	var screen: MothershipScreen = await _start()
+	(screen.loadout_tab().get_node("Right/Launch") as Button).pressed.emit()
+	await _ticks(1)
+	assert_int(screen.tab).is_equal(MothershipScreen.Tab.LAUNCH)
+	assert_int(_main.flow.state).is_equal(GameFlow.State.MOTHERSHIP)
+
+
+func test_flow_death_goes_home_to_the_mothership() -> void:
+	await _start()
+	await _press("mothership_tab_4")
+	await _press("ui_accept")
+	_main.raid().player.take_hit(100000.0)
+	await _ticks(5)
+	await _press("interact")
+	assert_int(_main.flow.state).is_equal(GameFlow.State.MOTHERSHIP)
+	assert_object(_main.mothership_screen()).is_not_null()
+	assert_object(_main.pod_screen()).is_null()
+
+
+func test_flow_extraction_goes_through_the_pod_screen_home() -> void:
+	await _start(null, true)
+	await _press("mothership_tab_4")
+	await _press("ui_accept")
+	await _extract()
+	assert_object(_main.pod_screen()).is_not_null()
+	_main.pod_screen().try_launch()
+	await _ticks(2)
+	assert_int(_main.flow.state).is_equal(GameFlow.State.MOTHERSHIP)
+	assert_object(_main.mothership_screen()).is_not_null()
+
+
+func test_flow_f8_switches_the_raid_to_the_test_level() -> void:
+	await _start(null, true)
+	await _press("mothership_tab_4")
+	await _press("ui_accept")
+	var first: RaidLevel = _main.raid()
+	await _press("debug_test_level")
+	assert_object(_main.raid()).is_not_same(first)
+	assert_bool(_main.raid().generated).is_false()
+	assert_int(_main.flow.state).is_equal(GameFlow.State.RAID)
+
+# --- LOADOUT ---
+
+
+func test_mothership_loadout_opens_on_your_gear_with_a_gun() -> void:
+	var screen: MothershipScreen = await _start(_profile(100, true))
+	assert_bool(screen.loadout.freebie).is_false()
+	assert_str(LaunchTab.summary(screen.loadout, screen)).contains("RIFLE")
+
+
+func test_mothership_loadout_opens_on_the_freebie_without_a_gun() -> void:
+	var screen: MothershipScreen = await _start(_profile(100, false))
+	assert_bool(screen.loadout.freebie).is_true()
+	assert_bool(screen.loadout.cart.locked).is_true()
+
+
+func test_mothership_loadout_freebie_toggle_locks_the_quartermaster() -> void:
+	var screen: MothershipScreen = await _start(_profile(500, true))
+	var tab: LoadoutTab = screen.loadout_tab()
+	tab.buy(Quartermaster.Supply.STIM)
+	tab.set_freebie(true)
+	assert_bool(screen.loadout.cart.locked).is_true()
+	assert_int(screen.loadout.cart.cost()).is_equal(0)
+	tab.buy(Quartermaster.Supply.STIM)
+	assert_int(screen.loadout.cart.cost()).is_equal(0)
+	assert_str(tab.message_text()).contains("locked")
+	assert_array(_cues).contains([&"kit_deny"])
+
+
+func test_mothership_loadout_your_gear_without_a_gun_is_refused() -> void:
+	var screen: MothershipScreen = await _start(_profile(500, false))
+	screen.loadout_tab().set_freebie(false)
+	assert_bool(screen.loadout.freebie).is_true()
+	assert_array(_cues).contains([&"kit_deny"])
+
+
+func test_mothership_loadout_buy_and_sell_move_the_total() -> void:
+	var screen: MothershipScreen = await _start(_profile(500, true))
+	var tab: LoadoutTab = screen.loadout_tab()
+	var def: MothershipDef = screen.mothership_def
+	tab.buy(Quartermaster.Supply.STIM)
+	tab.buy(Quartermaster.Supply.AMMO)
+	assert_int(screen.loadout.cart.cost()).is_equal(def.stim_price + def.ammo_lot_price)
+	tab.sell(Quartermaster.Supply.STIM)
+	assert_int(screen.loadout.cart.cost()).is_equal(def.ammo_lot_price)
+	assert_array(_cues).contains([&"vend_buy"])
+	assert_int(Session.profile.bit_pool.bits).is_equal(500)
+
+
+func test_mothership_loadout_cart_cannot_pass_the_pool() -> void:
+	var screen: MothershipScreen = await _start(_profile(50, true))
+	var tab: LoadoutTab = screen.loadout_tab()
+	tab.buy(Quartermaster.Supply.STIM)
+	tab.buy(Quartermaster.Supply.STIM)
+	assert_int(screen.loadout.cart.stims).is_equal(1)
+	assert_str(tab.message_text()).contains("Not enough bits")
+	assert_array(_cues).contains([&"kit_deny"])
+
+
+func test_mothership_loadout_launch_pays_and_takes_the_supplies() -> void:
+	var screen: MothershipScreen = await _start(_profile(200, true), true)
+	screen.loadout_tab().buy(Quartermaster.Supply.STIM)
+	var price: int = screen.mothership_def.stim_price
+	screen.show_tab(MothershipScreen.Tab.LAUNCH)
+	screen.request_launch()
+	await _ticks(3)
+	assert_int(_main.flow.state).is_equal(GameFlow.State.RAID)
+	assert_int(Session.profile.bit_pool.bits).is_equal(200 - price)
+	assert_int(_main.run_kit.stims).is_equal(1)
+	assert_str(_main.run_kit.weapon_id).is_equal("rifle")
+	assert_int(_disk().bit_pool.bits).is_equal(200 - price)
+
+
+func test_mothership_loadout_cart_resets_after_a_run() -> void:
+	var screen: MothershipScreen = await _start(_profile(500, true))
+	screen.loadout_tab().buy(Quartermaster.Supply.GRENADE)
+	screen.request_launch()
+	await _ticks(3)
+	_main.raid().player.take_hit(100000.0)
+	await _ticks(5)
+	await _press("interact")
+	var home: MothershipScreen = _main.mothership_screen()
+	assert_int(home.loadout.cart.cost()).is_equal(0)
+	assert_int(home.loadout.cart.grenades).is_equal(0)
+
+
+func test_mothership_loadout_chooser_lists_equipped_then_stash_guns() -> void:
+	var screen: MothershipScreen = await _start(
+		_profile(0, true, ["shotgun", "scrap_plating", "smg"])
+	)
+	var tab: LoadoutTab = screen.loadout_tab()
+	tab.open_chooser()
+	await _ticks(1)
+	assert_bool(tab.is_modal_open()).is_true()
+	assert_array(
+		tab.choices.map(
+			func(s: PodSlot) -> String:
+				return s.item_id,
+		)
+	).contains_exactly(["rifle", "shotgun", "smg"])
+	assert_int(tab.chooser_rows().size()).is_equal(3)
+
+
+func test_mothership_loadout_chooser_swaps_and_autosaves() -> void:
+	var screen: MothershipScreen = await _start(_profile(0, true, ["shotgun"]))
+	var tab: LoadoutTab = screen.loadout_tab()
+	tab.open_chooser()
+	await _press("ui_down")
+	await _press("ui_accept")
+	assert_bool(tab.is_modal_open()).is_false()
+	assert_str(Session.profile.loadout_primary.item_id).is_equal("shotgun")
+	assert_int(Session.profile.stash.count_of("rifle")).is_equal(1)
+	assert_array(_cues).contains([&"equip"])
+	var disk: Profile = _disk()
+	assert_str(disk.loadout_primary.item_id).is_equal("shotgun")
+	assert_int(disk.stash.count_of("rifle")).is_equal(1)
+
+
+func test_mothership_loadout_chooser_esc_closes_without_change() -> void:
+	var screen: MothershipScreen = await _start(_profile(0, true, ["shotgun"]))
+	var tab: LoadoutTab = screen.loadout_tab()
+	tab.open_chooser()
+	await _press("ui_cancel")
+	assert_bool(tab.is_modal_open()).is_false()
+	assert_str(Session.profile.loadout_primary.item_id).is_equal("rifle")
+	assert_int(_main.flow.state).is_equal(GameFlow.State.MOTHERSHIP)
+
+
+func test_mothership_loadout_chooser_with_no_guns_is_refused() -> void:
+	var screen: MothershipScreen = await _start(_profile(0, false))
+	screen.loadout_tab().open_chooser()
+	assert_bool(screen.loadout_tab().is_modal_open()).is_false()
+	assert_array(_cues).contains([&"kit_deny"])
+
+
+func test_mothership_loadout_equip_from_the_freebie_switches_to_your_gear() -> void:
+	var screen: MothershipScreen = await _start(_profile(0, false, ["smg"]))
+	var tab: LoadoutTab = screen.loadout_tab()
+	tab.open_chooser()
+	tab.choose(0)
+	assert_bool(screen.loadout.freebie).is_false()
+	assert_str(Session.profile.loadout_primary.item_id).is_equal("smg")
+	assert_int(Session.profile.stash.used()).is_equal(0)
+
+
+func test_mothership_number_keys_do_nothing_while_the_chooser_is_open() -> void:
+	var screen: MothershipScreen = await _start(_profile(0, true, ["shotgun"]))
+	screen.loadout_tab().open_chooser()
+	await _press("mothership_tab_3")
+	assert_int(screen.tab).is_equal(MothershipScreen.Tab.LOADOUT)
+
+# --- STASH ---
+
+
+func test_mothership_stash_recycle_pays_and_autosaves() -> void:
+	var screen: MothershipScreen = await _start(_profile(10, false, ["smg", "scrap_plating"]))
+	await _press("mothership_tab_2")
+	var tab: StashTab = screen.stash_tab()
+	var smg: int = Session.profile.stash.slots[0].uid
+	tab.sort.send(smg)
+	await _press("pod_recycle")
+	assert_bool(tab.is_modal_open()).is_true()
+	await _press("pod_recycle")
+	var paid: int = GameData.catalog().item("smg").recycle_bits
+	assert_int(Session.profile.bit_pool.bits).is_equal(10 + paid)
+	assert_int(Session.profile.stash.used()).is_equal(1)
+	assert_array(_cues).contains([&"pod_recycle"])
+	assert_int(_disk().bit_pool.bits).is_equal(10 + paid)
+	assert_int(_disk().stash.used()).is_equal(1)
+
+
+func test_mothership_stash_cancel_recycles_nothing() -> void:
+	var screen: MothershipScreen = await _start(_profile(10, false, ["smg"]))
+	await _press("mothership_tab_2")
+	var tab: StashTab = screen.stash_tab()
+	tab.sort.send(Session.profile.stash.slots[0].uid)
+	tab.ask_recycle()
+	await _press("ui_cancel")
+	assert_bool(tab.is_modal_open()).is_false()
+	assert_int(Session.profile.stash.used()).is_equal(1)
+	assert_int(_main.flow.state).is_equal(GameFlow.State.MOTHERSHIP)
+
+
+func test_mothership_stash_story_item_refused_while_quest_open() -> void:
+	var screen: MothershipScreen = await _start(_profile(0, false, ["flight_recorder"]))
+	await _press("mothership_tab_2")
+	var tab: StashTab = screen.stash_tab()
+	tab.sort.toggle(Session.profile.stash.slots[0].uid)
+	tab.move_selected(PodSort.POD)
+	assert_array(tab.sort.in_place(PodSort.RECYCLER)).is_empty()
+	assert_str(tab.message_text()).contains("COMMS")
+	assert_array(_cues).contains([&"kit_deny"])
+
+
+func test_mothership_stash_spare_story_item_recycles_after_the_quest() -> void:
+	var profile: Profile = _profile(0, false, ["flight_recorder"])
+	profile.quests[QUEST_ID] = "done"
+	var screen: MothershipScreen = await _start(profile)
+	var tab: StashTab = screen.stash_tab()
+	tab.sort.send(Session.profile.stash.slots[0].uid)
+	tab.ask_recycle()
+	tab.confirm_yes()
+	assert_int(Session.profile.stash.used()).is_equal(0)
+	assert_int(Session.profile.bit_pool.bits).is_equal(0)
+
+
+func test_mothership_stash_recycle_lets_claims_in() -> void:
+	var ids: Array[String] = ["smg"]
+	while ids.size() < 60:
+		ids.append("scrap_plating")
+	var profile: Profile = _profile(0, false, ids)
+	profile.claims.append(PodSlot.make(profile.take_uid(), "rifle", 1))
+	var screen: MothershipScreen = await _start(profile)
+	assert_int(Session.profile.claims.size()).is_equal(1)
+	var tab: StashTab = screen.stash_tab()
+	tab.sort.send(Session.profile.stash.slots[0].uid)
+	tab.ask_recycle()
+	tab.confirm_yes()
+	assert_array(Session.profile.claims).is_empty()
+	assert_int(Session.profile.stash.count_of("rifle")).is_equal(1)
+	assert_array(_disk().claims).is_empty()
+	screen.show_tab(MothershipScreen.Tab.COMMS)
+	assert_str(screen.comms_tab().news_text()).contains("RIFLE")
+
+
+func test_mothership_opening_settles_claims_and_saves() -> void:
+	var profile: Profile = _profile(0, false, ["scrap_plating"])
+	profile.claims.append(PodSlot.make(profile.take_uid(), "rifle", 1))
+	await _start(profile)
+	assert_array(Session.profile.claims).is_empty()
+	assert_int(Session.profile.stash.count_of("rifle")).is_equal(1)
+	assert_int(_disk().stash.count_of("rifle")).is_equal(1)
+
+# --- COMMS ---
+
+
+func test_mothership_comms_shows_gideon_and_his_quest() -> void:
+	var screen: MothershipScreen = await _start()
+	await _press("mothership_tab_3")
+	var tab: CommsTab = screen.comms_tab()
+	assert_str(tab.npc.name).is_equal("Bay Boss Gideon")
+	assert_str(tab.quest.id).is_equal(QUEST_ID)
+	assert_str(tab.line_text()).is_equal(tab.quest.line_open)
+
+
+func test_mothership_comms_dot_shows_when_a_hand_in_is_ready() -> void:
+	var empty: MothershipScreen = await _start()
+	assert_bool(empty.get_node("Tabs/List/Comms/Dot").visible).is_false()
+	_main.queue_free()
+	await _ticks(2)
+	var ready: MothershipScreen = await _start(_profile(0, false, ["flight_recorder"]))
+	assert_bool(ready.get_node("Tabs/List/Comms/Dot").visible).is_true()
+
+
+func test_mothership_comms_hand_in_pays_and_saves() -> void:
+	var screen: MothershipScreen = await _start(_profile(40, false, ["flight_recorder"]))
+	await _press("mothership_tab_3")
+	var tab: CommsTab = screen.comms_tab()
+	assert_str(tab.line_text()).is_equal(tab.quest.line_ready)
+	tab.hand_in()
+	assert_int(Session.profile.bit_pool.bits).is_equal(290)
+	assert_int(Session.profile.stash.count_of("rifle")).is_equal(1)
+	assert_int(Session.profile.stash.count_of("flight_recorder")).is_equal(0)
+	assert_array(_cues).contains([&"quest_complete"])
+	assert_str(tab.news_text()).contains("250 bits")
+	assert_str(tab.line_text()).is_equal(tab.quest.line_done)
+	var disk: Profile = _disk()
+	assert_str(disk.quests[QUEST_ID]).is_equal("done")
+	assert_int(disk.bit_pool.bits).is_equal(290)
+
+
+func test_mothership_comms_hand_in_without_the_item_is_refused() -> void:
+	var screen: MothershipScreen = await _start(_profile(40, false))
+	screen.comms_tab().hand_in()
+	assert_int(Session.profile.bit_pool.bits).is_equal(40)
+	assert_str(Session.profile.quests[QUEST_ID]).is_equal("active")
+	assert_array(_cues).contains([&"kit_deny"])
+
+
+func test_mothership_comms_hand_in_removes_the_quest_room_from_the_cards() -> void:
+	var screen: MothershipScreen = await _start(_profile(0, false, ["flight_recorder"]))
+	screen.comms_tab().hand_in()
+	for hulk: HulkDef in screen.offer:
+		var level: GeneratedLevel = LevelGenerator.generate(screen.content, hulk)
+		assert_bool(level.quest_rooms.has(QUEST_ID)).is_false()
+
+
+## The whole quest: find the recorder in a raid (F6 stands in for the black-box
+## room), bring it home, hand it in, reload the slot: done and paid.
+func test_flow_full_quest_hand_in_survives_a_reload() -> void:
+	await _start(_profile(0, false), true)
+	await _press("mothership_tab_4")
+	await _press("ui_accept")
+	await _press("debug_quest_item")
+	await _extract()
+	_main.pod_screen().try_launch()
+	await _ticks(2)
+	var screen: MothershipScreen = _main.mothership_screen()
+	assert_int(Session.profile.stash.count_of("flight_recorder")).is_equal(1)
+	await _press("mothership_tab_3")
+	screen.comms_tab().hand_in()
+	var disk: Profile = _disk()
+	assert_str(disk.quests[QUEST_ID]).is_equal("done")
+	assert_int(disk.stash.count_of("rifle")).is_equal(1)
+	assert_int(disk.stash.count_of("flight_recorder")).is_equal(0)
+	Session.use_profile(disk)
+	assert_bool(Session.level_content().done_quests.has(QUEST_ID)).is_true()

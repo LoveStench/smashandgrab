@@ -1,0 +1,299 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/loadout_tab.gd" id="1_script"]
+
+[node name="LoadoutTab" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Left" type="VBoxContainer" parent="."]
+layout_mode = 0
+offset_right = 370.0
+offset_bottom = 472.0
+theme_override_constants/separation = 6
+
+[node name="KitHead" type="Label" parent="Left"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.635, 0.62, 0.584, 1)
+theme_override_font_sizes/font_size = 12
+text = "KIT"
+
+[node name="Kit" type="HBoxContainer" parent="Left"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="YourGear" type="Button" parent="Left/Kit"]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+size_flags_horizontal = 3
+toggle_mode = true
+text = "YOUR GEAR"
+
+[node name="Freebie" type="Button" parent="Left/Kit"]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+size_flags_horizontal = 3
+toggle_mode = true
+text = "FREEBIE KIT"
+
+[node name="Gap1" type="Control" parent="Left"]
+custom_minimum_size = Vector2(0, 6)
+layout_mode = 2
+
+[node name="PrimaryHead" type="Label" parent="Left"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.635, 0.62, 0.584, 1)
+theme_override_font_sizes/font_size = 12
+text = "PRIMARY"
+
+[node name="Primary" type="Button" parent="Left"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+text = "RIFLE  RARE
+lost on death"
+alignment = 0
+
+[node name="PrimaryNote" type="Label" parent="Left"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.435, 0.424, 0.4, 1)
+theme_override_font_sizes/font_size = 12
+text = "click to choose"
+
+[node name="Gap2" type="Control" parent="Left"]
+custom_minimum_size = Vector2(0, 6)
+layout_mode = 2
+
+[node name="SidearmHead" type="Label" parent="Left"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.635, 0.62, 0.584, 1)
+theme_override_font_sizes/font_size = 12
+text = "SIDEARM"
+
+[node name="Sidearm" type="PanelContainer" parent="Left"]
+layout_mode = 2
+
+[node name="Text" type="Label" parent="Left/Sidearm"]
+layout_mode = 2
+text = "REVOLVER  ·  always carried, never lost"
+
+[node name="Right" type="VBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 392.0
+offset_right = 776.0
+offset_bottom = 472.0
+theme_override_constants/separation = 6
+
+[node name="Head" type="Label" parent="Right"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.635, 0.62, 0.584, 1)
+theme_override_font_sizes/font_size = 12
+text = "QUARTERMASTER"
+
+[node name="Box" type="PanelContainer" parent="Right"]
+layout_mode = 2
+
+[node name="Rows" type="VBoxContainer" parent="Right/Box"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Ammo" type="HBoxContainer" parent="Right/Box/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Name" type="Label" parent="Right/Box/Rows/Ammo"]
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+text = "AMMO"
+vertical_alignment = 1
+
+[node name="Minus" type="Button" parent="Right/Box/Rows/Ammo"]
+custom_minimum_size = Vector2(30, 26)
+layout_mode = 2
+text = "-"
+
+[node name="Count" type="Label" parent="Right/Box/Rows/Ammo"]
+custom_minimum_size = Vector2(52, 0)
+layout_mode = 2
+text = "100"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Plus" type="Button" parent="Right/Box/Rows/Ammo"]
+custom_minimum_size = Vector2(30, 26)
+layout_mode = 2
+text = "+"
+
+[node name="Cost" type="Label" parent="Right/Box/Rows/Ammo"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.788, 0.655, 1, 1)
+text = "0 b"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Stims" type="HBoxContainer" parent="Right/Box/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Name" type="Label" parent="Right/Box/Rows/Stims"]
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+text = "STIMS"
+vertical_alignment = 1
+
+[node name="Minus" type="Button" parent="Right/Box/Rows/Stims"]
+custom_minimum_size = Vector2(30, 26)
+layout_mode = 2
+text = "-"
+
+[node name="Count" type="Label" parent="Right/Box/Rows/Stims"]
+custom_minimum_size = Vector2(52, 0)
+layout_mode = 2
+text = "0"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Plus" type="Button" parent="Right/Box/Rows/Stims"]
+custom_minimum_size = Vector2(30, 26)
+layout_mode = 2
+text = "+"
+
+[node name="Cost" type="Label" parent="Right/Box/Rows/Stims"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.788, 0.655, 1, 1)
+text = "0 b"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Grenades" type="HBoxContainer" parent="Right/Box/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Name" type="Label" parent="Right/Box/Rows/Grenades"]
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+text = "GRENADES"
+vertical_alignment = 1
+
+[node name="Minus" type="Button" parent="Right/Box/Rows/Grenades"]
+custom_minimum_size = Vector2(30, 26)
+layout_mode = 2
+text = "-"
+
+[node name="Count" type="Label" parent="Right/Box/Rows/Grenades"]
+custom_minimum_size = Vector2(52, 0)
+layout_mode = 2
+text = "0"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Plus" type="Button" parent="Right/Box/Rows/Grenades"]
+custom_minimum_size = Vector2(30, 26)
+layout_mode = 2
+text = "+"
+
+[node name="Cost" type="Label" parent="Right/Box/Rows/Grenades"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.788, 0.655, 1, 1)
+text = "0 b"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Rule" type="ColorRect" parent="Right/Box/Rows"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+color = Color(0.149, 0.165, 0.2, 1)
+
+[node name="Total" type="HBoxContainer" parent="Right/Box/Rows"]
+layout_mode = 2
+
+[node name="Name" type="Label" parent="Right/Box/Rows/Total"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "TOTAL"
+
+[node name="Cost" type="Label" parent="Right/Box/Rows/Total"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.788, 0.655, 1, 1)
+text = "0 b"
+horizontal_alignment = 2
+
+[node name="Note" type="Label" parent="Right"]
+custom_minimum_size = Vector2(384, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.435, 0.424, 0.4, 1)
+theme_override_font_sizes/font_size = 12
+text = "Paid at launch."
+autowrap_mode = 3
+
+[node name="Launch" type="Button" parent="Right"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "LAUNCH >"
+
+[node name="Message" type="Label" parent="Right"]
+custom_minimum_size = Vector2(384, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.69, 0.29, 1)
+autowrap_mode = 3
+
+[node name="Chooser" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="Chooser"]
+layout_mode = 0
+offset_left = -168.0
+offset_top = -56.0
+offset_right = 792.0
+offset_bottom = 484.0
+color = Color(0.02, 0.024, 0.035, 0.62)
+
+[node name="Panel" type="PanelContainer" parent="Chooser"]
+layout_mode = 0
+offset_left = 168.0
+offset_top = 80.0
+offset_right = 608.0
+offset_bottom = 200.0
+theme_type_variation = &"ModalPanel"
+
+[node name="Box" type="VBoxContainer" parent="Chooser/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="Chooser/Panel/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 18
+text = "CHOOSE YOUR GUN"
+horizontal_alignment = 1
+
+[node name="List" type="VBoxContainer" parent="Chooser/Panel/Box"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Hint" type="Label" parent="Chooser/Panel/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.435, 0.424, 0.4, 1)
+theme_override_font_sizes/font_size = 12
+text = "The gun you swap out goes back to the stash. Up/Down and Enter pick, Esc goes back."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Back" type="Button" parent="Chooser/Panel/Box"]
+layout_mode = 2
+size_flags_horizontal = 4
+text = "BACK  [Esc]"

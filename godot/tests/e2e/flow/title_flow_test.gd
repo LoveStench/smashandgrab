@@ -111,7 +111,7 @@ func test_title_new_game_writes_and_opens_mothership() -> void:
 	assert_bool(disk.quests.is_empty()).is_false()
 	assert_int(Session.profile.slot).is_equal(2)
 	assert_int(_main.flow.state).is_equal(GameFlow.State.MOTHERSHIP)
-	assert_object(_main.hulk_picker()).is_not_null()
+	assert_object(_main.mothership_screen()).is_not_null()
 
 
 func test_title_continue_loads_the_slot() -> void:
@@ -259,7 +259,8 @@ func test_flow_full_loop_persists_through_the_title() -> void:
 	var title: TitleScreen = await _open()
 	title.new_game_seed = 3
 	await _press("ui_accept")
-	await _press("pick_hulk_1")
+	await _press("mothership_tab_4")
+	await _press("ui_accept")
 	var raid: RaidLevel = _main.raid()
 	raid.raid_def.pod_seconds = 1.0
 	raid.player.position = raid.layout.pods[0]
@@ -279,7 +280,8 @@ func test_flow_close_mid_run_reopens_as_lost() -> void:
 	_saved(1, 50, true)
 	await _open()
 	await _press("ui_accept")
-	await _press("pick_hulk_1")
+	await _press("mothership_tab_4")
+	await _press("ui_accept")
 	assert_int(_main.flow.state).is_equal(GameFlow.State.RAID)
 	_main.queue_free()
 	await _ticks(2)

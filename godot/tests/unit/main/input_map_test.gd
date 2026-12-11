@@ -15,6 +15,10 @@ const KEY_ACTIONS := {
 	"pick_slot_2": KEY_2,
 	"pick_slot_3": KEY_3,
 	"slot_delete": KEY_DELETE,
+	"mothership_tab_1": KEY_1,
+	"mothership_tab_2": KEY_2,
+	"mothership_tab_3": KEY_3,
+	"mothership_tab_4": KEY_4,
 }
 
 const MOUSE_ACTIONS := {

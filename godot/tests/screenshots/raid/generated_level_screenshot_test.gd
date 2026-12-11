@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
-## Saves PNGs of Stage 4 to out/screenshots/ for a human check: the hulk
-## picker (three cards with maps, as the mothership shows it), a generated level's dock in its biome tint,
+## Saves PNGs of Stage 4 to out/screenshots/ for a human check (the hulk
+## cards moved to the mothership screenshots): a generated level's dock in its biome tint,
 ## a bit door with its price and F prompt, and vent grates. Needs a real
 ## renderer: run without --headless.
 
@@ -35,15 +35,6 @@ func _hulk() -> HulkDef:
 	return null
 
 
-## The hulk picker as Main shows it at the mothership (Stage 5).
-func _picker() -> HulkPicker:
-	Session.reset()
-	Session.offer_seed = 4242
-	var picker := HulkPicker.new()
-	picker.open(Session.offer(), Session.level_content())
-	return picker
-
-
 func _level(prepare: Callable) -> RaidLevel:
 	Session.reset()
 	Session.offer_seed = 4242
@@ -57,13 +48,6 @@ func _level(prepare: Callable) -> RaidLevel:
 			prepare.call(level),
 	)
 	return level
-
-
-func test_hulk_picker_screenshots_saved() -> void:
-	for label: String in SIZES:
-		var path: String = _out("hulk_picker_%s.png" % label)
-		await _capture(SIZES[label], _picker(), path)
-		assert_bool(FileAccess.file_exists(path)).is_true()
 
 
 func test_generated_level_dock_screenshot_saved() -> void:

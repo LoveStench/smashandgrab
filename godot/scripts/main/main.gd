@@ -2,18 +2,17 @@ class_name Main
 extends Node
 ## Root scene. Runs the GameFlow (Stage 5 plan, step 2): shows the screen for
 ## each state in the game screen and moves the flow on when that screen is
-## done. Until the title and mothership screens exist (steps 4 and 5) the
-## flow starts at the mothership, and the mothership is the hulk picker (it
-## moves to the launch tab later). Raids play generated levels; F8 in a raid
-## switches to the test level and back. Tests and probes still build the
-## raid scene directly; flow tests swap `make_raid` for a small level.
-## Launch and result (Stage 5 step 3): choosing a hulk applies LaunchRules and
-## saves (S2); the pod screen's LAUNCH, or leaving the death panel, applies
+## done. Raids play generated levels; F8 in a raid switches to the test level
+## and back. Tests and probes still build the raid scene directly; flow tests
+## swap `make_raid` for a small level.
+## Launch and result (Stage 5 step 3): LAUNCH applies LaunchRules and saves
+## (S2); the pod screen's LAUNCH, or leaving the death panel, applies
 ## ResultRules and saves (S3). Only a slotted profile is written.
 ## Title (Stage 5 step 4): the game opens on the three save slots; continuing
-## or starting a slot puts its profile in the Session. Esc on the mothership
-## goes back to the title. Flow tests start at the mothership with a profile
-## they made (`start_at_title` off).
+## or starting a slot puts its profile in the Session. Flow tests start at
+## the mothership with a profile they made (`start_at_title` off).
+## Mothership (Stage 5 steps 5-6): the four-tab screen; each change it makes
+## to the profile is saved (S1), Esc goes back to the title.
 
 @export var raid_scene: PackedScene
 @export var generated_levels: bool = true
@@ -35,7 +34,7 @@ var make_raid: Callable = _default_raid
 
 var _raid: RaidLevel
 var _pod_screen: PodScreen
-var _picker: HulkPicker
+var _mothership: MothershipScreen
 var _title: TitleScreen
 var _licences: LicencesScreen
 
@@ -56,8 +55,8 @@ func pod_screen() -> PodScreen:
 	return _pod_screen
 
 
-func hulk_picker() -> HulkPicker:
-	return _picker
+func mothership_screen() -> MothershipScreen:
+	return _mothership
 
 
 func title_screen() -> TitleScreen:
@@ -71,7 +70,7 @@ func licences_screen() -> LicencesScreen:
 func _show(state: GameFlow.State) -> void:
 	_raid = null
 	_pod_screen = null
-	_picker = null
+	_mothership = null
 	_title = null
 	_licences = null
 	match state:
@@ -123,24 +122,32 @@ func _on_play(profile: Profile) -> void:
 	flow.enter_mothership()
 
 
-## The mothership stand-in: the hulk picker (the launch tab hosts it in
-## step 5). Choosing a hulk launches.
+## The mothership screen (Stage 5 steps 5-6): its tabs change the profile
+## and each change is saved (S1); LAUNCH takes the chosen hulk and loadout.
 func _show_mothership() -> void:
-	_picker = HulkPicker.new()
-	_picker.name = "HulkPicker"
-	_picker.cue_at = _screen_centre()
-	_picker.open(Session.offer(), Session.level_content())
-	_picker.chosen.connect(_on_hulk_chosen)
-	_picker.back_requested.connect(
+	_mothership = load("res://scenes/ui/mothership_screen.tscn").instantiate()
+	_mothership.profile = Session.profile
+	_mothership.catalog = catalog
+	_mothership.content = Session.level_content()
+	_mothership.mothership_def = mothership_def
+	_mothership.player_def = player_def
+	_mothership.pod_def = GameData.pod()
+	_mothership.offer = Session.offer()
+	_mothership.cue_at = _screen_centre()
+	Session.stash.capacity = _mothership.pod_def.stash_capacity
+	_mothership.profile_changed.connect(_save)
+	_mothership.launch_requested.connect(_on_launch_requested)
+	_mothership.back_requested.connect(
 		func() -> void:
 			flow.quit_to_title(),
 	)
-	_game_screen.show_content(_menu_host(_picker))
+	_game_screen.show_content(_menu_host(_mothership))
 
 
-func _on_hulk_chosen(index: int) -> void:
-	Session.choose(index)
-	launch(Loadout.default_for(Session.profile, mothership_def, player_def))
+## LAUNCH on the mothership: the chosen hulk, then the launch write (S2).
+func _on_launch_requested(loadout: Loadout, hulk_index: int) -> void:
+	Session.choose(hulk_index)
+	launch(loadout)
 
 
 ## S2: the loadout leaves the profile and the run starts. False (and no
@@ -195,6 +202,7 @@ func _show_pod_screen(result: RaidResult) -> void:
 	Session.stash.capacity = result.pod_def.stash_capacity
 	_pod_screen = load("res://scenes/ui/pod_screen.tscn").instantiate()
 	_pod_screen.open(result.haul, catalog, result.pod_def, Session.stash, Session.bit_pool)
+	_pod_screen.sort.freed = QuestRules.freed_items(Session.profile, Session.level_content().quests)
 	_pod_screen.cue_at = _screen_centre()
 	_pod_screen.homecoming_line = Homecoming.gun_line(run_kit, Session.profile, catalog)
 	_pod_screen.refund_line = Homecoming.refund_line(run_kit, result.kit_left, mothership_def)

@@ -400,5 +400,23 @@
 		"volume_db": -4,
 		"max_voices": 1,
 		"min_interval": 0.5
+	},
+	"equip": {
+		"stream": "res://assets/audio/raid/equip.wav",
+		"volume_db": -6,
+		"max_voices": 1,
+		"min_interval": 0.1
+	},
+	"ship_launch": {
+		"stream": "res://assets/audio/raid/ship_launch.wav",
+		"volume_db": -4,
+		"max_voices": 1,
+		"min_interval": 0.5
+	},
+	"quest_complete": {
+		"stream": "res://assets/audio/raid/quest_complete.wav",
+		"volume_db": -5,
+		"max_voices": 1,
+		"min_interval": 0.5
 	}
 }

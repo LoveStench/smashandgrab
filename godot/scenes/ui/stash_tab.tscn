@@ -1,0 +1,182 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/stash_tab.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/ui/pod_grid_view.gd" id="2_grid"]
+
+[node name="StashTab" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Left" type="VBoxContainer" parent="."]
+layout_mode = 0
+offset_right = 440.0
+offset_bottom = 388.0
+theme_override_constants/separation = 6
+
+[node name="Head" type="Label" parent="Left"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.635, 0.62, 0.584, 1)
+theme_override_font_sizes/font_size = 12
+text = "STASH 0/60"
+
+[node name="Filters" type="HBoxContainer" parent="Left"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="All" type="Button" parent="Left/Filters"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+toggle_mode = true
+text = "All"
+
+[node name="Components" type="Button" parent="Left/Filters"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+toggle_mode = true
+text = "Components"
+
+[node name="Weapons" type="Button" parent="Left/Filters"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+toggle_mode = true
+text = "Weapons"
+
+[node name="Blueprints" type="Button" parent="Left/Filters"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+toggle_mode = true
+text = "Blueprints"
+
+[node name="Quest" type="Button" parent="Left/Filters"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+toggle_mode = true
+text = "Quest"
+
+[node name="Grid" type="Control" parent="Left"]
+custom_minimum_size = Vector2(436, 260)
+layout_mode = 2
+script = ExtResource("2_grid")
+columns = 10
+
+[node name="Buttons" type="HBoxContainer" parent="Left"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ToRecycler" type="Button" parent="Left/Buttons"]
+layout_mode = 2
+text = "Recycle selected >"
+
+[node name="Clear" type="Button" parent="Left/Buttons"]
+layout_mode = 2
+text = "Clear"
+
+[node name="Right" type="VBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 464.0
+offset_right = 776.0
+offset_bottom = 388.0
+theme_override_constants/separation = 6
+
+[node name="Head" type="Label" parent="Right"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.635, 0.62, 0.584, 1)
+theme_override_font_sizes/font_size = 12
+text = "RECYCLER"
+
+[node name="Grid" type="Control" parent="Right"]
+custom_minimum_size = Vector2(172, 128)
+layout_mode = 2
+script = ExtResource("2_grid")
+columns = 4
+rows = 3
+
+[node name="Worth" type="Label" parent="Right"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.788, 0.655, 1, 1)
+text = "empty"
+
+[node name="Back" type="Button" parent="Right"]
+layout_mode = 2
+size_flags_horizontal = 0
+text = "< Back to stash"
+
+[node name="Recycle" type="Button" parent="Right"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+size_flags_horizontal = 0
+text = "RECYCLE  (R)"
+
+[node name="Message" type="Label" parent="Right"]
+custom_minimum_size = Vector2(312, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.69, 0.29, 1)
+autowrap_mode = 3
+
+[node name="Info" type="RichTextLabel" parent="."]
+layout_mode = 0
+offset_top = 400.0
+offset_right = 776.0
+offset_bottom = 472.0
+bbcode_enabled = true
+scroll_active = false
+
+[node name="Confirm" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="Confirm"]
+layout_mode = 0
+offset_left = -168.0
+offset_top = -56.0
+offset_right = 792.0
+offset_bottom = 484.0
+color = Color(0.02, 0.024, 0.035, 0.62)
+
+[node name="Panel" type="PanelContainer" parent="Confirm"]
+layout_mode = 0
+offset_left = 188.0
+offset_top = 150.0
+offset_right = 588.0
+offset_bottom = 290.0
+theme_type_variation = &"ModalPanel"
+
+[node name="Box" type="VBoxContainer" parent="Confirm/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Confirm/Panel/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 18
+text = "RECYCLE"
+horizontal_alignment = 1
+
+[node name="Text" type="Label" parent="Confirm/Panel/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.56, 0.56, 1)
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Buttons" type="HBoxContainer" parent="Confirm/Panel/Box"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 12
+
+[node name="Yes" type="Button" parent="Confirm/Panel/Box/Buttons"]
+layout_mode = 2
+text = "RECYCLE  [R]"
+
+[node name="No" type="Button" parent="Confirm/Panel/Box/Buttons"]
+layout_mode = 2
+text = "CANCEL  [Esc]"
