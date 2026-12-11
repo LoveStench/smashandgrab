@@ -8,7 +8,7 @@ extends Node2D
 
 const BODY := "res://assets/art/loot/vending_machine.png"
 ## Top-left of the 16px icon on the machine's screen (the screen is 22x30 at 5,7).
-const ICON_AT := Vector2(8, 13)
+const ICON_AT := Vector2(8, 5)
 const FONT_SIZE := 10
 const TAG_BACK := Color(0, 0, 0, 0.7)
 const DIM := Color(0.45, 0.45, 0.5)

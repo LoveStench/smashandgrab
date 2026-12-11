@@ -7,7 +7,7 @@ extends RefCounted
 ## generator walls off the ones a level does not use. It marks spots the
 ## generator fills from budgets:
 ##   'e' sleeper spot  'n' nest spot  'c' container spot  'm' vending spot
-##   (the cell below an 'm' must be floor: machines are two cells tall)
+##   (a machine is one cell)
 ##   's' horde spawn point  'v' vent (the swarm walks it, the player cannot)
 ##   'Q' quest item spot (quest chunks)  'P' dock start  'O' escape pod
 ## plus '#' wall, '.' floor and '~' gap. Doors are written edge + slot index
@@ -26,7 +26,7 @@ const MARKS := "#.~vencmsQPO"
 ## Cells a walker can stand on (spots are floor once filled).
 const WALKABLE := ".encmsQPO"
 ## Cells that stop a ground walker for the width rule: wall, gap and a
-## vending spot (the cell below an 'm' is machine too).
+## vending spot.
 const BLOCKING := "#~m"
 const SCHEMA := {
 	"id": { "type": TYPE_STRING },
@@ -174,10 +174,6 @@ func _check_marks() -> PackedStringArray:
 		for x: int in rows[y].length():
 			if not MARKS.contains(rows[y][x]):
 				problems.append("row %d col %d: unknown mark '%s'" % [y, x, rows[y][x]])
-	for cell: Vector2i in cells_of("m"):
-		var below: Vector2i = cell + Vector2i.DOWN
-		if char_at(below) != "." or below.y >= height() - 1:
-			problems.append("vending spot at %s needs floor below it, off the edge" % cell)
 	return problems
 
 
@@ -278,7 +274,7 @@ func _check_narrow() -> PackedStringArray:
 func _blocks(cell: Vector2i) -> bool:
 	if cell.y <= 0 or cell.y >= rows.size() - 1 or cell.x <= 0 or cell.x >= width() - 1:
 		return true
-	return BLOCKING.contains(rows[cell.y][cell.x]) or char_at(cell + Vector2i.UP) == "m"
+	return BLOCKING.contains(rows[cell.y][cell.x])
 
 
 ## Marks only some rooms may carry, and what each purpose room needs.

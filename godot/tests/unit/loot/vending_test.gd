@@ -2,8 +2,9 @@ extends GdUnitTestSuite
 ## Vending machines (Draft 21): placement from the legend, solid cells,
 ## reach, and the hold-to-repeat timer.
 
-# Room 10x6: ammo machine at (2,1)-(2,2), grenade machine at (7,1)-(7,2).
-const ROWS := ["##########", "#.A....G.#", "#.A....G.#", "#........#", "#........#", "##########"]
+# Room 10x6: ammo machine at (2,1), grenade machine at (7,1); one cell each
+# (Draft 28).
+const ROWS := ["##########", "#.A....G.#", "#........#", "#........#", "#........#", "##########"]
 const TICK := 1.0 / 60.0
 
 var _layout: LevelLayout
@@ -22,25 +23,29 @@ func before_test() -> void:
 	_vending = Vending.new(_layout.grid, _layout.vending_cells, _defs())
 
 
-func test_vending_places_one_machine_per_two_cells() -> void:
+func test_vending_places_one_machine_per_cell() -> void:
 	assert_int(_vending.count()).is_equal(2)
-	assert_int(_vending.index_at(Vector2i(2, 1))).is_equal(_vending.index_at(Vector2i(2, 2)))
-	assert_str(_vending.def_of(_vending.index_at(Vector2i(7, 2))).item).is_equal("grenade")
+	assert_int(_vending.index_at(Vector2i(2, 1))).is_not_equal(-1)
+	assert_int(_vending.index_at(Vector2i(2, 2))).is_equal(-1)
+	assert_str(_vending.def_of(_vending.index_at(Vector2i(7, 1))).item).is_equal("grenade")
 	assert_array(Array(_vending.problems)).is_empty()
 
 
 func test_vending_cells_are_solid_for_walkers_and_flyers() -> void:
-	for cell: Vector2i in [Vector2i(2, 1), Vector2i(2, 2)]:
-		assert_bool(_layout.grid.is_solid(cell)).is_true()
-		assert_bool(_layout.grid.blocks(cell, false)).is_true()
-	assert_bool(_layout.grid.is_solid(Vector2i(2, 3))).is_false()
+	assert_bool(_layout.grid.is_solid(Vector2i(2, 1))).is_true()
+	assert_bool(_layout.grid.blocks(Vector2i(2, 1), false)).is_true()
+	assert_bool(_layout.grid.is_solid(Vector2i(2, 2))).is_false()
 
 
-func test_vending_machine_missing_its_lower_cell_is_a_problem() -> void:
-	var layout := LevelLayout.parse(PackedStringArray(["#####", "#.A.#", "#...#", "#####"]))
+func test_vending_machine_is_one_tile() -> void:
+	assert_that(_vending.bounds(0).size).is_equal(Vector2(RoomGrid.TILE, RoomGrid.TILE))
+
+
+func test_vending_stacked_cells_are_two_machines() -> void:
+	var layout := LevelLayout.parse(PackedStringArray(["#####", "#.A.#", "#.A.#", "#####"]))
 	var vending := Vending.new(layout.grid, layout.vending_cells, _defs())
-	assert_int(vending.count()).is_equal(0)
-	assert_str("\n".join(vending.problems)).contains("needs its cell below")
+	assert_int(vending.count()).is_equal(2)
+	assert_array(Array(vending.problems)).is_empty()
 
 
 func test_vending_unknown_kind_is_a_problem() -> void:

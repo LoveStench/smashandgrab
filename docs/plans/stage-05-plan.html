@@ -76,7 +76,7 @@ pre.ans{white-space:pre-wrap}
 .scr .tab{display:block;width:100%;text-align:left;background:none;border:0;border-left:4px solid transparent;color:#a29e95;font:700 18px "Saira Condensed",sans-serif;letter-spacing:.06em;padding:8px 14px;border-radius:0;min-height:0}
 .scr .tab.on{color:#ebe7de;border-left-color:#35d6a9;background:#161a22}
 .scr .tab small{display:block;font:500 11px "IBM Plex Mono",monospace;color:#6f6c66;letter-spacing:0}
-.scr .tab .dot{display:inline-block;width:8px;height:8px;background:#ffb04a;margin-left:6px;vertical-align:middle}
+.scr .tab .dot{display:inline-block;width:8px;height:8px;background:#ffd23f;margin-left:6px;vertical-align:middle}
 .scr .hint{position:absolute;left:14px;bottom:10px;font-size:11px;color:#6f6c66;width:130px}
 .scr .pane{position:absolute;left:152px;right:0;top:42px;bottom:0;padding:14px 16px;display:none}
 .scr .pane.on{display:block}
@@ -90,10 +90,10 @@ pre.ans{white-space:pre-wrap}
 .scr .btn.off{border-color:#3a3f4a;color:#55585f}
 .scr .grid{display:grid;grid-template-columns:repeat(10,34px);gap:4px}
 .scr .sl{width:34px;height:34px;border:2px solid #262a33;background:#0e1016;position:relative}
-.scr .sl.c{border-color:#8c8f96}.scr .sl.u{border-color:#4fc46a}.scr .sl.r{border-color:#4a8cff}.scr .sl.e{border-color:#a66bff}.scr .sl.q{border-color:#ffb04a}
+.scr .sl.c{border-color:#8c8f96}.scr .sl.u{border-color:#4fc46a}.scr .sl.r{border-color:#4a8cff}.scr .sl.e{border-color:#a66bff}.scr .sl.q{border-color:#ffd23f}
 .scr .sl.pick{outline:2px solid #ebe7de;outline-offset:1px}
 .scr .sl::after{content:"";position:absolute;left:11px;top:11px;width:8px;height:8px;transform:rotate(45deg);background:currentColor}
-.scr .sl.c{color:#8c8f96}.scr .sl.u{color:#4fc46a}.scr .sl.r{color:#4a8cff}.scr .sl.e{color:#a66bff}.scr .sl.q{color:#ffb04a}
+.scr .sl.c{color:#8c8f96}.scr .sl.u{color:#4fc46a}.scr .sl.r{color:#4a8cff}.scr .sl.e{color:#a66bff}.scr .sl.q{color:#ffd23f}
 .scr .sl.empty::after{display:none}
 .scr .sl b{position:absolute;right:1px;bottom:-1px;font-size:9px;color:#d9d4c8}
 .scr .gun{display:flex;gap:10px;align-items:center;border:2px solid #4a8cff;padding:8px;background:#0e1016}
@@ -201,8 +201,8 @@ pre.ans{white-space:pre-wrap}
    <div style="flex:1">
     <h4>DOCKMASTER VOSS <span style="color:#6f6c66;font-weight:500">· placeholder name</span></h4>
     <div class="box" style="margin-bottom:10px">"The black box from that Industrial wreck. Bring it in and I'll make it worth your while."</div>
-    <div class="box" style="border-color:#ffb04a">
-     <div class="row"><span style="color:#ffb04a">RECOVER THE FLIGHT RECORDER</span><span>STORY</span></div>
+    <div class="box" style="border-color:#ffd23f">
+     <div class="row"><span style="color:#ffd23f">RECOVER THE FLIGHT RECORDER</span><span>STORY</span></div>
      <div class="row"><span>Industrial hulks · black-box room</span><span style="color:#4fc46a">IN STASH ✓</span></div>
      <div class="row" style="border:0"><span>Reward</span><span><span style="color:#c9a7ff">250 b</span> + RIFLE (D7)</span></div>
     </div>
@@ -221,7 +221,7 @@ pre.ans{white-space:pre-wrap}
  </div>
 </div></div>
 <div class="mockctl"><button type="button" id="freebie">Show the freebie kit loadout</button><button type="button" id="fit">Fit to width</button></div>
-<div class="legend"><span>Rarity borders: <b style="color:#8c8f96">common</b> · <b style="color:#4fc46a">uncommon</b> · <b style="color:#4a8cff">rare</b> · <b style="color:#a66bff">epic</b> · <b style="color:#ffb04a">story quest</b></span><span>Bits in violet, as in the raid HUD</span></div>
+<div class="legend"><span>Rarity borders: <b style="color:#8c8f96">common</b> · <b style="color:#4fc46a">uncommon</b> · <b style="color:#4a8cff">rare</b> · <b style="color:#a66bff">epic</b> · <b style="color:#ffd23f">story quest</b></span><span>Bits in violet, as in the raid HUD</span></div>
 </div></section>
 
 <section class="band" id="save"><div class="wrap">
@@ -406,7 +406,7 @@ const rg=$('recgrid');['c','c','u'].forEach(k=>{const s=document.createElement('
 const hk=[['HULK KESTREL','Industrial + Flesh','6x5 · threat 20',true,'#5b616d'],['HULK ORISON','Science + Industrial','7x5 · threat 35',false,'#b8c4ca'],['HULK MAW','Flesh + Science','5x4 · threat 55',false,'#7a3448']];
 const hb=$('hulks');let seed=3;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;
 hk.forEach((h,i)=>{const d=document.createElement('div');d.className='hk'+(i===0?' on':'');
- d.innerHTML=`<b style="font:700 16px 'Saira Condensed',sans-serif">${h[0]}</b><br><span style="color:#6f6c66">${h[1]}<br>${h[2]}</span>${h[3]?'<br><span style="color:#ffb04a">◆ black-box room</span>':'<br>&nbsp;'}<div class="map"></div>`;
+ d.innerHTML=`<b style="font:700 16px 'Saira Condensed',sans-serif">${h[0]}</b><br><span style="color:#6f6c66">${h[1]}<br>${h[2]}</span>${h[3]?'<br><span style="color:#ffd23f">◆ black-box room</span>':'<br>&nbsp;'}<div class="map"></div>`;
  const m=d.querySelector('.map');for(let k=0;k<14;k++){const c=document.createElement('i');c.style.left=(8+r()*200)+'px';c.style.top=(6+r()*70)+'px';c.style.width=(14+r()*24)+'px';c.style.height=(10+r()*14)+'px';c.style.background=k%3?h[4]:'#3a3f4a';m.appendChild(c)}
  hb.appendChild(d)});
 let free=false;

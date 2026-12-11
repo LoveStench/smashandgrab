@@ -66,6 +66,8 @@ static func from_dict(data: Dictionary) -> ItemDef:
 	plain.erase("uses")
 	DataSchema.apply(def, plain)
 	def.tier = maxi(Rarity.index(def.rarity), 0)
+	if def.kind == "quest_story":
+		def.tier = Rarity.QUEST
 	return def
 
 

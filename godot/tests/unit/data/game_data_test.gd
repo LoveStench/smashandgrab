@@ -81,9 +81,9 @@ func test_game_data_crate_loads_one_cell() -> void:
 	assert_str(crate.loot).is_equal("crate")
 
 
-func test_game_data_locker_is_two_cells_tall() -> void:
+func test_game_data_locker_is_one_tile() -> void:
 	var locker: ContainerDef = GameData.container("locker")
-	assert_that(locker.footprint()).is_equal(Vector2i(1, 2))
+	assert_that(locker.footprint()).is_equal(Vector2i(1, 1))
 	assert_float(locker.hp).is_greater(GameData.container("crate").hp)
 
 

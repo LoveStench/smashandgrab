@@ -27,7 +27,7 @@ const COLORS := {
 	"c": Color("8a6a40"),
 	"m": Color("ffe060"),
 	"s": Color("e040e0"),
-	"Q": Color("ffb04a"),
+	"Q": Rarity.QUEST_COLOR,
 }
 const WALL := Color("2a2d34")
 const FLOOR := Color("6a707c")

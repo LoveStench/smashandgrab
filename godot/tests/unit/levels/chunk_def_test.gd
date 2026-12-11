@@ -105,18 +105,13 @@ func test_chunk_check_floor_cut_off_is_reported() -> void:
 	assert_str(_problems(_chunk(rows))).contains("cannot be reached on foot")
 
 
-func test_chunk_check_vending_without_floor_below_is_reported() -> void:
+func test_chunk_check_vending_against_a_wall_is_fine() -> void:
+	# One tile now (Draft 28): no floor needed below it.
 	var rows: Array[String] = _put(_put(_rows(), Vector2i(5, 5), "m"), Vector2i(5, 6), "#")
-	assert_str(_problems(_chunk(rows))).contains("vending spot at (5, 5) needs floor below")
+	assert_array(Array(_chunk(rows).check())).is_empty()
 
 
-func test_chunk_check_vending_above_the_edge_is_reported() -> void:
-	assert_str(_problems(_chunk(_put(_rows(), Vector2i(7, 14), "m")))).contains(
-		"vending spot at (7, 14)"
-	)
-
-
-func test_chunk_check_vending_with_floor_below_is_fine() -> void:
+func test_chunk_check_vending_in_open_floor_is_fine() -> void:
 	assert_array(Array(_chunk(_put(_rows(), Vector2i(5, 5), "m")).check())).is_empty()
 
 
@@ -189,7 +184,7 @@ func test_chunk_check_two_tile_passage_is_fine() -> void:
 
 func test_chunk_check_vending_by_a_doorway_is_reported() -> void:
 	# The doorway may be walled off in a level, leaving (7, 14) one tile tall.
-	assert_str(_problems(_chunk(_put(_rows(), Vector2i(7, 12), "m")))).contains(
+	assert_str(_problems(_chunk(_put(_rows(), Vector2i(7, 13), "m")))).contains(
 		"floor at (7, 14) is a one-tile passage"
 	)
 

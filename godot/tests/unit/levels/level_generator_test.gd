@@ -398,3 +398,20 @@ func test_gen_density_is_in_the_target_band() -> void:
 				floor_tiles += 0 if layout.grid.blocks(Vector2i(x, y), true) else 1
 	var per_hundred: float = 100.0 * enemies / floor_tiles
 	assert_float(per_hundred).is_between(3.5, 9.0)
+
+
+func test_gen_lockers_never_touch_another_locker() -> void:
+	var lockers: int = 0
+	for k: int in 30:
+		var level: GeneratedLevel = _level(800 + k)
+		for y: int in level.height:
+			for x: int in level.width:
+				if level.char_at(Vector2i(x, y)) != "L":
+					continue
+				lockers += 1
+				for step: Vector2i in SpotFiller.AROUND:
+					assert_str(level.char_at(Vector2i(x, y) + step)) \
+							.override_failure_message("lockers touch at %s in level %d"
+					% [Vector2i(x, y), 800 + k]) \
+							.is_not_equal("L")
+	assert_int(lockers).is_greater(0)

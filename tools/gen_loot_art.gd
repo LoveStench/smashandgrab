@@ -266,29 +266,31 @@ func _crate() -> Image:
 	return image
 
 
+## One tile (Draft 28; was 32x64): a steel double door, darker than a crate.
 func _locker() -> Image:
-	var image := Image.create(32, 64, false, Image.FORMAT_RGBA8)
-	_rect(image, 2, 2, 28, 60, LOCKER)
-	_rect(image, 2, 2, 28, 4, LOCKER_LIGHT)
-	_rect(image, 15, 6, 2, 56, STEEL_DARK)
-	for y: int in [12, 16, 20, 40, 44, 48]:
+	var image := Image.create(32, 32, false, Image.FORMAT_RGBA8)
+	_rect(image, 2, 2, 28, 28, LOCKER)
+	_rect(image, 2, 2, 28, 3, LOCKER_LIGHT)
+	_rect(image, 15, 5, 2, 25, STEEL_DARK)
+	for y: int in [8, 11, 22, 25]:
 		_rect(image, 6, y, 6, 1, STEEL_DARK)
 		_rect(image, 20, y, 6, 1, STEEL_DARK)
-	_rect(image, 11, 30, 2, 5, BRASS)
-	_rect(image, 19, 30, 2, 5, BRASS)
+	_rect(image, 11, 14, 2, 4, BRASS)
+	_rect(image, 19, 14, 2, 4, BRASS)
 	_outline(image)
 	return image
 
 
-## Vending machine body; the view draws the product icon and price on the screen.
+## Vending machine body, one tile (Draft 28; was 32x64); the view draws the
+## product icon (16px at 8,5) on the screen and the price above.
 func _machine() -> Image:
-	var image := Image.create(32, 64, false, Image.FORMAT_RGBA8)
-	_rect(image, 2, 2, 28, 60, MACHINE)
-	_rect(image, 2, 2, 28, 3, MACHINE_LIGHT)
-	_rect(image, 5, 7, 22, 30, SCREEN)
-	_rect(image, 6, 8, 20, 28, MACHINE_LIGHT)
-	_rect(image, 8, 44, 16, 6, OUTLINE)
-	_rect(image, 22, 54, 4, 4, GREEN)
+	var image := Image.create(32, 32, false, Image.FORMAT_RGBA8)
+	_rect(image, 2, 2, 28, 28, MACHINE)
+	_rect(image, 2, 2, 28, 2, MACHINE_LIGHT)
+	_rect(image, 6, 4, 20, 20, SCREEN)
+	_rect(image, 7, 4, 18, 18, MACHINE_LIGHT)
+	_rect(image, 8, 25, 12, 3, OUTLINE)
+	_rect(image, 23, 25, 3, 3, GREEN)
 	_outline(image)
 	return image
 

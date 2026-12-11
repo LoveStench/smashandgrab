@@ -10,7 +10,7 @@ signal chosen(index: int)
 
 const INK := Color("e8e2c8")
 const MUTE := Color("a29e95")
-const AMBER := Color("ffb04a")
+const QUEST := Rarity.QUEST_COLOR
 const CARD := Color("15171c")
 const CARD_EDGE := Color("2c2f38")
 const PICK := Color("35d6a9")
@@ -135,7 +135,7 @@ func _draw_card(i: int) -> void:
 		MUTE,
 	)
 	if not _quests[i].is_empty():
-		_text(Vector2(x, y + 86), "Quest: " + _quests[i], 12, AMBER)
+		_text(Vector2(x, y + 86), "Quest: " + _quests[i], 12, QUEST)
 	_draw_biome_chips(hulk, Vector2(x, y + 98))
 	var map: ImageTexture = _maps[i]
 	var box := Rect2(Vector2(x, y + 120), MAP_BOX)

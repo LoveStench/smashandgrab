@@ -6,12 +6,12 @@ extends GdUnitTestSuite
 
 const LEVEL := preload("res://scenes/raid/raid_level.tscn")
 # Crate next to the player (4,2); crate plugging the only gap in the wall
-# (8,2); locker (13,2)-(13,3).
+# (8,2); locker (13,2), one cell like a crate (Draft 28).
 const ROOM: Array[String] = [
 	"#################",
 	"#.......#......O#",
 	"#..PC...C....L..#",
-	"#.......#....L..#",
+	"#.......#.......#",
 	"#.......#.......#",
 	"#################",
 ]
@@ -66,7 +66,8 @@ func test_containers_level_places_crates_and_locker_as_solid() -> void:
 	await _start()
 	assert_int(_level.containers.count()).is_equal(3)
 	assert_bool(_level.grid.is_solid(GAP)).is_true()
-	assert_bool(_level.grid.is_solid(Vector2i(13, 3))).is_true()
+	assert_bool(_level.grid.is_solid(Vector2i(13, 2))).is_true()
+	assert_bool(_level.grid.is_solid(Vector2i(13, 3))).is_false()
 
 
 func test_containers_shot_breaks_crate_with_loot_debris_and_cues() -> void:
@@ -118,12 +119,12 @@ func test_containers_bloater_blast_breaks_nearby_crate() -> void:
 	assert_array(_cues).contains([&"bloater_burst", &"container_break"])
 
 
-func test_containers_locker_breaks_open_both_cells() -> void:
+func test_containers_locker_breaks_open() -> void:
 	await _start()
+	assert_bool(_level.grid.is_solid(Vector2i(13, 3))).is_false()
 	_level.containers.damage(_index(Vector2i(13, 2)), 120.0, Vector2.RIGHT)
 	await _ticks(2)
 	assert_bool(_level.grid.is_solid(Vector2i(13, 2))).is_false()
-	assert_bool(_level.grid.is_solid(Vector2i(13, 3))).is_false()
 	assert_array(_cues).contains([&"container_break", &"loot_burst"])
 
 

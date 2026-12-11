@@ -8,10 +8,10 @@ extends RefCounted
 ##   'K' roaming pack start (patrols to the nearest 'k' waypoint and back)
 ##   lower case (and 'N' nest): a sleeping enemy placed there (ENEMY_CHARS)
 ##   'C' crate, 'L' locker (CONTAINER_CHARS): a container on floor; a bigger
-##   one is drawn with its char on every cell of its footprint (a locker is
-##   two 'L' cells, one above the other)
+##   one is drawn with its char on every cell of its footprint (crates and
+##   lockers are one cell; data/containers sets each footprint)
 ##   'A' ammo, 'H' stim, 'G' grenade (VENDING_CHARS): a vending machine,
-##   drawn on two cells, one above the other
+##   one cell
 ##   'v' vent (the swarm walks it, the player cannot)
 ##   'B' bit door cell (adjacent B cells form one door, shut at start)
 

@@ -98,7 +98,6 @@ func _fill_vending() -> void:
 	for k: int in mini(_gen.vending_count, pool.size()):
 		var mark: String = VENDING_ORDER[k % VENDING_ORDER.size()]
 		_level.set_char(pool[k], mark)
-		_level.set_char(pool[k] + Vector2i.DOWN, mark)
 
 
 func _fill_containers() -> void:
@@ -107,12 +106,17 @@ func _fill_containers() -> void:
 		for cell: Vector2i in _spots_of(slot, "c"):
 			if not always and _rng.randf() >= _gen.container_fill:
 				continue
-			var below: Vector2i = cell + Vector2i.DOWN
-			if _rng.randf() < _gen.locker_share and _level.char_at(below) == ".":
-				_level.set_char(cell, "L")
-				_level.set_char(below, "L")
-			else:
-				_level.set_char(cell, "C")
+			var locker: bool = _rng.randf() < _gen.locker_share and not _locker_near(cell)
+			_level.set_char(cell, "L" if locker else "C")
+
+
+## True if a locker stands on any of the 8 cells round `cell` (lockers side
+## by side or stacked look odd, Draft 28; the spot gets a crate instead).
+func _locker_near(cell: Vector2i) -> bool:
+	for step: Vector2i in AROUND:
+		if _level.char_at(cell + step) == "L":
+			return true
+	return false
 
 
 ## Each pack sleeps on a spot in a plain room two or more rooms in and
