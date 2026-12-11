@@ -1,6 +1,7 @@
 {
 	"id": "stim",
 	"name": "Stim",
+	"flavour": "One jab and the pain is tomorrow's problem.",
 	"kind": "stim",
 	"rarity": "uncommon",
 	"stack": 9,

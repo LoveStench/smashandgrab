@@ -8,6 +8,7 @@ extends GdUnitTestSuite
 
 const MAIN := preload("res://scenes/main/main.tscn")
 const LEVEL := preload("res://scenes/raid/raid_level.tscn")
+const POD_SCREEN := preload("res://scenes/ui/pod_screen.tscn")
 const SIZES := { "1080p": Vector2i(1920, 1080), "1440p": Vector2i(2560, 1440) }
 
 
@@ -96,37 +97,44 @@ func test_raid_level_run_end_screenshot_saved() -> void:
 	assert_bool(FileAccess.file_exists(path)).is_true()
 
 
-## Extract with a haul over the pod's 12 slots, then the pod screen: quest
-## item first, "Pod full" dashed slots past 12. `then` acts on the screen.
-func _pod_level(stash_free: int, then: Callable) -> RaidLevel:
-	return _level(
-		func(level: RaidLevel) -> void:
-			Session.reset()
-			Session.stash.capacity = 60
-			for i: int in 60 - stash_free:
-				Session.stash.store([PodSlot.make(1000 + i, "scrap_plating", 1)])
-			level.pod_def.stash_capacity = 60
-			level.player.position = level.layout.pods[1]
-			level.loot.haul.add_bits(148)
-			for id: String in [
-				"flight_recorder",
-				"reliquary_shard",
-				"gold_filament",
-				"gyro_core",
-				"neural_cluster",
-				"smg",
-				"rifle_blueprint",
-				"servo_motor",
-				"catalyst_ampoule",
-				"glandular_sac",
-				"reagent_vial",
-				"tissue_sample",
-			]:
-				level.loot.haul.add_item(id, 3 if id.contains("_") else 1)
-			level.loot.haul.add_item("scrap_plating", 120)
-			_play_ahead(level, 660)
-			then.call(level.open_pod_screen()),
+## The pod screen after an extraction with a haul over the pod's 12 slots:
+## quest item first, "Pod full" dashed slots past 12. It is its own screen
+## since Stage 5 (Main shows it after the raid). `then` acts on the screen.
+func _pod_level(stash_free: int, then: Callable) -> PodScreen:
+	Session.reset()
+	Session.stash.capacity = 60
+	for i: int in 60 - stash_free:
+		Session.stash.store([PodSlot.make(1000 + i, "scrap_plating", 1)])
+	var pod_def: PodDef = GameData.pod()
+	pod_def.stash_capacity = 60
+	var haul := RaidHaul.new()
+	haul.add_bits(148)
+	for id: String in [
+		"flight_recorder",
+		"reliquary_shard",
+		"gold_filament",
+		"gyro_core",
+		"neural_cluster",
+		"smg",
+		"rifle_blueprint",
+		"servo_motor",
+		"catalyst_ampoule",
+		"glandular_sac",
+		"reagent_vial",
+		"tissue_sample",
+	]:
+		haul.add_item(id, 3 if id.contains("_") else 1)
+	haul.add_item("scrap_plating", 120)
+	var screen: PodScreen = POD_SCREEN.instantiate()
+	screen.open(haul, GameData.catalog(), pod_def, Session.stash, Session.bit_pool)
+	# Stage 5 step 3: your own gun goes home and bought supplies refund.
+	screen.homecoming_line = "RIFLE returns to your loadout"
+	screen.refund_line = "Unused supplies: 150 ammo, 1 stim  +85 bits refund"
+	screen.ready.connect(
+		func() -> void:
+			then.call(screen),
 	)
+	return screen
 
 
 func test_raid_level_pod_screen_screenshots_saved() -> void:
@@ -424,7 +432,7 @@ func _capture(window_size: Vector2i, content: Node, path: String) -> void:
 	host.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(host)
 	var game: Node = MAIN.instantiate()
-	game.start_scene = null
+	game.raid_scene = null
 	host.add_child(game)
 	game.get_node("GameScreen").show_content(content)
 	for i: int in 3:
@@ -432,3 +440,42 @@ func _capture(window_size: Vector2i, content: Node, path: String) -> void:
 	await RenderingServer.frame_post_draw
 	host.get_texture().get_image().save_png(path)
 	host.queue_free()
+
+
+## Stage 5 step 3: after a freebie run the SMG becomes yours; nothing refunds.
+func test_raid_level_pod_screen_freebie_screenshot_saved() -> void:
+	var path: String = _out("pod_screen_freebie_1080p.png")
+	await _capture(
+		SIZES["1080p"],
+		_pod_level(
+			60,
+			func(screen: PodScreen) -> void:
+				(screen.get_node("Homecoming") as Label).text = "SMG becomes yours (stash)"
+				(screen.get_node("Refund") as Label).text = "",
+		),
+		path,
+	)
+	assert_bool(FileAccess.file_exists(path)).is_true()
+
+
+## Stage 5 step 3: the pause menu and its quit confirm (naming your rifle).
+func test_raid_level_pause_menu_screenshots_saved() -> void:
+	for label: String in SIZES:
+		for confirm: bool in [false, true]:
+			var path: String = _out("pause_%s_%s.png" % ["confirm" if confirm else "menu", label])
+			await _capture(
+				SIZES[label],
+				_level(
+					func(level: RaidLevel) -> void:
+						var kit := RunKit.new()
+						kit.weapon_id = "rifle"
+						level.run_kit = kit
+						_play_ahead(level, 30)
+						var menu: PauseMenu = level.open_pause_menu()
+						if confirm:
+							menu.ask_quit(),
+				),
+				path,
+			)
+			get_tree().paused = false
+			assert_bool(FileAccess.file_exists(path)).is_true()

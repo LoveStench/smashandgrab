@@ -1,6 +1,7 @@
 {
 	"id": "flight_recorder",
 	"name": "Flight recorder",
+	"flavour": "The last minutes of a ship nobody came back from.",
 	"kind": "quest_story",
 	"rarity": "epic",
 	"stack": 1,

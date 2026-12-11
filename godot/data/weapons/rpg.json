@@ -1,0 +1,20 @@
+{
+	"id": "rpg",
+	"display_name": "RPG",
+	"damage": 150,
+	"fire_rate": 0.9,
+	"projectile_speed": 380,
+	"spread_degrees": 2,
+	"max_range": 560,
+	"knockback": 0,
+	"pierce": 0,
+	"shot_radius": 5,
+	"punch": 5,
+	"ammo_per_shot": 25,
+	"ammo_unit": "rocket",
+	"fire_cue": "rpg_shot",
+	"noise": 1600,
+	"blast_radius": 108,
+	"blast_player_damage": 35,
+	"blast_container_damage": 150
+}

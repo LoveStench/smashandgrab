@@ -1,0 +1,190 @@
+extends GdUnitTestSuite
+## Saves PNGs of the mothership (Stage 5 steps 5-6) to out/screenshots/: each
+## tab at 1080p and 1440p (LOADOUT with bought supplies, STASH, COMMS with the
+## recorder ready, LAUNCH), plus the gun chooser, the freebie kit, the
+## recycle confirm, a full stash over capacity, and COMMS after the hand-in
+## with a claim waiting, at 1080p. Needs a real renderer.
+
+const MAIN := preload("res://scenes/main/main.tscn")
+const SCREEN := preload("res://scenes/ui/mothership_screen.tscn")
+const SIZES := { "1080p": Vector2i(1920, 1080), "1440p": Vector2i(2560, 1440) }
+const PARTS: Array[String] = [
+	"scrap_plating",
+	"servo_motor",
+	"reagent_vial",
+	"gyro_core",
+	"tissue_sample",
+	"gold_filament",
+	"glandular_sac",
+	"catalyst_ampoule",
+]
+
+
+func before() -> void:
+	ScreenshotWindow.raise()
+
+
+func after() -> void:
+	ScreenshotWindow.release()
+	Session.reset()
+
+
+## A slot 1 profile: a rifle equipped, 1,240 bits, `parts` stash slots of
+## mixed parts plus a shotgun, an SMG and (if `recorder`) the flight recorder.
+## The quest is accepted (the offer screenshot puts it back to available).
+func _profile(parts: int, recorder: bool) -> Profile:
+	var profile: Profile = Profile.new_game(1, PackedStringArray(["recover_flight_recorder"]), 4242)
+	profile.quests["recover_flight_recorder"] = QuestRules.ACTIVE
+	profile.bit_pool.bits = 1240
+	profile.runs = 12
+	profile.extracted = 9
+	profile.loadout_primary = PodSlot.make(profile.take_uid(), "rifle", 1)
+	var kept: Array[PodSlot] = [
+		PodSlot.make(profile.take_uid(), "shotgun", 1),
+		PodSlot.make(profile.take_uid(), "smg", 1),
+	]
+	if recorder:
+		kept.append(PodSlot.make(profile.take_uid(), "flight_recorder", 1))
+	for k: int in parts:
+		kept.append(PodSlot.make(profile.take_uid(), PARTS[k % PARTS.size()], 1 + k % 7))
+	profile.stash.store(kept)
+	return profile
+
+
+## The screen over its own audio pool; `prepare` runs once it is ready.
+func _screen(profile: Profile, prepare: Callable) -> Control:
+	Session.reset()
+	Session.offer_seed = 4242
+	Session.use_profile(profile)
+	var screen: MothershipScreen = SCREEN.instantiate()
+	screen.profile = profile
+	screen.catalog = GameData.catalog()
+	screen.content = Session.level_content()
+	screen.mothership_def = GameData.mothership()
+	screen.player_def = GameData.player()
+	screen.pod_def = GameData.pod()
+	screen.offer = Session.offer()
+	screen.ready.connect(
+		func() -> void:
+			prepare.call(screen),
+	)
+	return screen
+
+
+func _states() -> Dictionary:
+	return {
+		"loadout": func(s: MothershipScreen) -> void:
+			s.loadout_tab().buy(Quartermaster.Supply.AMMO)
+			s.loadout_tab().buy(Quartermaster.Supply.AMMO)
+			s.loadout_tab().buy(Quartermaster.Supply.STIM)
+			s.loadout_tab().buy(Quartermaster.Supply.GRENADE),
+		"stash": func(s: MothershipScreen) -> void:
+			s.show_tab(MothershipScreen.Tab.STASH, false),
+		"comms": func(s: MothershipScreen) -> void:
+			s.show_tab(MothershipScreen.Tab.COMMS, false),
+		"launch": func(s: MothershipScreen) -> void:
+			s.show_tab(MothershipScreen.Tab.LAUNCH, false)
+			s.launch_tab().cards().select(1),
+	}
+
+
+func test_mothership_tab_screenshots_saved() -> void:
+	var states: Dictionary = _states()
+	for label: String in SIZES:
+		for state: String in states:
+			var path: String = _out("mothership_%s_%s.png" % [state, label])
+			await _capture(SIZES[label], _screen(_profile(30, true), states[state]), path)
+			assert_bool(FileAccess.file_exists(path)).is_true()
+
+
+func test_mothership_extra_screenshots_saved() -> void:
+	var extras: Dictionary = _extras()
+	for state: String in extras:
+		var path: String = _out("mothership_%s_1080p.png" % state)
+		var pair: Array = extras[state]
+		await _capture(SIZES["1080p"], _screen(pair[0], pair[1]), path)
+		assert_bool(FileAccess.file_exists(path)).is_true()
+
+
+## Extra 1080p states: name -> [profile, prepare].
+func _extras() -> Dictionary:
+	return {
+		"chooser": [
+			_profile(30, true),
+			func(s: MothershipScreen) -> void:
+				s.loadout_tab().open_chooser(),
+		],
+		"freebie": [
+			_profile(30, true),
+			func(s: MothershipScreen) -> void:
+				s.loadout_tab().set_freebie(true),
+		],
+		"recycle": [_profile(30, true), _recycle_state],
+		"stash_full": [
+			_profile(58, true),
+			func(s: MothershipScreen) -> void:
+				s.show_tab(MothershipScreen.Tab.STASH, false),
+		],
+		"claims": [
+			_claims_profile(),
+			func(s: MothershipScreen) -> void:
+				s.show_tab(MothershipScreen.Tab.COMMS, false),
+		],
+		"comms_available": [
+			_available_profile(),
+			func(s: MothershipScreen) -> void:
+				s.show_tab(MothershipScreen.Tab.COMMS, false),
+		],
+		"stash_hover": [
+			_profile(30, true),
+			func(s: MothershipScreen) -> void:
+				s.show_tab(MothershipScreen.Tab.STASH, false)
+				s.stash_tab()._on_hovered(1, PodSort.POD),
+		],
+	}
+
+
+func _recycle_state(s: MothershipScreen) -> void:
+	s.show_tab(MothershipScreen.Tab.STASH, false)
+	var tab: StashTab = s.stash_tab()
+	for k: int in 3:
+		tab.sort.send(s.profile.stash.slots[3 + k].uid)
+	tab.ask_recycle()
+	tab.refresh()
+
+
+## A new game's quest, available and not yet accepted (ACCEPT on the card).
+func _available_profile() -> Profile:
+	var profile: Profile = _profile(10, false)
+	profile.quests["recover_flight_recorder"] = QuestRules.AVAILABLE
+	return profile
+
+
+## The quest done, the stash full and the rifle waiting in the claim queue.
+func _claims_profile() -> Profile:
+	var profile: Profile = _profile(58, false)
+	profile.quests["recover_flight_recorder"] = "done"
+	profile.claims.append(PodSlot.make(profile.take_uid(), "rifle", 1))
+	return profile
+
+
+func _out(file: String) -> String:
+	var dir: String = ProjectSettings.globalize_path("res://").path_join("../out/screenshots")
+	DirAccess.make_dir_recursive_absolute(dir)
+	return dir.path_join(file)
+
+
+func _capture(window_size: Vector2i, content: Node, path: String) -> void:
+	var host: SubViewport = auto_free(SubViewport.new())
+	host.size = window_size
+	host.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(host)
+	var game: Node = MAIN.instantiate()
+	game.raid_scene = null
+	host.add_child(game)
+	game.get_node("GameScreen").show_content(content)
+	for i: int in 3:
+		await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	host.get_texture().get_image().save_png(path)
+	host.queue_free()

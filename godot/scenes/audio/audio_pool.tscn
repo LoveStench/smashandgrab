@@ -3,4 +3,5 @@
 [ext_resource type="Script" path="res://scripts/audio/audio_pool.gd" id="1_script"]
 
 [node name="AudioPool" type="Node2D"]
+process_mode = 3
 script = ExtResource("1_script")

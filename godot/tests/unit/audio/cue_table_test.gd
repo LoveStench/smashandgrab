@@ -36,8 +36,15 @@ func test_cue_table_covers_raid_event_cues() -> void:
 
 func test_cue_table_covers_weapon_fire_cues() -> void:
 	var cues: Dictionary[String, CueDef] = CueDef.load_all()
-	for id: String in ["rifle", "revolver"]:
+	for id: String in ["rifle", "revolver", "smg", "shotgun", "rpg"]:
 		assert_bool(cues.has(GameData.weapon(id).fire_cue)).is_true()
+
+
+## Cues played through the mothership screen by id (not as CueBus literals).
+func test_cue_table_covers_mothership_cues() -> void:
+	var cues: Dictionary[String, CueDef] = CueDef.load_all()
+	for id: String in ["equip", "ship_launch", "quest_accept", "quest_complete"]:
+		assert_bool(cues.has(id)).override_failure_message(id).is_true()
 
 
 func _cue_ids_in_code() -> PackedStringArray:

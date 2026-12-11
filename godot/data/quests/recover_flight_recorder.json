@@ -3,5 +3,15 @@
 	"name": "Recover the flight recorder",
 	"status": "active",
 	"item": "flight_recorder",
-	"biome": "industrial"
+	"biome": "industrial",
+	"giver": "bay_boss_gideon",
+	"room": "black-box room",
+	"reward_bits": 250,
+	"reward_items": {
+		"rifle": 1
+	},
+	"line_available": "Another launcher gone. You rammed it into a hulk and left it there, same as the last one. There's an Industrial wreck out there with a flight recorder in its black-box room. I want it back. You in or not?",
+	"line_open": "Industrial wreck, black-box room. Bring the recorder back in one piece. That'd make one of us.",
+	"line_ready": "That the recorder? Put it on the bench, gently. You've wrecked enough of my hardware this month.",
+	"line_done": "Recorder checks out. Bits are in your pool and the rifle's yours. Now go break another of my ships."
 }

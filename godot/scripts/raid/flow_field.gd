@@ -133,11 +133,18 @@ func _box_around(target: Vector2i) -> Rect2i:
 ## wait in a short pending list and are taken when they are the nearest.
 ## Hot loop: neighbours are unrolled inline (function calls cost more than
 ## the work in GDScript).
+## The queue never overflows: a unit-cost cell is queued at most once (cells
+## leave in distance order, so a later relaxation can't improve one), and it
+## holds twice the grid.
 func _search(start: int) -> void:
-	_distance.fill(UNREACHABLE)
+	# Detached from the members while writing, so the packed arrays are not
+	# copied on write (each is shared with its member otherwise).
 	var dist: PackedInt32Array = _distance
-	var costs: PackedByteArray = _grid.field_costs(not air)
+	_distance = PackedInt32Array()
 	var queue: PackedInt32Array = _queue
+	_queue = PackedInt32Array()
+	dist.fill(UNREACHABLE)
+	var costs: PackedByteArray = _grid.field_costs(not air)
 	_pending_cell.clear()
 	_pending_dist.clear()
 	var w: int = _width
@@ -174,8 +181,6 @@ func _search(start: int) -> void:
 			if cost != 0 and here + cost < dist[n]:
 				dist[n] = here + cost
 				if cost == 1:
-					if tail >= queue.size():
-						queue.resize(queue.size() * 2)
 					queue[tail] = n
 					tail += 1
 				else:
@@ -187,8 +192,6 @@ func _search(start: int) -> void:
 			if cost != 0 and here + cost < dist[n]:
 				dist[n] = here + cost
 				if cost == 1:
-					if tail >= queue.size():
-						queue.resize(queue.size() * 2)
 					queue[tail] = n
 					tail += 1
 				else:
@@ -200,8 +203,6 @@ func _search(start: int) -> void:
 			if cost != 0 and here + cost < dist[n]:
 				dist[n] = here + cost
 				if cost == 1:
-					if tail >= queue.size():
-						queue.resize(queue.size() * 2)
 					queue[tail] = n
 					tail += 1
 				else:
@@ -213,8 +214,6 @@ func _search(start: int) -> void:
 			if cost != 0 and here + cost < dist[n]:
 				dist[n] = here + cost
 				if cost == 1:
-					if tail >= queue.size():
-						queue.resize(queue.size() * 2)
 					queue[tail] = n
 					tail += 1
 				else:

@@ -88,6 +88,7 @@ func _painters() -> Dictionary:
 		"shotgun": _paint_shotgun,
 		"blueprint": _paint_blueprint,
 		"flight_recorder": _paint_flight_recorder,
+		"rpg": _paint_rpg,
 	}
 
 
@@ -204,6 +205,16 @@ func _paint_shotgun(i: Image) -> void:
 	_rect(i, 1, 6, 14, 2, STEEL)
 	_rect(i, 1, 8, 9, 1, STEEL_DARK)
 	_rect(i, 9, 8, 5, 3, WOOD)
+
+
+## A shoulder tube with a rocket head poking out and a grip underneath.
+func _paint_rpg(i: Image) -> void:
+	_rect(i, 1, 6, 11, 3, OLIVE)
+	_rect(i, 1, 6, 11, 1, OLIVE_LIGHT)
+	_rect(i, 12, 5, 3, 5, STEEL_DARK)
+	_rect(i, 13, 6, 2, 3, STEEL)
+	_rect(i, 5, 9, 2, 3, STEEL_DARK)
+	_rect(i, 8, 9, 2, 2, STEEL_DARK)
 
 
 func _paint_blueprint(i: Image) -> void:

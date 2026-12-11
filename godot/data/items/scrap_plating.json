@@ -1,6 +1,7 @@
 {
 	"id": "scrap_plating",
 	"name": "Scrap plating",
+	"flavour": "Hull skin. There's always more hull.",
 	"kind": "component",
 	"rarity": "common",
 	"family": "mechanical",

@@ -1,6 +1,7 @@
 {
 	"id": "grenade",
 	"name": "Frag grenade",
+	"flavour": "Pull, throw, count to one. Don't count to two.",
 	"kind": "grenade",
 	"rarity": "uncommon",
 	"stack": 9,

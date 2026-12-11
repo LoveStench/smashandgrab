@@ -1,6 +1,7 @@
 {
 	"id": "story_recycle",
 	"name": "story_recycle",
+	"flavour": "Fixture.",
 	"kind": "quest_story",
 	"rarity": "common",
 	"stack": 1,

@@ -261,11 +261,10 @@ func test_raid_level_standing_in_pod_extracts_with_alarm_cues() -> void:
 	assert_str(_level.hud().run_end_text()).starts_with("EXTRACTED")
 
 
-## With the pod screen off (as in the sandbox); with it on, E opens the pod
-## screen and the restart comes at launch (pod_screen_test).
+## On its own (tests, probes); under Main the raid reports its result
+## instead (below, and tests/e2e/flow).
 func test_raid_level_interact_after_run_end_requests_restart() -> void:
 	await _start(CORRIDOR)
-	_level.pod_screen_on_extract = false
 	_level.raid_def.pod_seconds = 1.0
 	_level.player.position = _level.layout.pods[0]
 	await _ticks(70)
@@ -314,6 +313,8 @@ func test_raid_level_dev_key_cycles_primary_with_cue() -> void:
 	assert_str(_level.hud().get_node("Weapon").text).starts_with("SMG")
 	assert_array(_cues).contains([&"weapon_swap"])
 	await _press("debug_cycle_weapon")
+	await _press("debug_cycle_weapon")
+	assert_str(_level.player.armament.primary.id).is_equal("rpg")
 	await _press("debug_cycle_weapon")
 	assert_str(_level.player.armament.primary.id).is_equal("rifle")
 
@@ -454,3 +455,113 @@ func test_raid_level_hit_nest_throbs_and_shows_health_bar() -> void:
 	assert_int(_level.swarm_view().bars_drawn()).is_equal(1)
 	var id: int = _level.swarm.ids[nest]
 	assert_float(_level.swarm_view().throb.swell_of(id)).is_greater(0.0)
+
+# Stage 5 step 2: under Main (driven) the raid reports a RaidResult instead
+# of restarting or opening the pod screen.
+
+
+func _finish_driven(extract: bool) -> Array[RaidResult]:
+	await _start(CORRIDOR)
+	_level.driven = true
+	var results: Array[RaidResult] = []
+	_level.finished.connect(
+		func(result: RaidResult) -> void:
+			results.append(result),
+	)
+	_level.loot.haul.add_bits(12)
+	_level.loot.haul.add_item("scrap_plating", 4)
+	if extract:
+		_level.raid_def.pod_seconds = 1.0
+		_level.player.position = _level.layout.pods[0]
+		await _ticks(70)
+	else:
+		_level.invulnerable = false
+		_level.player.take_hit(99999.0)
+		await _ticks(3)
+	return results
+
+
+func test_raid_level_driven_extract_reports_the_haul_once() -> void:
+	var results: Array[RaidResult] = await _finish_driven(true)
+	assert_str(_level.hud().run_end_text()).contains("F  to the pod")
+	await _press("interact")
+	await _press("interact")
+	assert_int(results.size()).is_equal(1)
+	assert_bool(results[0].extracted()).is_true()
+	assert_int(results[0].haul.bits).is_equal(12)
+	assert_int(results[0].haul.items.get("scrap_plating", 0)).is_equal(4)
+	assert_object(results[0].pod_def).is_same(_level.pod_def)
+	assert_str(str(results[0].log_row["outcome"])).is_equal("extracted")
+
+
+func test_raid_level_driven_death_reports_what_was_lost() -> void:
+	var results: Array[RaidResult] = await _finish_driven(false)
+	assert_str(_level.hud().run_end_text()).contains("F  to the mothership")
+	await _press("interact")
+	assert_int(results.size()).is_equal(1)
+	assert_bool(results[0].extracted()).is_false()
+	assert_bool(results[0].haul.is_empty()).is_true()
+	assert_int(results[0].lost.items.get("scrap_plating", 0)).is_equal(4)
+
+
+func test_raid_level_driven_never_restarts_itself() -> void:
+	await _finish_driven(true)
+	var asked: Array[bool] = []
+	_level.restart_requested.connect(
+		func() -> void:
+			asked.append(true),
+	)
+	await _press("interact")
+	assert_array(asked).is_empty()
+	assert_bool(is_instance_valid(_level) and not _level.is_queued_for_deletion()).is_true()
+
+
+func test_raid_level_result_is_null_before_the_end() -> void:
+	await _start(CORRIDOR)
+	assert_object(_level.result()).is_null()
+
+
+func test_raid_level_driven_f8_asks_main_to_switch() -> void:
+	await _start(CORRIDOR)
+	_level.driven = true
+	var asked: Array[bool] = []
+	_level.switch_requested.connect(
+		func(use_generated: bool) -> void:
+			asked.append(use_generated),
+	)
+	await _press("debug_test_level")
+	assert_array(asked).is_equal([true])
+	assert_bool(_level.is_queued_for_deletion()).is_false()
+
+# Stage 5 step 3: a driven raid starts from the launched kit.
+
+
+func test_raid_starts_from_run_kit() -> void:
+	var kit := RunKit.new()
+	kit.weapon_id = "shotgun"
+	kit.ammo = 120
+	kit.stims = 3
+	kit.grenades = 0
+	_level = auto_free(LEVEL.instantiate())
+	_level.rows_override = PackedStringArray(CORRIDOR)
+	_level.place_sleepers = false
+	_level.write_run_log = false
+	_level.run_kit = kit
+	_runner = scene_runner(_level)
+	await _ticks(2)
+	assert_str(_level.player.armament.primary.id).is_equal("shotgun")
+	assert_int(_level.player.armament.ammo).is_equal(120)
+	assert_array(Array(_level.kit_left())).is_equal([120, 3, 0])
+
+
+func test_raid_without_a_kit_uses_player_json() -> void:
+	await _start(CORRIDOR)
+	var def: PlayerDef = GameData.player()
+	assert_str(_level.player.armament.primary.id).is_equal(def.primary_weapon)
+	assert_int(_level.consumables.stims).is_equal(def.starting_stims)
+
+
+func test_raid_result_carries_what_is_left_of_the_kit() -> void:
+	var results: Array[RaidResult] = await _finish_driven(true)
+	await _press("interact")
+	assert_array(Array(results[0].kit_left)).is_equal(Array(_level.kit_left()))

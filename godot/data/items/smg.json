@@ -1,8 +1,9 @@
 {
 	"id": "smg",
 	"name": "SMG",
+	"flavour": "Bay-issue sprayer. Nobody misses one when it's gone.",
 	"kind": "weapon",
-	"rarity": "uncommon",
+	"rarity": "common",
 	"stack": 1,
 	"recycle_bits": 15,
 	"uses": [

@@ -1,6 +1,7 @@
 {
 	"id": "shotgun_blueprint",
 	"name": "Shotgun blueprint",
+	"flavour": "How to build a shotgun, in twelve smudged steps.",
 	"kind": "blueprint",
 	"rarity": "prismatic",
 	"stack": 1,

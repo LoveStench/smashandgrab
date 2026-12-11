@@ -39,6 +39,7 @@ const LIFETIMES := {
 	&"stim_use": 0.6,
 	&"kit_deny": 0.3,
 	&"grenade_blast": 0.4,
+	&"rocket_blast": 0.5,
 	&"pickup_power": 0.2,
 	&"pickup_item": 0.2,
 	&"pickup_rare": 0.4,
@@ -55,6 +56,7 @@ const FLASH_SCALE := {
 	&"revolver_shot": 2.2,
 	&"smg_shot": 0.8,
 	&"shotgun_shot": 2.8,
+	&"rpg_shot": 3.2,
 }
 const SPARK := Color("ffe9b0")
 const SWING := Color(1, 1, 1, 0.8)
@@ -70,6 +72,8 @@ var feel: FeelDef
 var blast_radius: float = DEFAULT_BLAST_RADIUS
 ## Reach of the frag grenade's blast ring; set from data by the raid scene.
 var grenade_radius: float = DEFAULT_BLAST_RADIUS
+## Reach of the last RPG blast ring; the raid sets it before each blast cue.
+var rocket_radius: float = DEFAULT_BLAST_RADIUS
 var _lifetimes: Dictionary = LIFETIMES.duplicate()
 var _ids: Array[StringName] = []
 var _positions := PackedVector2Array()
@@ -273,7 +277,7 @@ func _draw_jackpot(at: Vector2, t: float, fade: Color) -> void:
 		draw_line(at + way * (reach + 4.0), at + way * (reach + 12.0), LOOT_IVORY * fade, 2.0)
 
 
-## Stage 3 kit effects (stim, refusal, grenade blast); false if `id` is not one.
+## Stage 3 kit effects (stim, refusal, grenade blast, RPG blast); false if `id` is not one.
 func _draw_kit(id: StringName, at: Vector2, t: float) -> bool:
 	var fade := Color(1, 1, 1, 1.0 - t)
 	match id:
@@ -297,6 +301,11 @@ func _draw_kit(id: StringName, at: Vector2, t: float) -> bool:
 			var reach: float = grenade_radius * minf(t * 3.0, 1.0)
 			draw_circle(at, reach, Color(BLAST, 0.4 * (1.0 - t)))
 			draw_arc(at, reach, 0.0, TAU, 32, BLAST * fade, 3.0)
+		&"rocket_blast":
+			var reach: float = rocket_radius * minf(t * 4.0, 1.0)
+			draw_circle(at, reach, Color(BLAST, 0.5 * (1.0 - t)))
+			draw_arc(at, reach, 0.0, TAU, 40, BLAST * fade, 4.0)
+			draw_arc(at, reach * 0.6, 0.0, TAU, 32, FLASH * fade, 2.0)
 		_:
 			return false
 	return true

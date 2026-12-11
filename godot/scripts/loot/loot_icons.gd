@@ -28,6 +28,7 @@ const NAMES: Array[String] = [
 	"shotgun",
 	"blueprint",
 	"flight_recorder",
+	"rpg",
 ]
 
 

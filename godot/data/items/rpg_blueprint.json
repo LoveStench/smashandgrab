@@ -1,0 +1,15 @@
+{
+	"id": "rpg_blueprint",
+	"name": "RPG blueprint",
+	"flavour": "Rocket launcher schematics. The margins are all warnings.",
+	"kind": "blueprint",
+	"rarity": "prismatic",
+	"stack": 1,
+	"recycle_bits": 25,
+	"uses": [
+		"unlock",
+		"recycle"
+	],
+	"icon": "blueprint",
+	"unlocks": "rpg"
+}

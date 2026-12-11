@@ -40,7 +40,7 @@ func test_codec_round_trip_keeps_everything() -> void:
 	assert_str(back.claims[0].item_id).is_equal("smg")
 	assert_int(back.bit_pool.bits).is_equal(1240)
 	assert_int(back.unlocks["extra_pod_slot"]).is_equal(1)
-	assert_str(back.quests["recover_flight_recorder"]).is_equal("active")
+	assert_str(back.quests["recover_flight_recorder"]).is_equal("available")
 	assert_array([back.runs, back.extracted, back.died, back.lost_at_close]).is_equal([12, 9, 3, 1])
 	assert_array([back.next_uid, back.offer_seed, back.offers_made]).is_equal([212, 48211, 13])
 	assert_bool(back.run_in_progress).is_true()
@@ -145,3 +145,28 @@ func test_codec_upgrade_leaves_the_input_untouched() -> void:
 	_codec().upgrade(data)
 	assert_int(data["version"]).is_equal(0)
 	assert_bool(data.has("stash")).is_true()
+
+
+func test_save_codec_run_section_round_trips() -> void:
+	var profile := Profile.new()
+	profile.run_in_progress = true
+	profile.run_gun = "rifle"
+	profile.run_freebie = false
+	var back: Profile = SaveCodec.new(GameData.catalog()).decode(SaveCodec.encode(profile))
+	assert_array([back.run_in_progress, back.run_gun, back.run_freebie]).is_equal(
+		[true, "rifle", false]
+	)
+
+
+func test_save_codec_missing_run_section_reads_empty() -> void:
+	var data: Dictionary = SaveCodec.encode(Profile.new())
+	data.erase("run")
+	var back: Profile = SaveCodec.new(GameData.catalog()).decode(data)
+	assert_array([back.run_gun, back.run_freebie]).is_equal(["", false])
+
+
+func test_save_codec_run_gun_never_in_items() -> void:
+	var profile := Profile.new()
+	profile.run_gun = "rifle"
+	var data: Dictionary = SaveCodec.encode(profile)
+	assert_str(JSON.stringify(data["items"])).not_contains("rifle")

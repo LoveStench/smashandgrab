@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage 5 steps 5-7 plan: the mothership</title>
+<meta name="claude:search" content="Plan for the rest of the mothership stage: the loadout and launch tabs (step 5), the stash and comms tabs (step 6) and the stage close (step 7), with a clickable mockup of every state and ten calls.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: build plan in the house style of the Stage 5 plans.
+   IDEA: the last three steps turn the hulk picker stand-in into the mothership you approved, then close the stage.
+   PICTURE: the approved mothership mockup, extended with every new state (gun chooser, freebie, recycle confirm, claim queue, launch).
+   COLOUR and TYPE: as the other plans. */
+:root{color-scheme:light dark;--bg:light-dark(#f2f1ec,#141519);--panel:light-dark(#ffffff,#1c1e24);--ink:light-dark(#17181c,#ebe7de);--mute:light-dark(#585a62,#a29e95);--line:light-dark(#d8d6ce,#30333c);--rec:light-dark(#08775d,#35d6a9);--ask:light-dark(#b3124f,#ff6b9a);--soft:light-dark(#e8e7e1,#22252c)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Saira Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:10px}h3{font-size:20px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:74ch}
+ul{margin:0 0 12px;padding-left:20px;max-width:74ch}li{margin-bottom:4px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.hero{background:#101116;color:#ebe7de}
+.hero .lede{font-size:18px;max-width:72ch;color:#cfcac0;margin-top:12px}.hero .lede b{color:#fff}
+.small{font-size:13px;color:var(--mute)}.hero .small{color:#a29e95}
+.chip{display:inline-block;font-size:13px;padding:1px 8px;border-radius:99px;border:1px solid currentColor;white-space:nowrap;vertical-align:middle}
+.ask{color:var(--ask)}.rec{color:var(--rec)}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px);display:flex;gap:6px 18px;flex-wrap:wrap;font-size:15px}
+.nav a{color:var(--ink);text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}
+.nav a:hover,.nav a:focus-visible{border-color:var(--rec)}
+@media(max-width:900px){.nav{position:static}}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+code{font:500 14px "IBM Plex Mono",monospace}
+.dec{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px;margin:0 0 14px}
+.dec legend{padding:0 4px;font-weight:600}.dec .why{color:var(--mute);font-size:15px}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opt{position:relative;display:block;border:1px solid var(--line);border-radius:6px;padding:12px 12px 12px 40px;cursor:pointer;min-height:44px;background:var(--bg)}
+.opt input{position:absolute;left:13px;top:15px;width:18px;height:18px;accent-color:var(--rec)}
+.opt:has(input:checked){border-color:var(--rec);box-shadow:inset 0 0 0 1px var(--rec)}
+.opt:has(input:focus-visible){outline:2px solid var(--rec);outline-offset:2px}
+.opt b{display:block}.opt span{font-size:14px;color:var(--mute)}
+.note{display:block;width:100%;margin-top:8px;font:14px "IBM Plex Sans",sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+button{font:600 15px "IBM Plex Sans",sans-serif;min-height:40px;padding:0 16px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.big{border-color:var(--rec);background:var(--rec);color:var(--bg)}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px;overflow-x:auto;font-size:13px;white-space:pre}
+pre.ans{white-space:pre-wrap}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--line);max-width:none}
+.steps li::before{counter-increment:s;content:counter(s);font:700 26px "Saira Condensed",sans-serif;color:var(--mute);grid-row:span 3}
+.steps .meta{font-size:14px;color:var(--mute)}.steps .perf{color:var(--ask);font-weight:600;font-size:14px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}
+.loop{display:flex;flex-wrap:wrap;align-items:stretch;gap:0;margin:18px 0 8px}
+.node{background:#1c1e24;border:1px solid #30333c;border-radius:8px;padding:10px 12px;color:#ebe7de;min-width:120px;flex:1 1 120px}
+.node b{display:block;font-family:"Saira Condensed",sans-serif;font-size:20px}
+.node span{font-size:13px;color:#a29e95}
+.node.new{border-color:#35d6a9}
+.arrow{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:0 6px;color:#a29e95;font-size:12px;min-width:46px;text-align:center}
+.arrow i{font-style:normal;font-size:20px;color:#ebe7de}
+.save{display:inline-block;background:#ffb04a;color:#101116;border-radius:4px;padding:0 5px;font:600 11px "IBM Plex Mono",monospace}
+.flow{display:grid;grid-template-columns:150px repeat(4,minmax(0,1fr));gap:8px;align-items:stretch;margin:14px 0}
+.flow .lab{font:700 18px "Saira Condensed",sans-serif;align-self:center}
+.flow .cell{background:#1c1e24;border:1px solid #30333c;border-radius:8px;padding:8px 10px;color:#ebe7de;font-size:14px}
+.flow .cell b{display:block;font:700 16px "Saira Condensed",sans-serif}
+.flow .cell span{color:#a29e95;font-size:13px}
+.flow .cell.gone{border-color:#ff6b9a}.flow .cell.home{border-color:#35d6a9}
+.flow .head{font-size:13px;color:var(--mute);font-weight:600;align-self:end}
+@media(max-width:820px){.flow{grid-template-columns:1fr}.flow .head{display:none}}
+.mocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:16px}
+.scr{aspect-ratio:16/9;position:relative;background:#0b0d12;color:#d9d4c8;font:500 13px/1.35 "IBM Plex Mono",monospace;overflow:hidden;border:1px solid var(--line);border-radius:6px}
+.scr .game{position:absolute;inset:0;background:radial-gradient(circle at 40% 55%,#3a2a2e 0 6%,transparent 7%),radial-gradient(circle at 62% 40%,#3a2a2e 0 4%,transparent 5%),repeating-linear-gradient(90deg,#1a1d24 0 31px,#15171d 31px 32px),#15171d;filter:saturate(.4) brightness(.55)}
+.scr .dim{position:absolute;inset:0;background:rgba(5,6,9,.6)}
+.scr .panel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#12141a;border:2px solid #ebe7de;padding:16px 22px;text-align:center;min-width:52%}
+.scr .panel h4{margin:0 0 10px;font:700 26px "Saira Condensed",sans-serif;letter-spacing:.06em;color:#ebe7de}
+.scr .btn{display:block;margin:6px auto;border:2px solid #30333c;color:#d9d4c8;padding:5px 12px;font:700 15px "Saira Condensed",sans-serif;letter-spacing:.06em;width:80%}
+.scr .btn.on{border-color:#35d6a9;color:#35d6a9}
+.scr .btn.bad{border-color:#ff6b9a;color:#ff6b9a}
+.scr .warn{color:#ff8f8f;font-size:12px;margin:2px 0 10px}
+.scr .top{position:absolute;left:0;right:0;top:0;padding:10px 14px;display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid #1d2028}
+.scr .top b{font:700 24px "Saira Condensed",sans-serif;color:#ebe7de}
+.scr .lines{position:absolute;left:14px;right:14px;top:58px;display:grid;gap:6px}
+.scr .line{border:1px solid #262a33;background:#0e1016;padding:6px 10px;display:flex;justify-content:space-between}
+.scr .grid{position:absolute;left:14px;top:136px;display:grid;grid-template-columns:repeat(8,32px);gap:4px}
+.scr .grid i{width:32px;height:32px;border:2px solid #30333c;display:block}
+.scr .grid i.q{border-color:#ffd23f}.scr .grid i.r{border-color:#4a8cff}.scr .grid i.u{border-color:#4fc46a}.scr .grid i.c{border-color:#8c8f96}
+.cap{font-size:13px;color:var(--mute);margin-top:6px}
+.mockctl{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 0}
+.screenbox{background:#07080b;border-radius:8px;padding:12px;overflow:auto}
+.scr{width:960px;height:540px;position:relative;background:#0b0d12;color:#d9d4c8;font:500 13px/1.3 "IBM Plex Mono",monospace;margin:0 auto;transform-origin:top left;overflow:hidden;image-rendering:pixelated}
+.scr .top{position:absolute;left:0;right:0;top:0;height:40px;border-bottom:2px solid #262a33;display:flex;align-items:center;gap:22px;padding:0 16px;background:#11141a}
+.scr .top .t{font:700 22px "Saira Condensed",sans-serif;letter-spacing:.06em;color:#ebe7de}
+.scr .top .v{color:#a29e95}.scr .top .v b{color:#ebe7de}
+.scr .bits b{color:#c9a7ff}
+.scr .tabs{position:absolute;left:0;top:42px;bottom:0;width:150px;border-right:2px solid #262a33;padding:10px 0;background:#0e1016}
+.scr .tab{display:block;width:100%;text-align:left;background:none;border:0;border-left:4px solid transparent;color:#a29e95;font:700 18px "Saira Condensed",sans-serif;letter-spacing:.06em;padding:8px 14px;border-radius:0;min-height:0}
+.scr .tab.on{color:#ebe7de;border-left-color:#35d6a9;background:#161a22}
+.scr .tab small{display:block;font:500 11px "IBM Plex Mono",monospace;color:#6f6c66;letter-spacing:0}
+.scr .tab .dot{display:inline-block;width:8px;height:8px;background:#ffd23f;margin-left:6px;vertical-align:middle}
+.scr .hint{position:absolute;left:14px;bottom:10px;font-size:11px;color:#6f6c66;width:130px}
+.scr .pane{position:absolute;left:152px;right:0;top:42px;bottom:0;padding:14px 16px;display:none}
+.scr .pane.on{display:block}
+.scr h4{margin:0 0 8px;font:700 16px "Saira Condensed",sans-serif;letter-spacing:.06em;color:#a29e95}
+.scr .box{border:2px solid #262a33;background:#11141a;padding:10px}
+.scr .row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #1d2028}
+.scr .pm{display:inline-flex;gap:6px;align-items:center}
+.scr .pm i{font-style:normal;display:inline-block;width:20px;height:20px;border:1px solid #3a3f4a;text-align:center;line-height:18px;color:#ebe7de}
+.scr .btn{display:inline-block;border:2px solid #35d6a9;color:#35d6a9;padding:6px 14px;font:700 16px "Saira Condensed",sans-serif;letter-spacing:.08em}
+.scr .btn.fill{background:#35d6a9;color:#0b0d12}
+.scr .btn.off{border-color:#3a3f4a;color:#55585f}
+.scr .grid{display:grid;grid-template-columns:repeat(10,34px);gap:4px}
+.scr .sl{width:34px;height:34px;border:2px solid #262a33;background:#0e1016;position:relative}
+.scr .sl.c{border-color:#8c8f96}.scr .sl.u{border-color:#4fc46a}.scr .sl.r{border-color:#4a8cff}.scr .sl.e{border-color:#a66bff}.scr .sl.q{border-color:#ffd23f}
+.scr .sl.pick{outline:2px solid #ebe7de;outline-offset:1px}
+.scr .sl::after{content:"";position:absolute;left:11px;top:11px;width:8px;height:8px;transform:rotate(45deg);background:currentColor}
+.scr .sl.c{color:#8c8f96}.scr .sl.u{color:#4fc46a}.scr .sl.r{color:#4a8cff}.scr .sl.e{color:#a66bff}.scr .sl.q{color:#ffd23f}
+.scr .sl.empty::after{display:none}
+.scr .sl b{position:absolute;right:1px;bottom:-1px;font-size:9px;color:#d9d4c8}
+.scr .gun{display:flex;gap:10px;align-items:center;border:2px solid #4a8cff;padding:8px;background:#0e1016}
+.scr .gun .ic{width:64px;height:32px;background:linear-gradient(90deg,#4a8cff 0 70%,transparent 70%);clip-path:polygon(0 30%,100% 30%,100% 55%,40% 55%,32% 100%,18% 100%,22% 55%,0 55%)}
+.scr .lock{color:#ffb04a}
+.scr .portrait{width:96px;height:96px;background:repeating-linear-gradient(0deg,#1a1d25 0 4px,#14161d 4px 8px);border:2px solid #262a33;display:flex;align-items:center;justify-content:center;color:#55585f;font-size:11px}
+.scr .hk{border:2px solid #262a33;background:#0e1016;padding:8px;flex:1}
+.scr .hk.on{border-color:#35d6a9}
+.scr .hk .map{height:92px;margin-top:6px;background:#07080b;position:relative;overflow:hidden}
+.screenbox{background:#07080b;border-radius:8px;padding:12px;overflow:auto}
+.scr .modal{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:440px;background:#12141a;border:2px solid #ebe7de;padding:16px;z-index:3}
+.scr .dimmer{position:absolute;inset:0;background:rgba(5,6,9,.62);z-index:2}
+.scr .modal h5{margin:0 0 8px;font:700 22px "Saira Condensed",sans-serif;letter-spacing:.06em;color:#fff;text-align:center}
+.scr .opt5{display:flex;justify-content:space-between;padding:6px 8px;border:2px solid #262a33;margin-bottom:6px}
+.scr .opt5.on{border-color:#35d6a9;color:#35d6a9}
+.scr .warn{color:#ff8f8f}
+.scr .mute{color:#6f6c66}
+.scr .vio{color:#c9a7ff}
+.mockctl button[aria-pressed="true"]{border-color:var(--rec);color:var(--rec)}
+.stepname{font:700 13px "IBM Plex Mono",monospace;color:var(--mute);letter-spacing:.06em;text-transform:uppercase;margin:26px 0 6px}
+</style>
+</head>
+<body>
+
+<header class="band hero"><div class="wrap">
+<p class="small">smashandgrab · build plan · 2026-12-11 · Stage 5, steps 5, 6 and 7 of 7 · branch <code>stage/05-mothership</code></p>
+<h1>Steps 5 to 7: the mothership, then the close</h1>
+<p class="lede">These steps replace the hulk-picker stand-in with the <b>mothership you approved</b> in the Stage 5 plan: one screen, four tabs. <b>Step 5</b> builds LOADOUT and LAUNCH, so you choose your gun, buy supplies and pick a hulk. <b>Step 6</b> builds STASH and COMMS, so you recycle at home, hand in the flight recorder and collect the reward. <b>Step 7</b> closes the stage for your playtest and sign-off.</p>
+<p class="lede">The rules underneath are already built and tested: the quartermaster, the loadout, launch and result, and the saves. What's left is the screen, a few small rules (equip, hand-in, claims) and the details below. There are ten calls; each has a recommended option.</p>
+</div></header>
+
+<nav class="nav" aria-label="Sections"><a href="#mock">Mockup</a><a href="#s5">Step 5</a><a href="#s6">Step 6</a><a href="#s7">Step 7</a><a href="#push">Pushback</a><a href="#decide">Your calls</a><a href="#tests">Tests and perf</a></nav>
+
+<section class="band" id="mock"><div class="wrap">
+<h2>Mockup: the mothership, every state</h2>
+<p>This is the approved layout (960x540, four tabs on the left), with the states these steps add. The tabs are clickable, and the buttons below show the other states. It is placeholder UI in the style of the title, pod screen and pause menu.</p>
+<div class="screenbox"><div class="scr" id="scr"></div></div>
+<div class="mockctl" role="group" aria-label="Mockup state">
+ <button type="button" data-v="loadout" aria-pressed="true">Loadout</button>
+ <button type="button" data-v="chooser" aria-pressed="false">Gun chooser (D2)</button>
+ <button type="button" data-v="freebie" aria-pressed="false">Freebie kit</button>
+ <button type="button" data-v="stash" aria-pressed="false">Stash</button>
+ <button type="button" data-v="recycle" aria-pressed="false">Recycle confirm</button>
+ <button type="button" data-v="comms" aria-pressed="false">Comms: ready to hand in</button>
+ <button type="button" data-v="claims" aria-pressed="false">Comms: claim queue (D6)</button>
+ <button type="button" data-v="launch" aria-pressed="false">Launch (D3)</button>
+</div>
+<p class="small" style="text-align:center">Keys (D1): 1-4 switch tabs; Esc goes to the title (everything is already saved). In LAUNCH: Left and Right pick a hulk, Enter launches.</p>
+</div></section>
+
+<section class="band" id="s5" style="background:var(--soft)"><div class="wrap">
+<h2>Step 5: LOADOUT and LAUNCH</h2>
+<div class="cols">
+<div class="card"><h3>What it builds</h3><ul>
+<li><code>mothership_screen.tscn</code> and <code>MothershipScreen</code>: the top bar (slot, bit pool, stash, runs), the four tabs, the key hint and Esc to the title. Each tab is its own small scene and script.</li>
+<li><b>LOADOUT tab:</b> a YOUR GEAR / FREEBIE KIT switch, the primary gun (click it to open the chooser, D2), the sidearm (always carried), and the quartermaster with +/- buttons, prices and the total. These run on <code>Quartermaster</code> and <code>Loadout</code> from step 3. With the freebie kit the quartermaster is locked, and the kit's contents are shown instead.</li>
+<li><b>LAUNCH tab:</b> the three hulk cards (the picker's drawing, fitted into the pane), a summary line of what you're taking, and LAUNCH ▸ (D3). LAUNCH runs step 3's S2 write, then the raid.</li>
+<li><code>Armory.equip(profile, uid)</code> (pure): swaps a stash gun with the loadout gun in one change, then autosaves (S1).</li>
+<li>Cues: <code>equip</code> and <code>ship_launch</code> (new placeholders, with bible and manifest rows); buying reuses <code>vend_buy</code>, and a refused buy plays <code>kit_deny</code>.</li>
+</ul></div>
+<div class="card"><h3>What goes away</h3><ul>
+<li>The full-screen hulk picker as the mothership stand-in. Its drawing moves into the LAUNCH tab, and its tests move with it.</li>
+<li>The default launch (your gun, else the freebie, with the free ration only; D5 in step 3). From now on the loadout tab decides.</li>
+</ul>
+<h3 style="margin-top:14px">Commits</h3>
+<ol class="steps">
+<li><b>5a Rules:</b> <code>Armory</code> (equip, guns in the stash), the cart between runs (D4) and the cues. Unit tests.</li>
+<li><b>5b Screen and LOADOUT:</b> the screen frame, the tabs, the loadout pane and the chooser, wired into <code>Main</code>. e2e tests and screenshots.</li>
+<li><b>5c LAUNCH:</b> the picker moved into the pane, selecting a hulk, LAUNCH. e2e for the full loop through the tabs, and screenshots.</li>
+</ol></div>
+</div>
+</div></section>
+
+<section class="band" id="s6"><div class="wrap">
+<h2>Step 6: STASH and COMMS</h2>
+<div class="cols">
+<div class="card"><h3>What it builds</h3><ul>
+<li><b>STASH tab:</b> the stash grid and the recycler, reusing <code>PodGridView</code> and the pod screen's controls (click, drag, Shift+click, Ctrl+A, R to recycle with its confirm), plus the kind filters. The pod screen's rules carry over: a story item can't go in the recycler while its quest is open (D5), and the bits shown match the bits paid. Each recycle autosaves (S1). Cue <code>pod_recycle</code>.</li>
+<li><b>COMMS tab:</b> the NPC (placeholder name and portrait, D9), their line, and the quest card: status, where to look, whether you have the item, the reward and HAND IN (D7). After the hand-in, a "done" card and the claim queue (D6). A yellow dot on the tab when something is ready. Cue <code>quest_complete</code> (new placeholder).</li>
+<li><code>QuestRules.hand_in</code> (pure): takes the story item out of the stash, pays the reward (bits to the pool; items to the stash, or the claim queue if it's full), marks the quest done and autosaves, all in one change.</li>
+<li><code>ClaimRules.settle</code> (pure): moves claims into the stash when there's room (D6).</li>
+<li><b>The quest feeds the generator:</b> once the quest is done, <code>HulkSet</code> stops placing its black-box room, so the "every active quest's room exists" sweep only counts open quests.</li>
+<li><b>Quest data</b> (D8): <code>reward_bits</code> and <code>reward_items</code> join the quest schema (250 bits and a rifle for the flight recorder, as Draft 29 decided), and the lint checks that the reward items exist.</li>
+</ul></div>
+<div class="card"><h3>Commits</h3>
+<ol class="steps">
+<li><b>6a Rules and data:</b> <code>QuestRules</code>, <code>ClaimRules</code>, story items after their quest (D5), the quest schema with lint, and the quest status in <code>HulkSet</code> with its sweep updated. Unit tests.</li>
+<li><b>6b STASH tab:</b> grids, recycler, confirm and autosave. e2e tests and screenshots (including a full stash).</li>
+<li><b>6c COMMS tab:</b> NPC, quest card, hand-in, claim queue and the tab dot. e2e for the whole quest (find it in a raid, bring it home, hand it in, get paid, the room stops appearing) and screenshots.</li>
+</ol></div>
+</div>
+</div></section>
+
+<section class="band" id="s7" style="background:var(--soft)"><div class="wrap">
+<h2>Step 7: close the stage</h2>
+<div class="cols">
+<div class="card"><h3>Docs</h3><ul>
+<li>Art bible: the mothership frame, tab bar and frames, the gun card, the quartermaster rows, the NPC portrait placeholder, the comms card, and the backdrop (D10).</li>
+<li>Audio bible and manifest: <code>equip</code>, <code>ship_launch</code>, <code>quest_complete</code>.</li>
+<li>DESIGN: the Draft with these answers, build order Stage 5 marked done, the §12 items left for later (the launch cannon, the walkable hub).</li>
+<li>Changelog, CLAUDE.md status, and <code>docs/NEXT.md</code> with the stage playtest script.</li>
+</ul></div>
+<div class="card"><h3>Checks and handover</h3><ul>
+<li>Every unit and e2e test, the data lint, the import.</li>
+<li>Every perf probe, on an idle PC. The ground loot probe has to pass cleanly: if it still spikes with the editor closed, I find the cause before the close, without changing the budget.</li>
+<li>Every screenshot, including each tab at 1080p and 1440p, the freebie loadout and a full stash. I look at every image.</li>
+<li>The Windows export, smoke-run, plus a playtest build in <code>build/</code>.</li>
+<li>Then the playtest is yours. On sign-off: merge commit to <code>main</code>, tag <code>stage-05</code>, keep the branch.</li>
+</ul></div>
+</div>
+</div></section>
+
+<section class="band" id="push"><div class="wrap">
+<h2>Pushback and risks</h2>
+<div class="cols">
+<div class="card"><h3>Story items would clog the stash forever</h3><p>Draft 25 says a story item can never be got rid of. Once its quest is done, the generator stops placing new ones, but any spare copy (you brought two home, or F6 added one) would sit in the stash for good. D5 lets a spare be recycled for 0 bits once its quest is done.</p></div>
+<div class="card"><h3>Number keys did two jobs</h3><p>The approved mockup put the tabs on 1-4, but the picker uses 1-3 for hulks. Inside the LAUNCH tab, pressing 1 can't mean both. D1 keeps 1-4 for tabs and moves hulk choice to Left/Right, Enter and click.</p></div>
+<div class="card"><h3>Picking a hulk launches at once today</h3><p>That was fine for a stand-in, but now real bits and your gun ride on it. D3 makes picking a hulk only select it, and LAUNCH ▸ (or Enter) sends you.</p></div>
+<div class="card"><h3>More autosaves</h3><p>Each equip, recycle, hand-in and claim writes the slot (about 7 ms, budget 10). That's on actions, never per frame, so it costs nothing in play. The quartermaster cart is never saved (D4): it's money you haven't spent yet.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="decide" style="background:var(--soft)"><div class="wrap">
+<h2>Your calls</h2>
+<p>Each recommended option starts out selected. <span class="chip ask">§10</span> marks the ones that touch save data or a hard-to-change rule. Add a note if you want, then press <b>Copy answers</b> and paste the text back to me.</p>
+<div id="decs"></div>
+<button type="button" class="big" id="copy">Copy answers</button> <span class="small" id="copied" role="status"></span>
+<pre class="ans" id="out" aria-label="Your answers"></pre>
+</div></section>
+
+<section class="band" id="tests"><div class="wrap">
+<h2>Tests and performance</h2>
+<table><thead><tr><th>Step</th><th>Tests</th></tr></thead><tbody>
+<tr><td>5</td><td><code>armory_equip_*</code>: the swap is one change, only guns can be equipped, an equip with an empty loadout slot leaves the stash one smaller, and the old gun always fits back (it's a swap). <code>mothership_loadout_*</code> e2e: freebie toggle locks the quartermaster; buy and sell move the total; the cart can't go past the pool (cue <code>kit_deny</code>); the cart resets after a run (D4). <code>mothership_launch_*</code> e2e: selecting a hulk doesn't launch; LAUNCH writes S2 and opens the raid with the chosen gun and supplies. Keys: 1-4 tabs, Left/Right/Enter in LAUNCH, Esc to the title. Cues <code>equip</code>, <code>ship_launch</code>.</td></tr>
+<tr><td>6</td><td><code>mothership_recycle_*</code>: the same rules as the pod screen (the story item can't be recycled while its quest is open; the bits shown match the bits paid; one autosave per recycle). <code>quest_hand_in_*</code>: removes exactly one story item, pays the bits and the rifle, rifle to the claim queue when the stash is full, quest done, one write. <code>claims_settle_*</code>: the oldest claims move first, as many as fit. <code>hulks_sweep_quest_room_*</code>: open quests' rooms appear; a done quest's room doesn't. <code>story_item_after_quest_*</code> (D5). Lint: quest rewards must exist. e2e <code>flow_full_quest_*</code>: raid, bring the recorder home, hand it in, reload: done and paid.</td></tr>
+<tr><td>7</td><td>Every existing test, probe and screenshot; the export and a smoke run.</td></tr>
+</tbody></table>
+<h3 style="margin-top:22px">Performance</h3>
+<p>The mothership is UI outside the raid, so the raid's per-frame path doesn't change. The stash grid redraws only on change (60 cells). The save probe already covers the autosave write (7 ms, budget 10). No new probe is needed. The raid probes are rerun at each step's close because <code>Main</code> changes.</p>
+</div></section>
+
+<script>
+const decs=[
+ {id:'D1',step:5,q:'Keys on the mothership',why:'The approved mockup has 1-4 for tabs; the picker used 1-3 for hulks.',o:[
+  ['1-4 switch tabs everywhere; in LAUNCH, Left/Right (or click) pick a hulk and Enter launches','Keeps the mockup, and the number keys mean one thing. Recommended.'],
+  ['Tab / Shift+Tab cycle tabs; 1-3 still pick hulks','Keeps the picker keys, but tabs are slower to reach.'],
+  ['Q and E cycle tabs; 1-3 pick hulks','Raid-style keys, but Q and E are stim and grenade in a raid.']]},
+ {id:'D2',step:5,q:'Choosing your gun',why:'The loadout slot holds one gun; the others sit in the stash.',o:[
+  ['Click the primary to open a chooser listing the stash\'s guns; picking one swaps it with the current gun (the old one goes to the stash, so it always fits)','One click, never blocked by a full stash, autosaved. Recommended.'],
+  ['Drag a gun from the stash tab onto the loadout','Tactile, but split across two tabs.'],
+  ['Cycle guns with Left/Right on the primary card','Fast with keys, but hides what you own.']]},
+ {id:'D3',step:5,q:'Launching',why:'Picking a hulk currently launches at once.',o:[
+  ['Picking a hulk only selects it; LAUNCH ▸ (or Enter) launches. LOADOUT\'s LAUNCH ▸ takes you to the LAUNCH tab','A misclick can\'t spend bits or risk your gun. Recommended.'],
+  ['Picking a hulk launches at once, as now','One step faster.'],
+  ['Select, then a confirm dialog summarising the kit','Safest, but one more step every run.']]},
+ {id:'D4',step:5,q:'The supply cart between runs',why:'The cart is money you haven\'t spent yet.',o:[
+  ['It resets to the free ration after every run and isn\'t saved','Nothing is ever spent without you seeing it. Recommended.'],
+  ['It remembers your last buy ("same again"), capped by the pool, and isn\'t saved','Faster repeat runs, but it can quietly spend bits.'],
+  ['It\'s saved with the slot','Survives a restart; adds to the save.']]},
+ {id:'D5',step:6,hard:true,q:'Story items once their quest is done',why:'Draft 25: a story item can never be got rid of. After the hand-in, spares would clog the stash forever.',o:[
+  ['While the quest is open, nothing changes; once it\'s done, spare copies can be recycled for 0 bits','Keeps the rule\'s point (you can\'t dodge the quest) without a stuck slot. Recommended.'],
+  ['Spare copies vanish at the hand-in','Tidy, but items disappear without you choosing.'],
+  ['Unchanged: they stay forever','Strict, and wastes a stash slot.']]},
+ {id:'D6',step:6,q:'The claim queue',why:'Rewards that don\'t fit the stash wait in the claim queue (Draft 29).',o:[
+  ['Claims move into the stash on their own whenever there\'s room (after a recycle, on opening the mothership), oldest first, with a line in COMMS','Nothing to remember. Recommended.'],
+  ['A CLAIM button per reward on the COMMS tab','More control, one more chore.'],
+  ['Claims only move when you open COMMS','A middle ground.']]},
+ {id:'D7',step:6,q:'The hand-in',why:'Handing in removes the story item and pays the reward.',o:[
+  ['HAND IN pays at once, no confirm (the item has no other use), with the quest_complete cue and a reward line','Quick, and nothing of value is lost. Recommended.'],
+  ['A confirm first','Safer if quests later ask for valuable items.']]},
+ {id:'D8',step:6,q:'Where quest rewards live',why:'The reward (250 bits and a rifle, Draft 29) isn\'t in the data yet.',o:[
+  ['In the quest file: reward_bits and reward_items, checked by the lint','Each quest carries its own reward, tunable in F3. Recommended.'],
+  ['In mothership.json','Central, but splits a quest across files.']]},
+ {id:'D9',step:6,q:'The NPC on COMMS',why:'The mockup used a placeholder name and portrait.',o:[
+  ['A placeholder name ("Dockmaster Voss") and a generated placeholder portrait, both in data so you can rename them','Ships now, easy to change later. Recommended.'],
+  ['You name the NPC (use the note)','Your call on story.'],
+  ['No NPC yet: just the quest card','Simplest, but loses the comms framing.']]},
+ {id:'D10',step:7,q:'The mothership backdrop',why:'The art bible needs an entry; the mockup uses plain panels.',o:[
+  ['Plain dark panels now; a backdrop comes with the UI pass (§12)','No art that will be thrown away. Recommended.'],
+  ['A generated starfield strip behind the top bar now','A little atmosphere; one more placeholder to keep.']]},
+];
+const answers={},notes={};
+const box=document.getElementById('decs');
+let lastStep=0;
+for(const d of decs){answers[d.id]=d.o[0][0];notes[d.id]='';
+ if(d.step!==lastStep){const h=document.createElement('div');h.className='stepname';h.textContent='Step '+d.step;box.appendChild(h);lastStep=d.step}
+ const f=document.createElement('fieldset');f.className='dec';
+ f.innerHTML=`<legend>${d.id} ${d.q} ${d.hard?'<span class="chip ask">§10</span>':''}</legend><div class="why">${d.why}</div><div class="opts">${d.o.map((o,i)=>`<label class="opt"><input type="radio" name="${d.id}" value="${o[0].replace(/"/g,'&quot;')}" ${i===0?'checked':''}><b>${o[0]}</b><span>${o[1]}</span></label>`).join('')}</div><input class="note" type="text" placeholder="Note (optional)" aria-label="Note for ${d.id}">`;
+ f.addEventListener('change',e=>{if(e.target.type==='radio')answers[d.id]=e.target.value;write()});
+ f.querySelector('.note').addEventListener('input',e=>{notes[d.id]=e.target.value;write()});
+ box.appendChild(f)}
+function write(){document.getElementById('out').textContent='Stage 5 steps 5-7 answers:\n'+decs.map(d=>`${d.id} ${d.q}: ${answers[d.id]}${notes[d.id]?' (note: '+notes[d.id]+')':''}`).join('\n')}
+write();
+document.getElementById('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(document.getElementById('out').textContent);document.getElementById('copied').textContent='Copied'}catch(err){document.getElementById('copied').textContent='Select the text below and copy it'}});
+
+/* mockup */
+const rar=['c','c','u','c','r','u','c','e','c','u','c','c','r','u','c','u','c','c','u','r','c','u','c','c','e','u','c','c','u','c','r','c','u','q'];
+function grid(n,filled,cols){let h='';for(let k=0;k<n;k++){const r=k<filled?rar[k%rar.length]:'';h+=`<div class="sl ${r||'empty'}${k===4?' pick':''}">${r&&r!=='q'?'<b>'+(1+k%9)+'</b>':''}</div>`}return `<div class="grid" style="grid-template-columns:repeat(${cols},34px)">${h}</div>`}
+const topbar=(bits,st)=>`<div class="top"><span class="t">MOTHERSHIP</span><span class="v">SLOT <b>1</b></span><span class="v bits">BIT POOL <b>${bits}</b></span><span class="v">STASH <b>${st}</b>/60</span><span class="v">RUNS <b>12</b> · HOME <b>9</b></span></div>`;
+const tabs=(on,dot)=>`<div class="tabs">${[['loadout','LOADOUT','gun and supplies'],['stash','STASH','sort and recycle'],['comms','COMMS',dot?'quest ready to hand in':'1 reward waiting'],['launch','LAUNCH','choose a hulk']].map((t,i)=>`<button class="tab${t[0]===on?' on':''}" data-tab="${t[0]}">${i+1} ${t[1]}${t[0]==='comms'?'<span class="dot"></span>':''}<small>${t[2]}</small></button>`).join('')}<div class="hint">1-4 tabs · Esc title<br>saved after every change</div></div>`;
+const qm=(locked)=>locked?`<h4>QUARTERMASTER <span class="lock">· locked: freebie kit</span></h4><div class="box"><div class="row"><span>SMG</span><span class="mute">freebie gun</span></div><div class="row"><span>AMMO</span><span>150</span></div><div class="row"><span>STIMS</span><span>1</span></div><div class="row" style="border:0"><span>GRENADES</span><span>1</span></div></div><p class="mute" style="font-size:12px;margin:8px 0 12px">Free. Nothing can be added. Extract and the SMG becomes yours.</p>`:`<h4>QUARTERMASTER</h4><div class="box"><div class="row"><span>AMMO <span class="mute">100 free</span></span><span class="pm"><i>-</i>250<i>+</i></span><span class="vio">45 b</span></div><div class="row"><span>STIMS <span class="mute">max 5</span></span><span class="pm"><i>-</i>2<i>+</i></span><span class="vio">80 b</span></div><div class="row"><span>GRENADES <span class="mute">max 5</span></span><span class="pm"><i>-</i>1<i>+</i></span><span class="vio">40 b</span></div><div class="row" style="border:0"><span>TOTAL</span><span></span><span class="vio">165 b</span></div></div><p class="mute" style="font-size:12px;margin:8px 0 12px">Paid at launch. Unused bought supplies refund at the buy price if you extract.</p>`;
+const loadout=(freebie)=>`<div class="pane on"><div style="display:grid;grid-template-columns:1fr 1fr;gap:14px"><div><h4>KIT</h4><div class="box" style="display:flex;gap:8px;margin-bottom:10px"><span class="btn${freebie?'':' fill'}" style="flex:1;text-align:center">YOUR GEAR</span><span class="btn${freebie?' fill':''}" style="flex:1;text-align:center">FREEBIE KIT</span></div><h4>PRIMARY</h4>${freebie?'<div class="gun" style="border-color:#8c8f96"><div class="ic" style="background:linear-gradient(90deg,#8c8f96 0 70%,transparent 70%)"></div><div>SMG <span class="mute">freebie</span><br><span class="mute">your RIFLE stays home</span></div></div>':'<div class="gun"><div class="ic"></div><div>RIFLE <span style="color:#4a8cff">RARE</span><br><span class="mute">lost on death</span></div></div><div class="mute" style="margin:6px 0 12px">click to choose (3 guns in the stash)</div>'}<h4 style="margin-top:12px">SIDEARM</h4><div class="box">REVOLVER <span class="mute">· always carried, never lost</span></div></div><div>${qm(freebie)}<span class="btn fill">LAUNCH ▸</span></div></div></div>`;
+const stash=()=>`<div class="pane on"><div style="display:grid;grid-template-columns:auto 1fr;gap:16px"><div><h4>STASH 34/60 <span class="mute" style="font-weight:500">· ALL · GUNS · PARTS · BLUEPRINTS · QUEST</span></h4>${grid(60,34,10)}</div><div><h4>RECYCLER</h4>${grid(12,3,4)}<div style="margin:12px 0" class="mute">3 stacks · <span class="vio">+95 b</span></div><span class="btn">RECYCLE (R)</span><p class="mute" style="margin-top:14px;font-size:12px">The pod screen's grids and controls. The flight recorder can't go in while its quest is open.</p></div></div></div>`;
+const comms=(claims)=>`<div class="pane on"><div style="display:flex;gap:14px"><div class="portrait">NPC<br>portrait</div><div style="flex:1"><h4>DOCKMASTER VOSS <span class="mute" style="font-weight:500">· placeholder (D9)</span></h4><div class="box" style="margin-bottom:10px">${claims?'"Good work. The rifle\'s yours once you\'ve made room."':'"The black box from that Industrial wreck. Bring it in and I\'ll make it worth your while."'}</div>${claims?`<div class="box"><div class="row"><span class="mute">RECOVER THE FLIGHT RECORDER</span><span style="color:#4fc46a">DONE ✓</span></div><div class="row"><span>Paid</span><span><span class="vio">250 b</span> + RIFLE</span></div><div class="row" style="border:0"><span style="color:#ffd23f">CLAIM QUEUE · 1</span><span>RIFLE <span class="mute">· waits for a free stash slot</span></span></div></div><p class="mute" style="font-size:12px;margin-top:10px">Claims move into the stash on their own when there's room (D6).</p>`:`<div class="box" style="border-color:#ffd23f"><div class="row"><span style="color:#ffd23f">RECOVER THE FLIGHT RECORDER</span><span>STORY</span></div><div class="row"><span>Industrial hulks · black-box room</span><span style="color:#4fc46a">IN STASH ✓</span></div><div class="row" style="border:0"><span>Reward</span><span><span class="vio">250 b</span> + RIFLE</span></div></div><div style="margin-top:12px"><span class="btn fill">HAND IN</span></div>`}</div></div></div>`;
+const hk=(n,biome,thr,on)=>`<div class="hk${on?' on':''}"><b>${on?'&gt; ':''}${n}</b><div class="mute">${biome}<br>base threat ${thr}%</div><div class="map"><i style="left:10%;top:20%;width:30%;height:20%"></i><i style="left:45%;top:40%;width:40%;height:25%"></i><i style="left:20%;top:60%;width:20%;height:30%"></i></div></div>`;
+const launch=()=>`<div class="pane on"><h4>CHOOSE A HULK <span class="mute" style="font-weight:500">· Left/Right or click selects · Enter launches</span></h4><div style="display:flex;gap:10px">${hk('BIG HULK','Industrial · Flesh',35,false)}${hk('SMALL HULK','Science',20,true)}${hk('SMALL HULK','Flesh',45,false)}</div><div class="box" style="margin-top:12px;display:flex;justify-content:space-between;align-items:center"><span>RIFLE · REVOLVER · 250 AMMO · 2 STIMS · 1 GRENADE · <span class="vio">165 b</span></span><span class="btn fill">LAUNCH ▸</span></div></div>`;
+const chooser=`<div class="dimmer"></div><div class="modal"><h5>CHOOSE YOUR GUN</h5><div class="opt5 on"><span>&gt; RIFLE <span style="color:#4a8cff">RARE</span></span><span class="mute">equipped</span></div><div class="opt5"><span>SHOTGUN <span style="color:#4fc46a">UNCOMMON</span></span><span class="mute">in stash</span></div><div class="opt5"><span>SMG <span style="color:#8c8f96">COMMON</span></span><span class="mute">in stash</span></div><p class="mute" style="font-size:12px;margin:8px 0 0;text-align:center">The gun you swap out goes back to the stash. Enter picks · Esc back</p></div>`;
+const recycle=`<div class="dimmer"></div><div class="modal"><h5>RECYCLE 3 STACKS?</h5><p class="warn" style="text-align:center;margin:0 0 12px">For <span class="vio">+95 b</span>. This can't be undone.</p><div style="display:flex;gap:10px;justify-content:center"><span class="btn" style="border-color:#ff6b9a;color:#ff6b9a">RECYCLE</span><span class="btn">&gt; CANCEL [Esc]</span></div></div>`;
+const views={
+ loadout:()=>topbar('1,240',34)+tabs('loadout',true)+loadout(false),
+ chooser:()=>topbar('1,240',34)+tabs('loadout',true)+loadout(false)+chooser,
+ freebie:()=>topbar('1,240',34)+tabs('loadout',true)+loadout(true),
+ stash:()=>topbar('1,240',34)+tabs('stash',true)+stash(),
+ recycle:()=>topbar('1,240',34)+tabs('stash',true)+stash()+recycle,
+ comms:()=>topbar('1,240',34)+tabs('comms',true)+comms(false),
+ claims:()=>topbar('1,490',60)+tabs('comms',false)+comms(true),
+ launch:()=>topbar('1,240',34)+tabs('launch',true)+launch(),
+};
+const scr=document.getElementById('scr');
+function show(v){scr.innerHTML=views[v]();document.querySelectorAll('.mockctl button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+ scr.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>show(t.dataset.tab)))}
+document.querySelectorAll('.mockctl button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.v)));
+show('loadout');
+</script>
+</body>
+</html>

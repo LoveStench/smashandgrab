@@ -1,0 +1,14 @@
+{
+	"id": "long_flavour",
+	"name": "long_flavour",
+	"flavour": "This line of flavour text runs on far too long to fit on one line of the hover box.",
+	"kind": "ammo",
+	"rarity": "common",
+	"stack": 9,
+	"recycle_bits": 0,
+	"uses": [
+		"consume"
+	],
+	"icon": "ammo_box",
+	"power": 10
+}

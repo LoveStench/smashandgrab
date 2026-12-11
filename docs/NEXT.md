@@ -1,70 +1,96 @@
 # This is what you need to do next
 
-Written 2026-12-10. Three branches are waiting on you, each built on the one before:
+Written 2026-12-11 (late evening). Stages 0 to 4 are merged (tags `stage-00` to `stage-04`). **Stage 5 (the mothership) is built** on `stage/05-mothership`, steps 1 to 7, and pushed. It's ready for your playtest. When you're happy, sign it off and I'll merge it to `main` (merge commit) and tag `stage-05`.
 
-- `stage/03-loot`: Stage 3 is closed out (step 10, Draft 24). It needs a fair perf probe run, the stage playtest and your sign-off.
-- `stage/03b-pod-screen`: Stage 3b (the pod screen) is built on top of it (Drafts 25 and 26). Its full test run, screenshots and probes haven't been run yet (you were gaming).
-- `stage/04-procgen`: Stage 4 (levels generated from chunks, the hulk picker, vents, bit doors; Draft 27) is built on top of 3b. Everything was run on 2026-12-10 (evening): unit and e2e 1083/1083, perf probes 7/7, screenshots 21/21 (all looked at), and the Windows export starts clean. The run caught and fixed: a generator crash on some seeds (a patrol pack with no free spot), a free bit door that could not open with no bits, run log rows missing columns, a wrong vending-spot test, the hulk picker drawn half off screen (it never took the screen's size), and the bit door price shown twice.
+## Your playtest feedback (built 2026-12-11, tests not run yet)
+
+- Quests must be accepted: COMMS shows AVAILABLE and ACCEPT on a new game. The black-box room only appears in hulks once you accept.
+- The freebie SMG is grey and is never found. You keep it by extracting with it.
+- New gun: the **RPG** (purple). Its rocket explodes on enemies, walls and crates, in a bigger blast than a grenade, and it can hurt you up close. It drops where the other guns drop; to try it at once, press the dev cycle-weapon key in a raid.
+- The shotgun HUD counts **shells**, one per shot, and the RPG counts **rockets**.
+- Hover any item for a line of flavour text under its name.
+- The gun card no longer says "lost on death". The freebie note says "If you extract you keep the SMG".
+- Your existing saves keep the quest as accepted. Start a new game to see it available.
+
+## What's new since your last playtest
+
+- **The mothership screen** replaces the hulk picker: four tabs, switched with 1-4. Esc goes to the title. Every change saves at once.
+  - **LOADOUT:** YOUR GEAR or FREEBIE KIT. Click the primary gun for a list of the guns in your stash; picking one swaps them. The sidearm is always carried. The quartermaster sells ammo in lots of 50, plus stims and grenades, using bits from the pool. The cart goes back to the free ration after every run.
+  - **STASH:** the pod screen's grids over your stash, with filters, click and Shift+click, Ctrl+A, and the recycler behind a confirm (R).
+  - **COMMS:** Bay Boss Gideon and the flight recorder quest. HAND IN pays 250 bits and a rifle at once, and then the quest is done for good. Rewards that don't fit wait as claims and move into the stash on their own when there's room. The tab shows a yellow dot when something is waiting.
+  - **LAUNCH:** three hulk cards. Left/Right or a click selects a hulk; LAUNCH or Enter sends you.
+- Gideon's lines are placeholders written to your brief: hardened, and fed up that you keep wrecking his ships in hulks. They live in `godot/data/npcs/bay_boss_gideon.json` and `godot/data/quests/recover_flight_recorder.json` if you want to rewrite them.
+- New sounds (synthesised placeholders): `equip`, `ship_launch`, `quest_complete`.
+- Once the flight recorder is handed in, any spare recorder can be recycled for 0 bits.
 
 ## 1. Set up
 
 ```powershell
 git fetch origin
-git switch stage/04-procgen         # has everything from 3 and 3b too
+git switch stage/05-mothership
 git pull
-git config core.hooksPath .githooks          # if not done on this clone
 $env:GODOT_BIN = "$HOME\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe"
 & $env:GODOT_BIN --headless --path godot --import   # look for ERROR / SCRIPT ERROR lines
 ```
 
-## 2. Run everything (PC idle, games closed)
+A playtest build is in `build/windows/Game.exe` on the PC I built it on. On the other PC, export your own with `& $env:GODOT_BIN --headless --path godot --export-release Windows ../build/windows/Game.exe`, or play from the editor.
 
-From `godot/`:
+## 2. Test results (2026-12-11)
+
+- Unit and e2e: **1482/1482** (was 1419). New: `armory_test`, `quest_rules_test`, `mothership_flow_test` (38 cases, replaces the picker flow test), plus lint, hulk-set, slot-action and input-map cases.
+- Screenshots: **27/27**, and I looked at every image. New: `mothership_*` (loadout, freebie, chooser, stash, stash_full, recycle, comms, claims, launch).
+- Data lint clean; the Godot import is clean; the Windows export opens on the title with no errors.
+- Perf: **8 of 9 probes pass. The ground loot probe fails**, but not because of Stage 5:
+  - It fails by the same amount on code from before Stage 5 (tag `stage-04`, and the commit that measured 0.57 ms on 12-10). It also fails the same way throttled and unthrottled.
+  - This PC had just rebooted after the USB trouble. Windows logged a storage controller error and a failed hypervisor launch at boot, and the GPU driver version reads blank.
+  - Details are in `docs/performance.md` ("Ground loot probe, Stage 5 close"). I haven't changed any budget or code for it.
+- **Please rerun the probes** after a clean restart (or on your other PC), with the editor and browser closed:
 
 ```powershell
-.\addons\gdUnit4\runtest.cmd -a res://tests/unit -a res://tests/e2e --ignoreHeadlessMode --headless
+# from godot/
 ..\tools\throttle.ps1 addons\gdUnit4\runtest.cmd -a res://tests/perf
-.\addons\gdUnit4\runtest.cmd -a res://tests/screenshots
 ```
 
-- Unit and e2e: 891 on `stage/03-loot`; 3b adds 58 (pod rules 18, pod sort 17, grid 6, run summary 1, run log 1, pod screen e2e 15), so about 949. The new 3b files and every suite they touch passed headless as they were written. Stage 4 adds 134 (picker layout 2, chunk format 21, level content 19, slot graph 15, generator and solvability 30 with a 300-seed sweep, hulk offer and session 13 with the 500-seed biome sweep and the quest-room sweep, vents and bit doors 18, lint 4, generated raid e2e 12): 1083 in all, all passing. The generator sweeps take a while (about 20-30 s).
-- Perf (from earlier today on an idle PC): ground_loot sim p95 about 5.6 (budget 6), loot 0.57 (0.8), bit pixels 0.61 (0.8); raid_level 5.3 / 6.6; swarm 5.0 / 6.3; idle 0.27 (0.3). The flow field probe may read 1.5-1.8 against 1.5: known, left for Stage 4. The pod screen is a separate UI and doesn't touch the raid's per-frame path.
-- Perf, Stage 4: `generated_level_perf_test.gd` adds level generation on 8x6 hulks (budget p95 100 ms; about 40-55 ms each headless on this PC) and the 300-enemy raid on an 8x6 generated level (same budgets as the raid probe). Throttled run on this PC: generation p95 62.6 ms (100), generated raid sim p95 5.43 (6.0) and game CPU 6.51 (8.0); the flow field probe read 1.41 (1.5) this time; every other probe passed. Watch the gore canvas on big levels (128x96 tiles = 4096x3072 px).
-- Screenshots: new `pod_screen_1080p.png`, `pod_screen_1440p.png`, `pod_screen_confirm_1080p.png`, `pod_screen_stash_full_1080p.png` in `out/screenshots/`. Look at each for clipping and overlap (the pod screen layout hasn't been seen rendered yet). Stage 4 adds `hulk_picker_1080p.png`, `hulk_picker_1440p.png`, `generated_level_dock_1080p.png`, `generated_level_bit_door_1080p.png` and `generated_level_vents_1080p.png` (all looked at; the pod screen's controls hint wraps onto a second line, left for the UI look-and-feel pass).
-- Level review without the game: `& $env:GODOT_BIN --headless --path godot -s ../tools/render_levels.gd -- --seed=7` writes `out/levels/chunks.png` (every chunk) and `hulk_0-2.png` (an offer's three levels).
-- Then the build: `& $env:GODOT_BIN --headless --path godot --export-release Windows ../build/windows/Game.exe`.
+If ground loot still fails on a healthy PC, tell me. The pixel step is where I'd look.
 
-## 3. Playtest
+## 3. Playtest script
 
-Stage 3 (looting while fighting):
-- Fight through the test level and loot as you go: does pick-up feel automatic, and do bits, items and beams read in a full swarm?
-- Does pushing threat pay (better loot at higher threat)?
-- Ammo cap, stims, grenades and vending in one run: does the run power economy hold together?
-- Die once: the run end panel shows a red LOST line.
+**New game and the loadout**
+- Title: NEW GAME in an empty slot. You land on LOADOUT with the freebie kit (you own no gun yet). Try YOUR GEAR: it should refuse. The gun card has no "lost on death" line, and the note reads "If you extract you keep the SMG".
+- Buy some ammo and a stim with + (you have 0 bits, so it should refuse with a message), then press 4 and launch.
 
-Stage 3b (the pod screen):
-- Extract, press E on the run end panel, sort the haul: click to pick several, drag to pick a group, Shift+click to send one, Ctrl+A, Esc. R recycles (with a confirm), Enter launches.
-- Raid a few times: the stash fills (60 slots), and its free space starts to cap what you keep. F7 empties it. F6 in a raid adds the flight recorder quest item: it can't be recycled and always goes home.
-- Pod 12, stash 60 and the recycle rate are in `godot/data/pod.json` (F3, Pod tab).
-- The dev run log (`run_log.csv`) gains `kept_slots` and `recycled_bits`.
+**Accept the quest first**
+- 3: Gideon's card says AVAILABLE, with his pitch and an ACCEPT button (the COMMS dot is lit). Press 4 before accepting: the black-box room shouldn't be in any hulk map. Accept it (listen for the sound); the LAUNCH maps redraw with the room in one of them.
 
-Stage 4 (generated levels; plays from the normal game start):
-- **Playtest fixes (2026-12-11, Draft 28)** for your first Stage 4 session: no one-tile passages anywhere (four chunks redrawn: `fle_maze`, `fle_tendril`, `sci_cryo_row`, `sci_server_room`, plus `sci_broken_deck`; notches fixed in 13 others; a lint rule and a seed sweep keep it that way), vents two tiles wide with their grates drawn over the enemies, bulkhead doorways narrowed to 2 tiles, vending machines and lockers one tile (were two tall), about 2.6x the sleepers (avg 198 per level, capped at 300) and a mix like the test level (brutes about 1%, at most 4; howlers at most 2). Tunable in F3, Generator tab: `sleepers_at_zero`, `sleepers_at_hundred`, `sleepers_max`, `bulkhead_door_width`. Unit and e2e 1107/1107. The perf probes need re-running on an idle PC (more sleepers on big levels).
-- **Swarm feel fixes (2026-12-11, Draft 28)** for the "drip feed" note: **wake chains** (a waking enemy wakes sleepers within 160 px after 0.3 s, so a fight spreads room to room), **gunfire noise** (shots wake sleepers 560-720 px away through walls, by gun), the **threat meter drains** when quiet (after 4 s, 0.2 per second, never below base threat) and an **angered horde drains** at 2 per second whatever you kill until it calms at base threat (about a 30 s onslaught; new `horde_calmed` cue, banner and vignette go, spawns stop), and **brutes smash containers** they touch. Also fixed: closed-bulkhead bashes were never cleared, so each hit repeated every tick and bulkheads broke far too fast; they now last as long as their HP says, which you will notice. All of these are tunable live in F3, Raid tab (`wake_chain_radius`, `wake_chain_delay`, `threat_quiet_seconds`, `threat_drain_per_second`, `threat_angered_drain_per_second`), plus `noise` per weapon and `container_bash` per enemy in data. Unit and e2e 1148/1148.
-- **Damage feedback and the angered swarm (2026-12-11, Draft 29):** a red hit flash, a health bar whose lost chunk lingers white, a low-health warning at 30% (heartbeat and grey pulse) and a small hit-stop on each hit (all in F3, Feel tab). The angered horde is now a full swarm (12 spawns per second doubling every 6 s to 40, held at 300 awake, so every kill is refilled), drains at 4 per second and the thermometer stays red until it calms (F3, Raid tab: `horde_spawn_rate`, `horde_ramp_seconds`, `horde_max_rate`, `horde_max_awake`, `threat_angered_drain_per_second`). Going past 300 awake needs a perf probe first.
-- **Hunters (2026-12-11, Draft 29)** for the quiet after a fight: after 6 s with no awake enemy within 640 px, the nearest off-screen sleepers within 900 px come for you (4 at 0% threat up to 12 at 100%), with a distant screech (`hunters_called`) from their side. They don't start wake chains. F3, Raid tab: `hunter_quiet_seconds`, `hunter_check_radius`, `hunter_max_distance`, `hunters_at_zero`, `hunters_at_hundred`. Unit and e2e 1188/1188.
-- **More notes (2026-12-11, Draft 29):** **F** now does all interacting (vending machines, bit doors, bulkheads; the prompt shows on whichever F would use) and **E** throws grenades. Nests throb when hit and show a health bar once hurt. A stim pulses the screen blue (F3, Feel: `stim_flash_alpha`, `stim_flash_time`). Ammo drops about 2.6x as often from swarmers and is now the most common item from every source (crates and creatures about 1.6x; brutes, nests and lockers less, as they roll rarity first).
-- **Last playtest fixes (2026-12-11, Draft 29):** nothing wakes through walls any more (agro, gunfire noise and hunters use walking distance; wake chains and nests need line of sight); enemies walled off from you wait instead of grinding into the wall; nests never spawn walkers into holes; blueprints are prismatic (about one every few raids) and never drop if you already have one (stash, or dropped earlier in the raid). Crafting as a whole is marked [OPEN] in DESIGN for a later rethink.
-- **Full check after the playtest fixes (2026-12-11, idle PC, throttled):** unit and e2e 1148/1148; data lint clean; screenshots 21/21 (the changed ones looked at: containers, vending, vents, picker, tuning); perf 7/7: generated raid sim p95 5.23 (6.0), game CPU 6.31 (8.0), generation 63.6 ms (100); raid_level 5.25 / 6.55; swarm 4.93 / 6.20; ground loot 5.70 / 7.38, loot 0.59 (0.8), bit pixels 0.66 (0.8); idle 0.24 (0.3); flow field 1.53 on the first pass then 1.48 and 1.45 on reruns (budget 1.5, the known borderline probe; flow fields untouched). This branch holds 3 and 3b too, so this is also their fair perf run.
-- Every raid is a new hulk: does it feel like a fresh slice of a wreck, and do the three biomes read apart with only a tint?
-- Corridors, vents and dead ends: do you get cornered, and do vents (grey grates) read as "they come through here, you can't"?
-- Pods: are they spread so you have to choose, and is the nearest one a fair walk?
-- Bit doors: the violet door with a price guards a vault full of containers. Worth 60 bits?
-- The flight recorder: Industrial hulks hold the black-box room (amber on the picker). Find it and take it home.
-- After the pod screen (or a death) the hulk picker offers three hulks: name, biomes, size, base threat and a map. Does higher base threat feel harder (more nests, sleepers and packs, meter starts higher)?
-- F8 switches to the old test level and back. F3 has a Generator tab (applies from the next raid).
-- Known: chunk art is one tile set tinted; chunks are placeholder layouts (edit `godot/data/chunks/*.json`, the lint checks them); vents cannot be sealed yet; loot can slide into a vent if something dies in one.
+**A run and coming home**
+- Extract with loot (F6 in a raid adds a flight recorder if the quest room is hard to find). On the pod screen, LAUNCH.
+- Back on the mothership the SMG should now be yours: LOADOUT shows YOUR GEAR. The cart should be back to the free ration.
 
-## 4. Sign-off and merges
+**Stash**
+- 2: filter, select a few things, RECYCLE (R), confirm. Do the bits go up and the slots disappear?
+- Hover items on the STASH tab and the pod screen: the second line is the flavour text (a gun shows flavour, not "Equip it on LOADOUT"). Does it fit, and does it read well?
 
-Stage 3 first: Claude merges `stage/03-loot` into `main` (merge commit) and tags `stage-03`. Then Stage 3b: `stage/03b-pod-screen` into `main`, tag `stage-03b`. Then Stage 4: `stage/04-procgen` into `main`, tag `stage-04`.
+**COMMS**
+- 3: Gideon's card shows the recorder in your stash. HAND IN: you should hear the sound, see 250 bits and a rifle arrive, and Gideon's done line.
+- Fill the stash to 60 first, then hand in. The rifle should wait as a claim. Recycle something and check it moves in by itself, with a line in COMMS.
+
+**Choosing a gun**
+- 1, click the primary, pick the rifle. Your old gun goes to the stash. Launch with it.
+
+**New guns and ammo**
+- In a raid, press the dev cycle-weapon key until you have the **RPG**: rockets burst on enemies, walls and crates in a bigger blast than a grenade, and hurt you up close. Is it fun, too strong or too weak?
+- Cycle to the **shotgun**: the HUD should read e.g. "SHOTGUN  87 SHELLS" and drop by one per shot. Does the label fit?
+- The SMG shouldn't drop any more; the RPG (purple) can.
+
+**Launch tab**
+- 4: Left/Right moves the selection, a click selects, and Enter or LAUNCH sends you. LOADOUT's LAUNCH button should take you to this tab rather than launching.
+
+**Saves**
+- Close the game on the mothership, reopen it, and CONTINUE. Is everything still there, including the quest state (accepted or done) and the hulk offer?
+
+**Write down**
+- Anything that feels slow or fiddly. Is the 1-4 / Esc / Enter scheme comfortable? Do Gideon's lines land?
+
+## 4. After sign-off
+
+I merge `stage/05-mothership` to `main` with a merge commit and tag `stage-05`. Next is **Stage 6: the entry**. Its plan is ready for you: `docs/plans/stage-06-plan.html` (ten calls; copy your answers back to me).

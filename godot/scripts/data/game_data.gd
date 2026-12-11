@@ -80,12 +80,30 @@ static func pod() -> PodDef:
 	return PodDef.from_dict(load_checked("pod.json", PodDef.SCHEMA))
 
 
+static func mothership() -> MothershipDef:
+	return MothershipDef.from_dict(load_checked("mothership.json", MothershipDef.SCHEMA))
+
+
 static func feel() -> FeelDef:
 	return FeelDef.from_dict(load_checked("feel.json", FeelDef.SCHEMA))
 
 
+## An NPC on the COMMS tab (data/npcs, Stage 5 step 6).
+static func npc(id: String) -> NpcDef:
+	return NpcDef.from_dict(load_checked("npcs/%s.json" % id, NpcDef.SCHEMA))
+
+
 ## Every item and loot table (data/items, data/loot, crafting.json). Files are
 ## checked by the lint; read errors are pushed here.
+## The Licences list (data/licences.json, built by tools/gen_licences.gd).
+static func licences() -> Dictionary:
+	var errors := PackedStringArray()
+	var data: Dictionary = read_json(ROOT + "licences.json", errors)
+	if not errors.is_empty():
+		push_error("\n".join(errors))
+	return data
+
+
 static func catalog() -> ItemCatalog:
 	var errors := PackedStringArray()
 	var loaded: ItemCatalog = ItemCatalog.load_from(ROOT.trim_suffix("/"), errors)

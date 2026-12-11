@@ -1,6 +1,7 @@
 {
 	"id": "no_use",
 	"name": "no_use",
+	"flavour": "Fixture.",
 	"kind": "component",
 	"rarity": "common",
 	"stack": 1,

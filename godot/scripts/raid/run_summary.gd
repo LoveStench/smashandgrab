@@ -11,6 +11,8 @@ const CAUSES := {
 	"oxygen": "SUFFOCATED",
 	"bloater": "BLOWN APART BY A BLOATER",
 	"grenade": "CAUGHT IN YOUR OWN GRENADE",
+	"rocket": "CAUGHT IN YOUR OWN ROCKET",
+	"abandoned": "ABANDONED",
 }
 ## Most item stacks listed in the haul, two to a line (the rest are summed up).
 const MAX_ITEMS := 4
@@ -27,6 +29,7 @@ static func text(
 	catalog: ItemCatalog = null,
 	worth: int = 0,
 	next: String = "F  raid again",
+	gun_lost: String = "",
 ) -> String:
 	var title: String = "EXTRACTED" if run.outcome == "extracted" else CAUSES.get(run.cause, "DEAD")
 	var whole: int = floori(run.seconds)
@@ -38,6 +41,11 @@ static func text(
 		"Threat  %d%%" % roundi(run.threat.value),
 		"Oxygen left  %ds" % roundi(run.oxygen.seconds_left),
 	]
+	if not gun_lost.is_empty() and run.outcome != "extracted":
+		lines.append("")
+		lines.append(
+			"[color=#%s]LOST  %s (your gun)[/color]" % [LOST_COLOR.to_html(false), gun_lost]
+		)
 	if haul != null:
 		var extracted: bool = run.outcome == "extracted"
 		var haul_section: PackedStringArray = haul_lines(extracted, haul, catalog, worth)

@@ -1,6 +1,7 @@
 {
 	"id": "gyro_core",
 	"name": "Gyro core",
+	"flavour": "Spins forever. Nobody remembers how to stop it.",
 	"kind": "component",
 	"rarity": "rare",
 	"family": "mechanical",

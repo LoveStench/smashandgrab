@@ -112,4 +112,9 @@ func log_row(
 		"level": "test level",
 		"level_seed": "",
 		"base_threat": roundi(def.threat_start),
+		# Filled in by Main (Stage 5): blank in tests and the sandbox.
+		"kit": "",
+		"supplies_bits": "",
+		"refund_bits": "",
+		"slot": "",
 	}

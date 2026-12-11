@@ -67,7 +67,7 @@ func _capture(window_size: Vector2i, content: Node, path: String, frames: int) -
 	host.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(host)
 	var game: Node = MAIN.instantiate()
-	game.start_scene = null
+	game.raid_scene = null
 	host.add_child(game)
 	game.get_node("GameScreen").show_content(content)
 	for i: int in frames:

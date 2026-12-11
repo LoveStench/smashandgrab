@@ -1,6 +1,7 @@
 {
 	"id": "ammo_no_power",
 	"name": "ammo_no_power",
+	"flavour": "Fixture.",
 	"kind": "ammo",
 	"rarity": "common",
 	"stack": 1,

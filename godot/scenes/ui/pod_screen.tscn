@@ -92,10 +92,27 @@ text = "BITS 0  to the bit pool"
 label_settings = SubResource("LabelSettings_text")
 horizontal_alignment = 2
 
+[node name="Homecoming" type="Label" parent="."]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 48.0
+offset_right = 470.0
+offset_bottom = 68.0
+label_settings = SubResource("LabelSettings_head")
+
+[node name="Refund" type="Label" parent="."]
+layout_mode = 0
+offset_left = 480.0
+offset_top = 48.0
+offset_right = 944.0
+offset_bottom = 68.0
+label_settings = SubResource("LabelSettings_head")
+horizontal_alignment = 2
+
 [node name="PodPanel" type="Panel" parent="."]
 layout_mode = 0
 offset_left = 16.0
-offset_top = 52.0
+offset_top = 72.0
 offset_right = 556.0
 offset_bottom = 440.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
@@ -158,27 +175,27 @@ script = ExtResource("2_grid")
 [node name="RecycleSelected" type="Button" parent="PodPanel"]
 layout_mode = 0
 offset_left = 10.0
-offset_top = 350.0
+offset_top = 330.0
 offset_right = 190.0
-offset_bottom = 378.0
+offset_bottom = 358.0
 theme_override_font_sizes/font_size = 13
 text = "Recycle selected >"
 
 [node name="Clear" type="Button" parent="PodPanel"]
 layout_mode = 0
 offset_left = 198.0
-offset_top = 350.0
+offset_top = 330.0
 offset_right = 258.0
-offset_bottom = 378.0
+offset_bottom = 358.0
 theme_override_font_sizes/font_size = 13
 text = "Clear"
 
 [node name="Hint" type="Label" parent="PodPanel"]
 layout_mode = 0
 offset_left = 266.0
-offset_top = 350.0
+offset_top = 330.0
 offset_right = 530.0
-offset_bottom = 378.0
+offset_bottom = 358.0
 text = "Click to pick  Shift+click to send  Ctrl+A all  Esc clear"
 label_settings = SubResource("LabelSettings_head")
 horizontal_alignment = 2
@@ -188,7 +205,7 @@ autowrap_mode = 2
 [node name="RecPanel" type="Panel" parent="."]
 layout_mode = 0
 offset_left = 572.0
-offset_top = 52.0
+offset_top = 72.0
 offset_right = 944.0
 offset_bottom = 440.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
@@ -217,26 +234,26 @@ layout_mode = 0
 offset_left = 12.0
 offset_top = 30.0
 offset_right = 360.0
-offset_bottom = 334.0
+offset_bottom = 302.0
 script = ExtResource("2_grid")
 columns = 8
-rows = 7
+rows = 6
 
 [node name="BackToPod" type="Button" parent="RecPanel"]
 layout_mode = 0
 offset_left = 10.0
-offset_top = 350.0
+offset_top = 330.0
 offset_right = 190.0
-offset_bottom = 378.0
+offset_bottom = 358.0
 theme_override_font_sizes/font_size = 13
 text = "< Back to pod (all)"
 
 [node name="Recycle" type="Button" parent="RecPanel"]
 layout_mode = 0
 offset_left = 238.0
-offset_top = 344.0
+offset_top = 324.0
 offset_right = 362.0
-offset_bottom = 380.0
+offset_bottom = 360.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 16
 text = "RECYCLE  [R]"

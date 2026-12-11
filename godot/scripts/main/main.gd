@@ -1,18 +1,260 @@
+class_name Main
 extends Node
-## Root scene. Owns the game screen and puts the starting content into it.
-## A raid started here plays generated levels (Stage 4); tests and probes
-## instantiate the raid scene themselves and get the test level.
+## Root scene. Runs the GameFlow (Stage 5 plan, step 2): shows the screen for
+## each state in the game screen and moves the flow on when that screen is
+## done. Raids play generated levels; F8 in a raid switches to the test level
+## and back. Tests and probes still build the raid scene directly; flow tests
+## swap `make_raid` for a small level.
+## Launch and result (Stage 5 step 3): LAUNCH applies LaunchRules and saves
+## (S2); the pod screen's LAUNCH, or leaving the death panel, applies
+## ResultRules and saves (S3). Only a slotted profile is written.
+## Title (Stage 5 step 4): the game opens on the three save slots; continuing
+## or starting a slot puts its profile in the Session. Flow tests start at
+## the mothership with a profile they made (`start_at_title` off).
+## Mothership (Stage 5 steps 5-6): the four-tab screen; each change it makes
+## to the profile is saved (S1), Esc goes back to the title.
 
-@export var start_scene: PackedScene
+@export var raid_scene: PackedScene
 @export var generated_levels: bool = true
+@export var write_run_log: bool = true
+## Off in flow tests that start at the mothership with their own profile.
+@export var start_at_title: bool = true
+
+var flow := GameFlow.new()
+var mothership_def: MothershipDef = GameData.mothership()
+## Loaded once (GameData.catalog() reads every item file).
+var catalog: ItemCatalog = GameData.catalog()
+var player_def: PlayerDef = GameData.player()
+## Where slotted profiles are saved (tests point it at a scratch folder).
+var store := SaveStore.new(SaveStore.DEFAULT_ROOT, GameData.catalog())
+## The kit of the run in progress (null between runs).
+var run_kit: RunKit
+## Builds the next raid (tests swap it). The raid is driven by Main.
+var make_raid: Callable = _default_raid
+
+var _raid: RaidLevel
+var _pod_screen: PodScreen
+var _mothership: MothershipScreen
+var _title: TitleScreen
+var _licences: LicencesScreen
 
 @onready var _game_screen: GameScreen = $GameScreen
 
 
 func _ready() -> void:
-	if start_scene == null:
-		return
-	var content: Node = start_scene.instantiate()
-	if content is RaidLevel:
-		(content as RaidLevel).generated = generated_levels
-	_game_screen.show_content(content)
+	flow.changed.connect(_show)
+	if raid_scene != null:
+		flow.start(start_at_title)
+
+
+func raid() -> RaidLevel:
+	return _raid
+
+
+func pod_screen() -> PodScreen:
+	return _pod_screen
+
+
+func mothership_screen() -> MothershipScreen:
+	return _mothership
+
+
+func title_screen() -> TitleScreen:
+	return _title
+
+
+func licences_screen() -> LicencesScreen:
+	return _licences
+
+
+func _show(state: GameFlow.State) -> void:
+	_raid = null
+	_pod_screen = null
+	_mothership = null
+	_title = null
+	_licences = null
+	match state:
+		GameFlow.State.TITLE:
+			_show_title()
+		GameFlow.State.MOTHERSHIP:
+			_show_mothership()
+		GameFlow.State.RAID:
+			_show_raid()
+		GameFlow.State.POD:
+			_show_pod_screen(flow.last_result)
+
+
+func _show_title() -> void:
+	_title = load("res://scenes/ui/title_screen.tscn").instantiate()
+	_title.store = store
+	_title.catalog = catalog
+	_title.content = Session.level_content()
+	_title.stash_capacity = GameData.pod().stash_capacity
+	_title.cue_at = _screen_centre()
+	_title.play.connect(_on_play)
+	_title.quit_requested.connect(
+		func() -> void:
+			get_tree().quit(),
+	)
+	_title.licences_requested.connect(_show_licences)
+	_game_screen.show_content(_menu_host(_title))
+
+
+## Over the title (hidden meanwhile, so its keys rest); BACK shows it again.
+func _show_licences() -> void:
+	_licences = load("res://scenes/ui/licences_screen.tscn").instantiate()
+	_licences.cue_at = _screen_centre()
+	_title.get_parent().add_child(_licences)
+	_licences.open(GameData.licences())
+	_title.visible = false
+	_licences.closed.connect(_close_licences)
+
+
+func _close_licences() -> void:
+	_licences.queue_free()
+	_licences = null
+	_title.visible = true
+
+
+## A slot continued or a new game made: its profile is the session's.
+func _on_play(profile: Profile) -> void:
+	Session.use_profile(profile)
+	flow.enter_mothership()
+
+
+## The mothership screen (Stage 5 steps 5-6): its tabs change the profile
+## and each change is saved (S1); LAUNCH takes the chosen hulk and loadout.
+func _show_mothership() -> void:
+	_mothership = load("res://scenes/ui/mothership_screen.tscn").instantiate()
+	_mothership.profile = Session.profile
+	_mothership.catalog = catalog
+	_mothership.content = Session.level_content()
+	_mothership.mothership_def = mothership_def
+	_mothership.player_def = player_def
+	_mothership.pod_def = GameData.pod()
+	_mothership.offer = Session.offer()
+	_mothership.cue_at = _screen_centre()
+	Session.stash.capacity = _mothership.pod_def.stash_capacity
+	_mothership.profile_changed.connect(_save)
+	_mothership.launch_requested.connect(_on_launch_requested)
+	_mothership.back_requested.connect(
+		func() -> void:
+			flow.quit_to_title(),
+	)
+	_game_screen.show_content(_menu_host(_mothership))
+
+
+## LAUNCH on the mothership: the chosen hulk, then the launch write (S2).
+func _on_launch_requested(loadout: Loadout, hulk_index: int) -> void:
+	Session.choose(hulk_index)
+	launch(loadout)
+
+
+## S2: the loadout leaves the profile and the run starts. False (and no
+## change) if the cart costs more than the pool.
+func launch(loadout: Loadout) -> bool:
+	var kit: RunKit = LaunchRules.launch(Session.profile, loadout, mothership_def)
+	if kit == null:
+		return false
+	run_kit = kit
+	_save()
+	return flow.launch()
+
+
+## `source`: -1 as built, 0 the test level, 1 generated (F8).
+func _show_raid(source: int = -1) -> void:
+	_raid = make_raid.call()
+	_raid.run_kit = run_kit
+	_raid.mothership_def = mothership_def
+	if source >= 0:
+		_raid.generated = source == 1
+	_raid.driven = true
+	_raid.finished.connect(_on_raid_finished)
+	_raid.switch_requested.connect(_on_switch_requested)
+	_game_screen.show_content(_raid)
+
+
+func _default_raid() -> RaidLevel:
+	var fresh: RaidLevel = raid_scene.instantiate()
+	fresh.generated = generated_levels
+	fresh.write_run_log = write_run_log
+	return fresh
+
+
+func _on_raid_finished(result: RaidResult) -> void:
+	if not result.extracted():
+		ResultRules.died(Session.profile)
+		var row: Dictionary = _row(result.log_row, 0)
+		run_kit = null
+		_save()
+		_log(row)
+	flow.raid_finished(result)
+
+
+## F8 in a raid: a fresh raid on the other level source.
+func _on_switch_requested(use_generated: bool) -> void:
+	generated_levels = use_generated
+	_show_raid(1 if use_generated else 0)
+
+
+## The pod screen sorts what came out into the stash and bit pool.
+func _show_pod_screen(result: RaidResult) -> void:
+	Session.stash.capacity = result.pod_def.stash_capacity
+	_pod_screen = load("res://scenes/ui/pod_screen.tscn").instantiate()
+	_pod_screen.open(result.haul, catalog, result.pod_def, Session.stash, Session.bit_pool)
+	_pod_screen.sort.freed = QuestRules.freed_items(Session.profile, Session.level_content().quests)
+	_pod_screen.cue_at = _screen_centre()
+	_pod_screen.homecoming_line = Homecoming.gun_line(run_kit, Session.profile, catalog)
+	_pod_screen.refund_line = Homecoming.refund_line(run_kit, result.kit_left, mothership_def)
+	_pod_screen.launched.connect(_on_pod_launched.bind(result))
+	_game_screen.show_content(_menu_host(_pod_screen))
+
+
+## S3 for an extraction: the pod screen has stored the kept slots and bits;
+## the gun and the refund come home in the same write.
+func _on_pod_launched(kept_slots: int, recycled_bits: int, result: RaidResult) -> void:
+	var refund: int = 0
+	if run_kit != null:
+		refund = ResultRules.extracted(Session.profile, run_kit, result.kit_left, mothership_def)
+	var row: Dictionary = _row(result.log_row, refund)
+	run_kit = null
+	_save()
+	row["kept_slots"] = kept_slots
+	row["recycled_bits"] = recycled_bits
+	_log(row)
+	flow.pod_launched()
+
+
+## Writes a slotted profile (S2 and S3); a dev session (slot 0) is never saved.
+func _save() -> void:
+	if SaveStore.is_slot(Session.profile.slot) and not store.write(Session.profile):
+		push_warning("Save failed: %s" % store.error)
+
+
+## The run log row with the step 3 columns (kit, supplies, refund, slot).
+func _row(base: Dictionary, refund: int) -> Dictionary:
+	var row: Dictionary = base.duplicate()
+	row["kit"] = "" if run_kit == null else ("freebie" if run_kit.freebie else "own")
+	row["supplies_bits"] = 0 if run_kit == null else run_kit.paid
+	row["refund_bits"] = refund
+	row["slot"] = Session.profile.slot
+	return row
+
+
+func _log(row: Dictionary) -> void:
+	if write_run_log and OS.is_debug_build() and not row.is_empty():
+		RunLog.append(row)
+
+
+## A screen outside the raid, with its own audio pool (the raid has one).
+func _menu_host(screen: Control) -> Node:
+	var host := Node.new()
+	host.name = "Screen"
+	host.add_child(load("res://scenes/audio/audio_pool.tscn").instantiate())
+	host.add_child(screen)
+	return host
+
+
+## With no camera, sounds heard at full volume play at the screen centre.
+static func _screen_centre() -> Vector2:
+	return Vector2(GameScreen.SOURCE_SIZE) / 2.0

@@ -1,0 +1,13 @@
+{
+	"id": "no_flavour",
+	"name": "no_flavour",
+	"kind": "ammo",
+	"rarity": "common",
+	"stack": 9,
+	"recycle_bits": 0,
+	"uses": [
+		"consume"
+	],
+	"icon": "ammo_box",
+	"power": 10
+}

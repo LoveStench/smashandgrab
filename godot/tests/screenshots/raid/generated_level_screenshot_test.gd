@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
-## Saves PNGs of Stage 4 to out/screenshots/ for a human check: the hulk
-## picker (three cards with maps), a generated level's dock in its biome tint,
+## Saves PNGs of Stage 4 to out/screenshots/ for a human check (the hulk
+## cards moved to the mothership screenshots): a generated level's dock in its biome tint,
 ## a bit door with its price and F prompt, and vent grates. Needs a real
 ## renderer: run without --headless.
 
@@ -48,20 +48,6 @@ func _level(prepare: Callable) -> RaidLevel:
 			prepare.call(level),
 	)
 	return level
-
-
-func test_hulk_picker_screenshots_saved() -> void:
-	for label: String in SIZES:
-		var path: String = _out("hulk_picker_%s.png" % label)
-		await _capture(
-			SIZES[label],
-			_level(
-				func(level: RaidLevel) -> void:
-					level.open_hulk_picker(),
-			),
-			path,
-		)
-		assert_bool(FileAccess.file_exists(path)).is_true()
 
 
 func test_generated_level_dock_screenshot_saved() -> void:
@@ -138,7 +124,7 @@ func _capture(window_size: Vector2i, content: Node, path: String) -> void:
 	host.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(host)
 	var game: Node = MAIN.instantiate()
-	game.start_scene = null
+	game.raid_scene = null
 	host.add_child(game)
 	game.get_node("GameScreen").show_content(content)
 	for i: int in 3:

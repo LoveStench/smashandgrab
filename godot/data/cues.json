@@ -17,6 +17,12 @@
 		"max_voices": 2,
 		"min_interval": 0.1
 	},
+	"rpg_shot": {
+		"stream": "res://assets/audio/raid/rpg_shot.wav",
+		"volume_db": -2,
+		"max_voices": 2,
+		"min_interval": 0.1
+	},
 	"weapon_swap": {
 		"stream": "res://assets/audio/raid/weapon_swap.wav",
 		"volume_db": -8,
@@ -335,6 +341,12 @@
 		"max_voices": 3,
 		"min_interval": 0.05
 	},
+	"rocket_blast": {
+		"stream": "res://assets/audio/raid/rocket_blast.wav",
+		"volume_db": 0,
+		"max_voices": 3,
+		"min_interval": 0.05
+	},
 	"pickup_bits": {
 		"stream": "res://assets/audio/raid/pickup_bits.wav",
 		"volume_db": -16,
@@ -388,5 +400,41 @@
 		"volume_db": -6,
 		"max_voices": 1,
 		"min_interval": 0.2
+	},
+	"ui_select": {
+		"stream": "res://assets/audio/raid/ui_select.wav",
+		"volume_db": -12,
+		"max_voices": 2,
+		"min_interval": 0.04
+	},
+	"run_lost": {
+		"stream": "res://assets/audio/raid/run_lost.wav",
+		"volume_db": -4,
+		"max_voices": 1,
+		"min_interval": 0.5
+	},
+	"equip": {
+		"stream": "res://assets/audio/raid/equip.wav",
+		"volume_db": -6,
+		"max_voices": 1,
+		"min_interval": 0.1
+	},
+	"ship_launch": {
+		"stream": "res://assets/audio/raid/ship_launch.wav",
+		"volume_db": -4,
+		"max_voices": 1,
+		"min_interval": 0.5
+	},
+	"quest_complete": {
+		"stream": "res://assets/audio/raid/quest_complete.wav",
+		"volume_db": -5,
+		"max_voices": 1,
+		"min_interval": 0.5
+	},
+	"quest_accept": {
+		"stream": "res://assets/audio/raid/quest_accept.wav",
+		"volume_db": -6,
+		"max_voices": 1,
+		"min_interval": 0.3
 	}
 }

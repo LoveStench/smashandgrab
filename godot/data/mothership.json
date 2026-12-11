@@ -1,0 +1,11 @@
+{
+	"free_ammo": 100,
+	"ammo_lot": 50,
+	"ammo_lot_price": 15,
+	"stim_price": 40,
+	"grenade_price": 40,
+	"freebie_weapon": "smg",
+	"freebie_ammo": 150,
+	"freebie_stims": 1,
+	"freebie_grenades": 1
+}

@@ -15,6 +15,7 @@ const FOLDER_SCHEMAS := {
 	"chunks": ChunkDef.SCHEMA,
 	"biomes": BiomeDef.SCHEMA,
 	"quests": QuestDef.SCHEMA,
+	"npcs": NpcDef.SCHEMA,
 }
 
 
@@ -54,10 +55,20 @@ static func _lint_file(root: String, path: String, errors: PackedStringArray) ->
 		_add(errors, path, GenDef.cross_check(data))
 	elif relative == "pod.json":
 		_add(errors, path, DataSchema.validate(data, PodDef.SCHEMA))
+	elif relative == "mothership.json":
+		_add(errors, path, DataSchema.validate(data, MothershipDef.SCHEMA))
+		_check_mothership(root, path, data, errors)
 	elif relative == "crafting.json":
 		_add(errors, path, DataSchema.validate(data, ItemCatalog.CRAFTING_SCHEMA))
 	elif relative == "cues.json":
 		_lint_cues(path, data, errors)
+	elif relative == "licences.json":
+		_add(errors, path, LicenceList.check(data))
+		var repo: String = ProjectSettings.globalize_path(root).path_join("../..").simplify_path()
+		if not LicenceList.matches(data, LicenceList.from_repo(repo)):
+			errors.append(
+				"%s: out of date with assets/manifest.csv; run tools/gen_licences.gd" % path
+			)
 	elif FOLDER_SCHEMAS.has(folder):
 		_add(errors, path, DataSchema.validate(data, FOLDER_SCHEMAS[folder]))
 		if folder == "enemies":
@@ -81,6 +92,7 @@ static func _lint_file(root: String, path: String, errors: PackedStringArray) ->
 			_check_sleepers(root, path, data, errors)
 		elif folder == "quests":
 			_check_quest_item(root, path, data, errors)
+			_check_quest_reward(root, path, data, errors)
 		if data.get("id", "") != relative.get_file().get_basename():
 			errors.append("%s: id '%s' must match the file name" % [path, data.get("id", "")])
 	else:
@@ -98,6 +110,26 @@ static func _check_player_refs(
 		var target: String = root.path_join(refs[field]).path_join("%s.json" % data.get(field, ""))
 		if not FileAccess.file_exists(target):
 			errors.append("%s: %s '%s' has no file %s" % [path, field, data.get(field, ""), target])
+
+
+## The freebie gun must be a weapon with an item, and its kit must fit the
+## player's caps.
+static func _check_mothership(
+	root: String,
+	path: String,
+	data: Dictionary,
+	errors: PackedStringArray,
+) -> void:
+	var gun: String = str(data.get("freebie_weapon", ""))
+	for folder: String in ["weapons", "items"]:
+		var target: String = root.path_join(folder).path_join("%s.json" % gun)
+		if not FileAccess.file_exists(target):
+			errors.append("%s: freebie_weapon '%s' has no file %s" % [path, gun, target])
+	var player: Variant = JSON.parse_string(
+		FileAccess.get_file_as_string(root.path_join("player.json"))
+	)
+	if player is Dictionary:
+		_add(errors, path, MothershipDef.cross_check(data, player))
 
 
 ## The starting ammo must fit in the ammo cap.
@@ -215,6 +247,28 @@ static func _check_quest_item(
 		return
 	if str(GameData.read_json(item_path, errors).get("kind", "")) != "quest_story":
 		errors.append("%s: item '%s' must be a quest_story item" % [path, data.get("item", "")])
+
+
+## A quest's reward items and giver exist (Draft 32, D8 and D9).
+static func _check_quest_reward(
+	root: String,
+	path: String,
+	data: Dictionary,
+	errors: PackedStringArray,
+) -> void:
+	_add(errors, path, QuestDef.cross_check(data))
+	var items: Variant = data.get("reward_items", { })
+	if typeof(items) == TYPE_DICTIONARY:
+		for item_id: Variant in items:
+			var item_path: String = root.path_join("items").path_join("%s.json" % item_id)
+			if not FileAccess.file_exists(item_path):
+				errors.append("%s: reward item '%s' has no item file" % [path, item_id])
+	var giver: String = str(data.get("giver", ""))
+	if (
+		not giver.is_empty()
+		and not FileAccess.file_exists(root.path_join("npcs").path_join("%s.json" % giver))
+	):
+		errors.append("%s: giver '%s' has no npc file" % [path, giver])
 
 
 static func _lint_cues(path: String, data: Dictionary, errors: PackedStringArray) -> void:

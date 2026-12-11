@@ -1,0 +1,58 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/launch_tab.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/ui/hulk_cards.gd" id="2_cards"]
+
+[node name="LaunchTab" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Head" type="Label" parent="."]
+layout_mode = 0
+offset_right = 776.0
+offset_bottom = 20.0
+theme_override_colors/font_color = Color(0.635, 0.62, 0.584, 1)
+theme_override_font_sizes/font_size = 12
+text = "CHOOSE A HULK  ·  Left/Right or click selects  ·  Enter or LAUNCH sends you"
+
+[node name="Cards" type="Control" parent="."]
+layout_mode = 0
+offset_top = 26.0
+offset_right = 776.0
+offset_bottom = 326.0
+script = ExtResource("2_cards")
+
+[node name="Bottom" type="HBoxContainer" parent="."]
+layout_mode = 0
+offset_top = 342.0
+offset_right = 776.0
+offset_bottom = 382.0
+theme_override_constants/separation = 12
+
+[node name="Summary" type="Label" parent="Bottom"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "RIFLE · REVOLVER · 100 AMMO · 0 STIMS · 0 GRENADES · free ration"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Launch" type="Button" parent="Bottom"]
+custom_minimum_size = Vector2(150, 40)
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "LAUNCH >"
+
+[node name="Note" type="Label" parent="."]
+layout_mode = 0
+offset_top = 396.0
+offset_right = 776.0
+offset_bottom = 440.0
+theme_override_colors/font_color = Color(0.435, 0.424, 0.4, 1)
+theme_override_font_sizes/font_size = 12
+text = "Procgen hulks change after every launch. A death loses your gun, its supplies and everything you carried."
+autowrap_mode = 3

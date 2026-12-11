@@ -6,7 +6,9 @@ extends Node2D
 ## Stepped by the raid scene each physics tick so ordering is explicit.
 
 signal health_changed(health: float, max_health: float)
-signal weapon_changed(weapon_name: String, ammo: int, on_sidearm: bool)
+## ammo is what the HUD shows: shots for a gun with an ammo unit ("SHELLS"),
+## else rounds; -1 when infinite.
+signal weapon_changed(weapon_name: String, ammo: int, on_sidearm: bool, unit: String)
 signal died
 ## Each melee swing (hit or miss): containers in the arc take the punch.
 signal meleed(origin: Vector2, facing: Vector2)
@@ -149,7 +151,7 @@ func _fire(shots: ProjectileSim) -> void:
 	if weapon == null:
 		return
 	var muzzle: Vector2 = position + aim * MUZZLE_OFFSET
-	var style: int = 1 if weapon == armament.sidearm else 0
+	var style: int = 1 if weapon == armament.sidearm else (2 if weapon.explodes() else 0)
 	for k: int in weapon.pellets:
 		var spread: float = deg_to_rad(_rng.randf_range(-0.5, 0.5) * weapon.spread_degrees)
 		shots.fire(muzzle, aim.rotated(spread), weapon, style)
@@ -204,5 +206,5 @@ func _emit_status() -> void:
 
 func _emit_weapon() -> void:
 	var weapon: WeaponDef = armament.current()
-	var ammo: int = -1 if armament.infinite else armament.ammo
-	weapon_changed.emit(weapon.display_name, ammo, armament.is_on_sidearm())
+	var ammo: int = -1 if armament.infinite else weapon.shown_ammo(armament.ammo)
+	weapon_changed.emit(weapon.display_name, ammo, armament.is_on_sidearm(), weapon.ammo_word(ammo))

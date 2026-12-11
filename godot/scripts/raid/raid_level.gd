@@ -10,17 +10,23 @@ extends Node2D
 ## F1/F2 change a debug population of awake mixed enemies; F3 tuning; F4
 ## cycles the primary between the guns (until loadouts exist); F6 adds the
 ## dev quest item to the haul, F7 empties the session stash, F8 restarts on
-## the other level source (generated or test level). After an extraction, E
-## opens the pod screen; its launch (or F after a death) opens the hulk
-## picker on a generated level, and the chosen hulk starts the next raid.
-## F at a bit door with enough bits opens it.
+## the other level source (generated or test level). F at a bit door with
+## enough bits opens it. When the run is over, F leaves the end panel: under
+## Main (`driven`) the raid reports a RaidResult and Main shows the pod
+## screen or the mothership (Stage 5); on its own (tests, probes) it
+## restarts.
 
 signal run_ended(outcome: String)
+## Standalone only: F after the run, just before the restart.
 signal restart_requested
+## Driven only: F after the run hands the result to Main.
+signal finished(result: RaidResult)
+## Driven only: F8 asks Main for a raid on the other level source.
+signal switch_requested(use_generated: bool)
 
-const POD_SCREEN := preload("res://scenes/ui/pod_screen.tscn")
 ## The dev story quest item F6 adds (never in a loot table until quest rooms exist).
 const DEV_QUEST_ITEM := "flight_recorder"
+const PAUSE_MENU := preload("res://scenes/ui/pause_menu.tscn")
 const MAX_ENEMIES := 640
 const MAX_PROJECTILES := 256
 const MAX_ENEMY_SHOTS := 256
@@ -99,7 +105,7 @@ const PACK_FORMATION: Array[Vector2] = [
 ]
 const HALF_SCREEN := Vector2(480, 270)
 ## Primaries the dev key (F4) cycles through, in order.
-const DEV_PRIMARIES: Array[String] = ["rifle", "smg", "shotgun"]
+const DEV_PRIMARIES: Array[String] = ["rifle", "smg", "shotgun", "rpg"]
 
 @export var rng_seed: int = 1
 @export var invulnerable: bool = false
@@ -110,8 +116,11 @@ const DEV_PRIMARIES: Array[String] = ["rifle", "smg", "shotgun"]
 @export var debug_population: int = 0
 @export var restart_on_interact: bool = true
 @export var write_run_log: bool = true
-## After an extraction, F opens the pod screen (Stage 3b plan D7); off, F restarts.
-@export var pod_screen_on_extract: bool = true
+## Main sets this: F after the run reports the result instead of restarting.
+@export var driven: bool = false
+## What Main launched with (gun and supplies); null on its own, which keeps
+## player.json's starting gun and supplies.
+var run_kit: RunKit
 ## Tests can swap in a small level (same legend as TestLevel.ROWS).
 @export var rows_override: PackedStringArray = PackedStringArray()
 ## Build the level from the session's hulk (the game sets this; tests and
@@ -162,8 +171,10 @@ var _dev_weapons: Array[WeaponDef] = []
 ## a death empties the haul).
 var _haul_at_end: RaidHaul
 var pod_def: PodDef = GameData.pod()
-var _pod_screen: PodScreen
-var _picker: HulkPicker
+## Quartermaster and freebie numbers (Main shares its own; F3 tunes them).
+var mothership_def: MothershipDef = GameData.mothership()
+var _finished_sent: bool = false
+var _pause_menu: PauseMenu
 var _vent_view: VentView
 var _bit_door_view: BitDoorView
 
@@ -316,6 +327,7 @@ func _physics_process(delta: float) -> void:
 	_step_enemies(delta)
 	projectiles.step(delta, grid, swarm)
 	_step_kit(delta)
+	_rocket_blasts()
 	_tick_vending(delta)
 	profiler.lap("sim_projectiles")
 	if not player.state.is_dead():
@@ -368,15 +380,18 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("interact") and _ended and _pod_screen == null and _picker == null:
-		if _opens_pod_screen():
-			open_pod_screen()
-		else:
-			_request_restart()
+	if event.is_action_pressed("pause") and not _ended and not get_tree().paused:
+		open_pause_menu()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("interact") and _ended:
+		leave()
 	elif event.is_action_pressed("interact"):
 		_interact()
 	elif event.is_action_pressed("debug_test_level"):
-		_restart_with(not generated)
+		if driven:
+			switch_requested.emit(not generated)
+		else:
+			_restart_with(not generated)
 	elif event.is_action_pressed("debug_quest_item") and not _ended:
 		loot.haul.add_item(DEV_QUEST_ITEM, 1)
 		_hud.show_message("DEV: FLIGHT RECORDER ADDED (QUEST ITEM)", 1.5)
@@ -432,11 +447,29 @@ func _container_defs() -> Dictionary:
 	return defs
 
 
+## Starts from the launched kit instead of player.json (Stage 5 step 3).
+func _apply_run_kit() -> void:
+	if run_kit == null:
+		return
+	player.armament.set_primary(GameData.weapon(run_kit.weapon_id))
+	player.armament.reset(run_kit.ammo)
+	consumables.stims = 0
+	consumables.grenades = 0
+	consumables.add_stims(run_kit.stims)
+	consumables.add_grenades(run_kit.grenades)
+
+
+## What is left of the kit now: [ammo, stims, grenades].
+func kit_left() -> PackedInt32Array:
+	return PackedInt32Array([player.armament.ammo, consumables.stims, consumables.grenades])
+
+
 func _setup_loot() -> void:
 	loot = RaidLoot.new(GameData.catalog(), GameData.loot_rules(), rng_seed)
 	loot.exclude_owned(Session.stash)
 	kit = RaidKit.new(GameData.kit(), player.state.def)
 	consumables = kit.consumables
+	_apply_run_kit()
 	player.kit = kit
 	_effects.grenade_radius = kit.def.grenade_radius
 	var grenade_view := GrenadeView.new()
@@ -509,7 +542,12 @@ func _place_packs() -> void:
 			if i >= 0:
 				ids.append(swarm.ids[i])
 				offsets.append(offset)
-		director.packs.add(ids, offsets, start, layout.waypoint_for(start))
+		var radius: float = swarm.def_of_type(type).radius
+		director.packs.add_route(
+			ids,
+			offsets,
+			PatrolRoute.find(grid, start, layout.waypoint_for(start), radius),
+		)
 	swarm.reindex()
 
 
@@ -551,6 +589,7 @@ func _add_tuning_sources() -> void:
 	tuning.add_source("Feel", "feel.json", feel, FeelDef.SCHEMA)
 	tuning.add_source("Loot", "loot_rules.json", loot.rules, LootRulesDef.SCHEMA)
 	tuning.add_source("Pod", "pod.json", pod_def, PodDef.SCHEMA)
+	tuning.add_source("Mothership", "mothership.json", mothership_def, MothershipDef.SCHEMA)
 	tuning.add_source("Generator", "generator.json", Session.level_content().gen, GenDef.SCHEMA)
 	tuning.add_source("Player", "player.json", player.state.def, PlayerDef.SCHEMA)
 	for id: String in CREATURES:
@@ -800,6 +839,27 @@ func _step_kit(delta: float) -> void:
 	kit.grenades.blasts.clear()
 
 
+## Exploding shots (the RPG) burst like grenades: every enemy in reach
+## (shoved out), the player if close enough, and containers.
+func _rocket_blasts() -> void:
+	for k: int in projectiles.blasts.size():
+		var at: Vector2 = projectiles.blasts[k]
+		var radius: float = projectiles.blast_radii[k]
+		var hurt: float = Blasts.explode_at(
+			swarm,
+			at,
+			radius,
+			projectiles.blast_enemy_damage[k],
+			projectiles.blast_player_damage[k],
+			player.position,
+			player.state.def.radius,
+		)
+		_hurt(hurt, "rocket")
+		containers.damage_circle(at, radius, projectiles.blast_container_damage[k])
+		_effects.rocket_radius = radius
+		CueBus.play(&"rocket_blast", at)
+
+
 ## This tick's bloater blasts damage containers they reach.
 func _blast_containers() -> void:
 	for k: int in director.bursts.size():
@@ -947,13 +1007,11 @@ func _check_end() -> void:
 	if run.outcome == "extracted" or _haul_at_end == null:
 		_haul_at_end = loot.haul.snapshot()
 	var worth: int = _haul_at_end.item_value(loot.catalog)
-	var next: String = (
-		"F  to the pod"
-		if _opens_pod_screen()
-		else ("F  choose a hulk" if generated else "F  raid again")
+	_hud.show_run_end(
+		RunSummary.text(run, _haul_at_end, loot.catalog, worth, _next_prompt(), _gun_at_risk())
 	)
-	_hud.show_run_end(RunSummary.text(run, _haul_at_end, loot.catalog, worth, next))
-	if write_run_log and OS.is_debug_build() and not _opens_pod_screen():
+	# Driven, Main writes the row (after the pod screen, with what was kept).
+	if write_run_log and OS.is_debug_build() and not driven:
 		RunLog.append(_log_row())
 	run_ended.emit(run.outcome)
 
@@ -981,70 +1039,76 @@ func log_row_now() -> Dictionary:
 	return _log_row() if _haul_at_end != null else { }
 
 
-func _opens_pod_screen() -> bool:
-	return pod_screen_on_extract and run.outcome == "extracted"
+## Your own gun's name if this run risked it ("" for the freebie or none).
+func _gun_at_risk() -> String:
+	if run_kit == null or run_kit.freebie:
+		return ""
+	var item: ItemDef = loot.catalog.item(run_kit.weapon_id)
+	return (item.name if item != null else run_kit.weapon_id).to_upper()
 
 
-## The pod screen over the run end panel, sorting what was carried out into
-## the session stash and bit pool (Stage 3b plan).
-func open_pod_screen() -> PodScreen:
-	Session.stash.capacity = pod_def.stash_capacity
-	_pod_screen = POD_SCREEN.instantiate()
-	_pod_screen.open(_haul_at_end, loot.catalog, pod_def, Session.stash, Session.bit_pool)
-	_pod_screen.cue_at = player.position
-	_pod_screen.launched.connect(_on_pod_launched)
-	_hud.hide_run_end()
-	_hud.add_child(_pod_screen)
-	return _pod_screen
+## Esc: the pause menu over the HUD, the game paused (Draft 30).
+func open_pause_menu() -> PauseMenu:
+	if _pause_menu == null:
+		_pause_menu = PAUSE_MENU.instantiate()
+		_pause_menu.quit_confirmed.connect(abandon)
+		_hud.add_child(_pause_menu)
+	_pause_menu.gun_name = _gun_at_risk()
+	_pause_menu.cue_at = player.position
+	_pause_menu.open()
+	return _pause_menu
 
 
-func pod_screen() -> PodScreen:
-	return _pod_screen
+func pause_menu() -> PauseMenu:
+	return _pause_menu
 
 
-func _on_pod_launched(kept_slots: int, recycled_bits: int) -> void:
-	if write_run_log and OS.is_debug_build():
-		var row: Dictionary = _log_row()
-		row["kept_slots"] = kept_slots
-		row["recycled_bits"] = recycled_bits
-		RunLog.append(row)
-	_request_restart()
+## Quit from the pause menu: the run ends as a death, cause "abandoned"
+## (§10: leaving a run is a loss). The death panel follows on the next tick.
+func abandon() -> void:
+	if _ended or run.is_over():
+		return
+	run.died("abandoned")
+	_haul_at_end = loot.haul.snapshot()
+	loot.haul.lose()
 
 
-## After a raid: a generated level offers the hulk picker first; the test
-## level restarts at once.
-func _request_restart() -> void:
-	if generated and _picker == null:
-		open_hulk_picker()
+func _next_prompt() -> String:
+	if not driven:
+		return "F  raid again"
+	return "F  to the pod" if run.outcome == "extracted" else "F  to the mothership"
+
+
+## Leaves the end panel (F): driven, reports the result once; on its own,
+## restarts.
+func leave() -> void:
+	if not _ended:
+		return
+	if driven:
+		if not _finished_sent:
+			_finished_sent = true
+			finished.emit(result())
 		return
 	restart_requested.emit()
 	if restart_on_interact:
 		_restart()
 
 
-## The three-card hulk picker over everything (Stage 4 plan D6).
-func open_hulk_picker() -> HulkPicker:
-	_picker = HulkPicker.new()
-	_picker.name = "HulkPicker"
-	_picker.cue_at = player.position
-	_picker.open(Session.offer(), Session.level_content())
-	_picker.chosen.connect(_on_hulk_chosen)
-	_hud.hide_run_end()
-	if _pod_screen != null:
-		_pod_screen.visible = false
-	_hud.add_child(_picker)
-	return _picker
-
-
-func hulk_picker() -> HulkPicker:
-	return _picker
-
-
-func _on_hulk_chosen(index: int) -> void:
-	Session.choose(index)
-	restart_requested.emit()
-	if restart_on_interact:
-		_restart()
+## The run's result once it is over (null before): what came out and the
+## run log row.
+func result() -> RaidResult:
+	if not _ended:
+		return null
+	var out := RaidResult.new()
+	out.outcome = run.outcome
+	if run.outcome == "extracted":
+		out.haul = _haul_at_end
+	else:
+		out.lost = _haul_at_end
+	out.pod_def = pod_def
+	out.kit_left = kit_left()
+	out.log_row = _log_row()
+	return out
 
 
 func _restart() -> void:

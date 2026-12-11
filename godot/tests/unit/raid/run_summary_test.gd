@@ -113,3 +113,21 @@ func test_summary_ends_with_the_next_step() -> void:
 	run.outcome = "extracted"
 	assert_str(RunSummary.text(run, null, null, 0, "F  to the pod")).ends_with("F  to the pod")
 	assert_str(RunSummary.text(run)).ends_with("F  raid again")
+
+
+func test_summary_death_names_the_lost_gun() -> void:
+	var run: RaidRun = _run()
+	run.died("swarm")
+	assert_str(RunSummary.text(run, null, null, 0, "F", "RIFLE")).contains("LOST  RIFLE (your gun)")
+
+
+func test_summary_extraction_never_lists_the_gun_as_lost() -> void:
+	var run: RaidRun = _run()
+	run.outcome = "extracted"
+	assert_str(RunSummary.text(run, null, null, 0, "F", "RIFLE")).not_contains("LOST")
+
+
+func test_summary_abandoned_run_is_headed_abandoned() -> void:
+	var run: RaidRun = _run()
+	run.died("abandoned")
+	assert_str(RunSummary.text(run)).starts_with("ABANDONED")

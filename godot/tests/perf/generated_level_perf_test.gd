@@ -79,7 +79,7 @@ func _make_game() -> Node:
 	Session.reset()
 	Session.hulk = _big_hulk(777)
 	var game: Node = auto_free(MAIN.instantiate())
-	game.start_scene = null
+	game.raid_scene = null
 	_level = LEVEL.instantiate()
 	_level.generated = true
 	_level.place_sleepers = false

@@ -67,9 +67,9 @@ func test_game_data_every_enemy_names_a_loot_table() -> void:
 				.is_not_null()
 
 
-func test_game_data_three_guns_are_take_home_weapons() -> void:
+func test_game_data_four_guns_are_take_home_weapons() -> void:
 	var catalog: ItemCatalog = GameData.catalog()
-	for id: String in ["rifle", "smg", "shotgun"]:
+	for id: String in ["rifle", "smg", "shotgun", "rpg"]:
 		assert_str(catalog.item(id).kind).is_equal("weapon")
 		assert_object(catalog.item(catalog.item(id).blueprint)).is_not_null()
 
@@ -94,7 +94,7 @@ func test_game_data_player_starts_within_the_ammo_cap() -> void:
 
 
 func test_game_data_every_gun_is_louder_than_agro() -> void:
-	for id: String in ["rifle", "smg", "shotgun", "revolver"]:
+	for id: String in ["rifle", "smg", "shotgun", "rpg", "revolver"]:
 		assert_float(GameData.weapon(id).noise).is_greater(GameData.raid().agro_radius)
 
 
@@ -135,3 +135,58 @@ func test_game_data_prismatic_rolls_are_under_two_percent() -> void:
 		assert_float(LootRoller.share_at_least(table, 100.0, Rarity.PRISMATIC)) \
 				.override_failure_message(id) \
 				.is_less(0.02)
+
+
+## Draft 30: the quartermaster and freebie numbers.
+func test_game_data_mothership_matches_draft_30() -> void:
+	var def: MothershipDef = GameData.mothership()
+	assert_array(
+		[def.free_ammo, def.ammo_lot, def.ammo_lot_price, def.stim_price, def.grenade_price]
+	).is_equal([100, 50, 15, 40, 40])
+	assert_array([def.freebie_weapon, def.freebie_ammo, def.freebie_stims, def.freebie_grenades]).is_equal(
+		["smg", 150, 1, 1]
+	)
+
+
+func test_game_data_free_ration_plus_five_lots_fills_the_ammo_cap() -> void:
+	var def: MothershipDef = GameData.mothership()
+	assert_int(def.free_ammo + 5 * def.ammo_lot).is_equal(GameData.player().ammo_cap)
+
+
+func test_mothership_cross_check_freebie_over_a_cap() -> void:
+	var problems: PackedStringArray = MothershipDef.cross_check(
+		{ "freebie_ammo": 400, "freebie_stims": 1, "freebie_grenades": 9, "free_ammo": 100 },
+		{ "ammo_cap": 350, "stim_cap": 5, "grenade_cap": 5 },
+	)
+	assert_int(problems.size()).is_equal(2)
+
+
+func test_mothership_cross_check_clean_data_passes() -> void:
+	var problems: PackedStringArray = MothershipDef.cross_check(
+		{ "freebie_ammo": 150, "freebie_stims": 1, "freebie_grenades": 1, "free_ammo": 100 },
+		{ "ammo_cap": 350, "stim_cap": 5, "grenade_cap": 5 },
+	)
+	assert_int(problems.size()).is_equal(0)
+
+
+## The freebie SMG is the bay's grey gun: never found, only kept by extracting
+## with it (owner feedback 2026-12-11).
+func test_game_data_smg_is_grey_and_in_no_loot_table() -> void:
+	var catalog: ItemCatalog = GameData.catalog()
+	assert_str(catalog.item("smg").rarity).is_equal("common")
+	for path: String in DirAccess.get_files_at("res://data/loot"):
+		var text: String = FileAccess.get_file_as_string("res://data/loot".path_join(path))
+		assert_str(text).override_failure_message(path).not_contains("\"item\": \"smg\"")
+
+
+func test_game_data_rpg_is_purple_and_drops() -> void:
+	var catalog: ItemCatalog = GameData.catalog()
+	assert_str(catalog.item("rpg").rarity).is_equal("epic")
+	var text: String = FileAccess.get_file_as_string("res://data/loot/crate.json")
+	assert_str(text).contains("\"item\": \"rpg\"")
+
+
+func test_game_data_every_item_has_flavour() -> void:
+	for path: String in DirAccess.get_files_at("res://data/items"):
+		var def: ItemDef = GameData.catalog().item(path.get_basename())
+		assert_str(def.flavour).override_failure_message(path).is_not_empty()

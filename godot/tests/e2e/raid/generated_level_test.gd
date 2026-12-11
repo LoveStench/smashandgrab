@@ -2,8 +2,8 @@ extends GdUnitTestSuite
 ## A raid on a generated level (Stage 4 plan): built from the session's hulk
 ## with its base threat, the quest item on the floor of its room, vents that
 ## stop the player (their grates drawn over the swarm), a bit door that opens
-## for bits (and its cue), and the hulk picker after the raid (and its cue).
-## The test level stays the default.
+## for bits (and its cue). The test level stays the default. The hulk picker
+## after a raid is part of the game flow now (tests/e2e/flow).
 
 const LEVEL := preload("res://scenes/raid/raid_level.tscn")
 
@@ -149,56 +149,6 @@ func test_generated_level_bit_door_short_of_bits_denies() -> void:
 	await _press("interact")
 	assert_bool(_level.bit_doors.is_open(0)).is_false()
 	assert_array(_cues).contains([&"kit_deny"])
-
-
-func test_generated_level_death_offers_the_hulk_picker() -> void:
-	await _start(false)
-	_level.player.take_hit(100000.0)
-	await _ticks(5)
-	assert_str(_level.hud().run_end_text()).contains("F  choose a hulk")
-	await _press("interact")
-	assert_object(_level.hulk_picker()).is_not_null()
-	assert_int(_restarts).is_equal(0)
-
-
-func test_generated_level_hulk_picker_fills_the_screen() -> void:
-	await _start(false)
-	var picker: HulkPicker = _level.open_hulk_picker()
-	await _ticks(2)
-	assert_vector(picker.size).is_equal(picker.get_viewport_rect().size)
-
-
-func test_generated_level_hulk_picker_cards_fit_at_960x540() -> void:
-	await _start(false)
-	var picker: HulkPicker = _level.open_hulk_picker()
-	picker.size = Vector2(960, 540)
-	var screen := Rect2(Vector2.ZERO, picker.size)
-	for i: int in picker.hulks.size():
-		assert_bool(screen.encloses(picker.card_rect(i))).is_true()
-
-
-func test_generated_level_picking_a_hulk_restarts_on_it() -> void:
-	await _start(false)
-	_level.player.take_hit(100000.0)
-	await _ticks(5)
-	await _press("interact")
-	var offer: Array[HulkDef] = _level.hulk_picker().hulks
-	await _press("pick_hulk_2")
-	assert_object(Session.hulk).is_same(offer[1])
-	assert_int(_restarts).is_equal(1)
-	assert_array(_cues).contains([&"hulk_select"])
-
-
-func test_generated_level_launch_offers_the_hulk_picker() -> void:
-	await _start()
-	_level.raid_def.pod_seconds = 1.0
-	_level.player.position = _level.layout.pods[0]
-	await _ticks(70)
-	await _press("interact")
-	_level.pod_screen().try_launch()
-	await _ticks(2)
-	assert_object(_level.hulk_picker()).is_not_null()
-	assert_bool(_level.pod_screen().visible).is_false()
 
 
 func test_generated_level_run_log_names_the_hulk() -> void:

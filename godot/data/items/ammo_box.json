@@ -1,6 +1,7 @@
 {
 	"id": "ammo_box",
 	"name": "Ammo box",
+	"flavour": "Mixed calibres, sorted by hope.",
 	"kind": "ammo",
 	"rarity": "common",
 	"stack": 99,

@@ -1,0 +1,177 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/mothership_screen.gd" id="1_script"]
+[ext_resource type="Theme" path="res://resources/ui/mothership_theme.tres" id="2_theme"]
+[ext_resource type="PackedScene" path="res://scenes/ui/loadout_tab.tscn" id="3_loadout"]
+[ext_resource type="PackedScene" path="res://scenes/ui/stash_tab.tscn" id="4_stash"]
+[ext_resource type="PackedScene" path="res://scenes/ui/comms_tab.tscn" id="5_comms"]
+[ext_resource type="PackedScene" path="res://scenes/ui/launch_tab.tscn" id="6_launch"]
+
+[node name="MothershipScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_script")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.043, 0.051, 0.071, 1)
+
+[node name="Top" type="ColorRect" parent="."]
+layout_mode = 0
+offset_right = 960.0
+offset_bottom = 40.0
+color = Color(0.067, 0.078, 0.102, 1)
+
+[node name="Bar" type="HBoxContainer" parent="Top"]
+layout_mode = 0
+offset_left = 16.0
+offset_right = 944.0
+offset_bottom = 40.0
+theme_override_constants/separation = 24
+
+[node name="Title" type="Label" parent="Top/Bar"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.922, 0.906, 0.871, 1)
+theme_override_font_sizes/font_size = 20
+text = "MOTHERSHIP"
+vertical_alignment = 1
+
+[node name="Slot" type="Label" parent="Top/Bar"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.635, 0.62, 0.584, 1)
+text = "SLOT 1"
+vertical_alignment = 1
+
+[node name="Bits" type="Label" parent="Top/Bar"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.788, 0.655, 1, 1)
+text = "BIT POOL 0"
+vertical_alignment = 1
+
+[node name="Stash" type="Label" parent="Top/Bar"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.635, 0.62, 0.584, 1)
+text = "STASH 0/60"
+vertical_alignment = 1
+
+[node name="Runs" type="Label" parent="Top/Bar"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.635, 0.62, 0.584, 1)
+text = "RUNS 0 · HOME 0"
+vertical_alignment = 1
+
+[node name="TopEdge" type="ColorRect" parent="."]
+layout_mode = 0
+offset_top = 40.0
+offset_right = 960.0
+offset_bottom = 42.0
+color = Color(0.149, 0.165, 0.2, 1)
+
+[node name="Tabs" type="ColorRect" parent="."]
+layout_mode = 0
+offset_top = 42.0
+offset_right = 150.0
+offset_bottom = 540.0
+color = Color(0.055, 0.063, 0.086, 1)
+
+[node name="List" type="VBoxContainer" parent="Tabs"]
+layout_mode = 0
+offset_top = 10.0
+offset_right = 150.0
+offset_bottom = 230.0
+theme_override_constants/separation = 2
+
+[node name="Loadout" type="Button" parent="Tabs/List"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_type_variation = &"TabButton"
+toggle_mode = true
+text = "1  LOADOUT"
+alignment = 0
+
+[node name="Stash" type="Button" parent="Tabs/List"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_type_variation = &"TabButton"
+toggle_mode = true
+text = "2  STASH"
+alignment = 0
+
+[node name="Comms" type="Button" parent="Tabs/List"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_type_variation = &"TabButton"
+toggle_mode = true
+text = "3  COMMS"
+alignment = 0
+
+[node name="Dot" type="ColorRect" parent="Tabs/List/Comms"]
+visible = false
+layout_mode = 0
+offset_left = 126.0
+offset_top = 18.0
+offset_right = 134.0
+offset_bottom = 26.0
+mouse_filter = 2
+color = Color(1, 0.824, 0.247, 1)
+
+[node name="Launch" type="Button" parent="Tabs/List"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_type_variation = &"TabButton"
+toggle_mode = true
+text = "4  LAUNCH"
+alignment = 0
+
+[node name="Hint" type="Label" parent="Tabs"]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 452.0
+offset_right = 146.0
+offset_bottom = 490.0
+theme_override_colors/font_color = Color(0.435, 0.424, 0.4, 1)
+theme_override_font_sizes/font_size = 11
+text = "1-4 tabs · Esc title
+every change is saved"
+autowrap_mode = 3
+
+[node name="TabsEdge" type="ColorRect" parent="."]
+layout_mode = 0
+offset_left = 150.0
+offset_top = 42.0
+offset_right = 152.0
+offset_bottom = 540.0
+color = Color(0.149, 0.165, 0.2, 1)
+
+[node name="Panes" type="Control" parent="."]
+layout_mode = 0
+offset_left = 168.0
+offset_top = 56.0
+offset_right = 944.0
+offset_bottom = 528.0
+
+[node name="LoadoutTab" parent="Panes" instance=ExtResource("3_loadout")]
+layout_mode = 1
+
+[node name="StashTab" parent="Panes" instance=ExtResource("4_stash")]
+visible = false
+layout_mode = 1
+
+[node name="CommsTab" parent="Panes" instance=ExtResource("5_comms")]
+visible = false
+layout_mode = 1
+
+[node name="LaunchTab" parent="Panes" instance=ExtResource("6_launch")]
+visible = false
+layout_mode = 1

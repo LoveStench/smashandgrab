@@ -1,6 +1,7 @@
 {
 	"id": "reliquary_shard",
 	"name": "Reliquary shard",
+	"flavour": "Carved by the faithful. Pried loose by you.",
 	"kind": "component",
 	"rarity": "epic",
 	"family": "precious",

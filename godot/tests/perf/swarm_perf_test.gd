@@ -54,7 +54,7 @@ func test_swarm_300_enemies_within_frame_budget() -> void:
 
 func _make_game() -> Node:
 	var game: Node = auto_free(MAIN.instantiate())
-	game.start_scene = null
+	game.raid_scene = null
 	_sandbox = SANDBOX.instantiate()
 	_sandbox.target_population = ENEMIES
 	_sandbox.invulnerable = true

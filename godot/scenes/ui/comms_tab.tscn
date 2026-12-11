@@ -1,0 +1,117 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/comms_tab.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/ui/npc_portrait.gd" id="2_portrait"]
+
+[node name="CommsTab" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Portrait" type="Control" parent="."]
+layout_mode = 0
+offset_right = 96.0
+offset_bottom = 96.0
+script = ExtResource("2_portrait")
+
+[node name="Head" type="VBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 112.0
+offset_right = 776.0
+offset_bottom = 40.0
+theme_override_constants/separation = 0
+
+[node name="Name" type="Label" parent="Head"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.922, 0.906, 0.871, 1)
+theme_override_font_sizes/font_size = 18
+text = "BAY BOSS GIDEON"
+
+[node name="Title" type="Label" parent="Head"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.635, 0.62, 0.584, 1)
+theme_override_font_sizes/font_size = 12
+text = "Launch bay"
+
+[node name="Line" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_left = 112.0
+offset_top = 44.0
+offset_right = 776.0
+offset_bottom = 96.0
+
+[node name="Text" type="Label" parent="Line"]
+custom_minimum_size = Vector2(640, 0)
+layout_mode = 2
+text = "\"...\""
+autowrap_mode = 3
+
+[node name="Quest" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_top = 132.0
+offset_right = 776.0
+offset_bottom = 262.0
+
+[node name="Box" type="VBoxContainer" parent="Quest"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Top" type="HBoxContainer" parent="Quest/Box"]
+layout_mode = 2
+
+[node name="Name" type="Label" parent="Quest/Box/Top"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.824, 0.247, 1)
+theme_override_font_sizes/font_size = 15
+text = "RECOVER THE FLIGHT RECORDER"
+
+[node name="State" type="Label" parent="Quest/Box/Top"]
+layout_mode = 2
+text = "STORY"
+
+[node name="Where" type="Label" parent="Quest/Box"]
+layout_mode = 2
+text = "Industrial hulks · black-box room"
+
+[node name="Have" type="Label" parent="Quest/Box"]
+layout_mode = 2
+text = "FLIGHT RECORDER not in your stash yet"
+
+[node name="Reward" type="Label" parent="Quest/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.788, 0.655, 1, 1)
+text = "Reward: 250 bits + RIFLE"
+
+[node name="HandIn" type="Button" parent="Quest/Box"]
+custom_minimum_size = Vector2(150, 34)
+layout_mode = 2
+size_flags_horizontal = 0
+text = "HAND IN"
+
+[node name="Claims" type="PanelContainer" parent="."]
+visible = false
+layout_mode = 0
+offset_top = 284.0
+offset_right = 776.0
+offset_bottom = 340.0
+
+[node name="Box" type="VBoxContainer" parent="Claims"]
+layout_mode = 2
+
+[node name="List" type="Label" parent="Claims/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.824, 0.247, 1)
+text = "CLAIM QUEUE · 0"
+
+[node name="News" type="Label" parent="."]
+layout_mode = 0
+offset_top = 420.0
+offset_right = 776.0
+offset_bottom = 466.0
+theme_override_colors/font_color = Color(0.208, 0.839, 0.663, 1)
+autowrap_mode = 3

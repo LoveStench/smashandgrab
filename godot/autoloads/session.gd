@@ -6,7 +6,9 @@ extends Node
 ## Also the hulks (Stage 4 plan D6): the level content, the three hulks on
 ## offer and the one the next generated raid uses. Each offer's seed is the
 ## session's offer seed stepped by the offers made, so a session is
-## reproducible from its offer seed.
+## reproducible from its offer seed. The count moves on when a hulk is
+## chosen, not when the offer is made, so a reload shows the same three
+## (Draft 31).
 
 const OFFER_STEP := 7919
 
@@ -51,6 +53,8 @@ func reset() -> void:
 	profile.offer_seed = seed_value
 	hulk_offer.clear()
 	hulk = null
+	level_content().done_quests.clear()
+	level_content().available_quests.clear()
 
 
 ## Chunks, biomes, quests and generator numbers, loaded once.
@@ -64,7 +68,6 @@ func level_content() -> LevelContent:
 func offer() -> Array[HulkDef]:
 	if hulk_offer.is_empty():
 		hulk_offer = HulkSet.offer(level_content(), offer_seed + offers_made * OFFER_STEP)
-		offers_made += 1
 	return hulk_offer
 
 
@@ -73,7 +76,16 @@ func choose(index: int) -> HulkDef:
 	var hulks: Array[HulkDef] = offer()
 	hulk = hulks[clampi(index, 0, hulks.size() - 1)]
 	hulk_offer = []
+	offers_made += 1
 	return hulk
+
+
+## Plays `loaded` (a slot continued or a new game): its offer comes back.
+func use_profile(loaded: Profile) -> void:
+	profile = loaded
+	hulk_offer.clear()
+	hulk = null
+	sync_quests()
 
 
 ## The hulk the next generated raid uses (the first of an offer if none was
@@ -82,3 +94,16 @@ func current_hulk() -> HulkDef:
 	if hulk == null:
 		choose(0)
 	return hulk
+
+
+## Tells the generator which quests this save has done or only made available
+## (after loading a profile, an accept or a hand-in): their rooms are not placed.
+func sync_quests() -> void:
+	var done: Dictionary[String, bool] = { }
+	for id: String in QuestRules.done_ids(profile):
+		done[id] = true
+	level_content().done_quests = done
+	var available: Dictionary[String, bool] = { }
+	for id: String in QuestRules.available_ids(profile):
+		available[id] = true
+	level_content().available_quests = available

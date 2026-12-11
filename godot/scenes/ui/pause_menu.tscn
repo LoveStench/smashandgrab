@@ -1,0 +1,86 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/pause_menu.gd" id="1_script"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_box"]
+bg_color = Color(0.071, 0.078, 0.102, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.91, 0.886, 0.784, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_title"]
+font_size = 24
+font_color = Color(1, 1, 1, 1)
+outline_size = 4
+outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_note"]
+font_size = 13
+font_color = Color(0.635, 0.62, 0.584, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dim"]
+bg_color = Color(0.02, 0.024, 0.035, 0.6)
+
+[node name="PauseMenu" type="Control"]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Dim" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_dim")
+
+[node name="Box" type="Panel" parent="."]
+layout_mode = 0
+offset_left = 260.0
+offset_top = 160.0
+offset_right = 700.0
+offset_bottom = 380.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_box")
+
+[node name="Title" type="Label" parent="Box"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 14.0
+offset_right = 424.0
+offset_bottom = 48.0
+label_settings = SubResource("LabelSettings_title")
+horizontal_alignment = 1
+
+[node name="Note" type="Label" parent="Box"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 54.0
+offset_right = 424.0
+offset_bottom = 96.0
+label_settings = SubResource("LabelSettings_note")
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Top" type="Button" parent="Box"]
+layout_mode = 0
+offset_left = 70.0
+offset_top = 108.0
+offset_right = 370.0
+offset_bottom = 142.0
+focus_mode = 0
+
+[node name="Bottom" type="Button" parent="Box"]
+layout_mode = 0
+offset_left = 70.0
+offset_top = 152.0
+offset_right = 370.0
+offset_bottom = 186.0
+focus_mode = 0

@@ -1,0 +1,186 @@
+extends GdUnitTestSuite
+## LaunchRules (S2) and ResultRules (S3), Stage 5 step 3 and Draft 30.
+
+var _def: MothershipDef
+var _player: PlayerDef
+
+
+func before_test() -> void:
+	_def = GameData.mothership()
+	_player = GameData.player()
+
+
+func _armed(bits: int) -> Profile:
+	var profile: Profile = Profile.new_game(1, PackedStringArray(), 1)
+	profile.loadout_primary = PodSlot.make(profile.take_uid(), "rifle", 1)
+	profile.bit_pool.bits = bits
+	return profile
+
+
+func _own(profile: Profile) -> Loadout:
+	return Loadout.new(_def, _player, profile.bit_pool.bits, false)
+
+
+func _left(ammo: int, stims: int, grenades: int) -> PackedInt32Array:
+	return PackedInt32Array([ammo, stims, grenades])
+
+
+func test_launch_takes_the_gun_out_and_pays_in_one_change() -> void:
+	var profile: Profile = _armed(200)
+	var loadout: Loadout = _own(profile)
+	loadout.cart.buy(Quartermaster.Supply.AMMO)
+	loadout.cart.buy(Quartermaster.Supply.STIM)
+	var kit: RunKit = LaunchRules.launch(profile, loadout, _def)
+	assert_object(profile.loadout_primary).is_null()
+	assert_int(profile.bit_pool.bits).is_equal(200 - 55)
+	assert_bool(profile.run_in_progress).is_true()
+	assert_int(profile.runs).is_equal(1)
+	assert_str(kit.weapon_id).is_equal("rifle")
+	assert_array([kit.ammo, kit.stims, kit.grenades, kit.paid]).is_equal([150, 1, 0, 55])
+	assert_array([kit.ammo_bought, kit.stims_bought]).is_equal([50, 1])
+
+
+func test_launch_refused_when_the_cart_costs_more_than_the_pool() -> void:
+	var profile: Profile = _armed(100)
+	var loadout: Loadout = _own(profile)
+	loadout.cart.buy(Quartermaster.Supply.STIM)
+	profile.bit_pool.bits = 10
+	assert_object(LaunchRules.launch(profile, loadout, _def)).is_null()
+	assert_object(profile.loadout_primary).is_not_null()
+	assert_bool(profile.run_in_progress).is_false()
+	assert_int(profile.runs).is_equal(0)
+
+
+func test_launch_freebie_takes_nothing_from_the_save() -> void:
+	var profile: Profile = _armed(300)
+	var kit: RunKit = LaunchRules.launch(profile, Loadout.new(_def, _player, 300, true), _def)
+	assert_bool(kit.freebie).is_true()
+	assert_str(kit.weapon_id).is_equal("smg")
+	assert_array([kit.ammo, kit.stims, kit.grenades, kit.paid]).is_equal([150, 1, 1, 0])
+	assert_str(profile.loadout_primary.item_id).is_equal("rifle")
+	assert_int(profile.bit_pool.bits).is_equal(300)
+	assert_bool(profile.run_in_progress).is_true()
+
+
+func test_launch_own_gun_with_an_empty_slot_falls_back_to_the_freebie() -> void:
+	var profile: Profile = Profile.new_game(1, PackedStringArray(), 1)
+	var kit: RunKit = LaunchRules.launch(profile, Loadout.new(_def, _player, 0, false), _def)
+	assert_bool(kit.freebie).is_true()
+
+
+func test_extract_returns_gun_to_slot() -> void:
+	var profile: Profile = _armed(0)
+	var gun: PodSlot = profile.loadout_primary
+	var kit: RunKit = LaunchRules.launch(profile, _own(profile), _def)
+	ResultRules.extracted(profile, kit, _left(40, 0, 0), _def)
+	assert_object(profile.loadout_primary).is_same(gun)
+	assert_bool(profile.run_in_progress).is_false()
+	assert_int(profile.extracted).is_equal(1)
+
+
+func test_extract_refunds_only_bought_supplies() -> void:
+	var profile: Profile = _armed(500)
+	var loadout: Loadout = _own(profile)
+	for k: int in 2:
+		loadout.cart.buy(Quartermaster.Supply.AMMO)
+		loadout.cart.buy(Quartermaster.Supply.STIM)
+	var kit: RunKit = LaunchRules.launch(profile, loadout, _def)
+	var before: int = profile.bit_pool.bits
+	# 200 rounds started (100 bought); 350 left (found more): 100 refunded.
+	# 2 stims bought, 1 left; 3 grenades found, none bought.
+	var refund: int = ResultRules.extracted(profile, kit, _left(350, 1, 3), _def)
+	assert_int(refund).is_equal(30 + 40)
+	assert_int(profile.bit_pool.bits).is_equal(before + 70)
+
+
+func test_death_loses_gun_and_supplies() -> void:
+	var profile: Profile = _armed(500)
+	var loadout: Loadout = _own(profile)
+	loadout.cart.buy(Quartermaster.Supply.GRENADE)
+	LaunchRules.launch(profile, loadout, _def)
+	ResultRules.died(profile)
+	assert_object(profile.loadout_primary).is_null()
+	assert_int(profile.bit_pool.bits).is_equal(460)
+	assert_int(profile.died).is_equal(1)
+	assert_bool(profile.run_in_progress).is_false()
+
+
+func test_freebie_extract_gun_goes_home_to_an_empty_slot() -> void:
+	var profile: Profile = Profile.new_game(1, PackedStringArray(), 1)
+	var kit: RunKit = LaunchRules.launch(profile, Loadout.default_for(profile, _def, _player), _def)
+	ResultRules.extracted(profile, kit, _left(150, 1, 1), _def)
+	assert_str(profile.loadout_primary.item_id).is_equal("smg")
+	assert_int(profile.bit_pool.bits).is_equal(0)
+
+
+func test_freebie_extract_gun_goes_to_the_stash_when_the_slot_is_taken() -> void:
+	var profile: Profile = _armed(0)
+	var kit: RunKit = LaunchRules.launch(profile, Loadout.new(_def, _player, 0, true), _def)
+	ResultRules.extracted(profile, kit, _left(0, 0, 0), _def)
+	assert_str(profile.loadout_primary.item_id).is_equal("rifle")
+	assert_int(profile.stash.count_of("smg")).is_equal(1)
+
+
+func test_freebie_extract_gun_goes_to_the_claims_when_the_stash_is_full() -> void:
+	var profile: Profile = _armed(0)
+	profile.stash.capacity = 1
+	var kept: Array[PodSlot] = [PodSlot.make(profile.take_uid(), "scrap_plating", 1)]
+	profile.stash.store(kept)
+	assert_str(ResultRules.freebie_destination(profile)).is_equal("claims")
+	var kit: RunKit = LaunchRules.launch(profile, Loadout.new(_def, _player, 0, true), _def)
+	ResultRules.extracted(profile, kit, _left(0, 0, 0), _def)
+	assert_int(profile.stash.count_of("smg")).is_equal(0)
+	assert_str(profile.claims[0].item_id).is_equal("smg")
+
+
+func test_freebie_death_costs_nothing() -> void:
+	var profile: Profile = _armed(120)
+	var kit: RunKit = LaunchRules.launch(profile, Loadout.new(_def, _player, 120, true), _def)
+	ResultRules.died(profile)
+	assert_str(profile.loadout_primary.item_id).is_equal("rifle")
+	assert_int(profile.bit_pool.bits).is_equal(120)
+	assert_bool(kit.freebie).is_true()
+
+
+func test_freebie_supplies_never_refund() -> void:
+	var kit := RunKit.new()
+	kit.freebie = true
+	assert_int(ResultRules.refund_of(kit, _left(150, 1, 1), _def)).is_equal(0)
+
+
+func test_result_freebie_gun_gets_a_fresh_uid() -> void:
+	var profile: Profile = _armed(0)
+	var used: int = profile.next_uid
+	var kit: RunKit = LaunchRules.launch(profile, Loadout.new(_def, _player, 0, true), _def)
+	ResultRules.extracted(profile, kit, _left(0, 0, 0), _def)
+	assert_int(profile.stash.slots[0].uid).is_equal(used)
+	assert_int(profile.next_uid).is_equal(used + 1)
+
+
+## Draft 31: the run section names the gun that went out, set with the flag.
+func test_launch_sets_the_run_section() -> void:
+	var profile: Profile = _armed(200)
+	LaunchRules.launch(profile, _own(profile), _def)
+	assert_array([profile.run_gun, profile.run_freebie]).is_equal(["rifle", false])
+
+
+func test_launch_freebie_run_section_marks_the_freebie() -> void:
+	var profile: Profile = Profile.new_game(1, PackedStringArray(), 1)
+	LaunchRules.launch(profile, Loadout.new(_def, _player, 0, true), _def)
+	assert_array([profile.run_gun, profile.run_freebie]).is_equal([_def.freebie_weapon, true])
+
+
+func test_result_extracted_clears_the_run_section() -> void:
+	var profile: Profile = _armed(200)
+	var kit: RunKit = LaunchRules.launch(profile, _own(profile), _def)
+	ResultRules.extracted(profile, kit, _left(0, 0, 0), _def)
+	assert_array([profile.run_in_progress, profile.run_gun, profile.run_freebie]).is_equal(
+		[false, "", false]
+	)
+
+
+func test_result_died_clears_the_run_section() -> void:
+	var profile: Profile = _armed(200)
+	LaunchRules.launch(profile, _own(profile), _def)
+	ResultRules.died(profile)
+	assert_array([profile.run_in_progress, profile.run_gun]).is_equal([false, ""])

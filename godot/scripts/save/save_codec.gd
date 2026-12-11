@@ -7,7 +7,7 @@ extends RefCounted
 ## unlocks, or an unknown id among the items, fails the decode. No file access.
 
 const VERSION := 1
-const QUEST_STATES: Array[String] = ["active", "done"]
+const QUEST_STATES: Array[String] = ["available", "active", "done"]
 
 ## Why the last decode failed ("" after a good one).
 var error: String = ""
@@ -37,6 +37,7 @@ static func encode(profile: Profile) -> Dictionary:
 		"slot": profile.slot,
 		"saved_at": profile.saved_at,
 		"run_in_progress": profile.run_in_progress,
+		"run": { "gun": profile.run_gun, "freebie": profile.run_freebie },
 		"items": { "stash": stash, "loadout": loadout, "claims": claims },
 		"bit_pool": profile.bit_pool.bits,
 		"unlocks": profile.unlocks.duplicate(),
@@ -159,6 +160,9 @@ static func _read_plain(data: Dictionary, profile: Profile) -> void:
 	profile.slot = int(data.get("slot", Profile.NO_SLOT))
 	profile.saved_at = str(data.get("saved_at", ""))
 	profile.run_in_progress = bool(data.get("run_in_progress", false))
+	var run: Dictionary = data.get("run", { }) if data.get("run") is Dictionary else { }
+	profile.run_gun = str(run.get("gun", ""))
+	profile.run_freebie = bool(run.get("freebie", false))
 	profile.bit_pool.bits = maxi(int(data.get("bit_pool", 0)), 0)
 	var stats: Dictionary = data.get("stats", { }) if data.get("stats") is Dictionary else { }
 	profile.runs = int(stats.get("runs", 0))
