@@ -9,6 +9,9 @@ extends RefCounted
 var def: PlayerDef
 var health: float = 0.0
 var dash_direction := Vector2.ZERO
+## Raid buffs (Stage 6): move speed multiplier and extra max health.
+var speed_scale: float = 1.0
+var bonus_health: float = 0.0
 
 var _dash_time: float = 0.0
 var _dash_cooldown: float = 0.0
@@ -23,7 +26,7 @@ func _init(player_def: PlayerDef) -> void:
 
 
 func reset() -> void:
-	health = def.max_health
+	health = max_health()
 	_dash_time = 0.0
 	_dash_cooldown = 0.0
 	_contact_guard = 0.0
@@ -56,8 +59,13 @@ func take_contact(amount: float) -> float:
 	return taken
 
 
+## Max health with the buff bonus.
+func max_health() -> float:
+	return def.max_health + bonus_health
+
+
 func is_full_health() -> bool:
-	return health >= def.max_health
+	return health >= max_health()
 
 
 func is_healing() -> bool:
@@ -107,7 +115,7 @@ func _tick_heal(delta: float) -> void:
 		return
 	var amount: float = minf(_heal_rate * delta, _heal_left)
 	_heal_left -= amount
-	health = minf(health + amount, def.max_health)
+	health = minf(health + amount, max_health())
 	if is_full_health() or _heal_left < 0.0001:
 		_heal_left = 0.0
 
@@ -118,4 +126,4 @@ func velocity(move_input: Vector2) -> Vector2:
 		return Vector2.ZERO
 	if is_dashing():
 		return dash_direction * def.dash_speed
-	return move_input.limit_length(1.0) * def.move_speed
+	return move_input.limit_length(1.0) * def.move_speed * speed_scale

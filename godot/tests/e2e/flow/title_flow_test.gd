@@ -64,6 +64,8 @@ func _corridor() -> RaidLevel:
 func _open() -> TitleScreen:
 	_main = auto_free(MAIN.instantiate())
 	_main.write_run_log = false
+	# Straight into the raid: the entry has its own flow tests (Stage 6).
+	_main.play_entry = false
 	_main.store = _store
 	_main.make_raid = _corridor
 	_runner = scene_runner(_main)

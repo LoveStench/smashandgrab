@@ -117,3 +117,26 @@ func test_flow_refused_move_emits_nothing() -> void:
 	_flow.enter_mothership()
 	_flow.pod_launched()
 	assert_array(_seen).is_empty()
+
+
+## Stage 6: LAUNCH goes through the entry, then the raid.
+func test_flow_launch_through_entry_goes_to_the_entry() -> void:
+	_flow.start(false)
+	assert_bool(_flow.launch(true)).is_true()
+	assert_int(_flow.state).is_equal(GameFlow.State.ENTRY)
+
+
+func test_flow_entry_finished_starts_the_raid() -> void:
+	_flow.start(false)
+	_flow.launch(true)
+	assert_bool(_flow.entry_finished()).is_true()
+	assert_int(_flow.state).is_equal(GameFlow.State.RAID)
+	assert_array(_seen).is_equal(
+		[GameFlow.State.MOTHERSHIP, GameFlow.State.ENTRY, GameFlow.State.RAID],
+	)
+
+
+func test_flow_entry_finished_refused_outside_the_entry() -> void:
+	_in_raid()
+	assert_bool(_flow.entry_finished()).is_false()
+	assert_int(_flow.state).is_equal(GameFlow.State.RAID)

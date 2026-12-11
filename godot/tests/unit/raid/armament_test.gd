@@ -193,3 +193,15 @@ func test_try_fire_in_cooldown_leaves_last_fired_alone() -> void:
 	arms.last_fired = null
 	arms.try_fire()
 	assert_object(arms.last_fired).is_null()
+
+
+## Stage 6: the fire-rate buff shortens every cooldown.
+func test_armament_fire_rate_scale_fires_faster() -> void:
+	var arms: Armament = _armament(100)
+	arms.fire_rate_scale = 2.0
+	var shots: int = 0
+	for i: int in 60:
+		if arms.try_fire() != null:
+			shots += 1
+		arms.tick(1.0 / 60.0)
+	assert_int(shots).is_between(19, 21)

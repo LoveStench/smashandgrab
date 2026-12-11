@@ -60,6 +60,8 @@ func _start(armed: bool, invulnerable: bool = true) -> void:
 	Session.profile = profile
 	_main = auto_free(MAIN.instantiate())
 	_main.start_at_title = false
+	# Straight into the raid: the entry has its own flow tests (Stage 6).
+	_main.play_entry = false
 	_main.write_run_log = false
 	_main.store = SaveStore.new(_root, GameData.catalog())
 	_main.make_raid = _corridor.bind(invulnerable)

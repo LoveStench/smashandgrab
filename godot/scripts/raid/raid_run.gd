@@ -117,4 +117,7 @@ func log_row(
 		"supplies_bits": "",
 		"refund_bits": "",
 		"slot": "",
+		# Filled in by Main (Stage 6): played, skipped or none; the buffs held.
+		"entry": "",
+		"buffs": "",
 	}

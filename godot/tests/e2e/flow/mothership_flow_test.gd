@@ -75,6 +75,8 @@ func _start(profile: Profile = null, invulnerable: bool = false) -> MothershipSc
 	Session.use_profile(profile if profile != null else _profile(0, false))
 	_main = auto_free(MAIN.instantiate())
 	_main.start_at_title = false
+	# Straight into the raid: the entry has its own flow tests (Stage 6).
+	_main.play_entry = false
 	_main.write_run_log = false
 	_main.store = _store
 	_main.make_raid = _raid.bind(invulnerable)

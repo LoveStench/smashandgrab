@@ -287,3 +287,14 @@ func test_clear_hits_empties_the_blasts() -> void:
 		0
 	)
 	assert_int(sim.blast_player_damage.size() + sim.blast_container_damage.size()).is_equal(0)
+
+
+## Stage 6: the damage buff scales every player shot.
+func test_projectile_sim_damage_scale_raises_shot_damage() -> void:
+	var sim := ProjectileSim.new(4)
+	sim.damage_scale = 1.5
+	_swarm.spawn(Vector2(160, 100))
+	_swarm.reindex()
+	sim.fire(Vector2(100, 100), Vector2.RIGHT, TestDefs.weapon({ "damage": 4.0 }), 0)
+	_run(sim, 10)
+	assert_float(_swarm.health[0]).is_equal(14.0)
