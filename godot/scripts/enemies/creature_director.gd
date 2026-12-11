@@ -53,7 +53,7 @@ func before_swarm(delta: float, player_pos: Vector2, threat: ThreatMeter) -> voi
 	for k: int in range(first_new, packs.alerts.size()):
 		var at: Vector2 = packs.alerts[k]
 		NestBehaviour.wake_within(_swarm, at, _raid_def.pack_alert_radius)
-	nests.step(_swarm, delta, player_pos, _raid_def.agro_radius, threat.value, _type_of)
+	nests.step(_swarm, delta, player_pos, _raid_def.agro_radius, threat.value, _type_of, _grid)
 
 
 ## Ranged, lasso and howler behaviour. Returns the lasso's pull on the player.

@@ -32,6 +32,7 @@ func tick(
 	player_pos: Vector2,
 	screen: Rect2,
 	threat: ThreatMeter,
+	field: FlowField = null,
 ) -> int:
 	if def.hunter_quiet_seconds <= 0.0 or threat.is_angered():
 		_quiet = 0.0
@@ -48,7 +49,7 @@ func tick(
 	if _quiet < def.hunter_quiet_seconds:
 		return 0
 	_quiet = 0.0
-	return _send(swarm, player_pos, screen, group_size(threat.value))
+	return _send(swarm, player_pos, screen, group_size(threat.value), field)
 
 
 ## Hunters per call at this threat (0-100).
@@ -73,8 +74,15 @@ func _awake_near(swarm: SwarmSim, player_pos: Vector2) -> bool:
 
 
 ## Wakes the `amount` nearest movable sleepers that are off screen and within
-## hunter_max_distance. Returns how many woke.
-func _send(swarm: SwarmSim, player_pos: Vector2, screen: Rect2, amount: int) -> int:
+## hunter_max_distance of the player, walking (by `field`, so never one
+## walled off; straight distance without a built field). Returns how many woke.
+func _send(
+	swarm: SwarmSim,
+	player_pos: Vector2,
+	screen: Rect2,
+	amount: int,
+	field: FlowField,
+) -> int:
 	var picks: Array[Vector2] = []
 	var max_sq: float = def.hunter_max_distance * def.hunter_max_distance
 	for i: int in swarm.count:
@@ -84,8 +92,14 @@ func _send(swarm: SwarmSim, player_pos: Vector2, screen: Rect2, amount: int) -> 
 		if d.move_speed <= 0.0 or d.behaviour == "nest":
 			continue
 		var dist: float = swarm.positions[i].distance_squared_to(player_pos)
-		if dist <= max_sq:
-			picks.append(Vector2(dist, i))
+		if dist > max_sq:
+			continue
+		if field != null and field.target_cell.x >= 0:
+			var walk: float = field.path_pixels(swarm.positions[i])
+			if walk > def.hunter_max_distance:
+				continue
+			dist = walk * walk
+		picks.append(Vector2(dist, i))
 	picks.sort()
 	var sent: int = mini(amount, picks.size())
 	for k: int in sent:

@@ -296,3 +296,45 @@ func test_raid_haul_item_value_leaves_bits_out() -> void:
 func test_raid_haul_item_value_of_bits_only_is_zero() -> void:
 	_loot.haul.add_bits(25)
 	assert_int(_loot.haul.item_value(_loot.catalog)).is_equal(0)
+
+# Draft 29: blueprints are prismatic and never dupes.
+
+
+func _blueprint_table() -> RaidLoot:
+	return _with_table(
+		{
+			"rarity_low": { "common": 1.0, "prismatic": 1000.0 },
+			"rarity_high": { "common": 1.0, "prismatic": 1000.0 },
+			"entries": [
+				{ "item": "rifle_blueprint", "weight": 1.0, "min": 1.0, "max": 1.0 },
+				{ "item": "scrap_plating", "weight": 1.0, "min": 1.0, "max": 1.0 },
+			],
+		}
+	)
+
+
+func test_raid_loot_blueprint_drops_once_per_raid() -> void:
+	var loot: RaidLoot = _blueprint_table()
+	var blueprints: int = 0
+	for k: int in 20:
+		blueprints += loot.drop_from("t", SPOT, 50.0).count_of("rifle_blueprint")
+	assert_int(blueprints).is_equal(1)
+
+
+func test_raid_loot_blueprint_in_stash_never_drops() -> void:
+	var loot: RaidLoot = _blueprint_table()
+	var stash := Stash.new()
+	var kept: Array[PodSlot] = [PodSlot.make(1, "rifle_blueprint", 1)]
+	stash.store(kept)
+	loot.exclude_owned(stash)
+	for k: int in 20:
+		assert_int(loot.drop_from("t", SPOT, 50.0).count_of("rifle_blueprint")).is_equal(0)
+
+
+func test_raid_loot_other_stash_items_still_drop() -> void:
+	var loot: RaidLoot = _blueprint_table()
+	var stash := Stash.new()
+	var kept: Array[PodSlot] = [PodSlot.make(1, "scrap_plating", 1)]
+	stash.store(kept)
+	loot.exclude_owned(stash)
+	assert_int(loot.drop_from("t", SPOT, 50.0).count_of("rifle_blueprint")).is_equal(1)

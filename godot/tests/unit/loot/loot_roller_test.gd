@@ -144,3 +144,25 @@ func test_roller_real_nest_always_gives_uncommon_or_better() -> void:
 		for id: String in drop.ids:
 			best = maxi(best, catalog.item(id).tier)
 		assert_int(best).is_greater_equal(Rarity.UNCOMMON)
+
+# Draft 29: an excluded item (an owned blueprint) never rolls; its tier
+# falls to the next one down.
+
+
+func test_roller_excluded_item_never_rolls() -> void:
+	var roller := LootRoller.new(_catalog, 3)
+	roller.excluded["r"] = true
+	var table: LootTableDef = _table(
+		{ "rarity_low": { "rare": 1.0 }, "rarity_high": { "rare": 1.0 } }
+	)
+	for k: int in 200:
+		assert_int(roller.roll(table, 50.0).count_of("r")).is_equal(0)
+
+
+func test_roller_excluded_tier_falls_to_the_next_down() -> void:
+	var roller := LootRoller.new(_catalog, 4)
+	roller.excluded["r"] = true
+	var table: LootTableDef = _table(
+		{ "rarity_low": { "rare": 1.0 }, "rarity_high": { "rare": 1.0 } }
+	)
+	assert_int(roller.roll(table, 50.0).count_of("c")).is_greater(0)

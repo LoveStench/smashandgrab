@@ -2,7 +2,7 @@
 	"id": "shotgun_blueprint",
 	"name": "Shotgun blueprint",
 	"kind": "blueprint",
-	"rarity": "epic",
+	"rarity": "prismatic",
 	"stack": 1,
 	"recycle_bits": 25,
 	"uses": [

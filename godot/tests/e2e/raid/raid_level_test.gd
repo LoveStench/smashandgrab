@@ -336,7 +336,7 @@ func test_raid_level_shotgun_fires_a_spray_of_pellets() -> void:
 func test_raid_level_gunfire_wakes_sleeper_past_agro_range() -> void:
 	await _start(CORRIDOR)
 	_level.player.position = _cell(3, 2)
-	var far: int = _level.spawn_enemy(_cell(21, 4), "swarmer", false)
+	var far: int = _level.spawn_enemy(_cell(20, 3), "swarmer", false)
 	var gap: float = _level.player.position.distance_to(_level.swarm.positions[far])
 	assert_float(gap).is_greater(_level.raid_def.agro_radius)
 	assert_float(gap).is_less(_level.player.armament.primary.noise)

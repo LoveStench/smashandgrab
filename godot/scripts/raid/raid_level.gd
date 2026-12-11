@@ -434,6 +434,7 @@ func _container_defs() -> Dictionary:
 
 func _setup_loot() -> void:
 	loot = RaidLoot.new(GameData.catalog(), GameData.loot_rules(), rng_seed)
+	loot.exclude_owned(Session.stash)
 	kit = RaidKit.new(GameData.kit(), player.state.def)
 	consumables = kit.consumables
 	player.kit = kit
@@ -656,7 +657,7 @@ func _step_enemies(delta: float) -> void:
 		player.position = GridMover.move_player(grid, player.position, pull, radius)
 	swarm.noise_radius = _gunfire_noise()
 	_hurt(swarm.step(delta, grid, fields.ground, player.position, radius, fields.air), "swarm")
-	hunters.tick(delta, swarm, player.position, _screen_rect(), run.threat)
+	hunters.tick(delta, swarm, player.position, _screen_rect(), run.threat, fields.ground)
 	_apply_bashes()
 	profiler.lap("sim_swarm")
 	_hurt(shots.step(delta, grid, player.position, radius), "spitter")

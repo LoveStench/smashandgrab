@@ -67,8 +67,8 @@ var agro_radius: float = INF
 ## it instead. The raid sets it to the fired weapon's noise each tick.
 var noise_radius: float = 0.0
 ## Wake chains (Draft 28): an enemy that wakes wakes the sleepers within
-## chain_radius of where it woke, chain_delay seconds later, so a fight spreads
-## to the rooms round it. 0 = off.
+## chain_radius of where it woke that it can see (Draft 29: not through
+## walls), chain_delay seconds later, so a fight spreads. 0 = off.
 var chain_radius: float = 0.0
 var chain_delay: float = 0.3
 ## Off-screen half rate (perf): when on, enemies outside this rect (pixels;
@@ -291,7 +291,7 @@ func step(
 	reindex()
 	_tick += 1
 	var dealt: float = 0.0
-	_spread_wakes(delta)
+	_spread_wakes(delta, grid)
 	var wake_radius: float = maxf(agro_radius, noise_radius)
 	var agro_sq: float = wake_radius * wake_radius
 	var flyer_field: FlowField = air_field if air_field != null else field
@@ -300,6 +300,9 @@ func step(
 			continue
 		if awake[i] == 0:
 			if positions[i].distance_squared_to(player_pos) > agro_sq:
+				continue
+			var heard_by: FlowField = flyer_field if _air[i] == 1 else field
+			if not _within_walk(positions[i], heard_by, wake_radius):
 				continue
 			_wake(i)
 		var half: bool = half_rate_outside and not full_rate_rect.has_point(positions[i])
@@ -333,6 +336,16 @@ func _wake(i: int) -> void:
 			_chain_due.append(chain_delay)
 
 
+## Agro and gunfire noise go by walking distance, not through walls (Draft
+## 29, owner: "it feels weird when things get aggroed through walls"). An
+## unbuilt field (unit tests that never aim one) falls back to straight
+## distance, already checked by the caller.
+func _within_walk(pos: Vector2, field: FlowField, radius: float) -> bool:
+	if field == null or field.target_cell.x < 0:
+		return true
+	return field.path_pixels(pos) <= radius
+
+
 ## Wakes enemy i without starting a wake chain (hunters, Draft 29).
 func wake_alone(i: int) -> void:
 	if i >= 0 and i < count and awake[i] == 0:
@@ -355,7 +368,7 @@ func chain_pending() -> int:
 
 ## Counts down the wake chain; each due entry (up to CHAIN_PER_STEP a step)
 ## wakes the sleepers within chain_radius of it, which queue their own.
-func _spread_wakes(delta: float) -> void:
+func _spread_wakes(delta: float, grid: RoomGrid) -> void:
 	if _chain_at.is_empty():
 		return
 	var due := PackedVector2Array()
@@ -374,7 +387,8 @@ func _spread_wakes(delta: float) -> void:
 		buckets.query(at, chain_radius, _near)
 		for j: int in _near:
 			if j < count and awake[j] == 0 and positions[j].distance_squared_to(at) <= radius_sq:
-				_wake(j)
+				if grid.line_clear(at, positions[j]):
+					_wake(j)
 
 
 ## Rebuilds the bucket index from current positions. step() does this itself;

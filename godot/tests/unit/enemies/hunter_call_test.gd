@@ -136,3 +136,28 @@ func test_hunters_come_again_after_another_quiet_spell() -> void:
 	var call := HunterCall.new(def)
 	assert_int(_run(call, swarm, 2.5)).is_equal(2)
 	assert_int(_run(call, swarm, 2.5)).is_equal(2)
+
+
+func test_hunters_never_send_a_walled_off_sleeper() -> void:
+	var grid := RoomGrid.from_rows(
+		PackedStringArray(
+			[
+				"####################",
+				"#.......#..........#",
+				"#.......#..........#",
+				"#.......#..........#",
+				"####################",
+			]
+		)
+	)
+	var swarm := SwarmSim.new(TestDefs.enemy(), 8, grid.size_pixels())
+	var player: Vector2 = RoomGrid.cell_center(Vector2i(2, 2))
+	swarm.spawn(RoomGrid.cell_center(Vector2i(14, 2)), 0, false)
+	var field := FlowField.new(grid)
+	field.build(Vector2i(2, 2))
+	var call := HunterCall.new(_def())
+	var sent: int = 0
+	for i: int in 180:
+		swarm.reindex()
+		sent += call.tick(1.0 / 60.0, swarm, player, Rect2(0, 0, 100, 100), _threat(), field)
+	assert_int(sent).is_equal(0)

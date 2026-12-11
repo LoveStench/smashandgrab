@@ -96,16 +96,27 @@ func direction_at(world: Vector2) -> Vector2:
 
 
 ## Heading for an enemy at `world` chasing `chase_to`: straight at it within
-## `direct_cells` steps of the target cell or where the field has no route
-## (outside the box), otherwise along the field.
+## `direct_cells` steps of the target cell or outside the box (no field
+## there; it closes in until the box covers it), otherwise along the field.
+## Inside the box with no route (walled off) it waits: zero. It used to head
+## straight in and pile up against the wall (Stage 4 playtest bug).
 func heading(world: Vector2, chase_to: Vector2, direct_cells: int) -> Vector2:
 	var cell: Vector2i = RoomGrid.world_to_cell(world)
 	if not _grid.in_bounds(cell):
 		return Vector2.ZERO
 	var d: int = _distance[cell.y * _width + cell.x]
-	if d <= direct_cells or d == UNREACHABLE:
+	if d == UNREACHABLE:
+		return Vector2.ZERO if box.has_point(cell) else world.direction_to(chase_to)
+	if d <= direct_cells:
 		return world.direction_to(chase_to)
 	return direction_at(world)
+
+
+## Walking distance in pixels from `world` to the target, or INF where the
+## field has no route (walls in between) or outside the box.
+func path_pixels(world: Vector2) -> float:
+	var d: int = distance(RoomGrid.world_to_cell(world))
+	return INF if d == UNREACHABLE else d * RoomGrid.TILE
 
 
 func _box_around(target: Vector2i) -> Rect2i:

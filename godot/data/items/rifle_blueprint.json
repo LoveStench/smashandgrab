@@ -2,7 +2,7 @@
 	"id": "rifle_blueprint",
 	"name": "Rifle blueprint",
 	"kind": "blueprint",
-	"rarity": "epic",
+	"rarity": "prismatic",
 	"stack": 1,
 	"recycle_bits": 25,
 	"uses": [

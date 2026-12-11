@@ -638,3 +638,56 @@ func test_awake_count_counts_only_awake() -> void:
 	swarm.spawn(Vector2(140, 100), 0, false)
 	swarm.spawn(Vector2(180, 100), 0, true)
 	assert_int(swarm.awake_count()).is_equal(2)
+
+# Draft 29: no waking through walls.
+
+
+func _walled() -> RoomGrid:
+	return RoomGrid.from_rows(
+		PackedStringArray(
+			[
+				"####################",
+				"#........#.........#",
+				"#........#.........#",
+				"#........#.........#",
+				"####################",
+			]
+		)
+	)
+
+
+func test_agro_does_not_reach_through_a_wall() -> void:
+	var grid: RoomGrid = _walled()
+	var field := FlowField.new(grid)
+	field.build(Vector2i(7, 2))
+	var swarm := SwarmSim.new(TestDefs.enemy(), 4, grid.size_pixels())
+	swarm.agro_radius = 300.0
+	swarm.spawn(RoomGrid.cell_center(Vector2i(12, 2)), 0, false)
+	for t: int in 10:
+		swarm.step(1.0 / 60.0, grid, field, RoomGrid.cell_center(Vector2i(7, 2)), 9.0)
+	assert_int(swarm.awake[0]).is_equal(0)
+
+
+func test_agro_by_walking_distance_wakes_in_the_open() -> void:
+	var grid: RoomGrid = _walled()
+	var field := FlowField.new(grid)
+	field.build(Vector2i(2, 2))
+	var swarm := SwarmSim.new(TestDefs.enemy(), 4, grid.size_pixels())
+	swarm.agro_radius = 300.0
+	swarm.spawn(RoomGrid.cell_center(Vector2i(7, 2)), 0, false)
+	swarm.step(1.0 / 60.0, grid, field, RoomGrid.cell_center(Vector2i(2, 2)), 9.0)
+	assert_int(swarm.awake[0]).is_equal(1)
+
+
+func test_wake_chain_does_not_cross_a_wall() -> void:
+	var grid: RoomGrid = _walled()
+	var swarm := SwarmSim.new(TestDefs.enemy(), 4, grid.size_pixels())
+	swarm.agro_radius = 1.0
+	swarm.chain_radius = 200.0
+	swarm.chain_delay = 0.0
+	swarm.spawn(RoomGrid.cell_center(Vector2i(8, 2)), 0, false)
+	swarm.spawn(RoomGrid.cell_center(Vector2i(11, 2)), 0, false)
+	swarm.damage(0, 1.0)
+	for t: int in 30:
+		swarm.step(1.0 / 60.0, grid, FlowField.new(grid), Vector2(-999, -999), 9.0)
+	assert_int(swarm.awake[1]).is_equal(0)

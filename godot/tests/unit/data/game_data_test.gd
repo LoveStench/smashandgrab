@@ -119,3 +119,19 @@ func test_game_data_feel_has_damage_feedback() -> void:
 
 func test_game_data_horde_cap_within_swarm_budget() -> void:
 	assert_int(GameData.raid().horde_max_awake).is_between(1, 300)
+
+
+## Draft 29: every blueprint is prismatic, so they are the rarest drops.
+func test_game_data_blueprints_are_prismatic() -> void:
+	for id: String in ["rifle_blueprint", "smg_blueprint", "shotgun_blueprint"]:
+		assert_int(GameData.catalog().item(id).tier).override_failure_message(id).is_equal(
+			Rarity.PRISMATIC
+		)
+
+
+func test_game_data_prismatic_rolls_are_under_two_percent() -> void:
+	for id: String in ["small_creature", "medium_creature", "brute", "nest", "crate", "locker"]:
+		var table: LootTableDef = GameData.catalog().table(id)
+		assert_float(LootRoller.share_at_least(table, 100.0, Rarity.PRISMATIC)) \
+				.override_failure_message(id) \
+				.is_less(0.02)

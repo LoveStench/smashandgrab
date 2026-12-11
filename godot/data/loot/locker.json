@@ -9,13 +9,15 @@
 		"common": 55,
 		"uncommon": 33,
 		"rare": 10,
-		"epic": 2
+		"epic": 2,
+		"prismatic": 0.3
 	},
 	"rarity_high": {
 		"common": 25,
 		"uncommon": 40,
 		"rare": 26,
-		"epic": 9
+		"epic": 9,
+		"prismatic": 1.5
 	},
 	"entries": [
 		{
