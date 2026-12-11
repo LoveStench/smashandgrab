@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage 5 step 4 plan: the title screen</title>
+<meta name="claude:search" content="Plan for step 4 of the mothership stage: a title screen with three save slots (continue, new game, delete), damaged and newer-build slots, the last run lost notice, and a licences screen, with a clickable mockup.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: build plan in the house style of the Stage 5 plans.
+   IDEA: step 4 is where saving starts for real: the game opens on three slots and remembers you between sessions.
+   PICTURE: a clickable 960x540 title mockup with its four states (slots, delete confirm, damaged slot, last run lost).
+   COLOUR and TYPE: as the other plans. */
+:root{color-scheme:light dark;--bg:light-dark(#f2f1ec,#141519);--panel:light-dark(#ffffff,#1c1e24);--ink:light-dark(#17181c,#ebe7de);--mute:light-dark(#585a62,#a29e95);--line:light-dark(#d8d6ce,#30333c);--rec:light-dark(#08775d,#35d6a9);--ask:light-dark(#b3124f,#ff6b9a);--soft:light-dark(#e8e7e1,#22252c)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Saira Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:10px}h3{font-size:20px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:74ch}
+ul{margin:0 0 12px;padding-left:20px;max-width:74ch}li{margin-bottom:4px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.hero{background:#101116;color:#ebe7de}
+.hero .lede{font-size:18px;max-width:72ch;color:#cfcac0;margin-top:12px}.hero .lede b{color:#fff}
+.small{font-size:13px;color:var(--mute)}.hero .small{color:#a29e95}
+.chip{display:inline-block;font-size:13px;padding:1px 8px;border-radius:99px;border:1px solid currentColor;white-space:nowrap;vertical-align:middle}
+.ask{color:var(--ask)}.rec{color:var(--rec)}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px);display:flex;gap:6px 18px;flex-wrap:wrap;font-size:15px}
+.nav a{color:var(--ink);text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}
+.nav a:hover,.nav a:focus-visible{border-color:var(--rec)}
+@media(max-width:900px){.nav{position:static}}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+code{font:500 14px "IBM Plex Mono",monospace}
+.dec{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px;margin:0 0 14px}
+.dec legend{padding:0 4px;font-weight:600}.dec .why{color:var(--mute);font-size:15px}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opt{position:relative;display:block;border:1px solid var(--line);border-radius:6px;padding:12px 12px 12px 40px;cursor:pointer;min-height:44px;background:var(--bg)}
+.opt input{position:absolute;left:13px;top:15px;width:18px;height:18px;accent-color:var(--rec)}
+.opt:has(input:checked){border-color:var(--rec);box-shadow:inset 0 0 0 1px var(--rec)}
+.opt:has(input:focus-visible){outline:2px solid var(--rec);outline-offset:2px}
+.opt b{display:block}.opt span{font-size:14px;color:var(--mute)}
+.note{display:block;width:100%;margin-top:8px;font:14px "IBM Plex Sans",sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+button{font:600 15px "IBM Plex Sans",sans-serif;min-height:40px;padding:0 16px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.big{border-color:var(--rec);background:var(--rec);color:var(--bg)}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px;overflow-x:auto;font-size:13px;white-space:pre}
+pre.ans{white-space:pre-wrap}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--line);max-width:none}
+.steps li::before{counter-increment:s;content:counter(s);font:700 26px "Saira Condensed",sans-serif;color:var(--mute);grid-row:span 3}
+.steps .meta{font-size:14px;color:var(--mute)}.steps .perf{color:var(--ask);font-weight:600;font-size:14px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}
+.loop{display:flex;flex-wrap:wrap;align-items:stretch;gap:0;margin:18px 0 8px}
+.node{background:#1c1e24;border:1px solid #30333c;border-radius:8px;padding:10px 12px;color:#ebe7de;min-width:120px;flex:1 1 120px}
+.node b{display:block;font-family:"Saira Condensed",sans-serif;font-size:20px}
+.node span{font-size:13px;color:#a29e95}
+.node.new{border-color:#35d6a9}
+.arrow{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:0 6px;color:#a29e95;font-size:12px;min-width:46px;text-align:center}
+.arrow i{font-style:normal;font-size:20px;color:#ebe7de}
+.save{display:inline-block;background:#ffb04a;color:#101116;border-radius:4px;padding:0 5px;font:600 11px "IBM Plex Mono",monospace}
+.flow{display:grid;grid-template-columns:150px repeat(4,minmax(0,1fr));gap:8px;align-items:stretch;margin:14px 0}
+.flow .lab{font:700 18px "Saira Condensed",sans-serif;align-self:center}
+.flow .cell{background:#1c1e24;border:1px solid #30333c;border-radius:8px;padding:8px 10px;color:#ebe7de;font-size:14px}
+.flow .cell b{display:block;font:700 16px "Saira Condensed",sans-serif}
+.flow .cell span{color:#a29e95;font-size:13px}
+.flow .cell.gone{border-color:#ff6b9a}.flow .cell.home{border-color:#35d6a9}
+.flow .head{font-size:13px;color:var(--mute);font-weight:600;align-self:end}
+@media(max-width:820px){.flow{grid-template-columns:1fr}.flow .head{display:none}}
+.mocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:16px}
+.scr{aspect-ratio:16/9;position:relative;background:#0b0d12;color:#d9d4c8;font:500 13px/1.35 "IBM Plex Mono",monospace;overflow:hidden;border:1px solid var(--line);border-radius:6px}
+.scr .game{position:absolute;inset:0;background:radial-gradient(circle at 40% 55%,#3a2a2e 0 6%,transparent 7%),radial-gradient(circle at 62% 40%,#3a2a2e 0 4%,transparent 5%),repeating-linear-gradient(90deg,#1a1d24 0 31px,#15171d 31px 32px),#15171d;filter:saturate(.4) brightness(.55)}
+.scr .dim{position:absolute;inset:0;background:rgba(5,6,9,.6)}
+.scr .panel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#12141a;border:2px solid #ebe7de;padding:16px 22px;text-align:center;min-width:52%}
+.scr .panel h4{margin:0 0 10px;font:700 26px "Saira Condensed",sans-serif;letter-spacing:.06em;color:#ebe7de}
+.scr .btn{display:block;margin:6px auto;border:2px solid #30333c;color:#d9d4c8;padding:5px 12px;font:700 15px "Saira Condensed",sans-serif;letter-spacing:.06em;width:80%}
+.scr .btn.on{border-color:#35d6a9;color:#35d6a9}
+.scr .btn.bad{border-color:#ff6b9a;color:#ff6b9a}
+.scr .warn{color:#ff8f8f;font-size:12px;margin:2px 0 10px}
+.scr .top{position:absolute;left:0;right:0;top:0;padding:10px 14px;display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid #1d2028}
+.scr .top b{font:700 24px "Saira Condensed",sans-serif;color:#ebe7de}
+.scr .lines{position:absolute;left:14px;right:14px;top:58px;display:grid;gap:6px}
+.scr .line{border:1px solid #262a33;background:#0e1016;padding:6px 10px;display:flex;justify-content:space-between}
+.scr .grid{position:absolute;left:14px;top:136px;display:grid;grid-template-columns:repeat(8,32px);gap:4px}
+.scr .grid i{width:32px;height:32px;border:2px solid #30333c;display:block}
+.scr .grid i.q{border-color:#ffd23f}.scr .grid i.r{border-color:#4a8cff}.scr .grid i.u{border-color:#4fc46a}.scr .grid i.c{border-color:#8c8f96}
+.cap{font-size:13px;color:var(--mute);margin-top:6px}
+.mockctl{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 0}
+.mock{max-width:960px;margin:0 auto}
+.t{aspect-ratio:16/9;position:relative;background:#0b0d12;color:#d9d4c8;font:500 13px/1.35 "IBM Plex Mono",monospace;overflow:hidden;border:1px solid var(--line);border-radius:6px;container-type:inline-size}
+.t .stars{position:absolute;inset:0;background:radial-gradient(1px 1px at 12% 20%,#8c8f96,transparent),radial-gradient(1px 1px at 72% 12%,#8c8f96,transparent),radial-gradient(1px 1px at 40% 70%,#6f6c66,transparent),radial-gradient(1px 1px at 88% 64%,#8c8f96,transparent),radial-gradient(2px 2px at 30% 40%,#a29e95,transparent),radial-gradient(1px 1px at 58% 88%,#6f6c66,transparent),#07080b}
+.t .logo{position:absolute;left:0;right:0;top:6%;text-align:center;font:700 6.2cqw/1 "Saira Condensed",sans-serif;letter-spacing:.12em;color:#ebe7de}
+.t .sub{position:absolute;left:0;right:0;top:17%;text-align:center;font-size:1.4cqw;color:#6f6c66}
+.t .cards{position:absolute;left:5%;right:5%;top:26%;display:grid;grid-template-columns:repeat(3,1fr);gap:2.2cqw}
+.t .card{border:2px solid #262a33;background:#0e1016;padding:1.4cqw;min-height:22cqw;font-size:1.35cqw}
+.t .card.on{border-color:#35d6a9}.t .card.bad{border-color:#ff6b9a}
+.t .card h5{margin:0 0 .8cqw;font:700 2.2cqw "Saira Condensed",sans-serif;letter-spacing:.06em;color:#ebe7de}
+.t .card .r{display:flex;justify-content:space-between;border-bottom:1px solid #1d2028;padding:.35cqw 0}
+.t .card .m{color:#6f6c66}
+.t .card .btns{margin-top:1.2cqw;display:flex;gap:.8cqw;flex-wrap:wrap}
+.t .b{border:2px solid #30333c;padding:.4cqw 1cqw;font:700 1.5cqw "Saira Condensed",sans-serif;letter-spacing:.06em;color:#d9d4c8}
+.t .b.on{border-color:#35d6a9;color:#35d6a9}.t .b.bad{border-color:#ff6b9a;color:#ff6b9a}
+.t .foot{position:absolute;left:5%;right:5%;bottom:5%;display:flex;justify-content:space-between;color:#6f6c66;font-size:1.3cqw}
+.t .dim{position:absolute;inset:0;background:rgba(5,6,9,.62)}
+.t .modal{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:50%;background:#12141a;border:2px solid #ebe7de;padding:2cqw;text-align:center;font-size:1.4cqw}
+.t .modal h4{margin:0 0 1cqw;font:700 2.8cqw "Saira Condensed",sans-serif;letter-spacing:.06em;color:#ebe7de}
+.t .modal .w{color:#ff8f8f;margin-bottom:1.4cqw}
+.t .modal .b{display:inline-block;margin:.4cqw}
+.mockctl{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0;justify-content:center}
+.mockctl button[aria-pressed="true"]{border-color:var(--rec);color:var(--rec)}
+</style>
+</head>
+<body>
+
+<header class="band hero"><div class="wrap">
+<p class="small">smashandgrab · build plan · 2026-12-11 · Stage 5, step 4 of 7 · branch <code>stage/05-mothership</code></p>
+<h1>Step 4: the title screen</h1>
+<p class="lede">Step 4 is where <b>saving starts for real</b>. The game opens on three save slots. Continue one, start a new game in an empty one, or delete one. From then on the launch and result writes from step 3 go to disk, and closing the game mid-raid really does cost you the run.</p>
+<p class="lede">The file format, atomic writes and recovery are done (step 1). This step is the screen, the slot states, and the moments when the player sees a rule: <b>a damaged slot</b>, <b>a save from a newer build</b>, and <b>"Last run lost"</b> after closing during a raid.</p>
+<p class="small">The Stage 5 plan already decided this step's scope (three slot cards, new, continue, delete with a confirm, damaged slot, Last run lost, cues <code>ui_select</code> and <code>run_lost</code>). Five details are open: they are the calls below.</p>
+</div></header>
+
+<nav class="nav" aria-label="Sections"><a href="#mock">Mockup</a><a href="#states">Slot states</a><a href="#builds">What it builds</a><a href="#push">Pushback</a><a href="#decide">Your calls</a><a href="#build">Commits</a><a href="#tests">Tests and perf</a></nav>
+
+<section class="band" id="mock"><div class="wrap">
+<h2>Mockup: the title screen</h2>
+<p>960x540, placeholder UI in the style of the pod screen and the pause menu. The look-and-feel pass comes later (§12). Use the buttons below it to see each state.</p>
+<div class="mock"><div class="t" id="title" aria-label="Title screen mockup"></div></div>
+<div class="mockctl" role="group" aria-label="Mockup state">
+ <button type="button" data-v="slots" aria-pressed="true">Three slots</button>
+ <button type="button" data-v="del" aria-pressed="false">Delete confirm</button>
+ <button type="button" data-v="damaged" aria-pressed="false">New game on a damaged slot</button>
+ <button type="button" data-v="lost" aria-pressed="false">Last run lost</button>
+</div>
+<p class="small" style="text-align:center">Keys: Left and Right (or 1-3) pick a slot, Up and Down pick its button, Enter confirms, Del deletes, Esc backs out of a dialog. Everything is clickable too.</p>
+</div></section>
+
+<section class="band" id="states" style="background:var(--soft)"><div class="wrap">
+<h2>Slot states</h2>
+<table><thead><tr><th>State</th><th>Card shows</th><th>Buttons</th></tr></thead><tbody>
+<tr><td><b>Empty</b></td><td>"Empty"</td><td>NEW GAME (no confirm: there's nothing to lose)</td></tr>
+<tr><td><b>Saved</b></td><td>Bit pool, stash used, your gun (or "freebie kit"), runs and extractions, last played (call D1)</td><td>CONTINUE, DELETE (with a confirm that names what goes)</td></tr>
+<tr><td><b>Saved, run lost</b></td><td>As saved, with a red "Last run lost" line until you continue</td><td>CONTINUE shows the notice first (call D4)</td></tr>
+<tr><td><b>Damaged</b></td><td>"Damaged save": the main file, the backup and any temp file all failed to read. The files are left as they are.</td><td>NEW GAME HERE (with a confirm), DELETE (call D2)</td></tr>
+<tr><td><b>From a newer build</b></td><td>"Saved by a newer version": a version this build can't read. It isn't damaged, so it's never touched by default.</td><td>None by default (call D2)</td></tr>
+</tbody></table>
+<p class="small">Continuing a slot whose run flag is on settles the loss first (<code>Profile.settle_lost_run</code>: died +1, lost_at_close +1, flag off) and writes the slot straight away, so the notice can't show twice.</p>
+</div></section>
+
+<section class="band" id="builds"><div class="wrap">
+<h2>What step 4 builds</h2>
+<div class="cols">
+<div class="card"><h3>Title screen</h3><ul>
+<li><code>title_screen.tscn</code> and <code>TitleScreen</code>: three slot cards, keyboard and mouse, the delete and new-game confirms, and the Last run lost notice. QUIT closes the game.</li>
+<li><code>SlotSummary</code> (pure): a slot's state and card lines, read through <code>SaveStore</code>. Unit tested with fixtures for every state.</li>
+<li>The game opens on the title; <code>GameFlow.start(true)</code>. Esc on the mothership stand-in (the hulk picker) returns to the title.</li>
+<li>New game: <code>Profile.new_game</code> with the active quests from the level content, written at once, then the mothership.</li>
+</ul></div>
+<div class="card"><h3>Saving for real</h3><ul>
+<li>Session's profile now comes from a slot, so step 3's S2 and S3 writes go to disk. A dev session with no slot still never writes. Tests and probes build the raid directly and never touch real saves.</li>
+<li>The hulk offer survives a reload: the offer counter moves when you <b>choose</b> a hulk, not when the offer is made, so quitting at the picker shows the same three hulks again (as the Stage 5 plan promised).</li>
+<li>The save records which gun went out with a run (call D4), so "Last run lost" can name it.</li>
+</ul></div>
+<div class="card"><h3>Licences (call D5)</h3><ul>
+<li>CLAUDE.md asks for a <b>Licences</b> button on the main menu and the credits screen, showing every credit and licence, generated from <code>assets/manifest.csv</code> so it can't drift. The title is the first main menu, and there's no such screen yet.</li>
+<li>Recommended: a scrolling list built from the manifest rows and the texts in <code>assets/licenses/</code>, packed into exports, with a test that every non-in-house row appears.</li>
+</ul></div>
+</div>
+</div></section>
+
+<section class="band" id="push" style="background:var(--soft)"><div class="wrap">
+<h2>Pushback and risks</h2>
+<div class="cols">
+<div class="card"><h3>Playtesting gets real stakes</h3><p>From this step on, closing the game during a raid loses the run, and your dev playthroughs persist. To start fresh, delete the slot. The tests keep using scratch folders, never <code>user://saves</code>.</p></div>
+<div class="card"><h3>A newer save must never be overwritten by accident</h3><p>If you run an older build against saves from a newer one (switching between the two PCs, say), the old build can't read them. The safe default is to show them and not let you touch them (D2).</p></div>
+<div class="card"><h3>The save gains a small "run" section</h3><p>Naming the lost gun needs the run's gun in the file alongside the flag (D4). It's an addition to version 1, which hasn't shipped, so no upgrade step is needed. It sits in the run section, never in <code>items</code>, because the gun has already left your items at launch.</p></div>
+<div class="card"><h3>Opening on a title adds a step</h3><p>Every playtest now starts with picking a slot. Enter on the title continues the last slot played (it starts highlighted), so it's one key press.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="decide"><div class="wrap">
+<h2>Your calls</h2>
+<p>Each recommended option starts out selected. <span class="chip ask">§10</span> marks the ones that touch save data. Add a note if you want, then press <b>Copy answers</b> and paste the text back to me.</p>
+<div id="decs"></div>
+<button type="button" class="big" id="copy">Copy answers</button> <span class="small" id="copied" role="status"></span>
+<pre class="ans" id="out" aria-label="Your answers"></pre>
+</div></section>
+
+<section class="band" id="build" style="background:var(--soft)"><div class="wrap">
+<h2>Commits</h2>
+<ol class="steps">
+ <li><b>Slot summaries and the run section</b><span class="meta"><code>SlotSummary</code>, the save's run section (gun and freebie at S2, cleared at S3), the offer counter fix, and <code>SaveStore</code> helpers (summaries of all three slots in one pass). Unit tests with fixtures.</span><span class="perf">perf: reading three full slots on the title, p95 under 30 ms (once, on open)</span></li>
+ <li><b>Title screen</b><span class="meta"><code>title_screen.tscn</code>, keyboard and mouse, the confirms, the notice, QUIT. <code>Main</code> opens on the title, Esc on the picker goes back to it. e2e and screenshots of every state at 1080p and 1440p.</span></li>
+ <li><b>Licences screen</b> (if D5 is yes)<span class="meta">Generated from the manifest and <code>assets/licenses/</code>; a button on the title; a test that every free asset row is listed and matches the README credits.</span></li>
+ <li><b>Close the step</b><span class="meta">The art bible (title, slot cards, licences) and changelog; all tests, probes and screenshots; and the export, now that the game opens on a menu.</span></li>
+</ol>
+</div></section>
+
+<section class="band" id="tests"><div class="wrap">
+<h2>Tests and performance</h2>
+<table><thead><tr><th>Test</th><th>Checks</th></tr></thead><tbody>
+<tr><td><code>slot_summary_*</code></td><td>Each state (empty, saved, run lost, damaged, newer build) gives the right card lines and buttons; a backup-loaded slot still reads as saved.</td></tr>
+<tr><td><code>title_new_game_*</code></td><td>NEW GAME on an empty slot writes a new game (empty stash, 0 bits, freebie, quests active) and opens the mothership. On a damaged slot it needs the confirm, and cancelling leaves the files byte-identical.</td></tr>
+<tr><td><code>title_continue_*</code></td><td>Continue loads that slot's profile into the session. With the run flag on it shows the notice (naming the gun), counts the loss once, writes, and a second continue shows no notice.</td></tr>
+<tr><td><code>title_delete_*</code></td><td>Delete needs the confirm, removes only that slot (the others stay byte-identical), and the card becomes empty.</td></tr>
+<tr><td><code>title_newer_build_untouched</code></td><td>A newer-version slot offers no button (D2), and nothing in the title can write to it.</td></tr>
+<tr><td><code>offer_survives_reload</code></td><td>Quit at the picker, continue: the same three hulks. Choose one: the next offer is new.</td></tr>
+<tr><td>e2e <code>flow_full_loop_*</code></td><td>Through <code>Main</code> with a scratch save folder: new game, launch, extract, LAUNCH, back to the title, continue: the stash and gun persist. Launch, "close" (drop everything), reopen: Last run lost, and the gun is gone.</td></tr>
+<tr><td>Licences</td><td>Every manifest row that isn't in-house is listed with its author, licence and link, and matches the README credits.</td></tr>
+<tr><td>Cues</td><td><code>ui_select</code> on moves and picks, <code>kit_deny</code> on refused picks, and <code>run_lost</code> with the notice.</td></tr>
+<tr><td>Screenshots</td><td>The title (three states of slot), each confirm, the notice and the licences screen, at 1080p and 1440p. I'll look at every image.</td></tr>
+</tbody></table>
+<h3 style="margin-top:22px">Performance</h3>
+<p>Nothing runs per frame. The title reads three slots once when it opens. With full stashes that's three decodes, so I'll add a probe for it (budget 30 ms p95). The raid is unchanged, so its probes are only rerun at the step's close.</p>
+</div></section>
+
+<script>
+const decs=[
+ {id:'D1',q:'What a saved slot card shows',why:'The Stage 5 plan said bits, stash, runs and last played. Room for about five short lines.',o:[
+  ['Bit pool, stash used, your gun (or "freebie kit"), runs and extractions, last played','Enough to tell slots apart at a glance and see what is at stake. Recommended.'],
+  ['The plan\'s four: bits, stash, runs, last played','Simpler, but your gun is the thing a run risks.'],
+  ['As the first option, plus the quest status ("flight recorder: active")','More to read; useful once there are several quests.']]},
+ {id:'D2',hard:true,q:'Damaged and newer-build slots',why:'§10: nothing is overwritten silently. A damaged slot can\'t be read at all; a newer one can be read by a newer build.',o:[
+  ['Damaged: NEW GAME HERE or DELETE, each behind a confirm. Newer build: no buttons, left alone','The newer save stays safe for the newer build. Recommended.'],
+  ['Both: NEW GAME HERE or DELETE, behind a confirm','Lets you clear a slot written by the other PC\'s newer build, at the risk of losing it.'],
+  ['Damaged: DELETE only (then NEW GAME on the empty slot). Newer: left alone','One more step, but the same safety.']]},
+ {id:'D3',q:'The delete confirm',why:'Deleting a slot is the one action here that can\'t be undone (the backup goes too).',o:[
+  ['A dialog naming what goes ("Delete slot 1? 1,240 bits, 34 stash slots, RIFLE. This can\'t be undone."), focus on CANCEL','Clear, and a stray Enter cancels. Recommended.'],
+  ['Hold DELETE for 1.5 seconds','No dialog, hard to do by accident, but less clear about what goes.'],
+  ['Type the slot number to confirm','Safest, but heavy for a game menu.']]},
+ {id:'D4',hard:true,q:'What "Last run lost" says',why:'The run flag alone can\'t say what was lost: the gun has already left the items at launch.',o:[
+  ['Name the gun: the save keeps a small run section (gun and freebie) set at launch and cleared at the result','"Last run lost: the game closed during a raid. Your RIFLE and supplies are gone." Recommended.'],
+  ['Generic: "Your last run was lost: the game closed during a raid."','No save change, but less clear.'],
+  ['Name the gun and the supplies paid','Slightly more data in the run section; more to read.']]},
+ {id:'D5',q:'The Licences screen',why:'CLAUDE.md requires it on the main menu, generated from the manifest. The title is the first main menu.',o:[
+  ['Build it in this step: a LICENCES button on the title and a scrolling list from the manifest and assets/licenses/','The rule is met as soon as a main menu exists. Recommended.'],
+  ['Leave it for the Stage 5 close','The same work, later; the title ships without it for one step.'],
+  ['Leave it for a release pass','Breaks the CLAUDE.md rule until then.']]},
+];
+const answers={},notes={};
+const box=document.getElementById('decs');
+for(const d of decs){answers[d.id]=d.o[0][0];notes[d.id]='';const f=document.createElement('fieldset');f.className='dec';
+ f.innerHTML=`<legend>${d.id} ${d.q} ${d.hard?'<span class="chip ask">§10</span>':''}</legend><div class="why">${d.why}</div><div class="opts">${d.o.map((o,i)=>`<label class="opt"><input type="radio" name="${d.id}" value="${o[0].replace(/"/g,'&quot;')}" ${i===0?'checked':''}><b>${o[0]}</b><span>${o[1]}</span></label>`).join('')}</div><input class="note" type="text" placeholder="Note (optional)" aria-label="Note for ${d.id}">`;
+ f.addEventListener('change',e=>{if(e.target.type==='radio')answers[d.id]=e.target.value;write()});
+ f.querySelector('.note').addEventListener('input',e=>{notes[d.id]=e.target.value;write()});
+ box.appendChild(f)}
+function write(){document.getElementById('out').textContent='Stage 5 step 4 answers:\n'+decs.map(d=>`${d.id} ${d.q}: ${answers[d.id]}${notes[d.id]?' (note: '+notes[d.id]+')':''}`).join('\n')}
+write();
+document.getElementById('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(document.getElementById('out').textContent);document.getElementById('copied').textContent='Copied'}catch(err){document.getElementById('copied').textContent='Select the text below and copy it'}});
+
+const base=(lost,damagedNote)=>`<div class="stars"></div><div class="logo">SMASH AND GRAB</div><div class="sub">working title · placeholder screen</div>
+<div class="cards">
+ <div class="card on"><h5>SLOT 1</h5>
+  <div class="r"><span>Bit pool</span><span style="color:#c9a7ff">1,240</span></div>
+  <div class="r"><span>Stash</span><span>34 / 60</span></div>
+  <div class="r"><span>Gun</span><span style="color:#4a8cff">RIFLE</span></div>
+  <div class="r"><span>Runs</span><span>12 · home 9</span></div>
+  <div class="r m"><span>Last played</span><span>today 20:14</span></div>
+  ${lost?'<div style="color:#ff8f8f;margin-top:.6cqw">Last run lost</div>':''}
+  <div class="btns"><span class="b on">CONTINUE</span><span class="b">DELETE</span></div></div>
+ <div class="card"><h5>SLOT 2</h5><div class="m" style="margin:3cqw 0;text-align:center">Empty</div>
+  <div class="btns" style="justify-content:center"><span class="b">NEW GAME</span></div></div>
+ <div class="card bad"><h5>SLOT 3</h5><div style="color:#ff8f8f;margin:1.4cqw 0 .6cqw">Damaged save</div>
+  <div class="m">The save, its backup and its temp file all failed to read. ${damagedNote}</div>
+  <div class="btns"><span class="b">NEW GAME HERE</span><span class="b">DELETE</span></div></div>
+</div>
+<div class="foot"><span>← → slot · ↑ ↓ button · Enter · Del delete</span><span><span class="b">LICENCES</span> &nbsp;<span class="b">QUIT</span></span></div>`;
+const views={
+ slots:base(true,'Nothing has been changed.'),
+ del:base(false,'')+`<div class="dim"></div><div class="modal"><h4>DELETE SLOT 1?</h4><div class="w">1,240 bits, 34 stash slots and your RIFLE.<br>This can't be undone.</div><span class="b bad">DELETE</span><span class="b on">&gt; CANCEL [Esc]</span></div>`,
+ damaged:base(false,'')+`<div class="dim"></div><div class="modal"><h4>NEW GAME IN SLOT 3?</h4><div class="w">The damaged save is replaced and can't be recovered.</div><span class="b bad">NEW GAME</span><span class="b on">&gt; CANCEL [Esc]</span></div>`,
+ lost:base(true,'')+`<div class="dim"></div><div class="modal"><h4>LAST RUN LOST</h4><div class="w">The game closed during a raid.<br>Your RIFLE and its supplies are gone.</div><div class="m" style="margin-bottom:1cqw">Counted as a death.</div><span class="b on">&gt; CONTINUE [Enter]</span></div>`};
+const t=document.getElementById('title');
+function show(v){t.innerHTML=views[v];document.querySelectorAll('.mockctl button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
+document.querySelectorAll('.mockctl button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.v)));
+show('slots');
+</script>
+</body>
+</html>
