@@ -18,6 +18,11 @@ const SCHEMA := {
 	"horde_spawn_rate": { "type": TYPE_FLOAT, "min": 0.0, "max": 60.0 },
 	"horde_ramp_seconds": { "type": TYPE_FLOAT, "min": 1.0, "max": 120.0 },
 	"horde_max_rate": { "type": TYPE_FLOAT, "min": 0.0, "max": 120.0 },
+	"threat_quiet_seconds": { "type": TYPE_FLOAT, "min": 0.0, "max": 60.0 },
+	"threat_drain_per_second": { "type": TYPE_FLOAT, "min": 0.0, "max": 20.0 },
+	"threat_angered_drain_per_second": { "type": TYPE_FLOAT, "min": 0.0, "max": 20.0 },
+	"wake_chain_radius": { "type": TYPE_FLOAT, "min": 0.0, "max": 640.0 },
+	"wake_chain_delay": { "type": TYPE_FLOAT, "min": 0.0, "max": 5.0 },
 	"oxygen_seconds": { "type": TYPE_FLOAT, "min": 10.0, "max": 3600.0 },
 	"oxygen_low_seconds": { "type": TYPE_FLOAT, "min": 0.0, "max": 600.0 },
 	"oxygen_damage_per_second": { "type": TYPE_FLOAT, "min": 0.0, "max": 100.0 },
@@ -57,6 +62,16 @@ var threat_kill_scale: float = 1.0
 var horde_spawn_rate: float = 2.0
 var horde_ramp_seconds: float = 15.0
 var horde_max_rate: float = 24.0
+## Draft 28: seconds with no threat added before the meter drains, and the
+## drain per second then; an angered horde drains at its own rate whatever
+## you kill and calms back at the hulk's base threat. 0 = no draining.
+var threat_quiet_seconds: float = 4.0
+var threat_drain_per_second: float = 0.0
+var threat_angered_drain_per_second: float = 0.0
+## Draft 28: an enemy that wakes wakes the sleepers within this radius
+## (pixels) after the delay, so a fight spreads to the rooms round it. 0 = off.
+var wake_chain_radius: float = 0.0
+var wake_chain_delay: float = 0.3
 var oxygen_seconds: float = 360.0
 var oxygen_low_seconds: float = 60.0
 var oxygen_damage_per_second: float = 4.0

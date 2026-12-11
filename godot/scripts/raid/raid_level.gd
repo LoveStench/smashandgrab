@@ -195,6 +195,7 @@ func _ready() -> void:
 	grid = layout.grid
 	_paint_floor()
 	_build_sims()
+	_wire_swarm()
 	_container_view.setup(containers)
 	_connect_player()
 	player.setup(GameData.player(), layout.player_start, rng_seed)
@@ -607,6 +608,8 @@ func _tick_bulkheads() -> void:
 
 func _step_enemies(delta: float) -> void:
 	swarm.agro_radius = raid_def.agro_radius * run.agro_scale()
+	swarm.chain_radius = raid_def.wake_chain_radius
+	swarm.chain_delay = raid_def.wake_chain_delay
 	swarm.half_rate_outside = true
 	swarm.full_rate_rect = _screen_rect().grow(FULL_RATE_MARGIN)
 	var radius: float = player.state.def.radius
@@ -623,12 +626,39 @@ func _step_enemies(delta: float) -> void:
 	profiler.lap("sim_behaviours")
 	if pull != Vector2.ZERO and not player.state.is_dead():
 		player.position = GridMover.move_player(grid, player.position, pull, radius)
+	swarm.noise_radius = _gunfire_noise()
 	_hurt(swarm.step(delta, grid, fields.ground, player.position, radius, fields.air), "swarm")
-	for k: int in swarm.bash_cells.size():
-		bulkheads.damage(bulkheads.index_at(swarm.bash_cells[k]), swarm.bash_damage[k])
+	_apply_bashes()
 	profiler.lap("sim_swarm")
 	_hurt(shots.step(delta, grid, player.position, radius), "spitter")
 	profiler.lap("sim_enemy_shots")
+
+
+## Bulkhead bashes and container smashes from this step, then cleared (each
+## lands once; the bash list once went uncleared and every bash repeated).
+func _apply_bashes() -> void:
+	for k: int in swarm.bash_cells.size():
+		bulkheads.damage(bulkheads.index_at(swarm.bash_cells[k]), swarm.bash_damage[k])
+	swarm.bash_cells.clear()
+	swarm.bash_damage.clear()
+	for k: int in swarm.smash_cells.size():
+		containers.damage(containers.index_at(swarm.smash_cells[k]), swarm.smash_damage[k])
+	swarm.smash_cells.clear()
+	swarm.smash_damage.clear()
+
+
+## The noise of the shot fired since the last tick (Draft 28), or 0.
+func _gunfire_noise() -> float:
+	var fired: WeaponDef = player.armament.last_fired
+	player.armament.last_fired = null
+	return fired.noise if fired != null else 0.0
+
+
+## Brutes smash intact containers (Draft 28).
+func _wire_swarm() -> void:
+	swarm.smashable = func(cell: Vector2i) -> bool:
+		var k: int = containers.index_at(cell)
+		return k >= 0 and not containers.is_broken(k)
 
 
 func _hurt(amount: float, cause: String) -> void:
@@ -803,6 +833,10 @@ func _emit_raid_cues() -> void:
 		run.threat.just_angered = false
 		CueBus.play(&"horde_angered", player.position)
 		_hud.set_angered(true)
+	if run.threat.just_calmed:
+		run.threat.just_calmed = false
+		CueBus.play(&"horde_calmed", player.position)
+		_hud.set_angered(false)
 	if run.oxygen.just_low:
 		run.oxygen.just_low = false
 		CueBus.play(&"oxygen_low", player.position)

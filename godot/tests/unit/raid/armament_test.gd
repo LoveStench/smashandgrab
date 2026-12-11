@@ -178,3 +178,18 @@ func test_armament_zero_cap_is_never_full_and_unlimited() -> void:
 	armament.add_ammo(5000)
 	assert_int(armament.ammo).is_equal(5010)
 	assert_bool(armament.is_full()).is_false()
+
+
+func test_try_fire_records_last_fired_for_noise() -> void:
+	var arms: Armament = _armament(5)
+	assert_object(arms.last_fired).is_null()
+	arms.try_fire()
+	assert_str(arms.last_fired.id).is_equal("main")
+
+
+func test_try_fire_in_cooldown_leaves_last_fired_alone() -> void:
+	var arms: Armament = _armament(5)
+	arms.try_fire()
+	arms.last_fired = null
+	arms.try_fire()
+	assert_object(arms.last_fired).is_null()

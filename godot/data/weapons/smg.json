@@ -11,5 +11,6 @@
 	"shot_radius": 2,
 	"punch": 0.7,
 	"ammo_per_shot": 1,
-	"fire_cue": "smg_shot"
+	"fire_cue": "smg_shot",
+	"noise": 560
 }

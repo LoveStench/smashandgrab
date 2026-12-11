@@ -91,3 +91,20 @@ func test_game_data_player_starts_within_the_ammo_cap() -> void:
 	var def: PlayerDef = GameData.player()
 	assert_int(def.ammo_cap).is_greater(0)
 	assert_int(def.starting_ammo).is_less_equal(def.ammo_cap)
+
+
+func test_game_data_every_gun_is_louder_than_agro() -> void:
+	for id: String in ["rifle", "smg", "shotgun", "revolver"]:
+		assert_float(GameData.weapon(id).noise).is_greater(GameData.raid().agro_radius)
+
+
+func test_game_data_brute_smashes_containers_swarmer_does_not() -> void:
+	assert_float(GameData.enemy("brute").container_bash).is_greater(0.0)
+	assert_float(GameData.enemy("swarmer").container_bash).is_equal(0.0)
+
+
+func test_game_data_raid_drains_threat_faster_when_angered() -> void:
+	var raid: RaidDef = GameData.raid()
+	assert_float(raid.threat_drain_per_second).is_greater(0.0)
+	assert_float(raid.threat_angered_drain_per_second).is_greater(raid.threat_drain_per_second)
+	assert_float(raid.wake_chain_radius).is_greater(0.0)

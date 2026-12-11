@@ -186,6 +186,8 @@ func _recipes() -> Dictionary:
 				_mix(_sweep(1.6, 70, 140, 0.9), _sweep(1.6, 105, 200, 0.9)),
 				_squelch(1.6, 0.8, 0.3, 6.0),
 			),
+		"horde_calmed": func() -> PackedFloat32Array:
+			return _mix(_sweep(1.2, 160, 60, 0.8), _whoosh(1.2, 0.5, 0.25)),
 		"oxygen_low": func() -> PackedFloat32Array:
 			return _concat(
 				[

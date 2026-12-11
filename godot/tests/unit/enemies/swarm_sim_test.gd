@@ -518,3 +518,115 @@ func test_half_rate_off_screen_enemy_still_routes_round_a_wall() -> void:
 	swarm.spawn(RoomGrid.cell_center(Vector2i(3, 2)))
 	TestDefs.run_swarm(swarm, grid, field, player, 480)
 	assert_float(swarm.positions[0].distance_to(player)).is_less(40.0)
+
+# Draft 28: wake chains, gunfire noise and brutes smashing containers.
+
+
+func _chained() -> SwarmSim:
+	var swarm: SwarmSim = _swarm()
+	swarm.agro_radius = 10.0
+	swarm.chain_radius = 160.0
+	swarm.chain_delay = 0.3
+	return swarm
+
+
+func test_wake_chain_wakes_near_sleeper_after_delay() -> void:
+	var swarm: SwarmSim = _chained()
+	swarm.spawn(Vector2(100, 200), 0, false)
+	swarm.spawn(Vector2(220, 200), 0, false)
+	swarm.damage(0, 1.0)
+	TestDefs.run_swarm(swarm, _grid, _field, Vector2(-999, -999), 10)
+	assert_int(swarm.awake[1]).is_equal(0)
+	TestDefs.run_swarm(swarm, _grid, _field, Vector2(-999, -999), 15)
+	assert_int(swarm.awake[1]).is_equal(1)
+
+
+func test_wake_chain_skips_sleeper_beyond_radius() -> void:
+	var swarm: SwarmSim = _chained()
+	swarm.spawn(Vector2(100, 200), 0, false)
+	swarm.spawn(Vector2(400, 200), 0, false)
+	swarm.damage(0, 1.0)
+	TestDefs.run_swarm(swarm, _grid, _field, Vector2(-999, -999), 60)
+	assert_int(swarm.awake[1]).is_equal(0)
+	assert_int(swarm.chain_pending()).is_equal(0)
+
+
+func test_wake_chain_spreads_link_by_link() -> void:
+	var swarm: SwarmSim = _chained()
+	for x: int in [100, 240, 380, 520]:
+		swarm.spawn(Vector2(x, 200), 0, false)
+	swarm.damage(0, 1.0)
+	TestDefs.run_swarm(swarm, _grid, _field, Vector2(-999, -999), 90)
+	for i: int in 4:
+		assert_int(swarm.awake[i]).is_equal(1)
+
+
+func test_wake_chain_off_at_zero_radius() -> void:
+	var swarm: SwarmSim = _chained()
+	swarm.chain_radius = 0.0
+	swarm.spawn(Vector2(100, 200), 0, false)
+	swarm.spawn(Vector2(140, 200), 0, false)
+	swarm.damage(0, 1.0)
+	TestDefs.run_swarm(swarm, _grid, _field, Vector2(-999, -999), 60)
+	assert_int(swarm.awake[1]).is_equal(0)
+	assert_int(swarm.chain_pending()).is_equal(0)
+
+
+func test_gunfire_noise_wakes_sleeper_beyond_agro() -> void:
+	var swarm: SwarmSim = _swarm()
+	swarm.agro_radius = 50.0
+	swarm.noise_radius = 500.0
+	swarm.spawn(Vector2(100, 200), 0, false)
+	TestDefs.run_swarm(swarm, _grid, _field, Vector2(500, 200), 1)
+	assert_int(swarm.awake[0]).is_equal(1)
+
+
+func test_no_gunfire_noise_leaves_sleeper_beyond_agro() -> void:
+	var swarm: SwarmSim = _swarm()
+	swarm.agro_radius = 50.0
+	swarm.noise_radius = 0.0
+	swarm.spawn(Vector2(100, 200), 0, false)
+	TestDefs.run_swarm(swarm, _grid, _field, Vector2(500, 200), 5)
+	assert_int(swarm.awake[0]).is_equal(0)
+
+
+const CRATE := Vector2i(5, 2)
+
+
+func _crate_grid() -> RoomGrid:
+	return RoomGrid.from_rows(
+		PackedStringArray(["##########", "#........#", "#....#...#", "#........#", "##########"]),
+	)
+
+
+func _smash_step(overrides: Dictionary, is_crate: bool = true) -> SwarmSim:
+	var grid: RoomGrid = _crate_grid()
+	var swarm := SwarmSim.new(TestDefs.enemy(overrides), 4, grid.size_pixels())
+	swarm.smashable = func(cell: Vector2i) -> bool:
+		return is_crate and cell == CRATE
+	swarm.spawn(RoomGrid.cell_center(Vector2i(4, 2)))
+	swarm.step(1.0 / 60.0, grid, FlowField.new(grid), Vector2(-999, -999), 9.0)
+	return swarm
+
+
+func test_container_bash_enemy_smashes_touching_crate() -> void:
+	var swarm: SwarmSim = _smash_step(
+		{ "radius": 12.0, "container_bash": 4.0, "contact_damage": 5.0 }
+	)
+	assert_array(swarm.smash_cells).contains_exactly([CRATE])
+	assert_float(swarm.smash_damage[0]).is_equal(20.0)
+
+
+func test_enemy_without_container_bash_never_smashes() -> void:
+	var swarm: SwarmSim = _smash_step({ "radius": 12.0 })
+	assert_array(swarm.smash_cells).is_empty()
+
+
+func test_container_bash_ignores_plain_walls() -> void:
+	var swarm: SwarmSim = _smash_step({ "radius": 12.0, "container_bash": 4.0 }, false)
+	assert_array(swarm.smash_cells).is_empty()
+
+
+func test_container_bash_needs_to_touch_the_crate() -> void:
+	var swarm: SwarmSim = _smash_step({ "radius": 4.0, "container_bash": 4.0 })
+	assert_array(swarm.smash_cells).is_empty()

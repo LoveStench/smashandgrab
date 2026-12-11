@@ -11,5 +11,6 @@
 	"shot_radius": 6,
 	"punch": 4,
 	"ammo_per_shot": 0,
-	"fire_cue": "revolver_shot"
+	"fire_cue": "revolver_shot",
+	"noise": 720
 }

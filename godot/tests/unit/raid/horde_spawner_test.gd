@@ -50,3 +50,15 @@ func test_pick_cell_with_no_room_off_screen_returns_inf() -> void:
 	field.build(Vector2i(5, 5))
 	var at: Vector2 = HordeSpawner.new(_def(), 1).pick_cell(grid, field, Rect2i(0, 0, 10, 10))
 	assert_bool(at == Vector2.INF).is_true()
+
+
+func test_reset_restarts_the_ramp() -> void:
+	var horde := HordeSpawner.new(_def(), 1)
+	for i: int in 120:
+		horde.tick(0.25)
+	horde.reset()
+	assert_float(horde.elapsed).is_equal(0.0)
+	var total: int = 0
+	for i: int in 60:
+		total += horde.tick(1.0 / 60.0)
+	assert_int(total).is_between(2, 3)

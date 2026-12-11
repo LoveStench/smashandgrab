@@ -20,6 +20,7 @@ const SCHEMA := {
 	"threat": { "type": TYPE_FLOAT, "min": 0.0, "max": 100.0 },
 	"gibs": { "type": TYPE_INT, "min": 0.0, "max": 8.0 },
 	"bulkhead_bash": { "type": TYPE_FLOAT, "min": 0.0, "max": 10.0 },
+	"container_bash": { "type": TYPE_FLOAT, "min": 0.0, "max": 10.0, "optional": true },
 	"attack_range": { "type": TYPE_FLOAT, "min": 0.0, "max": 640.0, "optional": true },
 	"shot_speed": { "type": TYPE_FLOAT, "min": 0.0, "max": 900.0, "optional": true },
 	"shot_damage": { "type": TYPE_FLOAT, "min": 0.0, "max": 200.0, "optional": true },
@@ -74,6 +75,9 @@ var threat: float = 0.0
 var gibs: int = 0
 ## Damage to a closed bulkhead per contact attack, as a multiple of contact_damage.
 var bulkhead_bash: float = 1.0
+## Damage to a container it touches per contact attack, as a multiple of
+## contact_damage; 0 = never (Draft 28: brutes smash the crates they stick on).
+var container_bash: float = 0.0
 ## After a contact bite lands, the creature hops this far back from the
 ## player (pixels, 0 = stays on), then comes again after its cooldown.
 var bite_recoil: float = 0.0

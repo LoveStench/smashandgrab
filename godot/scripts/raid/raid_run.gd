@@ -42,11 +42,20 @@ func on_kill(enemy: EnemyDef) -> void:
 	threat.add(enemy.threat * def.threat_kill_scale)
 
 
-## Advances the clock, pods and oxygen. Returns oxygen damage for this tick.
+## Advances the clock, threat, pods and oxygen. Returns oxygen damage for
+## this tick. A horde that calms starts its ramp again next time.
 func tick(delta: float, player_pos: Vector2) -> float:
 	if is_over():
 		return 0.0
 	seconds += delta
+	# Copied each tick so F3 edits to the raid data apply at once.
+	threat.quiet_seconds = def.threat_quiet_seconds
+	threat.drain_rate = def.threat_drain_per_second
+	threat.angered_drain_rate = def.threat_angered_drain_per_second
+	var was_angered: bool = threat.is_angered()
+	threat.tick(delta)
+	if was_angered and not threat.is_angered():
+		horde.reset()
 	pods.tick(delta, player_pos)
 	if pods.launched >= 0:
 		outcome = "extracted"

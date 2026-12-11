@@ -172,3 +172,19 @@ func test_containers_view_drops_broken_one() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	assert_int(_level.container_view().drawn_count()).is_equal(2)
+
+
+## Draft 28: brutes stuck on crates smash them; other creatures never do.
+func test_containers_brute_smashes_crate_it_touches() -> void:
+	await _start()
+	_level.spawn_enemy(RoomGrid.cell_center(Vector2i(9, 2)), "brute", true)
+	await _ticks(90)
+	assert_bool(_level.containers.is_broken(_index(GAP))).is_true()
+	assert_array(_cues).contains([&"container_break", &"loot_burst"])
+
+
+func test_containers_swarmer_pressed_on_crate_never_smashes_it() -> void:
+	await _start()
+	_level.spawn_enemy(RoomGrid.cell_center(Vector2i(9, 2)), "swarmer", true)
+	await _ticks(120)
+	assert_float(_level.containers.hp[_index(GAP)]).is_equal(40.0)

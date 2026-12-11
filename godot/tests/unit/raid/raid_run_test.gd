@@ -74,3 +74,32 @@ func test_tick_after_outcome_deals_no_oxygen_damage() -> void:
 	run.oxygen.seconds_left = 0.0
 	run.died("swarm")
 	assert_float(run.tick(1.0, Vector2.ZERO)).is_equal(0.0)
+
+
+func _draining_run() -> RaidRun:
+	var run: RaidRun = _run()
+	run.def.threat_quiet_seconds = 1.0
+	run.def.threat_drain_per_second = 2.0
+	run.def.threat_angered_drain_per_second = 10.0
+	var pods: Array[Vector2] = [POD]
+	return RaidRun.new(run.def, pods, 1)
+
+
+func test_tick_drains_threat_when_quiet() -> void:
+	var run: RaidRun = _draining_run()
+	run.threat.add(5.0)
+	for i: int in 180:
+		run.tick(1.0 / 60.0, Vector2(-999, -999))
+	assert_float(run.threat.value).is_between(80.9, 81.1)
+
+
+func test_horde_stops_and_ramp_resets_once_calmed() -> void:
+	var run: RaidRun = _draining_run()
+	run.threat.add(20.0)
+	run.horde_due(10.0)
+	assert_float(run.horde.elapsed).is_greater(0.0)
+	for i: int in 130:
+		run.tick(1.0 / 60.0, Vector2(-999, -999))
+	assert_bool(run.threat.is_angered()).is_false()
+	assert_float(run.horde.elapsed).is_equal(0.0)
+	assert_int(run.horde_due(5.0)).is_equal(0)

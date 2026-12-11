@@ -4,7 +4,8 @@ extends RefCounted
 ## creature type shares the arrays (a type id per enemy, its EnemyDef by
 ## type), so mixed crowds share one spatial hash. Walkers follow the ground
 ## field; flyers the air field and do not jostle walkers. Sleeping enemies
-## stay put until the player comes within agro_radius or they are hurt; once
+## stay put until the player comes within agro_radius (or noise_radius while
+## the player fires) or they are hurt, or a wake chain reaches them; once
 ## awake they chase until they die (sticky).
 ## Movement: shared flow field + decaying knockback, then overlap correction
 ## against neighbours (positional, so crowd density stays bounded and the
@@ -29,6 +30,8 @@ const DIRECT_CHASE_CELLS := 1
 const FRESH_HEADING_RANGE := RoomGrid.TILE * 2.0
 ## How far past its body an enemy feels for a closed bulkhead to bash (pixels).
 const BASH_PROBE := 6.0
+## Wake chain entries handled per step (perf: one bucket query each).
+const CHAIN_PER_STEP := 24
 ## A bite recoil (EnemyDef.bite_recoil) takes this long.
 const BITE_RECOIL_TIME := 0.18
 
@@ -60,6 +63,14 @@ var idle_targets := PackedVector2Array()
 var idle_timers := PackedFloat32Array()
 ## Sleepers wake within this distance of the player.
 var agro_radius: float = INF
+## Gunfire noise (Draft 28): while above agro_radius, sleepers wake within
+## it instead. The raid sets it to the fired weapon's noise each tick.
+var noise_radius: float = 0.0
+## Wake chains (Draft 28): an enemy that wakes wakes the sleepers within
+## chain_radius of where it woke, chain_delay seconds later, so a fight spreads
+## to the rooms round it. 0 = off.
+var chain_radius: float = 0.0
+var chain_delay: float = 0.3
 ## Off-screen half rate (perf): when on, enemies outside this rect (pixels;
 ## the raid sets the screen plus a margin each tick) are stepped every
 ## second tick with twice the delta. Nothing the player sees changes.
@@ -77,6 +88,17 @@ var ability_flags := PackedByteArray()
 ## Closed bulkhead cells bashed this step and the damage dealt (caller clears).
 var bash_cells: Array[Vector2i] = []
 var bash_damage := PackedFloat32Array()
+## Container cells smashed this step by enemies with container_bash, and
+## the damage dealt (caller resolves and clears).
+var smash_cells: Array[Vector2i] = []
+var smash_damage := PackedFloat32Array()
+## Takes a cell, true if it holds an intact container (the raid sets it;
+## unset, nothing is smashed).
+var smashable: Callable
+
+var _chain_at := PackedVector2Array()
+var _chain_due := PackedFloat32Array()
+var _near := PackedInt32Array()
 
 var _defs: Array[EnemyDef] = []
 var _members := SwarmMembers.new()
@@ -232,6 +254,10 @@ func clear() -> void:
 	woke.clear()
 	bash_cells.clear()
 	bash_damage.clear()
+	smash_cells.clear()
+	smash_damage.clear()
+	_chain_at.clear()
+	_chain_due.clear()
 
 
 ## Returns true if this hit killed the enemy. `direction` is the way the hit
@@ -265,7 +291,9 @@ func step(
 	reindex()
 	_tick += 1
 	var dealt: float = 0.0
-	var agro_sq: float = agro_radius * agro_radius
+	_spread_wakes(delta)
+	var wake_radius: float = maxf(agro_radius, noise_radius)
+	var agro_sq: float = wake_radius * wake_radius
 	var flyer_field: FlowField = air_field if air_field != null else field
 	for i: int in count:
 		if _anchored[i] == 1:
@@ -300,6 +328,38 @@ func _wake(i: int) -> void:
 	if awake[i] == 0:
 		awake[i] = 1
 		woke.append(positions[i])
+		if chain_radius > 0.0:
+			_chain_at.append(positions[i])
+			_chain_due.append(chain_delay)
+
+
+## Wake chain entries waiting to spread (tests and debug).
+func chain_pending() -> int:
+	return _chain_at.size()
+
+
+## Counts down the wake chain; each due entry (up to CHAIN_PER_STEP a step)
+## wakes the sleepers within chain_radius of it, which queue their own.
+func _spread_wakes(delta: float) -> void:
+	if _chain_at.is_empty():
+		return
+	var due := PackedVector2Array()
+	var k: int = 0
+	while k < _chain_at.size():
+		_chain_due[k] -= delta
+		if _chain_due[k] <= 0.0 and due.size() < CHAIN_PER_STEP:
+			due.append(_chain_at[k])
+			_chain_at.remove_at(k)
+			_chain_due.remove_at(k)
+		else:
+			k += 1
+	var radius_sq: float = chain_radius * chain_radius
+	for at: Vector2 in due:
+		_near.clear()
+		buckets.query(at, chain_radius, _near)
+		for j: int in _near:
+			if j < count and awake[j] == 0 and positions[j].distance_squared_to(at) <= radius_sq:
+				_wake(j)
 
 
 ## Rebuilds the bucket index from current positions. step() does this itself;
@@ -409,7 +469,9 @@ func _keep_off_player(
 
 
 ## Contact attack on the player when in reach; otherwise, a walker pressing
-## against a closed bulkhead bashes it on the same cooldown.
+## against a closed bulkhead bashes it on the same cooldown, and one with
+## container_bash touching a container smashes it (brutes, Draft 28: they
+## stuck on crates beside their path).
 func _attack_one(i: int, def: EnemyDef, delta: float, in_reach: bool, grid: RoomGrid) -> float:
 	var timer: float = _attack_timer[i]
 	if timer > 0.0:
@@ -432,7 +494,33 @@ func _attack_one(i: int, def: EnemyDef, delta: float, in_reach: bool, grid: Room
 			_attack_timer[i] = def.attack_cooldown
 			bash_cells.append(cell)
 			bash_damage.append(def.contact_damage * def.bulkhead_bash)
+			return 0.0
+	if def.container_bash > 0.0 and smashable.is_valid():
+		var target: Vector2i = _smash_target(positions[i], def.radius + BASH_PROBE, grid)
+		if target.x >= 0:
+			_attack_timer[i] = def.attack_cooldown
+			smash_cells.append(target)
+			smash_damage.append(def.contact_damage * def.container_bash)
 	return 0.0
+
+
+## A container cell within `reach` of `pos`, or (-1, -1).
+func _smash_target(pos: Vector2, reach: float, grid: RoomGrid) -> Vector2i:
+	var lo: Vector2i = RoomGrid.world_to_cell(pos - Vector2(reach, reach))
+	var hi: Vector2i = RoomGrid.world_to_cell(pos + Vector2(reach, reach))
+	for y: int in range(lo.y, hi.y + 1):
+		for x: int in range(lo.x, hi.x + 1):
+			var cell := Vector2i(x, y)
+			if not grid.is_solid(cell) or not smashable.call(cell):
+				continue
+			var box := Rect2(Vector2(cell) * RoomGrid.TILE, Vector2.ONE * RoomGrid.TILE)
+			var nearest := Vector2(
+				clampf(pos.x, box.position.x, box.end.x),
+				clampf(pos.y, box.position.y, box.end.y),
+			)
+			if nearest.distance_squared_to(pos) <= reach * reach:
+				return cell
+	return Vector2i(-1, -1)
 
 
 func _remove_dead() -> void:

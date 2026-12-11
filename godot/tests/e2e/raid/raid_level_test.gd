@@ -82,6 +82,25 @@ func test_raid_level_toggle_bulkhead_closes_then_opens_with_cues() -> void:
 	assert_array(_cues).contains([&"bulkhead_open"])
 
 
+func test_raid_level_bulkhead_bash_lands_once_per_attack() -> void:
+	# Bug (found in the Stage 4 playtest fixes): the bash list was never
+	# cleared, so every bash landed again on every later tick.
+	await _start(CORRIDOR)
+	_level.player.position = _cell(6, 2)
+	await _press("toggle_bulkhead")
+	_level.player.position = _cell(3, 2)
+	_level.spawn_enemy(_cell(10, 2))
+	var full: float = _level.bulkheads.hp[0]
+	for t: int in 240:
+		await _ticks(1)
+		if _level.bulkheads.hp[0] < full:
+			break
+	var after_first: float = _level.bulkheads.hp[0]
+	assert_float(after_first).is_less(full)
+	await _ticks(20)
+	assert_float(_level.bulkheads.hp[0]).is_equal(after_first)
+
+
 func test_raid_level_enemies_bash_closed_bulkhead_until_it_breaks() -> void:
 	await _start(CORRIDOR)
 	_level.player.position = _cell(6, 2)
@@ -304,3 +323,39 @@ func test_raid_level_shotgun_fires_a_spray_of_pellets() -> void:
 	_runner.simulate_action_release("fire")
 	assert_int(_level.projectiles.count).is_equal(_level.player.armament.primary.pellets)
 	assert_array(_cues).contains([&"shotgun_shot"])
+
+
+## Draft 28: gunfire is heard past the agro range, through walls.
+func test_raid_level_gunfire_wakes_sleeper_past_agro_range() -> void:
+	await _start(CORRIDOR)
+	_level.player.position = _cell(3, 2)
+	var far: int = _level.spawn_enemy(_cell(21, 4), "swarmer", false)
+	var gap: float = _level.player.position.distance_to(_level.swarm.positions[far])
+	assert_float(gap).is_greater(_level.raid_def.agro_radius)
+	assert_float(gap).is_less(_level.player.armament.primary.noise)
+	await _ticks(10)
+	assert_int(_level.swarm.awake[far]).is_equal(0)
+	_runner.simulate_mouse_move(
+		_level.player.get_global_transform_with_canvas().origin + Vector2(0, -100)
+	)
+	_runner.simulate_action_press("fire")
+	await _ticks(5)
+	_runner.simulate_action_release("fire")
+	assert_int(_level.swarm.awake[far]).is_equal(1)
+
+
+## Draft 28: an angered horde drains back to base threat, then calms: the
+## cue plays, the banner and vignette go and the horde stops coming.
+func test_raid_level_angered_horde_calms_at_base_threat() -> void:
+	await _start([])
+	_level.run.threat.value = _level.raid_def.threat_angered - 0.01
+	_level.swarm.damage(_level.spawn_enemy(_level.player.position + Vector2(200, 0)), 9999.0)
+	await _ticks(2)
+	assert_bool(_level.hud().banner_visible()).is_true()
+	_level.run.threat.value = _level.run.threat.floor_value + 0.5
+	await _ticks(30)
+	assert_array(_cues).contains([&"horde_calmed"])
+	assert_bool(_level.run.threat.is_angered()).is_false()
+	assert_bool(_level.hud().banner_visible()).is_false()
+	assert_bool(_level.hud().vignette_active()).is_false()
+	assert_int(_level.run.horde_due(5.0)).is_equal(0)
