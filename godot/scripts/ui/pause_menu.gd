@@ -5,7 +5,8 @@ extends Control
 ## then the raid ends as a death with cause "abandoned". Keys: Esc resumes
 ## (or backs out of the confirm), Up and Down move, Enter picks; or click.
 ## Runs while the tree is paused. Placeholder UI (mockup in
-## docs/plans/stage-05-step3-plan.html); cues ui_select and run_lost.
+## docs/plans/stage-05-step3-plan.html); cues ui_select and run_lost. In the
+## entry (`entry`) the second button, GO IN NOW, goes straight to the raid.
 
 signal resumed
 signal quit_confirmed
@@ -26,6 +27,9 @@ var mode: Mode = Mode.PAUSED
 var focus: int = 0
 ## Your gun's name for the confirm ("" with the freebie kit).
 var gun_name: String = ""
+## The entry's pause (Stage 6, D9): the second button goes straight to
+## the raid with the buffs held, with no confirm (nothing is lost).
+var entry: bool = false
 ## Where the cues play (the camera).
 var cue_at := Vector2.ZERO
 
@@ -119,6 +123,10 @@ func _pick(index: int) -> void:
 	if mode == Mode.PAUSED:
 		if index == 0:
 			resume()
+		elif entry:
+			_cue(&"ui_select")
+			_close()
+			quit_confirmed.emit()
 		else:
 			ask_quit()
 	elif index == 0:
@@ -138,9 +146,13 @@ func _show() -> void:
 	if mode == Mode.PAUSED:
 		_title.text = "PAUSED"
 		_note.label_settings.font_color = NOTE
-		_note.text = "Oxygen and the swarm are frozen."
+		_note.text = (
+			"The entry is frozen. GO IN NOW keeps your buffs."
+			if entry
+			else "Oxygen and the swarm are frozen."
+		)
 		_top.text = "RESUME  [Esc]"
-		_bottom.text = "QUIT TO MOTHERSHIP"
+		_bottom.text = "GO IN NOW" if entry else "QUIT TO MOTHERSHIP"
 	else:
 		_title.text = "QUIT THIS RUN?"
 		_note.label_settings.font_color = WARN
@@ -153,8 +165,10 @@ func _show() -> void:
 
 
 func _paint(button: Button, index: int, danger: bool) -> void:
-	var colour: Color = (DANGER if danger else FOCUS) if index == focus else (
-		DANGER if danger else PLAIN
+	var colour: Color = (
+		(DANGER if danger else FOCUS)
+		if index == focus
+		else (DANGER if danger else PLAIN)
 	)
 	button.add_theme_color_override("font_color", colour)
 	button.add_theme_color_override("font_hover_color", DANGER if danger else FOCUS)

@@ -436,5 +436,89 @@
 		"volume_db": -6,
 		"max_voices": 1,
 		"min_interval": 0.3
+	},
+	"entry_spread": {
+		"stream": "res://assets/audio/raid/entry_spread.wav",
+		"volume_db": -14,
+		"max_voices": 2,
+		"min_interval": 0.07
+	},
+	"entry_laser": {
+		"stream": "res://assets/audio/raid/entry_laser.wav",
+		"volume_db": -12,
+		"max_voices": 1,
+		"min_interval": 0.12
+	},
+	"entry_foe_hit": {
+		"stream": "res://assets/audio/raid/entry_foe_hit.wav",
+		"volume_db": -16,
+		"max_voices": 3,
+		"min_interval": 0.05
+	},
+	"entry_foe_pop": {
+		"stream": "res://assets/audio/raid/entry_foe_pop.wav",
+		"volume_db": -6,
+		"max_voices": 4,
+		"min_interval": 0.03
+	},
+	"entry_foe_shot": {
+		"stream": "res://assets/audio/raid/entry_foe_shot.wav",
+		"volume_db": -16,
+		"max_voices": 3,
+		"min_interval": 0.08
+	},
+	"defence_pulse": {
+		"stream": "res://assets/audio/raid/defence_pulse.wav",
+		"volume_db": 0,
+		"max_voices": 1,
+		"min_interval": 0.2
+	},
+	"ship_hit": {
+		"stream": "res://assets/audio/raid/ship_hit.wav",
+		"volume_db": -4,
+		"max_voices": 1,
+		"min_interval": 0.2
+	},
+	"buff_lost": {
+		"stream": "res://assets/audio/raid/buff_lost.wav",
+		"volume_db": -4,
+		"max_voices": 1,
+		"min_interval": 0.2
+	},
+	"power_up": {
+		"stream": "res://assets/audio/raid/power_up.wav",
+		"volume_db": -6,
+		"max_voices": 2,
+		"min_interval": 0.05
+	},
+	"buff_replaced": {
+		"stream": "res://assets/audio/raid/buff_replaced.wav",
+		"volume_db": -6,
+		"max_voices": 1,
+		"min_interval": 0.1
+	},
+	"entry_flight": {
+		"stream": "res://assets/audio/raid/entry_flight.wav",
+		"volume_db": -4,
+		"max_voices": 1,
+		"min_interval": 0.5
+	},
+	"insertion_warning": {
+		"stream": "res://assets/audio/raid/insertion_warning.wav",
+		"volume_db": -4,
+		"max_voices": 1,
+		"min_interval": 0.5
+	},
+	"hull_impact": {
+		"stream": "res://assets/audio/raid/hull_impact.wav",
+		"volume_db": 0,
+		"max_voices": 1,
+		"min_interval": 0.5
+	},
+	"insertion_land": {
+		"stream": "res://assets/audio/raid/insertion_land.wav",
+		"volume_db": -6,
+		"max_voices": 1,
+		"min_interval": 0.3
 	}
 }
