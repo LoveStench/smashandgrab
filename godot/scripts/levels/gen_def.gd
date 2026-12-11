@@ -10,6 +10,7 @@ const SCHEMA := {
 	"loop_chance": { "type": TYPE_FLOAT, "min": 0.0, "max": 1.0 },
 	"vent_chance": { "type": TYPE_FLOAT, "min": 0.0, "max": 1.0 },
 	"bulkhead_chance": { "type": TYPE_FLOAT, "min": 0.0, "max": 1.0 },
+	"bulkhead_door_width": { "type": TYPE_INT, "min": 2.0, "max": 4.0 },
 	"big_room_chance": { "type": TYPE_FLOAT, "min": 0.0, "max": 1.0 },
 	"rooms_per_pod": { "type": TYPE_INT, "min": 2.0, "max": 50.0 },
 	"min_pods": { "type": TYPE_INT, "min": 1.0, "max": 10.0 },
@@ -18,8 +19,10 @@ const SCHEMA := {
 	"nests_at_hundred": { "type": TYPE_INT, "min": 0.0, "max": 20.0 },
 	"sleepers_at_zero": { "type": TYPE_INT, "min": 0.0, "max": 40.0 },
 	"sleepers_at_hundred": { "type": TYPE_INT, "min": 0.0, "max": 40.0 },
+	"sleepers_max": { "type": TYPE_INT, "min": 0.0, "max": 600.0 },
 	"packs_at_zero": { "type": TYPE_INT, "min": 0.0, "max": 20.0 },
 	"packs_at_hundred": { "type": TYPE_INT, "min": 0.0, "max": 20.0 },
+	"sleeper_caps": { "type": TYPE_DICTIONARY },
 	"container_fill": { "type": TYPE_FLOAT, "min": 0.0, "max": 1.0 },
 	"locker_share": { "type": TYPE_FLOAT, "min": 0.0, "max": 1.0 },
 	"vending_count": { "type": TYPE_INT, "min": 0.0, "max": 12.0 },
@@ -42,6 +45,10 @@ var loop_chance: float = 0.2
 var vent_chance: float = 0.5
 ## Chance an ordinary doorway gets a bulkhead (zone borders always do).
 var bulkhead_chance: float = 0.2
+## Tiles a bulkhead doorway is narrowed to (walls fill the rest of the 4-tile
+## doorway, centred), so a shut bulkhead funnels the swarm (Draft 28). Never
+## below 2: brutes are 40 px across.
+var bulkhead_door_width: int = 2
 ## Chance a plain room tries to grow into a multi-slot chunk.
 var big_room_chance: float = 0.35
 var rooms_per_pod: int = 9
@@ -53,8 +60,14 @@ var nests_at_hundred: int = 6
 ## Sleeping enemies per plain room.
 var sleepers_at_zero: int = 2
 var sleepers_at_hundred: int = 7
+## Most sleepers in one level (Draft 28): room budgets are scaled down
+## evenly past it, keeping big high-threat hulks near the test level's 300.
+var sleepers_max: int = 300
 var packs_at_zero: int = 1
 var packs_at_hundred: int = 4
+## Most sleepers of an enemy id per level; a roll past its cap becomes the
+## biome's filler (its most common sleeper). Ids not listed are uncapped.
+var sleeper_caps: Dictionary = { }
 ## Share of container spots that get a container (vaults fill every spot).
 var container_fill: float = 0.55
 ## Share of placed containers that are lockers (where there is room).
@@ -103,7 +116,12 @@ func pods_for(rooms: int) -> int:
 	return maxi(min_pods, roundi(float(rooms) / rooms_per_pod))
 
 
-## Min-max pairs must be in order; returns the problems.
+## Most sleepers of `id` per level, or -1 if uncapped.
+func sleeper_cap(id: String) -> int:
+	return int(sleeper_caps.get(id, -1))
+
+
+## Min-max pairs must be in order and caps whole numbers; returns the problems.
 static func cross_check(data: Dictionary) -> PackedStringArray:
 	var problems := PackedStringArray()
 	for pair: Array in [
@@ -113,4 +131,11 @@ static func cross_check(data: Dictionary) -> PackedStringArray:
 	]:
 		if float(data.get(pair[0], 0)) > float(data.get(pair[1], 0)):
 			problems.append("%s is above %s" % [pair[0], pair[1]])
+	var caps: Variant = data.get("sleeper_caps", { })
+	if typeof(caps) == TYPE_DICTIONARY:
+		for id: Variant in caps:
+			var cap: Variant = caps[id]
+			var number: bool = typeof(cap) == TYPE_FLOAT or typeof(cap) == TYPE_INT
+			if not number or float(cap) < 0.0 or float(cap) != floorf(float(cap)):
+				problems.append("sleeper_caps '%s' must be a whole number, 0 or more" % id)
 	return problems

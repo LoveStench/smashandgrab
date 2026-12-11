@@ -1,8 +1,9 @@
 extends GdUnitTestSuite
 ## A raid on a generated level (Stage 4 plan): built from the session's hulk
 ## with its base threat, the quest item on the floor of its room, vents that
-## stop the player, a bit door that opens for bits (and its cue), and the
-## hulk picker after the raid (and its cue). The test level stays the default.
+## stop the player (their grates drawn over the swarm), a bit door that opens
+## for bits (and its cue), and the hulk picker after the raid (and its cue).
+## The test level stays the default.
 
 const LEVEL := preload("res://scenes/raid/raid_level.tscn")
 
@@ -118,6 +119,14 @@ func test_generated_level_vents_block_the_player_only() -> void:
 		assert_bool(_level.grid.is_vent(cell)).is_true()
 		assert_bool(_level.grid.blocks(cell, true)).is_false()
 		assert_int(_level.grid.player_mask()[cell.y * _level.grid.width + cell.x]).is_equal(1)
+
+
+func test_generated_level_vent_grates_draw_over_the_swarm() -> void:
+	await _start()
+	var vents: int = _level.get_node("Vents").get_index()
+	assert_int(vents).is_greater(_level.get_node("Swarm").get_index())
+	assert_int(vents).is_greater(_level.get_node("Howlers").get_index())
+	assert_int(vents).is_less(_level.get_node("Player").get_index())
 
 
 func test_generated_level_bit_door_opens_for_bits() -> void:

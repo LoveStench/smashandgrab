@@ -164,3 +164,40 @@ func test_chunk_count_of_counts_marks() -> void:
 	assert_int(_chunk(_put(_put(_rows(), Vector2i(4, 4), "e"), Vector2i(8, 8), "e")).count_of("e")).is_equal(
 		2
 	)
+
+
+func test_chunk_check_one_tile_passage_is_reported() -> void:
+	var rows: Array[String] = _put(_put(_rows(), Vector2i(3, 5), "#"), Vector2i(5, 5), "#")
+	assert_str(_problems(_chunk(rows))).contains("floor at (4, 5) is a one-tile passage")
+
+
+func test_chunk_check_one_tile_ledge_between_wall_and_gap_is_reported() -> void:
+	var rows: Array[String] = _put(_put(_rows(), Vector2i(4, 4), "#"), Vector2i(4, 6), "~")
+	assert_str(_problems(_chunk(rows))).contains("floor at (4, 5) is a one-tile passage")
+
+
+func test_chunk_check_vending_one_tile_from_a_wall_is_reported() -> void:
+	assert_str(_problems(_chunk(_put(_rows(), Vector2i(2, 5), "m")))).contains(
+		"floor at (1, 5) is a one-tile passage"
+	)
+
+
+func test_chunk_check_two_tile_passage_is_fine() -> void:
+	var rows: Array[String] = _put(_put(_rows(), Vector2i(3, 5), "#"), Vector2i(6, 5), "#")
+	assert_array(Array(_chunk(rows).check())).is_empty()
+
+
+func test_chunk_check_vending_by_a_doorway_is_reported() -> void:
+	# The doorway may be walled off in a level, leaving (7, 14) one tile tall.
+	assert_str(_problems(_chunk(_put(_rows(), Vector2i(7, 12), "m")))).contains(
+		"floor at (7, 14) is a one-tile passage"
+	)
+
+
+func test_chunk_is_pinched_needs_both_sides_blocked() -> void:
+	var walls: Dictionary[Vector2i, bool] = { Vector2i(0, 1): true, Vector2i(1, 0): true }
+	var blocks := func(cell: Vector2i) -> bool:
+		return walls.has(cell)
+	assert_bool(ChunkDef.is_pinched(Vector2i(1, 1), blocks)).is_false()
+	walls[Vector2i(2, 1)] = true
+	assert_bool(ChunkDef.is_pinched(Vector2i(1, 1), blocks)).is_true()

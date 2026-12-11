@@ -6,9 +6,13 @@ extends RefCounted
 ## matches three times as likely), the chunks are stitched into the tiles,
 ## unused doorways are walled off, doorways get their bulkhead ('D') or bit
 ## door ('B') cells and vents are carved between unlinked neighbours.
+## Bulkhead doorways are narrowed (Draft 28) so a shut bulkhead funnels the
+## swarm, and vents are two tiles wide so brutes fit through.
 
 ## Vents cross a slot edge at this cell along it (clear of the doorway).
 const VENT_AT := 12
+## Vent lines side by side (VENT_AT and the next cell along).
+const VENT_WIDTH := 2
 ## A vent gives up if it finds no floor within this many cells of the edge.
 const VENT_REACH := 15
 const EXACT_BONUS := 3
@@ -176,12 +180,27 @@ func _mark_doorways() -> void:
 			var type: String = _level.graph.edge(slot, dir)
 			var mark: String = ""
 			if type == SlotGraph.BULKHEAD and (dir == "E" or dir == "S"):
+				_narrow_doorway(slot, dir)
 				mark = "D"
 			elif type == SlotGraph.BIT and slot == _level.vault:
 				mark = "B"
 			if not mark.is_empty():
 				for cell: Vector2i in _edge_doorway(slot, dir):
-					_level.set_char(cell, mark)
+					if _level.char_at(cell) != "#":
+						_level.set_char(cell, mark)
+
+
+## Walls off the doorway tiles on both sides of the edge past the bulkhead
+## width, keeping the middle ones.
+func _narrow_doorway(slot: Vector2i, dir: String) -> void:
+	var width: int = clampi(_content.gen.bulkhead_door_width, 1, ChunkDef.DOOR_WIDTH)
+	var lead: int = floori((ChunkDef.DOOR_WIDTH - width) / 2.0)
+	var here: Array[Vector2i] = _edge_doorway(slot, dir)
+	var there: Array[Vector2i] = _edge_doorway(slot + SlotGraph.DIRS[dir], SlotGraph.OPPOSITE[dir])
+	for k: int in ChunkDef.DOOR_WIDTH:
+		if k < lead or k >= lead + width:
+			_level.set_char(here[k], "#")
+			_level.set_char(there[k], "#")
 
 
 ## The doorway tiles on `slot`'s side of its `dir` edge.
@@ -205,17 +224,31 @@ func _carve_vents() -> void:
 			_carve_vent(slot, dir)
 
 
+## VENT_WIDTH lines side by side; all must reach floor or none is carved.
 func _carve_vent(slot: Vector2i, dir: String) -> void:
+	var lines: Array[Array] = []
+	for k: int in VENT_WIDTH:
+		var line: Array[Vector2i] = _vent_line(slot, dir, VENT_AT + k)
+		if line.is_empty():
+			return
+		lines.append(line)
+	for line: Array in lines:
+		for cell: Vector2i in line:
+			_level.set_char(cell, "v")
+			_level.vent_cells.append(cell)
+
+
+## The wall cells one vent line crosses at `at` along the edge, both sides;
+## empty if either side finds no floor.
+func _vent_line(slot: Vector2i, dir: String, at: int) -> Array[Vector2i]:
 	var step: Vector2i = SlotGraph.DIRS[dir]
-	var across: Vector2i = Vector2i(0, VENT_AT) if dir == "E" else Vector2i(VENT_AT, 0)
+	var across: Vector2i = Vector2i(0, at) if dir == "E" else Vector2i(at, 0)
 	var last: Vector2i = slot * ChunkDef.SLOT + across + step * (ChunkDef.SLOT - 1)
 	var near: Array[Vector2i] = _vent_run(last, -step)
 	var far: Array[Vector2i] = _vent_run(last + step, step)
 	if near.is_empty() or far.is_empty():
-		return
-	for cell: Vector2i in near + far:
-		_level.set_char(cell, "v")
-		_level.vent_cells.append(cell)
+		return []
+	return near + far
 
 
 ## Wall cells from `start` stepping by `step` until floor; empty if no floor

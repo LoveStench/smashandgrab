@@ -3,7 +3,8 @@ extends RefCounted
 ## Turns a stitched level's spots into things (Stage 4 plan D4), from the
 ## generator budgets at the hulk's base threat: one nest per nest room,
 ## vending machines, containers (every spot in the vault), roaming packs,
-## sleepers from the biome's mix, horde spawn points and quest items. Spots
+## sleepers from the biome's weighted mix (with per-level caps from the
+## generator data), horde spawn points and quest items. Spots
 ## left empty become floor. Nothing goes in the dock but its own marks;
 ## rooms next to the dock get half the sleepers; the vault gets none.
 
@@ -27,6 +28,8 @@ var _level: GeneratedLevel
 ## Slot -> mark -> spot tiles in reading order.
 var _spots: Dictionary[Vector2i, Dictionary] = { }
 var _dist: Dictionary[Vector2i, int] = { }
+## Sleepers placed so far per enemy id (for the caps).
+var _placed: Dictionary[String, int] = { }
 
 
 func _init(content: LevelContent, rng: RandomNumberGenerator, level: GeneratedLevel) -> void:
@@ -166,17 +169,28 @@ func _sleeps(slot: Vector2i) -> bool:
 
 
 ## The budget per room, shared over its free spots in turn; extras stand on
-## the floor round their spot.
+## the floor round their spot. Past sleepers_max in all, every room's share
+## shrinks by the same factor.
 func _fill_sleepers() -> void:
 	var budget: int = _gen.sleepers_for(_level.hulk.base_threat)
+	var planned: int = 0
+	for slot: Vector2i in _level.graph.slots:
+		if _sleeps(slot) and not _free_spots(slot).is_empty():
+			planned += _room_sleepers(slot, budget)
+	var scale: float = minf(1.0, float(_gen.sleepers_max) / maxf(planned, 1.0))
 	for slot: Vector2i in _level.graph.slots:
 		var spots: Array[Vector2i] = _free_spots(slot)
 		if not _sleeps(slot) or spots.is_empty():
 			continue
-		var count: int = budget if _dist.get(slot, 0) >= 2 else floori(budget / 2.0)
+		var count: int = floori(_room_sleepers(slot, budget) * scale)
 		var biome: BiomeDef = _content.biomes[_level.biome_of[slot]]
 		for k: int in count:
 			_place_sleeper(spots[k % spots.size()], floori(float(k) / spots.size()), biome)
+
+
+## A room's share: the full budget two or more rooms in, half next to the dock.
+func _room_sleepers(slot: Vector2i, budget: int) -> int:
+	return budget if _dist.get(slot, 0) >= 2 else floori(budget / 2.0)
 
 
 func _place_sleeper(spot: Vector2i, ring: int, biome: BiomeDef) -> void:
@@ -187,10 +201,21 @@ func _place_sleeper(spot: Vector2i, ring: int, biome: BiomeDef) -> void:
 		cell = spot + AROUND[ring - 1]
 		if _level.char_at(cell) != ".":
 			return
-	var id: String = biome.sleepers[_rng.randi_range(0, biome.sleepers.size() - 1)]
+	var id: String = _roll_sleeper(biome)
 	var mark: String = SpotFiller.enemy_mark(id)
 	if not mark.is_empty():
 		_level.set_char(cell, mark)
+
+
+## A weighted pick from the biome's mix; a pick past its level cap becomes
+## the biome's filler. Counts what it returns.
+func _roll_sleeper(biome: BiomeDef) -> String:
+	var id: String = biome.roll_sleeper(_rng.randi_range(0, maxi(biome.sleeper_total() - 1, 0)))
+	var cap: int = _gen.sleeper_cap(id)
+	if cap >= 0 and _placed.get(id, 0) >= cap:
+		id = biome.filler()
+	_placed[id] = _placed.get(id, 0) + 1
+	return id
 
 
 ## The layout character for an enemy id ("" if it has none).

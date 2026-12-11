@@ -4,6 +4,6 @@
 	"status": "implemented",
 	"floor_tint": "ffffff",
 	"wall_tint": "ffffff",
-	"sleepers": ["nobody"],
+	"sleepers": { "nobody": 1 },
 	"nest_weight": 1
 }

@@ -4,18 +4,12 @@
 	"status": "implemented",
 	"floor_tint": "b8b2a4",
 	"wall_tint": "8c8678",
-	"sleepers": [
-		"swarmer",
-		"swarmer",
-		"swarmer",
-		"swarmer",
-		"swarmer",
-		"swarmer",
-		"spitter",
-		"spitter",
-		"brute",
-		"bloater",
-		"drifter"
-	],
+	"sleepers": {
+		"swarmer": 78,
+		"spitter": 12,
+		"drifter": 5,
+		"bloater": 3,
+		"brute": 2
+	},
 	"nest_weight": 1
 }

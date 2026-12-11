@@ -4,8 +4,8 @@
 	"status": "planned",
 	"floor_tint": "c8e0b0",
 	"wall_tint": "98b088",
-	"sleepers": [
-		"swarmer"
-	],
+	"sleepers": {
+		"swarmer": 1
+	},
 	"nest_weight": 1
 }

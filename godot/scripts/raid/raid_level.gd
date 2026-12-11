@@ -231,12 +231,13 @@ func _level_rows() -> PackedStringArray:
 	return PackedStringArray(TestLevel.ROWS)
 
 
-## Vent grates and bit doors, drawn over the floor and the bulkheads.
+## Vent grates (over the swarm) and bit doors (over the bulkheads).
 func _setup_level_views() -> void:
 	_vent_view = VentView.new()
 	_vent_view.name = "Vents"
 	add_child(_vent_view)
-	move_child(_vent_view, _gap_cover.get_index() + 1)
+	# Over the swarm and howlers: enemies in a vent pass under its grate.
+	move_child(_vent_view, _howler_view.get_index() + 1)
 	_vent_view.setup(grid, layout.vent_cells)
 	_bit_door_view = BitDoorView.new()
 	_bit_door_view.name = "BitDoors"

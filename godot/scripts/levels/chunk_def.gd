@@ -25,6 +25,9 @@ const PLAIN_ROOMS: Array[String] = ["hall", "corridor", "nest"]
 const MARKS := "#.~vencmsQPO"
 ## Cells a walker can stand on (spots are floor once filled).
 const WALKABLE := ".encmsQPO"
+## Cells that stop a ground walker for the width rule: wall, gap and a
+## vending spot (the cell below an 'm' is machine too).
+const BLOCKING := "#~m"
 const SCHEMA := {
 	"id": { "type": TYPE_STRING },
 	"biomes": { "type": TYPE_ARRAY, "min_items": 1 },
@@ -148,6 +151,7 @@ func check() -> PackedStringArray:
 	problems.append_array(_check_doors())
 	problems.append_array(_check_edges())
 	problems.append_array(_check_reachable())
+	problems.append_array(_check_narrow())
 	problems.append_array(_check_room())
 	return problems
 
@@ -245,6 +249,36 @@ func _check_reachable() -> PackedStringArray:
 				["floor at %s cannot be reached on foot from %s" % [cell, walkable[0]]]
 			)
 	return PackedStringArray()
+
+
+## True if `cell` is pinched: blocked on both sides across, or on both sides
+## along (a one-tile passage, notch or ledge). `blocks` takes a cell.
+static func is_pinched(cell: Vector2i, blocks: Callable) -> bool:
+	if blocks.call(cell + Vector2i.LEFT) and blocks.call(cell + Vector2i.RIGHT):
+		return true
+	return blocks.call(cell + Vector2i.UP) and blocks.call(cell + Vector2i.DOWN)
+
+
+## Passages are at least two tiles wide (Draft 28): brutes are 40 px across
+## and stick in one-tile gaps. Vents and spots count as open. Every edge
+## cell counts as wall, doorways too: a level walls off the doorways it does
+## not use and narrows bulkhead doorways, so the inside must work either way.
+func _check_narrow() -> PackedStringArray:
+	var problems := PackedStringArray()
+	for y: int in range(1, rows.size() - 1):
+		for x: int in range(1, rows[y].length() - 1):
+			var cell := Vector2i(x, y)
+			if not _blocks(cell) and ChunkDef.is_pinched(cell, _blocks):
+				problems.append(
+					"floor at %s is a one-tile passage (passages must be 2 tiles wide)" % cell
+				)
+	return problems
+
+
+func _blocks(cell: Vector2i) -> bool:
+	if cell.y <= 0 or cell.y >= rows.size() - 1 or cell.x <= 0 or cell.x >= width() - 1:
+		return true
+	return BLOCKING.contains(rows[cell.y][cell.x]) or char_at(cell + Vector2i.UP) == "m"
 
 
 ## Marks only some rooms may carry, and what each purpose room needs.

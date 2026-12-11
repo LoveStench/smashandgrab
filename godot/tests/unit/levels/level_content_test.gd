@@ -151,3 +151,64 @@ func test_biome_def_bad_tint_is_reported() -> void:
 	assert_str("\n".join(BiomeDef.cross_check({ "floor_tint": "nope", "wall_tint": "ffffff" }))).contains(
 		"floor_tint 'nope' must be a hex colour"
 	)
+
+
+func test_biome_def_sleepers_read_as_weights() -> void:
+	var biome := BiomeDef.from_dict({ "sleepers": { "swarmer": 3, "brute": 1 } })
+	assert_array(Array(biome.sleepers)).is_equal(["swarmer", "brute"])
+	assert_int(biome.sleeper_total()).is_equal(4)
+
+
+func test_biome_def_roll_sleeper_follows_the_weights() -> void:
+	var biome := BiomeDef.from_dict({ "sleepers": { "swarmer": 3, "brute": 1 } })
+	assert_str(biome.roll_sleeper(0)).is_equal("swarmer")
+	assert_str(biome.roll_sleeper(2)).is_equal("swarmer")
+	assert_str(biome.roll_sleeper(3)).is_equal("brute")
+
+
+func test_biome_def_roll_past_the_total_gives_the_filler() -> void:
+	var biome := BiomeDef.from_dict({ "sleepers": { "brute": 1, "swarmer": 3 } })
+	assert_str(biome.roll_sleeper(99)).is_equal("swarmer")
+
+
+func test_biome_def_filler_is_the_heaviest_sleeper() -> void:
+	var biome := BiomeDef.from_dict({ "sleepers": { "spitter": 2, "swarmer": 9, "brute": 1 } })
+	assert_str(biome.filler()).is_equal("swarmer")
+
+
+func test_biome_def_empty_mix_has_no_filler() -> void:
+	assert_str(BiomeDef.from_dict({ "sleepers": { } }).filler()).is_equal("")
+
+
+func test_biome_def_zero_or_fractional_weight_is_reported() -> void:
+	var text: String = "\n".join(
+		BiomeDef.cross_check(
+			{
+				"floor_tint": "ffffff",
+				"wall_tint": "ffffff",
+				"sleepers": { "brute": 0, "lasso": 1.5 },
+			}
+		)
+	)
+	assert_str(text).contains("sleeper 'brute' weight must be a whole number, 1 or more")
+	assert_str(text).contains("sleeper 'lasso' weight must be a whole number, 1 or more")
+
+
+func test_biome_def_empty_sleepers_is_reported() -> void:
+	assert_str(
+		"\n".join(
+			BiomeDef.cross_check({ "floor_tint": "ffffff", "wall_tint": "ffffff", "sleepers": { } })
+		)
+	).contains("sleepers needs at least one enemy")
+
+
+func test_gen_def_sleeper_cap_of_an_unlisted_id_is_none() -> void:
+	var gen := GenDef.from_dict({ "sleeper_caps": { "howler": 2 } })
+	assert_int(gen.sleeper_cap("howler")).is_equal(2)
+	assert_int(gen.sleeper_cap("swarmer")).is_equal(-1)
+
+
+func test_gen_def_negative_sleeper_cap_is_reported() -> void:
+	assert_str("\n".join(GenDef.cross_check({ "sleeper_caps": { "brute": -1 } }))).contains(
+		"sleeper_caps 'brute' must be a whole number, 0 or more"
+	)

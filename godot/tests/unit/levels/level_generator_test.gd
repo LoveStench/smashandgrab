@@ -276,3 +276,125 @@ func test_level_check_unreachable_quest_item_is_reported() -> void:
 	assert_str("\n".join(LevelCheck.problems(level))).contains(
 		"quest item at (6, 1) is not reachable"
 	)
+
+
+## Ground blockers for the width rule in a built level: wall, gap and the
+## vending machines (both cells); outside the level counts as wall.
+static func _ground_blocks(level: GeneratedLevel, cell: Vector2i) -> bool:
+	if cell.x < 0 or cell.y < 0 or cell.x >= level.width or cell.y >= level.height:
+		return true
+	return "#~AHG".contains(level.char_at(cell))
+
+
+## One-tile spots (passages, notches, vents, bulkhead doorways) in a level.
+static func _pinches(level: GeneratedLevel) -> Array[Vector2i]:
+	var blocks := func(cell: Vector2i) -> bool:
+		return _ground_blocks(level, cell)
+	var found: Array[Vector2i] = []
+	for y: int in level.height:
+		for x: int in level.width:
+			var cell := Vector2i(x, y)
+			if not blocks.call(cell) and ChunkDef.is_pinched(cell, blocks):
+				found.append(cell)
+	return found
+
+
+func test_gen_sweep_no_one_tile_passages() -> void:
+	var failed := PackedStringArray()
+	for k: int in 120:
+		var level: GeneratedLevel = LevelGenerator.generate(_content, _sweep_hulk(k))
+		var pinches: Array[Vector2i] = _pinches(level)
+		if not pinches.is_empty():
+			failed.append("hulk %d: %d one-tile cells, first %s" % [k, pinches.size(), pinches[0]])
+	assert_array(Array(failed)).override_failure_message("\n".join(failed)).is_empty()
+
+
+func test_gen_bulkhead_doorways_are_two_tiles_wide() -> void:
+	var seen: int = 0
+	for k: int in 10:
+		var layout := LevelLayout.parse(_level(300 + k).rows())
+		for cells: Array in layout.bulkheads:
+			assert_int(cells.size()).is_equal(2)
+			seen += 1
+	assert_int(seen).is_greater(0)
+
+
+func test_gen_bulkhead_door_width_follows_the_data() -> void:
+	var wide: LevelContent = GameData.level_content()
+	wide.gen.bulkhead_door_width = 4
+	var hulk: HulkDef = _hulk(300)
+	var layout := LevelLayout.parse(LevelGenerator.generate(wide, hulk).rows())
+	assert_bool(layout.bulkheads.is_empty()).is_false()
+	for cells: Array in layout.bulkheads:
+		assert_int(cells.size()).is_equal(4)
+
+
+func test_gen_vents_are_two_tiles_wide() -> void:
+	var vents: int = 0
+	for k: int in 20:
+		var level: GeneratedLevel = _level(320 + k)
+		var blocks := func(cell: Vector2i) -> bool:
+			return _ground_blocks(level, cell)
+		for cell: Vector2i in level.vent_cells:
+			vents += 1
+			assert_bool(ChunkDef.is_pinched(cell, blocks)) \
+					.override_failure_message("vent at %s in level %d is one tile wide"
+			% [cell, 320 + k]) \
+					.is_false()
+	assert_int(vents).is_greater(0)
+
+
+## Sleeper counts by enemy id over some threat-40 levels (packs and nests aside).
+func _sleeper_counts(levels: int) -> Dictionary:
+	var counts: Dictionary = { }
+	for k: int in levels:
+		var layout := LevelLayout.parse(_level(400 + k).rows())
+		for id: String in layout.enemy_ids:
+			if id != "nest":
+				counts[id] = counts.get(id, 0) + 1
+	return counts
+
+
+func test_gen_sleeper_mix_is_mostly_swarmers_and_few_brutes() -> void:
+	var counts: Dictionary = _sleeper_counts(30)
+	var total: int = 0
+	for id: String in counts:
+		total += counts[id]
+	assert_float(float(counts.get("swarmer", 0)) / total).is_greater_equal(0.65)
+	assert_float(float(counts.get("brute", 0)) / total).is_less_equal(0.03)
+
+
+func test_gen_sleeper_caps_hold_in_every_level() -> void:
+	for k: int in 40:
+		var level: GeneratedLevel = _level(500 + k, ["industrial", "flesh"], Vector2i(8, 6), 100)
+		assert_int(_count(level, "h")).is_less_equal(_content.gen.sleeper_cap("howler"))
+		assert_int(_count(level, "b")).is_less_equal(_content.gen.sleeper_cap("brute"))
+
+
+func test_gen_sleepers_never_past_the_level_max() -> void:
+	for k: int in 10:
+		var level: GeneratedLevel = _level(
+			600 + k,
+			["industrial", "science", "flesh"],
+			Vector2i(10, 8),
+			100,
+		)
+		var layout := LevelLayout.parse(level.rows())
+		var sleepers: int = layout.enemy_ids.size() - layout.enemy_ids.count("nest")
+		assert_int(sleepers).is_less_equal(_content.gen.sleepers_max)
+		assert_int(sleepers).is_greater(_content.gen.sleepers_max / 2)
+
+
+func test_gen_density_is_in_the_target_band() -> void:
+	# Draft 28: about 3x the Stage 4 density (2 enemies per 100 floor tiles),
+	# under the test level's 15 because generated levels are twice its size.
+	var enemies: int = 0
+	var floor_tiles: int = 0
+	for k: int in 20:
+		var layout := LevelLayout.parse(_level(700 + k).rows())
+		enemies += layout.enemy_ids.size()
+		for y: int in layout.grid.height:
+			for x: int in layout.grid.width:
+				floor_tiles += 0 if layout.grid.blocks(Vector2i(x, y), true) else 1
+	var per_hundred: float = 100.0 * enemies / floor_tiles
+	assert_float(per_hundred).is_between(3.5, 9.0)
