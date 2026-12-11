@@ -12,7 +12,7 @@ Stages and exit criteria. Each stage is a branch `stage/NN-name` cut from `main`
 | 3b | Pod screen | `stage/03b-pod-screen` | Done (`stage-03b`) |
 | 4 | Procgen | `stage/04-procgen` | Done (`stage-04`) |
 | 5 | Mothership | `stage/05-mothership` | Built (steps 1-7), waiting on the playtest and sign-off (plan: `docs/plans/stage-05-plan.html`) |
-| 6 | Entry | `stage/06-entry` | |
+| 6 | Entry | `stage/06-entry` | Built (Draft 34), tests not run yet; then playtest and sign-off (plan: `docs/plans/stage-06-plan.html`) |
 | 7 | Map and tile sets | `stage/07-map` | |
 | 8 | NPCs, unlocks, polish | `stage/08-npcs` | |
 
@@ -47,7 +47,7 @@ Generation from authored chunks with one tile set; biome and room tags (Industri
 Freebie kit, stash, bit pool, loadout, one quest, saves (3 slots, atomic, run-in-progress loss).
 
 ## 6. Entry
-Bullet-hell entry and the smash-in cutscene; bullet pool perf probe. Seamless from the cannon shot: flash, fast space flight into the shmup, "PREPARE FOR INSERTION" at its end, the ship smashing through the hull into the level and the character jumping out (DESIGN §2, Draft 28).
+Bullet-hell entry and the smash-in cutscene; bullet pool perf probe. Seamless from the cannon shot: flash, fast space flight into the shmup, "PREPARE FOR INSERTION" at its end, the ship smashing through the hull into the level and the character jumping out (DESIGN §2, Draft 28). Exit criteria: the entry plays from LAUNCH to the raid with its ten calls (DESIGN §3, Draft 34); buffs reach the raid; the bullet and peak probes pass; tests and screenshots pass.
 
 ## 7. Map and tile sets
 Map screen, a second tile set and blends. The map is the launch cannon: a first-person view across a starfield, hovering a hulk shows its readout, off-screen hulks get arrows, a big LAUNCH button fires (DESIGN §2, Draft 28; details still to be broken down with the owner).

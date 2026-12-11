@@ -2,6 +2,15 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
+## Stage 6: the entry (built, untested, `stage/06-entry`, built on Stage 5 and its playtest feedback)
+- Plan `docs/plans/stage-06-plan.html` (answers D1-D10 in Draft 34, all as recommended; bombs renamed Defence Pulses).
+- Data: `data/entry.json` (timings, ship, weapons, pulses, slots, caps, threat boost), four void-adapted foes in `data/entry_foes/` drawn from the raid atlases, 15 waves in `data/entry_waves.json` with carriers, six buffs in `data/buffs/`; all linted.
+- Rules (pure): EntryRun (the shmup), BulletField (pooled packed arrays, cap 1,500), BulletPatterns (aimed, fan, ring, spiral), EntryFoes (dive, sweep, hover paths), EntryShip (core hitbox, pulses, guard, laser slow), PowerUps, RunBuffs (3 slots, stacks of 3, oldest replaced, newest lost on a hit), EntryWaves (threat-scaled, seeded), EntrySequence (flash, flight, shmup, warning, rush, impact).
+- Scene `scenes/entry/entry_level.tscn`: the 405x540 column with side panels (EntryHud), the starfield (EntryBackdrop), one MultiMesh of enemy bullets (EntryView), the smash-in overlay (EntryOverlay), Esc pause with GO IN NOW, hold Space to skip after a finished entry (`entries_finished` in the save stats, no version bump).
+- Flow: MOTHERSHIP to ENTRY to RAID; the raid opens on the insertion (InsertionIntro: white fade, the wreck in the nearest wall, debris, the character hopping out) and applies the buffs (damage, fire rate, move speed, magnet, max health, oxygen); the HUD lists them. Run log columns `entry` (played, skipped, quit) and `buffs`.
+- Art and audio (placeholders, in-house): `tools/gen_entry_art.gd` (ship, enemy bullet, power-up, wreck) and 14 cues in `tools/gen_placeholder_audio.gd`. Bibles and manifest updated.
+- Tests written but not run (owner's request): 11 entry unit suites plus additions; e2e entry level, entry flow and raid buffs; perf `entry_bullets` and `entry_peak`; entry screenshots.
+
 ## Stage 5: mothership (built, waiting on the playtest, `stage/05-mothership`)
 - Plan `docs/plans/stage-05-plan.html` (answers D1-D11 in Draft 29).
 - Step 1, the save: Profile (stash, bit pool, loadout, claims, unlocks, quests, stats, run flag, hulk offer), SaveCodec (version 1, upgrade chain with a version 0 fixture, newer saves refused, items and unlocks never mixed, unknown items refused) and SaveStore (temp file, backup, rename; main then backup then temp on load; damaged and too-new slots never overwritten without a confirm; three independent slots). Session holds the profile. Probe: save write with a full stash, p95 7.2 ms throttled (budget 10). Merged to `main` part way (no tag).

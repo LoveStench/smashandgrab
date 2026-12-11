@@ -14,7 +14,7 @@ Companion docs: `docs/build-order.md` (stages and exit criteria), `docs/art-bibl
 - **Swarm budget:** target 300 active enemies at 60fps (confirm in the first perf spike).
 - **Loot budget:** loot bursts, magnet pulls and containers are capped (ground loot capped, bits and stackables merge); budget set in the loot perf probe.
 - **Gore budget:** kill gore (particles and decals) is capped and pooled, drawn beneath enemy fire and loot; budget set in the swarm perf probe.
-- **Bullet budget (entry):** bullets are pooled and drawn in bulk, not one node each; budget set in the entry perf spike.
+- **Bullet budget (entry):** bullets are pooled and drawn in bulk, not one node each; capped at 1,500 (`data/entry.json`), budget in the entry perf probe.
 
 ## Project structure
 - `godot/`: the Godot project (`scenes/`, `scripts/`, `assets/`, `resources/`, `autoloads/`), grouped by feature (`entry/`, `raid/`, `enemies/`, `loot/`, `ui/`, `levels/`).
@@ -104,4 +104,4 @@ A pre-commit hook (`.githooks/pre-commit`) runs GDScript Formatter on staged `.g
 - After finishing, summarise what changed, which files were touched, and the tests added.
 
 ## Status
-Design draft 33. Stages 0, 1, 2a, 2b, 3, 3b and 4 merged (tags `stage-00` to `stage-04`; 3, 3b and 4 signed off 2026-12-11 after the Stage 4 playtest fixes). Stage 5 (mothership) built on `stage/05-mothership` (steps 1-7: saves, flow, launch/result/pause, title, the four-tab mothership screen); playtested once; the feedback (Draft 33: quest accept, RPG, shells, flavour text) is built and awaiting its test run, then a second playtest (handover `docs/NEXT.md`). Plan `docs/plans/stage-05-plan.html`; step plans in `docs/plans/`. Keep this section to a few lines; milestone history goes in `docs/changelog.md`.
+Design draft 34. Stages 0, 1, 2a, 2b, 3, 3b and 4 merged (tags `stage-00` to `stage-04`). Stage 5 (mothership) built on `stage/05-mothership` and playtested once; its Draft 33 feedback is built but untested, then a second playtest. Stage 6 (the entry, Draft 34) is built on `stage/06-entry`, which is cut from Stage 5, with all its tests written but not run yet (the owner runs them after gaming). Handover `docs/NEXT.md`; plans in `docs/plans/`. Keep this section to a few lines; milestone history goes in `docs/changelog.md`.

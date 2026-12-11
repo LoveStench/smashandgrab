@@ -3,7 +3,7 @@
 ## Targets
 - Reference PC: RTX 3060 class, 6-8 core CPU, 16 GB RAM, 1440p60.
 - Raid: 300 active enemies at 60fps (16.6 ms frame) with both flow fields.
-- Entry: bullet budget set in the entry perf spike (Stage 6).
+- Entry: pool capped at 1,500 enemy bullets (data/entry.json `bullet_cap`), drawn in one MultiMesh; first-guess budgets below, to settle on the first probe run (Stage 6).
 - Loot: ground loot cap set in the loot perf probe (Stage 3).
 
 ## Budgets
@@ -28,6 +28,8 @@ Perf probes live in `godot/tests/perf/` and print `PERF <probe> <metric>=<value>
 | `save_perf_test` (title read): the title screen reads all three slots (each a full 60-stack stash) once when it opens, through `SlotSummary`, 30 reads | 5 | 30 ms |
 | `idle_perf_test`: 400 idling sleepers, all within the idle reach, 600 ticks | 3 | 0.3 ms per tick | p95 0.235 ms (2026-12-08, same slow session as above) |
 | `ground_loot_perf_test`: the raid level probe plus ground loot held at its cap (500 pieces, scattered within 160 px of the moving player so dozens are always being pulled), topped up by 2 bouncing pieces a frame (120 a second, several times a heavy fight), so every frame also evicts at the cap; plus bit pixels held at their 1500 cap round the player and topped up by 4 bouncing pixels a frame (240 a second, about four times a heavy fight), measured on their own | 3 | sim 6 ms, game CPU 8 ms; loot alone (step plus view sync, pixels excluded) 0.8 ms; bit pixels (step plus view sync) 0.8 ms (owner call 2026-12-10) | 2026-12-10 (dev PC, throttled, with bit pixels): loot alone avg 0.42 / p95 0.57 ms; pixels avg 0.49 / p95 0.61 ms at 1462 pixels; whole frame sim p95 5.60 / CPU p95 7.36 ms (all within budget). 2026-12-09 (second dev PC, with the Stage 3 playtest fixes): loot alone avg 0.51 / p95 0.74 ms (within budget); whole frame sim p95 8.04 ms, game CPU p95 10.17 ms (over, see raid_level). Earlier: loot alone avg 0.46-0.53 / p95 0.69-0.70 ms; whole frame sim p95 6.58-6.96 ms against the same session's raid_level baseline of 6.24 ms (2026-12-08, slow session: both over the 6 ms sim budget, the baseline with no loot). First version cost 1.3 ms; moving pieces are now packed at the front of the arrays so resting loot costs a quarter-scan for the magnet and nothing to draw |
+| `entry_perf_test` (entry_bullets): the bullet pool held full (1,500, topped up each frame by 24-bullet rings), the ship weaving and firing the spread through foes; the run step plus the bullet MultiMesh sync | 6 | 2 ms (first guess) | not run yet |
+| `entry_perf_test` (entry_peak): the real entry at threat 100 from 19 s (the brood-mother; earlier waves arrive together, so harsher than play), the ship weaving and firing; the entry's own CPU per frame (physics steps plus every sync) | 6 | 8 ms (first guess) | not run yet |
 
 ## Perf pass (Stage 3, 2026-12-09)
 Plan: `docs/plans/stage-03-perf-plan.html`. Probes must pass on the slower dev PC (Intel Core Ultra 9 275HX laptop, 24 threads, throttled to 4). The raid probes enable `SectionProfiler` and print `PROF` lines (ms per tick: `sim_*` per physics tick, `view_*` per rendered frame) and the machine. Note: the probe's sim figure sums every physics tick in a rendered frame, so a frame that runs two ticks counts double; that inflates p95 on a noisy machine.
