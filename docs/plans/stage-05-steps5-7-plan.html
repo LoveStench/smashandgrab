@@ -315,7 +315,7 @@ document.getElementById('copy').addEventListener('click',async()=>{try{await nav
 /* mockup */
 const rar=['c','c','u','c','r','u','c','e','c','u','c','c','r','u','c','u','c','c','u','r','c','u','c','c','e','u','c','c','u','c','r','c','u','q'];
 function grid(n,filled,cols){let h='';for(let k=0;k<n;k++){const r=k<filled?rar[k%rar.length]:'';h+=`<div class="sl ${r||'empty'}${k===4?' pick':''}">${r&&r!=='q'?'<b>'+(1+k%9)+'</b>':''}</div>`}return `<div class="grid" style="grid-template-columns:repeat(${cols},34px)">${h}</div>`}
-const top=(bits,st)=>`<div class="top"><span class="t">MOTHERSHIP</span><span class="v">SLOT <b>1</b></span><span class="v bits">BIT POOL <b>${bits}</b></span><span class="v">STASH <b>${st}</b>/60</span><span class="v">RUNS <b>12</b> · HOME <b>9</b></span></div>`;
+const topbar=(bits,st)=>`<div class="top"><span class="t">MOTHERSHIP</span><span class="v">SLOT <b>1</b></span><span class="v bits">BIT POOL <b>${bits}</b></span><span class="v">STASH <b>${st}</b>/60</span><span class="v">RUNS <b>12</b> · HOME <b>9</b></span></div>`;
 const tabs=(on,dot)=>`<div class="tabs">${[['loadout','LOADOUT','gun and supplies'],['stash','STASH','sort and recycle'],['comms','COMMS',dot?'quest ready to hand in':'1 reward waiting'],['launch','LAUNCH','choose a hulk']].map((t,i)=>`<button class="tab${t[0]===on?' on':''}" data-tab="${t[0]}">${i+1} ${t[1]}${t[0]==='comms'?'<span class="dot"></span>':''}<small>${t[2]}</small></button>`).join('')}<div class="hint">1-4 tabs · Esc title<br>saved after every change</div></div>`;
 const qm=(locked)=>locked?`<h4>QUARTERMASTER <span class="lock">· locked: freebie kit</span></h4><div class="box"><div class="row"><span>SMG</span><span class="mute">freebie gun</span></div><div class="row"><span>AMMO</span><span>150</span></div><div class="row"><span>STIMS</span><span>1</span></div><div class="row" style="border:0"><span>GRENADES</span><span>1</span></div></div><p class="mute" style="font-size:12px;margin:8px 0 12px">Free. Nothing can be added. Extract and the SMG becomes yours.</p>`:`<h4>QUARTERMASTER</h4><div class="box"><div class="row"><span>AMMO <span class="mute">100 free</span></span><span class="pm"><i>-</i>250<i>+</i></span><span class="vio">45 b</span></div><div class="row"><span>STIMS <span class="mute">max 5</span></span><span class="pm"><i>-</i>2<i>+</i></span><span class="vio">80 b</span></div><div class="row"><span>GRENADES <span class="mute">max 5</span></span><span class="pm"><i>-</i>1<i>+</i></span><span class="vio">40 b</span></div><div class="row" style="border:0"><span>TOTAL</span><span></span><span class="vio">165 b</span></div></div><p class="mute" style="font-size:12px;margin:8px 0 12px">Paid at launch. Unused bought supplies refund at the buy price if you extract.</p>`;
 const loadout=(freebie)=>`<div class="pane on"><div style="display:grid;grid-template-columns:1fr 1fr;gap:14px"><div><h4>KIT</h4><div class="box" style="display:flex;gap:8px;margin-bottom:10px"><span class="btn${freebie?'':' fill'}" style="flex:1;text-align:center">YOUR GEAR</span><span class="btn${freebie?' fill':''}" style="flex:1;text-align:center">FREEBIE KIT</span></div><h4>PRIMARY</h4>${freebie?'<div class="gun" style="border-color:#8c8f96"><div class="ic" style="background:linear-gradient(90deg,#8c8f96 0 70%,transparent 70%)"></div><div>SMG <span class="mute">freebie</span><br><span class="mute">your RIFLE stays home</span></div></div>':'<div class="gun"><div class="ic"></div><div>RIFLE <span style="color:#4a8cff">RARE</span><br><span class="mute">lost on death</span></div></div><div class="mute" style="margin:6px 0 12px">click to choose (3 guns in the stash)</div>'}<h4 style="margin-top:12px">SIDEARM</h4><div class="box">REVOLVER <span class="mute">· always carried, never lost</span></div></div><div>${qm(freebie)}<span class="btn fill">LAUNCH ▸</span></div></div></div>`;
@@ -326,14 +326,14 @@ const launch=()=>`<div class="pane on"><h4>CHOOSE A HULK <span class="mute" styl
 const chooser=`<div class="dimmer"></div><div class="modal"><h5>CHOOSE YOUR GUN</h5><div class="opt5 on"><span>&gt; RIFLE <span style="color:#4a8cff">RARE</span></span><span class="mute">equipped</span></div><div class="opt5"><span>SHOTGUN <span style="color:#4fc46a">UNCOMMON</span></span><span class="mute">in stash</span></div><div class="opt5"><span>SMG <span style="color:#8c8f96">COMMON</span></span><span class="mute">in stash</span></div><p class="mute" style="font-size:12px;margin:8px 0 0;text-align:center">The gun you swap out goes back to the stash. Enter picks · Esc back</p></div>`;
 const recycle=`<div class="dimmer"></div><div class="modal"><h5>RECYCLE 3 STACKS?</h5><p class="warn" style="text-align:center;margin:0 0 12px">For <span class="vio">+95 b</span>. This can't be undone.</p><div style="display:flex;gap:10px;justify-content:center"><span class="btn" style="border-color:#ff6b9a;color:#ff6b9a">RECYCLE</span><span class="btn">&gt; CANCEL [Esc]</span></div></div>`;
 const views={
- loadout:()=>top('1,240',34)+tabs('loadout',true)+loadout(false),
- chooser:()=>top('1,240',34)+tabs('loadout',true)+loadout(false)+chooser,
- freebie:()=>top('1,240',34)+tabs('loadout',true)+loadout(true),
- stash:()=>top('1,240',34)+tabs('stash',true)+stash(),
- recycle:()=>top('1,240',34)+tabs('stash',true)+stash()+recycle,
- comms:()=>top('1,240',34)+tabs('comms',true)+comms(false),
- claims:()=>top('1,490',60)+tabs('comms',false)+comms(true),
- launch:()=>top('1,240',34)+tabs('launch',true)+launch(),
+ loadout:()=>topbar('1,240',34)+tabs('loadout',true)+loadout(false),
+ chooser:()=>topbar('1,240',34)+tabs('loadout',true)+loadout(false)+chooser,
+ freebie:()=>topbar('1,240',34)+tabs('loadout',true)+loadout(true),
+ stash:()=>topbar('1,240',34)+tabs('stash',true)+stash(),
+ recycle:()=>topbar('1,240',34)+tabs('stash',true)+stash()+recycle,
+ comms:()=>topbar('1,240',34)+tabs('comms',true)+comms(false),
+ claims:()=>topbar('1,490',60)+tabs('comms',false)+comms(true),
+ launch:()=>topbar('1,240',34)+tabs('launch',true)+launch(),
 };
 const scr=document.getElementById('scr');
 function show(v){scr.innerHTML=views[v]();document.querySelectorAll('.mockctl button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
