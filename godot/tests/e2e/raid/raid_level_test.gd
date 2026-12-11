@@ -429,3 +429,15 @@ func test_raid_level_horde_fills_to_awake_cap_only() -> void:
 	_level.swarm.damage(_level.spawn_enemy(_level.player.position + Vector2(200, 0)), 9999.0)
 	await _ticks(120)
 	assert_int(_level.swarm.awake_count()).is_equal(12)
+
+
+## Draft 29: after a quiet spell the hulk sends an off-screen sleeper at
+## the player, with the hunters cue.
+func test_raid_level_quiet_spell_sends_hunters() -> void:
+	await _start(CORRIDOR)
+	_level.raid_def.hunter_quiet_seconds = 1.0
+	_level.player.position = _cell(3, 2)
+	var far: int = _level.spawn_enemy(_cell(25, 2), "swarmer", false)
+	await _ticks(100)
+	assert_int(_level.swarm.awake[far]).is_equal(1)
+	assert_array(_cues).contains([&"hunters_called"])

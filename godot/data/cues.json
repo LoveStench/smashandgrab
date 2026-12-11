@@ -179,6 +179,12 @@
 		"max_voices": 1,
 		"min_interval": 1.0
 	},
+	"hunters_called": {
+		"stream": "res://assets/audio/raid/hunters_called.wav",
+		"volume_db": -4,
+		"max_voices": 1,
+		"min_interval": 2.0
+	},
 	"low_health_heartbeat": {
 		"stream": "res://assets/audio/raid/low_health_heartbeat.wav",
 		"volume_db": -3,

@@ -333,6 +333,13 @@ func _wake(i: int) -> void:
 			_chain_due.append(chain_delay)
 
 
+## Wakes enemy i without starting a wake chain (hunters, Draft 29).
+func wake_alone(i: int) -> void:
+	if i >= 0 and i < count and awake[i] == 0:
+		awake[i] = 1
+		woke.append(positions[i])
+
+
 ## Enemies awake now (the horde cap reads it).
 func awake_count() -> int:
 	var n: int = 0

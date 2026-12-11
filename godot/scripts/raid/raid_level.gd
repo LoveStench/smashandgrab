@@ -133,6 +133,8 @@ var director: CreatureDirector
 var bulkheads: Bulkheads
 var containers: Containers
 var run: RaidRun
+## Sends sleepers at the player after a quiet spell (Draft 29).
+var hunters: HunterCall
 var feel: FeelDef
 var gore: GoreSim
 var loot: RaidLoot
@@ -413,6 +415,7 @@ func _build_sims() -> void:
 		push_warning("vending: " + problem)
 	bit_doors = BitDoors.new(grid, layout.bit_doors, Session.level_content().gen.bit_door_price)
 	run = RaidRun.new(raid_def, layout.pods, rng_seed)
+	hunters = HunterCall.new(raid_def)
 	fields = FieldPair.new(grid, raid_def.field_box())
 	fields.build_now(RoomGrid.world_to_cell(layout.player_start))
 
@@ -635,6 +638,7 @@ func _step_enemies(delta: float) -> void:
 		player.position = GridMover.move_player(grid, player.position, pull, radius)
 	swarm.noise_radius = _gunfire_noise()
 	_hurt(swarm.step(delta, grid, fields.ground, player.position, radius, fields.air), "swarm")
+	hunters.tick(delta, swarm, player.position, _screen_rect(), run.threat)
 	_apply_bashes()
 	profiler.lap("sim_swarm")
 	_hurt(shots.step(delta, grid, player.position, radius), "spitter")
@@ -814,6 +818,9 @@ func _debris_source(i: int) -> int:
 func _emit_creature_cues(delta: float) -> void:
 	for at: Vector2 in swarm.woke:
 		CueBus.play(&"enemy_aggro", at)
+	for at: Vector2 in hunters.called_from:
+		CueBus.play(&"hunters_called", at)
+	hunters.called_from.clear()
 	for at: Vector2 in shots.wall_hits:
 		CueBus.play(&"enemy_shot_wall", at)
 	director.emit_cues(delta, _screen_rect())

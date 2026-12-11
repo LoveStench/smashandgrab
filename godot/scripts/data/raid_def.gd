@@ -19,6 +19,11 @@ const SCHEMA := {
 	"horde_ramp_seconds": { "type": TYPE_FLOAT, "min": 1.0, "max": 120.0 },
 	"horde_max_rate": { "type": TYPE_FLOAT, "min": 0.0, "max": 120.0 },
 	"horde_max_awake": { "type": TYPE_INT, "min": 0.0, "max": 640.0, "optional": true },
+	"hunter_quiet_seconds": { "type": TYPE_FLOAT, "min": 0.0, "max": 120.0, "optional": true },
+	"hunter_check_radius": { "type": TYPE_FLOAT, "min": 0.0, "max": 3200.0, "optional": true },
+	"hunter_max_distance": { "type": TYPE_FLOAT, "min": 0.0, "max": 3200.0, "optional": true },
+	"hunters_at_zero": { "type": TYPE_INT, "min": 0.0, "max": 64.0, "optional": true },
+	"hunters_at_hundred": { "type": TYPE_INT, "min": 0.0, "max": 64.0, "optional": true },
 	"threat_quiet_seconds": { "type": TYPE_FLOAT, "min": 0.0, "max": 60.0 },
 	"threat_drain_per_second": { "type": TYPE_FLOAT, "min": 0.0, "max": 20.0 },
 	"threat_angered_drain_per_second": { "type": TYPE_FLOAT, "min": 0.0, "max": 20.0 },
@@ -66,6 +71,15 @@ var horde_max_rate: float = 24.0
 ## Horde spawns stop while this many enemies are awake, and refill as you
 ## kill (Draft 29: an absolute swarm, held at the 300 perf budget). 0 = no cap.
 var horde_max_awake: int = 0
+## Hunters (Draft 29): after this long with no awake enemy within
+## hunter_check_radius of the player, the nearest off-screen sleepers within
+## hunter_max_distance are sent at the player, hunters_at_zero at 0% threat up
+## to hunters_at_hundred at 100%. 0 seconds = off.
+var hunter_quiet_seconds: float = 0.0
+var hunter_check_radius: float = 640.0
+var hunter_max_distance: float = 900.0
+var hunters_at_zero: int = 4
+var hunters_at_hundred: int = 12
 ## Draft 28: seconds with no threat added before the meter drains, and the
 ## drain per second then; an angered horde drains at its own rate whatever
 ## you kill and calms back at the hulk's base threat. 0 = no draining.
