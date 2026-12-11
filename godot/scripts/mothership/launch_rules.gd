@@ -20,6 +20,8 @@ static func launch(profile: Profile, loadout: Loadout, mothership: MothershipDef
 		profile.loadout_primary = null
 	profile.bit_pool.bits -= kit.paid
 	profile.run_in_progress = true
+	profile.run_gun = kit.weapon_id
+	profile.run_freebie = kit.freebie
 	profile.runs += 1
 	return kit
 

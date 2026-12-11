@@ -129,3 +129,23 @@ func test_session_current_hulk_takes_the_first_of_an_offer() -> void:
 	var first: HulkDef = Session.offer()[0]
 	assert_object(Session.current_hulk()).is_same(first)
 	Session.reset()
+
+
+## Draft 31: the offer survives a reload. Quit at the picker, continue: the
+## same three hulks; choose one, and the next offer is new.
+func test_session_offer_survives_reload() -> void:
+	Session.reset()
+	Session.offer_seed = 321
+	var seeds: Array[int] = []
+	for hulk: HulkDef in Session.offer():
+		seeds.append(hulk.level_seed)
+	var saved: Profile = SaveCodec.new(GameData.catalog()).decode(SaveCodec.encode(Session.profile))
+	Session.reset()
+	Session.use_profile(saved)
+	var again: Array[int] = []
+	for hulk: HulkDef in Session.offer():
+		again.append(hulk.level_seed)
+	assert_array(again).is_equal(seeds)
+	Session.choose(0)
+	assert_int(Session.offer()[0].level_seed).is_not_equal(seeds[0])
+	Session.reset()

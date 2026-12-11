@@ -23,14 +23,21 @@ static func extracted(
 	var refund: int = refund_of(kit, left, mothership)
 	profile.bit_pool.add(refund)
 	profile.extracted += 1
-	profile.run_in_progress = false
+	_end_run(profile)
 	return refund
 
 
 ## Applies a death or a quit: the gun and supplies stay lost.
 static func died(profile: Profile) -> void:
 	profile.died += 1
+	_end_run(profile)
+
+
+## The flag and the run section go off together.
+static func _end_run(profile: Profile) -> void:
 	profile.run_in_progress = false
+	profile.run_gun = ""
+	profile.run_freebie = false
 
 
 ## Bits back for what is left of the bought supplies (Draft 30).

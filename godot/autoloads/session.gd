@@ -6,7 +6,9 @@ extends Node
 ## Also the hulks (Stage 4 plan D6): the level content, the three hulks on
 ## offer and the one the next generated raid uses. Each offer's seed is the
 ## session's offer seed stepped by the offers made, so a session is
-## reproducible from its offer seed.
+## reproducible from its offer seed. The count moves on when a hulk is
+## chosen, not when the offer is made, so a reload shows the same three
+## (Draft 31).
 
 const OFFER_STEP := 7919
 
@@ -64,7 +66,6 @@ func level_content() -> LevelContent:
 func offer() -> Array[HulkDef]:
 	if hulk_offer.is_empty():
 		hulk_offer = HulkSet.offer(level_content(), offer_seed + offers_made * OFFER_STEP)
-		offers_made += 1
 	return hulk_offer
 
 
@@ -73,7 +74,15 @@ func choose(index: int) -> HulkDef:
 	var hulks: Array[HulkDef] = offer()
 	hulk = hulks[clampi(index, 0, hulks.size() - 1)]
 	hulk_offer = []
+	offers_made += 1
 	return hulk
+
+
+## Plays `loaded` (a slot continued or a new game): its offer comes back.
+func use_profile(loaded: Profile) -> void:
+	profile = loaded
+	hulk_offer.clear()
+	hulk = null
 
 
 ## The hulk the next generated raid uses (the first of an offer if none was

@@ -155,3 +155,32 @@ func test_result_freebie_gun_gets_a_fresh_uid() -> void:
 	ResultRules.extracted(profile, kit, _left(0, 0, 0), _def)
 	assert_int(profile.stash.slots[0].uid).is_equal(used)
 	assert_int(profile.next_uid).is_equal(used + 1)
+
+
+## Draft 31: the run section names the gun that went out, set with the flag.
+func test_launch_sets_the_run_section() -> void:
+	var profile: Profile = _armed(200)
+	LaunchRules.launch(profile, _own(profile), _def)
+	assert_array([profile.run_gun, profile.run_freebie]).is_equal(["rifle", false])
+
+
+func test_launch_freebie_run_section_marks_the_freebie() -> void:
+	var profile: Profile = Profile.new_game(1, PackedStringArray(), 1)
+	LaunchRules.launch(profile, Loadout.new(_def, _player, 0, true), _def)
+	assert_array([profile.run_gun, profile.run_freebie]).is_equal([_def.freebie_weapon, true])
+
+
+func test_result_extracted_clears_the_run_section() -> void:
+	var profile: Profile = _armed(200)
+	var kit: RunKit = LaunchRules.launch(profile, _own(profile), _def)
+	ResultRules.extracted(profile, kit, _left(0, 0, 0), _def)
+	assert_array([profile.run_in_progress, profile.run_gun, profile.run_freebie]).is_equal(
+		[false, "", false]
+	)
+
+
+func test_result_died_clears_the_run_section() -> void:
+	var profile: Profile = _armed(200)
+	LaunchRules.launch(profile, _own(profile), _def)
+	ResultRules.died(profile)
+	assert_array([profile.run_in_progress, profile.run_gun]).is_equal([false, ""])

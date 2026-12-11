@@ -25,6 +25,12 @@ var quests: Dictionary[String, String] = { }
 ## Set in the launch write (S2), cleared by the result write (S3, at pod
 ## LAUNCH or on a death). Found set on load = the run was lost at close.
 var run_in_progress: bool = false
+## The run section (Draft 31): the gun that went out with the run in
+## progress and whether it was the freebie, so "Last run lost" can name it.
+## Set with the flag at S2, cleared with it at S3. Not an item: the gun left
+## the items at launch.
+var run_gun: String = ""
+var run_freebie: bool = false
 var runs: int = 0
 var extracted: int = 0
 var died: int = 0
@@ -59,6 +65,8 @@ func settle_lost_run() -> bool:
 	if not run_in_progress:
 		return false
 	run_in_progress = false
+	run_gun = ""
+	run_freebie = false
 	lost_at_close += 1
 	died += 1
 	return true
