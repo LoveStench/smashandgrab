@@ -6,7 +6,8 @@ extends RefCounted
 ## kills, ammo spent, found (pickups and purchases) and left, bits spent at
 ## vending machines, and on extraction the pod screen's kept slots and
 ## recycled bits), and the level: the hulk's name, seed and base threat, or
-## "test level" (Stage 4). Appends; writes the header when the
+## "test level" (Stage 4), and the launch (Stage 5): kit (own or freebie),
+## bits paid for supplies, the refund and the save slot. Appends; writes the header when the
 ## file is new. A file with an older header is renamed aside (run_log_old_*)
 ## and a new one started, so columns never misalign.
 
@@ -30,6 +31,10 @@ const COLUMNS: Array[String] = [
 	"level",
 	"level_seed",
 	"base_threat",
+	"kit",
+	"supplies_bits",
+	"refund_bits",
+	"slot",
 ]
 
 

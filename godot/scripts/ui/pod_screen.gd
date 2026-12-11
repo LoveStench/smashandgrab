@@ -32,6 +32,10 @@ var _message_left: float = 0.0
 var _launch_after_recycle: bool = false
 var _shown_bits: float = 0.0
 
+## The gun and refund lines (set by Main before the screen opens).
+var homecoming_line: String = ""
+var refund_line: String = ""
+
 @onready var _count: Label = $Count
 @onready var _limits: Label = $Limits
 @onready var _bits: Label = $Bits
@@ -60,6 +64,8 @@ func open(
 
 
 func _ready() -> void:
+	($Homecoming as Label).text = homecoming_line
+	($Refund as Label).text = refund_line
 	_pod_grid.catalog = sort.catalog
 	_rec_grid.catalog = sort.catalog
 	_pod_grid.slot_clicked.connect(_on_slot_clicked)
@@ -197,6 +203,14 @@ func is_confirm_open() -> bool:
 func say(text: String) -> void:
 	_message.text = text
 	_message_left = MESSAGE_SECONDS
+
+
+func homecoming_text() -> String:
+	return ($Homecoming as Label).text
+
+
+func refund_text() -> String:
+	return ($Refund as Label).text
 
 
 func message_text() -> String:

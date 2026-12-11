@@ -127,6 +127,9 @@ func _pod_level(stash_free: int, then: Callable) -> PodScreen:
 	haul.add_item("scrap_plating", 120)
 	var screen: PodScreen = POD_SCREEN.instantiate()
 	screen.open(haul, GameData.catalog(), pod_def, Session.stash, Session.bit_pool)
+	# Stage 5 step 3: your own gun goes home and bought supplies refund.
+	screen.homecoming_line = "RIFLE returns to your loadout"
+	screen.refund_line = "Unused supplies: 150 ammo, 1 stim  +85 bits refund"
 	screen.ready.connect(
 		func() -> void:
 			then.call(screen),
@@ -437,3 +440,19 @@ func _capture(window_size: Vector2i, content: Node, path: String) -> void:
 	await RenderingServer.frame_post_draw
 	host.get_texture().get_image().save_png(path)
 	host.queue_free()
+
+
+## Stage 5 step 3: after a freebie run the SMG becomes yours; nothing refunds.
+func test_raid_level_pod_screen_freebie_screenshot_saved() -> void:
+	var path: String = _out("pod_screen_freebie_1080p.png")
+	await _capture(
+		SIZES["1080p"],
+		_pod_level(
+			60,
+			func(screen: PodScreen) -> void:
+				(screen.get_node("Homecoming") as Label).text = "SMG becomes yours (stash)"
+				(screen.get_node("Refund") as Label).text = "",
+		),
+		path,
+	)
+	assert_bool(FileAccess.file_exists(path)).is_true()

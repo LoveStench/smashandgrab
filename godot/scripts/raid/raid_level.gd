@@ -975,7 +975,9 @@ func _check_end() -> void:
 	if run.outcome == "extracted" or _haul_at_end == null:
 		_haul_at_end = loot.haul.snapshot()
 	var worth: int = _haul_at_end.item_value(loot.catalog)
-	_hud.show_run_end(RunSummary.text(run, _haul_at_end, loot.catalog, worth, _next_prompt()))
+	_hud.show_run_end(
+		RunSummary.text(run, _haul_at_end, loot.catalog, worth, _next_prompt(), _gun_at_risk())
+	)
 	# Driven, Main writes the row (after the pod screen, with what was kept).
 	if write_run_log and OS.is_debug_build() and not driven:
 		RunLog.append(_log_row())
@@ -1003,6 +1005,14 @@ func _log_row() -> Dictionary:
 ## The run log row the level would write now (tests).
 func log_row_now() -> Dictionary:
 	return _log_row() if _haul_at_end != null else { }
+
+
+## Your own gun's name if this run risked it ("" for the freebie or none).
+func _gun_at_risk() -> String:
+	if run_kit == null or run_kit.freebie:
+		return ""
+	var item: ItemDef = loot.catalog.item(run_kit.weapon_id)
+	return (item.name if item != null else run_kit.weapon_id).to_upper()
 
 
 func _next_prompt() -> String:

@@ -7,12 +7,22 @@ extends Node
 ## moves to the launch tab later). Raids play generated levels; F8 in a raid
 ## switches to the test level and back. Tests and probes still build the
 ## raid scene directly; flow tests swap `make_raid` for a small level.
+## Launch and result (Stage 5 step 3): choosing a hulk applies LaunchRules and
+## saves (S2); the pod screen's LAUNCH, or leaving the death panel, applies
+## ResultRules and saves (S3). Only a slotted profile is written (slots come
+## with the title screen, step 4).
 
 @export var raid_scene: PackedScene
 @export var generated_levels: bool = true
 @export var write_run_log: bool = true
 
 var flow := GameFlow.new()
+var mothership_def: MothershipDef = GameData.mothership()
+var player_def: PlayerDef = GameData.player()
+## Where slotted profiles are saved (tests point it at a scratch folder).
+var store := SaveStore.new(SaveStore.DEFAULT_ROOT, GameData.catalog())
+## The kit of the run in progress (null between runs).
+var run_kit: RunKit
 ## Builds the next raid (tests swap it). The raid is driven by Main.
 var make_raid: Callable = _default_raid
 
@@ -67,12 +77,25 @@ func _show_mothership() -> void:
 
 func _on_hulk_chosen(index: int) -> void:
 	Session.choose(index)
-	flow.launch()
+	launch(Loadout.default_for(Session.profile, mothership_def, player_def))
+
+
+## S2: the loadout leaves the profile and the run starts. False (and no
+## change) if the cart costs more than the pool.
+func launch(loadout: Loadout) -> bool:
+	var kit: RunKit = LaunchRules.launch(Session.profile, loadout, mothership_def)
+	if kit == null:
+		return false
+	run_kit = kit
+	_save()
+	return flow.launch()
 
 
 ## `source`: -1 as built, 0 the test level, 1 generated (F8).
 func _show_raid(source: int = -1) -> void:
 	_raid = make_raid.call()
+	_raid.run_kit = run_kit
+	_raid.mothership_def = mothership_def
 	if source >= 0:
 		_raid.generated = source == 1
 	_raid.driven = true
@@ -90,7 +113,11 @@ func _default_raid() -> RaidLevel:
 
 func _on_raid_finished(result: RaidResult) -> void:
 	if not result.extracted():
-		_log(result.log_row)
+		ResultRules.died(Session.profile)
+		var row: Dictionary = _row(result.log_row, 0)
+		run_kit = null
+		_save()
+		_log(row)
 	flow.raid_finished(result)
 
 
@@ -112,16 +139,41 @@ func _show_pod_screen(result: RaidResult) -> void:
 		Session.bit_pool,
 	)
 	_pod_screen.cue_at = _screen_centre()
+	_pod_screen.homecoming_line = Homecoming.gun_line(run_kit, Session.profile, GameData.catalog())
+	_pod_screen.refund_line = Homecoming.refund_line(run_kit, result.kit_left, mothership_def)
 	_pod_screen.launched.connect(_on_pod_launched.bind(result))
 	_game_screen.show_content(_menu_host(_pod_screen))
 
 
+## S3 for an extraction: the pod screen has stored the kept slots and bits;
+## the gun and the refund come home in the same write.
 func _on_pod_launched(kept_slots: int, recycled_bits: int, result: RaidResult) -> void:
-	var row: Dictionary = result.log_row.duplicate()
+	var refund: int = 0
+	if run_kit != null:
+		refund = ResultRules.extracted(Session.profile, run_kit, result.kit_left, mothership_def)
+	var row: Dictionary = _row(result.log_row, refund)
+	run_kit = null
+	_save()
 	row["kept_slots"] = kept_slots
 	row["recycled_bits"] = recycled_bits
 	_log(row)
 	flow.pod_launched()
+
+
+## Writes a slotted profile (S2 and S3); a dev session (slot 0) is never saved.
+func _save() -> void:
+	if SaveStore.is_slot(Session.profile.slot) and not store.write(Session.profile):
+		push_warning("Save failed: %s" % store.error)
+
+
+## The run log row with the step 3 columns (kit, supplies, refund, slot).
+func _row(base: Dictionary, refund: int) -> Dictionary:
+	var row: Dictionary = base.duplicate()
+	row["kit"] = "" if run_kit == null else ("freebie" if run_kit.freebie else "own")
+	row["supplies_bits"] = 0 if run_kit == null else run_kit.paid
+	row["refund_bits"] = refund
+	row["slot"] = Session.profile.slot
+	return row
 
 
 func _log(row: Dictionary) -> void:
