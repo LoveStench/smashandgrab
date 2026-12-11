@@ -1,9 +1,11 @@
 extends GdUnitTestSuite
-## The pod screen flow (Stage 3b plan): extract with a haul over the limit,
-## E opens the pod screen, pick and send slots to the recycler, recycle,
-## launch into the session stash and bit pool. Death skips it. Clicks go to
-## the grids' own input handler; keys go through input actions.
+## The pod screen flow (Stage 3b plan), run through Main (Stage 5 step 2):
+## extract with a haul over the limit, F opens the pod screen, pick and send
+## slots to the recycler, recycle, launch into the session stash and bit
+## pool, then home to the mothership. Death skips it. Clicks go to the grids'
+## own input handler; keys go through input actions.
 
+const MAIN := preload("res://scenes/main/main.tscn")
 const LEVEL := preload("res://scenes/raid/raid_level.tscn")
 const CORRIDOR: Array[String] = [
 	"#############################",
@@ -16,13 +18,15 @@ const CORRIDOR: Array[String] = [
 
 var _cues: Array[StringName] = []
 var _runner: GdUnitSceneRunner
+var _main: Main
 var _level: RaidLevel
-var _restarts: int = 0
+## Times the flow came home to the mothership after the raid started.
+var _home: int = 0
 
 
 func before_test() -> void:
 	_cues.clear()
-	_restarts = 0
+	_home = 0
 	Session.reset()
 	CueBus.cue.connect(_record_cue)
 
@@ -41,19 +45,29 @@ func _ticks(count: int) -> void:
 		await get_tree().physics_frame
 
 
+func _corridor(invulnerable: bool) -> RaidLevel:
+	var level: RaidLevel = LEVEL.instantiate()
+	level.rows_override = PackedStringArray(CORRIDOR)
+	level.place_sleepers = false
+	level.invulnerable = invulnerable
+	level.write_run_log = false
+	return level
+
+
 func _start(invulnerable: bool = true) -> void:
-	_level = auto_free(LEVEL.instantiate())
-	_level.rows_override = PackedStringArray(CORRIDOR)
-	_level.place_sleepers = false
-	_level.invulnerable = invulnerable
-	_level.write_run_log = false
-	_level.restart_on_interact = false
-	_runner = scene_runner(_level)
+	_main = auto_free(MAIN.instantiate())
+	_main.write_run_log = false
+	_main.make_raid = _corridor.bind(invulnerable)
+	_runner = scene_runner(_main)
 	await _ticks(2)
-	_level.restart_requested.connect(
-		func() -> void:
-			_restarts += 1,
+	_main.flow.changed.connect(
+		func(state: GameFlow.State) -> void:
+			if state == GameFlow.State.MOTHERSHIP:
+				_home += 1,
 	)
+	_main.flow.launch()
+	await _ticks(2)
+	_level = _main.raid()
 
 
 ## A haul of six slots: the quest item, gyro cores, an SMG and 120 scrap
@@ -93,14 +107,16 @@ func _open() -> PodScreen:
 	_fill_haul()
 	await _extract()
 	await _press("interact")
-	return _level.pod_screen()
+	return _main.pod_screen()
 
 
 func test_pod_screen_interact_after_extraction_opens_it() -> void:
 	var screen: PodScreen = await _open()
 	assert_object(screen).is_not_null()
-	assert_str(_level.hud().run_end_text()).is_empty()
-	assert_int(_restarts).is_equal(0)
+	# The raid and its end panel are gone; the pod screen is its own screen.
+	assert_object(_main.raid()).is_null()
+	assert_int(_main.flow.state).is_equal(GameFlow.State.POD)
+	assert_int(_home).is_equal(0)
 
 
 func test_pod_screen_run_end_panel_points_to_the_pod() -> void:
@@ -129,7 +145,7 @@ func test_pod_screen_extract_sort_recycle_launch() -> void:
 	await _press("pod_launch")
 	assert_int(screen.sort.bits_recycled).is_equal(2 * 120)
 	await _press("pod_launch")
-	assert_int(_restarts).is_equal(1)
+	assert_int(_home).is_equal(1)
 	assert_int(Session.stash.used()).is_equal(3)
 	assert_int(Session.stash.count_of("flight_recorder")).is_equal(1)
 	assert_int(Session.bit_pool.bits).is_equal(30 + 240)
@@ -159,7 +175,7 @@ func test_pod_screen_quest_item_refused_by_select_all() -> void:
 func test_pod_screen_launch_refused_while_over_the_limit() -> void:
 	var screen: PodScreen = await _open()
 	await _press("pod_launch")
-	assert_int(_restarts).is_equal(0)
+	assert_int(_home).is_equal(0)
 	assert_str(screen.message_text()).contains("Remove 3 more")
 	assert_array(_cues).contains([&"kit_deny"])
 	assert_int(Session.stash.used()).is_equal(0)
@@ -171,9 +187,9 @@ func test_pod_screen_launch_with_recycler_full_asks_first() -> void:
 		_click(screen.pod_grid(), 3, true)
 	await _press("pod_launch")
 	assert_bool(screen.is_confirm_open()).is_true()
-	assert_int(_restarts).is_equal(0)
+	assert_int(_home).is_equal(0)
 	await _press("pod_launch")
-	assert_int(_restarts).is_equal(1)
+	assert_int(_home).is_equal(1)
 	assert_int(Session.bit_pool.bits).is_equal(30 + 240)
 
 
@@ -218,8 +234,8 @@ func test_pod_screen_death_skips_it() -> void:
 	_level.player.take_hit(99999.0)
 	await _ticks(3)
 	await _press("interact")
-	assert_object(_level.pod_screen()).is_null()
-	assert_int(_restarts).is_equal(1)
+	assert_object(_main.pod_screen()).is_null()
+	assert_int(_home).is_equal(1)
 	assert_int(Session.stash.used()).is_equal(0)
 	assert_int(Session.bit_pool.bits).is_equal(0)
 

@@ -6,6 +6,6 @@
 
 [node name="Main" type="Node"]
 script = ExtResource("1_script")
-start_scene = ExtResource("3_pattern")
+raid_scene = ExtResource("3_pattern")
 
 [node name="GameScreen" parent="." instance=ExtResource("2_screen")]

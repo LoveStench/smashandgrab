@@ -121,7 +121,7 @@ func _refill(amount: int = REFILL_PER_FRAME, bounce: bool = true) -> void:
 
 func _make_game() -> Node:
 	var game: Node = auto_free(MAIN.instantiate())
-	game.start_scene = null
+	game.raid_scene = null
 	_level = LEVEL.instantiate()
 	_level.place_sleepers = false
 	_level.debug_population = ENEMIES

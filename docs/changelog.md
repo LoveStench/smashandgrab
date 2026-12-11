@@ -2,6 +2,11 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
+## Stage 5: mothership (in progress, `stage/05-mothership`)
+- Plan `docs/plans/stage-05-plan.html` (answers D1-D11 in Draft 29).
+- Step 1, the save: Profile (stash, bit pool, loadout, claims, unlocks, quests, stats, run flag, hulk offer), SaveCodec (version 1, upgrade chain with a version 0 fixture, newer saves refused, items and unlocks never mixed, unknown items refused) and SaveStore (temp file, backup, rename; main then backup then temp on load; damaged and too-new slots never overwritten without a confirm; three independent slots). Session holds the profile. Probe: save write with a full stash, p95 7.2 ms throttled (budget 10). Merged to `main` part way (no tag).
+- Step 2, the game flow: GameFlow (title, mothership, raid, pod screen, mothership; pure) and Main driving it. The raid no longer opens the pod screen or the hulk picker: under Main it hands back a RaidResult (outcome, haul or what was lost, pod rules, run log row) and Main shows the pod screen (now its own screen, with its own audio pool) or goes home. Until the title and mothership screens exist the game opens at the mothership, which is the hulk picker. The end panel says "F  to the pod" or "F  to the mothership"; F8 still switches the raid between generated and test level. The pod screen and picker e2e tests moved to `tests/e2e/flow` and run through Main. All probes rerun (the raid scene changed): within budget.
+
 ## Stage 4: procgen (merged 2026-12-11, tag `stage-04`; `stage/04-procgen`, built on `stage/03b-pod-screen`)
 - Plan (`docs/plans/stage-04-plan.html`, all ten calls as recommended; DESIGN Draft 27).
 - Chunk format: JSON in `data/chunks/` (tags, slots, doors, weight, rows in the level legend plus spot marks), ChunkDef with its structural lint, LevelContent (chunks, biomes, quests, `generator.json`) with the set-wide lint (every implemented biome can fill any slot). 23 starter chunks: dock, two pod rooms, a vault and the Industrial black-box quest room shared or placed by purpose, six Industrial, six Science (a 2x2 atrium) and five Flesh (a 2x1 hive) rooms and corridors. Seven biomes in data, three implemented; one dev quest (recover the flight recorder).

@@ -52,7 +52,7 @@ func test_raid_level_300_mixed_enemies_within_frame_budget() -> void:
 
 func _make_game() -> Node:
 	var game: Node = auto_free(MAIN.instantiate())
-	game.start_scene = null
+	game.raid_scene = null
 	_level = LEVEL.instantiate()
 	_level.place_sleepers = false
 	_level.debug_population = ENEMIES
