@@ -1,0 +1,98 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/slot_card.gd" id="1_script"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
+bg_color = Color(0.055, 0.063, 0.086, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.149, 0.165, 0.2, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_title"]
+font_size = 20
+font_color = Color(0.92, 0.906, 0.871, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_label"]
+font_size = 13
+font_color = Color(0.635, 0.62, 0.584, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_value"]
+font_size = 13
+font_color = Color(0.85, 0.83, 0.78, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_note"]
+font_size = 13
+font_color = Color(1, 0.56, 0.56, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_message"]
+resource_local_to_scene = true
+font_size = 13
+font_color = Color(0.435, 0.424, 0.4, 1)
+
+[node name="SlotCard" type="Panel"]
+custom_minimum_size = Vector2(272, 256)
+offset_right = 272.0
+offset_bottom = 256.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+script = ExtResource("1_script")
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 10.0
+offset_right = 258.0
+offset_bottom = 38.0
+label_settings = SubResource("LabelSettings_title")
+
+[node name="Labels" type="Label" parent="."]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 46.0
+offset_right = 140.0
+offset_bottom = 160.0
+label_settings = SubResource("LabelSettings_label")
+
+[node name="Values" type="Label" parent="."]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 46.0
+offset_right = 258.0
+offset_bottom = 160.0
+label_settings = SubResource("LabelSettings_value")
+horizontal_alignment = 2
+
+[node name="Note" type="Label" parent="."]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 162.0
+offset_right = 258.0
+offset_bottom = 182.0
+label_settings = SubResource("LabelSettings_note")
+
+[node name="Message" type="Label" parent="."]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 56.0
+offset_right = 258.0
+offset_bottom = 180.0
+label_settings = SubResource("LabelSettings_message")
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Top" type="Button" parent="."]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 186.0
+offset_right = 260.0
+offset_bottom = 216.0
+focus_mode = 0
+
+[node name="Bottom" type="Button" parent="."]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 220.0
+offset_right = 260.0
+offset_bottom = 250.0
+focus_mode = 0

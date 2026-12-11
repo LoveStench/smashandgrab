@@ -7,6 +7,8 @@ extends Control
 ## Call open() before adding it to the tree.
 
 signal chosen(index: int)
+## Esc: back to the title (Stage 5 step 4).
+signal back_requested
 
 const INK := Color("e8e2c8")
 const MUTE := Color("a29e95")
@@ -98,6 +100,10 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel"):
+		back_requested.emit()
+		get_viewport().set_input_as_handled()
+		return
 	for k: int in ACTIONS.size():
 		if event.is_action_pressed(ACTIONS[k]):
 			choose(k)

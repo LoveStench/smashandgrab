@@ -9,15 +9,22 @@ extends Node
 ## raid scene directly; flow tests swap `make_raid` for a small level.
 ## Launch and result (Stage 5 step 3): choosing a hulk applies LaunchRules and
 ## saves (S2); the pod screen's LAUNCH, or leaving the death panel, applies
-## ResultRules and saves (S3). Only a slotted profile is written (slots come
-## with the title screen, step 4).
+## ResultRules and saves (S3). Only a slotted profile is written.
+## Title (Stage 5 step 4): the game opens on the three save slots; continuing
+## or starting a slot puts its profile in the Session. Esc on the mothership
+## goes back to the title. Flow tests start at the mothership with a profile
+## they made (`start_at_title` off).
 
 @export var raid_scene: PackedScene
 @export var generated_levels: bool = true
 @export var write_run_log: bool = true
+## Off in flow tests that start at the mothership with their own profile.
+@export var start_at_title: bool = true
 
 var flow := GameFlow.new()
 var mothership_def: MothershipDef = GameData.mothership()
+## Loaded once (GameData.catalog() reads every item file).
+var catalog: ItemCatalog = GameData.catalog()
 var player_def: PlayerDef = GameData.player()
 ## Where slotted profiles are saved (tests point it at a scratch folder).
 var store := SaveStore.new(SaveStore.DEFAULT_ROOT, GameData.catalog())
@@ -29,6 +36,7 @@ var make_raid: Callable = _default_raid
 var _raid: RaidLevel
 var _pod_screen: PodScreen
 var _picker: HulkPicker
+var _title: TitleScreen
 
 @onready var _game_screen: GameScreen = $GameScreen
 
@@ -36,7 +44,7 @@ var _picker: HulkPicker
 func _ready() -> void:
 	flow.changed.connect(_show)
 	if raid_scene != null:
-		flow.start(false)
+		flow.start(start_at_title)
 
 
 func raid() -> RaidLevel:
@@ -51,17 +59,45 @@ func hulk_picker() -> HulkPicker:
 	return _picker
 
 
+func title_screen() -> TitleScreen:
+	return _title
+
+
 func _show(state: GameFlow.State) -> void:
 	_raid = null
 	_pod_screen = null
 	_picker = null
+	_title = null
 	match state:
+		GameFlow.State.TITLE:
+			_show_title()
 		GameFlow.State.MOTHERSHIP:
 			_show_mothership()
 		GameFlow.State.RAID:
 			_show_raid()
 		GameFlow.State.POD:
 			_show_pod_screen(flow.last_result)
+
+
+func _show_title() -> void:
+	_title = load("res://scenes/ui/title_screen.tscn").instantiate()
+	_title.store = store
+	_title.catalog = catalog
+	_title.content = Session.level_content()
+	_title.stash_capacity = GameData.pod().stash_capacity
+	_title.cue_at = _screen_centre()
+	_title.play.connect(_on_play)
+	_title.quit_requested.connect(
+		func() -> void:
+			get_tree().quit(),
+	)
+	_game_screen.show_content(_menu_host(_title))
+
+
+## A slot continued or a new game made: its profile is the session's.
+func _on_play(profile: Profile) -> void:
+	Session.use_profile(profile)
+	flow.enter_mothership()
 
 
 ## The mothership stand-in: the hulk picker (the launch tab hosts it in
@@ -72,6 +108,10 @@ func _show_mothership() -> void:
 	_picker.cue_at = _screen_centre()
 	_picker.open(Session.offer(), Session.level_content())
 	_picker.chosen.connect(_on_hulk_chosen)
+	_picker.back_requested.connect(
+		func() -> void:
+			flow.quit_to_title(),
+	)
 	_game_screen.show_content(_menu_host(_picker))
 
 
@@ -131,15 +171,9 @@ func _on_switch_requested(use_generated: bool) -> void:
 func _show_pod_screen(result: RaidResult) -> void:
 	Session.stash.capacity = result.pod_def.stash_capacity
 	_pod_screen = load("res://scenes/ui/pod_screen.tscn").instantiate()
-	_pod_screen.open(
-		result.haul,
-		GameData.catalog(),
-		result.pod_def,
-		Session.stash,
-		Session.bit_pool,
-	)
+	_pod_screen.open(result.haul, catalog, result.pod_def, Session.stash, Session.bit_pool)
 	_pod_screen.cue_at = _screen_centre()
-	_pod_screen.homecoming_line = Homecoming.gun_line(run_kit, Session.profile, GameData.catalog())
+	_pod_screen.homecoming_line = Homecoming.gun_line(run_kit, Session.profile, catalog)
 	_pod_screen.refund_line = Homecoming.refund_line(run_kit, result.kit_left, mothership_def)
 	_pod_screen.launched.connect(_on_pod_launched.bind(result))
 	_game_screen.show_content(_menu_host(_pod_screen))

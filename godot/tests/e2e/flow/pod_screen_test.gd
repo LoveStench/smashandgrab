@@ -56,6 +56,7 @@ func _corridor(invulnerable: bool) -> RaidLevel:
 
 func _start(invulnerable: bool = true) -> void:
 	_main = auto_free(MAIN.instantiate())
+	_main.start_at_title = false
 	_main.write_run_log = false
 	_main.make_raid = _corridor.bind(invulnerable)
 	_runner = scene_runner(_main)

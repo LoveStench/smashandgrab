@@ -11,6 +11,10 @@ const KEY_ACTIONS := {
 	"grenade": KEY_E,
 	"interact": KEY_F,
 	"pause": KEY_ESCAPE,
+	"pick_slot_1": KEY_1,
+	"pick_slot_2": KEY_2,
+	"pick_slot_3": KEY_3,
+	"slot_delete": KEY_DELETE,
 }
 
 const MOUSE_ACTIONS := {
