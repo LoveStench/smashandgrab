@@ -530,3 +530,36 @@ func test_raid_level_driven_f8_asks_main_to_switch() -> void:
 	await _press("debug_test_level")
 	assert_array(asked).is_equal([true])
 	assert_bool(_level.is_queued_for_deletion()).is_false()
+
+# Stage 5 step 3: a driven raid starts from the launched kit.
+
+
+func test_raid_starts_from_run_kit() -> void:
+	var kit := RunKit.new()
+	kit.weapon_id = "shotgun"
+	kit.ammo = 120
+	kit.stims = 3
+	kit.grenades = 0
+	_level = auto_free(LEVEL.instantiate())
+	_level.rows_override = PackedStringArray(CORRIDOR)
+	_level.place_sleepers = false
+	_level.write_run_log = false
+	_level.run_kit = kit
+	_runner = scene_runner(_level)
+	await _ticks(2)
+	assert_str(_level.player.armament.primary.id).is_equal("shotgun")
+	assert_int(_level.player.armament.ammo).is_equal(120)
+	assert_array(Array(_level.kit_left())).is_equal([120, 3, 0])
+
+
+func test_raid_without_a_kit_uses_player_json() -> void:
+	await _start(CORRIDOR)
+	var def: PlayerDef = GameData.player()
+	assert_str(_level.player.armament.primary.id).is_equal(def.primary_weapon)
+	assert_int(_level.consumables.stims).is_equal(def.starting_stims)
+
+
+func test_raid_result_carries_what_is_left_of_the_kit() -> void:
+	var results: Array[RaidResult] = await _finish_driven(true)
+	await _press("interact")
+	assert_array(Array(results[0].kit_left)).is_equal(Array(_level.kit_left()))

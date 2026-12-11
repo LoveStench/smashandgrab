@@ -117,6 +117,9 @@ const DEV_PRIMARIES: Array[String] = ["rifle", "smg", "shotgun"]
 @export var write_run_log: bool = true
 ## Main sets this: F after the run reports the result instead of restarting.
 @export var driven: bool = false
+## What Main launched with (gun and supplies); null on its own, which keeps
+## player.json's starting gun and supplies.
+var run_kit: RunKit
 ## Tests can swap in a small level (same legend as TestLevel.ROWS).
 @export var rows_override: PackedStringArray = PackedStringArray()
 ## Build the level from the session's hulk (the game sets this; tests and
@@ -438,11 +441,29 @@ func _container_defs() -> Dictionary:
 	return defs
 
 
+## Starts from the launched kit instead of player.json (Stage 5 step 3).
+func _apply_run_kit() -> void:
+	if run_kit == null:
+		return
+	player.armament.set_primary(GameData.weapon(run_kit.weapon_id))
+	player.armament.reset(run_kit.ammo)
+	consumables.stims = 0
+	consumables.grenades = 0
+	consumables.add_stims(run_kit.stims)
+	consumables.add_grenades(run_kit.grenades)
+
+
+## What is left of the kit now: [ammo, stims, grenades].
+func kit_left() -> PackedInt32Array:
+	return PackedInt32Array([player.armament.ammo, consumables.stims, consumables.grenades])
+
+
 func _setup_loot() -> void:
 	loot = RaidLoot.new(GameData.catalog(), GameData.loot_rules(), rng_seed)
 	loot.exclude_owned(Session.stash)
 	kit = RaidKit.new(GameData.kit(), player.state.def)
 	consumables = kit.consumables
+	_apply_run_kit()
 	player.kit = kit
 	_effects.grenade_radius = kit.def.grenade_radius
 	var grenade_view := GrenadeView.new()
@@ -1017,6 +1038,7 @@ func result() -> RaidResult:
 	else:
 		out.lost = _haul_at_end
 	out.pod_def = pod_def
+	out.kit_left = kit_left()
 	out.log_row = _log_row()
 	return out
 

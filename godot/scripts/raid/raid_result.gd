@@ -11,6 +11,8 @@ var haul := RaidHaul.new()
 ## What a death took (empty after an extraction).
 var lost := RaidHaul.new()
 var pod_def: PodDef
+## What was left of the kit at the end: [ammo, stims, grenades].
+var kit_left := PackedInt32Array([0, 0, 0])
 var log_row: Dictionary = { }
 
 
