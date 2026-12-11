@@ -26,7 +26,7 @@ func before_test() -> void:
 
 func after_test() -> void:
 	CueBus.cue.disconnect(_record_cue)
-	for action: String in ["fire", "move_right", "toggle_bulkhead", "interact"]:
+	for action: String in ["fire", "move_right", "interact"]:
 		Input.action_release(action)
 
 
@@ -80,11 +80,11 @@ func test_raid_level_test_level_places_sleepers_and_shows_raid_hud() -> void:
 func test_raid_level_toggle_bulkhead_closes_then_opens_with_cues() -> void:
 	await _start(CORRIDOR)
 	_level.player.position = _cell(6, 2)
-	await _press("toggle_bulkhead")
+	await _press("interact")
 	assert_int(_level.bulkheads.states[0]).is_equal(Bulkheads.State.CLOSED)
 	assert_bool(_level.grid.is_solid(Vector2i(8, 2))).is_true()
 	assert_array(_cues).contains([&"bulkhead_close"])
-	await _press("toggle_bulkhead")
+	await _press("interact")
 	assert_int(_level.bulkheads.states[0]).is_equal(Bulkheads.State.OPEN)
 	assert_array(_cues).contains([&"bulkhead_open"])
 
@@ -94,7 +94,7 @@ func test_raid_level_bulkhead_bash_lands_once_per_attack() -> void:
 	# cleared, so every bash landed again on every later tick.
 	await _start(CORRIDOR)
 	_level.player.position = _cell(6, 2)
-	await _press("toggle_bulkhead")
+	await _press("interact")
 	_level.player.position = _cell(3, 2)
 	_level.spawn_enemy(_cell(10, 2))
 	var full: float = _level.bulkheads.hp[0]
@@ -111,7 +111,7 @@ func test_raid_level_bulkhead_bash_lands_once_per_attack() -> void:
 func test_raid_level_enemies_bash_closed_bulkhead_until_it_breaks() -> void:
 	await _start(CORRIDOR)
 	_level.player.position = _cell(6, 2)
-	await _press("toggle_bulkhead")
+	await _press("interact")
 	_level.player.position = _cell(3, 2)
 	_level.bulkheads.hp[0] = 20.0
 	for y: int in [1, 2, 3, 4]:
@@ -441,3 +441,16 @@ func test_raid_level_quiet_spell_sends_hunters() -> void:
 	await _ticks(100)
 	assert_int(_level.swarm.awake[far]).is_equal(1)
 	assert_array(_cues).contains([&"hunters_called"])
+
+
+## Draft 29: a hit nest throbs and shows its health bar.
+func test_raid_level_hit_nest_throbs_and_shows_health_bar() -> void:
+	await _start(CORRIDOR)
+	var nest: int = _level.spawn_enemy(_cell(20, 2), "nest", false)
+	await _frames(2)
+	assert_int(_level.swarm_view().bars_drawn()).is_equal(0)
+	_level.swarm.damage(nest, 40.0)
+	await _frames(2)
+	assert_int(_level.swarm_view().bars_drawn()).is_equal(1)
+	var id: int = _level.swarm.ids[nest]
+	assert_float(_level.swarm_view().throb.swell_of(id)).is_greater(0.0)

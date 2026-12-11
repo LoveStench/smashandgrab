@@ -11,9 +11,9 @@ extends Node2D
 ## cycles the primary between the guns (until loadouts exist); F6 adds the
 ## dev quest item to the haul, F7 empties the session stash, F8 restarts on
 ## the other level source (generated or test level). After an extraction, E
-## opens the pod screen; its launch (or E after a death) opens the hulk
+## opens the pod screen; its launch (or F after a death) opens the hulk
 ## picker on a generated level, and the chosen hulk starts the next raid.
-## E at a bit door with enough bits opens it.
+## F at a bit door with enough bits opens it.
 
 signal run_ended(outcome: String)
 signal restart_requested
@@ -110,7 +110,7 @@ const DEV_PRIMARIES: Array[String] = ["rifle", "smg", "shotgun"]
 @export var debug_population: int = 0
 @export var restart_on_interact: bool = true
 @export var write_run_log: bool = true
-## After an extraction, E opens the pod screen (Stage 3b plan D7); off, E restarts.
+## After an extraction, F opens the pod screen (Stage 3b plan D7); off, F restarts.
 @export var pod_screen_on_extract: bool = true
 ## Tests can swap in a small level (same legend as TestLevel.ROWS).
 @export var rows_override: PackedStringArray = PackedStringArray()
@@ -350,7 +350,7 @@ func _process(delta: float) -> void:
 	profiler.lap("view_shots_lasso")
 	_howler_view.sync(swarm, delta)
 	profiler.lap("view_howler")
-	_bulkhead_view.sync(bulkheads, bulkheads.nearest(player.position, raid_def.bulkhead_reach))
+	_bulkhead_view.sync(bulkheads, _bulkhead_in_reach())
 	_bit_door_view.sync(bit_doors, _bit_door_in_reach())
 	_vending_view.sync(loot.haul.bits, _vending_in_reach())
 	_pod_view.sync(run.pods, raid_def.pod_radius, delta)
@@ -368,15 +368,13 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("toggle_bulkhead"):
-		_toggle_requested = true
-	elif event.is_action_pressed("interact") and _ended and _pod_screen == null and _picker == null:
+	if event.is_action_pressed("interact") and _ended and _pod_screen == null and _picker == null:
 		if _opens_pod_screen():
 			open_pod_screen()
 		else:
 			_request_restart()
-	elif event.is_action_pressed("interact") and _bit_door_in_reach() >= 0:
-		open_bit_door(_bit_door_in_reach())
+	elif event.is_action_pressed("interact"):
+		_interact()
 	elif event.is_action_pressed("debug_test_level"):
 		_restart_with(not generated)
 	elif event.is_action_pressed("debug_quest_item") and not _ended:
@@ -576,6 +574,26 @@ func _add_tuning_sources() -> void:
 	)
 
 
+## F (Draft 29: the one interact key): a machine in reach buys (held, in
+## _tick_vending), else a shut bit door in reach opens, else the nearest
+## bulkhead in reach toggles.
+func _interact() -> void:
+	if _vending_in_reach() >= 0:
+		return
+	if _bit_door_in_reach() >= 0:
+		open_bit_door(_bit_door_in_reach())
+	elif not _ended and not player.state.is_dead():
+		_toggle_requested = true
+
+
+## The bulkhead showing the F prompt: the nearest in reach, unless a machine
+## or a bit door takes F first.
+func _bulkhead_in_reach() -> int:
+	if _vending_in_reach() >= 0 or _bit_door_in_reach() >= 0:
+		return -1
+	return bulkheads.nearest(player.position, raid_def.bulkhead_reach)
+
+
 ## Low-health heartbeat (Draft 29), at the player.
 func _on_heartbeat() -> void:
 	CueBus.play(&"low_health_heartbeat", player.position)
@@ -745,7 +763,7 @@ func _shoot_containers() -> void:
 			CueBus.play(&"bullet_wall", at)
 
 
-## E (held or pressed) buys from the machine in reach; each purchase or
+## F (held or pressed) buys from the machine in reach; each purchase or
 ## refusal plays its cue at the machine.
 func _tick_vending(delta: float) -> void:
 	var i: int = -1
@@ -856,7 +874,7 @@ func _emit_raid_cues() -> void:
 		CueBus.play(&"oxygen_low", player.position)
 
 
-## The shut bit door showing the E prompt, or -1 (none once the raid is over).
+## The shut bit door showing the F prompt, or -1 (none once the raid is over).
 func _bit_door_in_reach() -> int:
 	if _ended or player.state.is_dead():
 		return -1
@@ -872,7 +890,7 @@ func open_bit_door(i: int) -> bool:
 	return true
 
 
-## The machine showing the E prompt, or -1 (none once the raid is over).
+## The machine showing the F prompt, or -1 (none once the raid is over).
 func _vending_in_reach() -> int:
 	if _ended or player.state.is_dead():
 		return -1
@@ -929,9 +947,9 @@ func _check_end() -> void:
 		_haul_at_end = loot.haul.snapshot()
 	var worth: int = _haul_at_end.item_value(loot.catalog)
 	var next: String = (
-		"E  to the pod"
+		"F  to the pod"
 		if _opens_pod_screen()
-		else ("E  choose a hulk" if generated else "E  raid again")
+		else ("F  choose a hulk" if generated else "F  raid again")
 	)
 	_hud.show_run_end(RunSummary.text(run, _haul_at_end, loot.catalog, worth, next))
 	if write_run_log and OS.is_debug_build() and not _opens_pod_screen():
@@ -1053,5 +1071,7 @@ func _on_cue(id: StringName, _at: Vector2, _direction: Vector2) -> void:
 			_hitstop.request(feel.hitstop_kill, feel.hitstop_min_interval)
 		&"player_hurt":
 			_hitstop.request(feel.hitstop_hurt, feel.hitstop_min_interval)
+		&"stim_use":
+			_hud.flash_stim()
 		&"melee_hit":
 			_hitstop.request(feel.hitstop_melee, 0.0)

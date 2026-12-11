@@ -106,7 +106,7 @@ func test_pod_screen_interact_after_extraction_opens_it() -> void:
 func test_pod_screen_run_end_panel_points_to_the_pod() -> void:
 	await _start()
 	await _extract()
-	assert_str(_level.hud().run_end_text()).contains("E  to the pod")
+	assert_str(_level.hud().run_end_text()).contains("F  to the pod")
 
 
 func test_pod_screen_shows_the_haul_over_the_limit() -> void:

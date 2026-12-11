@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## Saves PNGs of Stage 4 to out/screenshots/ for a human check: the hulk
 ## picker (three cards with maps), a generated level's dock in its biome tint,
-## a bit door with its price and E prompt, and vent grates. Needs a real
+## a bit door with its price and F prompt, and vent grates. Needs a real
 ## renderer: run without --headless.
 
 const MAIN := preload("res://scenes/main/main.tscn")

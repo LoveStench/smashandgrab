@@ -3,7 +3,7 @@ extends Node2D
 ## Code-drawn bit door markers (in-house, see art bible fx_bit_door): shut =
 ## a dark violet slab with a lit diamond per tile and the price above it;
 ## open = violet posts at the ends of the doorway. The door in the player's
-## reach shows an E prompt with the price.
+## reach shows an F prompt with the price.
 
 const COLOR := Color("a66bff")
 const SLAB := Color("2a1f3c")
@@ -34,7 +34,7 @@ func _draw() -> void:
 		if not doors.is_open(i) and i != highlight:
 			_label(doors.bounds(i), "%d BITS" % doors.price, COLOR)
 	if highlight >= 0:
-		_label(doors.bounds(highlight).grow(12), "E  OPEN  %d BITS" % doors.price, Color.WHITE)
+		_label(doors.bounds(highlight).grow(12), "F  OPEN  %d BITS" % doors.price, Color.WHITE)
 
 
 func _draw_shut(rect: Rect2) -> void:

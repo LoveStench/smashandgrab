@@ -12,6 +12,8 @@ var fraction: float = 1.0
 var trail: float = 1.0
 ## Current hit flash strength (0..1 of feel.hurt_flash_alpha).
 var flash: float = 0.0
+## Current stim pulse strength (0..1 of feel.stim_flash_alpha; Draft 29).
+var stim_flash: float = 0.0
 ## Beats due since the caller last cleared it (the HUD plays one cue each).
 var beats: int = 0
 
@@ -37,8 +39,17 @@ func set_health(health: float, max_health: float) -> void:
 	fraction = next
 
 
+## A stim was used: a blue pulse, like the hit flash.
+func stim() -> void:
+	stim_flash = 1.0
+
+
 func tick(delta: float) -> void:
 	_time += delta
+	if feel.stim_flash_time > 0.0:
+		stim_flash = maxf(stim_flash - delta / feel.stim_flash_time, 0.0)
+	else:
+		stim_flash = 0.0
 	if feel.hurt_flash_time > 0.0:
 		flash = maxf(flash - delta / feel.hurt_flash_time, 0.0)
 	else:

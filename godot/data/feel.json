@@ -24,6 +24,8 @@
 	"low_health_fraction": 0.3,
 	"low_health_beat": 0.8,
 	"low_health_desaturate": 0.6,
+	"stim_flash_alpha": 0.3,
+	"stim_flash_time": 0.4,
 	"gore_droplets": 36,
 	"gore_tick_droplets": 180,
 	"gore_speed": 504,

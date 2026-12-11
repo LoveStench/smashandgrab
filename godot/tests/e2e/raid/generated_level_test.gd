@@ -155,7 +155,7 @@ func test_generated_level_death_offers_the_hulk_picker() -> void:
 	await _start(false)
 	_level.player.take_hit(100000.0)
 	await _ticks(5)
-	assert_str(_level.hud().run_end_text()).contains("E  choose a hulk")
+	assert_str(_level.hud().run_end_text()).contains("F  choose a hulk")
 	await _press("interact")
 	assert_object(_level.hulk_picker()).is_not_null()
 	assert_int(_restarts).is_equal(0)

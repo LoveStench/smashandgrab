@@ -20,6 +20,8 @@ const VIGNETTE := Color("e01e2b")
 ## Damage feedback (Draft 29): the full-screen hit flash and the health bar
 ## fill; the lost chunk lingers in HEALTH_LAG.
 const HURT_FLASH := Color("ff2020")
+## The stim pulse (Draft 29): blue, so healing never reads as being hit.
+const STIM_FLASH := Color("3aa0ff")
 const HEALTH := Color("d83a3a")
 const HEALTH_LAG := Color("ffffff")
 const HEALTH_BACK := Color("1a1c22")

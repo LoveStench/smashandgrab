@@ -349,5 +349,7 @@ func _on_cue(id: StringName, _at: Vector2, _direction: Vector2) -> void:
 			_hitstop.request(feel.hitstop_kill, feel.hitstop_min_interval)
 		&"player_hurt":
 			_hitstop.request(feel.hitstop_hurt, feel.hitstop_min_interval)
+		&"stim_use":
+			_hud.flash_stim()
 		&"melee_hit":
 			_hitstop.request(feel.hitstop_melee, 0.0)

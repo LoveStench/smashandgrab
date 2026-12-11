@@ -66,6 +66,16 @@ func hit_flash_alpha() -> float:
 	return _hit_flash.color.a if _hit_flash.visible else 0.0
 
 
+## The blue stim pulse (Draft 29); the level calls it on the stim cue.
+func flash_stim() -> void:
+	_hurt.stim()
+
+
+## The full-screen flash colour now (alpha 0 when none).
+func flash_colour() -> Color:
+	return _hit_flash.color if _hit_flash.visible else Color(0, 0, 0, 0)
+
+
 func low_health_visible() -> bool:
 	return _low_health.visible
 
@@ -204,8 +214,12 @@ func _process(delta: float) -> void:
 func _show_hurt(delta: float) -> void:
 	_hurt.tick(delta)
 	var alpha: float = _hurt.flash * _hurt.feel.hurt_flash_alpha
-	_hit_flash.visible = alpha > 0.0
-	_hit_flash.color = Color(RaidPalette.HURT_FLASH, alpha)
+	var stim: float = _hurt.stim_flash * _hurt.feel.stim_flash_alpha
+	_hit_flash.visible = alpha > 0.0 or stim > 0.0
+	if alpha >= stim:
+		_hit_flash.color = Color(RaidPalette.HURT_FLASH, alpha)
+	else:
+		_hit_flash.color = Color(RaidPalette.STIM_FLASH, stim)
 	var grey: float = _hurt.feel.low_health_desaturate * (0.6 + 0.4 * _hurt.pulse())
 	_low_health.visible = _hurt.is_low() and grey > 0.0
 	(_low_health.material as ShaderMaterial).set_shader_parameter("amount", grey)

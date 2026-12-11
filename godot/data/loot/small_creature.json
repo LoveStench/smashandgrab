@@ -4,7 +4,7 @@
 	"bits_min": 1,
 	"bits_max": 2,
 	"rolls": 1,
-	"roll_chance": 0.03,
+	"roll_chance": 0.05,
 	"rarity_low": {
 		"common": 80,
 		"uncommon": 17,
@@ -20,7 +20,7 @@
 	"entries": [
 		{
 			"item": "ammo_box",
-			"weight": 30,
+			"weight": 70,
 			"min": 1,
 			"max": 2
 		},

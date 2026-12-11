@@ -30,6 +30,8 @@ const SCHEMA := {
 	"low_health_fraction": { "type": TYPE_FLOAT, "min": 0.0, "max": 1.0, "optional": true },
 	"low_health_beat": { "type": TYPE_FLOAT, "min": 0.0, "max": 3.0, "optional": true },
 	"low_health_desaturate": { "type": TYPE_FLOAT, "min": 0.0, "max": 1.0, "optional": true },
+	"stim_flash_alpha": { "type": TYPE_FLOAT, "min": 0.0, "max": 1.0, "optional": true },
+	"stim_flash_time": { "type": TYPE_FLOAT, "min": 0.0, "max": 2.0, "optional": true },
 	"gore_droplets": { "type": TYPE_INT, "min": 0.0, "max": 64.0 },
 	"gore_tick_droplets": { "type": TYPE_INT, "min": 0.0, "max": 2048.0 },
 	"gore_speed": { "type": TYPE_FLOAT, "min": 0.0, "max": 900.0 },
@@ -82,6 +84,9 @@ var hurt_lag_drain: float = 0.8
 var low_health_fraction: float = 0.0
 var low_health_beat: float = 0.8
 var low_health_desaturate: float = 0.0
+## Stim pulse: a blue full-screen flash like the hit flash (peak alpha, fade).
+var stim_flash_alpha: float = 0.0
+var stim_flash_time: float = 0.35
 ## Black blood droplets per death, launch speed (px/s) and cone around the shot direction.
 var gore_droplets: int = 0
 ## New droplets allowed per tick, shared out between that tick's kills

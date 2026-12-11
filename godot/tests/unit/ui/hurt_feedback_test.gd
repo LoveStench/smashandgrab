@@ -134,3 +134,28 @@ func test_hurt_pulse_peaks_on_the_beat_and_fades() -> void:
 	assert_float(hurt.pulse()).is_greater(0.95)
 	_run(hurt, 0.6)
 	assert_float(hurt.pulse()).is_less(0.3)
+
+
+func test_hurt_stim_pulses_then_fades() -> void:
+	var hurt: HurtFeedback = _hurt()
+	hurt.feel.stim_flash_time = 0.4
+	hurt.stim()
+	assert_float(hurt.stim_flash).is_equal(1.0)
+	_run(hurt, 0.2)
+	assert_float(hurt.stim_flash).is_between(0.45, 0.55)
+	_run(hurt, 0.3)
+	assert_float(hurt.stim_flash).is_equal(0.0)
+
+
+func test_hurt_stim_zero_time_clears_on_tick() -> void:
+	var hurt: HurtFeedback = _hurt()
+	hurt.feel.stim_flash_time = 0.0
+	hurt.stim()
+	hurt.tick(0.01)
+	assert_float(hurt.stim_flash).is_equal(0.0)
+
+
+func test_hurt_stim_does_not_flash_red() -> void:
+	var hurt: HurtFeedback = _hurt()
+	hurt.stim()
+	assert_float(hurt.flash).is_equal(0.0)
