@@ -9,7 +9,7 @@ Stages and exit criteria. Each stage is a branch `stage/NN-name` cut from `main`
 | 2a | Raid systems | `stage/02a-raid-systems` | Done (`stage-02a`) |
 | 2b | Roster | `stage/02b-roster` | Done (`stage-02b`); playtested, fixes folded into 3 |
 | 3 | Loot | `stage/03-loot` | In progress (plan: `docs/plans/stage-03-plan.html`) |
-| 3b | Pod screen | `stage/03b-pod-screen` | |
+| 3b | Pod screen | `stage/03b-pod-screen` | Built, waiting on Stage 3 sign-off and the 3b playtest (plan: `docs/plans/stage-03b-plan.html`) |
 | 4 | Procgen | `stage/04-procgen` | |
 | 5 | Mothership | `stage/05-mothership` | |
 | 6 | Entry | `stage/06-entry` | |

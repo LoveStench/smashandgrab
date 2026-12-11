@@ -1,0 +1,12 @@
+{
+	"id": "flight_recorder",
+	"name": "Flight recorder",
+	"kind": "quest_story",
+	"rarity": "epic",
+	"stack": 1,
+	"recycle_bits": 0,
+	"uses": [
+		"quest"
+	],
+	"icon": "flight_recorder"
+}

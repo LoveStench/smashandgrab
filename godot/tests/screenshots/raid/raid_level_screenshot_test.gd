@@ -17,6 +17,7 @@ func before() -> void:
 
 func after() -> void:
 	ScreenshotWindow.release()
+	Session.reset()
 
 
 ## Near B1 with it closed (F prompt), in the hall's sleepers, threat past the warning line.
@@ -89,6 +90,89 @@ func test_raid_level_run_end_screenshot_saved() -> void:
 				]:
 					level.loot.haul.add_item(id, 12)
 				_play_ahead(level, 660),
+		),
+		path,
+	)
+	assert_bool(FileAccess.file_exists(path)).is_true()
+
+
+## Extract with a haul over the pod's 12 slots, then the pod screen: quest
+## item first, "Pod full" dashed slots past 12. `then` acts on the screen.
+func _pod_level(stash_free: int, then: Callable) -> RaidLevel:
+	return _level(
+		func(level: RaidLevel) -> void:
+			Session.reset()
+			Session.stash.capacity = 60
+			for i: int in 60 - stash_free:
+				Session.stash.store([PodSlot.make(1000 + i, "scrap_plating", 1)])
+			level.pod_def.stash_capacity = 60
+			level.player.position = level.layout.pods[1]
+			level.loot.haul.add_bits(148)
+			for id: String in [
+				"flight_recorder",
+				"reliquary_shard",
+				"gold_filament",
+				"gyro_core",
+				"neural_cluster",
+				"smg",
+				"rifle_blueprint",
+				"servo_motor",
+				"catalyst_ampoule",
+				"glandular_sac",
+				"reagent_vial",
+				"tissue_sample",
+			]:
+				level.loot.haul.add_item(id, 3 if id.contains("_") else 1)
+			level.loot.haul.add_item("scrap_plating", 120)
+			_play_ahead(level, 660)
+			then.call(level.open_pod_screen()),
+	)
+
+
+func test_raid_level_pod_screen_screenshots_saved() -> void:
+	for label: String in SIZES:
+		var path: String = _out("pod_screen_%s.png" % label)
+		await _capture(
+			SIZES[label],
+			_pod_level(
+				60,
+				func(screen: PodScreen) -> void:
+					screen.sort.toggle(screen.sort.in_place(PodSort.POD)[1].uid)
+					screen.sort.toggle(screen.sort.in_place(PodSort.POD)[2].uid)
+					screen.refresh(),
+			),
+			path,
+		)
+		assert_bool(FileAccess.file_exists(path)).is_true()
+
+
+## Stash nearly full (striped "Stash full" slots) and the recycle confirm open.
+func test_raid_level_pod_screen_confirm_screenshot_saved() -> void:
+	var path: String = _out("pod_screen_confirm_1080p.png")
+	await _capture(
+		SIZES["1080p"],
+		_pod_level(
+			5,
+			func(screen: PodScreen) -> void:
+				var pod: Array[PodSlot] = screen.sort.in_place(PodSort.POD)
+				screen.sort.move(pod.slice(8, 12), PodSort.RECYCLER)
+				screen.refresh()
+				screen.ask_recycle(),
+		),
+		path,
+	)
+	assert_bool(FileAccess.file_exists(path)).is_true()
+
+
+## A full stash: only the quest item fits (it always goes home).
+func test_raid_level_pod_screen_stash_full_screenshot_saved() -> void:
+	var path: String = _out("pod_screen_stash_full_1080p.png")
+	await _capture(
+		SIZES["1080p"],
+		_pod_level(
+			0,
+			func(screen: PodScreen) -> void:
+				screen.say("Quest items can't be recycled"),
 		),
 		path,
 	)

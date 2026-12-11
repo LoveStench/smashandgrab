@@ -106,3 +106,10 @@ func test_raid_haul_snapshot_survives_lose() -> void:
 	haul.lose()
 	assert_int(kept.bits).is_equal(7)
 	assert_int(kept.items["x"]).is_equal(2)
+
+
+func test_summary_ends_with_the_next_step() -> void:
+	var run: RaidRun = _run()
+	run.outcome = "extracted"
+	assert_str(RunSummary.text(run, null, null, 0, "E  to the pod")).ends_with("E  to the pod")
+	assert_str(RunSummary.text(run)).ends_with("E  raid again")

@@ -34,6 +34,8 @@ const LOCKER_LIGHT := Color("6e8292")
 const MACHINE := Color("2a2e38")
 const MACHINE_LIGHT := Color("444a58")
 const SCREEN := Color("dfe6ea")
+const RECORDER := Color("e07030")
+const RECORDER_DARK := Color("8a3e18")
 
 
 func _init() -> void:
@@ -85,6 +87,7 @@ func _painters() -> Dictionary:
 		"smg": _paint_smg,
 		"shotgun": _paint_shotgun,
 		"blueprint": _paint_blueprint,
+		"flight_recorder": _paint_flight_recorder,
 	}
 
 
@@ -208,6 +211,17 @@ func _paint_blueprint(i: Image) -> void:
 	_rect(i, 4, 5, 8, 1, INK)
 	_rect(i, 4, 8, 5, 1, INK)
 	_rect(i, 10, 8, 2, 3, INK)
+
+
+## A story quest item: an orange black box with reflective stripes and a handle.
+func _paint_flight_recorder(i: Image) -> void:
+	_rect(i, 3, 5, 10, 9, RECORDER)
+	_rect(i, 3, 12, 10, 2, RECORDER_DARK)
+	_rect(i, 5, 7, 6, 1, IVORY)
+	_rect(i, 5, 9, 6, 1, IVORY)
+	_rect(i, 6, 2, 4, 1, STEEL)
+	_rect(i, 5, 3, 1, 2, STEEL)
+	_rect(i, 10, 3, 1, 2, STEEL)
 
 
 func _bullets(i: Image) -> void:

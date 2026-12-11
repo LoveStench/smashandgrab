@@ -44,6 +44,8 @@ static func _lint_file(root: String, path: String, errors: PackedStringArray) ->
 		_add(errors, path, KitDef.cross_check(data))
 	elif relative == "loot_rules.json":
 		_add(errors, path, DataSchema.validate(data, LootRulesDef.SCHEMA))
+	elif relative == "pod.json":
+		_add(errors, path, DataSchema.validate(data, PodDef.SCHEMA))
 	elif relative == "crafting.json":
 		_add(errors, path, DataSchema.validate(data, ItemCatalog.CRAFTING_SCHEMA))
 	elif relative == "cues.json":

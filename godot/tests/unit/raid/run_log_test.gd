@@ -94,3 +94,8 @@ func test_run_log_row_carries_loot_lost() -> void:
 func test_run_log_row_loot_lost_defaults_to_zero() -> void:
 	var pods: Array[Vector2] = [Vector2(100, 100)]
 	assert_int(RaidRun.new(GameData.raid(), pods, 1).log_row(40)["loot_lost"]).is_equal(0)
+
+
+func test_run_log_has_pod_screen_columns() -> void:
+	for column: String in ["kept_slots", "recycled_bits"]:
+		assert_bool(RunLog.COLUMNS.has(column)).override_failure_message(column).is_true()

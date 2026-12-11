@@ -4,7 +4,8 @@ extends RefCounted
 ## death cause, threat at the end, oxygen left, loot value carried out (0 on
 ## death) and lost (on death), run length,
 ## kills, ammo spent, found (pickups and purchases) and left, bits spent at
-## vending machines). Appends; writes the header when the
+## vending machines, and on extraction the pod screen's kept slots and
+## recycled bits). Appends; writes the header when the
 ## file is new. A file with an older header is renamed aside (run_log_old_*)
 ## and a new one started, so columns never misalign.
 
@@ -23,6 +24,8 @@ const COLUMNS: Array[String] = [
 	"ammo_found",
 	"ammo_left",
 	"bits_spent",
+	"kept_slots",
+	"recycled_bits",
 ]
 
 

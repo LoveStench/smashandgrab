@@ -118,3 +118,5 @@ static func _check_kind_fields(
 	if kind_name == "quest_story":
 		if (data.get("uses", []) as Array).has("recycle") or int(data.get("recycle_bits", 0)) != 0:
 			problems.append("a story quest item cannot be recycled")
+		if not (data.get("uses", []) as Array).has("quest"):
+			problems.append("a story quest item needs the use 'quest'")

@@ -235,8 +235,11 @@ func test_raid_level_standing_in_pod_extracts_with_alarm_cues() -> void:
 	assert_str(_level.hud().run_end_text()).starts_with("EXTRACTED")
 
 
+## With the pod screen off (as in the sandbox); with it on, E opens the pod
+## screen and the restart comes at launch (pod_screen_test).
 func test_raid_level_interact_after_run_end_requests_restart() -> void:
 	await _start(CORRIDOR)
+	_level.pod_screen_on_extract = false
 	_level.raid_def.pod_seconds = 1.0
 	_level.player.position = _level.layout.pods[0]
 	await _ticks(70)
