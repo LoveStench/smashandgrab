@@ -179,6 +179,12 @@
 		"max_voices": 1,
 		"min_interval": 1.0
 	},
+	"low_health_heartbeat": {
+		"stream": "res://assets/audio/raid/low_health_heartbeat.wav",
+		"volume_db": -3,
+		"max_voices": 1,
+		"min_interval": 0.3
+	},
 	"horde_calmed": {
 		"stream": "res://assets/audio/raid/horde_calmed.wav",
 		"volume_db": -4,

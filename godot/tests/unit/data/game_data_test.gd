@@ -108,3 +108,14 @@ func test_game_data_raid_drains_threat_faster_when_angered() -> void:
 	assert_float(raid.threat_drain_per_second).is_greater(0.0)
 	assert_float(raid.threat_angered_drain_per_second).is_greater(raid.threat_drain_per_second)
 	assert_float(raid.wake_chain_radius).is_greater(0.0)
+
+
+func test_game_data_feel_has_damage_feedback() -> void:
+	var feel: FeelDef = GameData.feel()
+	assert_float(feel.hurt_flash_alpha).is_greater(0.0)
+	assert_float(feel.low_health_fraction).is_between(0.05, 0.5)
+	assert_float(feel.hitstop_hurt).is_greater(0.0)
+
+
+func test_game_data_horde_cap_within_swarm_budget() -> void:
+	assert_int(GameData.raid().horde_max_awake).is_between(1, 300)

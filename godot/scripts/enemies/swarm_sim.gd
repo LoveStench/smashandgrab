@@ -333,6 +333,14 @@ func _wake(i: int) -> void:
 			_chain_due.append(chain_delay)
 
 
+## Enemies awake now (the horde cap reads it).
+func awake_count() -> int:
+	var n: int = 0
+	for i: int in count:
+		n += awake[i]
+	return n
+
+
 ## Wake chain entries waiting to spread (tests and debug).
 func chain_pending() -> int:
 	return _chain_at.size()

@@ -103,3 +103,24 @@ func test_horde_stops_and_ramp_resets_once_calmed() -> void:
 	assert_bool(run.threat.is_angered()).is_false()
 	assert_float(run.horde.elapsed).is_equal(0.0)
 	assert_int(run.horde_due(5.0)).is_equal(0)
+
+
+func test_horde_due_stops_at_awake_cap() -> void:
+	var run: RaidRun = _run()
+	run.def.horde_max_awake = 10
+	run.threat.add(20.0)
+	assert_int(run.horde_due(5.0, 10)).is_equal(0)
+
+
+func test_horde_due_fills_only_up_to_awake_cap() -> void:
+	var run: RaidRun = _run()
+	run.def.horde_max_awake = 10
+	run.threat.add(20.0)
+	assert_int(run.horde_due(5.0, 7)).is_equal(3)
+
+
+func test_horde_due_uncapped_at_zero() -> void:
+	var run: RaidRun = _run()
+	run.def.horde_max_awake = 0
+	run.threat.add(20.0)
+	assert_int(run.horde_due(5.0, 600)).is_greater(3)

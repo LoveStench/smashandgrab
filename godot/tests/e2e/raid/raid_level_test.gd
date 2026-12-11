@@ -51,6 +51,13 @@ func _ticks(count: int) -> void:
 		await get_tree().physics_frame
 
 
+## process_frame fires before nodes process, so the HUD has redrawn only
+## after the second.
+func _frames(count: int) -> void:
+	for i: int in count:
+		await get_tree().process_frame
+
+
 func _cell(x: int, y: int) -> Vector2:
 	return RoomGrid.cell_center(Vector2i(x, y))
 
@@ -359,3 +366,66 @@ func test_raid_level_angered_horde_calms_at_base_threat() -> void:
 	assert_bool(_level.hud().banner_visible()).is_false()
 	assert_bool(_level.hud().vignette_active()).is_false()
 	assert_int(_level.run.horde_due(5.0)).is_equal(0)
+
+
+## Draft 29: a hit flashes the screen red, drops the bar and holds the lost
+## chunk; low health greys the screen and plays a heartbeat.
+func test_raid_level_hit_flashes_screen_and_drops_health_bar() -> void:
+	await _start(CORRIDOR)
+	# A long fade (through the shared, F3-live feel) so a slow first headless
+	# frame cannot fade it before it is read.
+	_level.feel.hurt_flash_time = 5.0
+	_level.player.take_hit(30.0)
+	await _frames(2)
+	assert_float(_level.hud().hit_flash_alpha()).is_greater(0.0)
+	assert_str(_level.hud().health_text()).is_equal("70 / 100")
+	var hurt: HurtFeedback = _level.hud().hurt_feedback()
+	assert_float(hurt.trail).is_greater(hurt.fraction)
+	assert_array(_cues).contains([&"player_hurt"])
+	_level.feel.hurt_flash_time = 0.2
+	await _ticks(40)
+	assert_float(_level.hud().hit_flash_alpha()).is_equal(0.0)
+
+
+func test_raid_level_low_health_greys_screen_with_heartbeat() -> void:
+	await _start(CORRIDOR)
+	_level.player.take_hit(85.0)
+	await _ticks(10)
+	assert_bool(_level.hud().low_health_visible()).is_true()
+	assert_array(_cues).contains([&"low_health_heartbeat"])
+
+
+func test_raid_level_healthy_player_has_no_low_health_warning() -> void:
+	await _start(CORRIDOR)
+	_level.player.take_hit(20.0)
+	await _ticks(60)
+	assert_bool(_level.hud().low_health_visible()).is_false()
+	assert_array(_cues).not_contains([&"low_health_heartbeat"])
+
+
+## Draft 29: the thermometer stays red while the angered horde drains below
+## the line, and the horde never takes the awake swarm past its cap.
+func test_raid_level_gauge_stays_red_until_horde_calms() -> void:
+	await _start([])
+	_level.run.threat.value = _level.raid_def.threat_angered - 0.01
+	_level.swarm.damage(_level.spawn_enemy(_level.player.position + Vector2(200, 0)), 9999.0)
+	await _ticks(2)
+	var floor_value: float = _level.run.threat.floor_value
+	_level.run.threat.value = (floor_value + _level.raid_def.threat_angered) * 0.5
+	await _ticks(2)
+	await _frames(2)
+	assert_bool(_level.run.threat.is_angered()).is_true()
+	assert_bool(_level.hud().threat_colour() == RaidPalette.VIGNETTE).is_true()
+	_level.run.threat.value = _level.run.threat.floor_value
+	await _ticks(4)
+	await _frames(2)
+	assert_bool(_level.hud().threat_colour() == RaidPalette.VIGNETTE).is_false()
+
+
+func test_raid_level_horde_fills_to_awake_cap_only() -> void:
+	await _start([])
+	_level.raid_def.horde_max_awake = 12
+	_level.run.threat.value = _level.raid_def.threat_angered - 0.01
+	_level.swarm.damage(_level.spawn_enemy(_level.player.position + Vector2(200, 0)), 9999.0)
+	await _ticks(120)
+	assert_int(_level.swarm.awake_count()).is_equal(12)

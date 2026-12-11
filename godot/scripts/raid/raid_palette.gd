@@ -17,6 +17,12 @@ const BLOOD_RIM := Color("1c0305")
 ## Settled blood on floors and walls (darker than fresh, same family).
 const BLOOD_STAINS: Array[Color] = [Color("6e0b14"), Color("84101a"), Color("99141f")]
 const VIGNETTE := Color("e01e2b")
+## Damage feedback (Draft 29): the full-screen hit flash and the health bar
+## fill; the lost chunk lingers in HEALTH_LAG.
+const HURT_FLASH := Color("ff2020")
+const HEALTH := Color("d83a3a")
+const HEALTH_LAG := Color("ffffff")
+const HEALTH_BACK := Color("1a1c22")
 const THREAT_WARNING := Color("ffb04a")
 const OXYGEN := Color("7fe0ff")
 const BULKHEAD := Color("35d6a9")

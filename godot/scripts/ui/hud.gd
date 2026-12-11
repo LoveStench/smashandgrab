@@ -2,13 +2,20 @@ extends CanvasLayer
 ## Raid HUD: health, current weapon and ammo, a centre message (out of
 ## ammo, down) and a debug line; in a raid also the threat thermometer,
 ## oxygen, the pod launch timer, the horde-angered banner and vignette, and
-## the run end panel (those stay hidden in the sandbox). Placeholder text;
+## the run end panel (those stay hidden in the sandbox). Damage feedback
+## (Draft 29): a health bar whose lost chunk lingers, a red hit flash and a
+## low-health heartbeat and grey pulse (HurtFeedback). Placeholder text;
 ## final HUD art is made in-house later (see art bible).
 
 const OXYGEN_BLINK_HZ := 2.0
 const TOAST_SECONDS := 2.0
 
-@onready var _health: Label = $Health
+## A low-health heartbeat is due (the level plays the cue at the player).
+signal heartbeat
+
+@onready var _health: HealthBar = $Health
+@onready var _hit_flash: ColorRect = $HitFlash
+@onready var _low_health: ColorRect = $LowHealth
 @onready var _weapon: Label = $Weapon
 @onready var _message: Label = $Message
 @onready var _debug: Label = $Debug
@@ -29,10 +36,42 @@ var _message_time: float = 0.0
 var _oxygen_low: bool = false
 var _time: float = 0.0
 var _toast_time: float = 0.0
+var _hurt := HurtFeedback.new(GameData.feel())
+
+
+func _ready() -> void:
+	_health.feedback = _hurt
+
+
+## Shares the level's FeelDef so F3 edits reach the damage feedback.
+func set_feel(feel: FeelDef) -> void:
+	_hurt.feel = feel
 
 
 func set_health(health: float, max_health: float) -> void:
-	_health.text = "HP %d / %d" % [ceili(health), roundi(max_health)]
+	_health.health = ceili(health)
+	_health.max_health = roundi(max_health)
+	_hurt.set_health(health, max_health)
+
+
+func hurt_feedback() -> HurtFeedback:
+	return _hurt
+
+
+func health_text() -> String:
+	return _health.text()
+
+
+func hit_flash_alpha() -> float:
+	return _hit_flash.color.a if _hit_flash.visible else 0.0
+
+
+func low_health_visible() -> bool:
+	return _low_health.visible
+
+
+func threat_colour() -> Color:
+	return _gauge.fill_colour()
 
 
 func set_weapon(weapon_name: String, ammo: int, on_sidearm: bool) -> void:
@@ -85,13 +124,14 @@ func show_message(text: String, seconds: float) -> void:
 	_message_time = seconds
 
 
-func set_threat(value: float, warning: float, angered: float) -> void:
+func set_threat(value: float, warning: float, angered: float, is_angered: bool = false) -> void:
 	_gauge.visible = true
 	_threat_label.visible = true
 	_gauge.set_threat(
 		value / ThreatMeter.FULL,
 		warning / ThreatMeter.FULL,
 		angered / ThreatMeter.FULL,
+		is_angered,
 	)
 
 
@@ -151,6 +191,7 @@ func message_text() -> String:
 func _process(delta: float) -> void:
 	_time += delta
 	_blink_oxygen()
+	_show_hurt(delta)
 	if _toast_time > 0.0:
 		_toast_time -= delta
 		_toast.visible = _toast_time > 0.0
@@ -158,6 +199,19 @@ func _process(delta: float) -> void:
 		_message_time -= delta
 		if _message_time <= 0.0:
 			_message.visible = false
+
+
+func _show_hurt(delta: float) -> void:
+	_hurt.tick(delta)
+	var alpha: float = _hurt.flash * _hurt.feel.hurt_flash_alpha
+	_hit_flash.visible = alpha > 0.0
+	_hit_flash.color = Color(RaidPalette.HURT_FLASH, alpha)
+	var grey: float = _hurt.feel.low_health_desaturate * (0.6 + 0.4 * _hurt.pulse())
+	_low_health.visible = _hurt.is_low() and grey > 0.0
+	(_low_health.material as ShaderMaterial).set_shader_parameter("amount", grey)
+	while _hurt.beats > 0:
+		_hurt.beats -= 1
+		heartbeat.emit()
 
 
 func _blink_oxygen() -> void:

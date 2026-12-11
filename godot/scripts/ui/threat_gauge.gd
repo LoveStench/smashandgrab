@@ -3,7 +3,8 @@ extends Control
 ## The threat thermometer (in-house, art bible ui_threat_thermometer): a
 ## vertical tube filling from the bottom, the angered line marked in the
 ## warning colour, the fill turning warning-amber past the warning line and
-## red once the horde is angered.
+## red while the horde is angered, staying red as it drains until it calms
+## (Draft 29).
 
 const TUBE := Color(0, 0, 0, 0.55)
 const TUBE_EDGE := Color("8a8f9a")
@@ -12,17 +13,24 @@ const FILL := Color("d8dce6")
 var fraction: float = 0.0
 var warning_fraction: float = 0.75
 var angered_fraction: float = 0.9
+var angered: bool = false
 
 
-func set_threat(value: float, warning: float, angered: float) -> void:
+func set_threat(
+	value: float,
+	warning: float,
+	angered_line: float,
+	is_angered: bool = false,
+) -> void:
 	fraction = clampf(value, 0.0, 1.0)
+	angered = is_angered
 	warning_fraction = warning
-	angered_fraction = angered
+	angered_fraction = angered_line
 	queue_redraw()
 
 
 func fill_colour() -> Color:
-	if fraction >= angered_fraction:
+	if angered or fraction >= angered_fraction:
 		return RaidPalette.VIGNETTE
 	if fraction >= warning_fraction:
 		return RaidPalette.THREAT_WARNING

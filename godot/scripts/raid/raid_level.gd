@@ -526,6 +526,7 @@ func _place_sleepers() -> void:
 func _setup_feel() -> void:
 	feel = GameData.feel()
 	player.set_feel(feel)
+	_hud.set_feel(feel)
 	_effects.melee_def = player.melee.def
 	_effects.feel = feel
 	_effects.set_lifetime(&"spitter_windup", swarm.def_of_type(_type_of["spitter"]).windup)
@@ -572,8 +573,14 @@ func _add_tuning_sources() -> void:
 	)
 
 
+## Low-health heartbeat (Draft 29), at the player.
+func _on_heartbeat() -> void:
+	CueBus.play(&"low_health_heartbeat", player.position)
+
+
 func _connect_player() -> void:
 	player.health_changed.connect(_hud.set_health)
+	_hud.connect("heartbeat", _on_heartbeat)
 	player.weapon_changed.connect(_hud.set_weapon)
 	player.died.connect(_on_player_died)
 	player.meleed.connect(_on_player_meleed)
@@ -682,7 +689,7 @@ func _screen_rect() -> Rect2:
 
 
 func _spawn_horde(delta: float) -> void:
-	var due: int = run.horde_due(delta)
+	var due: int = run.horde_due(delta, swarm.awake_count())
 	if due > 0:
 		_spawn_mixed(due, HORDE_MIX)
 
@@ -867,7 +874,12 @@ func _vending_in_reach() -> int:
 
 func _update_hud() -> void:
 	_hud.set_kit(consumables.stims, consumables.grenades)
-	_hud.set_threat(run.threat.value, raid_def.threat_warning, raid_def.threat_angered)
+	_hud.set_threat(
+		run.threat.value,
+		raid_def.threat_warning,
+		raid_def.threat_angered,
+		run.threat.is_angered(),
+	)
 	_hud.set_oxygen(run.oxygen.seconds_left, run.oxygen.is_low())
 	_hud.set_pod(-1.0 if _ended else run.pods.seconds_left())
 	_hud.set_debug(
@@ -1032,5 +1044,7 @@ func _on_cue(id: StringName, _at: Vector2, _direction: Vector2) -> void:
 			)
 		&"enemy_death":
 			_hitstop.request(feel.hitstop_kill, feel.hitstop_min_interval)
+		&"player_hurt":
+			_hitstop.request(feel.hitstop_hurt, feel.hitstop_min_interval)
 		&"melee_hit":
 			_hitstop.request(feel.hitstop_melee, 0.0)

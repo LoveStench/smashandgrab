@@ -630,3 +630,11 @@ func test_container_bash_ignores_plain_walls() -> void:
 func test_container_bash_needs_to_touch_the_crate() -> void:
 	var swarm: SwarmSim = _smash_step({ "radius": 4.0, "container_bash": 4.0 })
 	assert_array(swarm.smash_cells).is_empty()
+
+
+func test_awake_count_counts_only_awake() -> void:
+	var swarm: SwarmSim = _swarm()
+	swarm.spawn(Vector2(100, 100), 0, true)
+	swarm.spawn(Vector2(140, 100), 0, false)
+	swarm.spawn(Vector2(180, 100), 0, true)
+	assert_int(swarm.awake_count()).is_equal(2)

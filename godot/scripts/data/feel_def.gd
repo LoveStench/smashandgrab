@@ -20,6 +20,16 @@ const SCHEMA := {
 	"hitstop_kill": { "type": TYPE_FLOAT, "min": 0.0, "max": 0.2 },
 	"hitstop_melee": { "type": TYPE_FLOAT, "min": 0.0, "max": 0.3 },
 	"hitstop_min_interval": { "type": TYPE_FLOAT, "min": 0.0, "max": 2.0 },
+	"hitstop_hurt": { "type": TYPE_FLOAT, "min": 0.0, "max": 0.2, "optional": true },
+	"hurt_flash_alpha": { "type": TYPE_FLOAT, "min": 0.0, "max": 1.0, "optional": true },
+	"hurt_flash_min": { "type": TYPE_FLOAT, "min": 0.0, "max": 1.0, "optional": true },
+	"hurt_flash_scale": { "type": TYPE_FLOAT, "min": 0.0, "max": 20.0, "optional": true },
+	"hurt_flash_time": { "type": TYPE_FLOAT, "min": 0.0, "max": 2.0, "optional": true },
+	"hurt_lag_delay": { "type": TYPE_FLOAT, "min": 0.0, "max": 3.0, "optional": true },
+	"hurt_lag_drain": { "type": TYPE_FLOAT, "min": 0.0, "max": 5.0, "optional": true },
+	"low_health_fraction": { "type": TYPE_FLOAT, "min": 0.0, "max": 1.0, "optional": true },
+	"low_health_beat": { "type": TYPE_FLOAT, "min": 0.0, "max": 3.0, "optional": true },
+	"low_health_desaturate": { "type": TYPE_FLOAT, "min": 0.0, "max": 1.0, "optional": true },
 	"gore_droplets": { "type": TYPE_INT, "min": 0.0, "max": 64.0 },
 	"gore_tick_droplets": { "type": TYPE_INT, "min": 0.0, "max": 2048.0 },
 	"gore_speed": { "type": TYPE_FLOAT, "min": 0.0, "max": 900.0 },
@@ -54,6 +64,24 @@ var muzzle_flash_size: float = 4.0
 var hitstop_kill: float = 0.0
 var hitstop_melee: float = 0.0
 var hitstop_min_interval: float = 0.0
+## Damage feedback (Stage 4 playtest, Draft 29). Freeze on taking a hit (at
+## most once per hitstop_min_interval, so a biting swarm cannot stutter it).
+var hitstop_hurt: float = 0.0
+## Red full-screen hit flash: peak alpha, strength = min + health lost
+## (fraction of max) * scale (capped at 1), fading over hurt_flash_time.
+var hurt_flash_alpha: float = 0.0
+var hurt_flash_min: float = 0.4
+var hurt_flash_scale: float = 4.0
+var hurt_flash_time: float = 0.2
+## The health bar's lost chunk waits this long (s), then drains at this many
+## bar-lengths per second.
+var hurt_lag_delay: float = 0.4
+var hurt_lag_drain: float = 0.8
+## Low health: below this fraction a heartbeat plays every low_health_beat
+## seconds and the screen pulses grey by up to low_health_desaturate.
+var low_health_fraction: float = 0.0
+var low_health_beat: float = 0.8
+var low_health_desaturate: float = 0.0
 ## Black blood droplets per death, launch speed (px/s) and cone around the shot direction.
 var gore_droplets: int = 0
 ## New droplets allowed per tick, shared out between that tick's kills

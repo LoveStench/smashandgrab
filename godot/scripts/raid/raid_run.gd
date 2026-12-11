@@ -63,11 +63,15 @@ func tick(delta: float, player_pos: Vector2) -> float:
 	return oxygen.tick(delta)
 
 
-## Horde spawns due this tick (zero until the horde is angered).
-func horde_due(delta: float) -> int:
+## Horde spawns due this tick (zero until the horde is angered), never
+## taking the awake swarm past horde_max_awake.
+func horde_due(delta: float, awake: int = 0) -> int:
 	if is_over() or not threat.is_angered():
 		return 0
-	return horde.tick(delta)
+	var due: int = horde.tick(delta)
+	if def.horde_max_awake > 0:
+		due = clampi(due, 0, maxi(def.horde_max_awake - awake, 0))
+	return due
 
 
 ## Agro range multiplier: wider while a pod alarm sounds.

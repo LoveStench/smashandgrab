@@ -1,8 +1,14 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1_script"]
 [ext_resource type="Script" path="res://scripts/ui/threat_gauge.gd" id="2_gauge"]
 [ext_resource type="Script" path="res://scripts/ui/angered_vignette.gd" id="3_vignette"]
+[ext_resource type="Script" path="res://scripts/ui/health_bar.gd" id="4_health_bar"]
+[ext_resource type="Shader" path="res://resources/shaders/low_health.gdshader" id="5_low_health"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_low_health"]
+shader = ExtResource("5_low_health")
+shader_parameter/amount = 0.0
 
 [sub_resource type="LabelSettings" id="LabelSettings_hud"]
 font_size = 16
@@ -47,6 +53,26 @@ content_margin_bottom = 12.0
 [node name="Hud" type="CanvasLayer"]
 script = ExtResource("1_script")
 
+[node name="LowHealth" type="ColorRect" parent="."]
+visible = false
+material = SubResource("ShaderMaterial_low_health")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="HitFlash" type="ColorRect" parent="."]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 0.125, 0.125, 0)
+
 [node name="Vignette" type="Control" parent="."]
 visible = false
 layout_mode = 3
@@ -58,13 +84,15 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("3_vignette")
 
-[node name="Health" type="Label" parent="."]
-offset_left = 8.0
+[node name="Health" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 9.0
 offset_top = 6.0
 offset_right = 200.0
 offset_bottom = 28.0
-text = "HP 100 / 100"
-label_settings = SubResource("LabelSettings_hud")
+mouse_filter = 2
+script = ExtResource("4_health_bar")
 
 [node name="Weapon" type="Label" parent="."]
 offset_left = 8.0
