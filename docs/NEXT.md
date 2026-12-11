@@ -63,7 +63,7 @@ Everything bursts into gore.
 - With a pulse left: the pulse goes off, the screen clears, and the pip empties.
 - With no pulses left: you lose your newest buff, its slot flashes red, and you blink for a moment. You always get to the hulk.
 
-**Your early feedback (built, Draft 35):** the stars stay fast through the shmup; foes die quicker (about 40% less health); when the clock runs out, a closing blast bursts every foe still on screen (no power-ups from them); and the raid now shows your ship streak in and crash into the dock wall, with a big shake and debris, before your character jumps out. Check all four.
+**Your early feedback (built, Draft 35):** the stars stream past as fast as in the flight; foes die quicker (about 40% less health); when the clock runs out, a closing blast bursts every foe still on screen (no power-ups from them); and the raid now shows your ship streak in and crash into the dock wall, with a big shake and debris, before your character jumps out. Check all four.
 
 **The smash-in:** at 30 s you'll see "PREPARE FOR INSERTION", the hull rushing up, an impact flash and a shake. The raid then fades in at the dock: your ship streaks in and crashes into the wall, and your character jumps out of the wreck. The raid HUD lists your buffs under the stats, for example "BUFFS  DMG +10%  MAGNET +25%".
 

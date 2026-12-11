@@ -181,12 +181,15 @@ func test_entry_threat_and_seed_come_from_the_hulk() -> void:
 	assert_float(_entry.run.boost).is_equal_approx(0.5, 0.0001)
 
 
-## Owner playtest (Draft 35): the stars stay fast through the shmup.
-func test_entry_starfield_stays_fast_in_the_shmup() -> void:
+## Owner playtest (Draft 35): the shmup's stars move as fast as the flight's.
+func test_entry_starfield_as_fast_in_the_shmup_as_in_the_flight() -> void:
 	await _open(6.0)
 	await _to_shmup()
-	assert_float(_entry.backdrop().speed()).is_greater_equal(EntryBackdrop.NEAR_SPEED)
-	assert_float(EntryBackdrop.NEAR_SPEED).is_greater(500.0)
+	var before: float = _entry.backdrop().scroll
+	await _ticks(6)
+	# About 0.1 s at 2600 px a second; the old shmup speed moved under 1 px.
+	assert_float(_entry.backdrop().scroll - before).is_greater(100.0)
+	assert_float(_entry.backdrop().speed()).is_equal(EntryBackdrop.FLIGHT_SPEED)
 
 
 ## Owner playtest (Draft 35): foes left when the clock runs out are blasted.
