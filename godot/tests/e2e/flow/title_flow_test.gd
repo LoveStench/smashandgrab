@@ -290,3 +290,20 @@ func test_flow_close_mid_run_reopens_as_lost() -> void:
 	var disk: Profile = _store.load_profile(1)
 	assert_object(disk.loadout_primary).is_null()
 	assert_int(disk.died).is_equal(1)
+
+
+func test_title_licences_screen_opens_and_esc_returns() -> void:
+	var title: TitleScreen = await _open()
+	title.press(TitleScreen.FOOTER, 0)
+	await _ticks(2)
+	var licences: LicencesScreen = _main.licences_screen()
+	assert_object(licences).is_not_null()
+	assert_str(licences.text()).contains("GODOT ENGINE")
+	assert_str(licences.text()).contains("None yet")
+	assert_bool(title.visible).is_false()
+	await _press("ui_page_down")
+	assert_int(licences.scroll_position()).is_greater(0)
+	await _press("ui_cancel")
+	assert_object(_main.licences_screen()).is_null()
+	assert_bool(title.visible).is_true()
+	assert_int(_main.flow.state).is_equal(GameFlow.State.TITLE)

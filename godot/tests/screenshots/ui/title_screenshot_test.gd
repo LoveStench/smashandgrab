@@ -127,3 +127,15 @@ func _capture(window_size: Vector2i, content: Node, path: String) -> void:
 	await RenderingServer.frame_post_draw
 	host.get_texture().get_image().save_png(path)
 	host.queue_free()
+
+
+func test_licences_screenshots_saved() -> void:
+	for label: String in SIZES:
+		var path: String = _out("licences_%s.png" % label)
+		var screen: LicencesScreen = load("res://scenes/ui/licences_screen.tscn").instantiate()
+		screen.ready.connect(
+			func() -> void:
+				screen.open(GameData.licences()),
+		)
+		await _capture(SIZES[label], screen, path)
+		assert_bool(FileAccess.file_exists(path)).is_true()

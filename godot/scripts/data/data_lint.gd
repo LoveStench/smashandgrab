@@ -61,6 +61,13 @@ static func _lint_file(root: String, path: String, errors: PackedStringArray) ->
 		_add(errors, path, DataSchema.validate(data, ItemCatalog.CRAFTING_SCHEMA))
 	elif relative == "cues.json":
 		_lint_cues(path, data, errors)
+	elif relative == "licences.json":
+		_add(errors, path, LicenceList.check(data))
+		var repo: String = ProjectSettings.globalize_path(root).path_join("../..").simplify_path()
+		if not LicenceList.matches(data, LicenceList.from_repo(repo)):
+			errors.append(
+				"%s: out of date with assets/manifest.csv; run tools/gen_licences.gd" % path
+			)
 	elif FOLDER_SCHEMAS.has(folder):
 		_add(errors, path, DataSchema.validate(data, FOLDER_SCHEMAS[folder]))
 		if folder == "enemies":

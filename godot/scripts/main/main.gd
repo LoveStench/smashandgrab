@@ -37,6 +37,7 @@ var _raid: RaidLevel
 var _pod_screen: PodScreen
 var _picker: HulkPicker
 var _title: TitleScreen
+var _licences: LicencesScreen
 
 @onready var _game_screen: GameScreen = $GameScreen
 
@@ -63,11 +64,16 @@ func title_screen() -> TitleScreen:
 	return _title
 
 
+func licences_screen() -> LicencesScreen:
+	return _licences
+
+
 func _show(state: GameFlow.State) -> void:
 	_raid = null
 	_pod_screen = null
 	_picker = null
 	_title = null
+	_licences = null
 	match state:
 		GameFlow.State.TITLE:
 			_show_title()
@@ -91,7 +97,24 @@ func _show_title() -> void:
 		func() -> void:
 			get_tree().quit(),
 	)
+	_title.licences_requested.connect(_show_licences)
 	_game_screen.show_content(_menu_host(_title))
+
+
+## Over the title (hidden meanwhile, so its keys rest); BACK shows it again.
+func _show_licences() -> void:
+	_licences = load("res://scenes/ui/licences_screen.tscn").instantiate()
+	_licences.cue_at = _screen_centre()
+	_title.get_parent().add_child(_licences)
+	_licences.open(GameData.licences())
+	_title.visible = false
+	_licences.closed.connect(_close_licences)
+
+
+func _close_licences() -> void:
+	_licences.queue_free()
+	_licences = null
+	_title.visible = true
 
 
 ## A slot continued or a new game made: its profile is the session's.
