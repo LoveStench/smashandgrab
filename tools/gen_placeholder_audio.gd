@@ -108,6 +108,13 @@ func _recipes() -> Dictionary:
 				_concat([_square(0.04, 660, 0.02), _square(0.1, 990, 0.06)]),
 				_delay(_whoosh(0.4, 0.3, 0.7), 0.05),
 			),
+		"ui_select": func() -> PackedFloat32Array:
+			return _square(0.05, 880, 0.03),
+		"run_lost": func() -> PackedFloat32Array:
+			return _mix(
+				_concat([_square(0.12, 330, 0.1), _square(0.12, 262, 0.1), _square(0.4, 196, 0.3)]),
+				_delay(_sweep(0.6, 120, 50, 0.4), 0.1),
+			),
 		"kit_deny": func() -> PackedFloat32Array:
 			return _concat([_square(0.05, 220, 0.03), _silence(0.03), _square(0.07, 165, 0.04)]),
 		"vend_buy": func() -> PackedFloat32Array:

@@ -456,3 +456,26 @@ func test_raid_level_pod_screen_freebie_screenshot_saved() -> void:
 		path,
 	)
 	assert_bool(FileAccess.file_exists(path)).is_true()
+
+
+## Stage 5 step 3: the pause menu and its quit confirm (naming your rifle).
+func test_raid_level_pause_menu_screenshots_saved() -> void:
+	for label: String in SIZES:
+		for confirm: bool in [false, true]:
+			var path: String = _out("pause_%s_%s.png" % ["confirm" if confirm else "menu", label])
+			await _capture(
+				SIZES[label],
+				_level(
+					func(level: RaidLevel) -> void:
+						var kit := RunKit.new()
+						kit.weapon_id = "rifle"
+						level.run_kit = kit
+						_play_ahead(level, 30)
+						var menu: PauseMenu = level.open_pause_menu()
+						if confirm:
+							menu.ask_quit(),
+				),
+				path,
+			)
+			get_tree().paused = false
+			assert_bool(FileAccess.file_exists(path)).is_true()

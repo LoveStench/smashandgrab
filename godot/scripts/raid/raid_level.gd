@@ -26,6 +26,7 @@ signal switch_requested(use_generated: bool)
 
 ## The dev story quest item F6 adds (never in a loot table until quest rooms exist).
 const DEV_QUEST_ITEM := "flight_recorder"
+const PAUSE_MENU := preload("res://scenes/ui/pause_menu.tscn")
 const MAX_ENEMIES := 640
 const MAX_PROJECTILES := 256
 const MAX_ENEMY_SHOTS := 256
@@ -173,6 +174,7 @@ var pod_def: PodDef = GameData.pod()
 ## Quartermaster and freebie numbers (Main shares its own; F3 tunes them).
 var mothership_def: MothershipDef = GameData.mothership()
 var _finished_sent: bool = false
+var _pause_menu: PauseMenu
 var _vent_view: VentView
 var _bit_door_view: BitDoorView
 
@@ -377,7 +379,10 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("interact") and _ended:
+	if event.is_action_pressed("pause") and not _ended and not get_tree().paused:
+		open_pause_menu()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("interact") and _ended:
 		leave()
 	elif event.is_action_pressed("interact"):
 		_interact()
@@ -1013,6 +1018,32 @@ func _gun_at_risk() -> String:
 		return ""
 	var item: ItemDef = loot.catalog.item(run_kit.weapon_id)
 	return (item.name if item != null else run_kit.weapon_id).to_upper()
+
+
+## Esc: the pause menu over the HUD, the game paused (Draft 30).
+func open_pause_menu() -> PauseMenu:
+	if _pause_menu == null:
+		_pause_menu = PAUSE_MENU.instantiate()
+		_pause_menu.quit_confirmed.connect(abandon)
+		_hud.add_child(_pause_menu)
+	_pause_menu.gun_name = _gun_at_risk()
+	_pause_menu.cue_at = player.position
+	_pause_menu.open()
+	return _pause_menu
+
+
+func pause_menu() -> PauseMenu:
+	return _pause_menu
+
+
+## Quit from the pause menu: the run ends as a death, cause "abandoned"
+## (§10: leaving a run is a loss). The death panel follows on the next tick.
+func abandon() -> void:
+	if _ended or run.is_over():
+		return
+	run.died("abandoned")
+	_haul_at_end = loot.haul.snapshot()
+	loot.haul.lose()
 
 
 func _next_prompt() -> String:

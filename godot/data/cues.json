@@ -388,5 +388,17 @@
 		"volume_db": -6,
 		"max_voices": 1,
 		"min_interval": 0.2
+	},
+	"ui_select": {
+		"stream": "res://assets/audio/raid/ui_select.wav",
+		"volume_db": -12,
+		"max_voices": 2,
+		"min_interval": 0.04
+	},
+	"run_lost": {
+		"stream": "res://assets/audio/raid/run_lost.wav",
+		"volume_db": -4,
+		"max_voices": 1,
+		"min_interval": 0.5
 	}
 }

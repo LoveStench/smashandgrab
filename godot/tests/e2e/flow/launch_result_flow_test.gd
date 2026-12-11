@@ -165,3 +165,18 @@ func test_flow_dev_session_writes_nothing() -> void:
 	await _launch()
 	assert_int(_main.store.state(1)).is_equal(SaveStore.State.EMPTY)
 	assert_object(Session.profile.loadout_primary).is_null()
+
+
+func test_flow_pause_quit_counts_loss() -> void:
+	await _start(true)
+	await _launch(1)
+	_main.raid().open_pause_menu().quit()
+	await _ticks(3)
+	assert_str(_main.raid().hud().run_end_text()).starts_with("ABANDONED")
+	await _press("interact")
+	var disk: Profile = _on_disk()
+	assert_object(disk.loadout_primary).is_null()
+	assert_int(disk.bit_pool.bits).is_equal(160)
+	assert_int(disk.died).is_equal(1)
+	assert_bool(disk.run_in_progress).is_false()
+	assert_int(_main.flow.state).is_equal(GameFlow.State.MOTHERSHIP)
