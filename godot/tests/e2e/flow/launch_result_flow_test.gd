@@ -27,6 +27,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	get_tree().paused = false
 	Session.reset()
 	SaveScratch.remove(_root)
 
@@ -180,3 +181,34 @@ func test_flow_pause_quit_counts_loss() -> void:
 	assert_int(disk.died).is_equal(1)
 	assert_bool(disk.run_in_progress).is_false()
 	assert_int(_main.flow.state).is_equal(GameFlow.State.MOTHERSHIP)
+
+
+## Bug (playtest 2026-12-11): through the real GameScreen, Esc opened the
+## pause menu but nothing closed it: the paused SubViewportContainer stopped
+## passing input to the game viewport.
+func test_flow_pause_esc_resumes_through_game_screen() -> void:
+	await _start(true)
+	await _launch()
+	await _press("pause")
+	assert_bool(_main.raid().pause_menu().is_open()).is_true()
+	await _press("pause")
+	assert_bool(_main.raid().pause_menu().is_open()).is_false()
+	assert_bool(get_tree().paused).is_false()
+
+
+func test_flow_pause_enter_picks_through_game_screen() -> void:
+	await _start(true)
+	await _launch()
+	await _press("pause")
+	await _press("ui_accept")
+	assert_bool(_main.raid().pause_menu().is_open()).is_false()
+	assert_bool(get_tree().paused).is_false()
+
+
+func test_flow_pause_freezes_the_raid_through_game_screen() -> void:
+	await _start(true)
+	await _launch()
+	await _press("pause")
+	var oxygen: float = _main.raid().run.oxygen.seconds_left
+	await _ticks(30)
+	assert_float(_main.raid().run.oxygen.seconds_left).is_equal(oxygen)
