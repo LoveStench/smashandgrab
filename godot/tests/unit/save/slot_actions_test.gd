@@ -34,7 +34,7 @@ func test_slot_new_game_written_empty_with_quests() -> void:
 		[2, 0, 0, 0]
 	)
 	assert_object(disk.loadout_primary).is_null()
-	assert_str(disk.quests["recover_flight_recorder"]).is_equal("active")
+	assert_str(disk.quests["recover_flight_recorder"]).is_equal("available")
 
 
 func test_slot_new_game_on_damaged_needs_force() -> void:

@@ -84,9 +84,13 @@ func threat_colour() -> Color:
 	return _gauge.fill_colour()
 
 
-func set_weapon(weapon_name: String, ammo: int, on_sidearm: bool) -> void:
+## "SHOTGUN  12 SHELLS", "RIFLE  250", "REVOLVER  INF".
+func set_weapon(weapon_name: String, ammo: int, on_sidearm: bool, unit: String = "") -> void:
 	var infinite: bool = on_sidearm or ammo < 0
-	_weapon.text = "%s  %s" % [weapon_name.to_upper(), "INF" if infinite else str(ammo)]
+	var count: String = "INF" if infinite else str(ammo)
+	if not infinite and not unit.is_empty():
+		count += " " + unit
+	_weapon.text = "%s  %s" % [weapon_name.to_upper(), count]
 
 
 ## Carried bits (spendable now) and the recycle value of carried items
@@ -114,6 +118,10 @@ func show_toast(item_name: String, colour: Color) -> void:
 
 func toast_text() -> String:
 	return _toast.text if _toast.visible else ""
+
+
+func weapon_text() -> String:
+	return _weapon.text
 
 
 func kit_text() -> String:

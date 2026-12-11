@@ -31,8 +31,10 @@ func after() -> void:
 
 ## A slot 1 profile: a rifle equipped, 1,240 bits, `parts` stash slots of
 ## mixed parts plus a shotgun, an SMG and (if `recorder`) the flight recorder.
+## The quest is accepted (the offer screenshot puts it back to available).
 func _profile(parts: int, recorder: bool) -> Profile:
 	var profile: Profile = Profile.new_game(1, PackedStringArray(["recover_flight_recorder"]), 4242)
+	profile.quests["recover_flight_recorder"] = QuestRules.ACTIVE
 	profile.bit_pool.bits = 1240
 	profile.runs = 12
 	profile.extracted = 9
@@ -96,7 +98,17 @@ func test_mothership_tab_screenshots_saved() -> void:
 
 
 func test_mothership_extra_screenshots_saved() -> void:
-	var extras: Dictionary = {
+	var extras: Dictionary = _extras()
+	for state: String in extras:
+		var path: String = _out("mothership_%s_1080p.png" % state)
+		var pair: Array = extras[state]
+		await _capture(SIZES["1080p"], _screen(pair[0], pair[1]), path)
+		assert_bool(FileAccess.file_exists(path)).is_true()
+
+
+## Extra 1080p states: name -> [profile, prepare].
+func _extras() -> Dictionary:
+	return {
 		"chooser": [
 			_profile(30, true),
 			func(s: MothershipScreen) -> void:
@@ -118,12 +130,18 @@ func test_mothership_extra_screenshots_saved() -> void:
 			func(s: MothershipScreen) -> void:
 				s.show_tab(MothershipScreen.Tab.COMMS, false),
 		],
+		"comms_available": [
+			_available_profile(),
+			func(s: MothershipScreen) -> void:
+				s.show_tab(MothershipScreen.Tab.COMMS, false),
+		],
+		"stash_hover": [
+			_profile(30, true),
+			func(s: MothershipScreen) -> void:
+				s.show_tab(MothershipScreen.Tab.STASH, false)
+				s.stash_tab()._on_hovered(1, PodSort.POD),
+		],
 	}
-	for state: String in extras:
-		var path: String = _out("mothership_%s_1080p.png" % state)
-		var pair: Array = extras[state]
-		await _capture(SIZES["1080p"], _screen(pair[0], pair[1]), path)
-		assert_bool(FileAccess.file_exists(path)).is_true()
 
 
 func _recycle_state(s: MothershipScreen) -> void:
@@ -133,6 +151,13 @@ func _recycle_state(s: MothershipScreen) -> void:
 		tab.sort.send(s.profile.stash.slots[3 + k].uid)
 	tab.ask_recycle()
 	tab.refresh()
+
+
+## A new game's quest, available and not yet accepted (ACCEPT on the card).
+func _available_profile() -> Profile:
+	var profile: Profile = _profile(10, false)
+	profile.quests["recover_flight_recorder"] = QuestRules.AVAILABLE
+	return profile
 
 
 ## The quest done, the stash full and the rifle waiting in the claim queue.

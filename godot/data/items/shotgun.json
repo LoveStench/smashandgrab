@@ -1,6 +1,7 @@
 {
 	"id": "shotgun",
 	"name": "Shotgun",
+	"flavour": "Nine pellets, one opinion. Best said up close.",
 	"kind": "weapon",
 	"rarity": "rare",
 	"stack": 1,

@@ -7,7 +7,7 @@ func test_profile_new_game_starts_empty_with_quests_active() -> void:
 	assert_int(profile.stash.used()).is_equal(0)
 	assert_int(profile.bit_pool.bits).is_equal(0)
 	assert_object(profile.loadout_primary).is_null()
-	assert_str(profile.quests["q1"]).is_equal("active")
+	assert_str(profile.quests["q1"]).is_equal("available")
 	assert_int(profile.offer_seed).is_equal(77)
 	assert_bool(profile.run_in_progress).is_false()
 

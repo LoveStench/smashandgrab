@@ -1,0 +1,22 @@
+{
+	"id": "rpg",
+	"name": "RPG",
+	"flavour": "One rocket, one room, no survivors. Mind the walls.",
+	"kind": "weapon",
+	"rarity": "epic",
+	"stack": 1,
+	"recycle_bits": 90,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "rpg",
+	"weapon": "rpg",
+	"blueprint": "rpg_blueprint",
+	"recipe": {
+		"scrap_plating": 4,
+		"catalyst_ampoule": 2,
+		"volatile_isotope": 2,
+		"reliquary_shard": 1
+	}
+}

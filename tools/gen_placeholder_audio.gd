@@ -37,6 +37,11 @@ func _recipes() -> Dictionary:
 				_mix(_noise(0.08, 0.02, 0.9), _noise(0.5, 0.14, 0.35)),
 				_sweep(0.5, 110, 30, 0.16),
 			),
+		"rpg_shot": func() -> PackedFloat32Array:
+			return _mix(
+				_mix(_noise(0.06, 0.02, 0.8), _sweep(0.35, 90, 40, 0.15)),
+				_delay(_whoosh(0.4, 0.8, 0.3), 0.03),
+			),
 		"weapon_swap": func() -> PackedFloat32Array:
 			return _concat(
 				[
@@ -136,6 +141,8 @@ func _recipes() -> Dictionary:
 					_square(0.32, 1047, 0.2),
 				]
 			),
+		"quest_accept": func() -> PackedFloat32Array:
+			return _concat([_square(0.07, 392, 0.04), _square(0.16, 523, 0.1)]),
 		"vend_buy": func() -> PackedFloat32Array:
 			return _mix(
 				_concat([_sweep(0.12, 160, 90, 0.06), _silence(0.02)]),
@@ -147,6 +154,11 @@ func _recipes() -> Dictionary:
 			return _mix(
 				_mix(_noise(0.9, 0.3, 0.6), _sweep(0.9, 120, 30, 0.4)),
 				_delay(_noise(0.5, 0.2, 0.9), 0.02),
+			),
+		"rocket_blast": func() -> PackedFloat32Array:
+			return _mix(
+				_mix(_noise(1.2, 0.4, 0.7), _sweep(1.2, 100, 22, 0.55)),
+				_delay(_noise(0.7, 0.25, 0.95), 0.03),
 			),
 		"melee_swing": func() -> PackedFloat32Array:
 			return _whoosh(0.18, 0.15, 0.6),

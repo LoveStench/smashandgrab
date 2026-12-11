@@ -169,3 +169,24 @@ func test_hulks_done_quest_is_not_active() -> void:
 	var content: LevelContent = GameData.level_content()
 	content.done_quests["recover_flight_recorder"] = true
 	assert_array(content.active_quests()).is_empty()
+
+
+## Owner feedback 2026-12-11: an available quest's room is not placed until it is
+## accepted on COMMS.
+func test_hulks_available_quest_is_not_active() -> void:
+	var content: LevelContent = GameData.level_content()
+	content.available_quests["recover_flight_recorder"] = true
+	assert_array(content.active_quests()).is_empty()
+
+
+func test_hulks_sweep_available_quest_room_is_not_placed() -> void:
+	var content: LevelContent = GameData.level_content()
+	var quest_id: String = "recover_flight_recorder"
+	content.available_quests[quest_id] = true
+	var failed := PackedStringArray()
+	for k: int in 20:
+		for hulk: HulkDef in HulkSet.offer(content, 7100 + k):
+			var level: GeneratedLevel = LevelGenerator.generate(content, hulk)
+			if level.quest_rooms.has(quest_id) or level.quest_items.size() > 0:
+				failed.append("offer %d %s still has the room" % [7100 + k, hulk.name])
+	assert_array(Array(failed)).override_failure_message("\n".join(failed)).is_empty()

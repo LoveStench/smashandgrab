@@ -16,8 +16,10 @@ func before_test() -> void:
 	_quest = _content.quests[QUEST_ID]
 
 
+## A save with the quest accepted (a new game only offers it; see _available).
 func _profile(stash_ids: Array[String], bits: int = 0) -> Profile:
 	var profile: Profile = Profile.new_game(1, PackedStringArray([QUEST_ID]), 7)
+	profile.quests[QUEST_ID] = QuestRules.ACTIVE
 	profile.bit_pool.bits = bits
 	for id: String in stash_ids:
 		var kept: Array[PodSlot] = [PodSlot.make(profile.take_uid(), id, 1)]
@@ -179,3 +181,51 @@ func test_pod_sort_of_stash_keeps_uids_and_removes_recycled() -> void:
 	assert_int(gained).is_equal(_catalog.item("smg").recycle_bits)
 	assert_int(profile.stash.used()).is_equal(1)
 	assert_str(profile.stash.slots[0].item_id).is_equal("scrap_plating")
+
+
+func _available(stash_ids: Array[String] = []) -> Profile:
+	var profile: Profile = _profile(stash_ids)
+	profile.quests[QUEST_ID] = QuestRules.AVAILABLE
+	return profile
+
+
+func test_quest_new_game_makes_the_quest_available() -> void:
+	var profile: Profile = Profile.new_game(1, PackedStringArray([QUEST_ID]), 1)
+	assert_str(QuestRules.state_of(profile, _quest)).is_equal(QuestRules.AVAILABLE)
+
+
+func test_quest_accept_makes_an_available_quest_active() -> void:
+	var profile: Profile = _available()
+	assert_bool(QuestRules.accept(profile, _quest)).is_true()
+	assert_str(profile.quests[QUEST_ID]).is_equal(QuestRules.ACTIVE)
+
+
+func test_quest_accept_twice_is_refused() -> void:
+	var profile: Profile = _available()
+	QuestRules.accept(profile, _quest)
+	assert_bool(QuestRules.accept(profile, _quest)).is_false()
+
+
+func test_quest_accept_a_done_quest_is_refused_without_change() -> void:
+	var profile: Profile = _profile([])
+	profile.quests[QUEST_ID] = QuestRules.DONE
+	assert_bool(QuestRules.accept(profile, _quest)).is_false()
+	assert_str(profile.quests[QUEST_ID]).is_equal(QuestRules.DONE)
+
+
+func test_quest_available_cannot_be_handed_in_even_with_the_item() -> void:
+	var profile: Profile = _available(["flight_recorder"])
+	assert_bool(QuestRules.can_hand_in(profile, _quest)).is_false()
+	assert_bool(QuestRules.hand_in(profile, _quest, _catalog)).is_false()
+	assert_int(profile.stash.count_of("flight_recorder")).is_equal(1)
+
+
+func test_quest_available_ids_lists_only_available_quests() -> void:
+	var profile := Profile.new()
+	profile.quests = { "a": "available", "b": "active", "c": "available", "d": "done" }
+	assert_array(Array(QuestRules.available_ids(profile))).is_equal(["a", "c"])
+
+
+func test_quest_available_story_item_stays_locked() -> void:
+	var profile: Profile = _available(["flight_recorder"])
+	assert_bool(QuestRules.freed_items(profile, _content.quests).has("flight_recorder")).is_false()

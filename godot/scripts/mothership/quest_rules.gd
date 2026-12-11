@@ -6,17 +6,36 @@ extends RefCounted
 ## reward bits go to the pool, the reward items to the stash (or the claim
 ## queue when it is full) and the quest is done. The caller autosaves after.
 
+## Offered by its giver, not yet accepted (owner feedback 2026-12-11): its room
+## is not placed and it cannot be handed in until ACCEPT on COMMS.
+const AVAILABLE := "available"
+## Accepted: its room is placed in hulk offers and it can be handed in.
 const ACTIVE := "active"
 const DONE := "done"
 
 
-## The quest's state in this save: "active", "done" or "inactive".
+## The quest's state in this save: "available", "active", "done" or "inactive".
+## A quest the save has no entry for takes its data status (dev sessions and
+## saves from before offers treat a data-active quest as accepted); a new game
+## stores every data-active quest as available.
 static func state_of(profile: Profile, quest: QuestDef) -> String:
 	return profile.quests.get(quest.id, quest.status)
 
 
 static func is_open(profile: Profile, quest: QuestDef) -> bool:
 	return state_of(profile, quest) == ACTIVE
+
+
+static func is_available(profile: Profile, quest: QuestDef) -> bool:
+	return state_of(profile, quest) == AVAILABLE
+
+
+## Accepts an available quest. False, and no change, unless it is available.
+static func accept(profile: Profile, quest: QuestDef) -> bool:
+	if not is_available(profile, quest):
+		return false
+	profile.quests[quest.id] = ACTIVE
+	return true
 
 
 ## Open, and its story item is in the stash.
@@ -55,11 +74,20 @@ static func reward_slots(profile: Profile, quest: QuestDef, catalog: ItemCatalog
 	return slots
 
 
+## Ids of quests available but not accepted in this save, sorted.
+static func available_ids(profile: Profile) -> PackedStringArray:
+	return _ids_in(profile, AVAILABLE)
+
+
 ## Ids of quests done in this save, sorted.
 static func done_ids(profile: Profile) -> PackedStringArray:
+	return _ids_in(profile, DONE)
+
+
+static func _ids_in(profile: Profile, state: String) -> PackedStringArray:
 	var ids := PackedStringArray()
 	for id: String in profile.quests:
-		if profile.quests[id] == DONE:
+		if profile.quests[id] == state:
 			ids.append(id)
 	ids.sort()
 	return ids

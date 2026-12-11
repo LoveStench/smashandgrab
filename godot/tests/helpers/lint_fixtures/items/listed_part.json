@@ -1,6 +1,7 @@
 {
 	"id": "listed_part",
 	"name": "listed_part",
+	"flavour": "Fixture.",
 	"kind": "component",
 	"rarity": "common",
 	"stack": 1,

@@ -210,3 +210,80 @@ func test_clear_hits_empties_every_report() -> void:
 	sim.clear_hits()
 	assert_int(sim.wall_hits.size() + sim.wall_hit_damage.size()).is_equal(0)
 	assert_int(sim.wall_hit_directions.size() + sim.enemy_hits.size()).is_equal(0)
+
+
+func _rocket(extra: Dictionary = { }) -> WeaponDef:
+	var fields: Dictionary = {
+		"damage": 9.0,
+		"blast_radius": 60.0,
+		"blast_player_damage": 12.0,
+		"blast_container_damage": 30.0,
+	}
+	fields.merge(extra, true)
+	return TestDefs.weapon(fields)
+
+
+func test_step_rocket_bursts_at_the_first_enemy_without_hitting_it() -> void:
+	var sim := ProjectileSim.new(4)
+	_swarm.spawn(Vector2(160, 100))
+	_swarm.reindex()
+	sim.fire(Vector2(100, 100), Vector2.RIGHT, _rocket(), 2)
+	_run(sim, 10)
+	assert_int(sim.count).is_equal(0)
+	assert_int(sim.blasts.size()).is_equal(1)
+	assert_float(_swarm.health[0]).is_equal(20.0)
+	assert_int(sim.enemy_hits.size()).is_equal(0)
+
+
+func test_step_rocket_blast_reports_radius_and_damages() -> void:
+	var sim := ProjectileSim.new(4)
+	_swarm.spawn(Vector2(160, 100))
+	_swarm.reindex()
+	sim.fire(Vector2(100, 100), Vector2.RIGHT, _rocket(), 2)
+	_run(sim, 10)
+	assert_array(
+		[
+			sim.blast_radii[0],
+			sim.blast_enemy_damage[0],
+			sim.blast_player_damage[0],
+			sim.blast_container_damage[0],
+		]
+	).is_equal([60.0, 9.0, 12.0, 30.0])
+
+
+func test_step_rocket_bursts_at_a_wall_instead_of_a_wall_hit() -> void:
+	var sim := ProjectileSim.new(4)
+	sim.fire(Vector2(100, 100), Vector2.LEFT, _rocket(), 2)
+	_run(sim, 20)
+	assert_int(sim.blasts.size()).is_equal(1)
+	assert_int(sim.wall_hits.size()).is_equal(0)
+	assert_bool(_grid.is_solid_at(sim.blasts[0])).is_false()
+
+
+func test_step_rocket_bursts_at_the_end_of_its_range() -> void:
+	var sim := ProjectileSim.new(4)
+	sim.fire(Vector2(100, 200), Vector2.RIGHT, _rocket({ "max_range": 50.0 }), 2)
+	_run(sim, 6)
+	assert_int(sim.count).is_equal(0)
+	assert_int(sim.blasts.size()).is_equal(1)
+
+
+func test_step_ordinary_shot_never_reports_a_blast() -> void:
+	var sim := ProjectileSim.new(4)
+	_swarm.spawn(Vector2(160, 100))
+	_swarm.reindex()
+	sim.fire(Vector2(100, 100), Vector2.RIGHT, TestDefs.weapon(), 0)
+	sim.fire(Vector2(100, 200), Vector2.LEFT, TestDefs.weapon(), 0)
+	_run(sim, 20)
+	assert_int(sim.blasts.size()).is_equal(0)
+
+
+func test_clear_hits_empties_the_blasts() -> void:
+	var sim := ProjectileSim.new(4)
+	sim.fire(Vector2(100, 100), Vector2.LEFT, _rocket(), 2)
+	_run(sim, 20)
+	sim.clear_hits()
+	assert_int(sim.blasts.size() + sim.blast_radii.size() + sim.blast_enemy_damage.size()).is_equal(
+		0
+	)
+	assert_int(sim.blast_player_damage.size() + sim.blast_container_damage.size()).is_equal(0)

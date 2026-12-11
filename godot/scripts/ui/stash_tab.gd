@@ -203,6 +203,11 @@ func _moved(tried: int, refused: int) -> void:
 	refresh()
 
 
+## The hover text (BBCode) under the grids.
+func info_text() -> String:
+	return _info.text
+
+
 func _on_hovered(index: int, place: PodSlot.Place) -> void:
 	var grid_view: PodGridView = _grid if place == PodSort.POD else _rec_grid
 	var uid: int = grid_view.uid_at(index)
@@ -218,12 +223,11 @@ func _describe(found: PodSlot) -> String:
 		def.rarity,
 		def.kind.replace("_", " "),
 	]
+	head += "\n" + ItemText.flavour_line(def)
 	if sort.is_quest(found):
 		return head + "\nStory item: hand it in on COMMS. It can't be recycled while its quest is open."
 	if def.kind == "quest_story":
 		return head + "\nIts quest is done: a spare recycles for 0 bits."
-	if def.kind == "weapon":
-		head += "\nEquip it on LOADOUT."
 	return head + "\nRecycles for %d each (%d for this slot)" % [
 		def.recycle_bits,
 		sort.value_of(found),

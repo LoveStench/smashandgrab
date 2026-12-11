@@ -17,12 +17,15 @@ const KINDS: Array[String] = [
 	"blueprint",
 	"quest_story",
 ]
+## Longest flavour line the hover boxes fit on one line.
+const FLAVOUR_MAX := 64
 const FAMILIES: Array[String] = ["mechanical", "chemical", "organic", "precious"]
 ## What the game uses an item for; every item names at least one.
 const USES: Array[String] = ["craft", "quest", "unlock", "recycle", "consume", "equip"]
 const SCHEMA := {
 	"id": { "type": TYPE_STRING },
 	"name": { "type": TYPE_STRING },
+	"flavour": { "type": TYPE_STRING },
 	"kind": { "type": TYPE_STRING, "values": KINDS },
 	"rarity": { "type": TYPE_STRING, "values": Rarity.NAMES },
 	"family": { "type": TYPE_STRING, "values": FAMILIES, "optional": true },
@@ -39,6 +42,9 @@ const SCHEMA := {
 
 var id: String = ""
 var name: String = ""
+## One short line of flavour, shown second when an item is hovered (owner
+## feedback 2026-12-11); at most FLAVOUR_MAX characters so it fits one line.
+var flavour: String = ""
 var kind: String = ""
 var rarity: String = "common"
 var tier: int = 0
@@ -91,6 +97,11 @@ static func cross_check(data: Dictionary) -> PackedStringArray:
 			problems.append("run power '%s' needs the use 'consume'" % kind_name)
 	elif item_uses.has("consume"):
 		problems.append("only run power can have the use 'consume'")
+	var text: String = str(data.get("flavour", ""))
+	if text.strip_edges().is_empty():
+		problems.append("flavour must not be empty")
+	elif text.length() > FLAVOUR_MAX:
+		problems.append("flavour is %d characters (at most %d)" % [text.length(), FLAVOUR_MAX])
 	_check_kind_fields(data, kind_name, problems)
 	return problems
 

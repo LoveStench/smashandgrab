@@ -54,6 +54,7 @@ func reset() -> void:
 	hulk_offer.clear()
 	hulk = null
 	level_content().done_quests.clear()
+	level_content().available_quests.clear()
 
 
 ## Chunks, biomes, quests and generator numbers, loaded once.
@@ -95,10 +96,14 @@ func current_hulk() -> HulkDef:
 	return hulk
 
 
-## Tells the generator which quests this save has done (after loading a
-## profile and after a hand-in), so their rooms stop being placed.
+## Tells the generator which quests this save has done or only made available
+## (after loading a profile, an accept or a hand-in): their rooms are not placed.
 func sync_quests() -> void:
 	var done: Dictionary[String, bool] = { }
 	for id: String in QuestRules.done_ids(profile):
 		done[id] = true
 	level_content().done_quests = done
+	var available: Dictionary[String, bool] = { }
+	for id: String in QuestRules.available_ids(profile):
+		available[id] = true
+	level_content().available_quests = available

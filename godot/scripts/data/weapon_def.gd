@@ -19,6 +19,10 @@ const SCHEMA := {
 	"fire_cue": { "type": TYPE_STRING },
 	"noise": { "type": TYPE_FLOAT, "min": 0.0, "max": 3200.0, "optional": true },
 	"pellets": { "type": TYPE_INT, "min": 1.0, "max": 16.0, "optional": true },
+	"ammo_unit": { "type": TYPE_STRING, "optional": true },
+	"blast_radius": { "type": TYPE_FLOAT, "min": 0.0, "max": 320.0, "optional": true },
+	"blast_player_damage": { "type": TYPE_FLOAT, "min": 0.0, "optional": true },
+	"blast_container_damage": { "type": TYPE_FLOAT, "min": 0.0, "optional": true },
 }
 
 var id: String = ""
@@ -40,6 +44,35 @@ var noise: float = 0.0
 ## Projectiles per shot, each with its own random angle inside the spread
 ## (the shotgun); 1 for everything else.
 var pellets: int = 1
+## What one shot is called on the HUD ("shell", "rocket"; owner feedback
+## 2026-12-11). Empty: the pool is shown in rounds. Set, the HUD shows how
+## many shots the pool pays for, so it drops by one a shot.
+var ammo_unit: String = ""
+## Above 0: the shot explodes when it hits an enemy, a wall or a container,
+## or at the end of its range (the RPG). damage is then what the blast does
+## to every enemy in the radius (no separate direct hit), shoving them out.
+var blast_radius: float = 0.0
+var blast_player_damage: float = 0.0
+var blast_container_damage: float = 0.0
+
+
+## True for a shot that explodes (the RPG).
+func explodes() -> bool:
+	return blast_radius > 0.0
+
+
+## The pool as the HUD shows it: shots for a gun with an ammo unit, else rounds.
+func shown_ammo(rounds: int) -> int:
+	if ammo_unit.is_empty() or ammo_per_shot <= 0:
+		return rounds
+	return floori(float(rounds) / ammo_per_shot)
+
+
+## "SHELLS", "ROCKETS" or "" (rounds), for the HUD.
+func ammo_word(count: int) -> String:
+	if ammo_unit.is_empty():
+		return ""
+	return (ammo_unit if count == 1 else ammo_unit + "s").to_upper()
 
 
 static func from_dict(data: Dictionary) -> WeaponDef:

@@ -19,6 +19,7 @@ const SCHEMA := {
 	"giver": { "type": TYPE_STRING, "optional": true },
 	"reward_bits": { "type": TYPE_INT, "min": 0.0, "max": 100000.0, "optional": true },
 	"reward_items": { "type": TYPE_DICTIONARY, "optional": true },
+	"line_available": { "type": TYPE_STRING, "optional": true },
 	"line_open": { "type": TYPE_STRING, "optional": true },
 	"line_ready": { "type": TYPE_STRING, "optional": true },
 	"line_done": { "type": TYPE_STRING, "optional": true },
@@ -37,7 +38,9 @@ var giver: String = ""
 ## Paid at the hand-in: bits to the pool, items (id -> count) to the stash.
 var reward_bits: int = 0
 var reward_items: Dictionary = { }
-## The giver's lines: while open, once the item is in the stash, once done.
+## The giver's lines: the pitch while available (before ACCEPT), while open,
+## once the item is in the stash, once done.
+var line_available: String = ""
 var line_open: String = ""
 var line_ready: String = ""
 var line_done: String = ""

@@ -1,6 +1,7 @@
 {
 	"id": "smg_blueprint",
 	"name": "SMG blueprint",
+	"flavour": "Plans for the bay's sprayer. Gideon has boxes of them.",
 	"kind": "blueprint",
 	"rarity": "prismatic",
 	"stack": 1,

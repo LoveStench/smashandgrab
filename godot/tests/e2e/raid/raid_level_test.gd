@@ -314,6 +314,8 @@ func test_raid_level_dev_key_cycles_primary_with_cue() -> void:
 	assert_array(_cues).contains([&"weapon_swap"])
 	await _press("debug_cycle_weapon")
 	await _press("debug_cycle_weapon")
+	assert_str(_level.player.armament.primary.id).is_equal("rpg")
+	await _press("debug_cycle_weapon")
 	assert_str(_level.player.armament.primary.id).is_equal("rifle")
 
 

@@ -184,3 +184,55 @@ func test_kit_refused_stim_does_not_pulse() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	assert_float(_level.hud().flash_colour().a).is_equal(0.0)
+
+
+func test_kit_rpg_rocket_bursts_on_a_pack_and_kills_it() -> void:
+	await _start()
+	_level.player.armament.set_primary(GameData.weapon("rpg"))
+	_level.player.aim = Vector2.RIGHT
+	var ahead: Vector2 = _level.player.position + Vector2(200, 0)
+	for offset: Vector2 in [Vector2(0, 0), Vector2(30, 20), Vector2(30, -20), Vector2(50, 0)]:
+		_level.spawn_enemy(ahead + offset, "swarmer", false)
+	_runner.simulate_action_press("fire")
+	await _ticks(2)
+	_runner.simulate_action_release("fire")
+	await _ticks(60)
+	assert_array(_cues).contains([&"rpg_shot", &"rocket_blast"])
+	assert_int(_level.swarm.count).is_equal(0)
+
+
+func test_kit_rpg_rocket_at_close_range_hurts_you() -> void:
+	await _start(false)
+	_level.player.armament.set_primary(GameData.weapon("rpg"))
+	# The wall is about 80 px to the left, well inside the blast.
+	_level.player.aim = Vector2.LEFT
+	var before: float = _level.player.state.health
+	_runner.simulate_action_press("fire")
+	await _ticks(2)
+	_runner.simulate_action_release("fire")
+	await _ticks(20)
+	assert_array(_cues).contains([&"rocket_blast"])
+	assert_float(_level.player.state.health).is_less(before)
+
+
+func test_kit_shotgun_hud_counts_shells_down_one_a_shot() -> void:
+	await _start()
+	_level.player.armament.set_primary(GameData.weapon("shotgun"))
+	_level.player.armament.ammo = 100
+	_level.player.refresh_status()
+	await _ticks(1)
+	assert_str(_level.hud().weapon_text()).is_equal("SHOTGUN  25 SHELLS")
+	_level.player.aim = Vector2.RIGHT
+	_runner.simulate_action_press("fire")
+	await _ticks(2)
+	_runner.simulate_action_release("fire")
+	await _ticks(2)
+	assert_str(_level.hud().weapon_text()).is_equal("SHOTGUN  24 SHELLS")
+
+
+func test_kit_rifle_hud_still_counts_rounds() -> void:
+	await _start()
+	_level.player.armament.ammo = 120
+	_level.player.refresh_status()
+	await _ticks(1)
+	assert_str(_level.hud().weapon_text()).ends_with("  120")

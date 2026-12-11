@@ -1,6 +1,7 @@
 {
 	"id": "lonely_part",
 	"name": "lonely_part",
+	"flavour": "Fixture.",
 	"kind": "component",
 	"rarity": "common",
 	"stack": 1,

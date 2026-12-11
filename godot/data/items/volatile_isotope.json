@@ -1,6 +1,7 @@
 {
 	"id": "volatile_isotope",
 	"name": "Volatile isotope",
+	"flavour": "Hums in its case. Keep it away from the grenades.",
 	"kind": "component",
 	"rarity": "rare",
 	"family": "chemical",

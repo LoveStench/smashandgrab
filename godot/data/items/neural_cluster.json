@@ -1,6 +1,7 @@
 {
 	"id": "neural_cluster",
 	"name": "Neural cluster",
+	"flavour": "Something in it still thinks. Try not to listen.",
 	"kind": "component",
 	"rarity": "rare",
 	"family": "organic",

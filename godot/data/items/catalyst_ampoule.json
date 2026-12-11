@@ -1,6 +1,7 @@
 {
 	"id": "catalyst_ampoule",
 	"name": "Catalyst ampoule",
+	"flavour": "Speeds up any reaction. Including the bad ones.",
 	"kind": "component",
 	"rarity": "uncommon",
 	"family": "chemical",

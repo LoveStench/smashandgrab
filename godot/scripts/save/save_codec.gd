@@ -7,7 +7,7 @@ extends RefCounted
 ## unlocks, or an unknown id among the items, fails the decode. No file access.
 
 const VERSION := 1
-const QUEST_STATES: Array[String] = ["active", "done"]
+const QUEST_STATES: Array[String] = ["available", "active", "done"]
 
 ## Why the last decode failed ("" after a good one).
 var error: String = ""

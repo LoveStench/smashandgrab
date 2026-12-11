@@ -147,6 +147,14 @@ func say(text: String) -> void:
 	_message_left = MESSAGE_SECONDS
 
 
+func primary_text() -> String:
+	return _primary.text
+
+
+func primary_note_text() -> String:
+	return _primary_note.text
+
+
 func message_text() -> String:
 	return _message.text
 
@@ -175,14 +183,10 @@ func _refresh_primary(freebie: bool) -> void:
 		var smg: String = screen.item_name(screen.mothership_def.freebie_weapon)
 		_primary.text = "%s  freebie" % smg
 		_set_edge(_primary, MothershipScreen.MUTE)
-		_primary_note.text = (
-			"your %s stays home" % screen.item_name(own.item_id)
-			if own != null
-			else "extract with it and it's yours"
-		)
+		_primary_note.text = "If you extract you keep the %s" % smg
 		return
 	var def: ItemDef = screen.catalog.item(own.item_id)
-	_primary.text = "%s  %s\nlost on death" % [screen.item_name(own.item_id), def.rarity.to_upper()]
+	_primary.text = "%s  %s" % [screen.item_name(own.item_id), def.rarity.to_upper()]
 	_set_edge(_primary, screen.rarity_color(own.item_id))
 	_primary_note.text = (
 		"click to choose (%d gun%s in the stash)" % [guns, "" if guns == 1 else "s"]

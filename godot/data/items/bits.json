@@ -1,6 +1,7 @@
 {
 	"id": "bits",
 	"name": "Bits",
+	"flavour": "Scraped value. The bay takes nothing else.",
 	"kind": "bits",
 	"rarity": "common",
 	"stack": 99999,

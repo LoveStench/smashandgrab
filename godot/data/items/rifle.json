@@ -1,6 +1,7 @@
 {
 	"id": "rifle",
 	"name": "Rifle",
+	"flavour": "Long, steady and loud. The bay's favourite argument.",
 	"kind": "weapon",
 	"rarity": "rare",
 	"stack": 1,

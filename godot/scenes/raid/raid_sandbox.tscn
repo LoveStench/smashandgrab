@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://scripts/raid/raid_sandbox.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/art/raid/tiles.png" id="2_tiles"]
@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/raid/projectile_view.gd" id="5_proj_view"]
 [ext_resource type="Texture2D" path="res://assets/art/raid/bullet_rifle.png" id="6_rifle"]
 [ext_resource type="Texture2D" path="res://assets/art/raid/bullet_revolver.png" id="7_revolver"]
+[ext_resource type="Texture2D" path="res://assets/art/raid/bullet_rocket.png" id="7_rocket"]
 [ext_resource type="PackedScene" path="res://scenes/raid/player.tscn" id="8_player"]
 [ext_resource type="Script" path="res://scripts/raid/cue_effects.gd" id="9_effects"]
 [ext_resource type="PackedScene" path="res://scenes/audio/audio_pool.tscn" id="10_audio"]
@@ -42,7 +43,7 @@ script = ExtResource("3_swarm_view")
 
 [node name="Projectiles" type="Node2D" parent="."]
 script = ExtResource("5_proj_view")
-style_textures = Array[Texture2D]([ExtResource("6_rifle"), ExtResource("7_revolver")])
+style_textures = Array[Texture2D]([ExtResource("6_rifle"), ExtResource("7_revolver"), ExtResource("7_rocket")])
 
 [node name="Player" parent="." instance=ExtResource("8_player")]
 

@@ -3,10 +3,12 @@ extends Control
 ## The COMMS tab (Stage 5 step 6, Draft 32 D6-D9): Bay Boss Gideon (name,
 ## portrait and lines from data/npcs and the quest file), his line, and the
 ## quest card: status, where to look, whether the story item is in your
-## stash, the reward and HAND IN. HAND IN pays at once, no confirm (cue
-## quest_complete), then the card shows DONE. Below, the claim queue and a
-## line when claims moved into the stash. The tab's dot shows when a hand-in
-## or a claim is waiting. Rules: QuestRules, ClaimRules.
+## stash, the reward and one button: ACCEPT while the quest is only available
+## (owner feedback 2026-12-11; cue quest_accept, its room joins the hulk
+## offers), then HAND IN, which pays at once, no confirm (cue quest_complete);
+## then the card shows DONE. Below, the claim queue and a
+## line when claims moved into the stash. The tab's dot shows when an offer,
+## a hand-in or a claim is waiting. Rules: QuestRules, ClaimRules.
 
 const NPC_ID := "bay_boss_gideon"
 
@@ -37,11 +39,12 @@ func setup(owner_screen: MothershipScreen) -> void:
 	npc = GameData.npc(NPC_ID)
 	quest = _quest_of(NPC_ID)
 	_portrait.initials = _initials(npc.name)
-	_hand_in.pressed.connect(hand_in)
+	_hand_in.pressed.connect(_on_quest_button)
 	_hand_in.focus_mode = Control.FOCUS_NONE
 
 
-## Gideon's quest: the first open one, else the first done one (sorted ids).
+## Gideon's quest: the first open or available one, else the first done one
+## (sorted ids).
 func _quest_of(giver: String) -> QuestDef:
 	var done: QuestDef
 	var ids: Array[String] = screen.content.quests.keys()
@@ -51,7 +54,7 @@ func _quest_of(giver: String) -> QuestDef:
 		if found.giver != giver:
 			continue
 		var state: String = QuestRules.state_of(screen.profile, found)
-		if state == QuestRules.ACTIVE:
+		if state == QuestRules.ACTIVE or state == QuestRules.AVAILABLE:
 			return found
 		if state == QuestRules.DONE and done == null:
 			done = found
@@ -62,12 +65,33 @@ func is_modal_open() -> bool:
 	return false
 
 
-## A hand-in is ready or a claim is waiting.
+## An offer or a hand-in is ready, or a claim is waiting.
 func has_news() -> bool:
 	return (
-		(quest != null and QuestRules.can_hand_in(screen.profile, quest))
+		(quest != null and QuestRules.is_available(screen.profile, quest))
+		or (quest != null and QuestRules.can_hand_in(screen.profile, quest))
 		or not screen.profile.claims.is_empty()
 	)
+
+
+func _on_quest_button() -> void:
+	if quest != null and QuestRules.is_available(screen.profile, quest):
+		accept()
+	else:
+		hand_in()
+
+
+## Takes the available quest: its room is placed from now on (the LAUNCH cards
+## are redrawn), and the save is written.
+func accept() -> void:
+	if quest == null or not QuestRules.accept(screen.profile, quest):
+		screen.play(&"kit_deny")
+		return
+	screen.content.available_quests.erase(quest.id)
+	screen.play(&"quest_accept")
+	_news = "Accepted: %s." % quest.name
+	screen.launch_tab().rebuild()
+	screen.changed(false)
 
 
 func hand_in() -> void:
@@ -107,6 +131,8 @@ func refresh() -> void:
 
 
 func _current_line() -> String:
+	if quest != null and QuestRules.is_available(screen.profile, quest):
+		return quest.line_available if not quest.line_available.is_empty() else quest.line_open
 	if quest == null or QuestRules.state_of(screen.profile, quest) != QuestRules.ACTIVE:
 		if not screen.profile.claims.is_empty():
 			return npc.line_claims
@@ -121,18 +147,19 @@ func _refresh_quest() -> void:
 	if quest == null:
 		return
 	var open: bool = QuestRules.is_open(screen.profile, quest)
+	var available: bool = QuestRules.is_available(screen.profile, quest)
 	var have: bool = screen.profile.stash.count_of(quest.item) > 0
 	_quest_name.text = quest.name.to_upper()
-	_quest_state.text = "STORY" if open else "DONE"
+	_quest_state.text = "AVAILABLE" if available else ("STORY" if open else "DONE")
 	_quest_state.add_theme_color_override(
 		"font_color",
-		MothershipScreen.GOLD if open else MothershipScreen.TEAL,
+		MothershipScreen.TEAL if not (open or available) else MothershipScreen.GOLD,
 	)
 	_where.text = "%s hulks · %s" % [
 		_biome_name(quest.biome),
 		quest.room if not quest.room.is_empty() else "quest room",
 	]
-	_have.visible = open
+	_have.visible = open or available
 	_have.text = (
 		"%s IN YOUR STASH" % screen.item_name(quest.item)
 		if have
@@ -142,9 +169,10 @@ func _refresh_quest() -> void:
 		"font_color",
 		MothershipScreen.TEAL if have else MothershipScreen.MUTE,
 	)
-	_reward.text = ("Reward: " if open else "Paid: ") + _reward_text()
-	_hand_in.visible = open
-	_hand_in.disabled = not have
+	_reward.text = ("Reward: " if open or available else "Paid: ") + _reward_text()
+	_hand_in.visible = open or available
+	_hand_in.text = "ACCEPT" if available else "HAND IN"
+	_hand_in.disabled = open and not have
 
 
 func _refresh_claims() -> void:
@@ -163,8 +191,11 @@ func _reward_text() -> String:
 	for item_id: String in quest.reward_items:
 		var count: int = int(quest.reward_items[item_id])
 		parts.append(
-			screen.item_name(item_id) if count == 1 else "%d %s"
-			% [count, screen.item_name(item_id)]
+			(
+				screen.item_name(item_id)
+				if count == 1
+				else "%d %s" % [count, screen.item_name(item_id)]
+			)
 		)
 	return " + ".join(parts) if not parts.is_empty() else "nothing"
 

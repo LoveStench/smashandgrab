@@ -11,6 +11,7 @@ const CAUSES := {
 	"oxygen": "SUFFOCATED",
 	"bloater": "BLOWN APART BY A BLOATER",
 	"grenade": "CAUGHT IN YOUR OWN GRENADE",
+	"rocket": "CAUGHT IN YOUR OWN ROCKET",
 	"abandoned": "ABANDONED",
 }
 ## Most item stacks listed in the haul, two to a line (the rest are summed up).

@@ -1,6 +1,7 @@
 {
 	"id": "reagent_vial",
 	"name": "Reagent vial",
+	"flavour": "Clear liquid, no label. Classic.",
 	"kind": "component",
 	"rarity": "common",
 	"family": "chemical",

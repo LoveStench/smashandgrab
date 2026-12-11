@@ -82,6 +82,7 @@ func _init() -> void:
 	_save(_enemy_shot(), "enemy_shot.png")
 	_save(_bullet(8, 4, SHOT_RIFLE), "bullet_rifle.png")
 	_save(_bullet(14, 8, SHOT_REVOLVER), "bullet_revolver.png")
+	_save(_rocket(), "bullet_rocket.png")
 	print("placeholder art written to ", OUT)
 	quit()
 
@@ -194,7 +195,11 @@ func _drifter() -> Image:
 				continue
 			var edge: bool = x < rear + 1.0 or x > front - 1.2 or off > 13.0
 			var shade: float = clampf(1.0 - off / 9.0, 0.0, 1.0)
-			image.set_pixel(x, y, DRIFTER_DARK if edge else DRIFTER.lerp(DRIFTER_LIGHT, shade * 0.8))
+			image.set_pixel(
+				x,
+				y,
+				DRIFTER_DARK if edge else DRIFTER.lerp(DRIFTER_LIGHT, shade * 0.8),
+			)
 	for side: int in [-1, 1]:
 		var row: int = 15 + side * 3 + (1 if side > 0 else 0)
 		image.fill_rect(Rect2i(24, row, 4, 1), DRIFTER_DARK)
@@ -248,7 +253,13 @@ func _atlas(base: Image) -> Image:
 ## True for an opaque pixel whose four neighbours are opaque too, and that is
 ## not an eye: variants only recolour inside the outline.
 func _inside(image: Image, x: int, y: int) -> bool:
-	for p: Vector2i in [Vector2i(x, y), Vector2i(x + 1, y), Vector2i(x - 1, y), Vector2i(x, y + 1), Vector2i(x, y - 1)]:
+	for p: Vector2i in [
+		Vector2i(x, y),
+		Vector2i(x + 1, y),
+		Vector2i(x - 1, y),
+		Vector2i(x, y + 1),
+		Vector2i(x, y - 1),
+	]:
 		if p.x < 0 or p.y < 0 or p.x >= image.get_width() or p.y >= image.get_height():
 			return false
 		if image.get_pixelv(p).a < 0.5:
@@ -299,14 +310,20 @@ func _bloater() -> Image:
 	var image := _blank(32, 32)
 	for side: int in [-1, 1]:
 		for k: int in 2:
-			image.fill_rect(Rect2i(18 + k * 5, 15 + side * 12 + (1 if side > 0 else -1), 3, 2), BLOATER_DARK)
+			image.fill_rect(
+				Rect2i(18 + k * 5, 15 + side * 12 + (1 if side > 0 else -1), 3, 2),
+				BLOATER_DARK,
+			)
 	_disc(image, Vector2(15.5, 15.5), 13.0, BLOATER_DARK)
 	_disc(image, Vector2(15.5, 15.5), 12.0, BLOATER)
 	_disc(image, Vector2(13.5, 14.5), 6.5, BLOATER_LIGHT)
 	for k: int in 5:
 		var angle: float = k * TAU / 5.0 + 0.4
 		for r: int in range(4, 11):
-			image.set_pixelv(Vector2i(Vector2(15.5, 15.5) + Vector2.from_angle(angle + r * 0.08) * r), VEIN)
+			image.set_pixelv(
+				Vector2i(Vector2(15.5, 15.5) + Vector2.from_angle(angle + r * 0.08) * r),
+				VEIN,
+			)
 	for side: int in [-1, 1]:
 		image.set_pixel(25, 15 + side * 2 + (1 if side > 0 else 0), EYE)
 	return image
@@ -355,11 +372,17 @@ func _nest() -> Image:
 	for y: int in 64:
 		for x: int in 64:
 			var offset: Vector2 = Vector2(x, y) - centre
-			var wobble: float = 26.0 + 2.5 * sin(offset.angle() * 5.0) + 1.5 * sin(offset.angle() * 3.0 + 1.0)
+			var wobble: float = 26.0 + 2.5 * sin(offset.angle() * 5.0) + 1.5 * sin(
+				offset.angle() * 3.0 + 1.0
+			)
 			var d: float = offset.length()
 			if d <= wobble:
 				var edge: bool = d > wobble - 1.5
-				image.set_pixel(x, y, NEST_DARK if edge else NEST.lerp(NEST_LIGHT, clampf(1.0 - d / wobble, 0.0, 1.0)))
+				image.set_pixel(
+					x,
+					y,
+					NEST_DARK if edge else NEST.lerp(NEST_LIGHT, clampf(1.0 - d / wobble, 0.0, 1.0)),
+				)
 	for hole: Vector2 in [Vector2(22, 24), Vector2(40, 22), Vector2(36, 41), Vector2(20, 40)]:
 		_disc(image, hole, 4.5, NEST_DARK)
 		_disc(image, hole, 3.0, MOUTH)
@@ -375,6 +398,19 @@ func _enemy_shot() -> Image:
 	var image := _blank(12, 12)
 	_disc(image, Vector2(5.5, 5.5), 5.6, ENEMY_FIRE)
 	_disc(image, Vector2(5.5, 5.5), 2.6, ENEMY_FIRE_CORE)
+	return image
+
+
+## The RPG rocket, 16x6, nose pointing +x: a flame tail (player-fire
+## yellow and white), a steel body and a dark nose. Drawn rotated to its flight.
+func _rocket() -> Image:
+	var image := _blank(16, 6)
+	image.fill_rect(Rect2i(0, 1, 4, 4), SHOT_RIFLE)
+	image.fill_rect(Rect2i(1, 2, 3, 2), SHOT_CORE)
+	image.fill_rect(Rect2i(4, 1, 9, 4), Color("8a93a3"))
+	image.fill_rect(Rect2i(4, 1, 9, 1), Color("c4cad4"))
+	image.fill_rect(Rect2i(5, 0, 2, 6), Color("4a505c"))
+	image.fill_rect(Rect2i(13, 1, 3, 4), Color("2a2e38"))
 	return image
 
 

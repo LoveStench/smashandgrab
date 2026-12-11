@@ -1,6 +1,7 @@
 {
 	"id": "rifle_blueprint",
 	"name": "Rifle blueprint",
+	"flavour": "Rifle schematics, annotated in someone's blood.",
 	"kind": "blueprint",
 	"rarity": "prismatic",
 	"stack": 1,

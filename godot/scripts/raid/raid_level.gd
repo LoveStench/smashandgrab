@@ -105,7 +105,7 @@ const PACK_FORMATION: Array[Vector2] = [
 ]
 const HALF_SCREEN := Vector2(480, 270)
 ## Primaries the dev key (F4) cycles through, in order.
-const DEV_PRIMARIES: Array[String] = ["rifle", "smg", "shotgun"]
+const DEV_PRIMARIES: Array[String] = ["rifle", "smg", "shotgun", "rpg"]
 
 @export var rng_seed: int = 1
 @export var invulnerable: bool = false
@@ -327,6 +327,7 @@ func _physics_process(delta: float) -> void:
 	_step_enemies(delta)
 	projectiles.step(delta, grid, swarm)
 	_step_kit(delta)
+	_rocket_blasts()
 	_tick_vending(delta)
 	profiler.lap("sim_projectiles")
 	if not player.state.is_dead():
@@ -836,6 +837,27 @@ func _step_kit(delta: float) -> void:
 		containers.damage_circle(at, def.grenade_radius, def.grenade_container_damage)
 		CueBus.play(&"grenade_blast", at)
 	kit.grenades.blasts.clear()
+
+
+## Exploding shots (the RPG) burst like grenades: every enemy in reach
+## (shoved out), the player if close enough, and containers.
+func _rocket_blasts() -> void:
+	for k: int in projectiles.blasts.size():
+		var at: Vector2 = projectiles.blasts[k]
+		var radius: float = projectiles.blast_radii[k]
+		var hurt: float = Blasts.explode_at(
+			swarm,
+			at,
+			radius,
+			projectiles.blast_enemy_damage[k],
+			projectiles.blast_player_damage[k],
+			player.position,
+			player.state.def.radius,
+		)
+		_hurt(hurt, "rocket")
+		containers.damage_circle(at, radius, projectiles.blast_container_damage[k])
+		_effects.rocket_radius = radius
+		CueBus.play(&"rocket_blast", at)
 
 
 ## This tick's bloater blasts damage containers they reach.

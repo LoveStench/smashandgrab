@@ -61,6 +61,7 @@ func _raid(invulnerable: bool) -> RaidLevel:
 ## `stash_ids` in the stash.
 func _profile(bits: int, armed: bool, stash_ids: Array[String] = []) -> Profile:
 	var profile: Profile = Profile.new_game(1, PackedStringArray([QUEST_ID]), 4242)
+	profile.quests[QUEST_ID] = QuestRules.ACTIVE # accepted; the offer tests reset it
 	profile.bit_pool.bits = bits
 	if armed:
 		profile.loadout_primary = PodSlot.make(profile.take_uid(), "rifle", 1)
@@ -506,6 +507,64 @@ func test_mothership_comms_hand_in_removes_the_quest_room_from_the_cards() -> vo
 		assert_bool(level.quest_rooms.has(QUEST_ID)).is_false()
 
 
+## A new game: the quest is only available (owner feedback 2026-12-11).
+func _available_profile() -> Profile:
+	var profile: Profile = _profile(0, false)
+	profile.quests[QUEST_ID] = QuestRules.AVAILABLE
+	return profile
+
+
+func test_mothership_comms_available_quest_shows_accept_and_the_pitch() -> void:
+	var screen: MothershipScreen = await _start(_available_profile())
+	await _press("mothership_tab_3")
+	var tab: CommsTab = screen.comms_tab()
+	var button: Button = tab.get_node("Quest/Box/HandIn")
+	assert_str(button.text).is_equal("ACCEPT")
+	assert_bool(button.disabled).is_false()
+	assert_str(tab.line_text()).is_equal(tab.quest.line_available)
+	assert_bool(screen.get_node("Tabs/List/Comms/Dot").visible).is_true()
+
+
+func test_mothership_comms_available_quest_room_is_not_on_the_cards() -> void:
+	var screen: MothershipScreen = await _start(_available_profile())
+	for hulk: HulkDef in screen.offer:
+		var level: GeneratedLevel = LevelGenerator.generate(screen.content, hulk)
+		assert_bool(level.quest_rooms.has(QUEST_ID)).is_false()
+
+
+func test_mothership_comms_accept_plays_its_cue_and_saves() -> void:
+	var screen: MothershipScreen = await _start(_available_profile())
+	await _press("mothership_tab_3")
+	var tab: CommsTab = screen.comms_tab()
+	(tab.get_node("Quest/Box/HandIn") as Button).pressed.emit()
+	await _ticks(1)
+	assert_array(_cues).contains([&"quest_accept"])
+	assert_str(Session.profile.quests[QUEST_ID]).is_equal(QuestRules.ACTIVE)
+	assert_str(_disk().quests[QUEST_ID]).is_equal(QuestRules.ACTIVE)
+	assert_str((tab.get_node("Quest/Box/HandIn") as Button).text).is_equal("HAND IN")
+	assert_str(tab.line_text()).is_equal(tab.quest.line_open)
+
+
+func test_mothership_comms_accept_puts_the_quest_room_on_the_cards() -> void:
+	var screen: MothershipScreen = await _start(_available_profile())
+	screen.comms_tab().accept()
+	var placed: bool = false
+	for hulk: HulkDef in screen.offer:
+		var level: GeneratedLevel = LevelGenerator.generate(screen.content, hulk)
+		placed = placed or level.quest_rooms.has(QUEST_ID)
+	assert_bool(placed).is_true()
+
+
+func test_mothership_comms_available_quest_cannot_be_handed_in() -> void:
+	var profile: Profile = _available_profile()
+	var kept: Array[PodSlot] = [PodSlot.make(profile.take_uid(), "flight_recorder", 1)]
+	profile.stash.store(kept)
+	var screen: MothershipScreen = await _start(profile)
+	screen.comms_tab().hand_in()
+	assert_int(Session.profile.stash.count_of("flight_recorder")).is_equal(1)
+	assert_array(_cues).contains([&"kit_deny"])
+
+
 ## The whole quest: find the recorder in a raid (F6 stands in for the black-box
 ## room), bring it home, hand it in, reload the slot: done and paid.
 func test_flow_full_quest_hand_in_survives_a_reload() -> void:
@@ -526,3 +585,36 @@ func test_flow_full_quest_hand_in_survives_a_reload() -> void:
 	assert_int(disk.stash.count_of("flight_recorder")).is_equal(0)
 	Session.use_profile(disk)
 	assert_bool(Session.level_content().done_quests.has(QUEST_ID)).is_true()
+
+
+## Owner feedback 2026-12-11: hovering an item shows its flavour second, and a
+## weapon's flavour replaces the old "Equip it on LOADOUT" line.
+func test_mothership_stash_hover_shows_the_weapons_flavour_second() -> void:
+	var screen: MothershipScreen = await _start(_profile(0, false, ["shotgun"]))
+	await _press("mothership_tab_2")
+	var tab: StashTab = screen.stash_tab()
+	tab.grid().cell_hovered.emit(0)
+	var lines: PackedStringArray = tab.info_text().split("\n")
+	assert_str(lines[1]).contains(GameData.catalog().item("shotgun").flavour)
+	assert_str(tab.info_text()).not_contains("Equip it on LOADOUT")
+
+
+func test_mothership_stash_hover_shows_a_parts_flavour_then_its_value() -> void:
+	var screen: MothershipScreen = await _start(_profile(0, false, ["scrap_plating"]))
+	await _press("mothership_tab_2")
+	var tab: StashTab = screen.stash_tab()
+	tab.grid().cell_hovered.emit(0)
+	var lines: PackedStringArray = tab.info_text().split("\n")
+	assert_str(lines[1]).contains(GameData.catalog().item("scrap_plating").flavour)
+	assert_str(lines[2]).starts_with("Recycles for")
+
+
+func test_mothership_loadout_gun_card_has_no_lost_on_death_line() -> void:
+	var screen: MothershipScreen = await _start(_profile(0, true))
+	assert_str(screen.loadout_tab().primary_text()).is_equal("RIFLE  RARE")
+
+
+func test_mothership_loadout_freebie_note_says_you_keep_the_smg() -> void:
+	var screen: MothershipScreen = await _start(_profile(0, true))
+	screen.loadout_tab().set_freebie(true)
+	assert_str(screen.loadout_tab().primary_note_text()).is_equal("If you extract you keep the SMG")

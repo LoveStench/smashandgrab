@@ -1,6 +1,7 @@
 {
 	"id": "star_pearl",
 	"name": "Star pearl",
+	"flavour": "Grew in the dark between stars. Glows when unwatched.",
 	"kind": "component",
 	"rarity": "epic",
 	"family": "precious",

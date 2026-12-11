@@ -4,6 +4,7 @@ art_raid_player,res://assets/art/raid/player.png,sprite,tools/gen_placeholder_ar
 art_raid_swarmer,res://assets/art/raid/swarmer.png,sprite,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-06,placeholder,Swarmer melee enemy: atlas of 3 looks-only variants
 art_raid_bullet_rifle,res://assets/art/raid/bullet_rifle.png,projectile,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-06,placeholder,Rifle projectile
 art_raid_bullet_revolver,res://assets/art/raid/bullet_revolver.png,projectile,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-07,placeholder,Revolver projectile
+art_raid_bullet_rocket,res://assets/art/raid/bullet_rocket.png,projectile,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-11,placeholder,RPG rocket projectile (style 2 in ProjectileView)
 sfx_rifle_shot,res://assets/audio/raid/rifle_shot.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-06,placeholder,Cue 'rifle_shot' (data/cues.json)
 sfx_revolver_shot,res://assets/audio/raid/revolver_shot.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-07,placeholder,Cue 'revolver_shot' (data/cues.json)
 sfx_ammo_empty,res://assets/audio/raid/ammo_empty.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-06,placeholder,Cue 'ammo_empty' (data/cues.json)
@@ -60,6 +61,7 @@ art_raid_howler,res://assets/art/raid/howler.png,sprite,tools/gen_placeholder_ar
 art_raid_nest,res://assets/art/raid/nest.png,sprite,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-08,placeholder,Nest atlas 64px frames: 3 looks-only variants (raid)
 sfx_smg_shot,res://assets/audio/raid/smg_shot.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'smg_shot' (data/cues.json)
 sfx_shotgun_shot,res://assets/audio/raid/shotgun_shot.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'shotgun_shot' (data/cues.json)
+sfx_rpg_shot,res://assets/audio/raid/rpg_shot.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-11,placeholder,Cue 'rpg_shot' (data/cues.json): the RPG fires a rocket
 sfx_weapon_swap,res://assets/audio/raid/weapon_swap.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'weapon_swap' (data/cues.json): dev weapon cycle (F4)
 sfx_loot_burst,res://assets/audio/raid/loot_burst.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'loot_burst' (data/cues.json): a kill or container drop that carries an item
 sfx_loot_jackpot,res://assets/audio/raid/loot_jackpot.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-10,placeholder,Cue 'loot_jackpot' (data/cues.json): a destroyed nest's loot fountain (the nest table's burst_cue)
@@ -77,6 +79,7 @@ sfx_stim_use,res://assets/audio/raid/stim_use.wav,sfx,tools/gen_placeholder_audi
 sfx_kit_deny,res://assets/audio/raid/kit_deny.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-10,placeholder,Cue 'kit_deny' (data/cues.json): Q or G refused (full health; mid-heal; none left; too many grenades in the air)
 sfx_grenade_throw,res://assets/audio/raid/grenade_throw.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-10,placeholder,Cue 'grenade_throw' (data/cues.json): G threw a frag grenade
 sfx_grenade_blast,res://assets/audio/raid/grenade_blast.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-10,placeholder,Cue 'grenade_blast' (data/cues.json): a frag grenade bursts
+sfx_rocket_blast,res://assets/audio/raid/rocket_blast.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-11,placeholder,Cue 'rocket_blast' (data/cues.json): an RPG rocket bursts
 sfx_vend_buy,res://assets/audio/raid/vend_buy.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-10,placeholder,Cue 'vend_buy' (data/cues.json): a vending machine purchase
 sfx_pod_move,res://assets/audio/raid/pod_move.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-10,placeholder,Cue 'pod_move' (data/cues.json): pod screen moves slots between the pod and the recycler
 sfx_pod_recycle,res://assets/audio/raid/pod_recycle.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-10,placeholder,Cue 'pod_recycle' (data/cues.json): pod screen recycles the recycler into bits
@@ -88,3 +91,4 @@ sfx_run_lost,res://assets/audio/raid/run_lost.wav,sfx,tools/gen_placeholder_audi
 sfx_equip,res://assets/audio/raid/equip.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-11,placeholder,Cue 'equip' (data/cues.json): a gun is equipped from the stash on the LOADOUT tab
 sfx_ship_launch,res://assets/audio/raid/ship_launch.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-11,placeholder,Cue 'ship_launch' (data/cues.json): LAUNCH on the mothership sends you to the hulk
 sfx_quest_complete,res://assets/audio/raid/quest_complete.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-11,placeholder,Cue 'quest_complete' (data/cues.json): HAND IN on the COMMS tab pays a quest's reward
+sfx_quest_accept,res://assets/audio/raid/quest_accept.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-11,placeholder,Cue 'quest_accept' (data/cues.json): ACCEPT on the COMMS tab takes an offered quest

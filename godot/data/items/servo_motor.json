@@ -1,6 +1,7 @@
 {
 	"id": "servo_motor",
 	"name": "Servo motor",
+	"flavour": "Pulled from a loader arm. The arm won't miss it.",
 	"kind": "component",
 	"rarity": "uncommon",
 	"family": "mechanical",

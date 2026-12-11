@@ -1,6 +1,7 @@
 {
 	"id": "glandular_sac",
 	"name": "Glandular sac",
+	"flavour": "Still warm. Still twitching. Wear gloves.",
 	"kind": "component",
 	"rarity": "uncommon",
 	"family": "organic",

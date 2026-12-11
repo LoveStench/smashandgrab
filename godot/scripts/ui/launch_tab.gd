@@ -60,14 +60,28 @@ static func summary(loadout: Loadout, owner_screen: MothershipScreen) -> String:
 	return "%s · %s · %s · %s" % [
 		owner_screen.item_name(gun.item_id) if gun != null else "NO GUN",
 		sidearm,
-		_supplies(cart.ammo(), cart.stims, cart.grenades),
+		_supplies(cart.ammo(), cart.stims, cart.grenades, _gun_weapon(gun, owner_screen)),
 		"%d b" % cart.cost() if cart.cost() > 0 else "free ration",
 	]
 
 
-static func _supplies(ammo: int, stims: int, grenades: int) -> String:
-	return "%d AMMO · %d STIM%s · %d GRENADE%s" % [
-		ammo,
+## The weapon file of a loadout gun, or null.
+static func _gun_weapon(gun: PodSlot, owner_screen: MothershipScreen) -> WeaponDef:
+	var item: ItemDef = owner_screen.catalog.item(gun.item_id) if gun != null else null
+	if item == null or item.weapon.is_empty():
+		return null
+	return GameData.weapon(item.weapon)
+
+
+## "250 AMMO · 2 STIMS · 1 GRENADE"; a gun that counts shots adds them:
+## "100 AMMO (25 SHELLS) · ...".
+static func _supplies(ammo: int, stims: int, grenades: int, gun: WeaponDef = null) -> String:
+	var rounds: String = "%d AMMO" % ammo
+	if gun != null and not gun.ammo_unit.is_empty():
+		var shots: int = gun.shown_ammo(ammo)
+		rounds += " (%d %s)" % [shots, gun.ammo_word(shots)]
+	return "%s · %d STIM%s · %d GRENADE%s" % [
+		rounds,
 		stims,
 		"" if stims == 1 else "S",
 		grenades,

@@ -1,6 +1,7 @@
 {
 	"id": "tissue_sample",
 	"name": "Tissue sample",
+	"flavour": "A sample of something. Don't ask what.",
 	"kind": "component",
 	"rarity": "common",
 	"family": "organic",

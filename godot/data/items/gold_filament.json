@@ -1,6 +1,7 @@
 {
 	"id": "gold_filament",
 	"name": "Gold filament",
+	"flavour": "Conducts anything. Worth more than the hull it came from.",
 	"kind": "component",
 	"rarity": "rare",
 	"family": "precious",

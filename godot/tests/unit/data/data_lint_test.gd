@@ -254,3 +254,17 @@ func test_lint_quest_reward_count_below_one_is_reported() -> void:
 
 func test_lint_quest_giver_without_npc_file_is_reported() -> void:
 	assert_str(_fixture_errors()).contains("bad_reward.json: giver 'nobody_here' has no npc file")
+
+
+func test_lint_item_without_flavour_is_reported() -> void:
+	assert_str(_fixture_errors()).contains("no_flavour.json: missing field 'flavour'")
+
+
+func test_lint_item_flavour_too_long_is_reported() -> void:
+	assert_str(_fixture_errors()).contains(
+		"long_flavour.json: flavour is 83 characters (at most 64)"
+	)
+
+
+func test_lint_item_with_short_flavour_is_fine() -> void:
+	assert_str(_fixture_errors()).not_contains("listed_part.json: flavour")

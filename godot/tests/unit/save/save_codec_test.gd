@@ -40,7 +40,7 @@ func test_codec_round_trip_keeps_everything() -> void:
 	assert_str(back.claims[0].item_id).is_equal("smg")
 	assert_int(back.bit_pool.bits).is_equal(1240)
 	assert_int(back.unlocks["extra_pod_slot"]).is_equal(1)
-	assert_str(back.quests["recover_flight_recorder"]).is_equal("active")
+	assert_str(back.quests["recover_flight_recorder"]).is_equal("available")
 	assert_array([back.runs, back.extracted, back.died, back.lost_at_close]).is_equal([12, 9, 3, 1])
 	assert_array([back.next_uid, back.offer_seed, back.offers_made]).is_equal([212, 48211, 13])
 	assert_bool(back.run_in_progress).is_true()
