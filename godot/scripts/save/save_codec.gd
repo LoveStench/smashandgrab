@@ -1,0 +1,180 @@
+class_name SaveCodec
+extends RefCounted
+## Profile to and from the save dictionary (Stage 5 plan D1, Draft 29): an
+## integer `version` with a step-by-step upgrade chain (an older save is
+## upgraded once on load; a save from a newer build is refused, never
+## guessed at). Items and unlocks are separate sections: an item id among the
+## unlocks, or an unknown id among the items, fails the decode. No file access.
+
+const VERSION := 1
+const QUEST_STATES: Array[String] = ["active", "done"]
+
+## Why the last decode failed ("" after a good one).
+var error: String = ""
+## True if the last decode refused a save from a newer build.
+var too_new: bool = false
+
+var _catalog: ItemCatalog
+
+
+## `catalog` checks item ids (null skips the check: tests of the format only).
+func _init(catalog: ItemCatalog = null) -> void:
+	_catalog = catalog
+
+
+static func encode(profile: Profile) -> Dictionary:
+	var stash: Array = []
+	for slot: PodSlot in profile.stash.slots:
+		stash.append(_slot_out(slot))
+	var claims: Array = []
+	for slot: PodSlot in profile.claims:
+		claims.append(_slot_out(slot))
+	var loadout: Dictionary = { }
+	if profile.loadout_primary != null:
+		loadout["primary"] = _slot_out(profile.loadout_primary)
+	return {
+		"version": VERSION,
+		"slot": profile.slot,
+		"saved_at": profile.saved_at,
+		"run_in_progress": profile.run_in_progress,
+		"items": { "stash": stash, "loadout": loadout, "claims": claims },
+		"bit_pool": profile.bit_pool.bits,
+		"unlocks": profile.unlocks.duplicate(),
+		"quests": profile.quests.duplicate(),
+		"stats": {
+			"runs": profile.runs,
+			"extracted": profile.extracted,
+			"died": profile.died,
+			"lost_at_close": profile.lost_at_close,
+		},
+		"next_uid": profile.next_uid,
+		"offer": { "seed": profile.offer_seed, "made": profile.offers_made },
+	}
+
+
+## The profile in `data`, or null (see `error` and `too_new`).
+func decode(data: Dictionary) -> Profile:
+	error = ""
+	too_new = false
+	var upgraded: Dictionary = upgrade(data)
+	if upgraded.is_empty():
+		return null
+	var profile := Profile.new()
+	if not _read_items(upgraded.get("items"), profile):
+		return null
+	if not _read_unlocks(upgraded.get("unlocks", { }), profile):
+		return null
+	if not _read_quests(upgraded.get("quests", { }), profile):
+		return null
+	_read_plain(upgraded, profile)
+	return profile
+
+
+## `data` brought up to VERSION, one step at a time, or {} (refused).
+func upgrade(data: Dictionary) -> Dictionary:
+	var version: int = int(data.get("version", 0))
+	if version > VERSION:
+		too_new = true
+		error = "save is from a newer build (version %d, this build reads %d)" % [version, VERSION]
+		return { }
+	var out: Dictionary = data.duplicate(true)
+	while version < VERSION:
+		out = _upgrade_step(version, out)
+		version += 1
+		out["version"] = version
+	return out
+
+
+## Version 0 (the Stage 3b session format, never written to disk but used as
+## the chain's first fixture): bits and the stash at the top level.
+static func _upgrade_step(from_version: int, data: Dictionary) -> Dictionary:
+	if from_version == 0:
+		data["items"] = { "stash": data.get("stash", []), "loadout": { }, "claims": [] }
+		data["bit_pool"] = data.get("bits", 0)
+		data.erase("stash")
+		data.erase("bits")
+	return data
+
+
+func _read_items(items: Variant, profile: Profile) -> bool:
+	if not items is Dictionary:
+		return _fail("items section missing")
+	var section: Dictionary = items
+	var stash: Array[PodSlot] = []
+	if not _read_slots(section.get("stash", []), stash, "stash"):
+		return false
+	profile.stash.slots = stash
+	if not _read_slots(section.get("claims", []), profile.claims, "claims"):
+		return false
+	var loadout: Variant = section.get("loadout", { })
+	if not loadout is Dictionary:
+		return _fail("loadout is not an object")
+	if (loadout as Dictionary).has("primary"):
+		var primary: Array[PodSlot] = []
+		if not _read_slots([loadout["primary"]], primary, "loadout"):
+			return false
+		profile.loadout_primary = primary[0]
+	return true
+
+
+func _read_slots(raw: Variant, out: Array[PodSlot], where: String) -> bool:
+	if not raw is Array:
+		return _fail("%s is not a list" % where)
+	for entry: Variant in raw:
+		if not entry is Dictionary:
+			return _fail("%s has an entry that is not an object" % where)
+		var id: String = str(entry.get("id", ""))
+		var count: int = int(entry.get("count", 0))
+		if id.is_empty() or count <= 0:
+			return _fail("%s has an entry with no id or count" % where)
+		if _catalog != null and _catalog.item(id) == null:
+			return _fail("%s holds an unknown item '%s'" % [where, id])
+		out.append(PodSlot.make(int(entry.get("uid", 0)), id, count))
+	return true
+
+
+func _read_unlocks(raw: Variant, profile: Profile) -> bool:
+	if not raw is Dictionary:
+		return _fail("unlocks is not an object")
+	for key: Variant in raw:
+		var id: String = str(key)
+		if _catalog != null and _catalog.item(id) != null:
+			return _fail("unlocks holds the item '%s' (items and unlocks never mix)" % id)
+		profile.unlocks[id] = int(raw[key])
+	return true
+
+
+func _read_quests(raw: Variant, profile: Profile) -> bool:
+	if not raw is Dictionary:
+		return _fail("quests is not an object")
+	for key: Variant in raw:
+		var state: String = str(raw[key])
+		if not QUEST_STATES.has(state):
+			return _fail("quest '%s' has an unknown state '%s'" % [key, state])
+		profile.quests[str(key)] = state
+	return true
+
+
+static func _read_plain(data: Dictionary, profile: Profile) -> void:
+	profile.slot = int(data.get("slot", Profile.NO_SLOT))
+	profile.saved_at = str(data.get("saved_at", ""))
+	profile.run_in_progress = bool(data.get("run_in_progress", false))
+	profile.bit_pool.bits = maxi(int(data.get("bit_pool", 0)), 0)
+	var stats: Dictionary = data.get("stats", { }) if data.get("stats") is Dictionary else { }
+	profile.runs = int(stats.get("runs", 0))
+	profile.extracted = int(stats.get("extracted", 0))
+	profile.died = int(stats.get("died", 0))
+	profile.lost_at_close = int(stats.get("lost_at_close", 0))
+	profile.next_uid = maxi(int(data.get("next_uid", 1)), 1)
+	var offer: Dictionary = data.get("offer", { }) if data.get("offer") is Dictionary else { }
+	profile.offer_seed = int(offer.get("seed", 0))
+	profile.offers_made = int(offer.get("made", 0))
+
+
+static func _slot_out(slot: PodSlot) -> Dictionary:
+	return { "uid": slot.uid, "id": slot.item_id, "count": slot.count }
+
+
+func _fail(message: String) -> bool:
+	error = message
+	return false

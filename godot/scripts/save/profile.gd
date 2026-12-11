@@ -1,0 +1,64 @@
+class_name Profile
+extends RefCounted
+## Everything one save slot remembers (DESIGN §10, Stage 5 plan D1): items
+## (stash, loadout, reward claims) and unlocks are separate sections that
+## never mix; the bit pool is currency, apart from both. Also quest states,
+## run stats, the run-in-progress flag and the hulk offer (seed and count,
+## so a reload shows the same three hulks). Scene-free and file-free: the
+## codec turns it into a dictionary and SaveStore puts that on disk.
+
+## No slot: a dev or test session that is never written.
+const NO_SLOT := 0
+
+var slot: int = NO_SLOT
+var stash := Stash.new()
+var bit_pool := BitPool.new()
+## The gun equipped in the loadout slot, or null (Draft 29 D5: it goes home
+## to this slot on extraction, outside the pod and stash limits).
+var loadout_primary: PodSlot
+## Quest rewards waiting for stash room, oldest first.
+var claims: Array[PodSlot] = []
+## Permanent unlocks (Stage 8). Never item ids: the codec refuses a mix.
+var unlocks: Dictionary[String, int] = { }
+## Quest id -> "active" or "done".
+var quests: Dictionary[String, String] = { }
+## Set in the launch write (S2), cleared by the result write (S3, at pod
+## LAUNCH or on a death). Found set on load = the run was lost at close.
+var run_in_progress: bool = false
+var runs: int = 0
+var extracted: int = 0
+var died: int = 0
+var lost_at_close: int = 0
+var next_uid: int = 1
+var offer_seed: int = 0
+var offers_made: int = 0
+var saved_at: String = ""
+
+
+## A new game in `slot_number` (Draft 29 D10): an empty stash, 0 bits, no
+## gun of its own (the freebie kit is always there), the active quests.
+static func new_game(slot_number: int, quest_ids: PackedStringArray, seed_value: int) -> Profile:
+	var profile := Profile.new()
+	profile.slot = slot_number
+	for id: String in quest_ids:
+		profile.quests[id] = "active"
+	profile.offer_seed = seed_value
+	return profile
+
+
+## A fresh slot id for a stash, loadout or claim stack.
+func take_uid() -> int:
+	next_uid += 1
+	return next_uid - 1
+
+
+## On load: a run still flagged was lost when the game closed (§10). The
+## loadout already left at launch, so this only clears the flag and counts
+## it. Returns true if a run was lost (the title shows "Last run lost").
+func settle_lost_run() -> bool:
+	if not run_in_progress:
+		return false
+	run_in_progress = false
+	lost_at_close += 1
+	died += 1
+	return true

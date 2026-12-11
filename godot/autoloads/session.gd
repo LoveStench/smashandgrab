@@ -1,7 +1,8 @@
 extends Node
-## What the player owns between raids, for this session only (Stage 3b plan
-## D1): the stash (items) and the bit pool (currency), kept apart. Nothing is
-## saved yet; save slots arrive with the mothership (Stage 5).
+## The current profile (Stage 5): what the player owns between raids, the
+## stash (items) and the bit pool (currency) kept apart, plus quests, stats
+## and the run flag. `slot` 0 = a dev or test session that is never saved;
+## SaveStore writes a slotted profile.
 ## Also the hulks (Stage 4 plan D6): the level content, the three hulks on
 ## offer and the one the next generated raid uses. Each offer's seed is the
 ## session's offer seed stepped by the offers made, so a session is
@@ -9,14 +10,32 @@ extends Node
 
 const OFFER_STEP := 7919
 
-var stash := Stash.new()
-var bit_pool := BitPool.new()
+var profile := Profile.new()
+## Forwarded to the profile, so callers read and write it unchanged.
+var stash: Stash:
+	get:
+		return profile.stash
+	set(value):
+		profile.stash = value
+var bit_pool: BitPool:
+	get:
+		return profile.bit_pool
+	set(value):
+		profile.bit_pool = value
+var offer_seed: int:
+	get:
+		return profile.offer_seed
+	set(value):
+		profile.offer_seed = value
+var offers_made: int:
+	get:
+		return profile.offers_made
+	set(value):
+		profile.offers_made = value
 ## The hulks on offer (empty once one is chosen, until the next offer).
 var hulk_offer: Array[HulkDef] = []
 ## The hulk the next generated raid is built from.
 var hulk: HulkDef
-var offer_seed: int = 0
-var offers_made: int = 0
 
 var _content: LevelContent
 
@@ -27,11 +46,11 @@ func _ready() -> void:
 
 ## Empties both (dev key F7 empties the stash only; tests reset everything).
 func reset() -> void:
-	stash = Stash.new()
-	bit_pool = BitPool.new()
+	var seed_value: int = offer_seed
+	profile = Profile.new()
+	profile.offer_seed = seed_value
 	hulk_offer.clear()
 	hulk = null
-	offers_made = 0
 
 
 ## Chunks, biomes, quests and generator numbers, loaded once.
