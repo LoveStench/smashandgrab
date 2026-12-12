@@ -9,7 +9,7 @@
 	"threat_start": 25,
 	"threat_angered": 90,
 	"threat_warning": 75,
-	"threat_kill_scale": 0.6,
+	"threat_kill_scale": 0.8,
 	"horde_spawn_rate": 12,
 	"horde_ramp_seconds": 6,
 	"horde_max_rate": 40,

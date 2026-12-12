@@ -4,6 +4,7 @@ Milestone history. Design changes are in the DESIGN.md changelog.
 
 ## The horde as a wave (2026-12-12, on trial; `fix/stage-06-second-playtest`, Draft 39)
 - ThreatMeter: `horde_size` kills beat an angered horde, then a `horde_cool_seconds` lock at base threat; `peak` drives loot quality. The angered drain (`threat_angered_drain_per_second`) and `style_threat_share` are gone. Enemies the horde brought are marked in SwarmSim (`horde_born`) and add no threat.
+- Threat per kill 0.6 to 0.8 after the first try: the horde took a bit too long to trigger.
 - HUD: the banner counts the kills left; the thermometer shows the horde left, then a blue cool-off, with a gold peak notch. Run log columns `peak_threat_pct` and `hordes_beaten`.
 
 ## Third playtest round (2026-12-12, not signed off; `fix/stage-06-second-playtest`, Draft 38)

@@ -21,7 +21,7 @@ Play `build/windows/Game.exe`, or play from the editor to get the run log (the e
 
 All are one number in `godot/data/raid.json`:
 - The extraction horde's rate (`alarm_horde_scale` 0.2; 1 is the full angered rate, 0 is off).
-- The horde: `horde_size` 250, `horde_cool_seconds` 20, and how fast threat builds, `threat_kill_scale` 0.6.
+- The horde: `horde_size` 250, `horde_cool_seconds` 20, and how fast threat builds, `threat_kill_scale` 0.8 (was 0.6: a bit too slow).
 - C needs 3 kills (`style_c_kills`).
 
 Also my call: the style rank multiplies kills only, not containers, and nest air stops at a full tank.
