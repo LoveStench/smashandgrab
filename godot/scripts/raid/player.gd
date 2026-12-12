@@ -81,7 +81,7 @@ func physics_tick(delta: float, grid: RoomGrid, swarm: SwarmSim, shots: Projecti
 		_use_kit(grid)
 	if mouse_blocked:
 		return
-	if Input.is_action_pressed("fire"):
+	if Input.is_action_pressed("fire") or armament.is_mid_volley():
 		_fire(shots)
 	if Input.is_action_pressed("melee"):
 		_melee(swarm)

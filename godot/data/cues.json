@@ -19,9 +19,9 @@
 	},
 	"rpg_shot": {
 		"stream": "res://assets/audio/raid/rpg_shot.wav",
-		"volume_db": -2,
-		"max_voices": 2,
-		"min_interval": 0.1
+		"volume_db": -4,
+		"max_voices": 4,
+		"min_interval": 0.05
 	},
 	"weapon_swap": {
 		"stream": "res://assets/audio/raid/weapon_swap.wav",
@@ -343,8 +343,8 @@
 	},
 	"rocket_blast": {
 		"stream": "res://assets/audio/raid/rocket_blast.wav",
-		"volume_db": 0,
-		"max_voices": 3,
+		"volume_db": -3,
+		"max_voices": 4,
 		"min_interval": 0.05
 	},
 	"pickup_bits": {

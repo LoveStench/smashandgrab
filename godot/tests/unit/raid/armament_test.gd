@@ -205,3 +205,78 @@ func test_armament_fire_rate_scale_fires_faster() -> void:
 			shots += 1
 		arms.tick(1.0 / 60.0)
 	assert_int(shots).is_between(19, 21)
+
+
+## Draft 36: the quad launcher. Ten shots a second in a volley of four, then
+## half a second more.
+func _volley_gun(ammo: int) -> Armament:
+	return Armament.new(
+		TestDefs.weapon({ "id": "main", "fire_rate": 10.0, "volley": 4, "volley_pause": 0.5 }),
+		TestDefs.weapon({ "id": "side", "ammo_per_shot": 0, "fire_rate": 2.0 }),
+		ammo,
+	)
+
+
+## Shots fired in `seconds`, holding fire (the first shot is at time 0).
+func _shots_in(arms: Armament, seconds: float) -> int:
+	var shots: int = 0
+	for i: int in roundi(seconds * 60.0):
+		if arms.try_fire() != null:
+			shots += 1
+		arms.tick(1.0 / 60.0)
+	return shots
+
+
+func test_armament_volley_fires_four_then_pauses() -> void:
+	var arms: Armament = _volley_gun(100)
+	assert_int(_shots_in(arms, 0.8)).is_equal(4)
+
+
+func test_armament_volley_starts_again_after_the_pause() -> void:
+	var arms: Armament = _volley_gun(100)
+	assert_int(_shots_in(arms, 1.5)).is_equal(8)
+
+
+func test_armament_is_mid_volley_until_the_last_shot() -> void:
+	var arms: Armament = _volley_gun(100)
+	var states: Array[bool] = [arms.is_mid_volley()]
+	for k: int in 4:
+		arms.try_fire()
+		states.append(arms.is_mid_volley())
+		arms.tick(1.0)
+	assert_array(states).is_equal([false, true, true, true, false])
+
+
+func test_armament_volley_ends_when_the_ammo_does() -> void:
+	var arms: Armament = _volley_gun(2)
+	arms.try_fire()
+	arms.tick(1.0)
+	arms.try_fire()
+	assert_bool(arms.just_emptied).is_true()
+	assert_bool(arms.is_mid_volley()).is_false()
+
+
+func test_armament_set_primary_drops_the_volley() -> void:
+	var arms: Armament = _volley_gun(100)
+	arms.try_fire()
+	arms.set_primary(TestDefs.weapon())
+	assert_bool(arms.is_mid_volley()).is_false()
+
+
+func test_armament_reset_drops_the_volley() -> void:
+	var arms: Armament = _volley_gun(100)
+	arms.try_fire()
+	arms.reset(100)
+	assert_bool(arms.is_mid_volley()).is_false()
+
+
+func test_armament_single_shot_gun_is_never_mid_volley() -> void:
+	var arms: Armament = _armament(5)
+	arms.try_fire()
+	assert_bool(arms.is_mid_volley()).is_false()
+
+
+func test_armament_fire_rate_scale_shortens_the_volley_pause() -> void:
+	var arms: Armament = _volley_gun(100)
+	arms.fire_rate_scale = 2.0
+	assert_int(_shots_in(arms, 0.8)).is_equal(8)

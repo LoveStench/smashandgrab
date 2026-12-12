@@ -54,3 +54,21 @@ func test_weapon_data_rpg_blast_is_bigger_than_a_grenade() -> void:
 	assert_bool(rpg.explodes()).is_true()
 	assert_str(rpg.ammo_unit).is_equal("rocket")
 	assert_float(rpg.blast_radius).is_greater(GameData.kit().grenade_radius)
+
+
+## Draft 36 (owner playtest): the RPG is a quad launcher.
+func test_weapon_data_rpg_fires_volleys_of_four_with_a_pause() -> void:
+	var rpg: WeaponDef = GameData.weapon("rpg")
+	assert_int(rpg.volley).is_equal(4)
+	assert_float(rpg.volley_pause).is_greater(1.0 / rpg.fire_rate)
+
+
+func test_weapon_data_rpg_point_blank_volley_hurts_but_does_not_kill() -> void:
+	var rpg: WeaponDef = GameData.weapon("rpg")
+	var volley_damage: float = rpg.volley * rpg.blast_player_damage
+	assert_float(volley_damage).is_between(30.0, GameData.player().max_health - 1.0)
+
+
+func test_weapon_without_a_volley_fires_singly() -> void:
+	assert_int(TestDefs.weapon().volley).is_equal(1)
+	assert_float(TestDefs.weapon().volley_pause).is_equal(0.0)

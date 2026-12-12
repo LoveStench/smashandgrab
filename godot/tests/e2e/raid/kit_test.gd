@@ -236,3 +236,18 @@ func test_kit_rifle_hud_still_counts_rounds() -> void:
 	_level.player.refresh_status()
 	await _ticks(1)
 	assert_str(_level.hud().weapon_text()).ends_with("  120")
+
+
+## Draft 36: one tap of fire sends the whole volley of four.
+func test_kit_rpg_tap_fires_a_volley_of_four() -> void:
+	await _start()
+	_level.player.armament.set_primary(GameData.weapon("rpg"))
+	_level.player.aim = Vector2.RIGHT
+	var before: int = _level.player.armament.ammo
+	_runner.simulate_action_press("fire")
+	await _ticks(2)
+	_runner.simulate_action_release("fire")
+	await _ticks(60)
+	var rpg: WeaponDef = _level.player.armament.primary
+	assert_int(before - _level.player.armament.ammo).is_equal(4 * rpg.ammo_per_shot)
+	assert_int(_cues.count(&"rpg_shot")).is_equal(4)

@@ -24,6 +24,8 @@ var last_fired: WeaponDef
 var fire_rate_scale: float = 1.0
 
 var _cooldown: float = 0.0
+## Shots still to come in the volley under way (the RPG).
+var _volley_left: int = 0
 
 
 func _init(
@@ -59,16 +61,24 @@ func try_fire() -> WeaponDef:
 	if not infinite:
 		ammo -= weapon.ammo_per_shot
 		ammo_spent += weapon.ammo_per_shot
-	_cooldown += 1.0 / (weapon.fire_rate * maxf(fire_rate_scale, 0.01))
+	_cooldown += _wait_after(weapon) / maxf(fire_rate_scale, 0.01)
 	just_emptied = weapon == primary and is_on_sidearm()
+	if just_emptied:
+		_volley_left = 0
 	last_fired = weapon
 	return weapon
+
+
+## True while a volley is under way: it finishes even if fire is let go.
+func is_mid_volley() -> bool:
+	return _volley_left > 0
 
 
 ## Swaps the primary weapon (dev cycling until loadouts exist); keeps the pool.
 func set_primary(weapon: WeaponDef) -> void:
 	if weapon != null:
 		primary = weapon
+		_volley_left = 0
 		_cooldown = minf(_cooldown, 0.0)
 
 
@@ -91,6 +101,15 @@ func reset(starting_ammo: int) -> void:
 	ammo_spent = 0
 	ammo_found = 0
 	just_emptied = false
+	_volley_left = 0
+
+
+## Counts `weapon`'s shot off its volley; returns the seconds until the next
+## shot (longer after a volley's last).
+func _wait_after(weapon: WeaponDef) -> float:
+	_volley_left = (_volley_left if _volley_left > 0 else weapon.volley) - 1
+	var wait: float = 1.0 / weapon.fire_rate
+	return wait if _volley_left > 0 else wait + weapon.volley_pause
 
 
 func _capped(rounds: int) -> int:

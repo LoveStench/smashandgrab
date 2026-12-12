@@ -19,6 +19,8 @@ const SCHEMA := {
 	"fire_cue": { "type": TYPE_STRING },
 	"noise": { "type": TYPE_FLOAT, "min": 0.0, "max": 3200.0, "optional": true },
 	"pellets": { "type": TYPE_INT, "min": 1.0, "max": 16.0, "optional": true },
+	"volley": { "type": TYPE_INT, "min": 1.0, "max": 16.0, "optional": true },
+	"volley_pause": { "type": TYPE_FLOAT, "min": 0.0, "max": 5.0, "optional": true },
 	"ammo_unit": { "type": TYPE_STRING, "optional": true },
 	"blast_radius": { "type": TYPE_FLOAT, "min": 0.0, "max": 320.0, "optional": true },
 	"blast_player_damage": { "type": TYPE_FLOAT, "min": 0.0, "optional": true },
@@ -44,6 +46,11 @@ var noise: float = 0.0
 ## Projectiles per shot, each with its own random angle inside the spread
 ## (the shotgun); 1 for everything else.
 var pellets: int = 1
+## Shots in one volley (the RPG's four rockets): one press fires them all,
+## `fire_rate` a second, then the gun waits `volley_pause` seconds more.
+## 1 for everything else.
+var volley: int = 1
+var volley_pause: float = 0.0
 ## What one shot is called on the HUD ("shell", "rocket"; owner feedback
 ## 2026-12-11). Empty: the pool is shown in rounds. Set, the HUD shows how
 ## many shots the pool pays for, so it drops by one a shot.
