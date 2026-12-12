@@ -18,6 +18,7 @@ const FOLDER_SCHEMAS := {
 	"npcs": NpcDef.SCHEMA,
 	"entry_foes": EntryFoeDef.SCHEMA,
 	"buffs": BuffDef.SCHEMA,
+	"dev_profiles": DevProfileDef.SCHEMA,
 }
 
 

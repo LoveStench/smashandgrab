@@ -46,6 +46,7 @@ var _insert_next: bool = false
 var _pod_screen: PodScreen
 var _mothership: MothershipScreen
 var _title: TitleScreen
+var _debug_panel: ProfileDebugPanel
 var _licences: LicencesScreen
 
 @onready var _game_screen: GameScreen = $GameScreen
@@ -73,6 +74,10 @@ func mothership_screen() -> MothershipScreen:
 	return _mothership
 
 
+func debug_panel() -> ProfileDebugPanel:
+	return _debug_panel
+
+
 func title_screen() -> TitleScreen:
 	return _title
 
@@ -86,6 +91,7 @@ func _show(state: GameFlow.State) -> void:
 	_entry = null
 	_pod_screen = null
 	_mothership = null
+	_debug_panel = null
 	_title = null
 	_licences = null
 	match state:
@@ -158,7 +164,23 @@ func _show_mothership() -> void:
 		func() -> void:
 			flow.quit_to_title(),
 	)
-	_game_screen.show_content(_menu_host(_mothership))
+	var host: Node = _menu_host(_mothership)
+	_debug_panel = ProfileDebugPanel.new()
+	_debug_panel.setup(Session.profile, catalog, Session.level_content().quests)
+	_debug_panel.profile_set.connect(_on_debug_profile)
+	host.add_child(_debug_panel)
+	_game_screen.show_content(host)
+
+
+## F9 changed the profile: the mothership is shown again on the same tab, with
+## new hulks (quest rooms may have changed) and the panel still open.
+func _on_debug_profile(changed: Profile, note: String) -> void:
+	var tab: int = _mothership.tab
+	Session.use_profile(changed)
+	_save()
+	_show_mothership()
+	_mothership.show_tab(tab)
+	_debug_panel.open(note)
 
 
 ## LAUNCH on the mothership: the chosen hulk, then the launch write (S2).

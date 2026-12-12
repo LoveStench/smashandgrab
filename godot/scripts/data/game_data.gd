@@ -93,6 +93,16 @@ static func npc(id: String) -> NpcDef:
 	return NpcDef.from_dict(load_checked("npcs/%s.json" % id, NpcDef.SCHEMA))
 
 
+## The ready-made debug profiles (data/dev_profiles, F9), by file name.
+static func dev_profiles() -> Array[DevProfileDef]:
+	var found: Array[DevProfileDef] = []
+	for file: String in DirAccess.get_files_at(ROOT + "dev_profiles"):
+		found.append(
+			DevProfileDef.from_dict(load_checked("dev_profiles/" + file, DevProfileDef.SCHEMA))
+		)
+	return found
+
+
 ## Every item and loot table (data/items, data/loot, crafting.json). Files are
 ## checked by the lint; read errors are pushed here.
 ## The Licences list (data/licences.json, built by tools/gen_licences.gd).

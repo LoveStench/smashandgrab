@@ -1,0 +1,18 @@
+{
+	"id": "mid",
+	"name": "MID GAME",
+	"bits": 1000,
+	"gun": "rifle",
+	"entries_finished": 1,
+	"items": {
+		"smg": 1,
+		"shotgun": 1,
+		"scrap_plating": 10,
+		"servo_motor": 4,
+		"reagent_vial": 5,
+		"gyro_core": 2
+	},
+	"quests": {
+		"recover_flight_recorder": "active"
+	}
+}

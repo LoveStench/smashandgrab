@@ -168,6 +168,21 @@ func _claims_profile() -> Profile:
 	return profile
 
 
+func test_mothership_debug_panel_screenshot_saved() -> void:
+	var path: String = _out("mothership_debug_1080p.png")
+	var profile: Profile = _profile(30, true)
+	var screen: Control = _screen(
+		profile,
+		func(shown: MothershipScreen) -> void:
+			var panel := ProfileDebugPanel.new()
+			panel.setup(profile, GameData.catalog(), Session.level_content().quests)
+			shown.add_child(panel)
+			panel.open("Profile set to RICH"),
+	)
+	await _capture(SIZES["1080p"], screen, path)
+	assert_bool(FileAccess.file_exists(path)).is_true()
+
+
 func _out(file: String) -> String:
 	var dir: String = ProjectSettings.globalize_path("res://").path_join("../out/screenshots")
 	DirAccess.make_dir_recursive_absolute(dir)

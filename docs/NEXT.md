@@ -13,6 +13,10 @@ Play `build/windows/Game.exe`, or play from the editor to get the run log (the e
 5. **Oxygen:** 3:30, +20 s per nest. Is it pressing without being unfair?
 6. **Extraction:** the pod alarm now pours the horde in for the whole 10 s, at half the angered rate. Can you hold it?
 
+## New: debug profiles
+
+**F9 on the mothership.** Start from a ready-made profile (NEW GAME, MID GAME, QUEST READY, RICH), quick save and load the whole profile, step a quest through its states, or add bits and items. It changes the slot you are in. The ready-made profiles are files in `godot/data/dev_profiles/`; copy one to add your own.
+
 ## My calls, easy to change
 
 All are one number in `godot/data/raid.json`:

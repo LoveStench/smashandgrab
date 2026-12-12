@@ -84,6 +84,7 @@ The user works on two PCs with different user folders; Godot is in the home fold
 - Perf probes (window opens; leave the PC alone): `..\tools\throttle.ps1 addons\gdUnit4\runtest.cmd -a res://tests/perf`, then read the `PERF` lines.
 - Screenshots: `.\addons\gdUnit4\runtest.cmd -a res://tests/screenshots`, then open the PNGs in `out/screenshots/`.
 - Export and smoke-test: `& $env:GODOT_BIN --headless --path godot --export-release Windows ../build/windows/Game.exe` (needs matching export templates). Builds go to `build/` (gitignored).
+- Debug profiles: F9 on the mothership (ready-made profiles in `godot/data/dev_profiles/`, quick save and load, quest states, bits and items).
 - When a gdUnit4 test fails, it skips the rest of that file; rerun after fixing and check per-file counts.
 
 ## Formatting and linting

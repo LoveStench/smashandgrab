@@ -620,3 +620,37 @@ func test_mothership_loadout_freebie_note_says_you_keep_the_smg() -> void:
 	var screen: MothershipScreen = await _start(_profile(0, true))
 	screen.loadout_tab().set_freebie(true)
 	assert_str(screen.loadout_tab().primary_note_text()).is_equal("If you extract you keep the SMG")
+
+
+## F9 (dev): a ready-made profile is applied, saved and shown on the same tab.
+func test_mothership_debug_panel_sets_the_profile_and_saves_it() -> void:
+	var screen: MothershipScreen = await _start()
+	screen.show_tab(MothershipScreen.Tab.STASH)
+	await _press("debug_profile")
+	assert_bool(_main.debug_panel().visible).is_true()
+	assert_bool(_main.debug_panel().press("RICH")).is_true()
+	await _ticks(2)
+	assert_int(_disk().bit_pool.bits).is_equal(10000)
+	assert_int(_main.mothership_screen().tab).is_equal(MothershipScreen.Tab.STASH)
+	assert_str(_main.debug_panel().status_text()).is_equal("Profile set to RICH")
+
+
+func test_mothership_debug_panel_steps_a_quest_and_restores_a_snapshot() -> void:
+	await _start(_profile(50, false))
+	_main.debug_panel().state_path = _root.path_join("snapshot.json")
+	_main.debug_panel().press("QUICK SAVE")
+	_main.debug_panel().press("STATE: ACTIVE")
+	await _ticks(2)
+	assert_str(_disk().quests[QUEST_ID]).is_equal(QuestRules.DONE)
+	_main.debug_panel().state_path = _root.path_join("snapshot.json")
+	_main.debug_panel().press("QUICK LOAD")
+	await _ticks(2)
+	assert_str(_disk().quests[QUEST_ID]).is_equal(QuestRules.ACTIVE)
+
+
+func test_mothership_debug_panel_esc_closes_it_not_the_mothership() -> void:
+	await _start()
+	await _press("debug_profile")
+	await _press("ui_cancel")
+	assert_bool(_main.debug_panel().visible).is_false()
+	assert_object(_main.mothership_screen()).is_not_null()
