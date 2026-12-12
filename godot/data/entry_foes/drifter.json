@@ -6,10 +6,10 @@
 	"radius": 10,
 	"speed": 130,
 	"pattern": "aimed",
-	"bullets": 3,
-	"spread_degrees": 36,
-	"bullet_speed": 130,
-	"fire_every": 1.1,
+	"bullets": 2,
+	"spread_degrees": 24,
+	"bullet_speed": 115,
+	"fire_every": 1.5,
 	"first_shot": 0.15,
 	"power_up_chance": 0.02
 }

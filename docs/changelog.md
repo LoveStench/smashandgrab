@@ -2,6 +2,9 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
+## Third playtest round (2026-12-12, not signed off; `fix/stage-06-second-playtest`, Draft 38)
+- Dialled back, too hard: entry patterns smaller, slower and rarer (same waves, still firing in the first second; a dodging bot takes 0.3 hits at threat 69, was 3.2); threat per kill 0.6, style ranks give threat half their bonus, oxygen 4:00, extraction horde at 0.2 of the angered rate.
+
 ## Second playtest round (2026-12-12, not signed off; `fix/stage-06-second-playtest`, Draft 37)
 - Entry: 21 overlapping waves from the first moment, bigger and more frequent patterns on every foe, density 1.0x / 1.5x / 2.7x at threat 0 / 45 / 100.
 - Bug: stash items shared ids between raids, so picking one picked two and recycling one deleted both. Ids are made unique on extraction (`Profile.separate_uids`) and repaired when an old save loads; the save format is unchanged.

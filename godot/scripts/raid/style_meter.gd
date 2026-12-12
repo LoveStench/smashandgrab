@@ -2,8 +2,8 @@ class_name StyleMeter
 extends RefCounted
 ## The style rank (DESIGN §5, Draft 37): the reward for fighting fast. Each
 ## kill keeps a chain alive for `style_seconds`; longer chains rank up from C
-## through B and A to S. The rank's scale multiplies the bits, item chance
-## and threat of every kill. The chain breaks when its time runs out.
+## through B and A to S. The rank's scale multiplies the bits and item
+## chance of every kill, and its threat by a share of that. The chain breaks when its time runs out.
 
 const RANKS: Array[String] = ["C", "B", "A", "S"]
 const NONE := -1
@@ -61,7 +61,7 @@ func letter_for(chain: int) -> String:
 	return "" if found == NONE else RANKS[found]
 
 
-## What the rank multiplies each kill's bits, item chance and threat by.
+## What the rank multiplies each kill's bits and item chance by.
 func scale() -> float:
 	match rank():
 		3:
@@ -71,6 +71,11 @@ func scale() -> float:
 		1:
 			return def.style_b_scale
 	return 1.0
+
+
+## What the rank multiplies each kill's threat by: part of the bonus.
+func threat_scale() -> float:
+	return 1.0 + (scale() - 1.0) * def.style_threat_share
 
 
 ## Share of the chain's time left (0-1).

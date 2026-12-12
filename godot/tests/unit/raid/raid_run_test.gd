@@ -134,7 +134,7 @@ func test_kill_threat_scaled_by_style_rank() -> void:
 		run.on_kill(TestDefs.enemy({ "threat": 1.0 }))
 	assert_float(run.threat.value).is_equal(9.0)
 	run.on_kill(TestDefs.enemy({ "threat": 1.0 }))
-	assert_float(run.threat.value).is_equal(10.5)
+	assert_float(run.threat.value).is_equal(10.25)
 
 
 func test_nest_kill_gives_oxygen_and_others_do_not() -> void:

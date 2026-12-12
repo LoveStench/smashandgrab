@@ -44,7 +44,7 @@ func is_over() -> bool:
 func on_kill(enemy: EnemyDef) -> float:
 	kills += 1
 	style.on_kill()
-	threat.add(enemy.threat * def.threat_kill_scale * style.scale())
+	threat.add(enemy.threat * def.threat_kill_scale * style.threat_scale())
 	if is_over() or enemy.behaviour != "nest":
 		return 0.0
 	return oxygen.add(def.oxygen_per_nest)

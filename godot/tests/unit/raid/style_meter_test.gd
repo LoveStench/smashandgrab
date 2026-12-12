@@ -67,3 +67,10 @@ func test_style_flags_each_rank_up_once() -> void:
 	_style.just_reached = StyleMeter.NONE
 	_kill(5)
 	assert_int(_style.just_reached).is_equal(StyleMeter.NONE)
+
+
+func test_style_threat_takes_half_the_bonus() -> void:
+	assert_float(_style.threat_scale()).is_equal(1.0)
+	_kill(50)
+	assert_float(_style.scale()).is_equal(3.0)
+	assert_float(_style.threat_scale()).is_equal(2.0)

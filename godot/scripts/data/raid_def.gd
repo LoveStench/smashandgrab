@@ -40,6 +40,7 @@ const SCHEMA := {
 	"style_b_scale": { "type": TYPE_FLOAT, "min": 1.0, "max": 10.0 },
 	"style_a_scale": { "type": TYPE_FLOAT, "min": 1.0, "max": 10.0 },
 	"style_s_scale": { "type": TYPE_FLOAT, "min": 1.0, "max": 10.0 },
+	"style_threat_share": { "type": TYPE_FLOAT, "min": 0.0, "max": 1.0 },
 	"alarm_horde_scale": { "type": TYPE_FLOAT, "min": 0.0, "max": 4.0 },
 	"oxygen_damage_per_second": { "type": TYPE_FLOAT, "min": 0.0, "max": 100.0 },
 	"pod_seconds": { "type": TYPE_FLOAT, "min": 1.0, "max": 60.0 },
@@ -100,14 +101,15 @@ var threat_angered_drain_per_second: float = 0.0
 ## (pixels) after the delay, so a fight spreads to the rooms round it. 0 = off.
 var wake_chain_radius: float = 0.0
 var wake_chain_delay: float = 0.3
-var oxygen_seconds: float = 210.0
+var oxygen_seconds: float = 240.0
 ## The low line, as a share of a full tank.
 var oxygen_low_fraction: float = 0.25
 ## Draft 37: destroying a nest adds this much air, up to a full tank.
 var oxygen_per_nest: float = 20.0
 ## Draft 37, the style rank (StyleMeter): a kill keeps the chain alive this
 ## long; kills in the chain to reach each rank, and what B, A and S multiply
-## each kill's bits, item chance and threat by (C is x1).
+## each kill's bits and item chance by (C is x1). Threat takes only
+## `style_threat_share` of the bonus (Draft 38: the full bonus was too hard).
 var style_seconds: float = 3.0
 var style_c_kills: int = 3
 var style_b_kills: int = 10
@@ -116,9 +118,10 @@ var style_s_kills: int = 50
 var style_b_scale: float = 1.5
 var style_a_scale: float = 2.0
 var style_s_scale: float = 3.0
+var style_threat_share: float = 0.5
 ## Draft 37: a pod alarm alerts the horde. It pours in at this share of the
 ## angered rate while the alarm sounds. 0 = off.
-var alarm_horde_scale: float = 0.5
+var alarm_horde_scale: float = 0.2
 var oxygen_damage_per_second: float = 4.0
 ## Seconds standing in a pod zone to launch, and the zone's radius.
 var pod_seconds: float = 10.0
