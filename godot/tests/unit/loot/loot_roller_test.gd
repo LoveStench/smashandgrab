@@ -168,17 +168,50 @@ func test_roller_excluded_tier_falls_to_the_next_down() -> void:
 	assert_int(roller.roll(table, 50.0).count_of("c")).is_greater(0)
 
 
-## Draft 37: the style rank multiplies a kill's bits and item chance.
-func test_roller_style_multiplies_bits_and_item_chance() -> void:
+## Draft 40: the threat rank multiplies a kill's bits and item chance.
+func test_roller_amount_multiplies_bits_and_item_chance() -> void:
 	var table: LootTableDef = GameData.catalog().table("medium_creature")
 	var plain := LootRoller.new(GameData.catalog(), 5)
-	var styled := LootRoller.new(GameData.catalog(), 5)
+	var ranked := LootRoller.new(GameData.catalog(), 5)
 	var bits := Vector2i.ZERO
 	var items := Vector2i.ZERO
 	for k: int in 2000:
 		var low: LootDrop = plain.roll(table, 50.0)
-		var high: LootDrop = styled.roll(table, 50.0, 3.0)
+		var high: LootDrop = ranked.roll(table, 50.0, 3.0)
 		bits += Vector2i(low.bits, high.bits)
 		items += Vector2i(low.ids.size(), high.ids.size())
 	assert_float(float(bits.y) / bits.x).is_between(2.8, 3.2)
 	assert_float(float(items.y) / items.x).is_between(2.5, 3.5)
+
+
+## Past a sure thing the rest of the amount is the chance of a second item.
+func test_roller_amount_can_give_a_second_item_but_never_a_third() -> void:
+	var table: LootTableDef = _table(
+		{ "rarity_low": { "rare": 1.0 }, "rarity_high": { "rare": 1.0 } }
+	)
+	var one := 0
+	var two := 0
+	for s: int in 400:
+		var count: int = LootRoller.new(_catalog, s).roll(table, 0.0, 1.5).count_of("r")
+		one += 1 if count == 1 else 0
+		two += 1 if count == 2 else 0
+	assert_int(one + two).is_equal(400)
+	assert_int(two).is_between(150, 250)
+	for s: int in 50:
+		assert_int(LootRoller.new(_catalog, s).roll(table, 0.0, 9.0).count_of("r")).is_equal(2)
+
+
+func test_roller_bits_entry_adds_to_the_bits() -> void:
+	_catalog.items["bits"] = ItemDef.from_dict(
+		{ "id": "bits", "kind": "bits", "rarity": "common", "uses": ["consume"] }
+	)
+	var table: LootTableDef = _table(
+		{
+			"bits_chance": 0.0,
+			"rarity_low": { "common": 1.0 },
+			"entries": [{ "item": "bits", "weight": 1.0, "min": 4.0, "max": 4.0 }],
+		}
+	)
+	var drop: LootDrop = LootRoller.new(_catalog, 1).roll(table, 0.0)
+	assert_int(drop.bits).is_equal(4)
+	assert_array(Array(drop.ids)).is_empty()

@@ -3,6 +3,7 @@
 	"name": "RICH",
 	"bits": 10000,
 	"gun": "rpg",
+	"second_gun": "smg",
 	"entries_finished": 1,
 	"items": {
 		"rifle": 1,

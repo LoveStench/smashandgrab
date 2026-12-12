@@ -63,9 +63,9 @@ func test_validate_fractional_int_is_rejected() -> void:
 
 
 func test_apply_converts_json_floats_for_int_properties() -> void:
-	var def: WeaponDef = WeaponDef.from_dict({ "ammo_per_shot": 2.0 })
-	assert_int(typeof(def.ammo_per_shot)).is_equal(TYPE_INT)
-	assert_int(def.ammo_per_shot).is_equal(2)
+	var def: WeaponDef = WeaponDef.from_dict({ "pierce": 2.0 })
+	assert_int(typeof(def.pierce)).is_equal(TYPE_INT)
+	assert_int(def.pierce).is_equal(2)
 
 
 const ENUM_SCHEMA := { "mode": { "type": TYPE_STRING, "values": ["a", "b"] } }

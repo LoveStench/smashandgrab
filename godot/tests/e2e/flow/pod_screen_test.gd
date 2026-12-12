@@ -85,8 +85,7 @@ func _fill_haul() -> void:
 
 
 func _extract() -> void:
-	_level.raid_def.pod_seconds = 1.0
-	_level.player.position = _level.layout.pods[0]
+	TestRaids.leave(_level)
 	await _ticks(70)
 
 

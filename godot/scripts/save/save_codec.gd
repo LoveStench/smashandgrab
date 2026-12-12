@@ -7,6 +7,8 @@ extends RefCounted
 ## unlocks, or an unknown id among the items, fails the decode. No file access.
 
 const VERSION := 1
+## The two weapon slots in the loadout section.
+const LOADOUT_KEYS: Array[String] = ["primary", "secondary"]
 const QUEST_STATES: Array[String] = ["available", "active", "done"]
 
 ## Why the last decode failed ("" after a good one).
@@ -30,14 +32,15 @@ static func encode(profile: Profile) -> Dictionary:
 	for slot: PodSlot in profile.claims:
 		claims.append(_slot_out(slot))
 	var loadout: Dictionary = { }
-	if profile.loadout_primary != null:
-		loadout["primary"] = _slot_out(profile.loadout_primary)
+	for k: int in LOADOUT_KEYS.size():
+		if profile.guns[k] != null:
+			loadout[LOADOUT_KEYS[k]] = _slot_out(profile.guns[k])
 	return {
 		"version": VERSION,
 		"slot": profile.slot,
 		"saved_at": profile.saved_at,
 		"run_in_progress": profile.run_in_progress,
-		"run": { "gun": profile.run_gun, "freebie": profile.run_freebie },
+		"run": { "guns": Array(profile.run_guns), "freebie": profile.run_freebie },
 		"items": { "stash": stash, "loadout": loadout, "claims": claims },
 		"bit_pool": profile.bit_pool.bits,
 		"unlocks": profile.unlocks.duplicate(),
@@ -112,11 +115,12 @@ func _read_items(items: Variant, profile: Profile) -> bool:
 	var loadout: Variant = section.get("loadout", { })
 	if not loadout is Dictionary:
 		return _fail("loadout is not an object")
-	if (loadout as Dictionary).has("primary"):
-		var primary: Array[PodSlot] = []
-		if not _read_slots([loadout["primary"]], primary, "loadout"):
-			return false
-		profile.loadout_primary = primary[0]
+	for k: int in LOADOUT_KEYS.size():
+		if (loadout as Dictionary).has(LOADOUT_KEYS[k]):
+			var gun: Array[PodSlot] = []
+			if not _read_slots([loadout[LOADOUT_KEYS[k]]], gun, "loadout"):
+				return false
+			profile.guns[k] = gun[0]
 	return true
 
 
@@ -163,7 +167,8 @@ static func _read_plain(data: Dictionary, profile: Profile) -> void:
 	profile.saved_at = str(data.get("saved_at", ""))
 	profile.run_in_progress = bool(data.get("run_in_progress", false))
 	var run: Dictionary = data.get("run", { }) if data.get("run") is Dictionary else { }
-	profile.run_gun = str(run.get("gun", ""))
+	if run.get("guns") is Array:
+		profile.run_guns = PackedStringArray(run["guns"])
 	profile.run_freebie = bool(run.get("freebie", false))
 	profile.bit_pool.bits = maxi(int(data.get("bit_pool", 0)), 0)
 	var stats: Dictionary = data.get("stats", { }) if data.get("stats") is Dictionary else { }

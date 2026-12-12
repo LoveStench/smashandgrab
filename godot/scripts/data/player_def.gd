@@ -11,9 +11,7 @@ const SCHEMA := {
 	"dash_cooldown": { "type": TYPE_FLOAT, "min": 0.0 },
 	"contact_guard_seconds": { "type": TYPE_FLOAT, "min": 0.0, "max": 3.0 },
 	"primary_weapon": { "type": TYPE_STRING },
-	"sidearm": { "type": TYPE_STRING },
-	"starting_ammo": { "type": TYPE_INT, "min": 0.0 },
-	"ammo_cap": { "type": TYPE_INT, "min": 1.0 },
+	"secondary_weapon": { "type": TYPE_STRING },
 	"melee": { "type": TYPE_STRING },
 	"stim_cap": { "type": TYPE_INT, "min": 0.0, "max": 99.0 },
 	"grenade_cap": { "type": TYPE_INT, "min": 0.0, "max": 99.0 },
@@ -29,11 +27,10 @@ var dash_duration: float = 0.15
 var dash_cooldown: float = 0.6
 ## After a swarm contact hit lands, further contact hits do nothing for this long.
 var contact_guard_seconds: float = 0.35
+## The weapons of a raid started without a launch ("" leaves the second slot
+## empty).
 var primary_weapon: String = ""
-var sidearm: String = ""
-var starting_ammo: int = 0
-## Most rounds carried (kit playtest: no hoarding). The bandolier will raise it.
-var ammo_cap: int = 350
+var secondary_weapon: String = ""
 var melee: String = ""
 ## Stims and grenades carried at most, and the kit a raid starts with
 ## (caps are still an open design question; these are first-pass numbers).

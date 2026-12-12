@@ -3,7 +3,7 @@ extends RefCounted
 ## One raid's loot, scene-free: rolls tables into bursts on the ground, runs
 ## the magnet, and applies what the player picks up. Bits (pixels on the
 ## ground, one per bit) go to the haul;
-## ammo, stims and grenades apply at once (run power); everything else is
+## stims and grenades apply at once (run power); everything else is
 ## take-home loot in the haul. Pickup events feed the cues and the HUD toast;
 ## the caller clears them each tick. Only drops that carry an item raise a
 ## burst event, so bits-only kills stay quiet (Draft 19, N3).
@@ -17,7 +17,6 @@ var rules: LootRulesDef
 var ground: GroundLoot
 var haul := RaidHaul.new()
 var roller: LootRoller
-var armament: Armament
 var consumables: Consumables
 ## Extra magnet radius from gear and buffs (none yet).
 var magnet_bonus: float = 0.0
@@ -35,9 +34,13 @@ var bits_spent: int = 0
 ## Rare-or-better take-home pickups this tick, for the HUD toast.
 var toasts: Array[ItemDef] = []
 
-## Ammo item ids, refused by the magnet while the ammo pool is full.
-var _ammo_ids: Dictionary[String, bool] = { }
-var _no_refusals: Dictionary[String, bool] = { }
+## Stim and grenade item ids, by kind.
+var _kit_ids: Dictionary[String, PackedStringArray] = {
+	"stim": PackedStringArray(),
+	"grenade": PackedStringArray(),
+}
+## Which kinds were at their cap when last looked.
+var _full := PackedStringArray()
 
 
 func _init(item_catalog: ItemCatalog, loot_rules: LootRulesDef, rng_seed: int) -> void:
@@ -46,15 +49,16 @@ func _init(item_catalog: ItemCatalog, loot_rules: LootRulesDef, rng_seed: int) -
 	ground = GroundLoot.new(item_catalog, loot_rules, rng_seed)
 	roller = LootRoller.new(item_catalog, rng_seed + 1)
 	for item_id: String in item_catalog.items:
-		if item_catalog.item(item_id).kind == "ammo":
-			_ammo_ids[item_id] = true
+		var kind: String = item_catalog.item(item_id).kind
+		if _kit_ids.has(kind):
+			_kit_ids[kind].append(item_id)
 
 
-## Rolls `table_id` at `threat` and the kill's `style` scale and bursts it out
-## at `at`. Returns the drop.
-func drop_from(table_id: String, at: Vector2, threat: float, style: float = 1.0) -> LootDrop:
+## Rolls `table_id` at loot `quality` (0-100) and `amount` and bursts it out at
+## `at`. What lands never changes after. Returns the drop.
+func drop_from(table_id: String, at: Vector2, quality: float, amount: float = 1.0) -> LootDrop:
 	var table: LootTableDef = catalog.table(table_id)
-	var drop: LootDrop = roller.roll(table, threat, style)
+	var drop: LootDrop = roller.roll(table, quality, amount)
 	if drop.is_empty():
 		return drop
 	_exclude_blueprints(drop.ids)
@@ -84,7 +88,7 @@ func _exclude_blueprints(ids: PackedStringArray) -> void:
 
 
 func step(delta: float, grid: RoomGrid, player_pos: Vector2) -> void:
-	_refuse_ammo_when_full()
+	_refuse_when_full()
 	ground.step(delta, grid, player_pos, rules.magnet(magnet_bonus))
 	for k: int in ground.collected_ids.size():
 		_apply(ground.collected_ids[k], ground.collected_counts[k], ground.collected_at[k])
@@ -101,14 +105,21 @@ func _collect_bits(grains: BitGrains) -> void:
 	grains.clear_collected()
 
 
-## While the ammo pool is full the magnet leaves ammo on the ground, so it
-## waits for the player to come back (kit playtest: no hoarding).
-func _refuse_ammo_when_full() -> void:
-	var full: bool = armament != null and armament.is_full()
-	if full and ground.refused.is_empty():
-		ground.refused = _ammo_ids
-	elif not full and not ground.refused.is_empty():
-		ground.refused = _no_refusals
+## Stims and grenades you have no room for are left on the ground, so they
+## wait for you to come back rather than being wasted.
+func _refuse_when_full() -> void:
+	var now := PackedStringArray()
+	if consumables != null and consumables.stims >= consumables.max_stims:
+		now.append("stim")
+	if consumables != null and consumables.grenades >= consumables.max_grenades:
+		now.append("grenade")
+	if now == _full:
+		return
+	_full = now
+	ground.refused.clear()
+	for kind: String in now:
+		for id: String in _kit_ids[kind]:
+			ground.refused[id] = true
 
 
 ## Buys one `item_id` for `price` bits (a vending machine): applied at once
@@ -132,8 +143,6 @@ func _at_cap(def: ItemDef) -> bool:
 			return consumables == null or consumables.stims >= consumables.max_stims
 		"grenade":
 			return consumables == null or consumables.grenades >= consumables.max_grenades
-		"ammo":
-			return armament == null or armament.is_full()
 	return true
 
 
@@ -174,9 +183,6 @@ func _apply(item_id: String, amount: int, at: Vector2) -> void:
 func _apply_power(def: ItemDef, amount: int) -> void:
 	var total: int = roundi(def.power * amount)
 	match def.kind:
-		"ammo":
-			if armament != null:
-				armament.add_ammo(total)
 		"stim":
 			if consumables != null:
 				consumables.add_stims(total)

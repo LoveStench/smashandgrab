@@ -125,6 +125,13 @@ func test_chunk_check_pod_mark_outside_pod_chunk_is_reported() -> void:
 	)
 
 
+## Draft 40: a life pod sits at the end of a dead end.
+func test_chunk_check_pod_chunk_with_several_doors_is_reported() -> void:
+	assert_str(_problems(_chunk(_put(_rows(), Vector2i(5, 5), "O"), "pod"))).contains(
+		"a pod chunk must be one slot with one door"
+	)
+
+
 func test_chunk_check_quest_chunk_without_quest_is_reported() -> void:
 	assert_str(_problems(_chunk(_put(_rows(), Vector2i(5, 5), "Q"), "quest"))).contains(
 		"must name its quest"

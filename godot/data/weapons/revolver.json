@@ -1,16 +1,16 @@
 {
 	"id": "revolver",
-	"display_name": "Revolver",
-	"damage": 55,
-	"fire_rate": 1.6,
+	"display_name": "Last Resort",
+	"damage": 40,
+	"fire_rate": 1.4,
 	"projectile_speed": 900,
 	"spread_degrees": 0,
 	"max_range": 560,
 	"knockback": 260,
-	"pierce": 4,
+	"pierce": 2,
 	"shot_radius": 6,
 	"punch": 4,
-	"ammo_per_shot": 0,
 	"fire_cue": "revolver_shot",
-	"noise": 720
+	"noise": 720,
+	"shot_art": "slug"
 }

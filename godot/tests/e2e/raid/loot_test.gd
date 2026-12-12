@@ -34,6 +34,7 @@ func _start(invulnerable: bool = true) -> void:
 	_level.place_sleepers = false
 	_level.invulnerable = invulnerable
 	_level.write_run_log = false
+	_level.arrivals = false
 	_level.restart_on_interact = false
 	_runner = scene_runner(_level)
 	await _ticks(2)

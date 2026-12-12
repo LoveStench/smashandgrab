@@ -49,7 +49,7 @@ var _sim_accum_usec: int = 0
 
 func _ready() -> void:
 	def = GameData.entry()
-	var threat: int = hulk.base_threat if hulk != null else 0
+	var threat: int = hulk.danger if hulk != null else 0
 	var seed_value: int = hulk.level_seed if hulk != null else 1
 	var foes: Array[EntryFoeDef] = GameData.entry_foes()
 	run = EntryRun.new(def, foes, GameData.entry_waves(), GameData.buffs(), threat, seed_value)

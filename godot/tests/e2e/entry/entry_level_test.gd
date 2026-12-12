@@ -171,9 +171,9 @@ func test_entry_overlay_warns_before_insertion() -> void:
 	assert_str(_entry.overlay().banner()).is_equal("PREPARE FOR INSERTION")
 
 
-func test_entry_threat_and_seed_come_from_the_hulk() -> void:
+func test_entry_danger_and_seed_come_from_the_hulk() -> void:
 	var hulk := HulkDef.new()
-	hulk.base_threat = 70
+	hulk.difficulty = DifficultyDef.of_danger(70)
 	hulk.level_seed = 77
 	_entry = auto_free(ENTRY.instantiate())
 	_entry.hulk = hulk

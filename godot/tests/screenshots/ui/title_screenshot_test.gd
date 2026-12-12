@@ -39,11 +39,11 @@ func _fill(newer: bool) -> void:
 	for k: int in 34:
 		kept.append(PodSlot.make(profile.take_uid(), "scrap_plating", 5))
 	profile.stash.store(kept)
-	profile.loadout_primary = PodSlot.make(profile.take_uid(), "rifle", 1)
+	profile.guns[0] = PodSlot.make(profile.take_uid(), "rifle", 1)
 	profile.runs = 12
 	profile.extracted = 9
 	profile.run_in_progress = true
-	profile.run_gun = "smg"
+	profile.run_guns = PackedStringArray(["smg"])
 	_store.write(profile)
 	var data: Dictionary = SaveCodec.encode(profile)
 	data["saved_at"] = "2026-12-11T20:14:00"

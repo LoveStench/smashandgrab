@@ -3,7 +3,8 @@ extends RefCounted
 ## The hulks on offer after each launch (DESIGN §8, Stage 4 plan D6): three
 ## small procgen hulks, each blending 2-3 biomes, that together cover every
 ## implemented biome (and so every active quest's biome, which must be
-## implemented). Sizes and base threats come from the generator numbers.
+## implemented). Sizes come from the generator numbers; difficulties are
+## rolled by weight, and one hulk is always the easiest (Draft 40).
 ## Pure and seeded. The one big hand-built hulk joins the offer later.
 
 const COUNT := 3
@@ -20,9 +21,13 @@ static func offer(content: LevelContent, offer_seed: int) -> Array[HulkDef]:
 	var all: PackedStringArray = content.implemented_biomes()
 	var dealt: Array[PackedStringArray] = _deal(rng, all)
 	var names: PackedStringArray = _names(rng, content.gen.hulk_names)
+	var easy_one: int = rng.randi_range(0, COUNT - 1)
 	var hulks: Array[HulkDef] = []
 	for k: int in COUNT:
-		hulks.append(_hulk(rng, content.gen, names[k], dealt[k]))
+		var difficulty: DifficultyDef = DifficultyDef.pick(content.difficulties, rng)
+		if k == easy_one and not content.difficulties.is_empty():
+			difficulty = content.difficulties[0]
+		hulks.append(_hulk(rng, content.gen, names[k], dealt[k], difficulty))
 	return hulks
 
 
@@ -48,13 +53,13 @@ static func _hulk(
 	gen: GenDef,
 	hulk_name: String,
 	biomes: PackedStringArray,
+	difficulty: DifficultyDef,
 ) -> HulkDef:
 	var size := Vector2i(
 		rng.randi_range(gen.hulk_width_min, gen.hulk_width_max),
 		rng.randi_range(gen.hulk_height_min, gen.hulk_height_max),
 	)
-	var threat: int = rng.randi_range(gen.hulk_threat_min, gen.hulk_threat_max)
-	return HulkDef.make(hulk_name, biomes, size, threat, rng.randi_range(1, 2147483646))
+	return HulkDef.make(hulk_name, biomes, size, difficulty, rng.randi_range(1, 2147483646))
 
 
 ## COUNT distinct names from the list (numbered if it runs short).

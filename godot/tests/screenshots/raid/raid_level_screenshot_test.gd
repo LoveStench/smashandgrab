@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## Saves PNGs of the Stage 2a test level to out/screenshots/ for a human
-## check of the raid HUD (threat thermometer, oxygen, pod timer, horde
-## banner and vignette, run end panel), bulkheads, pods, mixed creatures and
+## check of the raid HUD (threat meter and rank, oxygen, life pod
+## banner and vignette, pod arrow, run end panel), bulkheads, pods, mixed creatures and
 ## enemy fire, and the 2b roster (lasso tendril, howler tell, nest, bloater,
 ## looks-only variants). Needs a real renderer: run without --headless. Gameplay is
 ## advanced by stepping the level directly, then a few frames are drawn.
@@ -21,7 +21,7 @@ func after() -> void:
 	Session.reset()
 
 
-## Near B1 with it closed (F prompt), in the hall's sleepers, threat past the warning line.
+## Near B1 with it closed (F prompt), in the hall's sleepers, threat nearly at S.
 func test_raid_level_hall_screenshots_saved() -> void:
 	for label: String in SIZES:
 		var path: String = _out("raid_level_hall_%s.png" % label)
@@ -45,14 +45,17 @@ func test_raid_level_hall_screenshots_saved() -> void:
 		assert_bool(FileAccess.file_exists(path)).is_true()
 
 
-func test_raid_level_angered_screenshot_saved() -> void:
-	var path: String = _out("raid_level_angered_1080p.png")
+## Draft 40: a life pod set off across the level: the horde, locked threat and
+## the arrow back to the pod.
+func test_raid_level_horde_screenshot_saved() -> void:
+	var path: String = _out("raid_level_horde_1080p.png")
 	await _capture(
 		SIZES["1080p"],
 		_level(
 			func(level: RaidLevel) -> void:
 				level.player.position = RoomGrid.cell_center(Vector2i(28, 26))
-				level.run.threat.add(70.0)
+				level.run.threat.add(88.0)
+				level.run.start_pod(0)
 				_play_ahead(level, 240),
 		),
 		path,
@@ -67,6 +70,7 @@ func test_raid_level_pod_screenshot_saved() -> void:
 		_level(
 			func(level: RaidLevel) -> void:
 				level.player.position = level.layout.pods[0]
+				level.run.start_pod(0)
 				level.run.oxygen.seconds_left = 45.0
 				_play_ahead(level, 240),
 		),
@@ -82,6 +86,8 @@ func test_raid_level_run_end_screenshot_saved() -> void:
 		_level(
 			func(level: RaidLevel) -> void:
 				level.player.position = level.layout.pods[1]
+				level.raid_def.pod_seconds = 3.0
+				level.run.start_pod(1)
 				for id: String in [
 					"volatile_isotope",
 					"neural_cluster",
@@ -129,7 +135,7 @@ func _pod_level(stash_free: int, then: Callable) -> PodScreen:
 	screen.open(haul, GameData.catalog(), pod_def, Session.stash, Session.bit_pool)
 	# Stage 5 step 3: your own gun goes home and bought supplies refund.
 	screen.homecoming_line = "RIFLE returns to your loadout"
-	screen.refund_line = "Unused supplies: 150 ammo, 1 stim  +85 bits refund"
+	screen.refund_line = "Unused supplies: 1 stim, 1 grenade  +80 bits refund"
 	screen.ready.connect(
 		func() -> void:
 			then.call(screen),
@@ -287,7 +293,7 @@ func test_raid_level_containers_screenshot_saved() -> void:
 const LOOT_SHOWN: Array[String] = [
 	"bits",
 	"scrap_plating",
-	"ammo_box",
+	"revolver",
 	"reagent_vial",
 	"gyro_core",
 	"stim",
@@ -326,8 +332,8 @@ func test_raid_level_kit_screenshot_saved() -> void:
 	assert_bool(FileAccess.file_exists(path)).is_true()
 
 
-## Three machines (ammo, stim, grenade) with 30 bits: ammo affordable with
-## the F prompt, stims and grenades dimmed with amber prices.
+## Three machines (stim, grenade, stim) with 45 bits: affordable, the first
+## with the F prompt.
 func test_raid_level_vending_screenshot_saved() -> void:
 	var rows: Array[String] = []
 	for y: int in 9:
@@ -338,7 +344,7 @@ func test_raid_level_vending_screenshot_saved() -> void:
 			elif Vector2i(x, y) == Vector2i(5, 4):
 				row += "P"
 			elif x in [6, 12, 18] and y in [3, 4]:
-				row += { 6: "A", 12: "H", 18: "G" }[x]
+				row += { 6: "H", 12: "G", 18: "H" }[x]
 			else:
 				row += "."
 		rows.append(row)
@@ -346,7 +352,7 @@ func test_raid_level_vending_screenshot_saved() -> void:
 		var path: String = _out("raid_level_vending_%s.png" % size)
 		var level: RaidLevel = _level(
 			func(lvl: RaidLevel) -> void:
-				lvl.loot.haul.add_bits(30)
+				lvl.loot.haul.add_bits(45)
 				lvl._process(1.0 / 60.0),
 		)
 		level.rows_override = PackedStringArray(rows)
@@ -468,7 +474,7 @@ func test_raid_level_pause_menu_screenshots_saved() -> void:
 				_level(
 					func(level: RaidLevel) -> void:
 						var kit := RunKit.new()
-						kit.weapon_id = "rifle"
+						kit.weapon_ids[0] = "rifle"
 						level.run_kit = kit
 						_play_ahead(level, 30)
 						var menu: PauseMenu = level.open_pause_menu()
@@ -481,10 +487,10 @@ func test_raid_level_pause_menu_screenshots_saved() -> void:
 			assert_bool(FileAccess.file_exists(path)).is_true()
 
 
-## Draft 37: an S-rank chain and the last seconds of air.
-func test_raid_level_style_and_oxygen_screenshots_saved() -> void:
+## An S rank and the last seconds of air.
+func test_raid_level_rank_and_oxygen_screenshots_saved() -> void:
 	for label: String in SIZES:
-		var path: String = _out("raid_level_style_%s.png" % label)
+		var path: String = _out("raid_level_rank_s_%s.png" % label)
 		await _capture(
 			SIZES[label],
 			_level(
@@ -493,27 +499,27 @@ func test_raid_level_style_and_oxygen_screenshots_saved() -> void:
 					level.run.oxygen.seconds_left = 7.5
 					level.hud().set_buffs(PackedStringArray(["DMG +10%", "OXYGEN +20 s"]))
 					_play_ahead(level, 20)
-					for k: int in 62:
-						level.run.style.on_kill(),
+					level.run.threat.add(95.0)
+					_play_ahead(level, 5),
 			),
 			path,
 		)
 		assert_bool(FileAccess.file_exists(path)).is_true()
 
 
-## Draft 39: just after a horde is beaten (meter blue, CALM, peak notch).
-func test_raid_level_cool_off_screenshot_saved() -> void:
-	var path: String = _out("raid_level_cool_off_1080p.png")
+## Draft 40: the pod is ready and waiting, the player just outside its zone.
+func test_raid_level_pod_ready_screenshot_saved() -> void:
+	var path: String = _out("raid_level_pod_ready_1080p.png")
 	await _capture(
 		SIZES["1080p"],
 		_level(
 			func(level: RaidLevel) -> void:
-				level.player.position = RoomGrid.cell_center(Vector2i(28, 26))
-				level.run.threat.add(70.0)
-				_play_ahead(level, 60)
-				while level.run.threat.is_angered():
-					level.run.threat.horde_kill()
-				_play_ahead(level, 5),
+				var out: Vector2 = level.layout.pod_facings[0]
+				level.player.position = level.layout.pods[0] + out * 112.0
+				level.run.threat.add(65.0)
+				level.raid_def.pod_seconds = 1.0
+				level.run.start_pod(0)
+				_play_ahead(level, 90),
 		),
 		path,
 	)

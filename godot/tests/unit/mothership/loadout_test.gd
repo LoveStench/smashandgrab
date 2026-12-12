@@ -15,14 +15,13 @@ func test_loadout_default_without_a_gun_is_the_freebie() -> void:
 	assert_bool(loadout.cart.locked).is_true()
 
 
-func test_loadout_default_with_a_gun_is_your_own_with_the_free_ration() -> void:
+func test_loadout_default_with_a_gun_is_your_own_with_an_empty_cart() -> void:
 	var profile := Profile.new()
-	profile.loadout_primary = PodSlot.make(1, "rifle", 1)
+	profile.guns[0] = PodSlot.make(1, "rifle", 1)
 	profile.bit_pool.bits = 500
 	var loadout: Loadout = Loadout.default_for(profile, _def, _player)
 	assert_bool(loadout.freebie).is_false()
 	assert_int(loadout.cart.cost()).is_equal(0)
-	assert_int(loadout.cart.ammo()).is_equal(_def.free_ammo)
 	assert_int(loadout.cart.bits).is_equal(500)
 
 

@@ -28,7 +28,11 @@ func test_cue_table_covers_raid_event_cues() -> void:
 		"bulkhead_break",
 		"pod_alarm_start",
 		"pod_alarm_tick",
-		"pod_alarm_end",
+		"pod_ready",
+		"threat_lock",
+		"style_b",
+		"style_a",
+		"style_s",
 		"extraction",
 	]:
 		assert_bool(cues.has(id)).override_failure_message(id).is_true()

@@ -76,10 +76,6 @@ func _recipes() -> Dictionary:
 				_mix(_delay(_patter(0.3, 8, 0.9), 0.2), _delay(_patter(0.3, 8, 0.9), 0.4)),
 			)
 			return _mix(arpeggio, landings),
-		"ammo_empty": func() -> PackedFloat32Array:
-			return _concat(
-				[_square(0.012, 1800, 0.006), _silence(0.05), _square(0.012, 1200, 0.006)]
-			),
 		"stim_use": func() -> PackedFloat32Array:
 			return _mix(_whoosh(0.35, 0.9, 0.3), _delay(_sweep(0.4, 300, 700, 0.25), 0.05)),
 		"pod_move": func() -> PackedFloat32Array:
@@ -256,12 +252,17 @@ func _recipes() -> Dictionary:
 			return _mix(_squelch(0.12, 0.04, 0.5, 40.0), _patter(0.12, 3, 0.6)),
 		"brute_footfall": func() -> PackedFloat32Array:
 			return _mix(_sweep(0.3, 55, 35, 0.1), _noise(0.08, 0.03, 0.15)),
-		"threat_warning": func() -> PackedFloat32Array:
-			return _concat([_sweep(0.25, 330, 330, 0.12), _sweep(0.35, 247, 247, 0.18)]),
 		"horde_angered": func() -> PackedFloat32Array:
 			return _mix(
 				_mix(_sweep(1.6, 70, 140, 0.9), _sweep(1.6, 105, 200, 0.9)),
 				_squelch(1.6, 0.8, 0.3, 6.0),
+			),
+		"threat_lock": func() -> PackedFloat32Array:
+			return _concat(
+				[
+					_mix(_noise(0.05, 0.015, 0.8), _sweep(0.12, 220, 70, 0.06)),
+					_mix(_noise(0.3, 0.05, 0.5), _sweep(0.45, 90, 38, 0.2)),
+				]
 			),
 		"hunters_called": func() -> PackedFloat32Array:
 			return _mix(_sweep(0.9, 380, 900, 0.5), _squelch(0.9, 0.5, 0.4, 14.0)),
@@ -274,8 +275,6 @@ func _recipes() -> Dictionary:
 					_silence(0.08),
 				]
 			),
-		"horde_calmed": func() -> PackedFloat32Array:
-			return _mix(_sweep(1.2, 160, 60, 0.8), _whoosh(1.2, 0.5, 0.25)),
 		"oxygen_low": func() -> PackedFloat32Array:
 			return _concat(
 				[
@@ -310,8 +309,14 @@ func _recipes() -> Dictionary:
 			return _concat([_sweep(0.3, 600, 900, 0.3), _sweep(0.3, 600, 900, 0.3)]),
 		"pod_alarm_tick": func() -> PackedFloat32Array:
 			return _mix(_square(0.06, 1000, 0.03), _sweep(0.06, 2000, 2000, 0.02)),
-		"pod_alarm_end": func() -> PackedFloat32Array:
-			return _sweep(0.35, 900, 500, 0.2),
+		"pod_ready": func() -> PackedFloat32Array:
+			return _concat(
+				[
+					_sweep(0.14, 523, 523, 0.12),
+					_sweep(0.14, 784, 784, 0.12),
+					_mix(_sweep(0.5, 1046, 1046, 0.3), _sweep(0.5, 784, 784, 0.3)),
+				]
+			),
 		"bloater_burst": func() -> PackedFloat32Array:
 			return _mix(
 				_mix(_noise(0.8, 0.25, 0.35), _sweep(0.8, 90, 25, 0.35)),

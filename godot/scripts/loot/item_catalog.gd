@@ -4,7 +4,8 @@ extends RefCounted
 ## (crafting.json). check() holds the rules that span files (DESIGN §9 and
 ## the CLAUDE.md craftable rule): loot entries name real items; each weapon
 ## has its weapon file, a blueprint that unlocks it and a recipe of
-## min_components..max_components components; every component drops from at
+## min_components..max_components components, or neither and drops from a
+## loot table (found only); every component drops from at
 ## least one loot table.
 
 const CRAFTING_SCHEMA := {
@@ -88,6 +89,10 @@ func _check_weapon(
 ) -> void:
 	if not FileAccess.file_exists(_root.path_join("weapons").path_join("%s.json" % def.weapon)):
 		problems.append("%s: weapon '%s' has no weapons file" % [where, def.weapon])
+	if def.is_found_only():
+		if not dropped.has(def.id):
+			problems.append("%s: no blueprint or recipe, and in no loot table" % where)
+		return
 	var print_def: ItemDef = item(def.blueprint)
 	if print_def == null or print_def.kind != "blueprint" or print_def.unlocks != def.id:
 		problems.append(

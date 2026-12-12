@@ -1,0 +1,10 @@
+{
+	"id": "hard",
+	"name": "Hard",
+	"danger": 50,
+	"weight": 22,
+	"spawn_scale": 1.25,
+	"tough": 0.09,
+	"loot_bonus": 10,
+	"color": "ffcc33"
+}

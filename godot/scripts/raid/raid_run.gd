@@ -1,16 +1,20 @@
 class_name RaidRun
 extends RefCounted
-## One raid's rules, scene-free: the threat thermometer, horde angered, the
-## oxygen countdown, escape pods and the outcome. The raid scene feeds it
-## kills, damage sources and the player's position, and reads back damage,
-## horde spawns and events.
+## One raid's rules, scene-free (DESIGN §5, Draft 40): threat and its ranks,
+## the enemies that arrive, the oxygen countdown, life pods and the outcome.
+## The raid scene feeds it kills, broken containers and the player's position,
+## and reads back damage, spawns, loot quality and events.
+
+## Most of a spawn group that may be tough kinds.
+const MAX_TOUGH := 0.6
+const NO_CAP := 1000000
 
 var def: RaidDef
+var difficulty: DifficultyDef
 var threat: ThreatMeter
 var oxygen: OxygenTank
 var pods: PodSet
-var horde: HordeSpawner
-var style: StyleMeter
+var spawner: HordeSpawner
 ## "" while running, then "extracted" or "died".
 var outcome: String = ""
 var cause: String = ""
@@ -18,100 +22,97 @@ var seconds: float = 0.0
 var kills: int = 0
 
 
-func _init(raid_def: RaidDef, pod_positions: Array[Vector2], rng_seed: int) -> void:
+func _init(
+	raid_def: RaidDef,
+	pod_positions: Array[Vector2],
+	rng_seed: int,
+	hulk_difficulty: DifficultyDef = null,
+	pod_facings: Array[Vector2] = [],
+) -> void:
 	def = raid_def
-	threat = ThreatMeter.new(
-		raid_def.threat_start,
-		raid_def.threat_angered,
-		raid_def.threat_warning,
-	)
+	difficulty = hulk_difficulty if hulk_difficulty != null else DifficultyDef.new()
+	threat = ThreatMeter.new(raid_def)
 	oxygen = OxygenTank.new(
 		raid_def.oxygen_seconds,
 		raid_def.oxygen_seconds * raid_def.oxygen_low_fraction,
 		raid_def.oxygen_damage_per_second,
 	)
-	pods = PodSet.new(pod_positions, raid_def)
-	horde = HordeSpawner.new(raid_def, rng_seed)
-	style = StyleMeter.new(raid_def)
-	_apply_horde_rules()
+	pods = PodSet.new(pod_positions, raid_def, pod_facings)
+	spawner = HordeSpawner.new(raid_def, rng_seed)
 
 
 func is_over() -> bool:
 	return outcome != ""
 
 
-## A kill: it extends the style chain, counts towards beating an angered
-## horde or else adds its threat (never for an enemy the horde brought), and
-## a nest gives air back. Returns the seconds of oxygen gained.
-func on_kill(enemy: EnemyDef, horde_born: bool = false) -> float:
+## A kill adds its threat, and a nest gives air back. Returns the seconds of
+## oxygen gained.
+func on_kill(enemy: EnemyDef) -> float:
 	kills += 1
-	style.on_kill()
-	if threat.is_angered():
-		if threat.horde_kill():
-			horde.reset()
-	elif not horde_born:
-		threat.add(enemy.threat * def.threat_kill_scale)
+	threat.add(enemy.threat * def.threat_kill_scale)
 	if is_over() or enemy.behaviour != "nest":
 		return 0.0
 	return oxygen.add(def.oxygen_per_nest)
 
 
-## The horde is pouring in: angered by threat, or alerted by a pod alarm.
+func on_container_broken() -> void:
+	threat.add(def.threat_per_container)
+
+
+## Loot quality now (0-100): the rank's, plus the hulk's difficulty.
+func loot_quality() -> float:
+	return minf(threat.quality() + difficulty.loot_bonus, ThreatMeter.FULL)
+
+
+## Sets off life pod `i`: threat locks and the horde comes. False if it cannot.
+func start_pod(i: int) -> bool:
+	if is_over() or not pods.start(i):
+		return false
+	threat.lock()
+	return true
+
+
+## The horde is pouring in: from the moment a life pod is set off.
 func horde_out() -> bool:
-	return threat.is_angered() or (pods.alarm_active() and def.alarm_horde_scale > 0.0)
+	return pods.alarm_active()
 
 
 ## Advances the clock, threat, pods and oxygen. Returns oxygen damage for
-## this tick. A horde that stops starts its ramp again next time.
+## this tick.
 func tick(delta: float, player_pos: Vector2) -> float:
 	if is_over():
 		return 0.0
 	seconds += delta
-	# Copied each tick so F3 edits to the raid data apply at once.
-	threat.quiet_seconds = def.threat_quiet_seconds
-	threat.drain_rate = def.threat_drain_per_second
-	_apply_horde_rules()
-	var was_out: bool = horde_out()
 	threat.tick(delta)
-	style.tick(delta)
 	pods.tick(delta, player_pos)
-	if was_out and not horde_out():
-		horde.reset()
-	if pods.launched >= 0:
+	if pods.launched != PodSet.NONE:
 		outcome = "extracted"
 		return 0.0
 	return oxygen.tick(delta)
 
 
-## Horde spawns due this tick (zero until the horde is angered or a pod alarm
-## alerts it, which pours at alarm_horde_scale of the rate), never taking the
-## awake swarm past horde_max_awake. The angered wave stops at horde_size.
-func horde_due(delta: float, awake: int = 0) -> int:
-	if is_over() or not horde_out():
+## Enemies due from off screen this tick: the stream, or the horde once a pod
+## is set off, never taking the awake swarm past its cap.
+func spawns_due(delta: float, awake: int) -> int:
+	if is_over():
 		return 0
-	var wave_left: int = def.horde_size - horde.sent if threat.is_angered() else 0
-	if wave_left <= 0 and not pods.alarm_active():
-		return 0
-	var due: int = horde.tick(delta, 1.0 if wave_left > 0 else def.alarm_horde_scale)
-	if wave_left > 0:
-		due = mini(due, wave_left)
-	if def.horde_max_awake > 0:
-		due = clampi(due, 0, maxi(def.horde_max_awake - awake, 0))
-	return due
+	var cap: int = spawner.stream_cap(threat.value)
+	var due: int = 0
+	if horde_out():
+		due = spawner.horde(delta, difficulty.spawn_scale)
+		cap = def.horde_max_awake if def.horde_max_awake > 0 else NO_CAP
+	else:
+		due = spawner.stream(delta, threat.value, difficulty.spawn_scale)
+	return clampi(due, 0, maxi(cap - awake, 0))
 
 
-## The scene placed `amount` of the horde due (a spot is not always found).
-func horde_sent(amount: int) -> void:
-	if threat.is_angered():
-		horde.sent += amount
+## Share of those spawns that are tough kinds; it grows while the horde is out.
+func tough_share() -> float:
+	var grown: float = spawner.elapsed / 60.0 * def.horde_tough_per_minute
+	return minf(difficulty.tough + grown, MAX_TOUGH)
 
 
-func _apply_horde_rules() -> void:
-	threat.horde_size = def.horde_size
-	threat.cool_seconds = def.horde_cool_seconds
-
-
-## Agro range multiplier: wider while a pod alarm sounds.
+## Agro range multiplier: wider while a life pod's alarm sounds.
 func agro_scale() -> float:
 	return def.alarm_agro_scale if pods.alarm_active() else 1.0
 
@@ -122,36 +123,28 @@ func died(death_cause: String) -> void:
 		cause = death_cause
 
 
-## The dev run log row for this raid; ammo columns come from `armament`
-## (zeros without one).
-func log_row(
-	loot_value: int = 0,
-	armament: Armament = null,
-	bits_spent: int = 0,
-	loot_lost: int = 0,
-) -> Dictionary:
+## The dev run log row for this raid.
+func log_row(loot_value: int = 0, bits_spent: int = 0, loot_lost: int = 0) -> Dictionary:
 	return {
 		"finished_at": Time.get_datetime_string_from_system(),
 		"outcome": outcome,
 		"cause": cause,
 		"threat_pct": roundi(threat.value),
+		"rank": threat.letter(),
 		"peak_threat_pct": roundi(threat.peak),
-		"hordes_beaten": threat.beaten,
+		"pod_started": pods.alarm_active(),
+		"pod_waited_s": snappedf(pods.waited, 0.1),
 		"oxygen_left_s": roundi(oxygen.seconds_left),
 		"loot_value": loot_value,
 		"loot_lost": loot_lost,
 		"run_s": snappedf(seconds, 0.1),
 		"kills": kills,
-		"best_chain": style.best,
-		"ammo_spent": armament.ammo_spent if armament != null else 0,
-		"ammo_found": armament.ammo_found if armament != null else 0,
-		"ammo_left": armament.ammo if armament != null else 0,
 		"bits_spent": bits_spent,
 		"kept_slots": "",
 		"recycled_bits": "",
 		"level": "test level",
 		"level_seed": "",
-		"base_threat": roundi(def.threat_start),
+		"difficulty": difficulty.name,
 		# Filled in by Main (Stage 5): blank in tests and the sandbox.
 		"kit": "",
 		"supplies_bits": "",

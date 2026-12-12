@@ -1,0 +1,15 @@
+{
+	"id": "revolver",
+	"name": "Last Resort",
+	"flavour": "Six shots, no promises. Somebody left it behind on purpose.",
+	"kind": "weapon",
+	"rarity": "common",
+	"stack": 1,
+	"recycle_bits": 4,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "revolver",
+	"weapon": "revolver"
+}

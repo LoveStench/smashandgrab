@@ -24,7 +24,7 @@ func _big_hulk(seed_value: int) -> HulkDef:
 		"Probe",
 		PackedStringArray(["industrial", "science", "flesh"]),
 		Vector2i(8, 6),
-		40,
+		DifficultyDef.of_danger(30),
 		seed_value,
 	)
 

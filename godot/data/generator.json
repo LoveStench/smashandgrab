@@ -27,8 +27,6 @@
 	"hulk_width_max": 8,
 	"hulk_height_min": 4,
 	"hulk_height_max": 6,
-	"hulk_threat_min": 10,
-	"hulk_threat_max": 70,
 	"hulk_names": [
 		"Sundered Choir",
 		"Quiet Meridian",

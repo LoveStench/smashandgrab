@@ -67,3 +67,19 @@ func test_item_def_blueprint_without_unlocks_is_rejected() -> void:
 	assert_array(Array(ItemDef.cross_check(_data({ "kind": "blueprint" })))).contains(
 		["a blueprint needs 'unlocks' (the item it crafts)"]
 	)
+
+
+func test_item_weapon_with_a_blueprint_but_no_recipe_is_reported() -> void:
+	var data := {
+		"kind": "weapon",
+		"flavour": "x",
+		"uses": ["equip"],
+		"weapon": "w",
+		"blueprint": "b",
+	}
+	assert_str("\n".join(ItemDef.cross_check(data))).contains("or neither (found only)")
+
+
+func test_item_found_only_weapon_is_fine() -> void:
+	var data := { "kind": "weapon", "flavour": "x", "uses": ["equip"], "weapon": "w" }
+	assert_array(Array(ItemDef.cross_check(data))).is_empty()

@@ -26,7 +26,7 @@ const ITEMS: Array[String] = [
 	"scrap_plating",
 	"servo_motor",
 	"gyro_core",
-	"ammo_box",
+	"stim",
 	"tissue_sample",
 ]
 const BUDGET_SIM_P95_MS := 6.0

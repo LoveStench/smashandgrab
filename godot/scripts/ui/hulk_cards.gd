@@ -2,7 +2,7 @@ class_name HulkCards
 extends Control
 ## The three hulk cards on the LAUNCH tab (Stage 5 step 5; the hulk picker's
 ## drawing, moved into the tab and fitted to its pane). Each card shows a
-## hulk's name, biomes, size, base threat, any quest room it holds and a map
+## hulk's name, biomes, size, difficulty, any quest room it holds and a map
 ## of its level. A click (or Left/Right on the tab) only selects a card
 ## (Draft 32, D3); the tab's LAUNCH sends you. Code-drawn; a placeholder for
 ## the Stage 7 map screen. Call open() before it is drawn.
@@ -119,12 +119,8 @@ func _draw_card(i: int) -> void:
 	var head: String = ("> " if i == selected else "") + hulk.name.to_upper()
 	_text(Vector2(x, y + 24), head, 15, PICK if i == selected else INK)
 	_text(Vector2(x, y + 44), " + ".join(_biome_names(hulk)), 12, INK)
-	_text(
-		Vector2(x, y + 61),
-		"%d x %d slots   base threat %d%%" % [hulk.width_slots, hulk.height_slots, hulk.base_threat],
-		12,
-		MUTE,
-	)
+	_text(Vector2(x, y + 61), "%d x %d slots" % [hulk.width_slots, hulk.height_slots], 12, MUTE)
+	_text(Vector2(x + 90, y + 62), hulk.difficulty.name.to_upper(), 15, hulk.difficulty.tint())
 	if not _quests[i].is_empty():
 		_text(Vector2(x, y + 78), "Quest: " + _quests[i], 12, QUEST)
 	_draw_biome_chips(hulk, Vector2(x, y + 88))

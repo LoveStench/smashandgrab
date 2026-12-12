@@ -205,23 +205,19 @@ func _setup_feel() -> void:
 
 ## The tuning panel edits these defs in place, so the game sees changes at once.
 func _add_tuning_sources() -> void:
-	var armament: Armament = player.armament
 	tuning.add_source("Feel", "feel.json", feel, FeelDef.SCHEMA)
 	tuning.add_source("Raid", "raid.json", raid_def, RaidDef.SCHEMA)
 	tuning.add_source("Player", "player.json", player.state.def, PlayerDef.SCHEMA)
 	tuning.add_source("Swarmer", "enemies/swarmer.json", swarm.enemy_def(), EnemyDef.SCHEMA)
-	tuning.add_source(
-		armament.primary.display_name,
-		"weapons/%s.json" % armament.primary.id,
-		armament.primary,
-		WeaponDef.SCHEMA,
-	)
-	tuning.add_source(
-		armament.sidearm.display_name,
-		"weapons/%s.json" % armament.sidearm.id,
-		armament.sidearm,
-		WeaponDef.SCHEMA,
-	)
+	for slot: int in Armament.SLOTS:
+		var weapon: WeaponDef = player.armament.weapon_in(slot)
+		if weapon != null:
+			tuning.add_source(
+				weapon.display_name,
+				"weapons/%s.json" % weapon.id,
+				weapon,
+				WeaponDef.SCHEMA,
+			)
 	tuning.add_source(
 		"Punch",
 		"melee/%s.json" % player.melee.def.id,
@@ -340,11 +336,6 @@ func _on_cue(id: StringName, _at: Vector2, _direction: Vector2) -> void:
 	if feel == null:
 		return
 	match id:
-		&"ammo_empty":
-			_hud.show_message(
-				"OUT OF AMMO - %s" % player.armament.sidearm.display_name.to_upper(),
-				1.5,
-			)
 		&"enemy_death":
 			_hitstop.request(feel.hitstop_kill, feel.hitstop_min_interval)
 		&"player_hurt":

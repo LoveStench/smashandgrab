@@ -44,7 +44,7 @@ func test_debug_preset_replaces_the_profile_and_keeps_the_slot() -> void:
 	ProfileDebug.apply_preset(profile, preset, _catalog)
 	assert_int(profile.slot).is_equal(2)
 	assert_int(profile.bit_pool.bits).is_equal(700)
-	assert_str(profile.loadout_primary.item_id).is_equal("rifle")
+	assert_str(profile.guns[0].item_id).is_equal("rifle")
 	assert_int(profile.stash.count_of("smg")).is_equal(0)
 	assert_int(profile.stash.count_of("gyro_core")).is_equal(2)
 	assert_str(profile.quests[QUEST_ID]).is_equal("done")

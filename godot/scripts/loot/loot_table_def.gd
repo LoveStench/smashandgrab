@@ -3,7 +3,7 @@ extends RefCounted
 ## One loot table from data/loot/<id>.json (DESIGN §9, Draft 17). Bits roll
 ## on their own (every table must be able to drop them). Then `rolls` item
 ## rolls, each happening with `roll_chance`: a rarity is picked from weights
-## blended between rarity_low (0% threat) and rarity_high (100% threat), then
+## blended between rarity_low (quality 0) and rarity_high (quality 100), then
 ## an entry of that rarity by weight. `guaranteed` makes the first roll
 ## always happen and be at least that rarity. A burst can be a fountain
 ## (Draft 19, N1): `burst_waves` releases the pieces in waves, flung
@@ -34,7 +34,7 @@ var rolls: int = 1
 var roll_chance: float = 1.0
 ## Tier index of the guaranteed first roll, or -1.
 var guaranteed: int = -1
-## Weight per rarity tier (Rarity.NAMES order) at 0% and 100% threat.
+## Weight per rarity tier (Rarity.NAMES order) at quality 0 and 100.
 var rarity_low := PackedFloat32Array()
 var rarity_high := PackedFloat32Array()
 var entry_items := PackedStringArray()

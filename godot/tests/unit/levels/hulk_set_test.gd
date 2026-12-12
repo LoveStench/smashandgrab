@@ -71,13 +71,59 @@ func test_hulks_only_implemented_biomes() -> void:
 			assert_bool(_content.implemented_biomes().has(biome)).is_true()
 
 
-func test_hulks_size_and_threat_within_the_generator_ranges() -> void:
+func test_hulks_size_within_the_generator_ranges() -> void:
 	var gen: GenDef = _content.gen
 	for k: int in 100:
 		for hulk: HulkDef in HulkSet.offer(_content, k):
 			assert_int(hulk.width_slots).is_between(gen.hulk_width_min, gen.hulk_width_max)
 			assert_int(hulk.height_slots).is_between(gen.hulk_height_min, gen.hulk_height_max)
-			assert_int(hulk.base_threat).is_between(gen.hulk_threat_min, gen.hulk_threat_max)
+
+
+## Draft 40: there is always an Easy hulk to fall back on.
+func test_hulks_every_offer_has_an_easy_one() -> void:
+	for k: int in SWEEP:
+		var names: Array = HulkSet.offer(_content, k).map(
+			func(h: HulkDef) -> String:
+				return h.difficulty.name,
+		)
+		assert_bool(names.has("Easy")).override_failure_message("offer %d: %s" % [k, names]).is_true()
+
+
+func test_hulks_good_luck_is_rare_but_comes_up() -> void:
+	var tally: Dictionary[String, int] = { }
+	for k: int in SWEEP:
+		for hulk: HulkDef in HulkSet.offer(_content, k):
+			tally[hulk.difficulty.name] = tally.get(hulk.difficulty.name, 0) + 1
+	assert_int(tally["Good Luck!"]).is_between(1, SWEEP / 5)
+	for name: String in ["Medium", "Hard", "Extreme"]:
+		assert_int(tally[name]).override_failure_message(name).is_greater(tally["Good Luck!"])
+
+
+func test_hulks_difficulties_get_harder_and_pay_better() -> void:
+	var names: Array[String] = []
+	for k: int in _content.difficulties.size():
+		var def: DifficultyDef = _content.difficulties[k]
+		names.append(def.name)
+		if k == 0:
+			continue
+		var easier: DifficultyDef = _content.difficulties[k - 1]
+		assert_int(def.danger).is_greater(easier.danger)
+		assert_float(def.spawn_scale).is_greater(easier.spawn_scale)
+		assert_float(def.tough).is_greater(easier.tough)
+		assert_float(def.loot_bonus).is_greater(easier.loot_bonus)
+	assert_array(names).is_equal(["Easy", "Medium", "Hard", "Extreme", "Good Luck!"])
+
+
+func test_difficulty_scales_sleeper_caps_and_leaves_no_cap_alone() -> void:
+	var hard: DifficultyDef = DifficultyDef.from_dict({ "tough": 0.2 })
+	assert_int(hard.sleeper_cap(4)).is_equal(8)
+	assert_int(hard.sleeper_cap(-1)).is_equal(-1)
+	assert_int(DifficultyDef.new().sleeper_cap(4)).is_equal(4)
+
+
+func test_difficulty_pick_from_none_is_a_plain_one() -> void:
+	var none: Array[DifficultyDef] = []
+	assert_str(DifficultyDef.pick(none, RandomNumberGenerator.new()).name).is_equal("Medium")
 
 
 func test_hulks_names_are_distinct() -> void:
@@ -96,7 +142,7 @@ func test_hulks_names_numbered_when_the_list_runs_short() -> void:
 
 func test_hulks_missing_biomes_names_the_gap() -> void:
 	var hulks: Array[HulkDef] = [
-		HulkDef.make("A", PackedStringArray(["industrial"]), Vector2i(5, 4), 10, 1)
+		HulkDef.make("A", PackedStringArray(["industrial"]), Vector2i(5, 4), DifficultyDef.new(), 1)
 	]
 	assert_array(Array(HulkSet.missing_biomes(_content, hulks))).contains_exactly(
 		["flesh", "science"]

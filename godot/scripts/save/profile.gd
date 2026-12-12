@@ -13,9 +13,10 @@ const NO_SLOT := 0
 var slot: int = NO_SLOT
 var stash := Stash.new()
 var bit_pool := BitPool.new()
-## The gun equipped in the loadout slot, or null (Draft 29 D5: it goes home
-## to this slot on extraction, outside the pod and stash limits).
-var loadout_primary: PodSlot
+## The guns equipped in the two loadout slots, null where empty (Draft 29 D5:
+## they go home to these slots on extraction, outside the pod and stash
+## limits). The second only holds one while the first does.
+var guns: Array[PodSlot] = [null, null]
 ## Quest rewards waiting for stash room, oldest first.
 var claims: Array[PodSlot] = []
 ## Permanent unlocks (Stage 8). Never item ids: the codec refuses a mix.
@@ -25,11 +26,11 @@ var quests: Dictionary[String, String] = { }
 ## Set in the launch write (S2), cleared by the result write (S3, at pod
 ## LAUNCH or on a death). Found set on load = the run was lost at close.
 var run_in_progress: bool = false
-## The run section (Draft 31): the gun that went out with the run in
+## The run section (Draft 31): the guns that went out with the run in
 ## progress and whether it was the freebie, so "Last run lost" can name it.
-## Set with the flag at S2, cleared with it at S3. Not an item: the gun left
+## Set with the flag at S2, cleared with it at S3. Not an item: the guns left
 ## the items at launch.
-var run_gun: String = ""
+var run_guns := PackedStringArray()
 var run_freebie: bool = false
 var runs: int = 0
 var extracted: int = 0
@@ -67,8 +68,9 @@ func take_uid() -> int:
 ## numbered from 0, and saves from before 2026-12-12 hold shared uids.
 func separate_uids() -> void:
 	var all: Array[PodSlot] = []
-	if loadout_primary != null:
-		all.append(loadout_primary)
+	for gun: PodSlot in guns:
+		if gun != null:
+			all.append(gun)
 	all.append_array(claims)
 	all.append_array(stash.slots)
 	for held: PodSlot in all:
@@ -87,7 +89,7 @@ func settle_lost_run() -> bool:
 	if not run_in_progress:
 		return false
 	run_in_progress = false
-	run_gun = ""
+	run_guns.clear()
 	run_freebie = false
 	lost_at_close += 1
 	died += 1

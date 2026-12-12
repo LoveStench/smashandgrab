@@ -37,7 +37,7 @@ theme_override_constants/separation = 12
 [node name="Summary" type="Label" parent="Bottom"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "RIFLE · REVOLVER · 100 AMMO · 0 STIMS · 0 GRENADES · free ration"
+text = "RIFLE · SHOTGUN · 0 STIMS · 0 GRENADES · 0 b"
 vertical_alignment = 1
 autowrap_mode = 3
 
@@ -54,5 +54,5 @@ offset_right = 776.0
 offset_bottom = 440.0
 theme_override_colors/font_color = Color(0.435, 0.424, 0.4, 1)
 theme_override_font_sizes/font_size = 12
-text = "Procgen hulks change after every launch. A death loses your gun, its supplies and everything you carried."
+text = "Procgen hulks change after every launch. A death loses your guns, your supplies and everything you carried."
 autowrap_mode = 3

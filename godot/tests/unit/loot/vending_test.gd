@@ -2,9 +2,9 @@ extends GdUnitTestSuite
 ## Vending machines (Draft 21): placement from the legend, solid cells,
 ## reach, and the hold-to-repeat timer.
 
-# Room 10x6: ammo machine at (2,1), grenade machine at (7,1); one cell each
+# Room 10x6: stim machine at (2,1), grenade machine at (7,1); one cell each
 # (Draft 28).
-const ROWS := ["##########", "#.A....G.#", "#........#", "#........#", "#........#", "##########"]
+const ROWS := ["##########", "#.H....G.#", "#........#", "#........#", "#........#", "##########"]
 const TICK := 1.0 / 60.0
 
 var _layout: LevelLayout
@@ -13,7 +13,7 @@ var _vending: Vending
 
 func _defs() -> Dictionary:
 	return {
-		"ammo": VendingDef.from_dict({ "id": "ammo", "item": "ammo_box", "price": 20 }),
+		"stim": VendingDef.from_dict({ "id": "stim", "item": "stim", "price": 40 }),
 		"grenade": VendingDef.from_dict({ "id": "grenade", "item": "grenade", "price": 40 }),
 	}
 
@@ -103,28 +103,22 @@ func test_vending_release_resets_so_the_next_press_buys_at_once() -> void:
 
 
 func test_vending_real_data_prices() -> void:
-	assert_int(GameData.vending("ammo").price).is_equal(20)
 	assert_int(GameData.vending("stim").price).is_equal(40)
 	assert_int(GameData.vending("grenade").price).is_equal(40)
-	assert_str(GameData.vending("ammo").item).is_equal("ammo_box")
 
 
-func test_vending_test_level_has_one_machine_of_each_kind() -> void:
+func test_vending_test_level_has_machines_of_each_kind() -> void:
 	var layout := LevelLayout.parse(PackedStringArray(TestLevel.ROWS))
 	var ids: Dictionary = { }
 	for id: String in layout.used_vending_ids():
 		ids[id] = true
-	for id: String in ["ammo", "stim", "grenade"]:
+	for id: String in ["stim", "grenade"]:
 		ids[id] = ids.get(id, false)
-	assert_dict(ids).is_equal({ "ammo": true, "stim": true, "grenade": true })
+	assert_dict(ids).is_equal({ "stim": true, "grenade": true })
 	var vending := Vending.new(
 		layout.grid,
 		layout.vending_cells,
-		{
-			"ammo": GameData.vending("ammo"),
-			"stim": GameData.vending("stim"),
-			"grenade": GameData.vending("grenade"),
-		},
+		{ "stim": GameData.vending("stim"), "grenade": GameData.vending("grenade") },
 	)
 	assert_int(vending.count()).is_equal(3)
 	assert_array(Array(vending.problems)).is_empty()

@@ -1,0 +1,10 @@
+{
+	"id": "extreme",
+	"name": "Extreme",
+	"danger": 70,
+	"weight": 14,
+	"spawn_scale": 1.5,
+	"tough": 0.15,
+	"loot_bonus": 15,
+	"color": "ff8a1e"
+}

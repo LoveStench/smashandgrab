@@ -1,8 +1,7 @@
 extends CanvasLayer
-## Raid HUD: health, current weapon and ammo, a centre message (out of
-## ammo, down) and a debug line; in a raid also the threat thermometer,
-## oxygen, the pod launch timer, the horde-angered banner and vignette, and
-## the run end panel (those stay hidden in the sandbox). Damage feedback
+## Raid HUD: health, the two weapons, a centre message (down) and a debug line; in a raid also the threat meter and rank,
+## oxygen, the arrow to the nearest life pod, the life pod banner, countdown
+## and vignette, and the run end panel (those stay hidden in the sandbox). Damage feedback
 ## (Draft 29): a health bar whose lost chunk lingers, a red hit flash and a
 ## low-health heartbeat and grey pulse (HurtFeedback). Placeholder text;
 ## final HUD art is made in-house later (see art bible).
@@ -10,6 +9,8 @@ extends CanvasLayer
 const OXYGEN_BLINK_HZ := 2.0
 const TOAST_SECONDS := 2.0
 const BUFF_COLOUR := Color("c9a7ff")
+## The weapon not in hand is this faint.
+const IDLE_WEAPON_ALPHA := 0.45
 
 ## A low-health heartbeat is due (the level plays the cue at the player).
 signal heartbeat
@@ -18,6 +19,7 @@ signal heartbeat
 @onready var _hit_flash: ColorRect = $HitFlash
 @onready var _low_health: ColorRect = $LowHealth
 @onready var _weapon: Label = $Weapon
+@onready var _second_weapon: Label = $SecondWeapon
 @onready var _message: Label = $Message
 @onready var _debug: Label = $Debug
 @onready var _gauge: ThreatGauge = $ThreatGauge
@@ -34,7 +36,8 @@ signal heartbeat
 @onready var _kit: Label = $Kit
 @onready var _oxygen_bar: OxygenBar = $OxygenBar
 @onready var _oxygen_count: Label = $OxygenCount
-@onready var _style: StyleBadge = $Style
+@onready var _rank: RankBadge = $Rank
+@onready var _pod_arrow: PodArrow = $PodArrow
 
 var _message_time: float = 0.0
 var _oxygen_low: bool = false
@@ -43,6 +46,7 @@ var _toast_time: float = 0.0
 var _hurt := HurtFeedback.new(GameData.feel())
 ## Raid buffs from the entry (Stage 6), under the kit line; made in code.
 var _buffs: Label
+var _in_hand: int = 0
 
 
 func _ready() -> void:
@@ -97,13 +101,15 @@ func threat_colour() -> Color:
 	return _gauge.fill_colour()
 
 
-## "SHOTGUN  12 SHELLS", "RIFLE  250", "REVOLVER  INF".
-func set_weapon(weapon_name: String, ammo: int, on_sidearm: bool, unit: String = "") -> void:
-	var infinite: bool = on_sidearm or ammo < 0
-	var count: String = "INF" if infinite else str(ammo)
-	if not infinite and not unit.is_empty():
-		count += " " + unit
-	_weapon.text = "%s  %s" % [weapon_name.to_upper(), count]
+## "1  SMG" and "2  SHOTGUN", the one in hand bright; an empty slot shows
+## nothing.
+func set_weapon(names: PackedStringArray, active: int) -> void:
+	var labels: Array[Label] = [_weapon, _second_weapon]
+	for slot: int in names.size():
+		labels[slot].visible = not names[slot].is_empty()
+		labels[slot].text = "%d  %s" % [slot + 1, names[slot].to_upper()]
+		labels[slot].modulate.a = 1.0 if slot == active else IDLE_WEAPON_ALPHA
+	_in_hand = active
 
 
 ## Carried bits (spendable now) and the recycle value of carried items
@@ -142,8 +148,9 @@ func toast_text() -> String:
 	return _toast.text if _toast.visible else ""
 
 
+## The weapon in hand, as shown.
 func weapon_text() -> String:
-	return _weapon.text
+	return _weapon.text if _in_hand == 0 else _second_weapon.text
 
 
 func kit_text() -> String:
@@ -164,21 +171,30 @@ func show_message(text: String, seconds: float) -> void:
 	_message_time = seconds
 
 
-## The thermometer, and its label: THREAT, HORDE while angered (the fill is the
-## horde left), or the cool-off's seconds.
+## The threat meter and the rank under it.
 func set_threat(meter: ThreatMeter) -> void:
 	_gauge.visible = true
 	_threat_label.visible = true
 	_gauge.show_threat(meter)
-	_threat_label.text = "THREAT"
-	if meter.is_angered():
-		_threat_label.text = "HORDE"
-	elif meter.is_cooling():
-		_threat_label.text = "CALM %d" % ceili(meter.cool_left)
+	_rank.show_rank(meter)
 
 
-func threat_label() -> String:
-	return _threat_label.text
+## "S x3", with LOCKED once a life pod is set off.
+func rank_text() -> String:
+	return _rank.text() if _rank.visible else ""
+
+
+## The way from the screen's centre to the life pod, in pixels.
+func point_to_pod(offset: Vector2, urgent: bool) -> void:
+	_pod_arrow.point(offset, urgent)
+
+
+func hide_pod_arrow() -> void:
+	_pod_arrow.visible = false
+
+
+func pod_arrow() -> PodArrow:
+	return _pod_arrow
 
 
 ## The bar, the time beside it, and a big number for the last ten seconds.
@@ -193,33 +209,25 @@ func set_oxygen(seconds_left: float, low: bool, fraction: float) -> void:
 	_oxygen_count.text = str(whole)
 
 
-## The style rank badge, under the thermometer.
-func set_style(meter: StyleMeter) -> void:
-	_style.show_style(meter)
-
-
-func style_text() -> String:
-	return _style.text()
-
-
 ## The final oxygen countdown's number ("" when not counting).
 func oxygen_count_text() -> String:
 	return _oxygen_count.text if _oxygen_count.visible else ""
 
 
-## Seconds left on the pod being launched, or negative to hide the timer.
-func set_pod(seconds_left: float) -> void:
-	_pod.visible = seconds_left >= 0.0
-	if _pod.visible:
-		_pod.text = "LAUNCH %.1f" % seconds_left
-
-
-## The horde is out: the banner counts down an angered horde's `left` kills,
-## or says a pod alarm alerted it (0 left).
-func set_angered(on: bool, left: int = 0) -> void:
+## The banner, countdown and vignette of the life pod set off; nothing while
+## none is (or with null, once the raid is over).
+func set_life_pod(pods: PodSet) -> void:
+	var on: bool = pods != null and pods.alarm_active()
 	_banner.visible = on
-	_banner.text = "HORDE ANGERED  %d" % left if left > 0 else "HORDE ALERTED"
+	_pod.visible = on
 	_vignette.set_active(on)
+	if not on:
+		return
+	_banner.text = "LIFE POD READY" if pods.ready else "EMERGENCY LIFE POD ACTIVE"
+	if not pods.ready:
+		_pod.text = "READY IN %d" % ceili(pods.seconds_left())
+	else:
+		_pod.text = "BOARDING" if pods.is_boarding() else "GET TO THE POD TO LEAVE"
 
 
 ## `text` may carry BBCode (the LOST line is red).

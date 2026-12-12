@@ -17,28 +17,28 @@
 		"prismatic": 0.3
 	},
 	"rarity_high": {
-		"common": 10,
-		"uncommon": 40,
-		"rare": 36,
-		"epic": 14,
-		"prismatic": 1.5
+		"common": 5,
+		"uncommon": 28,
+		"rare": 40,
+		"epic": 25,
+		"prismatic": 1.9
 	},
 	"entries": [
 		{
-			"item": "ammo_box",
-			"weight": 70,
-			"min": 1,
-			"max": 2
+			"item": "bits",
+			"weight": 50,
+			"min": 8,
+			"max": 16
 		},
 		{
 			"item": "stim",
-			"weight": 8,
+			"weight": 12,
 			"min": 1,
 			"max": 1
 		},
 		{
 			"item": "grenade",
-			"weight": 8,
+			"weight": 12,
 			"min": 1,
 			"max": 1
 		},

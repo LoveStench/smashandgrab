@@ -1,0 +1,10 @@
+{
+	"id": "easy",
+	"name": "Easy",
+	"danger": 10,
+	"weight": 40,
+	"spawn_scale": 0.7,
+	"tough": 0,
+	"loot_bonus": 0,
+	"color": "8fe388"
+}

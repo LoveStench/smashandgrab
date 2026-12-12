@@ -63,11 +63,13 @@ static func card_rows(
 	]
 
 
-## Your gun's name in capitals, or "freebie kit" with none.
+## Your guns' names in capitals, or "freebie kit" with none.
 static func gun_text(p: Profile, catalog: ItemCatalog) -> String:
-	if p.loadout_primary == null:
-		return "freebie kit"
-	return item_name(p.loadout_primary.item_id, catalog)
+	var names := PackedStringArray()
+	for gun: PodSlot in p.guns:
+		if gun != null:
+			names.append(item_name(gun.item_id, catalog))
+	return "freebie kit" if names.is_empty() else " and ".join(names)
 
 
 static func item_name(id: String, catalog: ItemCatalog) -> String:
@@ -83,7 +85,7 @@ func delete_text(catalog: ItemCatalog) -> String:
 	parts.append("%s bits" % thousands(profile.bit_pool.bits))
 	var used: int = profile.stash.used()
 	parts.append("%d stash slot%s" % [used, "" if used == 1 else "s"])
-	if profile.loadout_primary != null:
+	if profile.guns[0] != null:
 		parts.append("your %s" % gun_text(profile, catalog))
 	var last: String = parts[parts.size() - 1]
 	parts.remove_at(parts.size() - 1)
@@ -92,13 +94,15 @@ func delete_text(catalog: ItemCatalog) -> String:
 
 ## The "Last run lost" notice: what went, from the run section.
 static func lost_notice(p: Profile, catalog: ItemCatalog) -> String:
-	if p.run_gun.is_empty():
+	if p.run_guns.is_empty():
 		return "The game closed during a raid. What you carried is gone."
 	if p.run_freebie:
 		return "The game closed during a raid. The freebie kit and what you carried are gone."
-	return "The game closed during a raid. Your %s and its supplies are gone." % item_name(
-		p.run_gun,
-		catalog,
+	var names := PackedStringArray()
+	for id: String in p.run_guns:
+		names.append(item_name(id, catalog))
+	return "The game closed during a raid. Your %s and your supplies are gone." % " and ".join(
+		names
 	)
 
 

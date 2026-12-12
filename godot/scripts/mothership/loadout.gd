@@ -1,6 +1,6 @@
 class_name Loadout
 extends RefCounted
-## What the next launch takes (DESIGN §6): your loadout gun or the freebie
+## What the next launch takes (DESIGN §6): your two guns or the freebie
 ## kit, and the supply cart. Taking the freebie locks the cart and empties it.
 
 var freebie: bool = false
@@ -13,9 +13,9 @@ func _init(mothership: MothershipDef, player: PlayerDef, bit_pool: int, use_free
 
 
 ## How the LOADOUT tab opens (Draft 32; the cart starts empty every time):
-## your gear if you have a gun, else the freebie; the free ration only.
+## your gear if you have a gun, else the freebie.
 static func default_for(profile: Profile, mothership: MothershipDef, player: PlayerDef) -> Loadout:
-	return Loadout.new(mothership, player, profile.bit_pool.bits, profile.loadout_primary == null)
+	return Loadout.new(mothership, player, profile.bit_pool.bits, profile.guns[0] == null)
 
 
 ## Switches to or from the freebie. Without a gun of your own it stays on.

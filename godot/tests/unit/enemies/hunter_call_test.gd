@@ -29,7 +29,9 @@ func _swarm(overrides: Dictionary = { }) -> SwarmSim:
 
 
 func _threat(value: float = 0.0) -> ThreatMeter:
-	return ThreatMeter.new(value, 90.0)
+	var meter := ThreatMeter.new(RaidDef.new())
+	meter.add(value)
+	return meter
 
 
 func _run(call: HunterCall, swarm: SwarmSim, seconds: float, threat: ThreatMeter = null) -> int:
@@ -97,7 +99,7 @@ func test_hunters_never_called_while_angered() -> void:
 	var swarm: SwarmSim = _swarm()
 	_asleep_at(swarm, [400, 500])
 	var threat: ThreatMeter = _threat(85.0)
-	threat.add(10.0)
+	threat.lock()
 	var call := HunterCall.new(_def())
 	assert_int(_run(call, swarm, 4.0, threat)).is_equal(0)
 

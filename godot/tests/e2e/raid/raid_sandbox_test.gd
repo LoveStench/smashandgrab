@@ -54,25 +54,23 @@ func test_raid_sandbox_move_right_action_moves_player_right() -> void:
 	assert_float(_player().position.x).is_greater(start_x + 20.0)
 
 
-func test_raid_sandbox_fire_spends_ammo_and_plays_rifle_cue() -> void:
+func test_raid_sandbox_fire_shoots_and_plays_rifle_cue() -> void:
 	await _aim(Vector2(100, 0))
-	var ammo: int = _player().armament.ammo
 	_runner.simulate_action_press("fire")
 	await _ticks(20)
 	_runner.simulate_action_release("fire")
-	assert_int(_player().armament.ammo).is_less(ammo)
 	assert_array(_cues).contains([&"rifle_shot"])
 
 
-func test_raid_sandbox_out_of_ammo_falls_back_to_revolver_with_cue_and_message() -> void:
+func test_raid_sandbox_second_weapon_fires_with_its_own_cue() -> void:
 	await _aim(Vector2(100, 0))
-	_player().armament.ammo = 1
+	_runner.simulate_action_pressed("weapon_2")
+	await _ticks(2)
 	_runner.simulate_action_press("fire")
-	await _ticks(40)
+	await _ticks(5)
 	_runner.simulate_action_release("fire")
-	assert_bool(_player().armament.is_on_sidearm()).is_true()
-	assert_array(_cues).contains([&"ammo_empty", &"revolver_shot"])
-	assert_str(_sandbox.get_node("Hud").message_text()).contains("REVOLVER")
+	assert_array(_cues).contains([&"weapon_swap", &"shotgun_shot"])
+	assert_array(_cues).not_contains([&"rifle_shot"])
 
 
 func test_raid_sandbox_melee_damages_and_knocks_enemy_back_with_cues() -> void:
@@ -209,7 +207,7 @@ func test_raid_sandbox_debug_tuning_action_toggles_panel() -> void:
 
 func test_raid_sandbox_tuning_change_applies_to_live_weapon() -> void:
 	_sandbox.tuning.set_value("Rifle", "fire_rate", 30.0)
-	assert_float(_player().armament.primary.fire_rate).is_equal(30.0)
+	assert_float(_player().armament.current().fire_rate).is_equal(30.0)
 
 
 func test_raid_sandbox_tuning_change_applies_to_live_swarm() -> void:
@@ -223,8 +221,7 @@ func test_raid_sandbox_click_on_open_tuning_panel_does_not_fire() -> void:
 	var panel: Control = _sandbox.tuning.get_node("Panel")
 	_runner.simulate_mouse_move(panel.get_global_rect().get_center())
 	await _runner.await_input_processed()
-	var ammo: int = _player().armament.ammo
 	Input.action_press("fire")
 	await _ticks(10)
 	Input.action_release("fire")
-	assert_int(_player().armament.ammo).is_equal(ammo)
+	assert_array(_cues).not_contains([&"rifle_shot"])

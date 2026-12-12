@@ -43,7 +43,7 @@ var collected_at := PackedVector2Array()
 var grains: BitGrains
 ## Microseconds the last step() spent on the bit pixels (perf probes).
 var grain_usec: int = 0
-## Item ids the magnet leaves alone for now (ammo while the pool is full);
+## Item ids the magnet leaves alone for now (stims and grenades at their caps);
 ## a pulled piece of one drops back to rest where it is.
 var refused: Dictionary[String, bool] = { }
 

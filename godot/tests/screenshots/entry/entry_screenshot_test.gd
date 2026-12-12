@@ -111,7 +111,7 @@ func _entry(prepare: Callable) -> EntryLevel:
 	var entry: EntryLevel = ENTRY.instantiate()
 	var hulk := HulkDef.new()
 	hulk.name = "Ninth Lantern"
-	hulk.base_threat = 65
+	hulk.difficulty = DifficultyDef.of_danger(65)
 	hulk.level_seed = 11
 	entry.hulk = hulk
 	entry.ready.connect(

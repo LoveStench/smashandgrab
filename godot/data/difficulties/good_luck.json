@@ -1,0 +1,10 @@
+{
+	"id": "good_luck",
+	"name": "Good Luck!",
+	"danger": 100,
+	"weight": 5,
+	"spawn_scale": 1.9,
+	"tough": 0.25,
+	"loot_bonus": 25,
+	"color": "ff5a5a"
+}

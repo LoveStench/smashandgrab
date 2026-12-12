@@ -1,16 +1,16 @@
 class_name HordeSpawner
 extends RefCounted
-## Horde angered: a wave of horde_size enemies, spawned on a rate that ramps up (the rate doubles every ramp
-## period, up to a cap). Spawn cells are off screen but inside the flow
-## field's box, on walkable floor with a route to the player, so the horde
-## arrives on the field rather than wandering.
+## When and where enemies arrive from off screen (DESIGN §5, Draft 40): the
+## stream, whose rate follows threat, and the horde a life pod angers, whose
+## rate doubles every ramp period up to a cap and never stops. Spawn cells are
+## off screen but inside the flow field's box, on walkable floor with a route
+## to the player, so they arrive on the field rather than wandering.
 
 const TRIES_PER_SPAWN := 12
 const SCREEN_MARGIN := 2 ## Cells beyond the visible screen.
 
+## Seconds since the horde was angered.
 var elapsed: float = 0.0
-## Enemies of the angered wave spawned so far.
-var sent: int = 0
 var _def: RaidDef
 var _owed: float = 0.0
 var _rng := RandomNumberGenerator.new()
@@ -21,23 +21,36 @@ func _init(raid_def: RaidDef, rng_seed: int) -> void:
 	_rng.seed = rng_seed
 
 
-## Back to the start of the ramp (the horde calmed).
-func reset() -> void:
-	elapsed = 0.0
-	sent = 0
-	_owed = 0.0
-
-
-## Spawns per second `seconds` after the horde was angered.
+## Horde spawns per second `seconds` after it was angered.
 func rate_at(seconds: float) -> float:
 	var rate: float = _def.horde_spawn_rate * pow(2.0, seconds / _def.horde_ramp_seconds)
 	return minf(rate, _def.horde_max_rate)
 
 
-## Advances the ramp at `rate_scale` of the rate; returns how many enemies to spawn this tick.
-func tick(delta: float, rate_scale: float = 1.0) -> int:
+## Stream spawns per second at `threat` (0-100).
+func stream_rate(threat: float) -> float:
+	return lerpf(_def.stream_at_zero, _def.stream_at_hundred, threat / ThreatMeter.FULL)
+
+
+## The stream holds off while this many enemies are awake.
+func stream_cap(threat: float) -> int:
+	return roundi(
+		lerpf(_def.stream_awake_at_zero, _def.stream_awake_at_hundred, threat / ThreatMeter.FULL)
+	)
+
+
+func stream(delta: float, threat: float, rate_scale: float) -> int:
+	return _due(stream_rate(threat) * rate_scale * delta)
+
+
+## Advances the horde's ramp; returns how many enemies to spawn this tick.
+func horde(delta: float, rate_scale: float) -> int:
 	elapsed += delta
-	_owed += rate_at(elapsed) * rate_scale * delta
+	return _due(rate_at(elapsed) * rate_scale * delta)
+
+
+func _due(amount: float) -> int:
+	_owed += amount
 	var due: int = floori(_owed)
 	_owed -= due
 	return due

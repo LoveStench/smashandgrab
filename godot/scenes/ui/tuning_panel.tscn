@@ -86,7 +86,7 @@ text = "Freeze game"
 
 [node name="Status" type="Label" parent="Panel/Box"]
 layout_mode = 2
-text = "Health and ammo changes apply on next spawn / respawn"
+text = "Health changes apply on next spawn / respawn"
 autowrap_mode = 3
 
 [node name="Tabs" type="TabContainer" parent="Panel/Box"]

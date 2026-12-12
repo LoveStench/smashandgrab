@@ -12,8 +12,6 @@
 	"pierce": 0,
 	"shot_radius": 5,
 	"punch": 2.5,
-	"ammo_per_shot": 8,
-	"ammo_unit": "rocket",
 	"fire_cue": "rpg_shot",
 	"noise": 1600,
 	"blast_radius": 80,

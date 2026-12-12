@@ -4,18 +4,14 @@ extends GdUnitTestSuite
 func test_game_data_player_loads_typed_values() -> void:
 	var def: PlayerDef = GameData.player()
 	assert_float(def.max_health).is_greater(0.0)
-	assert_int(typeof(def.starting_ammo)).is_equal(TYPE_INT)
+	assert_int(typeof(def.starting_stims)).is_equal(TYPE_INT)
 
 
 func test_game_data_player_references_resolve() -> void:
 	var def: PlayerDef = GameData.player()
 	assert_str(GameData.weapon(def.primary_weapon).id).is_equal(def.primary_weapon)
-	assert_str(GameData.weapon(def.sidearm).id).is_equal(def.sidearm)
+	assert_str(GameData.weapon(def.secondary_weapon).id).is_equal(def.secondary_weapon)
 	assert_str(GameData.melee(def.melee).id).is_equal(def.melee)
-
-
-func test_game_data_sidearm_never_runs_out() -> void:
-	assert_int(GameData.weapon(GameData.player().sidearm).ammo_per_shot).is_equal(0)
 
 
 func test_game_data_swarmer_loads() -> void:
@@ -87,12 +83,6 @@ func test_game_data_locker_is_one_tile() -> void:
 	assert_float(locker.hp).is_greater(GameData.container("crate").hp)
 
 
-func test_game_data_player_starts_within_the_ammo_cap() -> void:
-	var def: PlayerDef = GameData.player()
-	assert_int(def.ammo_cap).is_greater(0)
-	assert_int(def.starting_ammo).is_less_equal(def.ammo_cap)
-
-
 func test_game_data_every_gun_is_louder_than_agro() -> void:
 	for id: String in ["rifle", "smg", "shotgun", "rpg", "revolver"]:
 		assert_float(GameData.weapon(id).noise).is_greater(GameData.raid().agro_radius)
@@ -140,34 +130,27 @@ func test_game_data_prismatic_rolls_are_under_two_percent() -> void:
 				.is_less(0.02)
 
 
-## Draft 30 prices; Draft 36 raised the ammo amounts.
-func test_game_data_mothership_matches_draft_36() -> void:
+## Draft 30 prices; Draft 40: no ammo.
+func test_game_data_mothership_matches_draft_40() -> void:
 	var def: MothershipDef = GameData.mothership()
-	assert_array(
-		[def.free_ammo, def.ammo_lot, def.ammo_lot_price, def.stim_price, def.grenade_price]
-	).is_equal([200, 60, 15, 40, 40])
-	assert_array([def.freebie_weapon, def.freebie_ammo, def.freebie_stims, def.freebie_grenades]).is_equal(
-		["smg", 250, 1, 1]
+	assert_array([def.stim_price, def.grenade_price]).is_equal([40, 40])
+	assert_array([def.freebie_weapon, def.freebie_stims, def.freebie_grenades]).is_equal(
+		["smg", 1, 1]
 	)
-
-
-func test_game_data_free_ration_plus_five_lots_fills_the_ammo_cap() -> void:
-	var def: MothershipDef = GameData.mothership()
-	assert_int(def.free_ammo + 5 * def.ammo_lot).is_equal(GameData.player().ammo_cap)
 
 
 func test_mothership_cross_check_freebie_over_a_cap() -> void:
 	var problems: PackedStringArray = MothershipDef.cross_check(
-		{ "freebie_ammo": 400, "freebie_stims": 1, "freebie_grenades": 9, "free_ammo": 100 },
-		{ "ammo_cap": 350, "stim_cap": 5, "grenade_cap": 5 },
+		{ "freebie_stims": 6, "freebie_grenades": 9 },
+		{ "stim_cap": 5, "grenade_cap": 5 },
 	)
 	assert_int(problems.size()).is_equal(2)
 
 
 func test_mothership_cross_check_clean_data_passes() -> void:
 	var problems: PackedStringArray = MothershipDef.cross_check(
-		{ "freebie_ammo": 150, "freebie_stims": 1, "freebie_grenades": 1, "free_ammo": 100 },
-		{ "ammo_cap": 350, "stim_cap": 5, "grenade_cap": 5 },
+		{ "freebie_stims": 1, "freebie_grenades": 1 },
+		{ "stim_cap": 5, "grenade_cap": 5 },
 	)
 	assert_int(problems.size()).is_equal(0)
 
@@ -262,17 +245,6 @@ func test_game_data_one_punch_breaks_every_container() -> void:
 	for path: String in DirAccess.get_files_at("res://data/containers"):
 		var box: ContainerDef = GameData.container(path.get_basename())
 		assert_float(punch.container_damage).override_failure_message(path).is_greater_equal(box.hp)
-
-
-## Draft 36: every gun gets at least eight seconds of held fire from a full pool.
-func test_game_data_full_pool_lasts_every_gun_eight_seconds() -> void:
-	for id: String in ["rifle", "smg", "shotgun", "rpg"]:
-		var gun: WeaponDef = GameData.weapon(id)
-		var cycle: float = gun.volley / gun.fire_rate + gun.volley_pause
-		var rounds_a_second: float = gun.volley * gun.ammo_per_shot / cycle
-		assert_float(GameData.player().ammo_cap / rounds_a_second) \
-				.override_failure_message(id) \
-				.is_greater(8.0)
 
 
 ## Draft 36: the fight at 69% is clearly bigger than at 27%. Counts bullets

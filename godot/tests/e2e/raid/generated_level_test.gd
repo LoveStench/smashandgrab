@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## A raid on a generated level (Stage 4 plan): built from the session's hulk
-## with its base threat, the quest item on the floor of its room, vents that
+## with its difficulty, the quest item on the floor of its room, vents that
 ## stop the player (their grates drawn over the swarm), a bit door that opens
 ## for bits (and its cue). The test level stays the default. The hulk picker
 ## after a raid is part of the game flow now (tests/e2e/flow).
@@ -43,7 +43,7 @@ func _test_hulk() -> HulkDef:
 			"Test Hulk",
 			PackedStringArray(["industrial", "flesh"]),
 			Vector2i(5, 4),
-			30,
+			DifficultyDef.of_danger(70),
 			s,
 		)
 		var level: GeneratedLevel = LevelGenerator.generate(content, hulk)
@@ -94,9 +94,18 @@ func test_generated_level_builds_from_the_session_hulk() -> void:
 	assert_int(_level.grid.width).is_equal(Session.hulk.width_slots * ChunkDef.SLOT)
 
 
-func test_generated_level_threat_starts_at_base_threat() -> void:
+## Draft 40: every raid starts cold; the hulk's difficulty sets the enemies.
+func test_generated_level_starts_cold_with_the_hulks_difficulty() -> void:
 	await _start()
-	assert_float(_level.run.threat.value).is_equal_approx(30.0, 0.5)
+	assert_float(_level.run.threat.value).is_less(1.0)
+	assert_object(_level.run.difficulty).is_same(Session.hulk.difficulty)
+
+
+func test_generated_level_life_pods_are_set_into_walls() -> void:
+	await _start()
+	assert_int(_level.run.pods.positions.size()).is_greater_equal(2)
+	for facing: Vector2 in _level.run.pods.facings:
+		assert_bool(facing != Vector2.ZERO).is_true()
 
 
 func test_generated_level_player_starts_in_the_dock() -> void:
@@ -157,7 +166,7 @@ func test_generated_level_run_log_names_the_hulk() -> void:
 	await _ticks(5)
 	var row: Dictionary = _level.log_row_now()
 	assert_str(str(row["level"])).is_equal("Test Hulk")
-	assert_int(int(row["base_threat"])).is_equal(30)
+	assert_str(str(row["difficulty"])).is_equal(Session.hulk.difficulty.name)
 
 
 func test_test_level_is_still_the_default() -> void:

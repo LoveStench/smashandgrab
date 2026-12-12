@@ -44,7 +44,7 @@ func _stats(level: GeneratedLevel, ms: float) -> String:
 			"+".join(h.biomes),
 			h.width_slots,
 			h.height_slots,
-			h.base_threat,
+			h.danger,
 			h.level_seed,
 			level.room_count(),
 			level.pods.size(),

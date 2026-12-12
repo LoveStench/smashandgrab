@@ -36,8 +36,8 @@ func test_run_log_commas_in_values_cannot_break_columns() -> void:
 	assert_int(lines[1].split(",").size()).is_equal(RunLog.COLUMNS.size())
 
 
-func test_run_log_has_ammo_columns() -> void:
-	for column: String in ["ammo_spent", "ammo_found", "ammo_left"]:
+func test_run_log_has_threat_and_pod_columns() -> void:
+	for column: String in ["rank", "peak_threat_pct", "pod_started", "pod_waited_s", "difficulty"]:
 		assert_bool(RunLog.COLUMNS.has(column)).override_failure_message(column).is_true()
 
 
@@ -59,21 +59,21 @@ func test_run_log_old_header_is_set_aside_and_a_new_file_started() -> void:
 	assert_int(aside).is_equal(1)
 
 
-func test_run_log_row_carries_ammo_from_the_armament() -> void:
-	var armament := Armament.new(TestDefs.weapon(), TestDefs.weapon({ "id": "side" }), 100)
-	armament.try_fire()
-	armament.add_ammo(60)
+func test_run_log_row_carries_the_rank_threat_locked_at() -> void:
 	var pods: Array[Vector2] = [Vector2(100, 100)]
-	var run := RaidRun.new(GameData.raid(), pods, 1)
-	var row: Dictionary = run.log_row(0, armament)
-	assert_int(row["ammo_spent"]).is_equal(armament.ammo_spent)
-	assert_int(row["ammo_found"]).is_equal(60)
-	assert_int(row["ammo_left"]).is_equal(armament.ammo)
+	var hard: DifficultyDef = DifficultyDef.from_dict({ "name": "Hard" })
+	var run := RaidRun.new(RaidDef.new(), pods, 1, hard)
+	run.threat.add(62.0)
+	run.start_pod(0)
+	var row: Dictionary = run.log_row()
+	assert_array([row["rank"], row["threat_pct"], row["pod_started"], row["difficulty"]]).is_equal(
+		["A", 62, true, "Hard"]
+	)
 
 
 func test_run_log_row_carries_bits_spent() -> void:
 	var pods: Array[Vector2] = [Vector2(100, 100)]
-	var row: Dictionary = RaidRun.new(GameData.raid(), pods, 1).log_row(0, null, 60)
+	var row: Dictionary = RaidRun.new(GameData.raid(), pods, 1).log_row(0, 60)
 	assert_bool(RunLog.COLUMNS.has("bits_spent")).is_true()
 	assert_int(row["bits_spent"]).is_equal(60)
 
@@ -86,7 +86,7 @@ func test_run_log_has_loot_lost_after_loot_value() -> void:
 
 func test_run_log_row_carries_loot_lost() -> void:
 	var pods: Array[Vector2] = [Vector2(100, 100)]
-	var row: Dictionary = RaidRun.new(GameData.raid(), pods, 1).log_row(0, null, 0, 85)
+	var row: Dictionary = RaidRun.new(GameData.raid(), pods, 1).log_row(0, 0, 85)
 	assert_int(row["loot_value"]).is_equal(0)
 	assert_int(row["loot_lost"]).is_equal(85)
 

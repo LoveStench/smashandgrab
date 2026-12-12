@@ -1,14 +1,14 @@
 class_name SpotFiller
 extends RefCounted
 ## Turns a stitched level's spots into things (Stage 4 plan D4), from the
-## generator budgets at the hulk's base threat: one nest per nest room,
+## generator budgets at the hulk's danger: one nest per nest room,
 ## vending machines, containers (every spot in the vault), roaming packs,
 ## sleepers from the biome's weighted mix (with per-level caps from the
 ## generator data), horde spawn points and quest items. Spots
 ## left empty become floor. Nothing goes in the dock but its own marks;
 ## rooms next to the dock get half the sleepers; the vault gets none.
 
-const VENDING_ORDER: Array[String] = ["A", "H", "G"]
+const VENDING_ORDER: Array[String] = ["H", "G"]
 ## Where extra sleepers round a spot go, in order.
 const AROUND: Array[Vector2i] = [
 	Vector2i(1, 0),
@@ -129,7 +129,7 @@ func _fill_packs() -> void:
 	_shuffle(starts)
 	var placed: int = 0
 	for slot: Vector2i in starts:
-		if placed >= _gen.packs_for(_level.hulk.base_threat):
+		if placed >= _gen.packs_for(_level.hulk.danger):
 			return
 		if _free_spots(slot).is_empty():
 			continue
@@ -176,7 +176,7 @@ func _sleeps(slot: Vector2i) -> bool:
 ## the floor round their spot. Past sleepers_max in all, every room's share
 ## shrinks by the same factor.
 func _fill_sleepers() -> void:
-	var budget: int = _gen.sleepers_for(_level.hulk.base_threat)
+	var budget: int = _gen.sleepers_for(_level.hulk.danger)
 	var planned: int = 0
 	for slot: Vector2i in _level.graph.slots:
 		if _sleeps(slot) and not _free_spots(slot).is_empty():
@@ -215,7 +215,7 @@ func _place_sleeper(spot: Vector2i, ring: int, biome: BiomeDef) -> void:
 ## the biome's filler. Counts what it returns.
 func _roll_sleeper(biome: BiomeDef) -> String:
 	var id: String = biome.roll_sleeper(_rng.randi_range(0, maxi(biome.sleeper_total() - 1, 0)))
-	var cap: int = _gen.sleeper_cap(id)
+	var cap: int = _level.hulk.difficulty.sleeper_cap(_gen.sleeper_cap(id))
 	if cap >= 0 and _placed.get(id, 0) >= cap:
 		id = biome.filler()
 	_placed[id] = _placed.get(id, 0) + 1

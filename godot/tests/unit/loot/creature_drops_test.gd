@@ -101,30 +101,31 @@ func test_creature_drops_nest_bursts_as_a_fountain() -> void:
 	assert_str(String(table.burst_cue)).is_equal("loot_jackpot")
 
 
-## Draft 29 (owner: "ammo should drop more often"): about one swarmer kill in
-## 40 drops ammo (was about one in 100).
-func test_creature_drops_swarmer_drops_ammo_more_often() -> void:
+## Draft 40: no ammo; stims and grenades are the resources, so a swarmer has to
+## drop one now and then without burying you in them.
+func test_creature_drops_swarmer_drops_a_stim_or_grenade_now_and_then() -> void:
 	var table: LootTableDef = _table_of("swarmer")
 	var roller := LootRoller.new(GameData.catalog(), 21)
-	var with_ammo: int = 0
+	var found: int = 0
 	for k: int in 20000:
-		if roller.roll(table, 50.0).ids.has("ammo_box"):
-			with_ammo += 1
-	assert_float(float(with_ammo) / 20000).is_between(0.02, 0.035)
+		var drop: LootDrop = roller.roll(table, 50.0)
+		if drop.ids.has("stim") or drop.ids.has("grenade"):
+			found += 1
+	assert_float(float(found) / 20000).is_between(0.004, 0.02)
 
 
-## Tables roll rarity first, so ammo (common) is a smaller share of the
-## rarer tables; it is still the item each table drops most.
-func test_creature_drops_ammo_is_every_tables_most_common_item() -> void:
-	for id: String in ["small_creature", "medium_creature", "brute", "nest", "crate", "locker"]:
-		var table: LootTableDef = GameData.catalog().table(id)
-		var roller := LootRoller.new(GameData.catalog(), 22)
-		var tally: Dictionary[String, int] = { }
-		for k: int in 3000:
-			for item: String in roller.roll(table, 50.0).ids:
-				tally[item] = tally.get(item, 0) + 1
-		var top: String = ""
-		for item: String in tally:
-			if top == "" or tally[item] > tally[top]:
-				top = item
-		assert_str(top).override_failure_message(id).is_equal("ammo_box")
+func test_creature_drops_no_table_drops_ammo() -> void:
+	for table: LootTableDef in GameData.catalog().tables.values():
+		assert_bool(table.entry_items.has("ammo_box")).override_failure_message(table.id).is_false()
+
+
+## Draft 40: Last Resort is a common find, worth next to nothing.
+func test_creature_drops_last_resort_is_found_and_recycles_for_little() -> void:
+	var catalog: ItemCatalog = GameData.catalog()
+	var found: int = 0
+	var roller := LootRoller.new(catalog, 22)
+	for k: int in 2000:
+		found += roller.roll(catalog.table("crate"), 0.0).count_of("revolver")
+	assert_int(found).is_greater(40)
+	assert_bool(catalog.item("revolver").is_found_only()).is_true()
+	assert_int(catalog.item("revolver").recycle_bits).is_less(catalog.item("smg").recycle_bits)

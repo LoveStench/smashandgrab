@@ -101,25 +101,25 @@ static func from_dict(data: Dictionary) -> EntryDef:
 	return def
 
 
-## The bullet speed scale-up for a hulk of `base_threat` (0-100): 0 at threat 0,
+## The bullet speed scale-up for a hulk of `danger` (0-100): 0 at threat 0,
 ## threat_boost_at_70 at threat 70.
-func threat_boost(base_threat: int) -> float:
-	return threat_boost_at_70 * maxf(float(base_threat), 0.0) / 70.0
+func threat_boost(danger: int) -> float:
+	return threat_boost_at_70 * maxf(float(danger), 0.0) / 70.0
 
 
-## How busy the entry is at `base_threat` (0-100): multiplies the foes in each
+## How busy the entry is at `danger` (0-100): multiplies the foes in each
 ## wave and the power-up chance.
-func density(base_threat: int) -> float:
-	var threat: float = clampf(float(base_threat), 0.0, 100.0)
+func density(danger: int) -> float:
+	var threat: float = clampf(float(danger), 0.0, 100.0)
 	if threat <= density_median_threat:
 		return lerpf(density_at_zero, density_at_median, threat / density_median_threat)
 	var above: float = (threat - density_median_threat) / (100.0 - density_median_threat)
 	return lerpf(density_at_median, density_at_full, above)
 
 
-## How often foes fire at `base_threat`: their data's rate at the median.
-func fire_scale(base_threat: int) -> float:
-	return density(base_threat) / density_at_median
+## How often foes fire at `danger`: their data's rate at the median.
+func fire_scale(danger: int) -> float:
+	return density(danger) / density_at_median
 
 
 ## When the shmup starts, counted from the launch.

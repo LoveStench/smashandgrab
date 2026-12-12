@@ -25,7 +25,7 @@ func _profile(slot: int, bits: int, armed: bool) -> Profile:
 	var kept: Array[PodSlot] = [PodSlot.make(profile.take_uid(), "scrap_plating", 3)]
 	profile.stash.store(kept)
 	if armed:
-		profile.loadout_primary = PodSlot.make(profile.take_uid(), "rifle", 1)
+		profile.guns[0] = PodSlot.make(profile.take_uid(), "rifle", 1)
 	profile.runs = 12
 	profile.extracted = 9
 	return profile
@@ -123,15 +123,15 @@ func test_slot_summary_delete_text_without_a_gun() -> void:
 
 func test_slot_summary_lost_notice_names_the_gun() -> void:
 	var profile: Profile = _profile(1, 0, false)
-	profile.run_gun = "rifle"
+	profile.run_guns = PackedStringArray(["rifle"])
 	assert_str(SlotSummary.lost_notice(profile, _catalog)).contains(
-		"Your RIFLE and its supplies are gone"
+		"Your RIFLE and your supplies are gone"
 	)
 
 
 func test_slot_summary_lost_notice_freebie() -> void:
 	var profile: Profile = _profile(1, 0, false)
-	profile.run_gun = "smg"
+	profile.run_guns = PackedStringArray(["smg"])
 	profile.run_freebie = true
 	assert_str(SlotSummary.lost_notice(profile, _catalog)).contains("The freebie kit")
 

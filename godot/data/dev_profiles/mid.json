@@ -3,6 +3,7 @@
 	"name": "MID GAME",
 	"bits": 1000,
 	"gun": "rifle",
+	"second_gun": "shotgun",
 	"entries_finished": 1,
 	"items": {
 		"smg": 1,

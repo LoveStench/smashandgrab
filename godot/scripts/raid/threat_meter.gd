@@ -1,112 +1,110 @@
 class_name ThreatMeter
 extends RefCounted
-## The threat thermometer (0-100). Kills fill it by the enemy's weight. Past
-## `warning_at` it warns once; past `angered_at` the horde is angered.
-## Draft 39 (owner): the angered horde is a wave to beat, not a timer. It
-## takes `horde_size` kills to calm, however long that is; then threat is back
-## at `floor_value` (the hulk's base threat) and locked for `cool_seconds`.
-## `peak` keeps the highest threat reached: loot quality follows it, so
-## beating the horde never costs loot. When it is quiet the meter can also
-## drain at `drain_rate` (0 today).
+## Threat (0-100; DESIGN §5, Draft 40): your pace. It starts empty, kills and
+## broken containers raise it, and after a short grace with nothing added it
+## falls slowly. Its bands are the ranks C, B, A and S, which set loot quality
+## and amount. Setting off a life pod locks it for the rest of the raid.
 
 const FULL := 100.0
+const RANKS: Array[String] = ["C", "B", "A", "S"]
+const NONE := -1
 
+var def: RaidDef
 var value: float = 0.0
-## The highest threat this raid (loot quality follows it).
+## The highest threat this raid (run log).
 var peak: float = 0.0
-var angered_at: float = 90.0
-var warning_at: float = 75.0
-## The lowest the meter drains to (the hulk's base threat).
-var floor_value: float = 0.0
-var quiet_seconds: float = 4.0
-var drain_rate: float = 0.0
-## Kills it takes to beat an angered horde, and how many are left now.
-var horde_size: int = 250
-var horde_left: int = 0
-## Seconds threat stays locked after a horde is beaten, and those left now.
-var cool_seconds: float = 20.0
-var cool_left: float = 0.0
-## Hordes beaten this raid.
-var beaten: int = 0
-## True on the tick the meter crossed the warning line (caller clears).
-var just_warned: bool = false
-## True on the tick the meter crossed into the angered state (caller clears).
-var just_angered: bool = false
-## True on the tick an angered horde calmed (caller clears).
-var just_calmed: bool = false
+var locked: bool = false
+## The rank just climbed to, until the caller clears it.
+var just_reached: int = NONE
+## True on the tick it locked (caller clears).
+var just_locked: bool = false
 
-var _angered: bool = false
 var _quiet: float = 0.0
 
 
-func _init(start: float, angered_line: float, warning_line: float = 75.0) -> void:
-	value = clampf(start, 0.0, FULL)
-	peak = value
-	floor_value = value
-	angered_at = angered_line
-	warning_at = warning_line
+func _init(raid_def: RaidDef) -> void:
+	def = raid_def
 
 
-## Adds kill or scream threat (ignored while angered or cooling off) and
-## resets the quiet clock.
+## Adds threat and restarts the grace (nothing once locked).
 func add(points: float) -> void:
-	if points <= 0.0 or _angered or is_cooling():
+	if points <= 0.0 or locked:
 		return
 	_quiet = 0.0
-	var before: float = value
+	var before: int = rank()
 	value = minf(value + points, FULL)
 	peak = maxf(peak, value)
-	if before < warning_at and value >= warning_at:
-		just_warned = true
-	if before < angered_at and value >= angered_at:
-		just_angered = true
-		_angered = true
-		horde_left = maxi(horde_size, 1)
+	if rank() > before:
+		just_reached = rank()
 
 
-## A kill while the horde is angered. True if it was the one that beat it.
-func horde_kill() -> bool:
-	if not _angered:
-		return false
-	horde_left -= 1
-	if horde_left > 0:
-		return false
-	_angered = false
-	just_calmed = true
-	beaten += 1
-	value = floor_value
-	cool_left = cool_seconds
-	_quiet = 0.0
-	return true
-
-
-## Runs the cool-off, and drains the meter after the quiet delay.
+## Falls once the grace is over.
 func tick(delta: float) -> void:
-	if _angered:
-		return
-	if is_cooling():
-		cool_left = maxf(cool_left - delta, 0.0)
+	if locked:
 		return
 	_quiet += delta
-	if _quiet >= quiet_seconds:
-		_drain(drain_rate * delta)
+	if _quiet > def.threat_grace_seconds:
+		value = maxf(value - def.threat_fall_per_second * delta, 0.0)
 
 
-func is_angered() -> bool:
-	return _angered
+func lock() -> void:
+	if not locked:
+		locked = true
+		just_locked = true
 
 
-func is_cooling() -> bool:
-	return cool_left > 0.0
+## The grace has run out and the meter is dropping.
+func is_falling() -> bool:
+	return not locked and value > 0.0 and _quiet > def.threat_grace_seconds
 
 
-## The meter's fill (0-1): the horde left to kill while angered, else threat.
 func fraction() -> float:
-	if _angered:
-		return clampf(float(horde_left) / maxi(horde_size, 1), 0.0, 1.0)
 	return value / FULL
 
 
-func _drain(amount: float) -> void:
-	if amount > 0.0:
-		value = maxf(value - amount, minf(floor_value, value))
+## Index into RANKS.
+func rank() -> int:
+	return rank_at(value)
+
+
+func rank_at(threat: float) -> int:
+	if threat >= def.rank_s_at:
+		return 3
+	if threat >= def.rank_a_at:
+		return 2
+	return 1 if threat >= def.rank_b_at else 0
+
+
+func letter() -> String:
+	return RANKS[rank()]
+
+
+## What the rank multiplies a drop's bits and item chance by.
+func amount() -> float:
+	match rank():
+		3:
+			return def.rank_s_amount
+		2:
+			return def.rank_a_amount
+		1:
+			return def.rank_b_amount
+	return 1.0
+
+
+## The rank's loot quality (0-100).
+func quality() -> float:
+	match rank():
+		3:
+			return def.rank_s_quality
+		2:
+			return def.rank_a_quality
+		1:
+			return def.rank_b_quality
+	return 0.0
+
+
+## Where each rank starts on the meter (0-1), C first.
+func band_starts() -> PackedFloat32Array:
+	return PackedFloat32Array(
+		[0.0, def.rank_b_at / FULL, def.rank_a_at / FULL, def.rank_s_at / FULL]
+	)

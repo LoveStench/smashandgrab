@@ -130,6 +130,20 @@ func distances(starts: Array[Vector2i]) -> Dictionary[Vector2i, int]:
 	return dist
 
 
+## True if every other room is still walked to from `start` without `slot`.
+func can_do_without(slot: Vector2i, start: Vector2i) -> bool:
+	var seen: Dictionary[Vector2i, bool] = { start: true }
+	var stack: Array[Vector2i] = [start]
+	while not stack.is_empty():
+		var at: Vector2i = stack.pop_back()
+		for dir: String in walked_dirs(at):
+			var to: Vector2i = at + DIRS[dir]
+			if to != slot and not seen.has(to):
+				seen[to] = true
+				stack.append(to)
+	return seen.size() == slots.size() - 1
+
+
 ## The room farthest from `starts` among `pool` (first in slot order on a
 ## tie), or (-1, -1) if the pool is empty.
 func farthest(starts: Array[Vector2i], pool: Array[Vector2i]) -> Vector2i:

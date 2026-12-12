@@ -38,7 +38,8 @@ func _profile(parts: int, recorder: bool) -> Profile:
 	profile.bit_pool.bits = 1240
 	profile.runs = 12
 	profile.extracted = 9
-	profile.loadout_primary = PodSlot.make(profile.take_uid(), "rifle", 1)
+	profile.guns[0] = PodSlot.make(profile.take_uid(), "rifle", 1)
+	profile.guns[1] = PodSlot.make(profile.take_uid(), "revolver", 1)
 	var kept: Array[PodSlot] = [
 		PodSlot.make(profile.take_uid(), "shotgun", 1),
 		PodSlot.make(profile.take_uid(), "smg", 1),
@@ -74,8 +75,6 @@ func _screen(profile: Profile, prepare: Callable) -> Control:
 func _states() -> Dictionary:
 	return {
 		"loadout": func(s: MothershipScreen) -> void:
-			s.loadout_tab().buy(Quartermaster.Supply.AMMO)
-			s.loadout_tab().buy(Quartermaster.Supply.AMMO)
 			s.loadout_tab().buy(Quartermaster.Supply.STIM)
 			s.loadout_tab().buy(Quartermaster.Supply.GRENADE),
 		"stash": func(s: MothershipScreen) -> void:
@@ -112,7 +111,7 @@ func _extras() -> Dictionary:
 		"chooser": [
 			_profile(30, true),
 			func(s: MothershipScreen) -> void:
-				s.loadout_tab().open_chooser(),
+				s.loadout_tab().open_chooser(1),
 		],
 		"freebie": [
 			_profile(30, true),

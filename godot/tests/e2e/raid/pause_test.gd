@@ -48,6 +48,7 @@ func _start(kit: RunKit = null) -> void:
 	_level.rows_override = PackedStringArray(CORRIDOR)
 	_level.place_sleepers = false
 	_level.write_run_log = false
+	_level.arrivals = false
 	_level.restart_on_interact = false
 	_level.run_kit = kit
 	_runner = scene_runner(_level)
@@ -114,8 +115,7 @@ func test_pause_quit_counts_loss() -> void:
 
 func test_pause_confirm_names_your_gun() -> void:
 	var kit := RunKit.new()
-	kit.weapon_id = "rifle"
-	kit.ammo = 100
+	kit.weapon_ids[0] = "rifle"
 	await _start(kit)
 	await _press("pause")
 	_level.pause_menu().ask_quit()
@@ -125,7 +125,7 @@ func test_pause_confirm_names_your_gun() -> void:
 func test_pause_confirm_with_the_freebie_names_no_gun() -> void:
 	var kit := RunKit.new()
 	kit.freebie = true
-	kit.weapon_id = "smg"
+	kit.weapon_ids[0] = "smg"
 	await _start(kit)
 	await _press("pause")
 	_level.pause_menu().ask_quit()
@@ -136,8 +136,7 @@ func test_pause_confirm_with_the_freebie_names_no_gun() -> void:
 
 func test_pause_not_after_the_run_ends() -> void:
 	await _start()
-	_level.raid_def.pod_seconds = 1.0
-	_level.player.position = _level.layout.pods[0]
+	TestRaids.leave(_level)
 	await _ticks(70)
 	await _press("pause")
 	assert_object(_level.pause_menu()).is_null()

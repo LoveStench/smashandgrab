@@ -12,9 +12,11 @@ static func apply_preset(profile: Profile, preset: DevProfileDef, catalog: ItemC
 	profile.claims.clear()
 	profile.bit_pool.bits = preset.bits
 	profile.entries_finished = preset.entries_finished
-	profile.loadout_primary = null
+	profile.guns = [null, null]
 	if not preset.gun.is_empty():
-		profile.loadout_primary = PodSlot.make(profile.take_uid(), preset.gun, 1)
+		profile.guns[0] = PodSlot.make(profile.take_uid(), preset.gun, 1)
+	if not preset.gun.is_empty() and not preset.second_gun.is_empty():
+		profile.guns[1] = PodSlot.make(profile.take_uid(), preset.second_gun, 1)
 	for item_id: String in preset.items:
 		add_item(profile, item_id, int(preset.items[item_id]), catalog)
 	for quest_id: String in preset.quests:

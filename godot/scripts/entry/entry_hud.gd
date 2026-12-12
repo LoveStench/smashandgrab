@@ -93,9 +93,9 @@ func _draw() -> void:
 
 func _draw_left() -> void:
 	var hulk_name: String = level.hulk.name.to_upper() if level.hulk != null else "TEST HULK"
-	var threat: int = level.hulk.base_threat if level.hulk != null else 0
+	var hulk: HulkDef = level.hulk if level.hulk != null else HulkDef.new()
 	_text(Vector2(PAD, 30), "ENTRY · %s" % hulk_name, 15, HEAD)
-	_text(Vector2(PAD, 50), "base threat %d%%" % threat, 13, MUTE)
+	_text(Vector2(PAD, 50), hulk.difficulty.name.to_upper(), 13, hulk.difficulty.tint())
 	_text(Vector2(PAD, 94), "DEFENCE PULSES", 15, HEAD)
 	for k: int in level.def.pulses:
 		var colour: Color = PULSE_ON if k < level.run.ship.pulses else PULSE_OFF

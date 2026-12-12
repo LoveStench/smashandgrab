@@ -38,8 +38,7 @@ static func text(
 		"",
 		"Time  %d:%02d" % [whole / 60, whole % 60],
 		"Kills  %d" % run.kills,
-		_style_line(run.style),
-		"Threat  %d%%" % roundi(run.threat.peak),
+		"Rank  %s, threat %d%%" % [run.threat.letter(), roundi(run.threat.value)],
 		"Oxygen left  %ds" % roundi(run.oxygen.seconds_left),
 	]
 	if not gun_lost.is_empty() and run.outcome != "extracted":
@@ -56,16 +55,6 @@ static func text(
 		lines.append_array(haul_section)
 	lines.append_array(PackedStringArray(["", next]))
 	return "\n".join(lines)
-
-
-## "Best style  S, 62 kills", or "none" for a raid with no chain.
-static func _style_line(style: StyleMeter) -> String:
-	var letter: String = style.letter_for(style.best)
-	return (
-		"Best style  none"
-		if letter.is_empty()
-		else "Best style  %s, %d kills" % [letter, style.best]
-	)
 
 
 ## What you carry out (bits, then items with their worth), or what was lost.

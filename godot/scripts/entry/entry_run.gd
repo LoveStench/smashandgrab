@@ -49,7 +49,7 @@ func _init(
 	foe_defs: Array[EntryFoeDef],
 	waves: EntryWaves,
 	buff_defs: Array[BuffDef],
-	base_threat: int,
+	danger: int,
 	seed_value: int,
 ) -> void:
 	def = entry_def
@@ -62,10 +62,10 @@ func _init(
 	buffs = RunBuffs.new(buff_defs, def.buff_slots, def.buff_max_stacks)
 	for buff: BuffDef in buff_defs:
 		_buff_ids.append(buff.id)
-	boost = def.threat_boost(base_threat)
-	density = def.density(base_threat)
-	fire_scale = def.fire_scale(base_threat)
-	_spawns = waves.spawns(density - 1.0, seed_value, base_threat)
+	boost = def.threat_boost(danger)
+	density = def.density(danger)
+	fire_scale = def.fire_scale(danger)
+	_spawns = waves.spawns(density - 1.0, seed_value, danger)
 	_rng.seed = seed_value + SEED_STEP
 
 

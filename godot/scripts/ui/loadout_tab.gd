@@ -1,41 +1,38 @@
 class_name LoadoutTab
 extends Control
 ## The LOADOUT tab (Stage 5 step 5, Draft 32): the YOUR GEAR / FREEBIE KIT
-## switch, the primary gun (click it for the chooser, D2), the sidearm
-## (always carried) and the quartermaster: +/- per supply with prices and the
+## switch, the two weapons (Draft 40; click one for the chooser, D2; the
+## second may stay empty) and the quartermaster: +/- per supply with prices and the
 ## total, paid at launch. With the freebie kit the quartermaster is locked
 ## and shows the kit. Equipping swaps guns with the stash and autosaves.
 ## LAUNCH goes to the LAUNCH tab (D3). Rules: Loadout, Quartermaster, Armory.
 
 const SUPPLIES: Array[Quartermaster.Supply] = [
-	Quartermaster.Supply.AMMO,
 	Quartermaster.Supply.STIM,
 	Quartermaster.Supply.GRENADE,
 ]
 const MESSAGE_SECONDS := 2.4
 
 var screen: MothershipScreen
-## The guns listed in the open chooser (the equipped one first, if any).
+## The guns listed in the open chooser: the one in this slot, the other
+## slot's, the stash's, then null for "leave empty" (second slot only).
 var choices: Array[PodSlot] = []
 var choice_focus: int = 0
+## The weapon slot the chooser fills.
+var choosing: int = 0
 var _message_left: float = 0.0
-var _sidearm_label: String = ""
 
 @onready var _your_gear: Button = $Left/Kit/YourGear
 @onready var _freebie: Button = $Left/Kit/Freebie
-@onready var _primary: Button = $Left/Primary
-@onready var _primary_note: Label = $Left/PrimaryNote
-@onready var _sidearm: Label = $Left/Sidearm/Text
+@onready var _guns: Array[Button] = [$Left/First, $Left/Second]
+@onready var _notes: Array[Label] = [$Left/FirstNote, $Left/SecondNote]
 @onready var _qm_head: Label = $Right/Head
-@onready var _rows: Array[Control] = [
-	$Right/Box/Rows/Ammo,
-	$Right/Box/Rows/Stims,
-	$Right/Box/Rows/Grenades,
-]
+@onready var _rows: Array[Control] = [$Right/Box/Rows/Stims, $Right/Box/Rows/Grenades]
 @onready var _total: Label = $Right/Box/Rows/Total/Cost
 @onready var _note: Label = $Right/Note
 @onready var _message: Label = $Right/Message
 @onready var _chooser: Control = $Chooser
+@onready var _chooser_title: Label = $Chooser/Panel/Box/Title
 @onready var _chooser_list: VBoxContainer = $Chooser/Panel/Box/List
 
 
@@ -43,7 +40,8 @@ func setup(owner_screen: MothershipScreen) -> void:
 	screen = owner_screen
 	_your_gear.pressed.connect(set_freebie.bind(false))
 	_freebie.pressed.connect(set_freebie.bind(true))
-	_primary.pressed.connect(open_chooser)
+	for slot: int in _guns.size():
+		_guns[slot].pressed.connect(open_chooser.bind(slot))
 	$Right/Launch.pressed.connect(screen.show_tab.bind(MothershipScreen.Tab.LAUNCH))
 	$Chooser/Panel/Box/Back.pressed.connect(close_chooser)
 	for k: int in SUPPLIES.size():
@@ -67,7 +65,7 @@ func is_modal_open() -> bool:
 
 ## Switches the kit. YOUR GEAR needs a gun of your own.
 func set_freebie(on: bool) -> void:
-	if not on and screen.profile.loadout_primary == null:
+	if not on and screen.profile.guns[0] == null:
 		say("No gun of your own yet: extract with the freebie SMG to keep it")
 		screen.play(&"kit_deny")
 		refresh()
@@ -103,42 +101,73 @@ func _refusal(cart: Quartermaster, kind: Quartermaster.Supply) -> String:
 	return "That's as many as you can carry"
 
 
-## Opens the gun list: the equipped gun, then the stash's guns.
-func open_chooser() -> void:
-	choices.clear()
-	if screen.profile.loadout_primary != null:
-		choices.append(screen.profile.loadout_primary)
-	choices.append_array(Armory.guns_in(screen.profile.stash, screen.catalog))
+## Opens the gun list for weapon `slot` (0 or 1).
+func open_chooser(slot: int = 0) -> void:
+	choices = _choices_for(slot)
 	if choices.is_empty():
-		say("No guns yet: extract with the freebie SMG to keep it")
+		say(
+			(
+				"No guns yet: extract with the freebie SMG to keep it"
+				if screen.profile.guns[0] == null
+				else "No other guns: find or craft one"
+			)
+		)
 		screen.play(&"kit_deny")
 		return
+	choosing = slot
 	choice_focus = 0
 	screen.play(&"ui_select")
 	_chooser.visible = true
 	_fill_chooser()
 
 
+func _choices_for(slot: int) -> Array[PodSlot]:
+	var guns: Array[PodSlot] = screen.profile.guns
+	var found: Array[PodSlot] = []
+	if guns[slot] != null:
+		found.append(guns[slot])
+		if guns[1 - slot] != null:
+			found.append(guns[1 - slot])
+	found.append_array(Armory.guns_in(screen.profile.stash, screen.catalog))
+	if slot == 1 and guns[1] != null:
+		found.append(null)
+	return found
+
+
 func close_chooser() -> void:
 	_chooser.visible = false
 
 
-## Picks choice `index`: a stash gun is equipped (swapped), the equipped one
-## just closes the list. Equipping switches the kit to YOUR GEAR.
+## Picks choice `index`: a gun is equipped (swapped with the one it replaces),
+## the one already there just closes the list, and "leave empty" sends the
+## second gun to the stash. Equipping switches the kit to YOUR GEAR.
 func choose(index: int) -> void:
 	if index < 0 or index >= choices.size():
 		return
 	var picked: PodSlot = choices[index]
 	_chooser.visible = false
-	if picked == screen.profile.loadout_primary:
+	if picked == null:
+		_leave_empty()
+		return
+	if picked == screen.profile.guns[choosing]:
 		screen.play(&"ui_select")
 		return
-	if not Armory.equip(screen.profile, picked.uid, screen.catalog):
+	if not Armory.equip(screen.profile, choosing, picked.uid, screen.catalog):
 		screen.play(&"kit_deny")
 		return
 	screen.loadout.set_freebie(false)
 	screen.play(&"equip")
-	say("%s equipped; the old gun went to the stash" % screen.item_name(picked.item_id))
+	say("%s equipped as weapon %d" % [screen.item_name(picked.item_id), choosing + 1])
+	screen.changed(true)
+
+
+func _leave_empty() -> void:
+	if not Armory.unequip(screen.profile, choosing):
+		say("The stash is full")
+		screen.play(&"kit_deny")
+		return
+	screen.play(&"equip")
+	say("Weapon %d left empty; its gun went to the stash" % (choosing + 1))
 	screen.changed(true)
 
 
@@ -147,12 +176,12 @@ func say(text: String) -> void:
 	_message_left = MESSAGE_SECONDS
 
 
-func primary_text() -> String:
-	return _primary.text
+func gun_text(slot: int) -> String:
+	return _guns[slot].text
 
 
-func primary_note_text() -> String:
-	return _primary_note.text
+func gun_note_text(slot: int) -> String:
+	return _notes[slot].text
 
 
 func message_text() -> String:
@@ -171,28 +200,38 @@ func refresh() -> void:
 	var freebie: bool = screen.loadout.freebie
 	_your_gear.set_pressed_no_signal(not freebie)
 	_freebie.set_pressed_no_signal(freebie)
-	_refresh_primary(freebie)
-	_sidearm.text = "%s  ·  always carried, never lost" % _sidearm_name()
+	for slot: int in _guns.size():
+		_refresh_gun(slot, freebie)
 	_refresh_quartermaster(freebie)
 
 
-func _refresh_primary(freebie: bool) -> void:
-	var own: PodSlot = screen.profile.loadout_primary
-	var guns: int = Armory.guns_in(screen.profile.stash, screen.catalog).size()
-	if freebie:
+func _refresh_gun(slot: int, freebie: bool) -> void:
+	var own: PodSlot = screen.profile.guns[slot]
+	var spare: int = Armory.guns_in(screen.profile.stash, screen.catalog).size()
+	var button: Button = _guns[slot]
+	if freebie and slot == 0:
 		var smg: String = screen.item_name(screen.mothership_def.freebie_weapon)
-		_primary.text = "%s  freebie" % smg
-		_set_edge(_primary, MothershipScreen.MUTE)
-		_primary_note.text = "If you extract you keep the %s" % smg
+		button.text = "%s  freebie" % smg
+		_set_edge(button, MothershipScreen.MUTE)
+		_notes[0].text = "If you extract you keep the %s" % smg
+		return
+	if freebie or own == null:
+		button.text = "EMPTY"
+		_set_edge(button, MothershipScreen.MUTE)
+		_notes[slot].text = (
+			"The freebie kit has one weapon" if freebie else _spare_text(spare, "fill it")
+		)
 		return
 	var def: ItemDef = screen.catalog.item(own.item_id)
-	_primary.text = "%s  %s" % [screen.item_name(own.item_id), def.rarity.to_upper()]
-	_set_edge(_primary, screen.rarity_color(own.item_id))
-	_primary_note.text = (
-		"click to choose (%d gun%s in the stash)" % [guns, "" if guns == 1 else "s"]
-		if guns > 0
-		else "no other guns in the stash"
-	)
+	button.text = "%s  %s" % [screen.item_name(own.item_id), def.rarity.to_upper()]
+	_set_edge(button, screen.rarity_color(own.item_id))
+	_notes[slot].text = _spare_text(spare, "choose")
+
+
+func _spare_text(spare: int, verb: String) -> String:
+	if spare == 0:
+		return "no other guns in the stash"
+	return "click to %s (%d gun%s in the stash)" % [verb, spare, "" if spare == 1 else "s"]
 
 
 func _refresh_quartermaster(freebie: bool) -> void:
@@ -203,9 +242,9 @@ func _refresh_quartermaster(freebie: bool) -> void:
 		"font_color",
 		MothershipScreen.AMBER if freebie else MothershipScreen.MUTE,
 	)
-	var counts: Array[int] = [cart.ammo(), cart.stims, cart.grenades]
+	var counts: Array[int] = [cart.stims, cart.grenades]
 	if freebie:
-		counts = [def.freebie_ammo, def.freebie_stims, def.freebie_grenades]
+		counts = [def.freebie_stims, def.freebie_grenades]
 	for k: int in SUPPLIES.size():
 		var row: Control = _rows[k]
 		(row.get_node("Count") as Label).text = str(counts[k])
@@ -218,17 +257,8 @@ func _refresh_quartermaster(freebie: bool) -> void:
 		"Free. Nothing can be added. Extract and the %s becomes yours."
 		% screen.item_name(def.freebie_weapon)
 		if freebie
-		else (
-			"%d ammo free. Paid at launch; unused bought supplies refund at the buy price if you extract."
-			% def.free_ammo
-		)
+		else "Paid at launch; unused bought supplies refund at the buy price if you extract."
 	)
-
-
-func _sidearm_name() -> String:
-	if _sidearm_label.is_empty():
-		_sidearm_label = GameData.weapon(screen.player_def.sidearm).display_name.to_upper()
-	return _sidearm_label
 
 
 func _set_edge(button: Button, color: Color) -> void:
@@ -250,21 +280,27 @@ func _set_edge(button: Button, color: Color) -> void:
 func _fill_chooser() -> void:
 	for child: Node in _chooser_list.get_children():
 		child.queue_free()
+	_chooser_title.text = "CHOOSE WEAPON %d" % (choosing + 1)
 	for k: int in choices.size():
-		var slot: PodSlot = choices[k]
 		var row := Button.new()
 		row.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		row.focus_mode = Control.FOCUS_NONE
-		var def: ItemDef = screen.catalog.item(slot.item_id)
-		var where: String = "equipped" if slot == screen.profile.loadout_primary else "in stash"
-		row.text = "%s%s  %s  ·  %s" % [
-			"> " if k == choice_focus else "",
-			screen.item_name(slot.item_id),
-			def.rarity.to_upper(),
-			where,
-		]
+		row.text = ("> " if k == choice_focus else "") + _choice_text(choices[k])
 		row.pressed.connect(choose.bind(k))
 		_chooser_list.add_child(row)
+
+
+func _choice_text(gun: PodSlot) -> String:
+	if gun == null:
+		return "LEAVE EMPTY"
+	var where: String = "in stash"
+	var at: int = screen.profile.guns.find(gun)
+	if at == choosing:
+		where = "equipped"
+	elif at >= 0:
+		where = "weapon %d, swaps over" % (at + 1)
+	var rarity: String = screen.catalog.item(gun.item_id).rarity.to_upper()
+	return "%s  %s  ·  %s" % [screen.item_name(gun.item_id), rarity, where]
 
 
 func _unhandled_input(event: InputEvent) -> void:

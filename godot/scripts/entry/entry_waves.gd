@@ -60,14 +60,14 @@ static func cross_check(data: Dictionary, foe_ids: PackedStringArray) -> PackedS
 	return problems
 
 
-## The spawns in time order for a run at `base_threat`, each wave `boost`
+## The spawns in time order for a run at `danger`, each wave `boost`
 ## bigger (or smaller, below 0) and nudged by `seed_value`.
-func spawns(boost: float, seed_value: int, base_threat: int = 0) -> Array[EntrySpawn]:
+func spawns(boost: float, seed_value: int, danger: int = 0) -> Array[EntrySpawn]:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	var out: Array[EntrySpawn] = []
 	for wave: Dictionary in waves:
-		if base_threat < float(wave.get("min_threat", 0.0)):
+		if danger < float(wave.get("min_threat", 0.0)):
 			continue
 		var scale: float = 1.0 if wave.get("fixed", false) else 1.0 + boost
 		var count: int = maxi(roundi(int(wave["count"]) * scale), 1)

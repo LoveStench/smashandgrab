@@ -1,13 +1,13 @@
 {
-	"id": "ammo_no_power",
-	"name": "ammo_no_power",
+	"id": "stim_no_power",
+	"name": "stim_no_power",
 	"flavour": "Fixture.",
-	"kind": "ammo",
+	"kind": "stim",
 	"rarity": "common",
 	"stack": 1,
 	"recycle_bits": 1,
 	"uses": [
 		"consume"
 	],
-	"icon": "ammo_no_power"
+	"icon": "stim_no_power"
 }
