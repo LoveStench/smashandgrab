@@ -49,6 +49,7 @@ static func melee(overrides: Dictionary = { }) -> MeleeDef:
 		"id": "test_punch",
 		"display_name": "Test Punch",
 		"damage": 8.0,
+		"container_damage": 8.0,
 		"knockback": 200.0,
 		"reach": 40.0,
 		"arc_degrees": 90.0,

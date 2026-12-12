@@ -5,6 +5,10 @@ var _def: MothershipDef
 
 func before_test() -> void:
 	_def = GameData.mothership()
+	# Fixed numbers: these tests check the rules, not the balance in data/.
+	_def.free_ammo = 100
+	_def.ammo_lot = 50
+	_def.freebie_ammo = 150
 
 
 func _kit(freebie: bool) -> RunKit:

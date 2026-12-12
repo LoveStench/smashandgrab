@@ -908,7 +908,7 @@ func _blast_containers() -> void:
 
 func _on_player_meleed(origin: Vector2, facing: Vector2) -> void:
 	var def: MeleeDef = player.melee.def
-	containers.damage_arc(origin, facing, def.reach, def.arc_degrees, def.damage)
+	containers.damage_arc(origin, facing, def.reach, def.arc_degrees, def.container_damage)
 
 
 ## Container cues; each one broken bursts its loot table (at the current

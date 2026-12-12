@@ -20,7 +20,7 @@
 	"hunters_at_zero": 4,
 	"hunters_at_hundred": 12,
 	"threat_quiet_seconds": 4,
-	"threat_drain_per_second": 0.2,
+	"threat_drain_per_second": 0,
 	"threat_angered_drain_per_second": 4,
 	"wake_chain_radius": 160,
 	"wake_chain_delay": 0.3,

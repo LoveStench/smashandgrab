@@ -103,9 +103,11 @@ func test_game_data_brute_smashes_containers_swarmer_does_not() -> void:
 	assert_float(GameData.enemy("swarmer").container_bash).is_equal(0.0)
 
 
-func test_game_data_raid_drains_threat_faster_when_angered() -> void:
+## Draft 36 (owner playtest): threat no longer drains when it is quiet; only
+## an angered horde still drains, so the onslaught stays timed.
+func test_game_data_raid_threat_drains_only_while_angered() -> void:
 	var raid: RaidDef = GameData.raid()
-	assert_float(raid.threat_drain_per_second).is_greater(0.0)
+	assert_float(raid.threat_drain_per_second).is_equal(0.0)
 	assert_float(raid.threat_angered_drain_per_second).is_greater(raid.threat_drain_per_second)
 	assert_float(raid.wake_chain_radius).is_greater(0.0)
 
@@ -137,14 +139,14 @@ func test_game_data_prismatic_rolls_are_under_two_percent() -> void:
 				.is_less(0.02)
 
 
-## Draft 30: the quartermaster and freebie numbers.
-func test_game_data_mothership_matches_draft_30() -> void:
+## Draft 30 prices; Draft 36 raised the ammo amounts.
+func test_game_data_mothership_matches_draft_36() -> void:
 	var def: MothershipDef = GameData.mothership()
 	assert_array(
 		[def.free_ammo, def.ammo_lot, def.ammo_lot_price, def.stim_price, def.grenade_price]
-	).is_equal([100, 50, 15, 40, 40])
+	).is_equal([200, 60, 15, 40, 40])
 	assert_array([def.freebie_weapon, def.freebie_ammo, def.freebie_stims, def.freebie_grenades]).is_equal(
-		["smg", 150, 1, 1]
+		["smg", 250, 1, 1]
 	)
 
 
@@ -250,3 +252,22 @@ func test_game_data_entry_cues_are_all_in_the_cue_table() -> void:
 		"insertion_land",
 	]:
 		assert_bool(cues.has(id)).override_failure_message(id).is_true()
+
+
+## Draft 36 (owner playtest): one punch opens any container.
+func test_game_data_one_punch_breaks_every_container() -> void:
+	var punch: MeleeDef = GameData.melee(GameData.player().melee)
+	for path: String in DirAccess.get_files_at("res://data/containers"):
+		var box: ContainerDef = GameData.container(path.get_basename())
+		assert_float(punch.container_damage).override_failure_message(path).is_greater_equal(box.hp)
+
+
+## Draft 36: every gun gets at least eight seconds of held fire from a full pool.
+func test_game_data_full_pool_lasts_every_gun_eight_seconds() -> void:
+	for id: String in ["rifle", "smg", "shotgun", "rpg"]:
+		var gun: WeaponDef = GameData.weapon(id)
+		var cycle: float = gun.volley / gun.fire_rate + gun.volley_pause
+		var rounds_a_second: float = gun.volley * gun.ammo_per_shot / cycle
+		assert_float(GameData.player().ammo_cap / rounds_a_second) \
+				.override_failure_message(id) \
+				.is_greater(8.0)

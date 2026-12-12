@@ -98,16 +98,16 @@ func test_containers_wall_hit_still_plays_bullet_wall() -> void:
 	assert_array(_cues).contains([&"bullet_wall"])
 
 
-func test_containers_melee_punches_crate_in_front() -> void:
+## Owner playtest (Draft 36): one punch opens a crate (it used to take five).
+func test_containers_one_punch_breaks_the_crate_in_front() -> void:
 	await _start()
 	var crate: int = _index(Vector2i(4, 2))
 	_runner.simulate_action_press("melee")
 	await _ticks(2)
 	_runner.simulate_action_release("melee")
 	await _ticks(2)
-	var punch: float = _level.player.melee.def.damage
-	assert_float(_level.containers.hp[crate]).is_equal(40.0 - punch)
-	assert_array(_cues).contains([&"melee_swing", &"container_hit"])
+	assert_bool(_level.containers.is_broken(crate)).is_true()
+	assert_array(_cues).contains([&"melee_swing", &"container_break"])
 
 
 func test_containers_bloater_blast_breaks_nearby_crate() -> void:
