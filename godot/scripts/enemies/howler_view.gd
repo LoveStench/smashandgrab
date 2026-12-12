@@ -40,9 +40,9 @@ func _draw_tell(at: Vector2, charge: float) -> void:
 	var rate: float = RIPPLE_HZ * (1.0 + charge * 2.0)
 	for r: int in 3:
 		var phase: float = fmod(_time * rate + r / 3.0, 1.0)
-		var colour := Color(RaidPalette.THREAT_WARNING, (1.0 - phase) * (0.25 + 0.75 * charge))
+		var colour := Color(RaidPalette.WARNING, (1.0 - phase) * (0.25 + 0.75 * charge))
 		draw_arc(at, 12.0 + phase * MAX_RIPPLE * (0.5 + charge * 0.5), 0.0, TAU, 24, colour, 1.5)
-	var line_colour := Color(RaidPalette.THREAT_WARNING, charge)
+	var line_colour := Color(RaidPalette.WARNING, charge)
 	for k: int in FORCE_LINES:
 		var out: Vector2 = Vector2.from_angle(k * TAU / FORCE_LINES + _time)
 		var start: float = 16.0 + charge * 10.0

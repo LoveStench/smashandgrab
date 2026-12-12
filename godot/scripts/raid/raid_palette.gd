@@ -27,6 +27,8 @@ const HEALTH_LAG := Color("ffffff")
 const HEALTH_BACK := Color("1a1c22")
 ## Threat ranks C, B, A and S (Draft 40).
 const RANKS: Array[Color] = [Color("d8dce6"), Color("8fe388"), Color("ffcc33"), Color("ff8a1e")]
+## Amber: the howler's scream, and a price you cannot pay.
+const WARNING := Color("ffb04a")
 const OXYGEN := Color("7fe0ff")
 const BULKHEAD := Color("35d6a9")
 

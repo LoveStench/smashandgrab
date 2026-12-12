@@ -227,13 +227,13 @@ func _draw_roster(id: StringName, at: Vector2, t: float) -> bool:
 		&"howler_scream":
 			for r: int in 3:
 				var radius: float = 20.0 + (140.0 + r * 30.0) * t
-				draw_arc(at, radius, 0.0, TAU, 40, RaidPalette.THREAT_WARNING * fade, 3.0 - r)
+				draw_arc(at, radius, 0.0, TAU, 40, RaidPalette.WARNING * fade, 3.0 - r)
 			for k: int in 12:
 				var out: Vector2 = Vector2.from_angle(k * TAU / 12)
 				draw_line(
 					at + out * (24.0 + 90.0 * t),
 					at + out * (40.0 + 120.0 * t),
-					RaidPalette.THREAT_WARNING * fade,
+					RaidPalette.WARNING * fade,
 					2.0,
 				)
 		&"nest_wake", &"pack_alert":

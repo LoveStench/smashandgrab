@@ -6,7 +6,7 @@ const RESERVED: Array[Color] = [
 	RaidPalette.ENEMY_FIRE,
 	RaidPalette.BLOOD_CORE,
 	RaidPalette.VIGNETTE,
-	RaidPalette.THREAT_WARNING,
+	RaidPalette.WARNING,
 	RaidPalette.OXYGEN,
 	RaidPalette.BULKHEAD,
 ]

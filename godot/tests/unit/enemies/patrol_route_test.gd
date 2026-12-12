@@ -64,7 +64,7 @@ func test_patrol_route_sweep_every_pack_finds_its_waypoint() -> void:
 			"Test",
 			PackedStringArray(["industrial", "science", "flesh"]),
 			Vector2i(4 + k % 5, 3 + k % 4),
-			60,
+			DifficultyDef.of_danger(60),
 			500 + k * 11,
 		)
 		var layout := LevelLayout.parse(LevelGenerator.generate(content, hulk).rows())
