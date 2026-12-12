@@ -386,6 +386,34 @@ func test_raid_level_roster_screenshot_saved() -> void:
 	assert_bool(FileAccess.file_exists(path)).is_true()
 
 
+## Draft 41: each elite beside its plain creature, and a lucky drop.
+func test_raid_level_elites_and_lucky_drop_screenshot_saved() -> void:
+	var rows: Array[String] = []
+	for y: int in 17:
+		rows.append("#".repeat(30) if y == 0 or y == 16 else "#" + ".".repeat(28) + "#")
+	rows[8] = "#.....P" + ".".repeat(22) + "#"
+	rows[14] = "#..O" + ".".repeat(25) + "#"
+	var path: String = _out("raid_level_elites_1080p.png")
+	var level: RaidLevel = _level(
+		func(lvl: RaidLevel) -> void:
+			var y: float = 100.0
+			for id: String in RaidLevel.ELITE_KINDS:
+				lvl.spawn_enemy(Vector2(520, y), id, false)
+				lvl.spawn_enemy(Vector2(580, y), EnemyDef.elite_id(id), false)
+				y += 80.0
+			lvl.raid_def.agro_radius = 0.0
+			lvl.loot.roller.lucky_chance = 1.0
+			lvl.loot.roller.top_tier = Rarity.RARE
+			while lvl.loot.lucky_at.is_empty():
+				lvl.loot.drop_from("crate", Vector2(330, 250), 100.0)
+			_play_ahead(lvl, 12),
+	)
+	level.rows_override = PackedStringArray(rows)
+	level.difficulty_override = DifficultyDef.from_dict({ "elite_share": 0.0001 })
+	await _capture(SIZES["1080p"], level, path)
+	assert_bool(FileAccess.file_exists(path)).is_true()
+
+
 const ROSTER_PUT := {
 	Vector2i(12, 8): "l",
 	Vector2i(20, 3): "h",

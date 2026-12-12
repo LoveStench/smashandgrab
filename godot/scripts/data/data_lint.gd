@@ -104,6 +104,10 @@ static func _lint_file(root: String, path: String, errors: PackedStringArray) ->
 		elif folder == "entry_foes":
 			_add(errors, path, EntryFoeDef.cross_check(data))
 			_check_foe_sprite(root, path, data, errors)
+		elif folder == "difficulties":
+			_add(errors, path, DifficultyDef.cross_check(data))
+			for id: String in DifficultyDef.enemy_ids(data):
+				_check_enemy_ref(root, path, "enemy", { "enemy": id }, errors)
 		elif folder == "buffs":
 			_add(errors, path, BuffDef.cross_check(data))
 		if data.get("id", "") != relative.get_file().get_basename():

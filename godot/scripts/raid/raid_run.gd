@@ -96,14 +96,20 @@ func tick(delta: float, player_pos: Vector2) -> float:
 func spawns_due(delta: float, awake: int) -> int:
 	if is_over():
 		return 0
-	var cap: int = spawner.stream_cap(threat.value)
+	var cap: int = _crowd_cap(spawner.stream_cap(threat.value))
 	var due: int = 0
 	if horde_out():
 		due = spawner.horde(delta, difficulty.spawn_scale)
-		cap = def.horde_max_awake if def.horde_max_awake > 0 else NO_CAP
+		cap = _crowd_cap(def.horde_max_awake) if def.horde_max_awake > 0 else NO_CAP
 	else:
 		due = spawner.stream(delta, threat.value, difficulty.spawn_scale)
 	return clampi(due, 0, maxi(cap - awake, 0))
+
+
+## An awake cap at this difficulty, never past the swarm budget.
+func _crowd_cap(base: int) -> int:
+	var scaled: int = roundi(base * difficulty.crowd)
+	return mini(scaled, def.horde_max_awake) if def.horde_max_awake > 0 else scaled
 
 
 ## Share of those spawns that are tough kinds; it grows while the horde is out.

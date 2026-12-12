@@ -2,6 +2,12 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
+## What difficulty means (2026-12-12, on trial; `fix/stage-06-second-playtest`, Draft 41)
+- Owner's playtest note: every hulk felt the same once at S. Threat still sets how much loot you get; difficulty now sets the best rarity (Easy rare, Medium and Hard epic, Extreme and Good Luck! prismatic), with a super rare lucky drop past it (`top_rarity`, `lucky_chance`; LootRoller, cue `lucky_drop`). The hulk card shows it.
+- Who you fight is data per difficulty (`arrivals`, `tough_arrivals`, `sleeper_kinds`, `pack_leader`), replacing the two fixed mixes in RaidLevel; crowd size too (`crowd`: 90 awake at S on Easy, 300 on Good Luck!).
+- Elites on Good Luck! hulks: swarm types of their own (`EnemyDef.elite_of`), so one more draw per kind and no extra work per enemy.
+- New perf probe: the Good Luck! horde at its cap (sim p95 5.74 ms, game CPU 6.99 ms, within budget).
+
 ## Threat is pace, life pods end the raid, no ammo (2026-12-12, on trial; `fix/stage-06-second-playtest`, Draft 40)
 - Threat: ThreatMeter is now the pace you kill at (climbs with kills and containers, holds for 2 s, then falls 1.5 a second). Its ranks C, B, A and S set loot quality and amount (x1, x1.5, x2, x3). StyleMeter, the angered horde, the cool-off and the chain timer are gone.
 - Enemies arrive all raid from off screen: a stream that grows with threat (HordeSpawner). Setting off a life pod locks threat and brings a horde that never stops and gets tougher.

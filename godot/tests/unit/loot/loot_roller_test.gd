@@ -215,3 +215,42 @@ func test_roller_bits_entry_adds_to_the_bits() -> void:
 	var drop: LootDrop = LootRoller.new(_catalog, 1).roll(table, 0.0)
 	assert_int(drop.bits).is_equal(4)
 	assert_array(Array(drop.ids)).is_empty()
+
+
+## Draft 41: the hulk's difficulty caps how rare a drop can be.
+func _capped_rares(lucky_chance: float, overrides: Dictionary = { }) -> Vector2i:
+	var found := Vector2i.ZERO
+	for s: int in 2000:
+		var roller := LootRoller.new(_catalog, s)
+		roller.top_tier = Rarity.UNCOMMON
+		roller.lucky_chance = lucky_chance
+		var drop: LootDrop = roller.roll(_table(overrides), 100.0)
+		found += Vector2i(drop.count_of("r"), 1 if drop.lucky else 0)
+	return found
+
+
+func test_roller_never_passes_the_top_rarity_without_luck() -> void:
+	assert_that(_capped_rares(0.0)).is_equal(Vector2i.ZERO)
+
+
+func test_roller_lucky_chance_lets_a_few_through_and_marks_them() -> void:
+	var found: Vector2i = _capped_rares(0.1)
+	assert_int(found.x).is_between(130, 230)
+	assert_int(found.y).is_equal(found.x)
+
+
+func test_roller_a_capped_roll_still_gives_an_item() -> void:
+	var roller := LootRoller.new(_catalog, 3)
+	roller.top_tier = Rarity.UNCOMMON
+	for k: int in 200:
+		assert_int(roller.roll(_table(), 100.0).count_of("c")).is_greater(0)
+
+
+func test_roller_a_guarantee_does_not_pass_the_top_rarity() -> void:
+	assert_that(_capped_rares(0.0, { "guaranteed": "uncommon" })).is_equal(Vector2i.ZERO)
+
+
+func test_roller_without_a_cap_is_never_lucky() -> void:
+	var roller := LootRoller.new(_catalog, 1)
+	for k: int in 200:
+		assert_bool(roller.roll(_table(), 100.0).lucky).is_false()

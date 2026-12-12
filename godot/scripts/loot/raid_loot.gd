@@ -25,6 +25,8 @@ var bursts := PackedVector2Array()
 ## A table's own burst cue (the nest's loot_jackpot) and where it played.
 var burst_cues: Array[StringName] = []
 var burst_cue_at := PackedVector2Array()
+## Where a lucky drop landed this tick (better than this hulk should give).
+var lucky_at := PackedVector2Array()
 var picked_bits := PackedVector2Array()
 var picked_power := PackedVector2Array()
 var picked_items := PackedVector2Array()
@@ -65,10 +67,18 @@ func drop_from(table_id: String, at: Vector2, quality: float, amount: float = 1.
 	ground.burst(at, drop, table.burst_waves, table.burst_speed_scale)
 	if not drop.ids.is_empty():
 		bursts.append(at)
+	if drop.lucky:
+		lucky_at.append(at)
 	if not table.burst_cue.is_empty():
 		burst_cues.append(table.burst_cue)
 		burst_cue_at.append(at)
 	return drop
+
+
+## What this hulk's loot can be (Draft 41). The raid calls this at its start.
+func limit_to(difficulty: DifficultyDef) -> void:
+	roller.top_tier = difficulty.top_tier()
+	roller.lucky_chance = difficulty.lucky_chance
 
 
 ## Blueprints in `stash` never drop (Draft 29: one unlocks the craft for good,
@@ -155,6 +165,7 @@ func clear_events() -> void:
 	bursts.clear()
 	burst_cues.clear()
 	burst_cue_at.clear()
+	lucky_at.clear()
 	picked_bits.clear()
 	picked_power.clear()
 	picked_items.clear()

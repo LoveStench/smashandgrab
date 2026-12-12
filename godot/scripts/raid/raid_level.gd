@@ -55,23 +55,8 @@ const CREATURES: Array[String] = [
 	"howler",
 	"nest",
 ]
-## The stream, the horde and the debug population draw from these, by weight.
-## About 1 in 6 is a spitter (2b playtest: more shooters).
-const HORDE_MIX: Array[String] = [
-	"swarmer",
-	"swarmer",
-	"swarmer",
-	"swarmer",
-	"swarmer",
-	"swarmer",
-	"drifter",
-	"drifter",
-	"bloater",
-	"spitter",
-	"spitter",
-]
-## The tough share of the stream and the horde (RaidRun.tough_share).
-const TOUGH_MIX: Array[String] = ["brute", "brute", "bloater", "spitter", "spitter", "lasso"]
+## Creatures with an elite version (Draft 41; Good Luck! hulks).
+const ELITE_KINDS: Array[String] = ["swarmer", "spitter", "drifter", "lasso"]
 const DEBUG_MIX: Array[String] = [
 	"swarmer",
 	"swarmer",
@@ -135,6 +120,8 @@ var intro: InsertionIntro
 ## Build the level from the session's hulk (the game sets this; tests and
 ## probes leave it off and get the test level).
 @export var generated: bool = false
+## Tests can give the test level a difficulty; null uses the hulk's.
+var difficulty_override: DifficultyDef
 
 var layout: LevelLayout
 ## The generated level (null on the test level or a rows override).
@@ -427,6 +414,9 @@ func _build_sims() -> void:
 	for id: String in CREATURES.slice(1):
 		_type_of[id] = swarm.add_type(GameData.enemy(id))
 		textures.append(_creature_texture(id))
+	var difficulty: DifficultyDef = _difficulty()
+	if difficulty.elite_share > 0.0:
+		_add_elites(textures)
 	_swarm_view.setup(swarm, textures, MAX_ENEMIES)
 	projectiles = ProjectileSim.new(MAX_PROJECTILES)
 	shots = EnemyShotSim.new(MAX_ENEMY_SHOTS)
@@ -440,11 +430,34 @@ func _build_sims() -> void:
 	for problem: String in vending.problems:
 		push_warning("vending: " + problem)
 	bit_doors = BitDoors.new(grid, layout.bit_doors, Session.level_content().gen.bit_door_price)
-	var difficulty: DifficultyDef = level.hulk.difficulty if level != null else null
-	run = RaidRun.new(raid_def, layout.pods, rng_seed, difficulty, layout.pod_facings)
+	run = RaidRun.new(raid_def, layout.pods, rng_seed, _difficulty(), layout.pod_facings)
 	hunters = HunterCall.new(raid_def)
 	fields = FieldPair.new(grid, raid_def.field_box())
 	fields.build_now(RoomGrid.world_to_cell(layout.player_start))
+
+
+## The hulk's difficulty; a plain one on the test level.
+func _difficulty() -> DifficultyDef:
+	if difficulty_override != null:
+		return difficulty_override
+	return level.hulk.difficulty if level != null else DifficultyDef.new()
+
+
+## Elites are swarm types of their own (their own draw), so the per-enemy
+## work does not change.
+func _add_elites(textures: Array[Texture2D]) -> void:
+	for id: String in ELITE_KINDS:
+		var def: EnemyDef = EnemyDef.elite_of(GameData.enemy(id), raid_def)
+		_type_of[def.id] = swarm.add_type(def)
+		textures.append(_creature_texture(id))
+
+
+## The swarm type for a new `creature`: now and then its elite.
+func _roll_type(creature: String) -> int:
+	var share: float = run.difficulty.elite_share
+	if share > 0.0 and _rng.randf() < share:
+		return _type_of.get(EnemyDef.elite_id(creature), _type_of[creature])
+	return _type_of[creature]
 
 
 func _vending_defs() -> Dictionary:
@@ -511,6 +524,7 @@ func kit_left() -> PackedInt32Array:
 func _setup_loot() -> void:
 	loot = RaidLoot.new(GameData.catalog(), GameData.loot_rules(), rng_seed)
 	loot.exclude_owned(Session.stash)
+	loot.limit_to(run.difficulty)
 	kit = RaidKit.new(GameData.kit(), player.state.def)
 	consumables = kit.consumables
 	_apply_run_kit()
@@ -574,18 +588,22 @@ func _biome_layers() -> Dictionary[String, TileMapLayer]:
 
 
 ## Each 'K' start gets a sleeping pack in formation, patrolling to its 'k'.
+## On harder hulks a big creature leads it and the rest stand clear of it.
 func _place_packs() -> void:
 	var type: int = _type_of.get(raid_def.pack_creature, 0)
+	var head: int = _type_of.get(run.difficulty.pack_leader, type)
+	var radius: float = maxf(swarm.def_of_type(type).radius, swarm.def_of_type(head).radius)
+	var apart: float = swarm.def_of_type(type).radius + swarm.def_of_type(head).radius
+	var spread: float = maxf(RoomGrid.TILE, apart / PACK_FORMATION[1].x)
 	for start: Vector2 in layout.pack_starts:
 		var ids := PackedInt32Array()
 		var offsets := PackedVector2Array()
 		for k: int in mini(raid_def.pack_size, PACK_FORMATION.size()):
-			var offset: Vector2 = PACK_FORMATION[k] * RoomGrid.TILE
-			var i: int = swarm.spawn(start + offset, type, false)
+			var offset: Vector2 = PACK_FORMATION[k] * spread
+			var i: int = swarm.spawn(start + offset, head if k == 0 else type, false)
 			if i >= 0:
 				ids.append(swarm.ids[i])
 				offsets.append(offset)
-		var radius: float = swarm.def_of_type(type).radius
 		director.packs.add_route(
 			ids,
 			offsets,
@@ -600,7 +618,7 @@ func _place_sleepers() -> void:
 		if not _type_of.has(id):
 			push_error("test level places unknown creature '%s'" % id)
 			continue
-		var i: int = swarm.spawn(layout.enemy_positions[k], _type_of[id], false)
+		var i: int = swarm.spawn(layout.enemy_positions[k], _roll_type(id), false)
 		if i >= 0 and not swarm.def_of(i).is_anchored():
 			swarm.idles[i] = 1
 	swarm.reindex()
@@ -808,29 +826,32 @@ func _spawn_arrivals(delta: float) -> void:
 	var due: int = run.spawns_due(delta, swarm.awake_count())
 	if due <= 0:
 		return
-	var tough: int = 0
+	var ids := PackedStringArray()
 	for k: int in due:
-		tough += 1 if _rng.randf() < run.tough_share() else 0
-	_spawn_mixed(due - tough, HORDE_MIX)
-	_spawn_mixed(tough, TOUGH_MIX)
+		var tough: bool = _rng.randf() < run.tough_share()
+		var mix: Dictionary = run.difficulty.tough_arrivals if tough else run.difficulty.arrivals
+		ids.append(DifficultyDef.roll_mix(mix, _rng))
+	_spawn_off_screen(ids)
 
 
 func _top_up_debug() -> void:
 	var awake_now: int = swarm.count
-	if debug_population > awake_now:
-		_spawn_mixed(mini(debug_population - awake_now, SPAWNS_PER_TICK), DEBUG_MIX)
+	var ids := PackedStringArray()
+	for k: int in clampi(debug_population - awake_now, 0, SPAWNS_PER_TICK):
+		ids.append(DEBUG_MIX[_rng.randi_range(0, DEBUG_MIX.size() - 1)])
+	_spawn_off_screen(ids)
 
 
-## Spawns awake enemies off screen inside the field box, drawn from `mix`.
-func _spawn_mixed(amount: int, mix: Array[String]) -> void:
-	if amount <= 0:
+## Spawns these creatures awake, off screen inside the field box.
+func _spawn_off_screen(ids: PackedStringArray) -> void:
+	if ids.is_empty():
 		return
 	var screen: Rect2i = _screen_cells()
-	for k: int in amount:
+	for id: String in ids:
 		var at: Vector2 = run.spawner.pick_cell(grid, fields.ground, screen)
 		if at == Vector2.INF:
 			continue
-		swarm.spawn(at, _type_of[mix[_rng.randi_range(0, mix.size() - 1)]], true)
+		swarm.spawn(at, _roll_type(id), true)
 	swarm.reindex()
 
 

@@ -111,6 +111,9 @@ func test_hulks_difficulties_get_harder_and_pay_better() -> void:
 		assert_float(def.spawn_scale).is_greater(easier.spawn_scale)
 		assert_float(def.tough).is_greater(easier.tough)
 		assert_float(def.loot_bonus).is_greater(easier.loot_bonus)
+		assert_float(def.crowd).is_greater(easier.crowd)
+		assert_int(def.top_tier()).is_greater_equal(easier.top_tier())
+		assert_int(def.sleeper_kinds.size()).is_greater_equal(easier.sleeper_kinds.size())
 	assert_array(names).is_equal(["Easy", "Medium", "Hard", "Extreme", "Good Luck!"])
 
 
@@ -236,3 +239,71 @@ func test_hulks_sweep_available_quest_room_is_not_placed() -> void:
 			if level.quest_rooms.has(quest_id) or level.quest_items.size() > 0:
 				failed.append("offer %d %s still has the room" % [7100 + k, hulk.name])
 	assert_array(Array(failed)).override_failure_message("\n".join(failed)).is_empty()
+
+
+func _named(difficulty_id: String) -> DifficultyDef:
+	for def: DifficultyDef in _content.difficulties:
+		if def.id == difficulty_id:
+			return def
+	return null
+
+
+func test_difficulty_only_the_top_two_give_prismatic() -> void:
+	var tops: Array = _content.difficulties.map(
+		func(def: DifficultyDef) -> String:
+			return def.top_rarity,
+	)
+	assert_array(tops).is_equal(["rare", "epic", "epic", "prismatic", "prismatic"])
+
+
+func test_difficulty_easy_luck_is_super_low() -> void:
+	assert_float(_named("easy").lucky_chance).is_between(0.0001, 0.02)
+
+
+func test_difficulty_only_good_luck_has_elites() -> void:
+	for def: DifficultyDef in _content.difficulties:
+		assert_bool(def.elite_share > 0.0).is_equal(def.id == "good_luck")
+
+
+func test_difficulty_every_biome_filler_may_sleep_everywhere() -> void:
+	for def: DifficultyDef in _content.difficulties:
+		for biome: BiomeDef in _content.biomes.values():
+			if biome.is_implemented():
+				assert_bool(def.may_sleep(biome.filler())).is_true()
+
+
+func test_difficulty_levels_hold_only_its_sleeper_kinds() -> void:
+	for def: DifficultyDef in _content.difficulties:
+		var seen: Dictionary[String, bool] = { }
+		for s: int in 12:
+			var biomes := PackedStringArray(["industrial", "science", "flesh"])
+			var hulk := HulkDef.make("T", biomes, Vector2i(7, 5), def, 900 + s)
+			var level: GeneratedLevel = LevelGenerator.generate(_content, hulk)
+			for id: String in LevelLayout.parse(level.rows()).enemy_ids:
+				seen[id] = true
+		seen.erase("nest")
+		for id: String in seen:
+			assert_bool(def.may_sleep(id)).override_failure_message(def.name + " " + id).is_true()
+
+
+func test_difficulty_roll_mix_follows_the_weights() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	var heavy: int = 0
+	for k: int in 1000:
+		heavy += 1 if DifficultyDef.roll_mix({ "a": 9.0, "b": 1.0 }, rng) == "a" else 0
+	assert_int(heavy).is_between(860, 940)
+	assert_str(DifficultyDef.roll_mix({ }, rng)).is_empty()
+
+
+func test_difficulty_cross_check_reports_empty_and_bad_mixes() -> void:
+	var problems: String = "\n".join(
+		DifficultyDef.cross_check({ "arrivals": { }, "tough_arrivals": { "brute": 0.0 } })
+	)
+	assert_str(problems).contains("arrivals needs at least one enemy")
+	assert_str(problems).contains("tough_arrivals 'brute' weight must be a number above 0")
+
+
+func test_hulk_card_says_the_best_loot() -> void:
+	var hulk := HulkDef.make("T", PackedStringArray(["flesh"]), Vector2i(5, 4), _named("easy"), 1)
+	assert_str(HulkCards.best_loot(hulk)).is_equal("Loot up to RARE")

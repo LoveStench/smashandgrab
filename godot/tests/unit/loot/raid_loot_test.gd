@@ -320,3 +320,13 @@ func test_raid_loot_other_stash_items_still_drop() -> void:
 	stash.store(kept)
 	loot.exclude_owned(stash)
 	assert_int(loot.drop_from("t", SPOT, 50.0).count_of("rifle_blueprint")).is_equal(1)
+
+
+func test_raid_loot_lucky_drop_raises_its_event_and_clears() -> void:
+	_loot.limit_to(DifficultyDef.from_dict({ "top_rarity": "common", "lucky_chance": 1.0 }))
+	while _loot.lucky_at.is_empty():
+		_loot.clear_events()
+		_loot.drop_from("crate", SPOT, 100.0)
+	assert_vector(_loot.lucky_at[0]).is_equal(SPOT)
+	_loot.clear_events()
+	assert_int(_loot.lucky_at.size()).is_equal(0)

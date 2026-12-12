@@ -335,6 +335,12 @@
 		"max_voices": 1,
 		"min_interval": 0.3
 	},
+	"lucky_drop": {
+		"stream": "res://assets/audio/raid/lucky_drop.wav",
+		"volume_db": 0,
+		"max_voices": 1,
+		"min_interval": 0.5
+	},
 	"vend_buy": {
 		"stream": "res://assets/audio/raid/vend_buy.wav",
 		"volume_db": -5,

@@ -6,5 +6,20 @@
 	"spawn_scale": 0.7,
 	"tough": 0,
 	"loot_bonus": 0,
+	"crowd": 0.5,
+	"top_rarity": "rare",
+	"lucky_chance": 0.01,
+	"arrivals": {
+		"swarmer": 8,
+		"drifter": 2
+	},
+	"tough_arrivals": {
+		"spitter": 2,
+		"bloater": 1
+	},
+	"sleeper_kinds": [
+		"swarmer",
+		"drifter"
+	],
 	"color": "8fe388"
 }

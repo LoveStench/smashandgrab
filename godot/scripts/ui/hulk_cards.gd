@@ -124,10 +124,16 @@ func _draw_card(i: int) -> void:
 	if not _quests[i].is_empty():
 		_text(Vector2(x, y + 78), "Quest: " + _quests[i], 12, QUEST)
 	_draw_biome_chips(hulk, Vector2(x, y + 88))
+	_text(Vector2(x + 90, y + 98), best_loot(hulk), 12, Rarity.color(hulk.difficulty.top_tier()))
 	var map: ImageTexture = _maps[i]
 	var box := Rect2(Vector2(x, y + 106), Vector2(rect.size.x - 20, MAP_HEIGHT))
 	draw_rect(box, LevelMinimap.SPACE)
 	draw_texture(map, (box.position + (box.size - map.get_size()) * 0.5).floor())
+
+
+## What the card says about this hulk's loot (Draft 41).
+static func best_loot(hulk: HulkDef) -> String:
+	return "Loot up to " + hulk.difficulty.top_rarity.to_upper()
 
 
 func _biome_names(hulk: HulkDef) -> PackedStringArray:

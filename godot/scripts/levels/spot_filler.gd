@@ -211,10 +211,12 @@ func _place_sleeper(spot: Vector2i, ring: int, biome: BiomeDef) -> void:
 		_level.set_char(cell, mark)
 
 
-## A weighted pick from the biome's mix; a pick past its level cap becomes
-## the biome's filler. Counts what it returns.
+## A weighted pick from the biome's mix; a kind this difficulty does not
+## hold, or a pick past its level cap, becomes the biome's filler. Counts what it returns.
 func _roll_sleeper(biome: BiomeDef) -> String:
 	var id: String = biome.roll_sleeper(_rng.randi_range(0, maxi(biome.sleeper_total() - 1, 0)))
+	if not _level.hulk.difficulty.may_sleep(id):
+		id = biome.filler()
 	var cap: int = _level.hulk.difficulty.sleeper_cap(_gen.sleeper_cap(id))
 	if cap >= 0 and _placed.get(id, 0) >= cap:
 		id = biome.filler()

@@ -6,5 +6,31 @@
 	"spawn_scale": 1.9,
 	"tough": 0.25,
 	"loot_bonus": 25,
+	"crowd": 1.67,
+	"top_rarity": "prismatic",
+	"lucky_chance": 0,
+	"arrivals": {
+		"swarmer": 6,
+		"drifter": 2,
+		"bloater": 1,
+		"spitter": 2
+	},
+	"tough_arrivals": {
+		"brute": 3,
+		"lasso": 2,
+		"spitter": 2,
+		"bloater": 1
+	},
+	"sleeper_kinds": [
+		"swarmer",
+		"drifter",
+		"spitter",
+		"bloater",
+		"lasso",
+		"howler",
+		"brute"
+	],
+	"pack_leader": "brute",
+	"elite_share": 0.15,
 	"color": "ff5a5a"
 }

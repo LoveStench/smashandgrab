@@ -76,6 +76,15 @@ func _recipes() -> Dictionary:
 				_mix(_delay(_patter(0.3, 8, 0.9), 0.2), _delay(_patter(0.3, 8, 0.9), 0.4)),
 			)
 			return _mix(arpeggio, landings),
+		"lucky_drop": func() -> PackedFloat32Array:
+			var run: PackedFloat32Array = _silence(0.0)
+			for note: float in [523.0, 659.0, 784.0, 1047.0, 1319.0, 1568.0]:
+				run = _concat([run, _square(0.07, note, 0.05)])
+			var shimmer: PackedFloat32Array = _mix(
+				_square(0.7, 2093, 0.3),
+				_delay(_square(0.6, 2637, 0.25), 0.08),
+			)
+			return _mix(run, _delay(shimmer, 0.42)),
 		"stim_use": func() -> PackedFloat32Array:
 			return _mix(_whoosh(0.35, 0.9, 0.3), _delay(_sweep(0.4, 300, 700, 0.25), 0.05)),
 		"pod_move": func() -> PackedFloat32Array:

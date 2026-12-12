@@ -33,6 +33,11 @@ const SCHEMA := {
 	"horde_max_rate": { "type": TYPE_FLOAT, "min": 0.0, "max": 120.0 },
 	"horde_max_awake": { "type": TYPE_INT, "min": 0.0, "max": 640.0, "optional": true },
 	"horde_tough_per_minute": { "type": TYPE_FLOAT, "min": 0.0, "max": 1.0 },
+	"elite_health": { "type": TYPE_FLOAT, "min": 1.0, "max": 20.0 },
+	"elite_damage": { "type": TYPE_FLOAT, "min": 1.0, "max": 10.0 },
+	"elite_speed": { "type": TYPE_FLOAT, "min": 0.5, "max": 3.0 },
+	"elite_size": { "type": TYPE_FLOAT, "min": 1.0, "max": 2.0 },
+	"elite_threat": { "type": TYPE_FLOAT, "min": 0.0, "max": 20.0 },
 	"hunter_quiet_seconds": { "type": TYPE_FLOAT, "min": 0.0, "max": 120.0, "optional": true },
 	"hunter_check_radius": { "type": TYPE_FLOAT, "min": 0.0, "max": 3200.0, "optional": true },
 	"hunter_max_distance": { "type": TYPE_FLOAT, "min": 0.0, "max": 3200.0, "optional": true },
@@ -104,6 +109,13 @@ var horde_max_rate: float = 24.0
 var horde_max_awake: int = 0
 ## The share of tougher creatures in the horde grows by this much a minute.
 var horde_tough_per_minute: float = 0.2
+## An elite is its base creature times these (Good Luck! hulks, Draft 41);
+## read when the raid starts.
+var elite_health: float = 3.0
+var elite_damage: float = 1.5
+var elite_speed: float = 1.1
+var elite_size: float = 1.3
+var elite_threat: float = 2.0
 ## Hunters (Draft 29): after this long with no awake enemy within
 ## hunter_check_radius of the player, the nearest off-screen sleepers within
 ## hunter_max_distance are sent at the player, hunters_at_zero at 0% threat up

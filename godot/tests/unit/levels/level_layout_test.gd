@@ -109,7 +109,7 @@ func test_test_level_has_many_shooters() -> void:
 
 
 func test_horde_mix_includes_spitters() -> void:
-	assert_bool(RaidLevel.HORDE_MIX.has("spitter")).is_true()
+	assert_bool(DifficultyDef.new().arrivals.has("spitter")).is_true()
 
 
 func test_parse_reads_container_cells_by_id() -> void:

@@ -9,6 +9,8 @@ extends Node2D
 ## health bar once damaged, drawn above everything else here.
 
 const FLASH_COLOUR := Color(2.2, 2.2, 2.2)
+## Elites (Draft 41) are drawn bigger and lit up.
+const ELITE_TINT := Color(1.7, 1.5, 1.35)
 const SHADOW_COLOUR := Color(0, 0, 0, 0.35)
 const SHADOW_OFFSET := Vector2(0, 12)
 const BAR_SIZE := Vector2(32, 4)
@@ -34,13 +36,16 @@ func setup(swarm: SwarmSim, textures: Array[Texture2D], capacity: int) -> void:
 	for layer: Node2D in [shadow_layer, ground_layer, air_layer]:
 		add_child(layer)
 	for t: int in swarm.type_count():
-		var flies: bool = swarm.def_of_type(t).flies()
-		var view: MultiMeshInstance2D = _batch(textures[t], capacity)
+		var def: EnemyDef = swarm.def_of_type(t)
+		var flies: bool = def.flies()
+		var view: MultiMeshInstance2D = _batch(textures[t], capacity, def.draw_scale)
+		if def.elite:
+			view.modulate = ELITE_TINT
 		(air_layer if flies else ground_layer).add_child(view)
 		_views.append(view)
 		var shadow: MultiMeshInstance2D = null
 		if flies:
-			shadow = _batch(textures[t], capacity)
+			shadow = _batch(textures[t], capacity, def.draw_scale)
 			shadow.modulate = SHADOW_COLOUR
 			shadow_layer.add_child(shadow)
 		_shadows.append(shadow)
@@ -122,9 +127,13 @@ func drawn(type: int) -> int:
 	return _counts[type]
 
 
-static func _batch(texture: Texture2D, capacity: int) -> MultiMeshInstance2D:
+static func _batch(
+	texture: Texture2D,
+	capacity: int,
+	draw_scale: float = 1.0,
+) -> MultiMeshInstance2D:
 	var view := MultiMeshInstance2D.new()
 	view.texture = texture
 	view.material = SpriteBatch.variant_material(texture)
-	view.multimesh = SpriteBatch.batch(texture.get_height(), capacity, true)
+	view.multimesh = SpriteBatch.batch(texture.get_height() * draw_scale, capacity, true)
 	return view

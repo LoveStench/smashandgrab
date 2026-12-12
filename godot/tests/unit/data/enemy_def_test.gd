@@ -68,3 +68,20 @@ func test_enemy_def_nest_spawn_for_zero_every_is_main() -> void:
 		{ "nest_spawn": "a", "nest_spawn_alt": "b", "nest_spawn_alt_every": 0 }
 	)
 	assert_str(def.nest_spawn_for(5)).is_equal("a")
+
+
+func test_enemy_def_elite_is_the_base_times_the_raid_numbers() -> void:
+	var raid := RaidDef.new()
+	raid.elite_health = 3.0
+	raid.elite_damage = 2.0
+	raid.elite_size = 1.5
+	raid.elite_threat = 4.0
+	var base: EnemyDef = TestDefs.enemy({ "loot": "small_creature" })
+	var elite: EnemyDef = EnemyDef.elite_of(base, raid)
+	assert_str(elite.id).is_equal("elite_test_enemy")
+	assert_bool(elite.elite).is_true()
+	assert_array([elite.max_health, elite.contact_damage, elite.radius, elite.threat]).is_equal(
+		[60.0, 10.0, 12.0, 4.0]
+	)
+	assert_str(elite.loot).is_equal("small_creature")
+	assert_float(base.max_health).is_equal(20.0)

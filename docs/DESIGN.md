@@ -1,6 +1,6 @@
 # DESIGN.md (working title: TBD)
 
-Draft 40. Single source of truth for the design. Tags: [DECIDED] (owner said so), [PROPOSED] (Claude's lean, not yet approved), [OPEN] (unanswered; do not build on it).
+Draft 41. Single source of truth for the design. Tags: [DECIDED] (owner said so), [PROPOSED] (Claude's lean, not yet approved), [OPEN] (unanswered; do not build on it).
 
 ## 1. Pillars
 1. **Smash and grab.** Everything is quick. [DECIDED]
@@ -82,7 +82,8 @@ Draft 40. Single source of truth for the design. Tags: [DECIDED] (owner said so)
 - **Howler** [DECIDED]: the scream timer runs only while the howler is on screen and aggroed. Each scream adds threat and wakes nests within its radius. Its tell is a visualisation of shouting: ripples emitted outward with force lines pointing away from the creature, building as the scream charges and bursting when it screams.
 - Stats, numbers and threat weights for each creature start as data from the Stage 2 plan and are tuned in playtest. [PROPOSED]
 - Each base creature has **three visual variants**: looks only (same stats, silhouette and size, so the read stays honest), drawn from one atlas per creature so the swarm stays one draw, rolled from the level seed. [DECIDED] Biomes can later pick their own variant sets. [PROPOSED]
-- [OPEN] Elite variants, which enemies belong to which biome, and enemies added later.
+- **Elites** [DECIDED, owner, Draft 41; numbers PROPOSED]: on Good Luck! hulks 15% of swarmers, spitters, drifters and lassos are elite: 1.3x the size and lit up, with 3x the health, 1.5x the damage, a little faster and worth twice the threat (`elite_*` in `data/raid.json`).
+- [OPEN] Which enemies belong to which biome, and enemies added later.
 
 ## 5. Threat, oxygen, extraction
 [DECIDED, owner, Draft 40; numbers PROPOSED] **The raid in four lines:** pick a difficulty; kill fast to build threat, which pays better, sends more at you and barely drops; keep moving, because air is running out and nests give it back; set off a life pod at your peak, lock your rank in, then decide how greedy to be. This replaces the angered horde at 90%, its calm and cool-off, the style rank, base threat, and loot following the peak (Drafts 28 to 39; see the changelog).
@@ -92,7 +93,14 @@ Draft 40. Single source of truth for the design. Tags: [DECIDED] (owner said so)
 - **More threat, more enemies.** A steady stream of awake enemies arrives from off screen, from 0.6 a second at 0 to 5 at 100 (`stream_*`), times the difficulty, held under an awake cap that rises with threat (40 to 180). They add threat like any enemy, so you never run out of things to kill. Nests and hunters also grow with threat.
 - **Standing still is its own punishment:** enemies keep coming and the air runs out; only nests, which you have to go and find, give it back. [OPEN] If holding a doorway at S still wins, enemies from the stream drop mostly bits.
 - **The meter is a casino.** It gets louder as it climbs: chasing lights that speed up with the rank, a colour per rank, sparks, shaking at S, and a burst, a rising sound and a bigger letter at each rank up. Effects stay round the meter and never cover enemy fire.
-- **Difficulty** belongs to the hulk and replaces base threat: **Easy, Medium, Hard, Extreme, Good Luck!** (`data/difficulties/`). It sets how many enemies, nests and packs there are, how tough they are, how fast the stream and the horde arrive, and adds to loot quality at every rank (0, 5, 10, 15, 25). At least one hulk on offer is always Easy; Good Luck! is rare and harder than anything before it. Size is separate.
+- **Difficulty** belongs to the hulk and replaces base threat: **Easy, Medium, Hard, Extreme, Good Luck!** (`data/difficulties/`). At least one hulk on offer is always Easy; Good Luck! is rare and harder than anything before it. Size is separate.
+- [DECIDED, owner, Draft 41; numbers PROPOSED] **Threat decides how much you get; difficulty decides what can be in it.** S pays x3 everywhere, so S on Easy is a big pile of basics and you go harder for what Easy does not give.
+  - **Best loot:** Easy gives up to **rare**, Medium and Hard up to **epic**, Extreme and Good Luck! everything up to **prismatic** (blueprints). The hulk card says so. A roll above the limit becomes the best the hulk gives.
+  - **Lucky drop:** once in a long while a roll above the limit stays as it is (`lucky_chance`: 1% of those rolls on Easy, 3% on Medium and Hard), with its own sound, a rainbow star and LUCKY DROP. Super rare on purpose.
+  - **Who you fight:** Easy is swarmers and drifters (spitters come from nests, and spitters and bloaters late in the horde). Medium adds spitters and bloaters, Hard adds lassos and howlers (howlers only asleep on the hulk, never in the stream, after the Draft 18 playtest), Extreme adds brutes and puts one at the head of each roaming pack, and Good Luck! adds **elites** (§4).
+  - **How many at once:** the awake caps are scaled by `crowd`. At full threat the stream holds 90 on Easy, 144, 180, 234, and 300 on Good Luck!; the horde 150, 240, then 300. 300 is the swarm budget, so above it harder means nastier, not more.
+  - It also sets how many sleepers, nests and packs there are, how fast the stream and the horde arrive, and a small loot quality bonus (0, 5, 10, 15, 25).
+  - [BACKBURNER, owner] Loot that only spawns on easier hulks, for example parts needed for staple crafts, so Easy stays worth a trip later on.
 - **Emergency life pods.** Pods are set into the wall at the end of a **short dead-end corridor**, so you fire one way. The last stretch holds sleepers, so you can arrive at your peak, and there are no bulkheads or vents into it.
   - **F sets one off; there is no stopping it.** EMERGENCY LIFE POD ACTIVE: the alarm **angers the horde, which never stops**, and every other pod goes dead.
   - **Threat locks where it is.** Two hazard-striped clamps slam shut on the meter with a padlock and the rank is stamped LOCKED. Everything the horde drops pays at that rank, so the best ending is to chain all the way there and set it off at your peak.
@@ -219,6 +227,7 @@ Draft 40. Single source of truth for the design. Tags: [DECIDED] (owner said so)
 - Consumable caps; bulkhead HP and bash timings; mod slots and tags for buff matching (the starter buff list is set in §3 D3, Draft 34); found-in-raid buffs; palette and lighting.
 
 ## Changelog
+- Draft 41 (2026-12-12): **what difficulty means.** Threat sets how much loot, difficulty sets the best rarity, with a super rare lucky drop; creature kinds and crowd size now differ by difficulty, and Good Luck! has elites. Easy-only crafting loot noted for later.
 - Draft 40 (2026-12-12): **threat is pace.** Threat starts empty, is easy to raise and hard to lower, and its bands are the C to S ranks that set loot; a stream of enemies grows with it; the horde comes only from setting off a life pod and never stops; threat locks at that moment and the pod waits for you; pods sit at the end of dead-end corridors; hulks have named difficulties instead of base threat; no ammo, two weapons on 1 and 2, the revolver becomes Last Resort (§4, §5, §6).
 - Draft 39 (2026-12-12): the angered horde is a wave of 250 beaten by kills, followed by a 20 s cool-off; horde enemies and style rank never add threat; loot quality follows the peak threat (§5).
 - Draft 38, third playtest round (2026-12-12): Draft 37 was too hard, so the shmup (§3) and the raid (§5) are dialled back: fewer and slower bullets, less threat per kill and per style rank, 4:00 of oxygen, a smaller extraction horde.

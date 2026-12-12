@@ -291,3 +291,8 @@ func test_lint_entry_foe_spiral_without_spin_is_reported() -> void:
 
 func test_lint_buff_short_too_long_is_reported() -> void:
 	assert_str(_fixture_errors()).contains("long_short.json: short is longer than 8 characters")
+
+
+func test_lint_difficulty_unknown_enemy_and_rarity_are_reported() -> void:
+	assert_str(_fixture_errors()).contains("ghosts.json: enemy 'goblin' has no enemy file")
+	assert_str(_fixture_errors()).contains("ghosts.json: field 'top_rarity' must be one of")

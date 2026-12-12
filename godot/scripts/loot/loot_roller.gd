@@ -13,6 +13,12 @@ const MAX_PER_ROLL := 2.0
 ## 29: a blueprint is never a dupe). A tier left empty falls to the next.
 var excluded: Dictionary[String, bool] = { }
 
+## The best rarity a roll gives (the hulk's difficulty, Draft 41). A roll
+## above it stays above it only `lucky_chance` of the time, else it drops to
+## `top_tier`.
+var top_tier: int = Rarity.PRISMATIC
+var lucky_chance: float = 0.0
+
 var _catalog: ItemCatalog
 var _rng := RandomNumberGenerator.new()
 
@@ -57,15 +63,24 @@ func _add_item(
 	var tier: int = _pick_tier(weights)
 	if forced:
 		tier = maxi(tier, table.guaranteed)
-	var entry: int = _pick_entry(table, tier, forced)
+	var limit: int = _limit_for(tier)
+	var entry: int = _pick_entry(table, mini(tier, limit), forced, limit)
 	if entry < 0:
 		return
 	var id: String = table.entry_items[entry]
+	drop.lucky = drop.lucky or _tier_of(id) > top_tier
 	var count: int = _rng.randi_range(table.entry_min[entry], table.entry_max[entry])
 	if id == GroundLoot.BITS:
 		drop.bits += count
 	else:
 		drop.add(id, count)
+
+
+## The best rarity this roll may give: the hulk's, or its own if it is lucky.
+func _limit_for(tier: int) -> int:
+	if tier > top_tier and _rng.randf() < lucky_chance:
+		return tier
+	return top_tier
 
 
 ## Rarity weights at `quality` (clamped to 0-100), blended per tier.
@@ -104,10 +119,13 @@ func _pick_tier(weights: PackedFloat32Array) -> int:
 
 ## An entry of `tier` by weight. If the table has none at that tier it tries
 ## lower tiers then higher (higher first for a guaranteed roll, so the
-## guarantee holds). Returns -1 if the table has no usable entries.
-func _pick_entry(table: LootTableDef, tier: int, upward_first: bool) -> int:
+## guarantee holds), never past `limit`. Returns -1 if the table has no
+## usable entries.
+func _pick_entry(table: LootTableDef, tier: int, upward_first: bool, limit: int) -> int:
 	var order: Array[int] = _tier_order(tier, upward_first)
 	for candidate: int in order:
+		if candidate > limit:
+			continue
 		var entry: int = _pick_in_tier(table, candidate)
 		if entry >= 0:
 			return entry

@@ -208,3 +208,19 @@ func test_oxygen_keeps_running_while_the_pod_gets_ready() -> void:
 	run.start_pod(0)
 	_tick(run, 1.0)
 	assert_float(run.oxygen.seconds_left).is_equal_approx(before - 1.0, 0.01)
+
+
+func test_crowd_scales_the_stream_and_horde_awake_caps() -> void:
+	var run: RaidRun = _run({ "crowd": 0.5 })
+	run.threat.add(100.0)
+	assert_int(run.spawns_due(600.0, 0)).is_equal(90)
+	run.start_pod(0)
+	assert_int(run.spawns_due(600.0, 0)).is_equal(150)
+
+
+func test_crowd_never_passes_the_swarm_budget() -> void:
+	var run: RaidRun = _run({ "crowd": 3.0 })
+	run.threat.add(100.0)
+	assert_int(run.spawns_due(600.0, 0)).is_equal(300)
+	run.start_pod(0)
+	assert_int(run.spawns_due(600.0, 0)).is_equal(300)

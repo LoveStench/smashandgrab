@@ -6,5 +6,27 @@
 	"spawn_scale": 1.25,
 	"tough": 0.09,
 	"loot_bonus": 10,
+	"crowd": 1.0,
+	"top_rarity": "epic",
+	"lucky_chance": 0.03,
+	"arrivals": {
+		"swarmer": 6,
+		"drifter": 2,
+		"bloater": 1,
+		"spitter": 2
+	},
+	"tough_arrivals": {
+		"lasso": 2,
+		"spitter": 2,
+		"bloater": 1
+	},
+	"sleeper_kinds": [
+		"swarmer",
+		"drifter",
+		"spitter",
+		"bloater",
+		"lasso",
+		"howler"
+	],
 	"color": "ffcc33"
 }
