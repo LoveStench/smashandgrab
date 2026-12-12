@@ -103,12 +103,13 @@ func test_game_data_brute_smashes_containers_swarmer_does_not() -> void:
 	assert_float(GameData.enemy("swarmer").container_bash).is_equal(0.0)
 
 
-## Draft 36 (owner playtest): threat no longer drains when it is quiet; only
-## an angered horde still drains, so the onslaught stays timed.
-func test_game_data_raid_threat_drains_only_while_angered() -> void:
+## Draft 36 (owner playtest): threat no longer drains when it is quiet.
+## Draft 39: an angered horde is a wave with a cool-off after it.
+func test_game_data_raid_threat_never_drains_and_the_horde_has_a_cool_off() -> void:
 	var raid: RaidDef = GameData.raid()
 	assert_float(raid.threat_drain_per_second).is_equal(0.0)
-	assert_float(raid.threat_angered_drain_per_second).is_greater(raid.threat_drain_per_second)
+	assert_int(raid.horde_size).is_between(50, 1000)
+	assert_float(raid.horde_cool_seconds).is_greater(0.0)
 	assert_float(raid.wake_chain_radius).is_greater(0.0)
 
 

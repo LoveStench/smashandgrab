@@ -164,15 +164,21 @@ func show_message(text: String, seconds: float) -> void:
 	_message_time = seconds
 
 
-func set_threat(value: float, warning: float, angered: float, is_angered: bool = false) -> void:
+## The thermometer, and its label: THREAT, HORDE while angered (the fill is the
+## horde left), or the cool-off's seconds.
+func set_threat(meter: ThreatMeter) -> void:
 	_gauge.visible = true
 	_threat_label.visible = true
-	_gauge.set_threat(
-		value / ThreatMeter.FULL,
-		warning / ThreatMeter.FULL,
-		angered / ThreatMeter.FULL,
-		is_angered,
-	)
+	_gauge.show_threat(meter)
+	_threat_label.text = "THREAT"
+	if meter.is_angered():
+		_threat_label.text = "HORDE"
+	elif meter.is_cooling():
+		_threat_label.text = "CALM %d" % ceili(meter.cool_left)
+
+
+func threat_label() -> String:
+	return _threat_label.text
 
 
 ## The bar, the time beside it, and a big number for the last ten seconds.
@@ -208,11 +214,11 @@ func set_pod(seconds_left: float) -> void:
 		_pod.text = "LAUNCH %.1f" % seconds_left
 
 
-## The horde is out: the banner says whether threat angered it or a pod alarm
-## alerted it.
-func set_angered(on: bool, by_threat: bool = true) -> void:
+## The horde is out: the banner counts down an angered horde's `left` kills,
+## or says a pod alarm alerted it (0 left).
+func set_angered(on: bool, left: int = 0) -> void:
 	_banner.visible = on
-	_banner.text = "HORDE ANGERED" if by_threat else "HORDE ALERTED"
+	_banner.text = "HORDE ANGERED  %d" % left if left > 0 else "HORDE ALERTED"
 	_vignette.set_active(on)
 
 

@@ -1,7 +1,7 @@
 class_name RunLog
 extends RefCounted
 ## Dev-only run log for balancing: one CSV row per finished raid (outcome,
-## death cause, threat at the end, oxygen left, loot value carried out (0 on
+## death cause, threat at the end and at its peak, hordes beaten, oxygen left, loot value carried out (0 on
 ## death) and lost (on death), run length,
 ## kills, the longest style chain, ammo spent, found (pickups and purchases) and left, bits spent at
 ## vending machines, and on extraction the pod screen's kept slots and
@@ -19,6 +19,8 @@ const COLUMNS: Array[String] = [
 	"outcome",
 	"cause",
 	"threat_pct",
+	"peak_threat_pct",
+	"hordes_beaten",
 	"oxygen_left_s",
 	"loot_value",
 	"loot_lost",

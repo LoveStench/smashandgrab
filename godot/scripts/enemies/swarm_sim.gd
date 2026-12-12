@@ -46,12 +46,16 @@ var deaths := PackedVector2Array() ## Filled by step(); the caller clears it.
 var death_directions := PackedVector2Array()
 ## Creature type of each entry in deaths.
 var death_types := PackedByteArray()
+## 1 for each entry in deaths the horde brought (it adds no threat).
+var death_horde := PackedByteArray()
 var buckets: SpatialHash ## Index of current positions; see reindex().
 var types := PackedByteArray()
 ## Stable id per enemy (indices move on swap-remove; ids never do).
 var ids := PackedInt32Array()
 ## Looks-only variant per enemy (0..def.variants-1), rolled from variant_seed.
 var variants := PackedByteArray()
+## 1 for enemies the horde brought (angered or alerted), until they die.
+var horde_born := PackedByteArray()
 ## Seed for variant rolls (the level seed), so one seed gives one look.
 var variant_seed: int = 0
 var awake := PackedByteArray()
@@ -126,6 +130,7 @@ func _init(def: EnemyDef, max_enemies: int, area: Vector2) -> void:
 	types.resize(capacity)
 	ids.resize(capacity)
 	variants.resize(capacity)
+	horde_born.resize(capacity)
 	_anchored.resize(capacity)
 	awake.resize(capacity)
 	homes.resize(capacity)
@@ -202,6 +207,7 @@ func spawn(at: Vector2, type: int = 0, is_awake: bool = true) -> int:
 	types[i] = type
 	ids[i] = _next_id
 	variants[i] = roll_variant(variant_seed, _next_id, def.variants)
+	horde_born[i] = 0
 	_next_id += 1
 	_anchored[i] = 1 if def.is_anchored() else 0
 	awake[i] = 1 if is_awake else 0
@@ -251,6 +257,7 @@ func clear() -> void:
 	deaths.clear()
 	death_directions.clear()
 	death_types.clear()
+	death_horde.clear()
 	woke.clear()
 	bash_cells.clear()
 	bash_damage.clear()
@@ -561,6 +568,7 @@ func _remove_dead() -> void:
 		deaths.append(positions[i])
 		death_directions.append(_hit_dir[i])
 		death_types.append(types[i])
+		death_horde.append(horde_born[i])
 		_swap_remove(i)
 
 
@@ -571,6 +579,7 @@ func _swap_remove(i: int) -> void:
 	types[i] = types[last]
 	ids[i] = ids[last]
 	variants[i] = variants[last]
+	horde_born[i] = horde_born[last]
 	_anchored[i] = _anchored[last]
 	awake[i] = awake[last]
 	homes[i] = homes[last]

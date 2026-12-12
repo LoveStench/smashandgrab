@@ -33,18 +33,24 @@ func _init(raid_def: RaidDef, pod_positions: Array[Vector2], rng_seed: int) -> v
 	pods = PodSet.new(pod_positions, raid_def)
 	horde = HordeSpawner.new(raid_def, rng_seed)
 	style = StyleMeter.new(raid_def)
+	_apply_horde_rules()
 
 
 func is_over() -> bool:
 	return outcome != ""
 
 
-## A kill: it extends the style chain, adds its threat at the rank's scale,
-## and a nest gives air back. Returns the seconds of oxygen gained.
-func on_kill(enemy: EnemyDef) -> float:
+## A kill: it extends the style chain, counts towards beating an angered
+## horde or else adds its threat (never for an enemy the horde brought), and
+## a nest gives air back. Returns the seconds of oxygen gained.
+func on_kill(enemy: EnemyDef, horde_born: bool = false) -> float:
 	kills += 1
 	style.on_kill()
-	threat.add(enemy.threat * def.threat_kill_scale * style.threat_scale())
+	if threat.is_angered():
+		if threat.horde_kill():
+			horde.reset()
+	elif not horde_born:
+		threat.add(enemy.threat * def.threat_kill_scale)
 	if is_over() or enemy.behaviour != "nest":
 		return 0.0
 	return oxygen.add(def.oxygen_per_nest)
@@ -64,7 +70,7 @@ func tick(delta: float, player_pos: Vector2) -> float:
 	# Copied each tick so F3 edits to the raid data apply at once.
 	threat.quiet_seconds = def.threat_quiet_seconds
 	threat.drain_rate = def.threat_drain_per_second
-	threat.angered_drain_rate = def.threat_angered_drain_per_second
+	_apply_horde_rules()
 	var was_out: bool = horde_out()
 	threat.tick(delta)
 	style.tick(delta)
@@ -79,14 +85,30 @@ func tick(delta: float, player_pos: Vector2) -> float:
 
 ## Horde spawns due this tick (zero until the horde is angered or a pod alarm
 ## alerts it, which pours at alarm_horde_scale of the rate), never taking the
-## awake swarm past horde_max_awake.
+## awake swarm past horde_max_awake. The angered wave stops at horde_size.
 func horde_due(delta: float, awake: int = 0) -> int:
 	if is_over() or not horde_out():
 		return 0
-	var due: int = horde.tick(delta, 1.0 if threat.is_angered() else def.alarm_horde_scale)
+	var wave_left: int = def.horde_size - horde.sent if threat.is_angered() else 0
+	if wave_left <= 0 and not pods.alarm_active():
+		return 0
+	var due: int = horde.tick(delta, 1.0 if wave_left > 0 else def.alarm_horde_scale)
+	if wave_left > 0:
+		due = mini(due, wave_left)
 	if def.horde_max_awake > 0:
 		due = clampi(due, 0, maxi(def.horde_max_awake - awake, 0))
 	return due
+
+
+## The scene placed `amount` of the horde due (a spot is not always found).
+func horde_sent(amount: int) -> void:
+	if threat.is_angered():
+		horde.sent += amount
+
+
+func _apply_horde_rules() -> void:
+	threat.horde_size = def.horde_size
+	threat.cool_seconds = def.horde_cool_seconds
 
 
 ## Agro range multiplier: wider while a pod alarm sounds.
@@ -113,6 +135,8 @@ func log_row(
 		"outcome": outcome,
 		"cause": cause,
 		"threat_pct": roundi(threat.value),
+		"peak_threat_pct": roundi(threat.peak),
+		"hordes_beaten": threat.beaten,
 		"oxygen_left_s": roundi(oxygen.seconds_left),
 		"loot_value": loot_value,
 		"loot_lost": loot_lost,

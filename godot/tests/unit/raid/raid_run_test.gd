@@ -80,7 +80,6 @@ func _draining_run() -> RaidRun:
 	var run: RaidRun = _run()
 	run.def.threat_quiet_seconds = 1.0
 	run.def.threat_drain_per_second = 2.0
-	run.def.threat_angered_drain_per_second = 10.0
 	var pods: Array[Vector2] = [POD]
 	return RaidRun.new(run.def, pods, 1)
 
@@ -91,18 +90,6 @@ func test_tick_drains_threat_when_quiet() -> void:
 	for i: int in 180:
 		run.tick(1.0 / 60.0, Vector2(-999, -999))
 	assert_float(run.threat.value).is_between(80.9, 81.1)
-
-
-func test_horde_stops_and_ramp_resets_once_calmed() -> void:
-	var run: RaidRun = _draining_run()
-	run.threat.add(20.0)
-	run.horde_due(10.0)
-	assert_float(run.horde.elapsed).is_greater(0.0)
-	for i: int in 130:
-		run.tick(1.0 / 60.0, Vector2(-999, -999))
-	assert_bool(run.threat.is_angered()).is_false()
-	assert_float(run.horde.elapsed).is_equal(0.0)
-	assert_int(run.horde_due(5.0)).is_equal(0)
 
 
 func test_horde_due_stops_at_awake_cap() -> void:
@@ -124,17 +111,6 @@ func test_horde_due_uncapped_at_zero() -> void:
 	run.def.horde_max_awake = 0
 	run.threat.add(20.0)
 	assert_int(run.horde_due(5.0, 600)).is_greater(3)
-
-
-func test_kill_threat_scaled_by_style_rank() -> void:
-	var run: RaidRun = _run()
-	run.def.threat_kill_scale = 1.0
-	run.threat.value = 0.0
-	for k: int in 9:
-		run.on_kill(TestDefs.enemy({ "threat": 1.0 }))
-	assert_float(run.threat.value).is_equal(9.0)
-	run.on_kill(TestDefs.enemy({ "threat": 1.0 }))
-	assert_float(run.threat.value).is_equal(10.25)
 
 
 func test_nest_kill_gives_oxygen_and_others_do_not() -> void:
@@ -172,3 +148,73 @@ func test_pod_alarm_at_zero_scale_sends_no_horde() -> void:
 	run.tick(0.1, POD)
 	assert_bool(run.horde_out()).is_false()
 	assert_int(run.horde_due(5.0)).is_equal(0)
+
+
+## Draft 39: style pays in loot only.
+func test_kill_threat_ignores_style_rank() -> void:
+	var run: RaidRun = _run()
+	run.def.threat_kill_scale = 1.0
+	run.threat.value = 0.0
+	for k: int in 60:
+		run.on_kill(TestDefs.enemy({ "threat": 1.0 }))
+	assert_float(run.style.scale()).is_equal(3.0)
+	assert_float(run.threat.value).is_equal(60.0)
+
+
+func test_kill_of_a_horde_enemy_adds_no_threat() -> void:
+	var run: RaidRun = _run()
+	run.on_kill(TestDefs.enemy({ "threat": 3.0 }), true)
+	assert_float(run.threat.value).is_equal(80.0)
+	assert_int(run.kills).is_equal(1)
+
+
+func test_horde_wave_stops_at_its_size() -> void:
+	var run: RaidRun = _run()
+	run.def.horde_size = 20
+	run.threat.add(20.0)
+	var sent: int = 0
+	for k: int in 60:
+		var due: int = run.horde_due(1.0)
+		run.horde_sent(due)
+		sent += due
+	assert_int(sent).is_equal(20)
+
+
+## A spot is not always found: only enemies really placed use up the wave.
+func test_horde_wave_sends_again_what_found_no_place() -> void:
+	var run: RaidRun = _run()
+	run.def.horde_size = 5
+	run.threat.add(20.0)
+	assert_int(run.horde_due(30.0)).is_equal(5)
+	run.horde_sent(2)
+	assert_int(run.horde_due(30.0)).is_equal(3)
+
+
+func test_horde_beaten_stops_and_resets_the_ramp() -> void:
+	var run: RaidRun = _run()
+	run.def.horde_size = 4
+	run.tick(0.1, Vector2.ZERO)
+	run.threat.add(20.0)
+	run.horde_sent(run.horde_due(10.0))
+	for k: int in 4:
+		run.on_kill(TestDefs.enemy({ }), true)
+	assert_bool(run.horde_out()).is_false()
+	assert_float(run.horde.elapsed).is_equal(0.0)
+	assert_int(run.horde.sent).is_equal(0)
+	assert_int(run.horde_due(5.0)).is_equal(0)
+
+
+## The re-anger loop (owner, 2026-12-12): clearing up after a horde must not
+## bring the next one.
+func test_clearing_three_hundred_leftovers_never_angers_again() -> void:
+	var run: RaidRun = _run()
+	run.def.horde_size = 1
+	run.tick(0.1, Vector2.ZERO)
+	run.threat.add(20.0)
+	run.on_kill(TestDefs.enemy({ }), true)
+	run.threat.just_angered = false
+	for k: int in 300:
+		run.tick(0.2, Vector2.ZERO)
+		run.on_kill(GameData.enemy("brute"), true)
+	assert_bool(run.threat.just_angered).is_false()
+	assert_float(run.threat.value).is_equal(80.0)

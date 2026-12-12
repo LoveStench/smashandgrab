@@ -71,28 +71,19 @@ func _def() -> RaidDef:
 	def.threat_start = 25.0
 	return def
 
-# Draft 28: the meter drains when it is quiet, never below the base threat;
-# an angered horde drains at its own rate whatever you kill, then calms.
+# Draft 28: the meter can drain when it is quiet, never below the base threat.
 
 
 func _draining(start: float = 25.0) -> ThreatMeter:
 	var meter := ThreatMeter.new(start, 90.0)
 	meter.quiet_seconds = 4.0
 	meter.drain_rate = 1.0
-	meter.angered_drain_rate = 5.0
 	return meter
 
 
-func _run_for(meter: ThreatMeter, seconds: float, kill_every: float = 0.0) -> void:
-	var t: float = 0.0
-	var since_kill: float = 0.0
-	while t < seconds:
+func _run_for(meter: ThreatMeter, seconds: float) -> void:
+	for k: int in roundi(seconds * 10.0):
 		meter.tick(0.1)
-		t += 0.1
-		since_kill += 0.1
-		if kill_every > 0.0 and since_kill >= kill_every:
-			since_kill = 0.0
-			meter.add(1.0)
 
 
 func test_threat_tick_holds_until_quiet_delay_passes() -> void:
@@ -132,50 +123,62 @@ func test_threat_zero_rates_never_drain() -> void:
 	assert_float(meter.value).is_equal(45.0)
 
 
-func test_threat_angered_drains_even_while_killing() -> void:
-	var meter: ThreatMeter = _draining(85.0)
-	meter.add(10.0)
-	_run_for(meter, 1.5, 0.2)
-	assert_bool(meter.is_angered()).is_true()
-	assert_float(meter.value).is_between(87.0, 88.0)
-
-
 func test_threat_add_ignored_while_angered() -> void:
 	var meter: ThreatMeter = _draining(85.0)
 	meter.add(10.0)
 	meter.add(5.0)
 	assert_float(meter.value).is_equal(95.0)
 
+# Draft 39: an angered horde is beaten by kills, not by time; then threat is
+# locked for a cool-off, and the peak is kept for loot.
 
-func test_threat_angered_holds_below_line_until_base() -> void:
-	var meter: ThreatMeter = _draining(25.0)
-	meter.add(70.0)
-	_run_for(meter, 6.0)
-	assert_float(meter.value).is_less(90.0)
+
+func _angered() -> ThreatMeter:
+	var meter := ThreatMeter.new(40.0, 90.0)
+	meter.horde_size = 3
+	meter.cool_seconds = 5.0
+	meter.add(55.0)
+	return meter
+
+
+func test_threat_angered_never_calms_by_waiting() -> void:
+	var meter: ThreatMeter = _angered()
+	_run_for(meter, 120.0)
 	assert_bool(meter.is_angered()).is_true()
+	assert_float(meter.fraction()).is_equal(1.0)
 
 
-func test_threat_angered_calms_once_at_base() -> void:
-	var meter: ThreatMeter = _draining(85.0)
-	meter.add(10.0)
-	_run_for(meter, 2.5)
+func test_threat_angered_meter_empties_with_kills() -> void:
+	var meter: ThreatMeter = _angered()
+	assert_bool(meter.horde_kill()).is_false()
+	assert_int(meter.horde_left).is_equal(2)
+	assert_float(meter.fraction()).is_equal_approx(2.0 / 3.0, 0.001)
+
+
+func test_threat_horde_beaten_returns_to_base_and_keeps_the_peak() -> void:
+	var meter: ThreatMeter = _angered()
+	for k: int in 3:
+		meter.horde_kill()
 	assert_bool(meter.is_angered()).is_false()
 	assert_bool(meter.just_calmed).is_true()
-	assert_float(meter.value).is_equal(85.0)
+	assert_int(meter.beaten).is_equal(1)
+	assert_float(meter.value).is_equal(40.0)
+	assert_float(meter.peak).is_equal(95.0)
 
 
-func test_threat_builds_again_after_calming() -> void:
-	var meter: ThreatMeter = _draining(85.0)
+func test_threat_locked_during_cool_off_then_builds_again() -> void:
+	var meter: ThreatMeter = _angered()
+	for k: int in 3:
+		meter.horde_kill()
+	meter.add(60.0)
+	assert_float(meter.value).is_equal(40.0)
+	_run_for(meter, 5.1)
+	assert_bool(meter.is_cooling()).is_false()
 	meter.add(10.0)
-	_run_for(meter, 2.5)
-	meter.just_angered = false
-	meter.add(6.0)
-	assert_float(meter.value).is_equal(91.0)
-	assert_bool(meter.just_angered).is_true()
+	assert_float(meter.value).is_equal(50.0)
 
 
-func test_threat_angered_with_zero_rate_stays_angered() -> void:
-	var meter := ThreatMeter.new(85.0, 90.0)
-	meter.add(10.0)
-	_run_for(meter, 30.0)
-	assert_bool(meter.is_angered()).is_true()
+func test_threat_horde_kill_when_calm_does_nothing() -> void:
+	var meter := ThreatMeter.new(40.0, 90.0)
+	assert_bool(meter.horde_kill()).is_false()
+	assert_float(meter.value).is_equal(40.0)

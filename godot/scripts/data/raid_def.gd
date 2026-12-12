@@ -26,7 +26,8 @@ const SCHEMA := {
 	"hunters_at_hundred": { "type": TYPE_INT, "min": 0.0, "max": 64.0, "optional": true },
 	"threat_quiet_seconds": { "type": TYPE_FLOAT, "min": 0.0, "max": 60.0 },
 	"threat_drain_per_second": { "type": TYPE_FLOAT, "min": 0.0, "max": 20.0 },
-	"threat_angered_drain_per_second": { "type": TYPE_FLOAT, "min": 0.0, "max": 20.0 },
+	"horde_size": { "type": TYPE_INT, "min": 1.0, "max": 5000.0 },
+	"horde_cool_seconds": { "type": TYPE_FLOAT, "min": 0.0, "max": 300.0 },
 	"wake_chain_radius": { "type": TYPE_FLOAT, "min": 0.0, "max": 640.0 },
 	"wake_chain_delay": { "type": TYPE_FLOAT, "min": 0.0, "max": 5.0 },
 	"oxygen_seconds": { "type": TYPE_FLOAT, "min": 10.0, "max": 3600.0 },
@@ -40,7 +41,6 @@ const SCHEMA := {
 	"style_b_scale": { "type": TYPE_FLOAT, "min": 1.0, "max": 10.0 },
 	"style_a_scale": { "type": TYPE_FLOAT, "min": 1.0, "max": 10.0 },
 	"style_s_scale": { "type": TYPE_FLOAT, "min": 1.0, "max": 10.0 },
-	"style_threat_share": { "type": TYPE_FLOAT, "min": 0.0, "max": 1.0 },
 	"alarm_horde_scale": { "type": TYPE_FLOAT, "min": 0.0, "max": 4.0 },
 	"oxygen_damage_per_second": { "type": TYPE_FLOAT, "min": 0.0, "max": 100.0 },
 	"pod_seconds": { "type": TYPE_FLOAT, "min": 1.0, "max": 60.0 },
@@ -92,11 +92,13 @@ var hunter_max_distance: float = 900.0
 var hunters_at_zero: int = 4
 var hunters_at_hundred: int = 12
 ## Draft 28: seconds with no threat added before the meter drains, and the
-## drain per second then; an angered horde drains at its own rate whatever
-## you kill and calms back at the hulk's base threat. 0 = no draining.
+## drain per second then, never below the base threat. 0 = no draining.
 var threat_quiet_seconds: float = 4.0
 var threat_drain_per_second: float = 0.0
-var threat_angered_drain_per_second: float = 0.0
+## Draft 39: an angered horde is this many enemies, beaten by this many
+## kills; then threat is locked at the hulk's base for the cool-off.
+var horde_size: int = 250
+var horde_cool_seconds: float = 20.0
 ## Draft 28: an enemy that wakes wakes the sleepers within this radius
 ## (pixels) after the delay, so a fight spreads to the rooms round it. 0 = off.
 var wake_chain_radius: float = 0.0
@@ -108,8 +110,8 @@ var oxygen_low_fraction: float = 0.25
 var oxygen_per_nest: float = 20.0
 ## Draft 37, the style rank (StyleMeter): a kill keeps the chain alive this
 ## long; kills in the chain to reach each rank, and what B, A and S multiply
-## each kill's bits and item chance by (C is x1). Threat takes only
-## `style_threat_share` of the bonus (Draft 38: the full bonus was too hard).
+## each kill's bits and item chance by (C is x1). Style never adds
+## threat (Draft 39).
 var style_seconds: float = 3.0
 var style_c_kills: int = 3
 var style_b_kills: int = 10
@@ -118,7 +120,6 @@ var style_s_kills: int = 50
 var style_b_scale: float = 1.5
 var style_a_scale: float = 2.0
 var style_s_scale: float = 3.0
-var style_threat_share: float = 0.5
 ## Draft 37: a pod alarm alerts the horde. It pours in at this share of the
 ## angered rate while the alarm sounds. 0 = off.
 var alarm_horde_scale: float = 0.2

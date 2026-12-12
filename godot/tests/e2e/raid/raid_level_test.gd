@@ -352,21 +352,43 @@ func test_raid_level_gunfire_wakes_sleeper_past_agro_range() -> void:
 	assert_int(_level.swarm.awake[far]).is_equal(1)
 
 
-## Draft 28: an angered horde drains back to base threat, then calms: the
-## cue plays, the banner and vignette go and the horde stops coming.
-func test_raid_level_angered_horde_calms_at_base_threat() -> void:
+## Draft 39: killing the horde's number beats it: the cue plays, the banner
+## and vignette go, the horde stops and threat is locked at the base.
+func test_raid_level_horde_beaten_by_kills_then_cools_off() -> void:
 	await _start([])
+	_level.raid_def.horde_size = 3
+	await _ticks(1)
 	_level.run.threat.value = _level.raid_def.threat_angered - 0.01
 	_level.swarm.damage(_level.spawn_enemy(_level.player.position + Vector2(200, 0)), 9999.0)
 	await _ticks(2)
-	assert_bool(_level.hud().banner_visible()).is_true()
-	_level.run.threat.value = _level.run.threat.floor_value + 0.5
-	await _ticks(30)
+	await _frames(2)
+	assert_str(_level.hud().banner_text()).is_equal("HORDE ANGERED  3")
+	assert_str(_level.hud().threat_label()).is_equal("HORDE")
+	for k: int in 3:
+		_level.swarm.damage(_level.spawn_enemy(_level.player.position + Vector2(200, 0)), 9999.0)
+		await _ticks(2)
+	await _frames(2)
 	assert_array(_cues).contains([&"horde_calmed"])
-	assert_bool(_level.run.threat.is_angered()).is_false()
 	assert_bool(_level.hud().banner_visible()).is_false()
 	assert_bool(_level.hud().vignette_active()).is_false()
+	assert_str(_level.hud().message_text()).is_equal("HORDE BEATEN")
+	assert_str(_level.hud().threat_label()).starts_with("CALM")
+	assert_float(_level.run.threat.value).is_equal(_level.run.threat.floor_value)
 	assert_int(_level.run.horde_due(5.0)).is_equal(0)
+
+
+func test_raid_level_horde_enemies_are_marked_and_add_no_threat() -> void:
+	await _start([])
+	_level.player.position = _level.layout.pods[0]
+	var before: int = _level.swarm.count
+	await _ticks(60)
+	assert_int(_level.swarm.count).is_greater(before)
+	var last: int = _level.swarm.count - 1
+	assert_int(_level.swarm.horde_born[last]).is_equal(1)
+	var threat: float = _level.run.threat.value
+	_level.swarm.damage(last, 9999.0)
+	await _ticks(2)
+	assert_float(_level.run.threat.value).is_equal(threat)
 
 
 ## Draft 29: a hit flashes the screen red, drops the bar and holds the lost
@@ -404,25 +426,23 @@ func test_raid_level_healthy_player_has_no_low_health_warning() -> void:
 	assert_array(_cues).not_contains([&"low_health_heartbeat"])
 
 
-## Draft 29: the thermometer stays red while the angered horde drains below
-## the line, and the horde never takes the awake swarm past its cap.
-func test_raid_level_gauge_stays_red_until_horde_calms() -> void:
+## Draft 39: the thermometer is red for the whole angered wave, however
+## little of it is left.
+func test_raid_level_gauge_stays_red_until_horde_is_beaten() -> void:
 	await _start([])
 	_level.run.threat.value = _level.raid_def.threat_angered - 0.01
 	_level.swarm.damage(_level.spawn_enemy(_level.player.position + Vector2(200, 0)), 9999.0)
 	await _ticks(2)
-	var floor_value: float = _level.run.threat.floor_value
-	_level.run.threat.value = (floor_value + _level.raid_def.threat_angered) * 0.5
-	await _ticks(2)
+	_level.run.threat.horde_left = 2
 	await _frames(2)
-	assert_bool(_level.run.threat.is_angered()).is_true()
 	assert_bool(_level.hud().threat_colour() == RaidPalette.VIGNETTE).is_true()
-	_level.run.threat.value = _level.run.threat.floor_value
-	await _ticks(4)
+	_level.run.threat.horde_kill()
+	_level.run.threat.horde_kill()
 	await _frames(2)
 	assert_bool(_level.hud().threat_colour() == RaidPalette.VIGNETTE).is_false()
 
 
+## Draft 29: the horde never takes the awake swarm past its cap.
 func test_raid_level_horde_fills_to_awake_cap_only() -> void:
 	await _start([])
 	_level.raid_def.horde_max_awake = 12

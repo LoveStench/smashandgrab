@@ -499,3 +499,22 @@ func test_raid_level_style_and_oxygen_screenshots_saved() -> void:
 			path,
 		)
 		assert_bool(FileAccess.file_exists(path)).is_true()
+
+
+## Draft 39: just after a horde is beaten (meter blue, CALM, peak notch).
+func test_raid_level_cool_off_screenshot_saved() -> void:
+	var path: String = _out("raid_level_cool_off_1080p.png")
+	await _capture(
+		SIZES["1080p"],
+		_level(
+			func(level: RaidLevel) -> void:
+				level.player.position = RoomGrid.cell_center(Vector2i(28, 26))
+				level.run.threat.add(70.0)
+				_play_ahead(level, 60)
+				while level.run.threat.is_angered():
+					level.run.threat.horde_kill()
+				_play_ahead(level, 5),
+		),
+		path,
+	)
+	assert_bool(FileAccess.file_exists(path)).is_true()

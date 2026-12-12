@@ -791,7 +791,7 @@ func _screen_rect() -> Rect2:
 func _spawn_horde(delta: float) -> void:
 	var due: int = run.horde_due(delta, swarm.awake_count())
 	if due > 0:
-		_spawn_mixed(due, HORDE_MIX)
+		run.horde_sent(_spawn_mixed(due, HORDE_MIX, true))
 
 
 func _top_up_debug() -> void:
@@ -800,15 +800,22 @@ func _top_up_debug() -> void:
 		_spawn_mixed(mini(debug_population - awake_now, SPAWNS_PER_TICK), DEBUG_MIX)
 
 
-## Spawns awake enemies off screen inside the field box, drawn from `mix`.
-func _spawn_mixed(amount: int, mix: Array[String]) -> void:
+## Spawns awake enemies off screen inside the field box, drawn from `mix`,
+## marked as the horde's if `horde_born`. Returns how many found a place.
+func _spawn_mixed(amount: int, mix: Array[String], horde_born: bool = false) -> int:
 	var screen: Rect2i = _screen_cells()
+	var placed: int = 0
 	for k: int in amount:
 		var at: Vector2 = run.horde.pick_cell(grid, fields.ground, screen)
 		if at == Vector2.INF:
 			continue
-		swarm.spawn(at, _type_of[mix[_rng.randi_range(0, mix.size() - 1)]], true)
+		var i: int = swarm.spawn(at, _type_of[mix[_rng.randi_range(0, mix.size() - 1)]], true)
+		if i < 0:
+			break
+		swarm.horde_born[i] = 1 if horde_born else 0
+		placed += 1
 	swarm.reindex()
+	return placed
 
 
 func _emit_combat_cues() -> void:
@@ -820,15 +827,16 @@ func _emit_combat_cues() -> void:
 		var at: Vector2 = swarm.deaths[k]
 		var direction: Vector2 = swarm.death_directions[k]
 		var def: EnemyDef = swarm.def_of_type(swarm.death_types[k])
-		_air_gained(run.on_kill(def), at)
+		_air_gained(run.on_kill(def, swarm.death_horde[k] == 1), at)
 		CueBus.play(&"enemy_death", at, direction)
 		CueBus.play(&"gore_splat", at, direction)
 		gore.burst(at, direction, def.gibs, swarm.death_types[k], droplets)
-		loot.drop_from(def.loot, at, run.threat.value, run.style.scale())
+		loot.drop_from(def.loot, at, run.threat.peak, run.style.scale())
 	projectiles.clear_hits()
 	swarm.deaths.clear()
 	swarm.death_directions.clear()
 	swarm.death_types.clear()
+	swarm.death_horde.clear()
 
 
 ## Air from a nest (Draft 37): the cue and the callout.
@@ -930,7 +938,7 @@ func _open_containers() -> void:
 		var i: int = containers.broken[k]
 		var def: ContainerDef = containers.def_of(i)
 		var at: Vector2 = containers.centre(i)
-		loot.drop_from(def.loot, at, run.threat.value)
+		loot.drop_from(def.loot, at, run.threat.peak)
 		gore.debris(at, containers.broken_directions[k], def.debris, _debris_source(i))
 	containers.clear_events()
 
@@ -976,7 +984,8 @@ func _emit_raid_cues() -> void:
 	if run.threat.just_calmed:
 		run.threat.just_calmed = false
 		CueBus.play(&"horde_calmed", player.position)
-	_hud.set_angered(run.horde_out(), run.threat.is_angered())
+		_hud.show_message("HORDE BEATEN", 2.5)
+	_hud.set_angered(run.horde_out(), run.threat.horde_left if run.threat.is_angered() else 0)
 	_emit_oxygen_cues(run.oxygen)
 	if run.style.just_reached != StyleMeter.NONE:
 		CueBus.play(STYLE_CUES[run.style.just_reached], player.position)
@@ -1026,12 +1035,7 @@ func _vending_in_reach() -> int:
 
 func _update_hud() -> void:
 	_hud.set_kit(consumables.stims, consumables.grenades)
-	_hud.set_threat(
-		run.threat.value,
-		raid_def.threat_warning,
-		raid_def.threat_angered,
-		run.threat.is_angered(),
-	)
+	_hud.set_threat(run.threat)
 	_hud.set_oxygen(run.oxygen.seconds_left, run.oxygen.is_low(), run.oxygen.fraction())
 	_hud.set_style(run.style)
 	_hud.set_pod(-1.0 if _ended else run.pods.seconds_left())

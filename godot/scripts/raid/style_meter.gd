@@ -3,7 +3,7 @@ extends RefCounted
 ## The style rank (DESIGN §5, Draft 37): the reward for fighting fast. Each
 ## kill keeps a chain alive for `style_seconds`; longer chains rank up from C
 ## through B and A to S. The rank's scale multiplies the bits and item
-## chance of every kill, and its threat by a share of that. The chain breaks when its time runs out.
+## chance of every kill, never its threat (Draft 39). The chain breaks when its time runs out.
 
 const RANKS: Array[String] = ["C", "B", "A", "S"]
 const NONE := -1
@@ -71,11 +71,6 @@ func scale() -> float:
 		1:
 			return def.style_b_scale
 	return 1.0
-
-
-## What the rank multiplies each kill's threat by: part of the bonus.
-func threat_scale() -> float:
-	return 1.0 + (scale() - 1.0) * def.style_threat_share
 
 
 ## Share of the chain's time left (0-1).

@@ -1,6 +1,6 @@
 class_name HordeSpawner
 extends RefCounted
-## Horde angered: continuous spawns that ramp up (the rate doubles every ramp
+## Horde angered: a wave of horde_size enemies, spawned on a rate that ramps up (the rate doubles every ramp
 ## period, up to a cap). Spawn cells are off screen but inside the flow
 ## field's box, on walkable floor with a route to the player, so the horde
 ## arrives on the field rather than wandering.
@@ -9,6 +9,8 @@ const TRIES_PER_SPAWN := 12
 const SCREEN_MARGIN := 2 ## Cells beyond the visible screen.
 
 var elapsed: float = 0.0
+## Enemies of the angered wave spawned so far.
+var sent: int = 0
 var _def: RaidDef
 var _owed: float = 0.0
 var _rng := RandomNumberGenerator.new()
@@ -22,6 +24,7 @@ func _init(raid_def: RaidDef, rng_seed: int) -> void:
 ## Back to the start of the ramp (the horde calmed).
 func reset() -> void:
 	elapsed = 0.0
+	sent = 0
 	_owed = 0.0
 
 
