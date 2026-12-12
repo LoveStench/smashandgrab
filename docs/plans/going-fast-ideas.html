@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Going fast: ideas to pick from</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f1ec,#141519);--panel:light-dark(#ffffff,#1c1e24);--ink:light-dark(#17181c,#ebe7de);--mute:light-dark(#585a62,#a29e95);--line:light-dark(#d8d6ce,#30333c);--rec:light-dark(#08775d,#35d6a9);--ask:light-dark(#b3124f,#ff6b9a);--soft:light-dark(#e8e7e1,#22252c)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Saira Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:10px}h3{font-size:20px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:74ch}
+ul{margin:0 0 12px;padding-left:20px;max-width:74ch}li{margin-bottom:4px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.hero{background:#101116;color:#ebe7de}
+.hero .lede{font-size:18px;max-width:72ch;color:#cfcac0;margin-top:12px}.hero .lede b{color:#fff}
+.small{font-size:13px;color:var(--mute)}.hero .small{color:#a29e95}
+.chip{display:inline-block;font-size:13px;padding:1px 8px;border-radius:99px;border:1px solid currentColor;white-space:nowrap;vertical-align:middle}
+.ask{color:var(--ask)}.rec{color:var(--rec)}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px);display:flex;gap:6px 18px;flex-wrap:wrap;font-size:15px}
+.nav a{color:var(--ink);text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}
+.nav a:hover,.nav a:focus-visible{border-color:var(--rec)}
+@media(max-width:900px){.nav{position:static}}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+code{font:500 14px "IBM Plex Mono",monospace}
+.dec{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px;margin:0 0 14px}
+.dec legend{padding:0 4px;font-weight:600}.dec .why{color:var(--mute);font-size:15px}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opt{position:relative;display:block;border:1px solid var(--line);border-radius:6px;padding:12px 12px 12px 40px;cursor:pointer;min-height:44px;background:var(--bg)}
+.opt input{position:absolute;left:13px;top:15px;width:18px;height:18px;accent-color:var(--rec)}
+.opt:has(input:checked){border-color:var(--rec);box-shadow:inset 0 0 0 1px var(--rec)}
+.opt:has(input:focus-visible){outline:2px solid var(--rec);outline-offset:2px}
+.opt b{display:block}.opt span{font-size:14px;color:var(--mute)}
+.note{display:block;width:100%;margin-top:8px;font:14px "IBM Plex Sans",sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+button{font:600 15px "IBM Plex Sans",sans-serif;min-height:40px;padding:0 16px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.big{border-color:var(--rec);background:var(--rec);color:var(--bg)}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px;overflow-x:auto;font-size:13px;white-space:pre}
+pre.ans{white-space:pre-wrap}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--line);max-width:none}
+.steps li::before{counter-increment:s;content:counter(s);font:700 26px "Saira Condensed",sans-serif;color:var(--mute);grid-row:span 3}
+.steps .meta{font-size:14px;color:var(--mute)}.steps .perf{color:var(--ask);font-weight:600;font-size:14px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}
+
+.time{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;margin:16px 0}
+.row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center;margin:10px 0;font-size:14px}
+.track{display:flex;height:30px;border-radius:4px;overflow:hidden;background:var(--soft);font-size:13px;font-weight:600}
+.track i{font-style:normal;display:flex;align-items:center;padding:0 8px;white-space:nowrap;overflow:hidden}
+.used{background:var(--rec);color:var(--bg)}
+@media(max-width:600px){.row{grid-template-columns:1fr;gap:4px}}
+</style>
+</head>
+<body>
+<header class="band hero"><div class="wrap">
+<h1>Make going fast the greedy choice</h1>
+<p class="lede">The quiet drain on threat is off, as you asked. <b>That alone won't make threat climb much faster</b>, because in your logged raids you were nearly always fighting. These are the extra changes I'd bring to the table. Nothing here is built.</p>
+</div></header>
+
+<section class="band"><div class="wrap">
+<h2>What your raids show</h2>
+<p>From the 16 raids of 30 s or more on real hulks in this PC's run log (all from 11 December, before today's changes). It is a small sample, and the exported game doesn't log.</p>
+<div class="time">
+<div class="row"><div>Oxygen, 6:00</div><div class="track"><i class="used" style="width:31%">1:52 played</i><i>never used</i></div></div>
+<div class="row"><div>Threat to the 90% line, from 45%</div><div class="track"><i class="used" style="width:57%">about 3:25 at 13 points a minute</i></div></div>
+</div>
+<ul>
+<li><b>Oxygen never pushed you.</b> The closest raid still had 2:31 left.</li>
+<li><b>Threat is slow.</b> A typical raid gained 24 points, and 1 of the 16 angered the horde.</li>
+<li><b>Ammo was a bigger clock than either.</b> 7 of the 16 ended with fewer than 10 rounds. Now that you carry more, something else has to do the hurrying.</li>
+</ul>
+<p><b>The trap to avoid:</b> loot gets better as threat rises. If threat climbed by itself over time, standing still would pay. So threat should come from what you do, and time should only ever cost you.</p>
+</div></section>
+
+<section class="band" style="background:var(--soft)"><div class="wrap">
+<h2>Pick what you want</h2>
+<p>My recommendation is G1, G2 and G3 together: a faster base rate, a reward for tempo and a clock that matters. The rest are set to "not now". Change any of them, then copy your answers back to me.</p>
+<div id="decs"></div>
+<h3>Your answers</h3>
+<p><button class="big" id="copy" type="button">Copy answers</button> <span id="copied" class="small" role="status"></span></p>
+<pre class="ans" id="out"></pre>
+</div></section>
+
+<script>
+const decs=[
+{id:'G1',q:'Threat per kill',why:'Every kill counts for half its listed threat today (threat_kill_scale 0.5). This is one number, so it is the cheapest thing to try.',o:[
+ ['Raise it from 0.5 to 0.8','About 21 points a minute: 45% reaches the 90% line in a bit over 2 minutes. Recommended.'],
+ ['Raise it to 1.0','About 26 a minute, so a 63% hulk angers in roughly a minute. Frantic.'],
+ ['Leave it at 0.5','See how it feels with only the drain removed.']]},
+{id:'G2',q:'Kill chain',why:'The direct reward for tempo. Each kill keeps a chain alive for 3 seconds. Longer chains multiply the bits and threat from each kill, and the chain breaks when you stop.',o:[
+ ['Build it: x1.5 at 10 kills, x2 at 25, x3 at 50','More bits now and better loot sooner, with a counter by the threat meter and a rising cue. Recommended.'],
+ ['Build it for bits only','Pays speed without also making the raid more dangerous.'],
+ ['Not now','']]},
+{id:'G3',q:'Oxygen',why:'The clock exists but never bites. Shorter air makes slow play cost something without rewarding a wait.',o:[
+ ['Cut 6:00 to 3:30, and destroying a nest gives +20 s','Air is bought by attacking, so fast, aggressive raids can still run long. Recommended.'],
+ ['Cut 6:00 to 4:00, nothing gives it back','Simplest. The +20 s oxygen buff from the entry becomes much more valuable.'],
+ ['Leave it at 6:00','']]},
+{id:'G4',q:'Fresh loot',why:'A race at the start: things are worth more if you get to them quickly.',o:[
+ ['Not now','Good, but it needs a clear on-screen tell, and G2 may be enough. Try that first.'],
+ ['Containers opened in the first 60 s roll one rarity tier better','A strong opening sprint. Risk: the rest of the raid feels like leftovers.'],
+ ['One marked cache per hulk that locks itself after 60 s','A single, readable dash with a big payoff. Needs level generation work.']]},
+{id:'G5',q:'Fast extraction bonus',why:'Turn leftover oxygen into bits at the pod.',o:[
+ ['Not now','Paid flat, this rewards landing and leaving at once.'],
+ ['Pay it, scaled by the threat you added','Only a short raid that went hard pays well. Fits best once G3 is in.']]},
+{id:'G6',q:'Dawdling brings hunters',why:'After 6 quiet seconds, the hulk already sends 4 to 12 off-screen enemies at you.',o:[
+ ['Leave it','It already works, and more pressure is a punishment rather than a reason to hurry.'],
+ ['Cut the quiet time to 3 s','Almost no breathing room between fights. One number.']]},
+{id:'G7',q:'After the horde is angered',why:'I only removed the quiet drain. An angered horde still drains threat back to the hulk\'s base and then calms, so surviving it resets your loot quality.',o:[
+ ['Keep it as it is','The onslaught stays survivable, which you asked for after Stage 4. Recommended.'],
+ ['Calm at 60% instead of the base','You keep some of the threat you earned, and the next onslaught comes sooner.'],
+ ['Never calm','Anger means get out now. Back to the original sudden death.']]}
+];
+const answers={},notes={},box=document.getElementById('decs'),out=document.getElementById('out');
+for(const d of decs){answers[d.id]=d.o[0][0];notes[d.id]='';
+ const f=document.createElement('fieldset');f.className='dec';
+ f.innerHTML=`<legend>${d.id} ${d.q}</legend><div class="why">${d.why}</div><div class="opts">${d.o.map((o,i)=>`<label class="opt"><input type="radio" name="${d.id}" value="${o[0]}" ${i===0?'checked':''}><b>${o[0]}</b><span>${o[1]}</span></label>`).join('')}</div><input class="note" type="text" placeholder="Note (optional)" aria-label="Note for ${d.id}">`;
+ f.addEventListener('change',e=>{if(e.target.type==='radio'){answers[d.id]=e.target.value;write()}});
+ f.querySelector('.note').addEventListener('input',e=>{notes[d.id]=e.target.value;write()});
+ box.appendChild(f)}
+function write(){out.textContent='Going fast answers:\n'+decs.map(d=>`${d.id} ${d.q}: ${answers[d.id]}${notes[d.id]?' (note: '+notes[d.id]+')':''}`).join('\n')}
+write();
+document.getElementById('copy').addEventListener('click',async()=>{const c=document.getElementById('copied');try{await navigator.clipboard.writeText(out.textContent);c.textContent='Copied'}catch(e){c.textContent='Select the text below and copy it'}});
+</script>
+</body>
+</html>

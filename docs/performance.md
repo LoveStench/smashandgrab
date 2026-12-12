@@ -71,6 +71,8 @@ In the raid probe 43% of enemy steps are off screen (outside the screen plus 64 
 
 **Ground loot probe, rerun** (2026-12-12, dev PC, Ryzen 7 5800X3D, idle, throttled): loot and pixels are back in budget (p95 0.57 / 0.62 ms), so the 12-11 numbers were the PC that evening. In the full probe run the whole frame was over (sim p95 6.24, CPU 9.11; every other probe passed). On its own, alternated with tag `stage-04` for three rounds: now sim 5.75, 6.00, 5.84 / CPU 7.54, 7.83, 7.76; `stage-04` 5.88, 5.82, 5.79 / 7.57, 7.62, 7.77. No regression, but almost no headroom: `sim_swarm` is about 2.9 of the 4.3 ms average.
 
+**Stage 5 and 6 playtest fixes** (2026-12-12, dev PC, throttled): the first full run failed six suites, untouched code included (flow field 2.16, save write 11.05), with Steam using about 1.7 cores. Alternated with `main` for three rounds the two match (round 3: raid sim 5.29 main, 5.31 branch; ground loot CPU 7.36, 7.87; swarm CPU 6.14, 6.19). The full rerun passes: raid level 5.28 / 6.97, ground loot 5.83 / 7.44, swarm 5.00 / 6.17, flow field 1.41. The entry at threat 100 now peaks at 311 bullets (was 192) for 0.47 ms of 8.
+
 **Flow field probe, left for Stage 4** (close plan D3, 2026-12-10): on this dev PC the bounded rebuild measures 1.47-1.84 ms against its 1.5 ms budget, in code Stage 3 never touched (2026-12-08 runs were 0.63-1.06). Stage 4 (procgen) rebuilds the field code for real levels, so it is looked at there rather than patched now.
 
 **Stage 3 close run** (2026-12-10): the first full run was taken with another game running (about 45% CPU load) and every probe, the untouched swarm included, came in at about double; those numbers are not recorded. The fair run is in `docs/NEXT.md` once taken on an idle PC.

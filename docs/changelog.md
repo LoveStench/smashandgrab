@@ -2,6 +2,11 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
+## Stage 5 and 6 playtest fixes (2026-12-12, not signed off; `fix/stage-06-second-playtest`, Draft 36)
+- Entry: threat density curve plus `min_threat` and `fixed` waves; quick-cut sequence (about 7 s of visuals down to about 2.3 s) with a punch-in on each cut and shorter sounds; buff stacks as three symbols per slot; the shmup is 20 s (its own commit, on trial).
+- Raid: one punch opens any container (`container_damage`); ammo cap and start 500, boxes +90, free ration 200, freebie 250; quiet threat drain off; the RPG is a quad launcher (`volley`, `volley_pause` on any weapon).
+- Data schema supports true/false fields. Ideas for rewarding speed: `docs/plans/going-fast-ideas.html`.
+
 ## Stage 6: the entry (merged 2026-12-12, not signed off; `stage/06-entry`, built on Stage 5 and its playtest feedback)
 - Plan `docs/plans/stage-06-plan.html` (answers D1-D10 in Draft 34, all as recommended; bombs renamed Defence Pulses).
 - Data: `data/entry.json` (timings, ship, weapons, pulses, slots, caps, threat boost), four void-adapted foes in `data/entry_foes/` drawn from the raid atlases, 15 waves in `data/entry_waves.json` with carriers, six buffs in `data/buffs/`; all linted.

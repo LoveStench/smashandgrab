@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 ## Project
-Working title TBD: a single-player 2D extraction game. Launch at a ruined capital ship (space hulk) through a ~30 second DoDonPachi-style bullet-hell entry, smash into the hull, then fight a swarm in a top-down twin-stick raid, hoover up loot automatically and extract through an escape pod before the oxygen runs out, then sort what fits the pod and stash. Smash and grab: everything is quick. Threat rises as you kill and loot quality rises with it.
+Working title TBD: a single-player 2D extraction game. Launch at a ruined capital ship (space hulk) through a ~20 second DoDonPachi-style bullet-hell entry, smash into the hull, then fight a swarm in a top-down twin-stick raid, hoover up loot automatically and extract through an escape pod before the oxygen runs out, then sort what fits the pod and stash. Smash and grab: everything is quick. Threat rises as you kill and loot quality rises with it.
 
 Design doc: `docs/DESIGN.md` is the one source of truth. Before starting a feature, read the sections it touches, plus §1 (pillars) and §10 (technology and hard-to-change decisions). If a request conflicts with it, ask before building. When a design decision changes, update that file (and its changelog) in the same task. Tags: [DECIDED], [PROPOSED], [OPEN]. Do not build on an [OPEN] item without asking.
 
@@ -104,4 +104,4 @@ A pre-commit hook (`.githooks/pre-commit`) runs GDScript Formatter on staged `.g
 - After finishing, summarise what changed, which files were touched, and the tests added.
 
 ## Status
-Design draft 35. Stages 0, 1, 2a, 2b, 3, 3b and 4 merged (tags `stage-00` to `stage-04`). Stage 5 (mothership) and Stage 6 (the entry) are merged with the full suite run (2026-12-12), but not signed off: the owner's playtest comes next, then tags `stage-05` and `stage-06`. Handover `docs/NEXT.md`; plans in `docs/plans/`. Keep this section to a few lines; milestone history goes in `docs/changelog.md`.
+Design draft 36. Stages 0, 1, 2a, 2b, 3, 3b and 4 merged (tags `stage-00` to `stage-04`). Stage 5 (mothership) and Stage 6 (the entry) are merged with the full suite run (2026-12-12), but not signed off: the owner playtested them on 2026-12-12 and the fixes are on `fix/stage-06-second-playtest` (Draft 36), waiting on a second look, then tags `stage-05` and `stage-06`. Handover `docs/NEXT.md`; plans in `docs/plans/`. Keep this section to a few lines; milestone history goes in `docs/changelog.md`.
