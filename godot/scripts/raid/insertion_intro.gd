@@ -11,12 +11,12 @@ extends Node2D
 
 const SHIP := preload("res://assets/art/entry/ship.png")
 const WRECK := preload("res://assets/art/entry/wreck.png")
-const FADE_SECONDS := 0.3
-const FLY_START := 0.1
-const CRASH_AT := 0.75
-const DEBRIS_SECONDS := 0.45
-const JUMP_START := 1.15
-const HOLD_SECONDS := 1.7
+const FADE_SECONDS := 0.1
+const FLY_START := 0.0
+const CRASH_AT := 0.2
+const DEBRIS_SECONDS := 0.3
+const JUMP_START := 0.32
+const HOLD_SECONDS := 0.6
 const FLY_DISTANCE := 460.0
 const SHIP_SCALE := 2.0
 const HOP_HEIGHT := 26.0

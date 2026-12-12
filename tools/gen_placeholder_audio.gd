@@ -183,19 +183,19 @@ func _recipes() -> Dictionary:
 		"buff_replaced": func() -> PackedFloat32Array:
 			return _concat([_square(0.06, 988, 0.04), _square(0.1, 784, 0.06)]),
 		"entry_flight": func() -> PackedFloat32Array:
-			return _whoosh(1.4, 0.2, 0.95),
+			return _whoosh(0.65, 0.3, 0.95),
 		"insertion_warning": func() -> PackedFloat32Array:
-			var beep: PackedFloat32Array = _square(0.18, 880, 0.15)
-			return _concat([beep, _silence(0.08), beep, _silence(0.08), beep]),
+			var beep: PackedFloat32Array = _square(0.1, 880, 0.1)
+			return _concat([beep, _silence(0.05), beep, _silence(0.05), beep]),
 		"hull_impact": func() -> PackedFloat32Array:
 			return _mix(
-				_mix(_noise(1.4, 0.5, 0.5), _sweep(1.4, 70, 20, 0.6)),
-				_delay(_noise(0.6, 0.2, 0.95), 0.02),
+				_mix(_noise(0.6, 0.18, 0.5), _sweep(0.6, 90, 25, 0.25)),
+				_delay(_noise(0.3, 0.08, 0.95), 0.01),
 			),
 		"insertion_crash": func() -> PackedFloat32Array:
 			return _mix(
-				_mix(_noise(0.9, 0.3, 0.35), _sweep(0.9, 160, 35, 0.35)),
-				_delay(_noise(0.4, 0.12, 0.9), 0.05),
+				_mix(_noise(0.5, 0.14, 0.35), _sweep(0.5, 160, 35, 0.18)),
+				_delay(_noise(0.25, 0.07, 0.9), 0.02),
 			),
 		"insertion_land": func() -> PackedFloat32Array:
 			return _mix(_sweep(0.18, 110, 50, 0.07), _noise(0.06, 0.02, 0.6)),

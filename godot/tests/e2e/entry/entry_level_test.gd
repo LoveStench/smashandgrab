@@ -214,3 +214,28 @@ func _spawn(x: float) -> EntrySpawn:
 	spawn.stop_y = 0.25
 	spawn.hold = 10.0
 	return spawn
+
+
+## Owner playtest (Draft 36): each buff shows its stacks as filled symbols out
+## of the maximum.
+func test_entry_buff_panel_fills_one_symbol_per_stack() -> void:
+	await _open(30.0)
+	await _to_shmup()
+	assert_array(_entry.hud().filled_pips()).is_equal([0, 0, 0])
+	for id: String in ["damage_up", "damage_up", "magnet_up"]:
+		_entry.run.buffs.add(id)
+	assert_array(_entry.hud().filled_pips()).is_equal([2, 1, 0])
+
+
+## Owner playtest (Draft 36): every cut lands zoomed in and snaps back, but
+## never while you are dodging.
+func test_entry_cuts_punch_in_but_not_in_the_shmup() -> void:
+	await _open(30.0)
+	_entry.sequence.phase = EntrySequence.Phase.IMPACT
+	_entry.sequence.time_in = 0.0
+	assert_float(_entry.punch_zoom()).is_equal_approx(EntryLevel.PUNCH_ZOOM, 0.0001)
+	_entry.sequence.time_in = EntryLevel.PUNCH_SECONDS
+	assert_float(_entry.punch_zoom()).is_equal(0.0)
+	_entry.sequence.phase = EntrySequence.Phase.SHMUP
+	_entry.sequence.time_in = 0.0
+	assert_float(_entry.punch_zoom()).is_equal(0.0)

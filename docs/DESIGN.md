@@ -1,6 +1,6 @@
 # DESIGN.md (working title: TBD)
 
-Draft 35. Single source of truth for the design. Tags: [DECIDED] (owner said so), [PROPOSED] (Claude's lean, not yet approved), [OPEN] (unanswered; do not build on it).
+Draft 36. Single source of truth for the design. Tags: [DECIDED] (owner said so), [PROPOSED] (Claude's lean, not yet approved), [OPEN] (unanswered; do not build on it).
 
 ## 1. Pillars
 1. **Smash and grab.** Everything is quick. [DECIDED]
@@ -38,6 +38,10 @@ Draft 35. Single source of truth for the design. Tags: [DECIDED] (owner said so)
   - **D9 Controls:** holding the **laser slows you to half speed**. **Esc pauses** with the raid's pause menu; its bottom button is **GO IN NOW**, which goes straight to the raid with the buffs you have (no confirm, and it does not count as a finished entry).
   - **D10 Drops:** entry kills drop **power-ups only** (set enemies, the "carriers", always drop one; others by chance); **bits stay a raid thing**.
   - [DECIDED, owner early playtest, Draft 35] The **starfield stays as fast as the flight** through the shmup (the same streaks at the same speed, kept to the field). Foes **die quicker** (health cut about 40%: drifter 11, gullet 27, spore pod 42, brood-mother 540). When the clock runs out, a **closing blast** (a Defence Pulse ring from the ship, not spending one) bursts every foe still on screen; they **drop nothing**. In the raid you **see the ship crash in**: it streaks in from beyond the dock wall and crashes (cue `insertion_crash`, a full shake, debris), lies there as the wreck, and your character jumps out of it (about 1.7 s; cue `insertion_land` on landing).
+  - [DECIDED, owner playtest, Draft 36] **The entry is thematic more than hard:** the player should feel they succeeded at a thin slice of a shmup, so it stays forgiving. The mid-threat feel is right and is the reference (about threat 45).
+  - [DECIDED, owner playtest, Draft 36; numbers PROPOSED] **Threat must be felt** (27% and 69% played the same; replaces D6's one scale). **Density** (foes per wave, how often they fire, power-up chance) runs 0.7x at 0%, 1.32x at 45% (as playtested) and 2.2x at 100%; bullet speed keeps its gentle rise. Waves marked `min_threat` (55, 75) only come at high threat; the brood-mother always comes alone (`fixed`).
+  - [DECIDED, owner playtest, Draft 36] **Everything round the shmup is quick cuts** (reference: the getting-dressed montage in Shaun of the Dead): each beat is a hard cut that lands zoomed in and snaps back, with its own short sound. Flash 0.1 s, flight 0.6, warning 0.5, rush 0.25, impact 0.2, then the dock landing 0.6 (crash at 0.2, jump at 0.32): about 2.3 s in all, was 7. Replaces the timings in D8 and Draft 35.
+  - [DECIDED, owner playtest, Draft 36] **Buff stacks show as symbols:** each slot on the panel is a row of three diamonds, filled per stack and outlined up to the maximum.
 - [DECIDED, Draft 34] A data-driven timeline of waves and bullet patterns (`aimed`, `fan`, `ring`, `spiral`). Bullets are pooled in packed arrays (cap 1,500), drawn in one MultiMesh, with circle hit checks; budget set by the entry perf probe (`docs/performance.md`).
 - [OPEN] How buffs are tagged to match loadouts (see 9), and found-in-raid buffs.
 
@@ -197,6 +201,7 @@ Draft 35. Single source of truth for the design. Tags: [DECIDED] (owner said so)
 - Consumable caps; bulkhead HP and bash timings; mod slots and tags for buff matching (the starter buff list is set in §3 D3, Draft 34); found-in-raid buffs; palette and lighting.
 
 ## Changelog
+- Draft 36, Stage 5 and 6 playtest (2026-12-12): the entry's threat is felt (density curve, high-threat waves), quick-cut visuals and buff stack symbols (§3); one punch opens containers and every gun gets more ammo (§4); the quiet threat drain is off for now (§5); the RPG is a quad launcher (§9).
 - Draft 35, Stage 6 early playtest (2026-12-11): the shmup starfield stays fast; entry foes die quicker; a closing blast clears the foes left at the end with no drops; the raid shows the ship crashing into the dock wall and the character jumping out (§3).
 - Draft 34, Stage 6 plan (2026-12-11): the entry's ten calls D1-D10 (§3): a 405x540 column with side panels; the hulk's creatures adapted to the void; six whole-raid buffs; 3 slots, stacking to 3, oldest replaced; a hit with no pulses loses the newest buff and you always reach the hulk; base threat scales enemies, bullet speed and power-ups (+50% at threat 70); hold Space to skip after a finished entry (no buffs; `entries_finished` in the save stats); the ~3 s smash-in and the dock landing (§2 item 4); the laser halves your speed and Esc pauses with GO IN NOW; kills drop power-ups only. "Bombs" renamed **Defence Pulses**.
 - Draft 33, Stage 5 playtest (2026-12-11): quests are available and must be accepted on COMMS before their room is placed (§7); the freebie SMG is grey and never found (§6); a fourth gun, the RPG, with exploding rockets bigger than a grenade; shotgun ammo counted in shells and RPG ammo in rockets on the HUD (§9 weapons); every item gets a flavour line on hover (§9); the gun card loses "lost on death" and the freebie note says you keep the SMG if you extract (§6).

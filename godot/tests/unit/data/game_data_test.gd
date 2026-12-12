@@ -219,8 +219,9 @@ func test_game_data_buffs_cover_the_six_starter_stats() -> void:
 
 
 func test_game_data_entry_waves_fit_inside_the_shmup() -> void:
-	var length: float = GameData.entry().shmup_seconds
-	for spawn: EntrySpawn in GameData.entry_waves().spawns(0.0, 1):
+	var def: EntryDef = GameData.entry()
+	var length: float = def.shmup_seconds
+	for spawn: EntrySpawn in GameData.entry_waves().spawns(def.density(100) - 1.0, 1, 100):
 		assert_float(spawn.at).is_less(length)
 
 
@@ -271,3 +272,28 @@ func test_game_data_full_pool_lasts_every_gun_eight_seconds() -> void:
 		assert_float(GameData.player().ammo_cap / rounds_a_second) \
 				.override_failure_message(id) \
 				.is_greater(8.0)
+
+
+## Draft 36: the fight at 69% is clearly bigger than at 27%. Counts bullets
+## fired over the whole shmup with nobody shooting back.
+func test_game_data_entry_at_69_fires_twice_the_bullets_of_27() -> void:
+	assert_int(_entry_bullets(69)).is_greater(_entry_bullets(27) * 2)
+
+
+func _entry_bullets(threat: int) -> int:
+	var run := EntryRun.new(
+		GameData.entry(),
+		GameData.entry_foes(),
+		GameData.entry_waves(),
+		GameData.buffs(),
+		threat,
+		5,
+	)
+	var fired: int = 0
+	var before: int = 0
+	while not run.finished:
+		run.ship.guard = 1.0
+		run.step(1.0 / 30.0, Vector2.ZERO, false, false)
+		fired += maxi(run.bullets.count - before, 0)
+		before = run.bullets.count
+	return fired

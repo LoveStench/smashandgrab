@@ -92,7 +92,14 @@ func add(spawn: EntrySpawn) -> bool:
 
 ## Moves every foe, fires the patterns that are due at `target` into
 ## `bullets`, and removes foes that left the field. Returns volleys fired.
-func step(delta: float, bullets: BulletField, target: Vector2, speed_scale: float) -> int:
+## `speed_scale` is for bullet speed, `fire_scale` for how often they fire.
+func step(
+	delta: float,
+	bullets: BulletField,
+	target: Vector2,
+	speed_scale: float,
+	fire_scale: float = 1.0,
+) -> int:
 	var volleys: int = 0
 	var i: int = 0
 	while i < count:
@@ -102,7 +109,7 @@ func step(delta: float, bullets: BulletField, target: Vector2, speed_scale: floa
 		if positions[i].y > field_size.y + defs[kinds[i]].radius + 8.0:
 			remove(i)
 			continue
-		if _fire_due(i, delta):
+		if _fire_due(i, delta * fire_scale):
 			BulletPatterns.fire(bullets, defs[kinds[i]], positions[i], target, ages[i], speed_scale)
 			volleys += 1
 		i += 1

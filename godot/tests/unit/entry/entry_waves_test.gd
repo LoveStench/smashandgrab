@@ -84,3 +84,31 @@ func test_entry_waves_cross_check_bad_path() -> void:
 
 func test_entry_waves_cross_check_wave_not_an_object() -> void:
 	assert_int(EntryWaves.cross_check({ "waves": [3] }, PackedStringArray()).size()).is_equal(1)
+
+
+func test_entry_waves_negative_boost_thins_waves_but_keeps_one() -> void:
+	# 4 foes at half is 2; the single foe stays.
+	assert_int(_waves().spawns(-0.5, 1).size()).is_equal(3)
+
+
+func test_entry_waves_fixed_wave_ignores_the_boost() -> void:
+	var waves: EntryWaves = EntryWaves.from_dict(
+		{
+			"waves": [
+				{ "at": 0.0, "foe": "a", "count": 1, "x": 0.5, "path": "dive", "fixed": true }
+			]
+		}
+	)
+	assert_int(waves.spawns(1.2, 1).size()).is_equal(1)
+
+
+func test_entry_waves_min_threat_wave_comes_only_at_that_threat() -> void:
+	var waves: EntryWaves = EntryWaves.from_dict(
+		{
+			"waves": [
+				{ "at": 0.0, "foe": "a", "count": 2, "x": 0.5, "path": "dive", "min_threat": 55 }
+			]
+		}
+	)
+	assert_int(waves.spawns(0.0, 1, 54).size()).is_equal(0)
+	assert_int(waves.spawns(0.0, 1, 55).size()).is_equal(2)

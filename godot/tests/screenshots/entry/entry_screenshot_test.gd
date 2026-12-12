@@ -32,7 +32,7 @@ func test_entry_sequence_screenshots_saved() -> void:
 
 
 func test_entry_raid_insertion_screenshots_saved() -> void:
-	var moments: Dictionary = { "fly_in": 0.55, "crash": 0.85, "jump_out": 1.4 }
+	var moments: Dictionary = { "fly_in": 0.14, "crash": 0.28, "jump_out": 0.46 }
 	for moment: String in moments:
 		var path: String = _out("entry_raid_insertion_%s_1080p.png" % moment)
 		await _capture(SIZES["1080p"], _insertion(moments[moment]), path)
@@ -58,13 +58,13 @@ func _hold_insertion(level: RaidLevel, seconds: float) -> void:
 ## State name -> a prepare callable taking the EntryLevel.
 func _states() -> Dictionary:
 	return {
-		"flash": _at_phase.bind(EntrySequence.Phase.FLASH, 0.12),
-		"flight": _at_phase.bind(EntrySequence.Phase.FLIGHT, 1.2),
+		"flash": _at_phase.bind(EntrySequence.Phase.FLASH, 0.04),
+		"flight": _at_phase.bind(EntrySequence.Phase.FLIGHT, 0.3),
 		"shmup": _mid_fight,
 		"pulse": _pulse,
-		"warning": _at_phase.bind(EntrySequence.Phase.WARNING, 0.6),
-		"rush": _at_phase.bind(EntrySequence.Phase.RUSH, 0.8),
-		"impact": _at_phase.bind(EntrySequence.Phase.IMPACT, 0.1),
+		"warning": _at_phase.bind(EntrySequence.Phase.WARNING, 0.3),
+		"rush": _at_phase.bind(EntrySequence.Phase.RUSH, 0.17),
+		"impact": _at_phase.bind(EntrySequence.Phase.IMPACT, 0.05),
 		"pause": _paused,
 	}
 

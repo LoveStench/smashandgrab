@@ -82,3 +82,11 @@ func test_insertion_fade_clears_before_the_crash() -> void:
 	_run_to(InsertionIntro.FADE_SECONDS)
 	assert_float(_intro.fade_alpha()).is_equal(0.0)
 	assert_bool(InsertionIntro.FADE_SECONDS < InsertionIntro.CRASH_AT).is_true()
+
+
+## Owner playtest (Draft 36): the dock landing is over in well under a second.
+func test_insertion_is_over_in_under_a_second() -> void:
+	assert_float(InsertionIntro.HOLD_SECONDS).is_less(0.75)
+	assert_float(InsertionIntro.CRASH_AT + InsertionIntro.DEBRIS_SECONDS).is_less_equal(
+		InsertionIntro.HOLD_SECONDS
+	)
