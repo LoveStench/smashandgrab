@@ -17,7 +17,7 @@ const MEASURE_FRAMES := 600
 const BUDGET_SIM_P95_MS := 6.0
 const BUDGET_CPU_P95_MS := 8.0
 const BUDGET_BULLETS_P95_MS := 2.0
-const PEAK_FROM := 19.0 ## Seconds into the shmup: the brood-mother's wave.
+const PEAK_FROM := 11.0 ## Seconds into the shmup: the brood-mother's wave.
 
 var _entry: EntryLevel
 

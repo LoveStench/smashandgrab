@@ -3,7 +3,7 @@
 	"field_height": 540,
 	"flash_seconds": 0.1,
 	"flight_seconds": 0.6,
-	"shmup_seconds": 30,
+	"shmup_seconds": 20,
 	"warning_seconds": 0.5,
 	"rush_seconds": 0.25,
 	"impact_seconds": 0.2,

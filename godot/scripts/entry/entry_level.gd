@@ -1,7 +1,7 @@
 class_name EntryLevel
 extends Node2D
 ## The entry (Stage 6, DESIGN §2-§3, Draft 34): between LAUNCH and the raid.
-## The launch flash, fast flight, about 30 s of vertical bullet hell in a 3:4
+## The launch flash, fast flight, about 20 s of vertical bullet hell in a 3:4
 ## field (D1), then the insertion and the impact (D8). Power-ups collected
 ## are raid buffs (D3-D5). WASD moves; left mouse fires the spread, right
 ## mouse the laser (half speed, D9); defence pulses go off on their own.

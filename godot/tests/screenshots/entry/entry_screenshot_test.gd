@@ -76,12 +76,12 @@ func _at_phase(entry: EntryLevel, phase: EntrySequence.Phase, seconds: float) ->
 		entry.run.stop()
 
 
-## Nineteen seconds of fighting (the brood-mother arriving), the spread
+## Thirteen seconds of fighting (the brood-mother arriving), the spread
 ## held, two buffs and one pulse spent.
 func _mid_fight(entry: EntryLevel) -> void:
 	entry.sequence.phase = EntrySequence.Phase.SHMUP
 	entry.run.ship.pulses = 99
-	for k: int in 19 * 60:
+	for k: int in 13 * 60:
 		var weave := Vector2(sin(k * 0.03), 0.0)
 		entry.run.step(TICK, weave, true, false)
 	entry.run.ship.pulses = 2

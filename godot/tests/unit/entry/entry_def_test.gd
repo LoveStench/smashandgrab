@@ -29,7 +29,7 @@ func test_entry_def_insertion_is_under_a_second() -> void:
 
 func test_entry_def_data_file_matches_the_defaults() -> void:
 	var loaded: EntryDef = GameData.entry()
-	assert_float(loaded.shmup_seconds).is_equal(30.0)
+	assert_float(loaded.shmup_seconds).is_equal(20.0)
 	assert_int(loaded.pulses).is_equal(3)
 	assert_int(loaded.buff_slots).is_equal(3)
 	assert_float(loaded.laser_speed_scale).is_equal(0.5)
