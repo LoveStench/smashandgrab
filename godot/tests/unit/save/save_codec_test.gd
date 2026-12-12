@@ -184,3 +184,35 @@ func test_save_codec_missing_entries_finished_reads_zero() -> void:
 	var data: Dictionary = SaveCodec.encode(_full())
 	data["stats"].erase("entries_finished")
 	assert_int(_codec().decode(data).entries_finished).is_equal(0)
+
+
+## Bug (owner, 2026-12-12): saves made before the fix hold shared uids; they
+## are repaired on load and nothing is lost.
+func test_codec_shared_uids_are_repaired_on_load() -> void:
+	var profile: Profile = Profile.new_game(1, PackedStringArray(), 1)
+	var kept: Array[PodSlot] = [
+		PodSlot.make(1, "shotgun", 1),
+		PodSlot.make(1, "smg", 1),
+		PodSlot.make(2, "gyro_core", 1),
+	]
+	profile.stash.store(kept)
+	profile.loadout_primary = PodSlot.make(2, "rifle", 1)
+	var back: Profile = _codec().decode(SaveCodec.encode(profile))
+	var uids: Dictionary[int, bool] = { back.loadout_primary.uid: true }
+	for slot: PodSlot in back.stash.slots:
+		uids[slot.uid] = true
+	assert_int(uids.size()).is_equal(4)
+	assert_int(back.stash.used()).is_equal(3)
+
+
+func test_codec_recycling_one_item_after_repair_keeps_the_other() -> void:
+	var profile: Profile = Profile.new_game(1, PackedStringArray(), 1)
+	var kept: Array[PodSlot] = [PodSlot.make(1, "shotgun", 1), PodSlot.make(1, "smg", 1)]
+	profile.stash.store(kept)
+	var back: Profile = _codec().decode(SaveCodec.encode(profile))
+	var sort: PodSort = PodSort.of_stash(back.stash, GameData.catalog(), GameData.pod())
+	sort.send(back.stash.slots[0].uid)
+	sort.recycle()
+	sort.remove_recycled(back.stash)
+	assert_int(back.stash.used()).is_equal(1)
+	assert_str(back.stash.slots[0].item_id).is_equal("smg")

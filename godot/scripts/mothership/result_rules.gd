@@ -22,6 +22,7 @@ static func extracted(
 		profile.loadout_primary = kit.gun
 	var refund: int = refund_of(kit, left, mothership)
 	profile.bit_pool.add(refund)
+	profile.separate_uids()
 	profile.extracted += 1
 	_end_run(profile)
 	return refund

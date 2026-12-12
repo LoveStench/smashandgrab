@@ -62,6 +62,24 @@ func take_uid() -> int:
 	return next_uid - 1
 
 
+## Gives every stack in the loadout, claims and stash its own uid: the first
+## holder of a shared one keeps it, the rest get fresh ones. A haul arrives
+## numbered from 0, and saves from before 2026-12-12 hold shared uids.
+func separate_uids() -> void:
+	var all: Array[PodSlot] = []
+	if loadout_primary != null:
+		all.append(loadout_primary)
+	all.append_array(claims)
+	all.append_array(stash.slots)
+	for held: PodSlot in all:
+		next_uid = maxi(next_uid, held.uid + 1)
+	var seen: Dictionary[int, bool] = { }
+	for held: PodSlot in all:
+		if seen.has(held.uid):
+			held.uid = take_uid()
+		seen[held.uid] = true
+
+
 ## On load: a run still flagged was lost when the game closed (§10). The
 ## loadout already left at launch, so this only clears the flag and counts
 ## it. Returns true if a run was lost (the title shows "Last run lost").

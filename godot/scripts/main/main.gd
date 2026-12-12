@@ -262,6 +262,8 @@ func _on_pod_launched(kept_slots: int, recycled_bits: int, result: RaidResult) -
 	var refund: int = 0
 	if run_kit != null:
 		refund = ResultRules.extracted(Session.profile, run_kit, result.kit_left, mothership_def)
+	else:
+		Session.profile.separate_uids()
 	var row: Dictionary = _row(result.log_row, refund)
 	run_kit = null
 	_save()

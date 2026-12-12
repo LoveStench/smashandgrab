@@ -69,6 +69,7 @@ func decode(data: Dictionary) -> Profile:
 	if not _read_quests(upgraded.get("quests", { }), profile):
 		return null
 	_read_plain(upgraded, profile)
+	profile.separate_uids()
 	return profile
 
 

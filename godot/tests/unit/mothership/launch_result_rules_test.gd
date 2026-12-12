@@ -188,3 +188,23 @@ func test_result_died_clears_the_run_section() -> void:
 	LaunchRules.launch(profile, _own(profile), _def)
 	ResultRules.died(profile)
 	assert_array([profile.run_in_progress, profile.run_gun]).is_equal([false, ""])
+
+
+## Bug (owner, 2026-12-12): each raid's haul was numbered from 0 again, so
+## picking one stash item also picked another, and recycling took both.
+func test_extract_twice_leaves_every_item_its_own_uid() -> void:
+	var profile: Profile = Profile.new_game(1, PackedStringArray(), 1)
+	for raid: int in 2:
+		var kit: RunKit = LaunchRules.launch(profile, Loadout.new(_def, _player, 0, true), _def)
+		var haul := RaidHaul.new()
+		haul.add_item("scrap_plating", 3)
+		haul.add_item("shotgun", 1)
+		var sort := PodSort.new(haul, GameData.catalog(), GameData.pod(), 60)
+		assert_bool(sort.launch(profile.stash, profile.bit_pool)).is_true()
+		ResultRules.extracted(profile, kit, _left(0, 0, 0), _def)
+	var seen: Dictionary[int, bool] = { profile.loadout_primary.uid: true }
+	for slot: PodSlot in profile.stash.slots:
+		assert_bool(seen.has(slot.uid)).override_failure_message(slot.item_id).is_false()
+		seen[slot.uid] = true
+	assert_int(seen.size()).is_equal(6)
+	assert_bool(seen.has(profile.take_uid())).is_false()
