@@ -85,9 +85,9 @@ var power_up_delay: float = 0.2
 var power_up_speed: float = 480.0
 var threat_boost_at_70: float = 0.5
 var density_median_threat: float = 45.0
-var density_at_zero: float = 0.7
-var density_at_median: float = 1.32
-var density_at_full: float = 2.2
+var density_at_zero: float = 1.0
+var density_at_median: float = 1.5
+var density_at_full: float = 2.7
 ## Hold the skip key this long to skip a repeat entry (D7, no buffs).
 var skip_hold_seconds: float = 1.0
 var bullet_cap: int = 1500

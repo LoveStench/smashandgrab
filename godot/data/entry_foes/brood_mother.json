@@ -4,13 +4,13 @@
 	"sprite": "nest",
 	"health": 540,
 	"radius": 30,
-	"speed": 45,
+	"speed": 110,
 	"pattern": "spiral",
-	"bullets": 4,
+	"bullets": 6,
 	"spread_degrees": 360,
-	"bullet_speed": 115,
-	"fire_every": 0.12,
-	"first_shot": 1.5,
+	"bullet_speed": 105,
+	"fire_every": 0.13,
+	"first_shot": 0.3,
 	"spin_degrees": 110,
 	"power_up_chance": 1.0
 }

@@ -297,3 +297,29 @@ func _entry_bullets(threat: int) -> int:
 		fired += maxi(run.bullets.count - before, 0)
 		before = run.bullets.count
 	return fired
+
+
+## Draft 37 (owner): the entry is engaging from the start, not a loading
+## screen. Even on the calmest hulk, with the player holding fire, bullets are
+## in the air within a second and the field never goes quiet for long.
+func test_game_data_entry_opens_with_a_fight_at_the_lowest_threat() -> void:
+	var run := EntryRun.new(
+		GameData.entry(),
+		GameData.entry_foes(),
+		GameData.entry_waves(),
+		GameData.buffs(),
+		0,
+		5,
+	)
+	var first_bullet: float = INF
+	var quiet: float = 0.0
+	var longest_quiet: float = 0.0
+	while not run.finished:
+		run.ship.guard = 1.0
+		run.step(1.0 / 60.0, Vector2(sin(run.clock * 2.0), 0.0), true, false)
+		if run.bullets.count > 0:
+			first_bullet = minf(first_bullet, run.clock)
+		quiet = 0.0 if run.bullets.count >= 10 else quiet + 1.0 / 60.0
+		longest_quiet = maxf(longest_quiet, quiet)
+	assert_float(first_bullet).is_less(0.75)
+	assert_float(longest_quiet).is_less(1.5)

@@ -1,6 +1,6 @@
 # DESIGN.md (working title: TBD)
 
-Draft 36. Single source of truth for the design. Tags: [DECIDED] (owner said so), [PROPOSED] (Claude's lean, not yet approved), [OPEN] (unanswered; do not build on it).
+Draft 37. Single source of truth for the design. Tags: [DECIDED] (owner said so), [PROPOSED] (Claude's lean, not yet approved), [OPEN] (unanswered; do not build on it).
 
 ## 1. Pillars
 1. **Smash and grab.** Everything is quick. [DECIDED]
@@ -43,6 +43,7 @@ Draft 36. Single source of truth for the design. Tags: [DECIDED] (owner said so)
   - [DECIDED, owner playtest, Draft 36] **Everything round the shmup is quick cuts** (reference: the getting-dressed montage in Shaun of the Dead): each beat is a hard cut that lands zoomed in and snaps back, with its own short sound. Flash 0.1 s, flight 0.6, warning 0.5, rush 0.25, impact 0.2, then the dock landing 0.6 (crash at 0.2, jump at 0.32): about 2.3 s in all, was 7. Replaces the timings in D8 and Draft 35.
   - [DECIDED, owner playtest, Draft 36] **Buff stacks show as symbols:** each slot on the panel is a row of three diamonds, filled per stack and outlined up to the maximum.
   - [DECIDED, owner playtest, Draft 36, on trial: one commit, easy to revert] **The shmup is 20 s** (was 30). Waves were cut, not squeezed, so the density is the same; the eight set power-ups all stay. Older mentions of 30 s are history.
+  - [DECIDED, owner playtest, Draft 37; numbers PROPOSED] **Engaging from the first second, never a "level 1".** The player has plenty of fallback for 20 s, so the entry pushes them. The first wave is firing within about half a second at any threat, waves overlap with no lulls, and every foe fires bigger patterns more often (drifter fans of 3, gullet fans of 7, spore pod rings of 20, brood-mother spirals of 6 arms). Bullets are a little slower, so more of them hang on screen to weave through. Density is now 1.0x at 0%, 1.5x at 45% and 2.7x at 100% (replaces Draft 36's 0.7 / 1.32 / 2.2).
 - [DECIDED, Draft 34] A data-driven timeline of waves and bullet patterns (`aimed`, `fan`, `ring`, `spiral`). Bullets are pooled in packed arrays (cap 1,500), drawn in one MultiMesh, with circle hit checks; budget set by the entry perf probe (`docs/performance.md`).
 - [OPEN] How buffs are tagged to match loadouts (see 9), and found-in-raid buffs.
 

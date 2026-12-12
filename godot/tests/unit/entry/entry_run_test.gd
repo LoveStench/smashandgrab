@@ -167,9 +167,9 @@ func test_entry_run_finished_run_ignores_steps() -> void:
 
 func test_entry_run_threat_adds_foes() -> void:
 	var waves: Array = [{ "at": 0.0, "foe": "weak", "count": 4, "x": 0.5, "path": "dive" }]
-	assert_int(_run(waves, 100).spawns_left()).is_equal(9)
-	assert_int(_run(waves, 45).spawns_left()).is_equal(5)
-	assert_int(_run(waves, 0).spawns_left()).is_equal(3)
+	assert_int(_run(waves, 100).spawns_left()).is_equal(11)
+	assert_int(_run(waves, 45).spawns_left()).is_equal(6)
+	assert_int(_run(waves, 0).spawns_left()).is_equal(4)
 
 
 func test_entry_run_same_seed_same_entry() -> void:

@@ -196,6 +196,7 @@ func test_entry_starfield_as_fast_in_the_shmup_as_in_the_flight() -> void:
 func test_entry_end_blast_clears_the_foes_left_with_a_ring() -> void:
 	await _open(30.0)
 	await _to_shmup()
+	_empty_field()
 	_entry.run.foes.add(_spawn(0.5))
 	_entry.run.foes.add(_spawn(0.3))
 	_entry.def.shmup_seconds = _entry.run.clock + 0.05
@@ -204,6 +205,14 @@ func test_entry_end_blast_clears_the_foes_left_with_a_ring() -> void:
 	assert_int(_entry.run.cleared).is_equal(2)
 	assert_array(_cues).contains([&"defence_pulse", &"entry_foe_pop"])
 	assert_int(_entry.run.ship.pulses).is_equal(_entry.def.pulses)
+
+
+## No foes or bullets and no waves to come (the fight starts at once now).
+func _empty_field() -> void:
+	_entry.run._spawns.clear()
+	_entry.run._next_spawn = 0
+	_entry.run.foes.count = 0
+	_entry.run.bullets.clear()
 
 
 func _spawn(x: float) -> EntrySpawn:

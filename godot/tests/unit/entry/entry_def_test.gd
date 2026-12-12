@@ -35,22 +35,22 @@ func test_entry_def_data_file_matches_the_defaults() -> void:
 	assert_float(loaded.laser_speed_scale).is_equal(0.5)
 
 
-## Owner playtest (Draft 36): 27% and 69% felt the same; the middle felt right.
-func test_entry_def_density_at_the_median_is_the_playtested_feel() -> void:
-	assert_float(EntryDef.new().density(45)).is_equal_approx(1.32, 0.0001)
+## Owner playtest (Draft 36): 27% and 69% felt the same.
+func test_entry_def_median_threat_fires_at_the_data_rate() -> void:
+	assert_float(EntryDef.new().density(45)).is_equal_approx(1.5, 0.0001)
 	assert_float(EntryDef.new().fire_scale(45)).is_equal_approx(1.0, 0.0001)
 
 
 func test_entry_def_density_ends_match_the_data() -> void:
-	assert_float(EntryDef.new().density(0)).is_equal_approx(0.7, 0.0001)
-	assert_float(EntryDef.new().density(100)).is_equal_approx(2.2, 0.0001)
+	assert_float(EntryDef.new().density(0)).is_equal_approx(1.0, 0.0001)
+	assert_float(EntryDef.new().density(100)).is_equal_approx(2.7, 0.0001)
 
 
 func test_entry_def_density_out_of_range_threat_is_clamped() -> void:
-	assert_float(EntryDef.new().density(-20)).is_equal_approx(0.7, 0.0001)
-	assert_float(EntryDef.new().density(140)).is_equal_approx(2.2, 0.0001)
+	assert_float(EntryDef.new().density(-20)).is_equal_approx(1.0, 0.0001)
+	assert_float(EntryDef.new().density(140)).is_equal_approx(2.7, 0.0001)
 
 
 func test_entry_def_high_threat_fires_more_often_than_low() -> void:
 	var def := EntryDef.new()
-	assert_float(def.fire_scale(69)).is_greater(def.fire_scale(27) * 1.4)
+	assert_float(def.fire_scale(69)).is_greater(def.fire_scale(27) * 1.3)
