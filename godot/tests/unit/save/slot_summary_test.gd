@@ -49,8 +49,10 @@ func test_slot_summary_empty_offers_new_game() -> void:
 
 
 func test_slot_summary_saved_rows() -> void:
-	_store.write(_profile(1, 1240, true))
-	var summary: SlotSummary = _read(1)
+	# Writing stamps the real clock, so "now" is that stamp, not NOW.
+	var profile: Profile = _profile(1, 1240, true)
+	_store.write(profile)
+	var summary: SlotSummary = SlotSummary.read(_store, 1, _catalog, 60, profile.saved_at)
 	assert_int(summary.state).is_equal(SaveStore.State.OK)
 	assert_array(summary.actions).is_equal([SlotSummary.Action.CONTINUE, SlotSummary.Action.DELETE])
 	var values: Array[String] = []

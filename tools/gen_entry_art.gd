@@ -23,10 +23,10 @@ const METAL_DARK := Color("4a505c")
 
 func _init() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
-	_ship().save_png(OUT + "ship.png")
+	_on_grid(_ship()).save_png(OUT + "ship.png")
 	_bullet().save_png(OUT + "enemy_bullet.png")
 	_power_up().save_png(OUT + "power_up.png")
-	_wreck().save_png(OUT + "wreck.png")
+	_on_grid(_wreck()).save_png(OUT + "wreck.png")
 	print("entry art written to ", OUT)
 	quit()
 
@@ -37,7 +37,16 @@ func _blank(w: int, h: int) -> Image:
 	return image
 
 
-## 24x32, nose up: a dart hull with swept wings, a cockpit and two engines.
+## Centres `art` on a canvas rounded up to whole 32px cells (CLAUDE.md, Pixel
+## scale), so what is drawn at its centre stays put.
+func _on_grid(art: Image) -> Image:
+	var size := Vector2i(ceili(art.get_width() / 32.0), ceili(art.get_height() / 32.0)) * 32
+	var image := _blank(size.x, size.y)
+	image.blit_rect(art, Rect2i(Vector2i.ZERO, art.get_size()), (size - art.get_size()) / 2)
+	return image
+
+
+## 24x32 (saved on 32x32), nose up: a dart hull with swept wings, a cockpit and two engines.
 func _ship() -> Image:
 	var image := _blank(24, 32)
 	for y: int in 30:
@@ -88,7 +97,7 @@ func _power_up() -> Image:
 	return image
 
 
-## 64x40: the ship crumpled nose-first into the wall, scorched, panels torn.
+## 64x40 (saved on 64x64): the ship crumpled nose-first into the wall, scorched, panels torn.
 func _wreck() -> Image:
 	var image := _blank(64, 40)
 	for x: int in 56:
