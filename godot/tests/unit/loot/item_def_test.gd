@@ -5,6 +5,7 @@ func _data(overrides: Dictionary = { }) -> Dictionary:
 	var data := {
 		"id": "thing",
 		"name": "Thing",
+		"flavour": "A thing.",
 		"kind": "component",
 		"rarity": "rare",
 		"family": "organic",

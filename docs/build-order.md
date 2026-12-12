@@ -11,8 +11,8 @@ Stages and exit criteria. Each stage is a branch `stage/NN-name` cut from `main`
 | 3 | Loot | `stage/03-loot` | Done (`stage-03`) |
 | 3b | Pod screen | `stage/03b-pod-screen` | Done (`stage-03b`) |
 | 4 | Procgen | `stage/04-procgen` | Done (`stage-04`) |
-| 5 | Mothership | `stage/05-mothership` | Built (steps 1-7), waiting on the playtest and sign-off (plan: `docs/plans/stage-05-plan.html`) |
-| 6 | Entry | `stage/06-entry` | Built (Draft 34), tests not run yet; then playtest and sign-off (plan: `docs/plans/stage-06-plan.html`) |
+| 5 | Mothership | `stage/05-mothership` | Merged, tests run 2026-12-12; waiting on the second playtest and sign-off (plan: `docs/plans/stage-05-plan.html`) |
+| 6 | Entry | `stage/06-entry` | Merged, tests run 2026-12-12; waiting on the playtest and sign-off (plan: `docs/plans/stage-06-plan.html`) |
 | 7 | Map and tile sets | `stage/07-map` | |
 | 8 | NPCs, unlocks, polish | `stage/08-npcs` | |
 
