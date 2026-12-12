@@ -31,10 +31,10 @@ func rate_at(seconds: float) -> float:
 	return minf(rate, _def.horde_max_rate)
 
 
-## Advances the ramp; returns how many enemies to spawn this tick.
-func tick(delta: float) -> int:
+## Advances the ramp at `rate_scale` of the rate; returns how many enemies to spawn this tick.
+func tick(delta: float, rate_scale: float = 1.0) -> int:
 	elapsed += delta
-	_owed += rate_at(elapsed) * delta
+	_owed += rate_at(elapsed) * rate_scale * delta
 	var due: int = floori(_owed)
 	_owed -= due
 	return due

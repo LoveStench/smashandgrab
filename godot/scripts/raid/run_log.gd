@@ -3,7 +3,7 @@ extends RefCounted
 ## Dev-only run log for balancing: one CSV row per finished raid (outcome,
 ## death cause, threat at the end, oxygen left, loot value carried out (0 on
 ## death) and lost (on death), run length,
-## kills, ammo spent, found (pickups and purchases) and left, bits spent at
+## kills, the longest style chain, ammo spent, found (pickups and purchases) and left, bits spent at
 ## vending machines, and on extraction the pod screen's kept slots and
 ## recycled bits), and the level: the hulk's name, seed and base threat, or
 ## "test level" (Stage 4), and the launch (Stage 5): kit (own or freebie),
@@ -24,6 +24,7 @@ const COLUMNS: Array[String] = [
 	"loot_lost",
 	"run_s",
 	"kills",
+	"best_chain",
 	"ammo_spent",
 	"ammo_found",
 	"ammo_left",

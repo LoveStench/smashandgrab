@@ -10,6 +10,7 @@ var threat: ThreatMeter
 var oxygen: OxygenTank
 var pods: PodSet
 var horde: HordeSpawner
+var style: StyleMeter
 ## "" while running, then "extracted" or "died".
 var outcome: String = ""
 var cause: String = ""
@@ -26,24 +27,36 @@ func _init(raid_def: RaidDef, pod_positions: Array[Vector2], rng_seed: int) -> v
 	)
 	oxygen = OxygenTank.new(
 		raid_def.oxygen_seconds,
-		raid_def.oxygen_low_seconds,
+		raid_def.oxygen_seconds * raid_def.oxygen_low_fraction,
 		raid_def.oxygen_damage_per_second,
 	)
 	pods = PodSet.new(pod_positions, raid_def)
 	horde = HordeSpawner.new(raid_def, rng_seed)
+	style = StyleMeter.new(raid_def)
 
 
 func is_over() -> bool:
 	return outcome != ""
 
 
-func on_kill(enemy: EnemyDef) -> void:
+## A kill: it extends the style chain, adds its threat at the rank's scale,
+## and a nest gives air back. Returns the seconds of oxygen gained.
+func on_kill(enemy: EnemyDef) -> float:
 	kills += 1
-	threat.add(enemy.threat * def.threat_kill_scale)
+	style.on_kill()
+	threat.add(enemy.threat * def.threat_kill_scale * style.scale())
+	if is_over() or enemy.behaviour != "nest":
+		return 0.0
+	return oxygen.add(def.oxygen_per_nest)
+
+
+## The horde is pouring in: angered by threat, or alerted by a pod alarm.
+func horde_out() -> bool:
+	return threat.is_angered() or (pods.alarm_active() and def.alarm_horde_scale > 0.0)
 
 
 ## Advances the clock, threat, pods and oxygen. Returns oxygen damage for
-## this tick. A horde that calms starts its ramp again next time.
+## this tick. A horde that stops starts its ramp again next time.
 func tick(delta: float, player_pos: Vector2) -> float:
 	if is_over():
 		return 0.0
@@ -52,23 +65,25 @@ func tick(delta: float, player_pos: Vector2) -> float:
 	threat.quiet_seconds = def.threat_quiet_seconds
 	threat.drain_rate = def.threat_drain_per_second
 	threat.angered_drain_rate = def.threat_angered_drain_per_second
-	var was_angered: bool = threat.is_angered()
+	var was_out: bool = horde_out()
 	threat.tick(delta)
-	if was_angered and not threat.is_angered():
-		horde.reset()
+	style.tick(delta)
 	pods.tick(delta, player_pos)
+	if was_out and not horde_out():
+		horde.reset()
 	if pods.launched >= 0:
 		outcome = "extracted"
 		return 0.0
 	return oxygen.tick(delta)
 
 
-## Horde spawns due this tick (zero until the horde is angered), never
-## taking the awake swarm past horde_max_awake.
+## Horde spawns due this tick (zero until the horde is angered or a pod alarm
+## alerts it, which pours at alarm_horde_scale of the rate), never taking the
+## awake swarm past horde_max_awake.
 func horde_due(delta: float, awake: int = 0) -> int:
-	if is_over() or not threat.is_angered():
+	if is_over() or not horde_out():
 		return 0
-	var due: int = horde.tick(delta)
+	var due: int = horde.tick(delta, 1.0 if threat.is_angered() else def.alarm_horde_scale)
 	if def.horde_max_awake > 0:
 		due = clampi(due, 0, maxi(def.horde_max_awake - awake, 0))
 	return due
@@ -103,6 +118,7 @@ func log_row(
 		"loot_lost": loot_lost,
 		"run_s": snappedf(seconds, 0.1),
 		"kills": kills,
+		"best_chain": style.best,
 		"ammo_spent": armament.ammo_spent if armament != null else 0,
 		"ammo_found": armament.ammo_found if armament != null else 0,
 		"ammo_left": armament.ammo if armament != null else 0,

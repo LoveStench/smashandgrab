@@ -565,3 +565,54 @@ func test_raid_result_carries_what_is_left_of_the_kit() -> void:
 	var results: Array[RaidResult] = await _finish_driven(true)
 	await _press("interact")
 	assert_array(Array(results[0].kit_left)).is_equal(Array(_level.kit_left()))
+
+
+func test_raid_level_kill_chain_shows_style_rank_and_plays_its_cue() -> void:
+	await _start([])
+	for k: int in 10:
+		_level.swarm.damage(_level.spawn_enemy(_level.player.position + Vector2(200, 0)), 9999.0)
+		await _ticks(2)
+	await _frames(2)
+	assert_str(_level.hud().style_text()).starts_with("B x1.5")
+	assert_array(_cues).contains([&"style_b"])
+
+
+func test_raid_level_destroyed_nest_gives_air_with_cue_and_callout() -> void:
+	await _start([])
+	_level.run.oxygen.seconds_left = 100.0
+	_level.swarm.damage(
+		_level.spawn_enemy(_level.player.position + Vector2(200, 0), "nest"),
+		9999.0,
+	)
+	await _ticks(2)
+	assert_float(_level.run.oxygen.seconds_left).is_between(119.0, 120.0)
+	assert_array(_cues).contains([&"oxygen_gain"])
+	assert_str(_level.hud().message_text()).is_equal("+20 S OXYGEN")
+
+
+func test_raid_level_oxygen_calls_out_halfway() -> void:
+	await _start(CORRIDOR)
+	_level.run.oxygen.seconds_left = _level.run.oxygen.capacity * 0.5 + 0.01
+	await _ticks(3)
+	assert_array(_cues).contains([&"oxygen_callout"])
+	assert_str(_level.hud().message_text()).is_equal("OXYGEN 50%")
+
+
+func test_raid_level_oxygen_counts_down_the_last_seconds() -> void:
+	await _start(CORRIDOR)
+	_level.run.oxygen.seconds_left = 10.01
+	await _ticks(3)
+	await _frames(2)
+	assert_array(_cues).contains([&"oxygen_count"])
+	assert_str(_level.hud().oxygen_count_text()).is_equal("10")
+
+
+func test_raid_level_pod_alarm_alerts_the_horde() -> void:
+	await _start([])
+	_level.player.position = _level.layout.pods[0]
+	var before: int = _level.swarm.count
+	await _ticks(90)
+	assert_str(_level.hud().banner_text()).is_equal("HORDE ALERTED")
+	assert_bool(_level.run.threat.is_angered()).is_false()
+	assert_array(_cues).contains([&"horde_angered"])
+	assert_int(_level.swarm.count).is_greater(before)

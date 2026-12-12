@@ -124,3 +124,51 @@ func test_horde_due_uncapped_at_zero() -> void:
 	run.def.horde_max_awake = 0
 	run.threat.add(20.0)
 	assert_int(run.horde_due(5.0, 600)).is_greater(3)
+
+
+func test_kill_threat_scaled_by_style_rank() -> void:
+	var run: RaidRun = _run()
+	run.def.threat_kill_scale = 1.0
+	run.threat.value = 0.0
+	for k: int in 9:
+		run.on_kill(TestDefs.enemy({ "threat": 1.0 }))
+	assert_float(run.threat.value).is_equal(9.0)
+	run.on_kill(TestDefs.enemy({ "threat": 1.0 }))
+	assert_float(run.threat.value).is_equal(10.5)
+
+
+func test_nest_kill_gives_oxygen_and_others_do_not() -> void:
+	var run: RaidRun = _run()
+	run.oxygen.seconds_left = 50.0
+	assert_float(run.on_kill(TestDefs.enemy({ }))).is_equal(0.0)
+	assert_float(run.on_kill(GameData.enemy("nest"))).is_equal(20.0)
+	assert_float(run.oxygen.seconds_left).is_equal(70.0)
+
+
+## Draft 37 (owner): extracting alerts the horde.
+func test_pod_alarm_pours_the_horde_without_changing_threat() -> void:
+	var run: RaidRun = _run()
+	run.tick(0.1, POD)
+	assert_bool(run.horde_out()).is_true()
+	assert_bool(run.threat.is_angered()).is_false()
+	assert_int(run.horde_due(5.0)).is_greater(0)
+	assert_float(run.threat.value).is_equal(80.0)
+
+
+func test_pod_alarm_ending_stops_the_horde_and_resets_the_ramp() -> void:
+	var run: RaidRun = _run()
+	run.tick(0.1, POD)
+	run.horde_due(5.0)
+	for i: int in 50:
+		run.tick(0.1, Vector2.ZERO)
+	assert_bool(run.horde_out()).is_false()
+	assert_float(run.horde.elapsed).is_equal(0.0)
+	assert_int(run.horde_due(5.0)).is_equal(0)
+
+
+func test_pod_alarm_at_zero_scale_sends_no_horde() -> void:
+	var run: RaidRun = _run()
+	run.def.alarm_horde_scale = 0.0
+	run.tick(0.1, POD)
+	assert_bool(run.horde_out()).is_false()
+	assert_int(run.horde_due(5.0)).is_equal(0)

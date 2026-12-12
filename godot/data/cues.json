@@ -209,6 +209,42 @@
 		"max_voices": 1,
 		"min_interval": 1.0
 	},
+	"oxygen_callout": {
+		"stream": "res://assets/audio/raid/oxygen_callout.wav",
+		"volume_db": -4,
+		"max_voices": 1,
+		"min_interval": 0.5
+	},
+	"oxygen_count": {
+		"stream": "res://assets/audio/raid/oxygen_count.wav",
+		"volume_db": -5,
+		"max_voices": 1,
+		"min_interval": 0.5
+	},
+	"oxygen_gain": {
+		"stream": "res://assets/audio/raid/oxygen_gain.wav",
+		"volume_db": -5,
+		"max_voices": 1,
+		"min_interval": 0.2
+	},
+	"style_b": {
+		"stream": "res://assets/audio/raid/style_b.wav",
+		"volume_db": -9,
+		"max_voices": 1,
+		"min_interval": 0.3
+	},
+	"style_a": {
+		"stream": "res://assets/audio/raid/style_a.wav",
+		"volume_db": -8,
+		"max_voices": 1,
+		"min_interval": 0.3
+	},
+	"style_s": {
+		"stream": "res://assets/audio/raid/style_s.wav",
+		"volume_db": -6,
+		"max_voices": 1,
+		"min_interval": 0.3
+	},
 	"oxygen_damage": {
 		"stream": "res://assets/audio/raid/oxygen_damage.wav",
 		"volume_db": -6,

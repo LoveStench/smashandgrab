@@ -2,6 +2,12 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
+## Second playtest round (2026-12-12, not signed off; `fix/stage-06-second-playtest`, Draft 37)
+- Entry: 21 overlapping waves from the first moment, bigger and more frequent patterns on every foe, density 1.0x / 1.5x / 2.7x at threat 0 / 45 / 100.
+- Bug: stash items shared ids between raids, so picking one picked two and recycling one deleted both. Ids are made unique on extraction (`Profile.separate_uids`) and repaired when an old save loads; the save format is unchanged.
+- Raid: StyleMeter (C, B, A, S) multiplies bits, item chance and threat per kill; threat per kill 0.8; oxygen 3:30, +20 s per nest, bar, callouts and final countdown; a pod alarm pours in the horde at half the angered rate. Run log column `best_chain` (an older log is set aside and a new one started).
+- HUD: OxygenBar under the health bar (bits and haul moved up into its old place), StyleBadge under the thermometer. Six new placeholder cues: `oxygen_callout`, `oxygen_count`, `oxygen_gain`, `style_b`, `style_a`, `style_s`.
+
 ## Stage 5 and 6 playtest fixes (2026-12-12, not signed off; `fix/stage-06-second-playtest`, Draft 36)
 - Entry: threat density curve plus `min_threat` and `fixed` waves; quick-cut sequence (about 7 s of visuals down to about 2.3 s) with a punch-in on each cut and shorter sounds; buff stacks as three symbols per slot; the shmup is 20 s (its own commit, on trial).
 - Raid: one punch opens any container (`container_damage`); ammo cap and start 500, boxes +90, free ration 200, freebie 250; quiet threat drain off; the RPG is a quad launcher (`volley`, `volley_pause` on any weapon).

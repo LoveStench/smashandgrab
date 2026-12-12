@@ -50,10 +50,11 @@ func _init(item_catalog: ItemCatalog, loot_rules: LootRulesDef, rng_seed: int) -
 			_ammo_ids[item_id] = true
 
 
-## Rolls `table_id` at `threat` and bursts it out at `at`. Returns the drop.
-func drop_from(table_id: String, at: Vector2, threat: float) -> LootDrop:
+## Rolls `table_id` at `threat` and the kill's `style` scale and bursts it out
+## at `at`. Returns the drop.
+func drop_from(table_id: String, at: Vector2, threat: float, style: float = 1.0) -> LootDrop:
 	var table: LootTableDef = catalog.table(table_id)
-	var drop: LootDrop = roller.roll(table, threat)
+	var drop: LootDrop = roller.roll(table, threat, style)
 	if drop.is_empty():
 		return drop
 	_exclude_blueprints(drop.ids)

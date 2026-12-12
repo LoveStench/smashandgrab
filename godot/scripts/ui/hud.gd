@@ -32,6 +32,9 @@ signal heartbeat
 @onready var _haul: Label = $Haul
 @onready var _toast: Label = $Toast
 @onready var _kit: Label = $Kit
+@onready var _oxygen_bar: OxygenBar = $OxygenBar
+@onready var _oxygen_count: Label = $OxygenCount
+@onready var _style: StyleBadge = $Style
 
 var _message_time: float = 0.0
 var _oxygen_low: bool = false
@@ -46,7 +49,7 @@ func _ready() -> void:
 	_health.feedback = _hurt
 	_buffs = Label.new()
 	_buffs.name = "Buffs"
-	_buffs.position = Vector2(8, 66)
+	_buffs.position = Vector2(8, 86)
 	_buffs.size = Vector2(420, 22)
 	_buffs.label_settings = _kit.label_settings.duplicate()
 	_buffs.label_settings.font_color = BUFF_COLOUR
@@ -172,11 +175,30 @@ func set_threat(value: float, warning: float, angered: float, is_angered: bool =
 	)
 
 
-func set_oxygen(seconds_left: float, low: bool) -> void:
+## The bar, the time beside it, and a big number for the last ten seconds.
+func set_oxygen(seconds_left: float, low: bool, fraction: float) -> void:
 	_oxygen.visible = true
+	_oxygen_bar.visible = true
+	_oxygen_bar.set_oxygen(fraction, low)
 	_oxygen_low = low
 	var whole: int = ceili(seconds_left)
 	_oxygen.text = "O2 %d:%02d" % [whole / 60, whole % 60]
+	_oxygen_count.visible = whole > 0 and whole <= OxygenTank.COUNT_FROM and not _run_end.visible
+	_oxygen_count.text = str(whole)
+
+
+## The style rank badge, under the thermometer.
+func set_style(meter: StyleMeter) -> void:
+	_style.show_style(meter)
+
+
+func style_text() -> String:
+	return _style.text()
+
+
+## The final oxygen countdown's number ("" when not counting).
+func oxygen_count_text() -> String:
+	return _oxygen_count.text if _oxygen_count.visible else ""
 
 
 ## Seconds left on the pod being launched, or negative to hide the timer.
@@ -186,8 +208,11 @@ func set_pod(seconds_left: float) -> void:
 		_pod.text = "LAUNCH %.1f" % seconds_left
 
 
-func set_angered(on: bool) -> void:
+## The horde is out: the banner says whether threat angered it or a pod alarm
+## alerted it.
+func set_angered(on: bool, by_threat: bool = true) -> void:
 	_banner.visible = on
+	_banner.text = "HORDE ANGERED" if by_threat else "HORDE ALERTED"
 	_vignette.set_active(on)
 
 
@@ -203,6 +228,10 @@ func hide_run_end() -> void:
 
 func banner_visible() -> bool:
 	return _banner.visible
+
+
+func banner_text() -> String:
+	return _banner.text if _banner.visible else ""
 
 
 func vignette_active() -> bool:

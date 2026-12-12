@@ -31,6 +31,11 @@ Perf probes live in `godot/tests/perf/` and print `PERF <probe> <metric>=<value>
 | `entry_perf_test` (entry_bullets): the bullet pool held full (1,500, topped up each frame by 24-bullet rings), the ship weaving and firing the spread through foes; the run step plus the bullet MultiMesh sync | 6 | 2 ms (first guess) | step plus sync avg 0.72 / p95 0.74 ms at 1,485 bullets (2026-12-12, dev PC, throttled) |
 | `entry_perf_test` (entry_peak): the real entry at threat 100 from 19 s (the brood-mother; earlier waves arrive together, so harsher than play), the ship weaving and firing; the entry's own CPU per frame (physics steps plus every sync) | 6 | 8 ms (first guess) | avg 0.22 / p95 0.41 ms, 192 bullets at most (2026-12-12, dev PC, throttled) |
 
+## Draft 37 (2026-12-12, dev PC, throttled)
+- Entry at threat 100 now peaks at 1,019 bullets (cap 1,500): 0.76 ms p95 of 8. Bullets alone 0.81 of 2.
+- Raid: generated level 5.31 / 6.40 ms (sim / game CPU, p95), raid level 5.37 / 7.18, swarm 4.96 / 6.12; budgets 6 / 8.
+- Style ranks triple the bits, which put bit pixels over budget at the ground cap (0.80-1.32 ms of 0.8 in three runs; 0.63-0.73 with the ranks off). `BitGrains.burst` now throws a third as many, richer pixels above 80% of the cap: 0.64-0.71 ms in three runs. The ground loot probe is the tightest: game CPU 7.6-7.8 of 8.
+
 ## Perf pass (Stage 3, 2026-12-09)
 Plan: `docs/plans/stage-03-perf-plan.html`. Probes must pass on the slower dev PC (Intel Core Ultra 9 275HX laptop, 24 threads, throttled to 4). The raid probes enable `SectionProfiler` and print `PROF` lines (ms per tick: `sim_*` per physics tick, `view_*` per rendered frame) and the machine. Note: the probe's sim figure sums every physics tick in a rendered frame, so a frame that runs two ticks counts double; that inflates p95 on a noisy machine.
 

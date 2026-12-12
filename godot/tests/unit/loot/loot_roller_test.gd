@@ -166,3 +166,19 @@ func test_roller_excluded_tier_falls_to_the_next_down() -> void:
 		{ "rarity_low": { "rare": 1.0 }, "rarity_high": { "rare": 1.0 } }
 	)
 	assert_int(roller.roll(table, 50.0).count_of("c")).is_greater(0)
+
+
+## Draft 37: the style rank multiplies a kill's bits and item chance.
+func test_roller_style_multiplies_bits_and_item_chance() -> void:
+	var table: LootTableDef = GameData.catalog().table("medium_creature")
+	var plain := LootRoller.new(GameData.catalog(), 5)
+	var styled := LootRoller.new(GameData.catalog(), 5)
+	var bits := Vector2i.ZERO
+	var items := Vector2i.ZERO
+	for k: int in 2000:
+		var low: LootDrop = plain.roll(table, 50.0)
+		var high: LootDrop = styled.roll(table, 50.0, 3.0)
+		bits += Vector2i(low.bits, high.bits)
+		items += Vector2i(low.ids.size(), high.ids.size())
+	assert_float(float(bits.y) / bits.x).is_between(2.8, 3.2)
+	assert_float(float(items.y) / items.x).is_between(2.5, 3.5)

@@ -1,10 +1,12 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1_script"]
 [ext_resource type="Script" path="res://scripts/ui/threat_gauge.gd" id="2_gauge"]
 [ext_resource type="Script" path="res://scripts/ui/angered_vignette.gd" id="3_vignette"]
 [ext_resource type="Script" path="res://scripts/ui/health_bar.gd" id="4_health_bar"]
 [ext_resource type="Shader" path="res://resources/shaders/low_health.gdshader" id="5_low_health"]
+[ext_resource type="Script" path="res://scripts/ui/oxygen_bar.gd" id="6_oxygen_bar"]
+[ext_resource type="Script" path="res://scripts/ui/style_badge.gd" id="7_style"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_low_health"]
 shader = ExtResource("5_low_health")
@@ -19,6 +21,12 @@ outline_color = Color(0, 0, 0, 1)
 font_size = 16
 font_color = Color(0.498, 0.878, 1, 1)
 outline_size = 4
+outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_count"]
+font_size = 56
+font_color = Color(0.498, 0.878, 1, 1)
+outline_size = 8
 outline_color = Color(0, 0, 0, 1)
 
 [sub_resource type="LabelSettings" id="LabelSettings_banner"]
@@ -96,9 +104,9 @@ script = ExtResource("4_health_bar")
 
 [node name="Weapon" type="Label" parent="."]
 offset_left = 8.0
-offset_top = 26.0
+offset_top = 46.0
 offset_right = 260.0
-offset_bottom = 48.0
+offset_bottom = 68.0
 text = "RIFLE  300"
 label_settings = SubResource("LabelSettings_hud")
 
@@ -143,20 +151,20 @@ script = ExtResource("2_gauge")
 
 [node name="Oxygen" type="Label" parent="."]
 visible = false
-offset_left = 760.0
-offset_top = 6.0
-offset_right = 900.0
-offset_bottom = 28.0
-text = "O2 6:00"
+offset_left = 111.0
+offset_top = 26.0
+offset_right = 251.0
+offset_bottom = 48.0
+text = "O2 3:30"
 label_settings = SubResource("LabelSettings_oxygen")
-horizontal_alignment = 2
+horizontal_alignment = 0
 
 [node name="Bits" type="Label" parent="."]
 visible = false
 offset_left = 700.0
-offset_top = 26.0
+offset_top = 6.0
 offset_right = 900.0
-offset_bottom = 48.0
+offset_bottom = 28.0
 text = "BITS 0"
 label_settings = SubResource("LabelSettings_bits")
 horizontal_alignment = 2
@@ -164,9 +172,9 @@ horizontal_alignment = 2
 [node name="Haul" type="Label" parent="."]
 visible = false
 offset_left = 700.0
-offset_top = 46.0
+offset_top = 26.0
 offset_right = 900.0
-offset_bottom = 68.0
+offset_bottom = 48.0
 text = "HAUL 0"
 label_settings = SubResource("LabelSettings_hud")
 horizontal_alignment = 2
@@ -174,9 +182,9 @@ horizontal_alignment = 2
 [node name="Toast" type="Label" parent="."]
 visible = false
 offset_left = 600.0
-offset_top = 70.0
+offset_top = 50.0
 offset_right = 900.0
-offset_bottom = 92.0
+offset_bottom = 72.0
 text = "+ GYRO CORE"
 label_settings = SubResource("LabelSettings_hud")
 horizontal_alignment = 2
@@ -184,9 +192,9 @@ horizontal_alignment = 2
 [node name="Kit" type="Label" parent="."]
 visible = false
 offset_left = 8.0
-offset_top = 46.0
+offset_top = 66.0
 offset_right = 300.0
-offset_bottom = 68.0
+offset_bottom = 88.0
 text = "STIM 0   GRENADE 0"
 label_settings = SubResource("LabelSettings_hud")
 
@@ -209,6 +217,38 @@ offset_bottom = 76.0
 text = "HORDE ANGERED"
 label_settings = SubResource("LabelSettings_banner")
 horizontal_alignment = 1
+
+[node name="OxygenBar" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 0
+offset_left = 9.0
+offset_top = 26.0
+offset_right = 105.0
+offset_bottom = 48.0
+mouse_filter = 2
+script = ExtResource("6_oxygen_bar")
+
+[node name="OxygenCount" type="Label" parent="."]
+visible = false
+offset_left = 380.0
+offset_top = 84.0
+offset_right = 580.0
+offset_bottom = 160.0
+text = "10"
+label_settings = SubResource("LabelSettings_count")
+horizontal_alignment = 1
+
+[node name="Style" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 0
+offset_left = 904.0
+offset_top = 304.0
+offset_right = 960.0
+offset_bottom = 384.0
+mouse_filter = 2
+script = ExtResource("7_style")
 
 [node name="RunEnd" type="PanelContainer" parent="."]
 visible = false

@@ -26,6 +26,8 @@ signal switch_requested(use_generated: bool)
 
 ## The dev story quest item F6 adds (never in a loot table until quest rooms exist).
 const DEV_QUEST_ITEM := "flight_recorder"
+## The cue for reaching each style rank (StyleMeter.RANKS; C is silent).
+const STYLE_CUES: Array[StringName] = [&"", &"style_b", &"style_a", &"style_s"]
 const PAUSE_MENU := preload("res://scenes/ui/pause_menu.tscn")
 const MAX_ENEMIES := 640
 const MAX_PROJECTILES := 256
@@ -480,7 +482,7 @@ func _apply_buffs(buffs: RunBuffs) -> void:
 	loot.magnet_bonus += loot.rules.magnet_radius * buffs.total("magnet")
 	player.state.bonus_health = buffs.total("max_health")
 	player.state.health = player.state.max_health()
-	run.oxygen.seconds_left += buffs.total("oxygen")
+	run.oxygen.enlarge(buffs.total("oxygen"))
 	_hud.set_buffs(buffs.labels())
 	player.refresh_status()
 
@@ -818,15 +820,23 @@ func _emit_combat_cues() -> void:
 		var at: Vector2 = swarm.deaths[k]
 		var direction: Vector2 = swarm.death_directions[k]
 		var def: EnemyDef = swarm.def_of_type(swarm.death_types[k])
-		run.on_kill(def)
+		_air_gained(run.on_kill(def), at)
 		CueBus.play(&"enemy_death", at, direction)
 		CueBus.play(&"gore_splat", at, direction)
 		gore.burst(at, direction, def.gibs, swarm.death_types[k], droplets)
-		loot.drop_from(def.loot, at, run.threat.value)
+		loot.drop_from(def.loot, at, run.threat.value, run.style.scale())
 	projectiles.clear_hits()
 	swarm.deaths.clear()
 	swarm.death_directions.clear()
 	swarm.death_types.clear()
+
+
+## Air from a nest (Draft 37): the cue and the callout.
+func _air_gained(seconds: float, at: Vector2) -> void:
+	if seconds <= 0.0:
+		return
+	CueBus.play(&"oxygen_gain", at)
+	_hud.show_message("+%d S OXYGEN" % roundi(seconds), 1.5)
 
 
 ## Player shots that hit a wall: a container there takes the damage (and
@@ -954,6 +964,8 @@ func _emit_raid_cues() -> void:
 	_open_containers()
 	for k: int in run.pods.event_ids.size():
 		CueBus.play(run.pods.event_ids[k], run.pods.event_positions[k])
+		if run.pods.event_ids[k] == &"pod_alarm_start" and run.horde_out():
+			CueBus.play(&"horde_angered", player.position)
 	run.pods.clear_events()
 	if run.threat.just_warned:
 		run.threat.just_warned = false
@@ -961,14 +973,32 @@ func _emit_raid_cues() -> void:
 	if run.threat.just_angered:
 		run.threat.just_angered = false
 		CueBus.play(&"horde_angered", player.position)
-		_hud.set_angered(true)
 	if run.threat.just_calmed:
 		run.threat.just_calmed = false
 		CueBus.play(&"horde_calmed", player.position)
-		_hud.set_angered(false)
-	if run.oxygen.just_low:
-		run.oxygen.just_low = false
+	_hud.set_angered(run.horde_out(), run.threat.is_angered())
+	_emit_oxygen_cues(run.oxygen)
+	if run.style.just_reached != StyleMeter.NONE:
+		CueBus.play(STYLE_CUES[run.style.just_reached], player.position)
+		run.style.just_reached = StyleMeter.NONE
+
+
+## The low line, the 50%, 25% and 10% callouts and the last ten seconds.
+func _emit_oxygen_cues(tank: OxygenTank) -> void:
+	if tank.just_called > 0:
+		_hud.show_message("OXYGEN %d%%" % tank.just_called, 2.0)
+	if tank.just_low:
 		CueBus.play(&"oxygen_low", player.position)
+	elif tank.just_called > 0:
+		CueBus.play(&"oxygen_callout", player.position)
+	if tank.just_counted > 0:
+		CueBus.play(&"oxygen_count", player.position)
+	if tank.just_out:
+		_hud.show_message("OUT OF OXYGEN", 2.0)
+	tank.just_low = false
+	tank.just_out = false
+	tank.just_called = 0
+	tank.just_counted = 0
 
 
 ## The shut bit door showing the F prompt, or -1 (none once the raid is over).
@@ -1002,7 +1032,8 @@ func _update_hud() -> void:
 		raid_def.threat_angered,
 		run.threat.is_angered(),
 	)
-	_hud.set_oxygen(run.oxygen.seconds_left, run.oxygen.is_low())
+	_hud.set_oxygen(run.oxygen.seconds_left, run.oxygen.is_low(), run.oxygen.fraction())
+	_hud.set_style(run.style)
 	_hud.set_pod(-1.0 if _ended else run.pods.seconds_left())
 	_hud.set_debug(
 		"enemies %d  fps %d  sim %.2f ms  threat %d%%  [F1/F2 debug -/+%d: %d]  [F3 tuning]"

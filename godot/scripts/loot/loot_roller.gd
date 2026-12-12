@@ -18,17 +18,18 @@ func _init(catalog: ItemCatalog, rng_seed: int) -> void:
 	_rng.seed = rng_seed
 
 
-## Rolls `table` at `threat`. Returns an empty drop for a null table.
-func roll(table: LootTableDef, threat: float) -> LootDrop:
+## Rolls `table` at `threat`. `style` (the style rank's scale) multiplies the
+## bits and each roll's chance. Returns an empty drop for a null table.
+func roll(table: LootTableDef, threat: float, style: float = 1.0) -> LootDrop:
 	var drop := LootDrop.new()
 	if table == null:
 		return drop
 	if _rng.randf() < table.bits_chance:
-		drop.bits = _rng.randi_range(table.bits_min, table.bits_max)
+		drop.bits = roundi(_rng.randi_range(table.bits_min, table.bits_max) * style)
 	var weights: PackedFloat32Array = blend(table, threat)
 	for k: int in table.rolls:
 		var forced: bool = k == 0 and table.guaranteed >= 0
-		if not forced and _rng.randf() >= table.roll_chance:
+		if not forced and _rng.randf() >= table.roll_chance * style:
 			continue
 		var tier: int = _pick_tier(weights)
 		if forced:

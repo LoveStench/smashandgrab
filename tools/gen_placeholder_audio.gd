@@ -286,6 +286,24 @@ func _recipes() -> Dictionary:
 					_square(0.1, 660, 0.08),
 				]
 			),
+		"oxygen_callout": func() -> PackedFloat32Array:
+			return _concat([_square(0.08, 660, 0.06), _silence(0.06), _square(0.12, 880, 0.1)]),
+		"oxygen_count": func() -> PackedFloat32Array:
+			return _mix(_sweep(0.12, 990, 990, 0.05), _sweep(0.12, 110, 70, 0.05)),
+		"oxygen_gain": func() -> PackedFloat32Array:
+			return _mix(_whoosh(0.5, 0.2, 0.6), _sweep(0.5, 400, 900, 0.25)),
+		"style_b": func() -> PackedFloat32Array:
+			return _concat([_sweep(0.07, 440, 440, 0.06), _sweep(0.16, 587, 587, 0.1)]),
+		"style_a": func() -> PackedFloat32Array:
+			return _concat([_sweep(0.07, 587, 587, 0.06), _sweep(0.18, 784, 784, 0.12)]),
+		"style_s": func() -> PackedFloat32Array:
+			return _concat(
+				[
+					_sweep(0.07, 784, 784, 0.06),
+					_sweep(0.07, 988, 988, 0.06),
+					_mix(_sweep(0.4, 1175, 1175, 0.2), _sweep(0.4, 587, 587, 0.2)),
+				]
+			),
 		"oxygen_damage": func() -> PackedFloat32Array:
 			return _mix(_whoosh(0.4, 0.1, 0.3), _sweep(0.4, 160, 110, 0.2)),
 		"pod_alarm_start": func() -> PackedFloat32Array:

@@ -479,3 +479,23 @@ func test_raid_level_pause_menu_screenshots_saved() -> void:
 			)
 			get_tree().paused = false
 			assert_bool(FileAccess.file_exists(path)).is_true()
+
+
+## Draft 37: an S-rank chain and the last seconds of air.
+func test_raid_level_style_and_oxygen_screenshots_saved() -> void:
+	for label: String in SIZES:
+		var path: String = _out("raid_level_style_%s.png" % label)
+		await _capture(
+			SIZES[label],
+			_level(
+				func(level: RaidLevel) -> void:
+					level.player.position = RoomGrid.cell_center(Vector2i(28, 26))
+					level.run.oxygen.seconds_left = 7.5
+					level.hud().set_buffs(PackedStringArray(["DMG +10%", "OXYGEN +20 s"]))
+					_play_ahead(level, 20)
+					for k: int in 62:
+						level.run.style.on_kill(),
+			),
+			path,
+		)
+		assert_bool(FileAccess.file_exists(path)).is_true()
