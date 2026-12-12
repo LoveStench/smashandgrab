@@ -6,7 +6,7 @@ func test_profile_new_game_starts_empty_with_quests_active() -> void:
 	assert_int(profile.slot).is_equal(2)
 	assert_int(profile.stash.used()).is_equal(0)
 	assert_int(profile.bit_pool.bits).is_equal(0)
-	assert_object(profile.loadout_primary).is_null()
+	assert_object(profile.guns[0]).is_null()
 	assert_str(profile.quests["q1"]).is_equal("available")
 	assert_int(profile.offer_seed).is_equal(77)
 	assert_bool(profile.run_in_progress).is_false()
@@ -38,7 +38,7 @@ func test_profile_settle_without_a_run_changes_nothing() -> void:
 func test_profile_settle_lost_run_clears_the_run_section() -> void:
 	var profile := Profile.new()
 	profile.run_in_progress = true
-	profile.run_gun = "rifle"
+	profile.run_guns = PackedStringArray(["rifle"])
 	profile.run_freebie = true
 	profile.settle_lost_run()
-	assert_array([profile.run_gun, profile.run_freebie]).is_equal(["", false])
+	assert_array([Array(profile.run_guns), profile.run_freebie]).is_equal([[], false])

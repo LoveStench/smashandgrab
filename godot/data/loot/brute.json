@@ -13,28 +13,28 @@
 		"prismatic": 0.3
 	},
 	"rarity_high": {
-		"common": 25,
-		"uncommon": 40,
-		"rare": 27,
-		"epic": 8,
-		"prismatic": 1.5
+		"common": 12,
+		"uncommon": 35,
+		"rare": 35,
+		"epic": 16,
+		"prismatic": 1.8
 	},
 	"entries": [
 		{
-			"item": "ammo_box",
-			"weight": 70,
-			"min": 1,
-			"max": 2
+			"item": "bits",
+			"weight": 50,
+			"min": 5,
+			"max": 10
 		},
 		{
 			"item": "stim",
-			"weight": 10,
+			"weight": 14,
 			"min": 1,
 			"max": 1
 		},
 		{
 			"item": "grenade",
-			"weight": 10,
+			"weight": 14,
 			"min": 1,
 			"max": 1
 		},
@@ -131,6 +131,12 @@
 		{
 			"item": "rpg_blueprint",
 			"weight": 1,
+			"min": 1,
+			"max": 1
+		},
+		{
+			"item": "revolver",
+			"weight": 6,
 			"min": 1,
 			"max": 1
 		}

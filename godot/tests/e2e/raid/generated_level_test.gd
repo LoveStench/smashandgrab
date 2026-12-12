@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## A raid on a generated level (Stage 4 plan): built from the session's hulk
-## with its base threat, the quest item on the floor of its room, vents that
+## with its difficulty, the quest item on the floor of its room, vents that
 ## stop the player (their grates drawn over the swarm), a bit door that opens
 ## for bits (and its cue). The test level stays the default. The hulk picker
 ## after a raid is part of the game flow now (tests/e2e/flow).
@@ -43,7 +43,7 @@ func _test_hulk() -> HulkDef:
 			"Test Hulk",
 			PackedStringArray(["industrial", "flesh"]),
 			Vector2i(5, 4),
-			30,
+			DifficultyDef.of_danger(70),
 			s,
 		)
 		var level: GeneratedLevel = LevelGenerator.generate(content, hulk)
@@ -94,9 +94,18 @@ func test_generated_level_builds_from_the_session_hulk() -> void:
 	assert_int(_level.grid.width).is_equal(Session.hulk.width_slots * ChunkDef.SLOT)
 
 
-func test_generated_level_threat_starts_at_base_threat() -> void:
+## Draft 40: every raid starts cold; the hulk's difficulty sets the enemies.
+func test_generated_level_starts_cold_with_the_hulks_difficulty() -> void:
 	await _start()
-	assert_float(_level.run.threat.value).is_equal_approx(30.0, 0.5)
+	assert_float(_level.run.threat.value).is_less(1.0)
+	assert_object(_level.run.difficulty).is_same(Session.hulk.difficulty)
+
+
+func test_generated_level_life_pods_are_set_into_walls() -> void:
+	await _start()
+	assert_int(_level.run.pods.positions.size()).is_greater_equal(2)
+	for facing: Vector2 in _level.run.pods.facings:
+		assert_bool(facing != Vector2.ZERO).is_true()
 
 
 func test_generated_level_player_starts_in_the_dock() -> void:
@@ -157,7 +166,7 @@ func test_generated_level_run_log_names_the_hulk() -> void:
 	await _ticks(5)
 	var row: Dictionary = _level.log_row_now()
 	assert_str(str(row["level"])).is_equal("Test Hulk")
-	assert_int(int(row["base_threat"])).is_equal(30)
+	assert_str(str(row["difficulty"])).is_equal(Session.hulk.difficulty.name)
 
 
 func test_test_level_is_still_the_default() -> void:
@@ -168,3 +177,61 @@ func test_test_level_is_still_the_default() -> void:
 	await _ticks(2)
 	assert_object(_level.level).is_null()
 	assert_int(_level.grid.width).is_equal(TestLevel.ROWS[0].length())
+
+
+## Draft 41: the hulk's difficulty decides who comes, and what can drop.
+func _start_at(difficulty_id: String) -> void:
+	Session.hulk = _test_hulk()
+	for def: DifficultyDef in Session.level_content().difficulties:
+		if def.id == difficulty_id:
+			Session.hulk.difficulty = def
+	_level = auto_free(LEVEL.instantiate())
+	_level.generated = true
+	_level.invulnerable = true
+	_level.write_run_log = false
+	_runner = scene_runner(_level)
+	await _ticks(2)
+
+
+func _kinds_after_a_hot_minute() -> Dictionary[String, int]:
+	_level.run.threat.value = 100.0
+	_level.run.threat.lock()
+	for k: int in 12:
+		_level._spawn_arrivals(5.0)
+	var kinds: Dictionary[String, int] = { }
+	for i: int in _level.swarm.count:
+		var id: String = _level.swarm.def_of(i).id
+		kinds[id] = kinds.get(id, 0) + 1
+	return kinds
+
+
+func test_generated_easy_hulk_sends_only_swarmers_and_drifters() -> void:
+	await _start_at("easy")
+	var kinds: Dictionary[String, int] = _kinds_after_a_hot_minute()
+	kinds.erase("nest")
+	for id: String in kinds:
+		assert_array(["swarmer", "drifter"]).contains([id])
+	assert_int(_level.loot.roller.top_tier).is_equal(Rarity.RARE)
+
+
+func test_generated_good_luck_hulk_has_elites_and_brute_led_packs() -> void:
+	await _start_at("good_luck")
+	var leader: int = _level.swarm.index_of_id(_level.director.packs.members[0][0])
+	assert_str(_level.swarm.def_of(leader).id).is_equal("brute")
+	var kinds: Dictionary[String, int] = _kinds_after_a_hot_minute()
+	assert_int(kinds.get("elite_swarmer", 0)).is_greater(0)
+	assert_int(_level.loot.roller.top_tier).is_equal(Rarity.PRISMATIC)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_int(_level.swarm_view().drawn(_level.type_of("elite_swarmer"))).is_greater(0)
+
+
+func test_generated_lucky_drop_plays_its_cue_and_says_so() -> void:
+	await _start_at("easy")
+	_level.loot.roller.lucky_chance = 1.0
+	_level.loot.roller.top_tier = Rarity.COMMON
+	for k: int in 40:
+		_level.loot.drop_from("crate", _level.player.position + Vector2(200, 0), 100.0)
+	await _ticks(3)
+	assert_array(_cues).contains([&"lucky_drop"])
+	assert_str(_level.hud()._message.text).is_equal("LUCKY DROP")

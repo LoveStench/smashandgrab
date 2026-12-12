@@ -1,62 +1,114 @@
 class_name PodSet
 extends RefCounted
-## Escape pods. Standing in a pod's zone runs its launch timer and sounds the
-## alarm; leaving pauses the timer (progress is kept) and the alarm lingers a
-## few seconds. The alarm widens agro range while it sounds. Events (cue id +
+## Emergency life pods (DESIGN §5, Draft 40), each set into a wall. Setting one
+## off cannot be undone: the others go dead and it counts down wherever you
+## are. Then it is ready and waits; standing in its boarding zone (a half
+## circle out from the wall) for a moment takes you home. Events (cue id +
 ## position) are queued for cues and cleared by the caller.
 
+const NONE := -1
+## From a pod's cell centre back to the wall it is set into.
+const TO_WALL := 16.0
+
 var positions: Array[Vector2] = []
-var progress := PackedFloat32Array()
-## Index of the pod that launched, or -1.
-var launched: int = -1
+## The way out from the wall, per pod (ZERO: no wall beside it, so its zone is
+## a full circle).
+var facings: Array[Vector2] = []
+## The pod set off, or NONE.
+var active: int = NONE
+## Index of the pod that launched, or NONE.
+var launched: int = NONE
+var ready: bool = false
+## Seconds since the ready pod could have been boarded (run log).
+var waited: float = 0.0
 var event_ids: Array[StringName] = []
 var event_positions := PackedVector2Array()
 
 var _def: RaidDef
-var _alarm_left: float = 0.0
-var _alarm_on: bool = false
-var _active: int = -1
+var _elapsed: float = 0.0
+var _boarding: float = 0.0
 
 
-func _init(pod_positions: Array[Vector2], raid_def: RaidDef) -> void:
+func _init(
+	pod_positions: Array[Vector2],
+	raid_def: RaidDef,
+	pod_facings: Array[Vector2] = [],
+) -> void:
 	positions = pod_positions
 	_def = raid_def
-	progress.resize(positions.size())
-
-
-func launch_seconds() -> float:
-	return _def.pod_seconds
+	facings = pod_facings.duplicate()
+	while facings.size() < positions.size():
+		facings.append(Vector2.ZERO)
 
 
 func alarm_active() -> bool:
-	return _alarm_on
+	return active != NONE
 
 
-## Pod the player is standing in, or -1.
-func pod_at(at: Vector2) -> int:
+## The pod F would set off from `at`, or NONE (always, once one is going).
+func in_reach(at: Vector2) -> int:
+	if active != NONE:
+		return NONE
 	for i: int in positions.size():
-		if positions[i].distance_to(at) <= _def.pod_radius:
+		if positions[i].distance_to(at) <= _def.pod_reach:
 			return i
-	return -1
+	return NONE
 
 
-## Seconds left on the pod the player is in (or -1 if not in one).
+## Sets pod `i` off. False if one is already going.
+func start(i: int) -> bool:
+	if active != NONE or i < 0 or i >= positions.size():
+		return false
+	active = i
+	_event(&"pod_alarm_start")
+	return true
+
+
+## The middle of pod `i`'s boarding zone: where it meets the wall.
+func zone_origin(i: int) -> Vector2:
+	return positions[i] - facings[i] * TO_WALL
+
+
+func in_zone(i: int, at: Vector2) -> bool:
+	var offset: Vector2 = at - zone_origin(i)
+	return offset.length() <= _def.pod_radius and offset.dot(facings[i]) >= 0.0
+
+
 func seconds_left() -> float:
-	return _def.pod_seconds - progress[_active] if _active >= 0 else -1.0
+	return maxf(_def.pod_seconds - _elapsed, 0.0)
+
+
+## Share of the countdown done (0-1).
+func progress() -> float:
+	return clampf(_elapsed / _def.pod_seconds, 0.0, 1.0) if active != NONE else 0.0
+
+
+func is_boarding() -> bool:
+	return _boarding > 0.0
+
+
+## The pod the HUD's arrow points to from `at`: the one going, else the nearest.
+func pointed(at: Vector2) -> int:
+	if active != NONE:
+		return active
+	var best: int = NONE
+	for i: int in positions.size():
+		if best == NONE or positions[i].distance_to(at) < positions[best].distance_to(at):
+			best = i
+	return best
 
 
 func tick(delta: float, player_pos: Vector2) -> void:
-	if launched >= 0:
+	if active == NONE or launched != NONE:
 		return
-	_active = pod_at(player_pos)
-	if _active >= 0:
-		_alarm_left = _def.alarm_linger
-		_set_alarm(true, positions[_active])
-		_count_down(_active, delta)
-	elif _alarm_on:
-		_alarm_left -= delta
-		if _alarm_left <= 0.0:
-			_set_alarm(false, player_pos)
+	if not ready:
+		_count_down(delta)
+		return
+	waited += delta
+	_boarding = _boarding + delta if in_zone(active, player_pos) else 0.0
+	if _boarding >= maxf(_def.pod_board_seconds, 0.001):
+		launched = active
+		_event(&"extraction")
 
 
 func clear_events() -> void:
@@ -64,24 +116,16 @@ func clear_events() -> void:
 	event_positions.clear()
 
 
-func _count_down(i: int, delta: float) -> void:
-	var before: float = progress[i]
-	progress[i] = minf(before + delta, _def.pod_seconds)
-	if floorf(progress[i]) > floorf(before) and progress[i] < _def.pod_seconds:
-		_event(&"pod_alarm_tick", positions[i])
-	if progress[i] >= _def.pod_seconds:
-		launched = i
-		_set_alarm(false, positions[i])
-		_event(&"extraction", positions[i])
+func _count_down(delta: float) -> void:
+	var before: float = _elapsed
+	_elapsed += delta
+	if _elapsed >= _def.pod_seconds:
+		ready = true
+		_event(&"pod_ready")
+	elif floorf(_elapsed) > floorf(before):
+		_event(&"pod_alarm_tick")
 
 
-func _set_alarm(on: bool, at: Vector2) -> void:
-	if on == _alarm_on:
-		return
-	_alarm_on = on
-	_event(&"pod_alarm_start" if on else &"pod_alarm_end", at)
-
-
-func _event(id: StringName, at: Vector2) -> void:
+func _event(id: StringName) -> void:
 	event_ids.append(id)
-	event_positions.append(at)
+	event_positions.append(positions[active])

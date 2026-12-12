@@ -2,6 +2,44 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
+## What difficulty means (2026-12-12, on trial; `fix/stage-06-second-playtest`, Draft 41)
+- Owner's playtest note: every hulk felt the same once at S. Threat still sets how much loot you get; difficulty now sets the best rarity (Easy rare, Medium and Hard epic, Extreme and Good Luck! prismatic), with a super rare lucky drop past it (`top_rarity`, `lucky_chance`; LootRoller, cue `lucky_drop`). The hulk card shows it.
+- Who you fight is data per difficulty (`arrivals`, `tough_arrivals`, `sleeper_kinds`, `pack_leader`), replacing the two fixed mixes in RaidLevel; crowd size too (`crowd`: 90 awake at S on Easy, 300 on Good Luck!).
+- Elites on Good Luck! hulks: swarm types of their own (`EnemyDef.elite_of`), so one more draw per kind and no extra work per enemy.
+- New perf probe: the Good Luck! horde at its cap (sim p95 5.74 ms, game CPU 6.99 ms, within budget).
+
+## Threat is pace, life pods end the raid, no ammo (2026-12-12, on trial; `fix/stage-06-second-playtest`, Draft 40)
+- Threat: ThreatMeter is now the pace you kill at (climbs with kills and containers, holds for 2 s, then falls 1.5 a second). Its ranks C, B, A and S set loot quality and amount (x1, x1.5, x2, x3). StyleMeter, the angered horde, the cool-off and the chain timer are gone.
+- Enemies arrive all raid from off screen: a stream that grows with threat (HordeSpawner). Setting off a life pod locks threat and brings a horde that never stops and gets tougher.
+- Life pods: four one-door pod corridors (`data/chunks/pod_corridor_*.json`) replace the pod bay and lift. The generator puts each at a dead end with no bulkhead or vent. F sets one off, it is ready after 30 s wherever you are and then waits; a second in its half circle boards. LevelLayout works out which wall each is set into.
+- Difficulty: hulks are Easy, Medium, Hard, Extreme or Good Luck! (`data/difficulties/`), setting enemy numbers, tough kinds, sleepers, nests, the entry and a loot bonus. One hulk on offer is always Easy. This replaces base threat.
+- No ammo: guns never run out. Two weapon slots picked with 1 and 2, both risked and both brought home. The revolver is the Last Resort: found in raids, not crafted. Ammo boxes, machines, rations and lots are gone; stims and grenades drop more often, and stay on the ground while you are full.
+- HUD: the threat meter is drawn like a slot machine (lights, sparks, rank colours), with the rank under it, an arrow to the nearest pod, and both weapons.
+- Saves: the loadout is now `guns` (two slots) and the run section lists the guns at risk. An older save should still load.
+- Cues: `threat_lock` and `pod_ready` added; `ammo_empty`, `threat_warning`, `horde_calmed` and `pod_alarm_end` removed. Run log columns changed (an older log is set aside).
+- Found by the first test run: a bulkhead could stand in the middle of a big room (between two slots of one chunk) and pinch it to one tile; older than Draft 40, now never placed there. The pod arrow no longer covers its distance.
+- Tests: the tests of the removed rules (style chain, angered horde and cool-off, ammo pool and sidearm, ammo machines and rations, standing in a pod to start it) are replaced by tests of the new ones.
+
+## The horde as a wave (2026-12-12, on trial; `fix/stage-06-second-playtest`, Draft 39)
+- ThreatMeter: `horde_size` kills beat an angered horde, then a `horde_cool_seconds` lock at base threat; `peak` drives loot quality. The angered drain (`threat_angered_drain_per_second`) and `style_threat_share` are gone. Enemies the horde brought are marked in SwarmSim (`horde_born`) and add no threat.
+- Threat per kill 0.6 to 0.8 after the first try: the horde took a bit too long to trigger.
+- HUD: the banner counts the kills left; the thermometer shows the horde left, then a blue cool-off, with a gold peak notch. Run log columns `peak_threat_pct` and `hordes_beaten`.
+
+## Third playtest round (2026-12-12, not signed off; `fix/stage-06-second-playtest`, Draft 38)
+- Dialled back, too hard: entry patterns smaller, slower and rarer (same waves, still firing in the first second; a dodging bot takes 0.3 hits at threat 69, was 3.2); threat per kill 0.6, style ranks give threat half their bonus, oxygen 4:00, extraction horde at 0.2 of the angered rate.
+
+## Second playtest round (2026-12-12, not signed off; `fix/stage-06-second-playtest`, Draft 37)
+- Entry: 21 overlapping waves from the first moment, bigger and more frequent patterns on every foe, density 1.0x / 1.5x / 2.7x at threat 0 / 45 / 100.
+- Bug: stash items shared ids between raids, so picking one picked two and recycling one deleted both. Ids are made unique on extraction (`Profile.separate_uids`) and repaired when an old save loads; the save format is unchanged.
+- Raid: StyleMeter (C, B, A, S) multiplies bits, item chance and threat per kill; threat per kill 0.8; oxygen 3:30, +20 s per nest, bar, callouts and final countdown; a pod alarm pours in the horde at half the angered rate. Run log column `best_chain` (an older log is set aside and a new one started).
+- HUD: OxygenBar under the health bar (bits and haul moved up into its old place), StyleBadge under the thermometer. Six new placeholder cues: `oxygen_callout`, `oxygen_count`, `oxygen_gain`, `style_b`, `style_a`, `style_s`.
+- Dev: F9 on the mothership opens the debug profile panel (ProfileDebugPanel, ProfileDebug): ready-made profiles from `data/dev_profiles/`, a quick save and load of the whole profile, quest states, quest items, bits, guns, components, empty stash.
+
+## Stage 5 and 6 playtest fixes (2026-12-12, not signed off; `fix/stage-06-second-playtest`, Draft 36)
+- Entry: threat density curve plus `min_threat` and `fixed` waves; quick-cut sequence (about 7 s of visuals down to about 2.3 s) with a punch-in on each cut and shorter sounds; buff stacks as three symbols per slot; the shmup is 20 s (its own commit, on trial).
+- Raid: one punch opens any container (`container_damage`); ammo cap and start 500, boxes +90, free ration 200, freebie 250; quiet threat drain off; the RPG is a quad launcher (`volley`, `volley_pause` on any weapon).
+- Data schema supports true/false fields. Ideas for rewarding speed: `docs/plans/going-fast-ideas.html`.
+
 ## Stage 6: the entry (merged 2026-12-12, not signed off; `stage/06-entry`, built on Stage 5 and its playtest feedback)
 - Plan `docs/plans/stage-06-plan.html` (answers D1-D10 in Draft 34, all as recommended; bombs renamed Defence Pulses).
 - Data: `data/entry.json` (timings, ship, weapons, pulses, slots, caps, threat boost), four void-adapted foes in `data/entry_foes/` drawn from the raid atlases, 15 waves in `data/entry_waves.json` with carriers, six buffs in `data/buffs/`; all linted.

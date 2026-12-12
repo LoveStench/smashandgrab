@@ -122,6 +122,31 @@ var nest_spawn_alt_every: int = 0
 ## Loot table rolled when this creature dies (data/loot/<loot>.json); the
 ## lint requires one for every enemy in the game data.
 var loot: String = ""
+## Drawn this much bigger, and tinted if it is an elite (not data: set by elite_of).
+var draw_scale: float = 1.0
+var elite: bool = false
+
+
+## The elite of `base` (DESIGN §4, Draft 41): the same creature, bigger,
+## tougher and worth more threat, by the raid's elite numbers.
+static func elite_of(base: EnemyDef, raid: RaidDef) -> EnemyDef:
+	var def := EnemyDef.new()
+	for field_name: String in SCHEMA:
+		def.set(field_name, base.get(field_name))
+	def.id = elite_id(base.id)
+	def.elite = true
+	def.draw_scale = raid.elite_size
+	def.radius *= raid.elite_size
+	def.max_health *= raid.elite_health
+	def.move_speed *= raid.elite_speed
+	def.contact_damage *= raid.elite_damage
+	def.shot_damage *= raid.elite_damage
+	def.threat *= raid.elite_threat
+	return def
+
+
+static func elite_id(base_id: String) -> String:
+	return "elite_" + base_id
 
 
 ## The creature id a nest spits as its `nth` spawn (counted from 1).

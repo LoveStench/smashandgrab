@@ -21,11 +21,11 @@ func test_rate_is_capped() -> void:
 	assert_float(HordeSpawner.new(_def(), 1).rate_at(600.0)).is_equal(10.0)
 
 
-func test_tick_spawns_about_rate_per_second() -> void:
+func test_horde_spawns_about_rate_per_second() -> void:
 	var horde := HordeSpawner.new(_def(), 1)
 	var total: int = 0
 	for i: int in 60:
-		total += horde.tick(1.0 / 60.0)
+		total += horde.horde(1.0 / 60.0, 1.0)
 	assert_int(total).is_between(2, 3)
 
 
@@ -52,13 +52,20 @@ func test_pick_cell_with_no_room_off_screen_returns_inf() -> void:
 	assert_bool(at == Vector2.INF).is_true()
 
 
-func test_reset_restarts_the_ramp() -> void:
+func test_horde_rate_scale_multiplies_the_spawns() -> void:
 	var horde := HordeSpawner.new(_def(), 1)
-	for i: int in 120:
-		horde.tick(0.25)
-	horde.reset()
-	assert_float(horde.elapsed).is_equal(0.0)
-	var total: int = 0
-	for i: int in 60:
-		total += horde.tick(1.0 / 60.0)
-	assert_int(total).is_between(2, 3)
+	assert_int(horde.horde(15.0, 2.0)).is_equal(120)
+
+
+func test_stream_rate_and_cap_follow_threat() -> void:
+	var stream := HordeSpawner.new(RaidDef.new(), 1)
+	assert_float(stream.stream_rate(0.0)).is_equal_approx(0.6, 0.001)
+	assert_float(stream.stream_rate(50.0)).is_equal_approx(2.8, 0.001)
+	assert_float(stream.stream_rate(100.0)).is_equal_approx(5.0, 0.001)
+	assert_array([stream.stream_cap(0.0), stream.stream_cap(100.0)]).is_equal([40, 180])
+
+
+func test_stream_does_not_advance_the_horde_ramp() -> void:
+	var spawner := HordeSpawner.new(_def(), 1)
+	spawner.stream(30.0, 50.0, 1.0)
+	assert_float(spawner.elapsed).is_equal(0.0)

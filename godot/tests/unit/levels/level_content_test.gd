@@ -96,7 +96,7 @@ func test_level_content_biome_without_chunks_is_reported() -> void:
 	content.biomes["bare"] = BiomeDef.from_dict({ "id": "bare", "status": "implemented" })
 	var problems: String = "\n".join(content.check())
 	assert_str(problems).contains("biome 'bare' has no a four-door hall or corridor")
-	assert_str(problems).contains("biome 'bare' has no a four-door pod chunk")
+	assert_str(problems).contains("biome 'bare' has no a pod corridor with a door N")
 
 
 func test_level_content_no_implemented_biome_is_reported() -> void:

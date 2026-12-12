@@ -6,7 +6,7 @@ extends RefCounted
 ## nearest few sleepers from off screen at the player: `hunters_at_zero` at
 ## 0% threat up to `hunters_at_hundred` at 100%. They do not start wake
 ## chains, so a call stays the size it should be. Nests and anything that
-## cannot move are never sent. Not while the horde is angered.
+## cannot move are never sent. Not once a life pod has angered the horde.
 
 ## How often the quiet check runs (seconds; perf: one bucket query each).
 const CHECK_EVERY := 0.25
@@ -34,7 +34,7 @@ func tick(
 	threat: ThreatMeter,
 	field: FlowField = null,
 ) -> int:
-	if def.hunter_quiet_seconds <= 0.0 or threat.is_angered():
+	if def.hunter_quiet_seconds <= 0.0 or threat.locked:
 		_quiet = 0.0
 		return 0
 	_check_wait -= delta

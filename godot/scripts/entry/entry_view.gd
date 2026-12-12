@@ -19,10 +19,10 @@ const CORE_RING := Color("35d6a9")
 const PULSE_COLOUR := Color("ffb04a")
 const LOST_COLOUR := Color("ff6b6b")
 const GORE := [Color("6b2f4f"), Color("8d4a6c"), Color("2a0f1e")]
-const POP_SECONDS := 0.35
-const PULSE_SECONDS := 0.45
+const POP_SECONDS := 0.25
+const PULSE_SECONDS := 0.3
 const PULSE_REACH := 560.0
-const LOST_SECONDS := 0.4
+const LOST_SECONDS := 0.3
 const GUARD_BLINK_MSEC := 60
 const FLIGHT_START_Y := 620.0
 

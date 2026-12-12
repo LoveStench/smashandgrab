@@ -48,6 +48,7 @@ func _start() -> void:
 	_level.place_sleepers = false
 	_level.invulnerable = true
 	_level.write_run_log = false
+	_level.arrivals = false
 	_level.restart_on_interact = false
 	_runner = scene_runner(_level)
 	await _ticks(2)
@@ -104,7 +105,11 @@ func test_drops_each_creature_drops_bits_from_its_own_table() -> void:
 		await _kill(creature)
 		var dropped: int = _ground_bits() - before
 		var low: int = table.bits_min if table.bits_chance >= 1.0 else 0
-		assert_int(dropped).override_failure_message(creature).is_between(low, table.bits_max)
+		# A "bits" entry adds to the bits (Draft 40).
+		var most: int = table.bits_max
+		if table.entry_items.has("bits"):
+			most += table.rolls * table.entry_max[table.entry_items.find("bits")]
+		assert_int(dropped).override_failure_message(creature).is_between(low, most)
 
 
 func test_drops_brute_kill_puts_items_on_the_ground() -> void:

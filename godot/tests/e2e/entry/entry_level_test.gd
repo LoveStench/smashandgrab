@@ -171,9 +171,9 @@ func test_entry_overlay_warns_before_insertion() -> void:
 	assert_str(_entry.overlay().banner()).is_equal("PREPARE FOR INSERTION")
 
 
-func test_entry_threat_and_seed_come_from_the_hulk() -> void:
+func test_entry_danger_and_seed_come_from_the_hulk() -> void:
 	var hulk := HulkDef.new()
-	hulk.base_threat = 70
+	hulk.difficulty = DifficultyDef.of_danger(70)
 	hulk.level_seed = 77
 	_entry = auto_free(ENTRY.instantiate())
 	_entry.hulk = hulk
@@ -196,6 +196,7 @@ func test_entry_starfield_as_fast_in_the_shmup_as_in_the_flight() -> void:
 func test_entry_end_blast_clears_the_foes_left_with_a_ring() -> void:
 	await _open(30.0)
 	await _to_shmup()
+	_empty_field()
 	_entry.run.foes.add(_spawn(0.5))
 	_entry.run.foes.add(_spawn(0.3))
 	_entry.def.shmup_seconds = _entry.run.clock + 0.05
@@ -206,6 +207,14 @@ func test_entry_end_blast_clears_the_foes_left_with_a_ring() -> void:
 	assert_int(_entry.run.ship.pulses).is_equal(_entry.def.pulses)
 
 
+## No foes or bullets and no waves to come (the fight starts at once now).
+func _empty_field() -> void:
+	_entry.run._spawns.clear()
+	_entry.run._next_spawn = 0
+	_entry.run.foes.count = 0
+	_entry.run.bullets.clear()
+
+
 func _spawn(x: float) -> EntrySpawn:
 	var spawn := EntrySpawn.new()
 	spawn.foe = "brood_mother"
@@ -214,3 +223,28 @@ func _spawn(x: float) -> EntrySpawn:
 	spawn.stop_y = 0.25
 	spawn.hold = 10.0
 	return spawn
+
+
+## Owner playtest (Draft 36): each buff shows its stacks as filled symbols out
+## of the maximum.
+func test_entry_buff_panel_fills_one_symbol_per_stack() -> void:
+	await _open(30.0)
+	await _to_shmup()
+	assert_array(_entry.hud().filled_pips()).is_equal([0, 0, 0])
+	for id: String in ["damage_up", "damage_up", "magnet_up"]:
+		_entry.run.buffs.add(id)
+	assert_array(_entry.hud().filled_pips()).is_equal([2, 1, 0])
+
+
+## Owner playtest (Draft 36): every cut lands zoomed in and snaps back, but
+## never while you are dodging.
+func test_entry_cuts_punch_in_but_not_in_the_shmup() -> void:
+	await _open(30.0)
+	_entry.sequence.phase = EntrySequence.Phase.IMPACT
+	_entry.sequence.time_in = 0.0
+	assert_float(_entry.punch_zoom()).is_equal_approx(EntryLevel.PUNCH_ZOOM, 0.0001)
+	_entry.sequence.time_in = EntryLevel.PUNCH_SECONDS
+	assert_float(_entry.punch_zoom()).is_equal(0.0)
+	_entry.sequence.phase = EntrySequence.Phase.SHMUP
+	_entry.sequence.time_in = 0.0
+	assert_float(_entry.punch_zoom()).is_equal(0.0)

@@ -7,7 +7,8 @@ extends RefCounted
 ## space (0,0 = the field's top left). Each step's `events` (cue ids, with
 ## positions in `event_at`) drive the cues and effects.
 ## Kills drop power-ups only (D10): a wave's carriers always, others by
-## chance. Base threat boosts foe count, bullet speed and power-up chance.
+## chance. Base threat sets `density` (foe count, fire rate, power-up chance)
+## and `boost` (bullet speed); some waves only come at high threat.
 
 const SHOT_RADIUS := 3.0
 const SEED_STEP := 104729
@@ -23,6 +24,8 @@ var power_ups: PowerUps
 var buffs: RunBuffs
 var clock: float = 0.0
 var boost: float = 0.0
+var density: float = 1.0
+var fire_scale: float = 1.0
 var finished: bool = false
 ## The shmup ran its full length (not skipped or quit).
 var completed: bool = false
@@ -46,7 +49,7 @@ func _init(
 	foe_defs: Array[EntryFoeDef],
 	waves: EntryWaves,
 	buff_defs: Array[BuffDef],
-	base_threat: int,
+	danger: int,
 	seed_value: int,
 ) -> void:
 	def = entry_def
@@ -59,8 +62,10 @@ func _init(
 	buffs = RunBuffs.new(buff_defs, def.buff_slots, def.buff_max_stacks)
 	for buff: BuffDef in buff_defs:
 		_buff_ids.append(buff.id)
-	boost = def.threat_boost(base_threat)
-	_spawns = waves.spawns(boost, seed_value)
+	boost = def.threat_boost(danger)
+	density = def.density(danger)
+	fire_scale = def.fire_scale(danger)
+	_spawns = waves.spawns(density - 1.0, seed_value, danger)
 	_rng.seed = seed_value + SEED_STEP
 
 
@@ -75,7 +80,7 @@ func step(delta: float, move: Vector2, spread: bool, laser: bool) -> void:
 	ship.tick(delta)
 	ship.move(move, laser, delta)
 	_spawn_due()
-	if foes.step(delta, bullets, ship.position, 1.0 + boost) > 0:
+	if foes.step(delta, bullets, ship.position, 1.0 + boost, fire_scale) > 0:
 		_event(&"entry_foe_shot", Vector2(def.field_width / 2.0, 0.0))
 	bullets.step(delta)
 	_fire(delta, spread, laser)
@@ -171,7 +176,7 @@ func _damage_foe(i: int, amount: float) -> void:
 
 func _kill(i: int) -> void:
 	var at: Vector2 = foes.positions[i]
-	var chance: float = minf(foes.defs[foes.kinds[i]].power_up_chance * (1.0 + boost), 1.0)
+	var chance: float = minf(foes.defs[foes.kinds[i]].power_up_chance * density, 1.0)
 	var drops: bool = foes.carriers[i] == 1 or _rng.randf() < chance
 	foes.remove(i)
 	kills += 1

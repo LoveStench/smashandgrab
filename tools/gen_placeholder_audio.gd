@@ -76,10 +76,15 @@ func _recipes() -> Dictionary:
 				_mix(_delay(_patter(0.3, 8, 0.9), 0.2), _delay(_patter(0.3, 8, 0.9), 0.4)),
 			)
 			return _mix(arpeggio, landings),
-		"ammo_empty": func() -> PackedFloat32Array:
-			return _concat(
-				[_square(0.012, 1800, 0.006), _silence(0.05), _square(0.012, 1200, 0.006)]
-			),
+		"lucky_drop": func() -> PackedFloat32Array:
+			var run: PackedFloat32Array = _silence(0.0)
+			for note: float in [523.0, 659.0, 784.0, 1047.0, 1319.0, 1568.0]:
+				run = _concat([run, _square(0.07, note, 0.05)])
+			var shimmer: PackedFloat32Array = _mix(
+				_square(0.7, 2093, 0.3),
+				_delay(_square(0.6, 2637, 0.25), 0.08),
+			)
+			return _mix(run, _delay(shimmer, 0.42)),
 		"stim_use": func() -> PackedFloat32Array:
 			return _mix(_whoosh(0.35, 0.9, 0.3), _delay(_sweep(0.4, 300, 700, 0.25), 0.05)),
 		"pod_move": func() -> PackedFloat32Array:
@@ -183,19 +188,19 @@ func _recipes() -> Dictionary:
 		"buff_replaced": func() -> PackedFloat32Array:
 			return _concat([_square(0.06, 988, 0.04), _square(0.1, 784, 0.06)]),
 		"entry_flight": func() -> PackedFloat32Array:
-			return _whoosh(1.4, 0.2, 0.95),
+			return _whoosh(0.65, 0.3, 0.95),
 		"insertion_warning": func() -> PackedFloat32Array:
-			var beep: PackedFloat32Array = _square(0.18, 880, 0.15)
-			return _concat([beep, _silence(0.08), beep, _silence(0.08), beep]),
+			var beep: PackedFloat32Array = _square(0.1, 880, 0.1)
+			return _concat([beep, _silence(0.05), beep, _silence(0.05), beep]),
 		"hull_impact": func() -> PackedFloat32Array:
 			return _mix(
-				_mix(_noise(1.4, 0.5, 0.5), _sweep(1.4, 70, 20, 0.6)),
-				_delay(_noise(0.6, 0.2, 0.95), 0.02),
+				_mix(_noise(0.6, 0.18, 0.5), _sweep(0.6, 90, 25, 0.25)),
+				_delay(_noise(0.3, 0.08, 0.95), 0.01),
 			),
 		"insertion_crash": func() -> PackedFloat32Array:
 			return _mix(
-				_mix(_noise(0.9, 0.3, 0.35), _sweep(0.9, 160, 35, 0.35)),
-				_delay(_noise(0.4, 0.12, 0.9), 0.05),
+				_mix(_noise(0.5, 0.14, 0.35), _sweep(0.5, 160, 35, 0.18)),
+				_delay(_noise(0.25, 0.07, 0.9), 0.02),
 			),
 		"insertion_land": func() -> PackedFloat32Array:
 			return _mix(_sweep(0.18, 110, 50, 0.07), _noise(0.06, 0.02, 0.6)),
@@ -256,12 +261,17 @@ func _recipes() -> Dictionary:
 			return _mix(_squelch(0.12, 0.04, 0.5, 40.0), _patter(0.12, 3, 0.6)),
 		"brute_footfall": func() -> PackedFloat32Array:
 			return _mix(_sweep(0.3, 55, 35, 0.1), _noise(0.08, 0.03, 0.15)),
-		"threat_warning": func() -> PackedFloat32Array:
-			return _concat([_sweep(0.25, 330, 330, 0.12), _sweep(0.35, 247, 247, 0.18)]),
 		"horde_angered": func() -> PackedFloat32Array:
 			return _mix(
 				_mix(_sweep(1.6, 70, 140, 0.9), _sweep(1.6, 105, 200, 0.9)),
 				_squelch(1.6, 0.8, 0.3, 6.0),
+			),
+		"threat_lock": func() -> PackedFloat32Array:
+			return _concat(
+				[
+					_mix(_noise(0.05, 0.015, 0.8), _sweep(0.12, 220, 70, 0.06)),
+					_mix(_noise(0.3, 0.05, 0.5), _sweep(0.45, 90, 38, 0.2)),
+				]
 			),
 		"hunters_called": func() -> PackedFloat32Array:
 			return _mix(_sweep(0.9, 380, 900, 0.5), _squelch(0.9, 0.5, 0.4, 14.0)),
@@ -274,8 +284,6 @@ func _recipes() -> Dictionary:
 					_silence(0.08),
 				]
 			),
-		"horde_calmed": func() -> PackedFloat32Array:
-			return _mix(_sweep(1.2, 160, 60, 0.8), _whoosh(1.2, 0.5, 0.25)),
 		"oxygen_low": func() -> PackedFloat32Array:
 			return _concat(
 				[
@@ -286,14 +294,38 @@ func _recipes() -> Dictionary:
 					_square(0.1, 660, 0.08),
 				]
 			),
+		"oxygen_callout": func() -> PackedFloat32Array:
+			return _concat([_square(0.08, 660, 0.06), _silence(0.06), _square(0.12, 880, 0.1)]),
+		"oxygen_count": func() -> PackedFloat32Array:
+			return _mix(_sweep(0.12, 990, 990, 0.05), _sweep(0.12, 110, 70, 0.05)),
+		"oxygen_gain": func() -> PackedFloat32Array:
+			return _mix(_whoosh(0.5, 0.2, 0.6), _sweep(0.5, 400, 900, 0.25)),
+		"style_b": func() -> PackedFloat32Array:
+			return _concat([_sweep(0.07, 440, 440, 0.06), _sweep(0.16, 587, 587, 0.1)]),
+		"style_a": func() -> PackedFloat32Array:
+			return _concat([_sweep(0.07, 587, 587, 0.06), _sweep(0.18, 784, 784, 0.12)]),
+		"style_s": func() -> PackedFloat32Array:
+			return _concat(
+				[
+					_sweep(0.07, 784, 784, 0.06),
+					_sweep(0.07, 988, 988, 0.06),
+					_mix(_sweep(0.4, 1175, 1175, 0.2), _sweep(0.4, 587, 587, 0.2)),
+				]
+			),
 		"oxygen_damage": func() -> PackedFloat32Array:
 			return _mix(_whoosh(0.4, 0.1, 0.3), _sweep(0.4, 160, 110, 0.2)),
 		"pod_alarm_start": func() -> PackedFloat32Array:
 			return _concat([_sweep(0.3, 600, 900, 0.3), _sweep(0.3, 600, 900, 0.3)]),
 		"pod_alarm_tick": func() -> PackedFloat32Array:
 			return _mix(_square(0.06, 1000, 0.03), _sweep(0.06, 2000, 2000, 0.02)),
-		"pod_alarm_end": func() -> PackedFloat32Array:
-			return _sweep(0.35, 900, 500, 0.2),
+		"pod_ready": func() -> PackedFloat32Array:
+			return _concat(
+				[
+					_sweep(0.14, 523, 523, 0.12),
+					_sweep(0.14, 784, 784, 0.12),
+					_mix(_sweep(0.5, 1046, 1046, 0.3), _sweep(0.5, 784, 784, 0.3)),
+				]
+			),
 		"bloater_burst": func() -> PackedFloat32Array:
 			return _mix(
 				_mix(_noise(0.8, 0.25, 0.35), _sweep(0.8, 90, 25, 0.35)),

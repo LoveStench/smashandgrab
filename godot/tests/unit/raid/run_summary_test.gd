@@ -131,3 +131,10 @@ func test_summary_abandoned_run_is_headed_abandoned() -> void:
 	var run: RaidRun = _run()
 	run.died("abandoned")
 	assert_str(RunSummary.text(run)).starts_with("ABANDONED")
+
+
+func test_summary_names_the_rank_and_threat() -> void:
+	var run: RaidRun = _run()
+	run.threat.add(87.0)
+	run.outcome = "extracted"
+	assert_str(RunSummary.text(run)).contains("Rank  S, threat 87%")

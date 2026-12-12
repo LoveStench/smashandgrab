@@ -37,6 +37,7 @@ func _start(rows: Array[String], sleepers: bool = false) -> void:
 	_level.place_sleepers = sleepers
 	_level.invulnerable = true
 	_level.write_run_log = false
+	_level.arrivals = false
 	_level.restart_on_interact = false
 	_runner = scene_runner(_level)
 	await _ticks(2)
@@ -154,19 +155,15 @@ func test_raid_level_spitter_fires_at_once_without_windup() -> void:
 	assert_int(_cues.count(&"spitter_shot")).is_greater_equal(2)
 
 
-## D4 (Draft 20): ammo is finite in the test level (it was infinite until
-## ammo drops existed).
-func test_raid_level_fire_in_test_level_spends_ammo() -> void:
+func test_raid_level_fire_shoots_with_the_weapon_on_the_hud() -> void:
 	await _start(CORRIDOR)
-	var ammo: int = _level.player.armament.ammo
 	_runner.simulate_mouse_move(
 		_level.player.get_global_transform_with_canvas().origin + Vector2(100, 0)
 	)
 	_runner.simulate_action_press("fire")
 	await _ticks(30)
 	_runner.simulate_action_release("fire")
-	assert_int(_level.player.armament.ammo).is_less(ammo)
-	assert_str(_level.hud().get_node("Weapon").text).ends_with(str(_level.player.armament.ammo))
+	assert_str(_level.hud().weapon_text()).is_equal("1  RIFLE")
 	assert_array(_cues).contains([&"rifle_shot"])
 
 
@@ -202,26 +199,45 @@ func test_raid_level_drifter_draws_on_its_own_layer() -> void:
 	assert_int(_level.swarm_view().drawn(_level.type_of("swarmer"))).is_equal(1)
 
 
-func test_raid_level_kill_past_angered_line_starts_horde_with_banner_and_vignette() -> void:
+## Draft 40: F at a life pod sets it off: threat locks, the banner and
+## vignette come on and the horde comes.
+func test_raid_level_interact_at_a_pod_sets_it_off() -> void:
 	await _start([])
-	_level.run.threat.value = _level.raid_def.threat_angered - 0.01
-	var near: int = _level.spawn_enemy(_level.player.position + Vector2(200, 0))
-	_level.swarm.damage(near, 9999.0)
+	_level.arrivals = true
+	_level.run.threat.add(62.0)
+	_level.player.position = _level.layout.pods[0]
 	await _ticks(2)
-	assert_array(_cues).contains([&"horde_angered"])
-	assert_bool(_level.hud().banner_visible()).is_true()
+	assert_bool(_level.hud().banner_visible()).is_false()
+	await _press("interact")
+	await _frames(2)
+	assert_array(_cues).contains([&"pod_alarm_start", &"threat_lock", &"horde_angered"])
+	assert_bool(_level.run.threat.locked).is_true()
+	assert_str(_level.hud().banner_text()).is_equal("EMERGENCY LIFE POD ACTIVE")
+	assert_str(_level.hud().pod_text()).starts_with("READY IN")
+	assert_str(_level.hud().rank_text()).ends_with("LOCKED")
 	assert_bool(_level.hud().vignette_active()).is_true()
+	var before: int = _level.swarm.count
 	await _ticks(90)
-	assert_int(_level.swarm.count).is_greater(1)
+	assert_int(_level.swarm.count).is_greater(before)
 
 
-func test_raid_level_threat_warning_cue_plays_at_warning_line() -> void:
+func test_raid_level_interact_away_from_a_pod_sets_nothing_off() -> void:
 	await _start(CORRIDOR)
-	_level.run.threat.value = _level.raid_def.threat_warning - 0.01
-	var near: int = _level.spawn_enemy(_cell(12, 2))
-	_level.swarm.damage(near, 9999.0)
-	await _ticks(2)
-	assert_array(_cues).contains([&"threat_warning"])
+	_level.player.position = _cell(15, 2)
+	await _press("interact")
+	assert_bool(_level.run.pods.alarm_active()).is_false()
+	assert_array(_cues).not_contains([&"pod_alarm_start"])
+
+
+## Draft 40: enemies come from off screen all raid, without a pod.
+func test_raid_level_stream_arrives_before_any_pod() -> void:
+	await _start([])
+	_level.arrivals = true
+	_level.run.threat.add(100.0)
+	var before: int = _level.swarm.count
+	await _ticks(90)
+	assert_int(_level.swarm.count).is_greater(before)
+	assert_bool(_level.run.horde_out()).is_false()
 
 
 func test_raid_level_oxygen_runs_out_then_suffocates() -> void:
@@ -241,22 +257,30 @@ func test_raid_level_oxygen_runs_out_then_suffocates() -> void:
 	assert_str(_level.hud().run_end_text()).starts_with("SUFFOCATED")
 
 
-func test_raid_level_standing_in_pod_extracts_with_alarm_cues() -> void:
+func test_raid_level_pod_counts_down_then_boards_with_cues() -> void:
 	await _start(CORRIDOR)
 	_level.raid_def.pod_seconds = 1.5
+	_level.raid_def.pod_board_seconds = 0.5
 	var ended: Array[String] = []
 	_level.run_ended.connect(
 		func(outcome: String) -> void:
 			ended.append(outcome),
 	)
 	_level.player.position = _level.layout.pods[0]
-	await _ticks(30)
-	assert_str(_level.hud().pod_text()).starts_with("LAUNCH")
+	await _press("interact")
+	_level.player.position = _cell(12, 2)
+	await _ticks(20)
 	assert_float(_level.swarm.agro_radius).is_equal(
 		_level.raid_def.agro_radius * _level.raid_def.alarm_agro_scale
 	)
-	await _ticks(70)
-	assert_array(_cues).contains([&"pod_alarm_start", &"pod_alarm_tick", &"extraction"])
+	await _ticks(90)
+	await _frames(2)
+	assert_array(_cues).contains([&"pod_alarm_start", &"pod_alarm_tick", &"pod_ready"])
+	assert_str(_level.hud().banner_text()).is_equal("LIFE POD READY")
+	assert_array(ended).is_empty()
+	_level.player.position = _level.layout.pods[0]
+	await _ticks(45)
+	assert_array(_cues).contains([&"extraction"])
 	assert_array(ended).is_equal(["extracted"])
 	assert_str(_level.hud().run_end_text()).starts_with("EXTRACTED")
 
@@ -265,8 +289,7 @@ func test_raid_level_standing_in_pod_extracts_with_alarm_cues() -> void:
 ## instead (below, and tests/e2e/flow).
 func test_raid_level_interact_after_run_end_requests_restart() -> void:
 	await _start(CORRIDOR)
-	_level.raid_def.pod_seconds = 1.0
-	_level.player.position = _level.layout.pods[0]
+	TestRaids.leave(_level)
 	await _ticks(70)
 	var asked: Array[bool] = []
 	_level.restart_requested.connect(
@@ -281,6 +304,7 @@ func test_raid_level_interact_after_run_end_requests_restart() -> void:
 func test_raid_level_full_raid_fight_then_extract() -> void:
 	await _start(CORRIDOR)
 	_level.raid_def.pod_seconds = 1.0
+	_level.raid_def.pod_board_seconds = 0.2
 	_level.spawn_enemy(_cell(16, 2), "swarmer", false)
 	_level.spawn_enemy(_cell(18, 3), "swarmer", false)
 	var ended: Array[String] = []
@@ -295,8 +319,9 @@ func test_raid_level_full_raid_fight_then_extract() -> void:
 	_runner.simulate_action_press("move_right")
 	for i: int in 600:
 		await get_tree().physics_frame
-		if _level.run.pods.pod_at(_level.player.position) >= 0:
+		if _level.run.pods.in_reach(_level.player.position) >= 0:
 			_runner.simulate_action_release("move_right")
+			await _press("interact")
 		if not ended.is_empty():
 			break
 	_runner.simulate_action_release("move_right")
@@ -306,17 +331,18 @@ func test_raid_level_full_raid_fight_then_extract() -> void:
 	assert_array(ended).is_equal(["extracted"])
 
 
-func test_raid_level_dev_key_cycles_primary_with_cue() -> void:
+func test_raid_level_dev_key_cycles_the_weapon_in_hand() -> void:
 	await _start(CORRIDOR)
 	await _press("debug_cycle_weapon")
-	assert_str(_level.player.armament.primary.id).is_equal("smg")
-	assert_str(_level.hud().get_node("Weapon").text).starts_with("SMG")
+	assert_str(_level.player.armament.current().id).is_equal("smg")
+	assert_str(_level.hud().weapon_text()).is_equal("1  SMG")
 	assert_array(_cues).contains([&"weapon_swap"])
 	await _press("debug_cycle_weapon")
 	await _press("debug_cycle_weapon")
-	assert_str(_level.player.armament.primary.id).is_equal("rpg")
+	assert_str(_level.player.armament.current().id).is_equal("rpg")
 	await _press("debug_cycle_weapon")
-	assert_str(_level.player.armament.primary.id).is_equal("rifle")
+	await _press("debug_cycle_weapon")
+	assert_str(_level.player.armament.current().id).is_equal("rifle")
 
 
 func test_raid_level_shotgun_fires_a_spray_of_pellets() -> void:
@@ -329,7 +355,7 @@ func test_raid_level_shotgun_fires_a_spray_of_pellets() -> void:
 	_runner.simulate_action_press("fire")
 	await _ticks(1)
 	_runner.simulate_action_release("fire")
-	assert_int(_level.projectiles.count).is_equal(_level.player.armament.primary.pellets)
+	assert_int(_level.projectiles.count).is_equal(_level.player.armament.current().pellets)
 	assert_array(_cues).contains([&"shotgun_shot"])
 
 
@@ -340,7 +366,7 @@ func test_raid_level_gunfire_wakes_sleeper_past_agro_range() -> void:
 	var far: int = _level.spawn_enemy(_cell(20, 3), "swarmer", false)
 	var gap: float = _level.player.position.distance_to(_level.swarm.positions[far])
 	assert_float(gap).is_greater(_level.raid_def.agro_radius)
-	assert_float(gap).is_less(_level.player.armament.primary.noise)
+	assert_float(gap).is_less(_level.player.armament.current().noise)
 	await _ticks(10)
 	assert_int(_level.swarm.awake[far]).is_equal(0)
 	_runner.simulate_mouse_move(
@@ -352,21 +378,34 @@ func test_raid_level_gunfire_wakes_sleeper_past_agro_range() -> void:
 	assert_int(_level.swarm.awake[far]).is_equal(1)
 
 
-## Draft 28: an angered horde drains back to base threat, then calms: the
-## cue plays, the banner and vignette go and the horde stops coming.
-func test_raid_level_angered_horde_calms_at_base_threat() -> void:
+func test_raid_level_horde_kills_do_not_move_locked_threat() -> void:
 	await _start([])
-	_level.run.threat.value = _level.raid_def.threat_angered - 0.01
-	_level.swarm.damage(_level.spawn_enemy(_level.player.position + Vector2(200, 0)), 9999.0)
-	await _ticks(2)
-	assert_bool(_level.hud().banner_visible()).is_true()
-	_level.run.threat.value = _level.run.threat.floor_value + 0.5
-	await _ticks(30)
-	assert_array(_cues).contains([&"horde_calmed"])
-	assert_bool(_level.run.threat.is_angered()).is_false()
-	assert_bool(_level.hud().banner_visible()).is_false()
-	assert_bool(_level.hud().vignette_active()).is_false()
-	assert_int(_level.run.horde_due(5.0)).is_equal(0)
+	_level.run.threat.add(40.0)
+	_level.run.start_pod(0)
+	var locked: float = _level.run.threat.value
+	for k: int in 10:
+		_level.swarm.damage(_level.spawn_enemy(_level.player.position + Vector2(200, 0)), 9999.0)
+		await _ticks(1)
+	assert_int(_level.run.kills).is_greater(5)
+	assert_float(_level.run.threat.value).is_equal(locked)
+	assert_bool(_level.run.horde_out()).is_true()
+
+
+## Draft 40: the arrow leads to the nearest pod, then to the one set off.
+func test_raid_level_arrow_points_to_the_pod() -> void:
+	await _start([])
+	await _frames(2)
+	var arrow: PodArrow = _level.hud().pod_arrow()
+	var nearest: int = _level.run.pods.pointed(_level.player.position)
+	var other: int = 1 - nearest
+	_level.run.start_pod(other)
+	await _frames(2)
+	assert_int(_level.run.pods.pointed(_level.player.position)).is_equal(other)
+	assert_bool(arrow.visible).is_true()
+	_level.player.position = _level.layout.pods[other]
+	await _ticks(90)
+	await _frames(2)
+	assert_bool(arrow.visible).is_false()
 
 
 ## Draft 29: a hit flashes the screen red, drops the bar and holds the lost
@@ -404,30 +443,20 @@ func test_raid_level_healthy_player_has_no_low_health_warning() -> void:
 	assert_array(_cues).not_contains([&"low_health_heartbeat"])
 
 
-## Draft 29: the thermometer stays red while the angered horde drains below
-## the line, and the horde never takes the awake swarm past its cap.
-func test_raid_level_gauge_stays_red_until_horde_calms() -> void:
-	await _start([])
-	_level.run.threat.value = _level.raid_def.threat_angered - 0.01
-	_level.swarm.damage(_level.spawn_enemy(_level.player.position + Vector2(200, 0)), 9999.0)
-	await _ticks(2)
-	var floor_value: float = _level.run.threat.floor_value
-	_level.run.threat.value = (floor_value + _level.raid_def.threat_angered) * 0.5
-	await _ticks(2)
+func test_raid_level_gauge_takes_the_rank_colour() -> void:
+	await _start(CORRIDOR)
+	_level.run.threat.add(95.0)
 	await _frames(2)
-	assert_bool(_level.run.threat.is_angered()).is_true()
-	assert_bool(_level.hud().threat_colour() == RaidPalette.VIGNETTE).is_true()
-	_level.run.threat.value = _level.run.threat.floor_value
-	await _ticks(4)
-	await _frames(2)
-	assert_bool(_level.hud().threat_colour() == RaidPalette.VIGNETTE).is_false()
+	assert_bool(_level.hud().threat_colour() == RaidPalette.RANKS[3]).is_true()
+	assert_str(_level.hud().rank_text()).is_equal("S x3")
 
 
+## Draft 29: the horde never takes the awake swarm past its cap.
 func test_raid_level_horde_fills_to_awake_cap_only() -> void:
 	await _start([])
+	_level.arrivals = true
 	_level.raid_def.horde_max_awake = 12
-	_level.run.threat.value = _level.raid_def.threat_angered - 0.01
-	_level.swarm.damage(_level.spawn_enemy(_level.player.position + Vector2(200, 0)), 9999.0)
+	_level.run.start_pod(0)
 	await _ticks(120)
 	assert_int(_level.swarm.awake_count()).is_equal(12)
 
@@ -471,8 +500,7 @@ func _finish_driven(extract: bool) -> Array[RaidResult]:
 	_level.loot.haul.add_bits(12)
 	_level.loot.haul.add_item("scrap_plating", 4)
 	if extract:
-		_level.raid_def.pod_seconds = 1.0
-		_level.player.position = _level.layout.pods[0]
+		TestRaids.leave(_level)
 		await _ticks(70)
 	else:
 		_level.invulnerable = false
@@ -538,26 +566,26 @@ func test_raid_level_driven_f8_asks_main_to_switch() -> void:
 
 func test_raid_starts_from_run_kit() -> void:
 	var kit := RunKit.new()
-	kit.weapon_id = "shotgun"
-	kit.ammo = 120
+	kit.weapon_ids = PackedStringArray(["shotgun", "revolver"])
 	kit.stims = 3
 	kit.grenades = 0
 	_level = auto_free(LEVEL.instantiate())
 	_level.rows_override = PackedStringArray(CORRIDOR)
 	_level.place_sleepers = false
 	_level.write_run_log = false
+	_level.arrivals = false
 	_level.run_kit = kit
 	_runner = scene_runner(_level)
 	await _ticks(2)
-	assert_str(_level.player.armament.primary.id).is_equal("shotgun")
-	assert_int(_level.player.armament.ammo).is_equal(120)
-	assert_array(Array(_level.kit_left())).is_equal([120, 3, 0])
+	assert_str(_level.player.armament.current().id).is_equal("shotgun")
+	assert_str(_level.player.armament.weapon_in(1).id).is_equal("revolver")
+	assert_array(Array(_level.kit_left())).is_equal([3, 0])
 
 
 func test_raid_without_a_kit_uses_player_json() -> void:
 	await _start(CORRIDOR)
 	var def: PlayerDef = GameData.player()
-	assert_str(_level.player.armament.primary.id).is_equal(def.primary_weapon)
+	assert_str(_level.player.armament.current().id).is_equal(def.primary_weapon)
 	assert_int(_level.consumables.stims).is_equal(def.starting_stims)
 
 
@@ -565,3 +593,46 @@ func test_raid_result_carries_what_is_left_of_the_kit() -> void:
 	var results: Array[RaidResult] = await _finish_driven(true)
 	await _press("interact")
 	assert_array(Array(results[0].kit_left)).is_equal(Array(_level.kit_left()))
+
+
+func test_raid_level_fast_kills_raise_the_rank_and_play_its_cue() -> void:
+	await _start([])
+	for k: int in 10:
+		_level.swarm.damage(
+			_level.spawn_enemy(_level.player.position + Vector2(200, 0), "brute"),
+			9999.0,
+		)
+		await _ticks(2)
+	await _frames(2)
+	assert_str(_level.hud().rank_text()).starts_with("B x1.5")
+	assert_array(_cues).contains([&"style_b"])
+
+
+func test_raid_level_destroyed_nest_gives_air_with_cue_and_callout() -> void:
+	await _start([])
+	_level.run.oxygen.seconds_left = 100.0
+	_level.swarm.damage(
+		_level.spawn_enemy(_level.player.position + Vector2(200, 0), "nest"),
+		9999.0,
+	)
+	await _ticks(2)
+	assert_float(_level.run.oxygen.seconds_left).is_between(119.0, 120.0)
+	assert_array(_cues).contains([&"oxygen_gain"])
+	assert_str(_level.hud().message_text()).is_equal("+20 S OXYGEN")
+
+
+func test_raid_level_oxygen_calls_out_halfway() -> void:
+	await _start(CORRIDOR)
+	_level.run.oxygen.seconds_left = _level.run.oxygen.capacity * 0.5 + 0.01
+	await _ticks(3)
+	assert_array(_cues).contains([&"oxygen_callout"])
+	assert_str(_level.hud().message_text()).is_equal("OXYGEN 50%")
+
+
+func test_raid_level_oxygen_counts_down_the_last_seconds() -> void:
+	await _start(CORRIDOR)
+	_level.run.oxygen.seconds_left = 10.01
+	await _ticks(3)
+	await _frames(2)
+	assert_array(_cues).contains([&"oxygen_count"])
+	assert_str(_level.hud().oxygen_count_text()).is_equal("10")

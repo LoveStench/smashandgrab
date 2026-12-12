@@ -178,7 +178,7 @@ func test_save_load_puts_the_profile_in_the_slot_it_came_from() -> void:
 
 func test_load_with_run_flag_counts_loss() -> void:
 	var profile: Profile = _profile(1, 10)
-	profile.loadout_primary = null
+	profile.guns[0] = null
 	profile.run_in_progress = true
 	_store.write(profile)
 	var back: Profile = _store.load_profile(1)

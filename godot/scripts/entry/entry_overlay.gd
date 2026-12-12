@@ -14,7 +14,6 @@ const PLATE_EDGE := Color("444a58")
 const BREACH := Color("05060a")
 const SHIP_TEXTURE := preload("res://assets/art/entry/ship.png")
 const HULL_BAND := 90.0
-const BLINK_MSEC := 250
 const SHIP_GROW := 2.4
 
 var level: EntryLevel
@@ -46,8 +45,7 @@ func _draw() -> void:
 			_fill(FLASH, 1.0 - seq.progress())
 		EntrySequence.Phase.WARNING:
 			_draw_hull(level.field_origin.x, level.def.field_width, HULL_BAND * seq.progress())
-			if (Time.get_ticks_msec() / BLINK_MSEC) % 2 == 0:
-				_banner(banner(), 250.0, WARN)
+			_banner(banner(), 250.0, WARN)
 		EntrySequence.Phase.RUSH:
 			var t: float = seq.progress() * seq.progress()
 			_draw_hull(0.0, 960.0, lerpf(HULL_BAND, 540.0, t))

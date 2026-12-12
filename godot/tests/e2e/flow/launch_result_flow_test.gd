@@ -55,7 +55,7 @@ func _corridor(invulnerable: bool) -> RaidLevel:
 func _start(armed: bool, invulnerable: bool = true) -> void:
 	var profile: Profile = Profile.new_game(1, PackedStringArray(), 7)
 	if armed:
-		profile.loadout_primary = PodSlot.make(profile.take_uid(), "rifle", 1)
+		profile.guns[0] = PodSlot.make(profile.take_uid(), "rifle", 1)
 	profile.bit_pool.bits = 200
 	Session.profile = profile
 	_main = auto_free(MAIN.instantiate())
@@ -85,8 +85,7 @@ func _launch(stims: int = 0) -> void:
 ## Extracts and opens the pod screen (not launched yet).
 func _extract() -> PodScreen:
 	var raid: RaidLevel = _main.raid()
-	raid.raid_def.pod_seconds = 1.0
-	raid.player.position = raid.layout.pods[0]
+	TestRaids.leave(raid)
 	await _ticks(70)
 	await _press("interact")
 	return _main.pod_screen()
@@ -106,10 +105,10 @@ func test_launch_removes_loadout_in_same_write() -> void:
 	await _launch(1)
 	var disk: Profile = _on_disk()
 	assert_bool(disk.run_in_progress).is_true()
-	assert_object(disk.loadout_primary).is_null()
+	assert_object(disk.guns[0]).is_null()
 	assert_int(disk.bit_pool.bits).is_equal(160)
 	assert_int(disk.runs).is_equal(1)
-	assert_str(_main.raid().player.armament.primary.id).is_equal("rifle")
+	assert_str(_main.raid().player.armament.current().id).is_equal("rifle")
 	assert_int(_main.raid().consumables.stims).is_equal(1)
 
 
@@ -121,7 +120,7 @@ func test_flow_full_loop_extract_brings_the_gun_home_with_the_refund() -> void:
 	assert_str(screen.refund_text()).contains("+40 bits refund")
 	await _launch_pod(screen)
 	var disk: Profile = _on_disk()
-	assert_str(disk.loadout_primary.item_id).is_equal("rifle")
+	assert_str(disk.guns[0].item_id).is_equal("rifle")
 	assert_bool(disk.run_in_progress).is_false()
 	assert_int(disk.bit_pool.bits).is_equal(200)
 	assert_int(disk.extracted).is_equal(1)
@@ -136,7 +135,7 @@ func test_flow_full_loop_death_loses_the_gun() -> void:
 	assert_str(_main.raid().hud().run_end_text()).contains("LOST  RIFLE (your gun)")
 	await _press("interact")
 	var disk: Profile = _on_disk()
-	assert_object(disk.loadout_primary).is_null()
+	assert_object(disk.guns[0]).is_null()
 	assert_int(disk.bit_pool.bits).is_equal(160)
 	assert_int(disk.died).is_equal(1)
 	assert_bool(disk.run_in_progress).is_false()
@@ -145,12 +144,12 @@ func test_flow_full_loop_death_loses_the_gun() -> void:
 func test_flow_full_loop_freebie_extract_makes_the_smg_yours() -> void:
 	await _start(false)
 	await _launch()
-	assert_str(_main.raid().player.armament.primary.id).is_equal("smg")
+	assert_str(_main.raid().player.armament.current().id).is_equal("smg")
 	var screen: PodScreen = await _extract()
 	assert_str(screen.homecoming_text()).is_equal("SMG becomes yours (loadout)")
 	assert_str(screen.refund_text()).is_empty()
 	await _launch_pod(screen)
-	assert_str(_on_disk().loadout_primary.item_id).is_equal("smg")
+	assert_str(_on_disk().guns[0].item_id).is_equal("smg")
 
 
 func test_flow_full_loop_close_mid_run_reloads_as_a_loss() -> void:
@@ -159,7 +158,7 @@ func test_flow_full_loop_close_mid_run_reloads_as_a_loss() -> void:
 	# The game closes here: only the file is left.
 	var disk: Profile = _on_disk()
 	assert_bool(disk.settle_lost_run()).is_true()
-	assert_object(disk.loadout_primary).is_null()
+	assert_object(disk.guns[0]).is_null()
 	assert_int(disk.lost_at_close).is_equal(1)
 
 
@@ -168,7 +167,7 @@ func test_flow_dev_session_writes_nothing() -> void:
 	Session.profile.slot = 0
 	await _launch()
 	assert_int(_main.store.state(1)).is_equal(SaveStore.State.EMPTY)
-	assert_object(Session.profile.loadout_primary).is_null()
+	assert_object(Session.profile.guns[0]).is_null()
 
 
 func test_flow_pause_quit_counts_loss() -> void:
@@ -179,7 +178,7 @@ func test_flow_pause_quit_counts_loss() -> void:
 	assert_str(_main.raid().hud().run_end_text()).starts_with("ABANDONED")
 	await _press("interact")
 	var disk: Profile = _on_disk()
-	assert_object(disk.loadout_primary).is_null()
+	assert_object(disk.guns[0]).is_null()
 	assert_int(disk.bit_pool.bits).is_equal(160)
 	assert_int(disk.died).is_equal(1)
 	assert_bool(disk.run_in_progress).is_false()

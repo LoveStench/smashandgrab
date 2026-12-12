@@ -1,0 +1,29 @@
+{
+	"id": "medium",
+	"name": "Medium",
+	"danger": 30,
+	"weight": 30,
+	"spawn_scale": 1.0,
+	"tough": 0.04,
+	"loot_bonus": 5,
+	"crowd": 0.8,
+	"top_rarity": "epic",
+	"lucky_chance": 0.03,
+	"arrivals": {
+		"swarmer": 6,
+		"drifter": 2,
+		"bloater": 1,
+		"spitter": 2
+	},
+	"tough_arrivals": {
+		"spitter": 2,
+		"bloater": 1
+	},
+	"sleeper_kinds": [
+		"swarmer",
+		"drifter",
+		"spitter",
+		"bloater"
+	],
+	"color": "7fe0ff"
+}

@@ -1,15 +1,14 @@
 class_name ItemDef
 extends RefCounted
 ## One item from data/items/<id>.json (DESIGN §9, Draft 17). Rarity is fixed
-## on the definition: stacks key on the id alone. Run power (bits, ammo,
+## on the definition: stacks key on the id alone. Run power (bits,
 ## stims, grenades) applies on pickup and never becomes a carried instance;
 ## everything else is take-home loot sorted on the pod screen.
 
-const RUN_POWER_KINDS: Array[String] = ["bits", "ammo", "stim", "grenade"]
+const RUN_POWER_KINDS: Array[String] = ["bits", "stim", "grenade"]
 const TAKE_HOME_KINDS: Array[String] = ["component", "weapon", "blueprint", "quest_story"]
 const KINDS: Array[String] = [
 	"bits",
-	"ammo",
 	"stim",
 	"grenade",
 	"component",
@@ -55,9 +54,10 @@ var recycle_bits: int = 0
 var uses: PackedStringArray = PackedStringArray()
 ## Icon id in the loot icon atlas.
 var icon: String = ""
-## Run power per unit: rounds per ammo box, stims, grenades, bits.
+## Run power per unit: stims, grenades, bits.
 var power: float = 0.0
 ## Weapons: the data/weapons file, the blueprint item, and component id -> count.
+## A found-only gun (Last Resort) has neither blueprint nor recipe.
 var weapon: String = ""
 var blueprint: String = ""
 var recipe: Dictionary = { }
@@ -79,6 +79,11 @@ static func from_dict(data: Dictionary) -> ItemDef:
 
 func is_run_power() -> bool:
 	return RUN_POWER_KINDS.has(kind)
+
+
+## A gun that is only ever found, never crafted.
+func is_found_only() -> bool:
+	return kind == "weapon" and blueprint.is_empty() and recipe.is_empty()
 
 
 func recyclable() -> bool:
@@ -114,9 +119,10 @@ static func _check_kind_fields(
 	if kind_name == "component" and not data.has("family"):
 		problems.append("a component needs a 'family'")
 	if kind_name == "weapon":
-		for field: String in ["weapon", "blueprint", "recipe"]:
-			if not data.has(field):
-				problems.append("a weapon needs '%s'" % field)
+		if not data.has("weapon"):
+			problems.append("a weapon needs 'weapon'")
+		if data.has("blueprint") != data.has("recipe"):
+			problems.append("a weapon needs both 'blueprint' and 'recipe', or neither (found only)")
 		for component: Variant in (data.get("recipe", { }) as Dictionary):
 			var amount: Variant = data["recipe"][component]
 			if (

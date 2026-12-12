@@ -36,6 +36,7 @@ const LIFETIMES := {
 	&"pack_alert": 0.5,
 	&"loot_burst": 0.25,
 	&"loot_jackpot": 0.8,
+	&"lucky_drop": 1.6,
 	&"stim_use": 0.6,
 	&"kit_deny": 0.3,
 	&"grenade_blast": 0.4,
@@ -227,13 +228,13 @@ func _draw_roster(id: StringName, at: Vector2, t: float) -> bool:
 		&"howler_scream":
 			for r: int in 3:
 				var radius: float = 20.0 + (140.0 + r * 30.0) * t
-				draw_arc(at, radius, 0.0, TAU, 40, RaidPalette.THREAT_WARNING * fade, 3.0 - r)
+				draw_arc(at, radius, 0.0, TAU, 40, RaidPalette.WARNING * fade, 3.0 - r)
 			for k: int in 12:
 				var out: Vector2 = Vector2.from_angle(k * TAU / 12)
 				draw_line(
 					at + out * (24.0 + 90.0 * t),
 					at + out * (40.0 + 120.0 * t),
-					RaidPalette.THREAT_WARNING * fade,
+					RaidPalette.WARNING * fade,
 					2.0,
 				)
 		&"nest_wake", &"pack_alert":
@@ -256,6 +257,8 @@ func _draw_loot(id: StringName, at: Vector2, t: float) -> bool:
 			draw_arc(at, 8.0 + 22.0 * t, 0.0, TAU, 20, LOOT_IVORY * fade, 2.0)
 		&"loot_jackpot":
 			_draw_jackpot(at, t, fade)
+		&"lucky_drop":
+			_draw_lucky(at, t, fade)
 		&"pickup_power", &"pickup_item":
 			draw_arc(at, 4.0 + 8.0 * t, 0.0, TAU, 12, RING * fade, 1.5)
 		&"pickup_rare":
@@ -275,6 +278,17 @@ func _draw_jackpot(at: Vector2, t: float, fade: Color) -> void:
 	for k: int in 8:
 		var way: Vector2 = Vector2.from_angle(TAU * k / 8.0 + 0.2)
 		draw_line(at + way * (reach + 4.0), at + way * (reach + 12.0), LOOT_IVORY * fade, 2.0)
+
+
+## A lucky drop (Draft 41): a turning star of twelve rays through the
+## prismatic wheel, long and wide so it cannot be missed.
+func _draw_lucky(at: Vector2, t: float, fade: Color) -> void:
+	var reach: float = 24.0 + 110.0 * sqrt(t)
+	for k: int in 12:
+		var way: Vector2 = Vector2.from_angle(TAU * k / 12.0 + t * 1.5)
+		var hue := Color.from_hsv(fposmod(k / 12.0 + t, 1.0), 0.45, 1.0) * fade
+		draw_line(at + way * reach * 0.35, at + way * reach, hue, 3.0)
+	draw_arc(at, reach * 0.35, 0.0, TAU, 32, RING * fade, 2.0)
 
 
 ## Stage 3 kit effects (stim, refusal, grenade blast, RPG blast); false if `id` is not one.

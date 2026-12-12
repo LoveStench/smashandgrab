@@ -26,7 +26,7 @@ func _hulk() -> HulkDef:
 			"Pale Harrow",
 			PackedStringArray(["industrial", "science", "flesh"]),
 			Vector2i(7, 5),
-			35,
+			DifficultyDef.of_danger(35),
 			s,
 		)
 		var level: GeneratedLevel = LevelGenerator.generate(content, hulk)

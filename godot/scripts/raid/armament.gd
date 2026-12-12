@@ -1,98 +1,101 @@
 class_name Armament
 extends RefCounted
-## The player's ranged weapons: a primary that draws from an ammo pool and a
-## sidearm (the revolver) used automatically when the pool cannot pay for a
-## shot. No reloading: holding fire shoots at the current weapon's rate.
+## The two weapons the player carries (DESIGN §3, Draft 40), picked with 1 and
+## 2. There is no ammo: holding fire shoots at the weapon's rate, and each slot
+## keeps its own cooldown, so swapping while one recovers is worth doing. The
+## second slot may be empty.
 
+const SLOTS := 2
 const MAX_CATCH_UP := 1.0 / 60.0
 
-var primary: WeaponDef
-var sidearm: WeaponDef
-var ammo: int = 0
-## Most rounds the pool holds (DESIGN §3, kit playtest); 0 or less = no cap.
-var max_ammo: int = 0
-## Test scenes: the primary never runs dry (until ammo drops exist).
-var infinite: bool = false
-## True only after the try_fire() call that spent the last primary shot.
-var just_emptied: bool = false
-## Rounds fired and rounds picked up this raid (dev run log, A1).
-var ammo_spent: int = 0
-var ammo_found: int = 0
+## The slot in hand.
+var active: int = 0
 ## The weapon of the last shot, until the raid reads it for gunfire noise.
 var last_fired: WeaponDef
 ## Raid buff (Stage 6): every weapon fires this much faster.
 var fire_rate_scale: float = 1.0
 
-var _cooldown: float = 0.0
+var _slots: Array[WeaponDef] = [null, null]
+var _cooldowns: Array[float] = [0.0, 0.0]
+## Shots still to come in the volley under way (the RPG).
+var _volley_left: int = 0
 
 
-func _init(
-	primary_def: WeaponDef,
-	sidearm_def: WeaponDef,
-	starting_ammo: int,
-	ammo_cap: int = 0,
-) -> void:
-	primary = primary_def
-	sidearm = sidearm_def
-	max_ammo = ammo_cap
-	ammo = _capped(starting_ammo)
+func _init(first: WeaponDef, second: WeaponDef = null) -> void:
+	_slots = [first, second]
 
 
 func current() -> WeaponDef:
-	return primary if ammo >= primary.ammo_per_shot else sidearm
+	return _slots[active]
 
 
-func is_on_sidearm() -> bool:
-	return current() == sidearm
+func weapon_in(slot: int) -> WeaponDef:
+	return _slots[slot]
 
 
 func tick(delta: float) -> void:
-	_cooldown = maxf(_cooldown - delta, -MAX_CATCH_UP)
+	for k: int in SLOTS:
+		_cooldowns[k] = maxf(_cooldowns[k] - delta, -MAX_CATCH_UP)
 
 
 ## Fires if the cooldown allows; returns the weapon fired, or null.
 func try_fire() -> WeaponDef:
-	just_emptied = false
-	if _cooldown > 0.0:
+	if _cooldowns[active] > 0.0:
 		return null
 	var weapon: WeaponDef = current()
-	if not infinite:
-		ammo -= weapon.ammo_per_shot
-		ammo_spent += weapon.ammo_per_shot
-	_cooldown += 1.0 / (weapon.fire_rate * maxf(fire_rate_scale, 0.01))
-	just_emptied = weapon == primary and is_on_sidearm()
+	_cooldowns[active] += _wait_after(weapon) / _speed()
 	last_fired = weapon
 	return weapon
 
 
-## Swaps the primary weapon (dev cycling until loadouts exist); keeps the pool.
-func set_primary(weapon: WeaponDef) -> void:
-	if weapon != null:
-		primary = weapon
-		_cooldown = minf(_cooldown, 0.0)
+## Takes the weapon in `slot` in hand. False if it is empty or already there.
+## Swapping in the middle of a volley ends it, and its pause starts now.
+func select(slot: int) -> bool:
+	if slot == active or _slots[slot] == null:
+		return false
+	_end_volley()
+	active = slot
+	return true
 
 
-## Adds rounds up to the cap; rounds that do not fit are lost (and not
-## counted as found).
-func add_ammo(amount: int) -> void:
-	var before: int = ammo
-	ammo = _capped(ammo + maxi(amount, 0))
-	ammo_found += maxi(ammo - before, 0)
+## True while a volley is under way: it finishes even if fire is let go.
+func is_mid_volley() -> bool:
+	return _volley_left > 0
 
 
-## True when the pool is at its cap (ammo pickups wait on the ground).
-func is_full() -> bool:
-	return max_ammo > 0 and ammo >= max_ammo
+## Puts `weapon` (null for none; the first slot always holds one) in `slot`,
+## ready to fire.
+func set_weapon(slot: int, weapon: WeaponDef) -> void:
+	if weapon == null and slot == 0:
+		return
+	if slot == active:
+		_volley_left = 0
+	_slots[slot] = weapon
+	_cooldowns[slot] = minf(_cooldowns[slot], 0.0)
+	if _slots[active] == null:
+		active = 0
 
 
-## Back to the starting pool with the counters cleared (respawn).
-func reset(starting_ammo: int) -> void:
-	ammo = _capped(starting_ammo)
-	ammo_spent = 0
-	ammo_found = 0
-	just_emptied = false
+## Back to the first weapon with nothing to wait for (respawn).
+func reset() -> void:
+	active = 0
+	_volley_left = 0
+	_cooldowns = [0.0, 0.0]
 
 
-func _capped(rounds: int) -> int:
-	var at_least: int = maxi(rounds, 0)
-	return mini(at_least, max_ammo) if max_ammo > 0 else at_least
+func _end_volley() -> void:
+	if _volley_left > 0:
+		_volley_left = 0
+		_cooldowns[active] += current().volley_pause / _speed()
+
+
+func _speed() -> float:
+	return maxf(fire_rate_scale, 0.01)
+
+
+## Counts `weapon`'s shot off its volley; returns the seconds until the next
+## shot (longer after a volley's last).
+func _wait_after(weapon: WeaponDef) -> float:
+	_volley_left = (_volley_left if _volley_left > 0 else weapon.volley) - 1
+	var wait: float = 1.0 / weapon.fire_rate
+	return wait if _volley_left > 0 else wait + weapon.volley_pause

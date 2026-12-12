@@ -3,12 +3,12 @@ extends Node2D
 ## One raid: in a level generated from chunks for the chosen hulk (Stage 4;
 ## generated), or in the hand-made TestLevel (tests, perf probes and the
 ## F8 dev key; Stage 4 plan D10). Walk in from the dock, fight the
-## full roster, nests and roaming packs, close bulkheads, watch the threat
-## thermometer and the oxygen, and extract from a pod, or die. Owns the
+## full roster, nests, packs and the stream that threat draws, close
+## bulkheads, watch the oxygen, set off a life pod and board it, or die. Owns the
 ## simulations and steps them in a fixed order each physics tick; the rules
 ## live in RaidRun, Bulkheads, CreatureDirector and the sims.
 ## F1/F2 change a debug population of awake mixed enemies; F3 tuning; F4
-## cycles the primary between the guns (until loadouts exist); F6 adds the
+## cycles the weapon in hand between the guns; F6 adds the
 ## dev quest item to the haul, F7 empties the session stash, F8 restarts on
 ## the other level source (generated or test level). F at a bit door with
 ## enough bits opens it. When the run is over, F leaves the end panel: under
@@ -26,6 +26,8 @@ signal switch_requested(use_generated: bool)
 
 ## The dev story quest item F6 adds (never in a loot table until quest rooms exist).
 const DEV_QUEST_ITEM := "flight_recorder"
+## The cue for reaching each threat rank (C is silent).
+const RANK_CUES: Array[StringName] = [&"", &"style_b", &"style_a", &"style_s"]
 const PAUSE_MENU := preload("res://scenes/ui/pause_menu.tscn")
 const MAX_ENEMIES := 640
 const MAX_PROJECTILES := 256
@@ -53,21 +55,8 @@ const CREATURES: Array[String] = [
 	"howler",
 	"nest",
 ]
-## Horde angered and the debug population draw from these, by weight.
-## About 1 in 6 is a spitter (2b playtest: more shooters).
-const HORDE_MIX: Array[String] = [
-	"swarmer",
-	"swarmer",
-	"swarmer",
-	"swarmer",
-	"swarmer",
-	"swarmer",
-	"drifter",
-	"drifter",
-	"bloater",
-	"spitter",
-	"spitter",
-]
+## Creatures with an elite version (Draft 41; Good Luck! hulks).
+const ELITE_KINDS: Array[String] = ["swarmer", "spitter", "drifter", "lasso"]
 const DEBUG_MIX: Array[String] = [
 	"swarmer",
 	"swarmer",
@@ -104,14 +93,15 @@ const PACK_FORMATION: Array[Vector2] = [
 	Vector2(0.7, -0.7),
 ]
 const HALF_SCREEN := Vector2(480, 270)
-## Primaries the dev key (F4) cycles through, in order.
-const DEV_PRIMARIES: Array[String] = ["rifle", "smg", "shotgun", "rpg"]
+## Guns the dev key (F4) cycles through, in order.
+const DEV_WEAPONS: Array[String] = ["rifle", "smg", "shotgun", "rpg", "revolver"]
 
 @export var rng_seed: int = 1
 @export var invulnerable: bool = false
-## Ammo is finite (Draft 20, D4); true only for debugging.
-@export var infinite_ammo: bool = false
 @export var place_sleepers: bool = true
+## Enemies keep arriving with threat, and the horde with a life pod (off in
+## tests that need a still level).
+@export var arrivals: bool = true
 ## Awake mixed enemies kept topped up (debug and perf probe); 0 = off.
 @export var debug_population: int = 0
 @export var restart_on_interact: bool = true
@@ -130,6 +120,8 @@ var intro: InsertionIntro
 ## Build the level from the session's hulk (the game sets this; tests and
 ## probes leave it off and get the test level).
 @export var generated: bool = false
+## Tests can give the test level a difficulty; null uses the hulk's.
+var difficulty_override: DifficultyDef
 
 var layout: LevelLayout
 ## The generated level (null on the test level or a rows override).
@@ -216,7 +208,6 @@ func _ready() -> void:
 	_container_view.setup(containers)
 	_connect_player()
 	player.setup(GameData.player(), layout.player_start, rng_seed)
-	player.armament.infinite = infinite_ammo
 	_setup_loot()
 	_setup_level_views()
 	_place_quest_items()
@@ -232,7 +223,7 @@ func _ready() -> void:
 
 
 ## The rows to play: a test override, the session hulk's generated level
-## (its seed drives the raid; its base threat starts the meter), or the test
+## (its seed drives the raid; its difficulty the enemies), or the test
 ## level. A hulk whose level cannot be built falls back to the test level.
 func _level_rows() -> PackedStringArray:
 	if not rows_override.is_empty():
@@ -245,7 +236,6 @@ func _level_rows() -> PackedStringArray:
 		if built.problems.is_empty():
 			level = built
 			rng_seed = level.hulk.level_seed
-			raid_def.threat_start = level.hulk.base_threat
 			return level.rows()
 		push_error("level for %s failed: %s" % [built.hulk.name, built.problems])
 	return PackedStringArray(TestLevel.ROWS)
@@ -280,13 +270,14 @@ func spawn_enemy(at: Vector2, creature: String = "swarmer", is_awake: bool = tru
 	return index
 
 
-## Dev: swaps the primary to the next gun in DEV_PRIMARIES. Returns its id.
-func cycle_primary() -> String:
-	var next: int = (DEV_PRIMARIES.find(player.armament.primary.id) + 1) % DEV_PRIMARIES.size()
-	player.armament.set_primary(_dev_weapons[next])
+## Dev: swaps the weapon in hand to the next gun in DEV_WEAPONS. Returns its id.
+func cycle_weapon() -> String:
+	var held: Armament = player.armament
+	var next: int = (DEV_WEAPONS.find(held.current().id) + 1) % DEV_WEAPONS.size()
+	held.set_weapon(held.active, _dev_weapons[next])
 	player.refresh_status()
 	CueBus.play(&"weapon_swap", player.position)
-	return DEV_PRIMARIES[next]
+	return DEV_WEAPONS[next]
 
 
 func type_of(creature: String) -> int:
@@ -347,7 +338,7 @@ func _physics_process(delta: float) -> void:
 	_hurt(director.on_deaths(player.position, player.state.def.radius), "bloater")
 	_blast_containers()
 	_hurt(run.tick(delta, player.position), "oxygen")
-	_spawn_horde(delta)
+	_spawn_arrivals(delta)
 	_top_up_debug()
 	profiler.lap("sim_rules_spawns")
 	_emit_combat_cues()
@@ -374,7 +365,7 @@ func _process(delta: float) -> void:
 	_bulkhead_view.sync(bulkheads, _bulkhead_in_reach())
 	_bit_door_view.sync(bit_doors, _bit_door_in_reach())
 	_vending_view.sync(loot.haul.bits, _vending_in_reach())
-	_pod_view.sync(run.pods, raid_def.pod_radius, delta)
+	_pod_view.sync(run.pods, raid_def.pod_radius, _pod_in_reach(), delta)
 	_container_view.sync(delta)
 	_step_gore(delta)
 	profiler.lap("view_gore")
@@ -410,7 +401,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("debug_more_enemies"):
 		debug_population = mini(debug_population + POPULATION_STEP, MAX_ENEMIES)
 	elif event.is_action_pressed("debug_cycle_weapon"):
-		cycle_primary()
+		cycle_weapon()
 	elif event.is_action_pressed("debug_fewer_enemies"):
 		debug_population = maxi(debug_population - POPULATION_STEP, 0)
 
@@ -423,6 +414,9 @@ func _build_sims() -> void:
 	for id: String in CREATURES.slice(1):
 		_type_of[id] = swarm.add_type(GameData.enemy(id))
 		textures.append(_creature_texture(id))
+	var difficulty: DifficultyDef = _difficulty()
+	if difficulty.elite_share > 0.0:
+		_add_elites(textures)
 	_swarm_view.setup(swarm, textures, MAX_ENEMIES)
 	projectiles = ProjectileSim.new(MAX_PROJECTILES)
 	shots = EnemyShotSim.new(MAX_ENEMY_SHOTS)
@@ -436,10 +430,34 @@ func _build_sims() -> void:
 	for problem: String in vending.problems:
 		push_warning("vending: " + problem)
 	bit_doors = BitDoors.new(grid, layout.bit_doors, Session.level_content().gen.bit_door_price)
-	run = RaidRun.new(raid_def, layout.pods, rng_seed)
+	run = RaidRun.new(raid_def, layout.pods, rng_seed, _difficulty(), layout.pod_facings)
 	hunters = HunterCall.new(raid_def)
 	fields = FieldPair.new(grid, raid_def.field_box())
 	fields.build_now(RoomGrid.world_to_cell(layout.player_start))
+
+
+## The hulk's difficulty; a plain one on the test level.
+func _difficulty() -> DifficultyDef:
+	if difficulty_override != null:
+		return difficulty_override
+	return level.hulk.difficulty if level != null else DifficultyDef.new()
+
+
+## Elites are swarm types of their own (their own draw), so the per-enemy
+## work does not change.
+func _add_elites(textures: Array[Texture2D]) -> void:
+	for id: String in ELITE_KINDS:
+		var def: EnemyDef = EnemyDef.elite_of(GameData.enemy(id), raid_def)
+		_type_of[def.id] = swarm.add_type(def)
+		textures.append(_creature_texture(id))
+
+
+## The swarm type for a new `creature`: now and then its elite.
+func _roll_type(creature: String) -> int:
+	var share: float = run.difficulty.elite_share
+	if share > 0.0 and _rng.randf() < share:
+		return _type_of.get(EnemyDef.elite_id(creature), _type_of[creature])
+	return _type_of[creature]
 
 
 func _vending_defs() -> Dictionary:
@@ -460,8 +478,11 @@ func _container_defs() -> Dictionary:
 func _apply_run_kit() -> void:
 	if run_kit == null:
 		return
-	player.armament.set_primary(GameData.weapon(run_kit.weapon_id))
-	player.armament.reset(run_kit.ammo)
+	for slot: int in Armament.SLOTS:
+		var id: String = run_kit.weapon_ids[slot]
+		player.armament.set_weapon(slot, GameData.weapon(id) if not id.is_empty() else null)
+	player.armament.reset()
+	player.refresh_status()
 	consumables.stims = 0
 	consumables.grenades = 0
 	consumables.add_stims(run_kit.stims)
@@ -480,7 +501,7 @@ func _apply_buffs(buffs: RunBuffs) -> void:
 	loot.magnet_bonus += loot.rules.magnet_radius * buffs.total("magnet")
 	player.state.bonus_health = buffs.total("max_health")
 	player.state.health = player.state.max_health()
-	run.oxygen.seconds_left += buffs.total("oxygen")
+	run.oxygen.enlarge(buffs.total("oxygen"))
 	_hud.set_buffs(buffs.labels())
 	player.refresh_status()
 
@@ -495,14 +516,15 @@ func _start_insertion() -> void:
 	intro.setup(player, layout.player_start, grid, rng_seed)
 
 
-## What is left of the kit now: [ammo, stims, grenades].
+## What is left of the kit now: [stims, grenades].
 func kit_left() -> PackedInt32Array:
-	return PackedInt32Array([player.armament.ammo, consumables.stims, consumables.grenades])
+	return PackedInt32Array([consumables.stims, consumables.grenades])
 
 
 func _setup_loot() -> void:
 	loot = RaidLoot.new(GameData.catalog(), GameData.loot_rules(), rng_seed)
 	loot.exclude_owned(Session.stash)
+	loot.limit_to(run.difficulty)
 	kit = RaidKit.new(GameData.kit(), player.state.def)
 	consumables = kit.consumables
 	_apply_run_kit()
@@ -518,7 +540,6 @@ func _setup_loot() -> void:
 	add_child(_vending_view)
 	move_child(_vending_view, _container_view.get_index() + 1)
 	_vending_view.setup(vending)
-	loot.armament = player.armament
 	loot.consumables = consumables
 	_loot_layer.setup(loot, _hud)
 
@@ -567,18 +588,22 @@ func _biome_layers() -> Dictionary[String, TileMapLayer]:
 
 
 ## Each 'K' start gets a sleeping pack in formation, patrolling to its 'k'.
+## On harder hulks a big creature leads it and the rest stand clear of it.
 func _place_packs() -> void:
 	var type: int = _type_of.get(raid_def.pack_creature, 0)
+	var head: int = _type_of.get(run.difficulty.pack_leader, type)
+	var radius: float = maxf(swarm.def_of_type(type).radius, swarm.def_of_type(head).radius)
+	var apart: float = swarm.def_of_type(type).radius + swarm.def_of_type(head).radius
+	var spread: float = maxf(RoomGrid.TILE, apart / PACK_FORMATION[1].x)
 	for start: Vector2 in layout.pack_starts:
 		var ids := PackedInt32Array()
 		var offsets := PackedVector2Array()
 		for k: int in mini(raid_def.pack_size, PACK_FORMATION.size()):
-			var offset: Vector2 = PACK_FORMATION[k] * RoomGrid.TILE
-			var i: int = swarm.spawn(start + offset, type, false)
+			var offset: Vector2 = PACK_FORMATION[k] * spread
+			var i: int = swarm.spawn(start + offset, head if k == 0 else type, false)
 			if i >= 0:
 				ids.append(swarm.ids[i])
 				offsets.append(offset)
-		var radius: float = swarm.def_of_type(type).radius
 		director.packs.add_route(
 			ids,
 			offsets,
@@ -593,7 +618,7 @@ func _place_sleepers() -> void:
 		if not _type_of.has(id):
 			push_error("test level places unknown creature '%s'" % id)
 			continue
-		var i: int = swarm.spawn(layout.enemy_positions[k], _type_of[id], false)
+		var i: int = swarm.spawn(layout.enemy_positions[k], _roll_type(id), false)
 		if i >= 0 and not swarm.def_of(i).is_anchored():
 			swarm.idles[i] = 1
 	swarm.reindex()
@@ -620,7 +645,6 @@ func _setup_feel() -> void:
 
 
 func _add_tuning_sources() -> void:
-	var armament: Armament = player.armament
 	tuning.add_source("Raid", "raid.json", raid_def, RaidDef.SCHEMA)
 	tuning.add_source("Feel", "feel.json", feel, FeelDef.SCHEMA)
 	tuning.add_source("Loot", "loot_rules.json", loot.rules, LootRulesDef.SCHEMA)
@@ -631,11 +655,9 @@ func _add_tuning_sources() -> void:
 	for id: String in CREATURES:
 		var def: EnemyDef = swarm.def_of_type(_type_of[id])
 		tuning.add_source(id.capitalize(), "enemies/%s.json" % id, def, EnemyDef.SCHEMA)
-	for id: String in DEV_PRIMARIES:
-		_dev_weapons.append(armament.primary if armament.primary.id == id else GameData.weapon(id))
-	var weapons: Array[WeaponDef] = _dev_weapons.duplicate()
-	weapons.append(armament.sidearm)
-	for weapon: WeaponDef in weapons:
+	for id: String in DEV_WEAPONS:
+		_dev_weapons.append(_carried_or_fresh(id))
+	for weapon: WeaponDef in _dev_weapons:
 		tuning.add_source(
 			weapon.display_name,
 			"weapons/%s.json" % weapon.id,
@@ -650,22 +672,33 @@ func _add_tuning_sources() -> void:
 	)
 
 
+## The weapon def in use if it is carried, so F3 edits reach it.
+func _carried_or_fresh(id: String) -> WeaponDef:
+	for slot: int in Armament.SLOTS:
+		var weapon: WeaponDef = player.armament.weapon_in(slot)
+		if weapon != null and weapon.id == id:
+			return weapon
+	return GameData.weapon(id)
+
+
 ## F (Draft 29: the one interact key): a machine in reach buys (held, in
-## _tick_vending), else a shut bit door in reach opens, else the nearest
-## bulkhead in reach toggles.
+## _tick_vending), else a shut bit door in reach opens, else a life pod in
+## reach is set off, else the nearest bulkhead in reach toggles.
 func _interact() -> void:
 	if _vending_in_reach() >= 0:
 		return
 	if _bit_door_in_reach() >= 0:
 		open_bit_door(_bit_door_in_reach())
+	elif _pod_in_reach() != PodSet.NONE:
+		run.start_pod(_pod_in_reach())
 	elif not _ended and not player.state.is_dead():
 		_toggle_requested = true
 
 
 ## The bulkhead showing the F prompt: the nearest in reach, unless a machine
-## or a bit door takes F first.
+## a bit door or a life pod takes F first.
 func _bulkhead_in_reach() -> int:
-	if _vending_in_reach() >= 0 or _bit_door_in_reach() >= 0:
+	if _vending_in_reach() >= 0 or _bit_door_in_reach() >= 0 or _pod_in_reach() >= 0:
 		return -1
 	return bulkheads.nearest(player.position, raid_def.bulkhead_reach)
 
@@ -786,26 +819,39 @@ func _screen_rect() -> Rect2:
 	return Rect2(player.camera.get_screen_center_position() - HALF_SCREEN, HALF_SCREEN * 2.0)
 
 
-func _spawn_horde(delta: float) -> void:
-	var due: int = run.horde_due(delta, swarm.awake_count())
-	if due > 0:
-		_spawn_mixed(due, HORDE_MIX)
+## The stream, or the horde once a life pod is set off.
+func _spawn_arrivals(delta: float) -> void:
+	if not arrivals:
+		return
+	var due: int = run.spawns_due(delta, swarm.awake_count())
+	if due <= 0:
+		return
+	var ids := PackedStringArray()
+	for k: int in due:
+		var tough: bool = _rng.randf() < run.tough_share()
+		var mix: Dictionary = run.difficulty.tough_arrivals if tough else run.difficulty.arrivals
+		ids.append(DifficultyDef.roll_mix(mix, _rng))
+	_spawn_off_screen(ids)
 
 
 func _top_up_debug() -> void:
 	var awake_now: int = swarm.count
-	if debug_population > awake_now:
-		_spawn_mixed(mini(debug_population - awake_now, SPAWNS_PER_TICK), DEBUG_MIX)
+	var ids := PackedStringArray()
+	for k: int in clampi(debug_population - awake_now, 0, SPAWNS_PER_TICK):
+		ids.append(DEBUG_MIX[_rng.randi_range(0, DEBUG_MIX.size() - 1)])
+	_spawn_off_screen(ids)
 
 
-## Spawns awake enemies off screen inside the field box, drawn from `mix`.
-func _spawn_mixed(amount: int, mix: Array[String]) -> void:
+## Spawns these creatures awake, off screen inside the field box.
+func _spawn_off_screen(ids: PackedStringArray) -> void:
+	if ids.is_empty():
+		return
 	var screen: Rect2i = _screen_cells()
-	for k: int in amount:
-		var at: Vector2 = run.horde.pick_cell(grid, fields.ground, screen)
+	for id: String in ids:
+		var at: Vector2 = run.spawner.pick_cell(grid, fields.ground, screen)
 		if at == Vector2.INF:
 			continue
-		swarm.spawn(at, _type_of[mix[_rng.randi_range(0, mix.size() - 1)]], true)
+		swarm.spawn(at, _roll_type(id), true)
 	swarm.reindex()
 
 
@@ -818,15 +864,23 @@ func _emit_combat_cues() -> void:
 		var at: Vector2 = swarm.deaths[k]
 		var direction: Vector2 = swarm.death_directions[k]
 		var def: EnemyDef = swarm.def_of_type(swarm.death_types[k])
-		run.on_kill(def)
+		_air_gained(run.on_kill(def), at)
 		CueBus.play(&"enemy_death", at, direction)
 		CueBus.play(&"gore_splat", at, direction)
 		gore.burst(at, direction, def.gibs, swarm.death_types[k], droplets)
-		loot.drop_from(def.loot, at, run.threat.value)
+		loot.drop_from(def.loot, at, run.loot_quality(), run.threat.amount())
 	projectiles.clear_hits()
 	swarm.deaths.clear()
 	swarm.death_directions.clear()
 	swarm.death_types.clear()
+
+
+## Air from a nest (Draft 37): the cue and the callout.
+func _air_gained(seconds: float, at: Vector2) -> void:
+	if seconds <= 0.0:
+		return
+	CueBus.play(&"oxygen_gain", at)
+	_hud.show_message("+%d S OXYGEN" % roundi(seconds), 1.5)
 
 
 ## Player shots that hit a wall: a container there takes the damage (and
@@ -908,11 +962,11 @@ func _blast_containers() -> void:
 
 func _on_player_meleed(origin: Vector2, facing: Vector2) -> void:
 	var def: MeleeDef = player.melee.def
-	containers.damage_arc(origin, facing, def.reach, def.arc_degrees, def.damage)
+	containers.damage_arc(origin, facing, def.reach, def.arc_degrees, def.container_damage)
 
 
-## Container cues; each one broken bursts its loot table (at the current
-## threat) and throws debris. Breaking adds no threat.
+## Container cues; each one broken bursts its loot table at the rank now, adds
+## a little threat and throws debris.
 func _open_containers() -> void:
 	for k: int in containers.event_ids.size():
 		CueBus.play(containers.event_ids[k], containers.event_positions[k])
@@ -920,7 +974,8 @@ func _open_containers() -> void:
 		var i: int = containers.broken[k]
 		var def: ContainerDef = containers.def_of(i)
 		var at: Vector2 = containers.centre(i)
-		loot.drop_from(def.loot, at, run.threat.value)
+		loot.drop_from(def.loot, at, run.loot_quality(), run.threat.amount())
+		run.on_container_broken()
 		gore.debris(at, containers.broken_directions[k], def.debris, _debris_source(i))
 	containers.clear_events()
 
@@ -955,20 +1010,32 @@ func _emit_raid_cues() -> void:
 	for k: int in run.pods.event_ids.size():
 		CueBus.play(run.pods.event_ids[k], run.pods.event_positions[k])
 	run.pods.clear_events()
-	if run.threat.just_warned:
-		run.threat.just_warned = false
-		CueBus.play(&"threat_warning", player.position)
-	if run.threat.just_angered:
-		run.threat.just_angered = false
+	if run.threat.just_locked:
+		run.threat.just_locked = false
+		CueBus.play(&"threat_lock", player.position)
 		CueBus.play(&"horde_angered", player.position)
-		_hud.set_angered(true)
-	if run.threat.just_calmed:
-		run.threat.just_calmed = false
-		CueBus.play(&"horde_calmed", player.position)
-		_hud.set_angered(false)
-	if run.oxygen.just_low:
-		run.oxygen.just_low = false
+	if run.threat.just_reached != ThreatMeter.NONE:
+		CueBus.play(RANK_CUES[run.threat.just_reached], player.position)
+		run.threat.just_reached = ThreatMeter.NONE
+	_emit_oxygen_cues(run.oxygen)
+
+
+## The low line, the 50%, 25% and 10% callouts and the last ten seconds.
+func _emit_oxygen_cues(tank: OxygenTank) -> void:
+	if tank.just_called > 0:
+		_hud.show_message("OXYGEN %d%%" % tank.just_called, 2.0)
+	if tank.just_low:
 		CueBus.play(&"oxygen_low", player.position)
+	elif tank.just_called > 0:
+		CueBus.play(&"oxygen_callout", player.position)
+	if tank.just_counted > 0:
+		CueBus.play(&"oxygen_count", player.position)
+	if tank.just_out:
+		_hud.show_message("OUT OF OXYGEN", 2.0)
+	tank.just_low = false
+	tank.just_out = false
+	tank.just_called = 0
+	tank.just_counted = 0
 
 
 ## The shut bit door showing the F prompt, or -1 (none once the raid is over).
@@ -987,6 +1054,13 @@ func open_bit_door(i: int) -> bool:
 	return true
 
 
+## The life pod F would set off, or PodSet.NONE (none once the raid is over).
+func _pod_in_reach() -> int:
+	if _ended or player.state.is_dead():
+		return PodSet.NONE
+	return run.pods.in_reach(player.position)
+
+
 ## The machine showing the F prompt, or -1 (none once the raid is over).
 func _vending_in_reach() -> int:
 	if _ended or player.state.is_dead():
@@ -996,14 +1070,10 @@ func _vending_in_reach() -> int:
 
 func _update_hud() -> void:
 	_hud.set_kit(consumables.stims, consumables.grenades)
-	_hud.set_threat(
-		run.threat.value,
-		raid_def.threat_warning,
-		raid_def.threat_angered,
-		run.threat.is_angered(),
-	)
-	_hud.set_oxygen(run.oxygen.seconds_left, run.oxygen.is_low())
-	_hud.set_pod(-1.0 if _ended else run.pods.seconds_left())
+	_hud.set_threat(run.threat)
+	_point_to_pod()
+	_hud.set_oxygen(run.oxygen.seconds_left, run.oxygen.is_low(), run.oxygen.fraction())
+	_hud.set_life_pod(null if _ended else run.pods)
 	_hud.set_debug(
 		"enemies %d  fps %d  sim %.2f ms  threat %d%%  [F1/F2 debug -/+%d: %d]  [F3 tuning]"
 		% [
@@ -1015,6 +1085,16 @@ func _update_hud() -> void:
 			debug_population,
 		]
 	)
+
+
+## The HUD's arrow to the pod, from the middle of the screen.
+func _point_to_pod() -> void:
+	var i: int = run.pods.pointed(player.position)
+	if _ended or i == PodSet.NONE:
+		_hud.hide_pod_arrow()
+		return
+	var centre: Vector2 = player.camera.get_screen_center_position()
+	_hud.point_to_pod(run.pods.positions[i] - centre, run.pods.alarm_active())
 
 
 func _step_gore(delta: float) -> void:
@@ -1039,7 +1119,8 @@ func _check_end() -> void:
 	_ended = true
 	if run.outcome == "extracted":
 		player.visible = false
-	_hud.set_angered(false)
+	_hud.set_life_pod(null)
+	_hud.hide_pod_arrow()
 	if run.outcome == "extracted" or _haul_at_end == null:
 		_haul_at_end = loot.haul.snapshot()
 	var worth: int = _haul_at_end.item_value(loot.catalog)
@@ -1059,14 +1140,12 @@ func _log_row() -> Dictionary:
 	var extracted: bool = run.outcome == "extracted"
 	var row: Dictionary = run.log_row(
 		value if extracted else 0,
-		player.armament,
 		loot.bits_spent,
 		0 if extracted else value,
 	)
 	if level != null:
 		row["level"] = level.hulk.name
 		row["level_seed"] = level.hulk.level_seed
-		row["base_threat"] = level.hulk.base_threat
 	return row
 
 
@@ -1075,12 +1154,11 @@ func log_row_now() -> Dictionary:
 	return _log_row() if _haul_at_end != null else { }
 
 
-## Your own gun's name if this run risked it ("" for the freebie or none).
+## Your own guns' names if this run risked them ("" for the freebie or none).
 func _gun_at_risk() -> String:
 	if run_kit == null or run_kit.freebie:
 		return ""
-	var item: ItemDef = loot.catalog.item(run_kit.weapon_id)
-	return (item.name if item != null else run_kit.weapon_id).to_upper()
+	return Homecoming.gun_names(run_kit, loot.catalog)
 
 
 ## Esc: the pause menu over the HUD, the game paused (Draft 30).
@@ -1163,11 +1241,6 @@ func _on_cue(id: StringName, _at: Vector2, _direction: Vector2) -> void:
 	if feel == null:
 		return
 	match id:
-		&"ammo_empty":
-			_hud.show_message(
-				"OUT OF AMMO - %s" % player.armament.sidearm.display_name.to_upper(),
-				1.5,
-			)
 		&"enemy_death":
 			_hitstop.request(feel.hitstop_kill, feel.hitstop_min_interval)
 		&"player_hurt":

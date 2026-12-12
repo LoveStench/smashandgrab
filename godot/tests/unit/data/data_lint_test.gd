@@ -104,7 +104,7 @@ func test_lint_story_item_recyclable_is_reported() -> void:
 
 func test_lint_run_power_without_power_is_reported() -> void:
 	assert_str(_fixture_errors()).contains(
-		"ammo_no_power.json: run power 'ammo' needs 'power' above 0"
+		"stim_no_power.json: run power 'stim' needs 'power' above 0"
 	)
 
 
@@ -186,10 +186,6 @@ func test_lint_container_missing_sprite_is_reported() -> void:
 	assert_str(_fixture_errors()).contains("bad_crate.json: sprite res://nope.png does not exist")
 
 
-func test_lint_player_starting_ammo_above_the_cap_is_reported() -> void:
-	assert_str(_fixture_errors()).contains("starting_ammo 1 is above ammo_cap 0")
-
-
 func test_lint_loot_rules_grain_cap_below_one_is_reported() -> void:
 	assert_str(_fixture_errors()).contains("field 'grain_cap' must be at least 1")
 
@@ -217,7 +213,7 @@ func test_lint_quest_item_not_a_story_item_is_reported() -> void:
 
 
 func test_lint_implemented_biome_without_chunks_is_reported() -> void:
-	assert_str(_fixture_errors()).contains("biome 'odd_biome' has no a four-door pod chunk")
+	assert_str(_fixture_errors()).contains("biome 'odd_biome' has no a pod corridor with a door N")
 
 
 func test_lint_mothership_freebie_gun_with_no_weapon_is_reported() -> void:
@@ -295,3 +291,8 @@ func test_lint_entry_foe_spiral_without_spin_is_reported() -> void:
 
 func test_lint_buff_short_too_long_is_reported() -> void:
 	assert_str(_fixture_errors()).contains("long_short.json: short is longer than 8 characters")
+
+
+func test_lint_difficulty_unknown_enemy_and_rarity_are_reported() -> void:
+	assert_str(_fixture_errors()).contains("ghosts.json: enemy 'goblin' has no enemy file")
+	assert_str(_fixture_errors()).contains("ghosts.json: field 'top_rarity' must be one of")

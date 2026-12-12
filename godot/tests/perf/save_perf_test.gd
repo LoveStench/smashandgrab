@@ -15,7 +15,7 @@ func test_save_write_full_stash_within_budget() -> void:
 	for k: int in 60:
 		kept.append(PodSlot.make(profile.take_uid(), "scrap_plating", 50))
 	profile.stash.store(kept)
-	profile.loadout_primary = PodSlot.make(profile.take_uid(), "rifle", 1)
+	profile.guns[0] = PodSlot.make(profile.take_uid(), "rifle", 1)
 	var times := PackedFloat32Array()
 	for k: int in WRITES:
 		profile.bit_pool.bits = k

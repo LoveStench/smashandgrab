@@ -12,7 +12,7 @@ func _full() -> Profile:
 		PodSlot.make(42, "rifle_blueprint", 1),
 	]
 	profile.stash.store(kept)
-	profile.loadout_primary = PodSlot.make(7, "rifle", 1)
+	profile.guns[0] = PodSlot.make(7, "rifle", 1)
 	profile.claims.append(PodSlot.make(9, "smg", 1))
 	profile.bit_pool.bits = 1240
 	profile.unlocks["extra_pod_slot"] = 1
@@ -36,7 +36,7 @@ func test_codec_round_trip_keeps_everything() -> void:
 	assert_int(back.stash.used()).is_equal(2)
 	assert_int(back.stash.count_of("scrap_plating")).is_equal(5)
 	assert_int(back.stash.slots[0].uid).is_equal(41)
-	assert_str(back.loadout_primary.item_id).is_equal("rifle")
+	assert_str(back.guns[0].item_id).is_equal("rifle")
 	assert_str(back.claims[0].item_id).is_equal("smg")
 	assert_int(back.bit_pool.bits).is_equal(1240)
 	assert_int(back.unlocks["extra_pod_slot"]).is_equal(1)
@@ -150,11 +150,11 @@ func test_codec_upgrade_leaves_the_input_untouched() -> void:
 func test_save_codec_run_section_round_trips() -> void:
 	var profile := Profile.new()
 	profile.run_in_progress = true
-	profile.run_gun = "rifle"
+	profile.run_guns = PackedStringArray(["rifle"])
 	profile.run_freebie = false
 	var back: Profile = SaveCodec.new(GameData.catalog()).decode(SaveCodec.encode(profile))
-	assert_array([back.run_in_progress, back.run_gun, back.run_freebie]).is_equal(
-		[true, "rifle", false]
+	assert_array([back.run_in_progress, Array(back.run_guns), back.run_freebie]).is_equal(
+		[true, ["rifle"], false]
 	)
 
 
@@ -162,12 +162,12 @@ func test_save_codec_missing_run_section_reads_empty() -> void:
 	var data: Dictionary = SaveCodec.encode(Profile.new())
 	data.erase("run")
 	var back: Profile = SaveCodec.new(GameData.catalog()).decode(data)
-	assert_array([back.run_gun, back.run_freebie]).is_equal(["", false])
+	assert_array([Array(back.run_guns), back.run_freebie]).is_equal([[], false])
 
 
 func test_save_codec_run_gun_never_in_items() -> void:
 	var profile := Profile.new()
-	profile.run_gun = "rifle"
+	profile.run_guns = PackedStringArray(["rifle"])
 	var data: Dictionary = SaveCodec.encode(profile)
 	assert_str(JSON.stringify(data["items"])).not_contains("rifle")
 
@@ -184,3 +184,49 @@ func test_save_codec_missing_entries_finished_reads_zero() -> void:
 	var data: Dictionary = SaveCodec.encode(_full())
 	data["stats"].erase("entries_finished")
 	assert_int(_codec().decode(data).entries_finished).is_equal(0)
+
+
+## Bug (owner, 2026-12-12): saves made before the fix hold shared uids; they
+## are repaired on load and nothing is lost.
+func test_codec_shared_uids_are_repaired_on_load() -> void:
+	var profile: Profile = Profile.new_game(1, PackedStringArray(), 1)
+	var kept: Array[PodSlot] = [
+		PodSlot.make(1, "shotgun", 1),
+		PodSlot.make(1, "smg", 1),
+		PodSlot.make(2, "gyro_core", 1),
+	]
+	profile.stash.store(kept)
+	profile.guns[0] = PodSlot.make(2, "rifle", 1)
+	var back: Profile = _codec().decode(SaveCodec.encode(profile))
+	var uids: Dictionary[int, bool] = { back.guns[0].uid: true }
+	for slot: PodSlot in back.stash.slots:
+		uids[slot.uid] = true
+	assert_int(uids.size()).is_equal(4)
+	assert_int(back.stash.used()).is_equal(3)
+
+
+func test_codec_recycling_one_item_after_repair_keeps_the_other() -> void:
+	var profile: Profile = Profile.new_game(1, PackedStringArray(), 1)
+	var kept: Array[PodSlot] = [PodSlot.make(1, "shotgun", 1), PodSlot.make(1, "smg", 1)]
+	profile.stash.store(kept)
+	var back: Profile = _codec().decode(SaveCodec.encode(profile))
+	var sort: PodSort = PodSort.of_stash(back.stash, GameData.catalog(), GameData.pod())
+	sort.send(back.stash.slots[0].uid)
+	sort.recycle()
+	sort.remove_recycled(back.stash)
+	assert_int(back.stash.used()).is_equal(1)
+	assert_str(back.stash.slots[0].item_id).is_equal("smg")
+
+
+func test_save_codec_second_gun_round_trips() -> void:
+	var profile := Profile.new()
+	profile.guns = [PodSlot.make(1, "rifle", 1), PodSlot.make(2, "revolver", 1)]
+	var back: Profile = _codec().decode(SaveCodec.encode(profile))
+	assert_str(back.guns[0].item_id).is_equal("rifle")
+	assert_str(back.guns[1].item_id).is_equal("revolver")
+
+
+func test_save_codec_empty_second_slot_stays_empty() -> void:
+	var profile := Profile.new()
+	profile.guns[0] = PodSlot.make(1, "rifle", 1)
+	assert_object(_codec().decode(SaveCodec.encode(profile)).guns[1]).is_null()

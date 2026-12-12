@@ -1,0 +1,14 @@
+{
+	"id": "quest_ready",
+	"name": "QUEST READY",
+	"bits": 500,
+	"gun": "smg",
+	"entries_finished": 1,
+	"items": {
+		"flight_recorder": 1,
+		"scrap_plating": 5
+	},
+	"quests": {
+		"recover_flight_recorder": "active"
+	}
+}

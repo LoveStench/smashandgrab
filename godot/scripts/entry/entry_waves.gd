@@ -6,8 +6,9 @@ extends RefCounted
 ## to the right of the last, on a path: dive (straight down), sweep (down,
 ## weaving `amp` px either side) or hover (down to `stop_y` of the height,
 ## hold `hold` seconds, then away). A wave's last `carriers` foes always
-## drop a power-up (the set enemies, D10). Base threat adds foes to every
-## wave; the seed nudges each lane a little, so one hulk always plays the
+## drop a power-up (the set enemies, D10). Base threat changes the count of
+## every wave (never below 1) except `fixed` ones, and a wave with
+## `min_threat` only comes at that base threat or above; the seed nudges each lane a little, so one hulk always plays the
 ## same entry.
 
 const PATHS: Array[String] = ["dive", "sweep", "hover"]
@@ -27,6 +28,8 @@ const WAVE_SCHEMA := {
 	"stop_y": { "type": TYPE_FLOAT, "min": 0.05, "max": 0.9, "optional": true },
 	"hold": { "type": TYPE_FLOAT, "min": 0.0, "max": 60.0, "optional": true },
 	"carriers": { "type": TYPE_INT, "min": 0.0, "max": 40.0, "optional": true },
+	"fixed": { "type": TYPE_BOOL, "optional": true },
+	"min_threat": { "type": TYPE_FLOAT, "min": 0.0, "max": 100.0, "optional": true },
 }
 
 var waves: Array[Dictionary] = []
@@ -57,14 +60,17 @@ static func cross_check(data: Dictionary, foe_ids: PackedStringArray) -> PackedS
 	return problems
 
 
-## The spawns in time order for a run scaled by `boost` (EntryDef.threat_boost)
-## and nudged by `seed_value`.
-func spawns(boost: float, seed_value: int) -> Array[EntrySpawn]:
+## The spawns in time order for a run at `danger`, each wave `boost`
+## bigger (or smaller, below 0) and nudged by `seed_value`.
+func spawns(boost: float, seed_value: int, danger: int = 0) -> Array[EntrySpawn]:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	var out: Array[EntrySpawn] = []
 	for wave: Dictionary in waves:
-		var count: int = maxi(roundi(int(wave["count"]) * (1.0 + maxf(boost, 0.0))), 1)
+		if danger < float(wave.get("min_threat", 0.0)):
+			continue
+		var scale: float = 1.0 if wave.get("fixed", false) else 1.0 + boost
+		var count: int = maxi(roundi(int(wave["count"]) * scale), 1)
 		for k: int in count:
 			out.append(_spawn(wave, k, count, rng))
 	out.sort_custom(

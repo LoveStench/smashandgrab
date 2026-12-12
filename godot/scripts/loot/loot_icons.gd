@@ -8,7 +8,7 @@ const ATLAS := "res://assets/art/loot/loot_icons.png"
 const FRAME := 16
 const NAMES: Array[String] = [
 	"bits",
-	"ammo_box",
+	"revolver",
 	"stim",
 	"grenade",
 	"scrap_plating",

@@ -5,7 +5,7 @@ extends GdUnitTestSuite
 ## carries the bits spent.
 
 const LEVEL := preload("res://scenes/raid/raid_level.tscn")
-## Ammo machine at (6,4), one tile (Draft 28); the player starts at (5,4),
+## Stim machine at (6,4), one tile (Draft 28); the player starts at (5,4),
 ## 16 px from it.
 const MACHINE := Vector2i(6, 4)
 
@@ -35,7 +35,7 @@ func _arena() -> Array[String]:
 			elif cell == Vector2i(5, 4):
 				row += "P"
 			elif cell == MACHINE:
-				row += "A"
+				row += "H"
 			elif cell == Vector2i(27, 7):
 				row += "O"
 			else:
@@ -50,11 +50,12 @@ func _start(bits: int) -> void:
 	_level.place_sleepers = false
 	_level.invulnerable = true
 	_level.write_run_log = false
+	_level.arrivals = false
 	_level.restart_on_interact = false
 	_runner = scene_runner(_level)
 	await _ticks(2)
-	# A raid starts with a full ammo pool (kit playtest cap); leave room to buy.
-	_level.player.armament.ammo = 100
+	# Start with none, so there is room to buy.
+	_level.consumables.stims = 0
 	_level.loot.haul.add_bits(bits)
 
 
@@ -82,13 +83,10 @@ func _tap_interact() -> void:
 
 
 func test_vending_press_in_reach_buys_one() -> void:
-	await _start(50)
-	var ammo: int = _level.player.armament.ammo
+	await _start(70)
 	await _tap_interact()
 	assert_int(_level.loot.haul.bits).is_equal(30)
-	assert_int(_level.player.armament.ammo).is_equal(
-		ammo + roundi(GameData.catalog().item("ammo_box").power)
-	)
+	assert_int(_level.consumables.stims).is_equal(1)
 	assert_array(_cues).contains([&"vend_buy"])
 	await _frames()
 	assert_str(_level.hud().haul_text()).starts_with("BITS 30")
@@ -100,16 +98,15 @@ func test_vending_hold_buys_repeatedly_at_the_set_rate() -> void:
 	# 1.05 s held: the press, then 0.4, 0.7, 1.0 s.
 	await _ticks(63)
 	Input.action_release("interact")
-	assert_int(_level.loot.haul.bits).is_equal(200 - 4 * 20)
+	assert_int(_level.loot.haul.bits).is_equal(200 - 4 * 40)
 	assert_int(_cues.count(&"vend_buy")).is_equal(4)
 
 
 func test_vending_short_of_bits_denies_and_spends_nothing() -> void:
-	await _start(19)
-	var ammo: int = _level.player.armament.ammo
+	await _start(39)
 	await _tap_interact()
-	assert_int(_level.loot.haul.bits).is_equal(19)
-	assert_int(_level.player.armament.ammo).is_equal(ammo)
+	assert_int(_level.loot.haul.bits).is_equal(39)
+	assert_int(_level.consumables.stims).is_equal(0)
 	assert_array(_cues).contains([&"kit_deny"])
 	assert_array(_cues).not_contains([&"vend_buy"])
 
@@ -134,7 +131,7 @@ func test_vending_machine_is_solid() -> void:
 
 
 func test_vending_view_shows_prompt_and_affordability() -> void:
-	await _start(10)
+	await _start(30)
 	await _frames()
 	var view: VendingView = _level.get_node("Vending")
 	assert_int(view.prompt_shown()).is_equal(0)
@@ -150,5 +147,5 @@ func test_vending_view_shows_prompt_and_affordability() -> void:
 func test_vending_run_log_row_carries_bits_spent() -> void:
 	await _start(100)
 	await _tap_interact()
-	var row: Dictionary = _level.run.log_row(0, _level.player.armament, _level.loot.bits_spent)
-	assert_int(row["bits_spent"]).is_equal(20)
+	var row: Dictionary = _level.run.log_row(0, _level.loot.bits_spent)
+	assert_int(row["bits_spent"]).is_equal(40)

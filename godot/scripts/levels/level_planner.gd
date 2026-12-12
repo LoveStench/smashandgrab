@@ -1,10 +1,10 @@
 class_name LevelPlanner
 extends RefCounted
 ## Decides what each room of a grown SlotGraph is for (Stage 4 plan): biome
-## zones, the vault behind a bit door (a dead end), quest rooms, pods spread
-## by distance and nests by base threat, then which doorways get bulkheads
-## (every zone border, and some others). Writes into a GeneratedLevel.
-## Returns problems (empty if the plan worked).
+## zones, quest rooms, life pods spread by distance (each made a dead end),
+## the vault behind a bit door (a dead end) and nests by danger, then which
+## doorways get bulkheads (every zone border, and some others). Writes into a
+## GeneratedLevel. Returns problems (empty if the plan worked).
 
 var _content: LevelContent
 var _gen: GenDef
@@ -25,9 +25,9 @@ func plan() -> PackedStringArray:
 	for slot: Vector2i in _level.graph.slots:
 		_level.kinds[slot] = GeneratedLevel.ROOM
 	_level.kinds[_level.dock] = GeneratedLevel.DOCK
-	_place_vault()
 	problems.append_array(_place_quests())
 	_place_pods()
+	_place_vault()
 	_place_nests()
 	_place_bulkheads()
 	return problems
@@ -101,20 +101,46 @@ func _quieter(a: Vector2i, b: Vector2i, dist: Dictionary[Vector2i, int]) -> bool
 	return da < db or (da == db and dist[a] > dist[b])
 
 
-## Pods by level size, each the free room farthest from the dock and the
-## pods so far (no pod in the dock).
+## Life pods by level size, each the room farthest from the dock and the pods
+## so far that is, or can be made, a dead end (Draft 40: one way in, so you
+## fire one way).
 func _place_pods() -> void:
 	for k: int in _gen.pods_for(_level.room_count()):
 		var starts: Array[Vector2i] = [_level.dock]
 		starts.append_array(_level.pods)
-		var slot: Vector2i = _level.graph.farthest(starts, _free_rooms(1))
+		var slot: Vector2i = _level.graph.farthest(starts, _ends())
 		if slot.x < 0:
 			return
 		_level.pods.append(slot)
 		_level.kinds[slot] = GeneratedLevel.POD
+		_close_off(slot)
 
 
-## Nests by base threat in plain rooms far enough from the dock, biomes
+## Free rooms the level does not need to pass through: closing all but one of
+## their doorways strands nothing.
+func _ends() -> Array[Vector2i]:
+	var ends: Array[Vector2i] = []
+	for slot: Vector2i in _free_rooms(1):
+		if _level.graph.can_do_without(slot, _level.dock):
+			ends.append(slot)
+	return ends
+
+
+## Leaves `slot` one doorway (towards the dock) and no vents.
+func _close_off(slot: Vector2i) -> void:
+	var graph: SlotGraph = _level.graph
+	var dist: Dictionary[Vector2i, int] = graph.distances([_level.dock])
+	var keep: String = ""
+	for dir: String in graph.walked_dirs(slot):
+		var to: Vector2i = slot + SlotGraph.DIRS[dir]
+		if keep.is_empty() or dist[to] < dist[slot + SlotGraph.DIRS[keep]]:
+			keep = dir
+	for dir: String in SlotGraph.DIRS:
+		if dir != keep and not graph.edge(slot, dir).is_empty():
+			graph.set_edge(slot, dir, "")
+
+
+## Nests by danger in plain rooms far enough from the dock, biomes
 ## with a higher nest weight first, otherwise in a shuffled order.
 func _place_nests() -> void:
 	var pool: Array[Vector2i] = _free_rooms(_gen.nest_min_distance)
@@ -131,17 +157,20 @@ func _place_nests() -> void:
 			var wb: float = weight.call(pool[b])
 			return wa > wb or (wa == wb and a < b),
 	)
-	for k: int in mini(_gen.nests_for(_level.hulk.base_threat), order.size()):
+	for k: int in mini(_gen.nests_for(_level.hulk.danger), order.size()):
 		_level.nests.append(pool[order[k]])
 
 
 ## Doorways between biome zones always get a bulkhead; others by chance.
+## Never a pod's: shutting the horde out would end the raid's last stand.
 func _place_bulkheads() -> void:
 	for slot: Vector2i in _level.graph.slots:
 		for dir: String in ["E", "S"]:
 			if _level.graph.edge(slot, dir) != SlotGraph.OPEN:
 				continue
 			var other: Vector2i = slot + SlotGraph.DIRS[dir]
+			if _level.pods.has(slot) or _level.pods.has(other):
+				continue
 			var border: bool = _level.biome_of[slot] != _level.biome_of[other]
 			if border or _rng.randf() < _gen.bulkhead_chance:
 				_level.graph.set_edge(slot, dir, SlotGraph.BULKHEAD)

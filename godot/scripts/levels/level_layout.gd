@@ -4,13 +4,14 @@ extends RefCounted
 ## generated level (chunks use the same legend plus spots; see ChunkDef). Legend:
 ##   '#' wall   '.' floor   '~' gap (tear or water)   'P' player start
 ##   'D' bulkhead cell (adjacent D cells form one bulkhead, open at start)
-##   'O' escape pod (centre of its zone)   'S' horde / sandbox spawn point
+##   'O' life pod (the floor in front of the wall it is set into)
+##   'S' horde / sandbox spawn point
 ##   'K' roaming pack start (patrols to the nearest 'k' waypoint and back)
 ##   lower case (and 'N' nest): a sleeping enemy placed there (ENEMY_CHARS)
 ##   'C' crate, 'L' locker (CONTAINER_CHARS): a container on floor; a bigger
 ##   one is drawn with its char on every cell of its footprint (crates and
 ##   lockers are one cell; data/containers sets each footprint)
-##   'A' ammo, 'H' stim, 'G' grenade (VENDING_CHARS): a vending machine,
+##   'H' stim, 'G' grenade (VENDING_CHARS): a vending machine,
 ##   one cell
 ##   'v' vent (the swarm walks it, the player cannot)
 ##   'B' bit door cell (adjacent B cells form one door, shut at start)
@@ -26,12 +27,15 @@ const ENEMY_CHARS := {
 	"N": "nest",
 }
 const CONTAINER_CHARS := { "C": "crate", "L": "locker" }
-const VENDING_CHARS := { "A": "ammo", "H": "stim", "G": "grenade" }
+const VENDING_CHARS := { "H": "stim", "G": "grenade" }
 
 var grid: RoomGrid
 var player_start := Vector2.ZERO
 var spawn_points: Array[Vector2] = []
 var pods: Array[Vector2] = []
+## Per pod, the way out from the wall it is set into (ZERO with no wall
+## beside it).
+var pod_facings: Array[Vector2] = []
 var pack_starts: Array[Vector2] = []
 var pack_waypoints: Array[Vector2] = []
 ## One entry per bulkhead: its cells.
@@ -72,6 +76,7 @@ func _read_cell(ch: String, cell: Vector2i, doors: Dictionary) -> void:
 			spawn_points.append(at)
 		"O":
 			pods.append(at)
+			pod_facings.append(_out_from_wall(cell))
 		"D":
 			doors[cell] = true
 		"v":
@@ -88,6 +93,14 @@ func _read_cell(ch: String, cell: Vector2i, doors: Dictionary) -> void:
 			elif ENEMY_CHARS.has(ch):
 				enemy_positions.append(at)
 				enemy_ids.append(ENEMY_CHARS[ch])
+
+
+## Away from the wall beside `cell` (the first of N, E, S, W), or ZERO.
+func _out_from_wall(cell: Vector2i) -> Vector2:
+	for dir: String in SlotGraph.DIRS:
+		if grid.is_solid(cell + SlotGraph.DIRS[dir]):
+			return Vector2(-SlotGraph.DIRS[dir])
+	return Vector2.ZERO
 
 
 ## Flood-fills adjacent cells (keys of doors) into groups, in reading order.

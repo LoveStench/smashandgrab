@@ -79,7 +79,7 @@ func _draw_tag(font: Font, i: int, top: Vector2) -> void:
 	var width: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
 	var spot := Vector2(top.x + 16.0 - width * 0.5, top.y - 4.0)
 	draw_rect(Rect2(spot + Vector2(-3, -10), Vector2(width + 6, 13)), TAG_BACK)
-	var colour: Color = PRICE if is_affordable(i) else RaidPalette.THREAT_WARNING
+	var colour: Color = PRICE if is_affordable(i) else RaidPalette.WARNING
 	draw_string(font, spot, text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, colour)
 	if i == _reach:
 		var e_spot := Vector2(spot.x - 18.0, spot.y)

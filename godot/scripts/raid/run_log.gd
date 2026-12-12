@@ -1,17 +1,17 @@
 class_name RunLog
 extends RefCounted
 ## Dev-only run log for balancing: one CSV row per finished raid (outcome,
-## death cause, threat at the end, oxygen left, loot value carried out (0 on
-## death) and lost (on death), run length,
-## kills, ammo spent, found (pickups and purchases) and left, bits spent at
-## vending machines, and on extraction the pod screen's kept slots and
-## recycled bits), and the level: the hulk's name, seed and base threat, or
-## "test level" (Stage 4), and the launch (Stage 5): kit (own or freebie),
-## bits paid for supplies, the refund and the save slot, and the entry
-## (Stage 6): played, skipped or none, and the buffs taken in. Appends;
-## writes the header when the file is new. A file with an older header is
-## renamed aside (run_log_old_*) and a new one started, so columns never
-## misalign.
+## death cause, threat and rank at the end (locked once a life pod is set off),
+## peak threat, whether a pod was set off and how long the player stayed after
+## it was ready, oxygen left, loot value carried out (0 on death) and lost (on
+## death), run length, kills, bits spent at vending machines, and on extraction
+## the pod screen's kept slots and recycled bits), and the level: the hulk's
+## name, seed and difficulty, or "test level" (Stage 4), and the launch (Stage
+## 5): kit (own or freebie), bits paid for supplies, the refund and the save
+## slot, and the entry (Stage 6): played, skipped or none, and the buffs taken
+## in. Appends; writes the header when the file is new. A file with an older
+## header is renamed aside (run_log_old_*) and a new one started, so columns
+## never misalign.
 
 const PATH := "user://run_log.csv"
 const COLUMNS: Array[String] = [
@@ -19,20 +19,21 @@ const COLUMNS: Array[String] = [
 	"outcome",
 	"cause",
 	"threat_pct",
+	"rank",
+	"peak_threat_pct",
+	"pod_started",
+	"pod_waited_s",
 	"oxygen_left_s",
 	"loot_value",
 	"loot_lost",
 	"run_s",
 	"kills",
-	"ammo_spent",
-	"ammo_found",
-	"ammo_left",
 	"bits_spent",
 	"kept_slots",
 	"recycled_bits",
 	"level",
 	"level_seed",
-	"base_threat",
+	"difficulty",
 	"kit",
 	"supplies_bits",
 	"refund_bits",

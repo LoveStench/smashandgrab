@@ -57,7 +57,7 @@ func _corridor() -> RaidLevel:
 ## A slot 1 profile with a rifle, Main at the mothership, the entry on.
 func _start(entries_finished: int = 0) -> void:
 	var profile: Profile = Profile.new_game(1, PackedStringArray(), 7)
-	profile.loadout_primary = PodSlot.make(profile.take_uid(), "rifle", 1)
+	profile.guns[0] = PodSlot.make(profile.take_uid(), "rifle", 1)
 	profile.entries_finished = entries_finished
 	Session.profile = profile
 	_main = auto_free(MAIN.instantiate())

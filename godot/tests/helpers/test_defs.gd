@@ -37,7 +37,6 @@ static func weapon(overrides: Dictionary = { }) -> WeaponDef:
 		"pierce": 0,
 		"shot_radius": 2.0,
 		"punch": 1.0,
-		"ammo_per_shot": 1,
 		"fire_cue": "rifle_shot",
 	}
 	data.merge(overrides, true)
@@ -49,6 +48,7 @@ static func melee(overrides: Dictionary = { }) -> MeleeDef:
 		"id": "test_punch",
 		"display_name": "Test Punch",
 		"damage": 8.0,
+		"container_damage": 8.0,
 		"knockback": 200.0,
 		"reach": 40.0,
 		"arc_degrees": 90.0,
@@ -68,8 +68,7 @@ static func player(overrides: Dictionary = { }) -> PlayerDef:
 		"dash_cooldown": 0.5,
 		"contact_guard_seconds": 0.35,
 		"primary_weapon": "rifle",
-		"sidearm": "revolver",
-		"starting_ammo": 10,
+		"secondary_weapon": "shotgun",
 		"melee": "punch",
 	}
 	data.merge(overrides, true)

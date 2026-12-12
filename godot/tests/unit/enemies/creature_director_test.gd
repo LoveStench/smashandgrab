@@ -53,7 +53,8 @@ func before_test() -> void:
 	raid.agro_radius = 100.0
 	raid.pack_alert_radius = 400.0
 	_director = CreatureDirector.new(_swarm, _grid, raid, _type_of, 3)
-	_threat = ThreatMeter.new(20.0, 90.0)
+	_threat = ThreatMeter.new(RaidDef.new())
+	_threat.add(20.0)
 	_cues.clear()
 	CueBus.cue.connect(_record)
 

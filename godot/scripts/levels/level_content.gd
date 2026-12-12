@@ -3,12 +3,14 @@ extends RefCounted
 ## Everything the level generator reads (Stage 4): chunks, biomes, quests and
 ## the generator numbers, loaded together from a data root. check() is the
 ## set-wide lint: every implemented biome has a four-door one-slot chunk of
-## each kind a level may need, so any slot of any level can be filled.
+## each kind a level may need (and a one-door pod corridor per direction), so any slot of any level can be filled.
 
 var gen: GenDef
 var biomes: Dictionary[String, BiomeDef] = { }
 var quests: Dictionary[String, QuestDef] = { }
 var chunks: Array[ChunkDef] = []
+## Hulk difficulties, easiest first (Draft 40).
+var difficulties: Array[DifficultyDef] = []
 ## Quests done in the current save (Draft 32): their rooms are no longer
 ## placed. Set from the profile by the Session.
 var done_quests: Dictionary[String, bool] = { }
@@ -29,6 +31,12 @@ static func load_from(root: String, errors: PackedStringArray) -> LevelContent:
 		content.quests[quest.id] = quest
 	for data: Dictionary in _read_folder(root.path_join("chunks"), errors):
 		content.chunks.append(ChunkDef.from_dict(data))
+	for data: Dictionary in _read_folder(root.path_join("difficulties"), errors):
+		content.difficulties.append(DifficultyDef.from_dict(data))
+	content.difficulties.sort_custom(
+		func(a: DifficultyDef, b: DifficultyDef) -> bool:
+			return a.danger < b.danger,
+	)
 	return content
 
 
@@ -134,7 +142,6 @@ func check() -> PackedStringArray:
 				"",
 				true,
 			),
-			"a four-door pod chunk": candidates(["pod"], biome, all_doors),
 			"a four-door vault chunk": candidates(["vault"], biome, all_doors),
 			"a dock chunk with doors N, E and S": candidates(
 				["dock"],
@@ -142,6 +149,12 @@ func check() -> PackedStringArray:
 				PackedStringArray(["N0", "E0", "S0"]),
 			),
 		}
+		for edge: String in ChunkDef.EDGES:
+			needs["a pod corridor with a door %s" % edge] = candidates(
+				["pod"],
+				biome,
+				PackedStringArray([ChunkDef.door_name(edge, 0)]),
+			)
 		for need: String in needs:
 			if (needs[need] as Array).is_empty():
 				problems.append("biome '%s' has no %s" % [biome, need])

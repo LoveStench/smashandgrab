@@ -18,7 +18,7 @@ var count: int = 0
 var capacity: int = 0
 var positions := PackedVector2Array()
 var velocities := PackedVector2Array()
-var styles := PackedInt32Array() ## Caller-defined look (0 primary, 1 sidearm, 2 rocket).
+var styles := PackedInt32Array() ## Caller-defined look (WeaponDef.SHOT_ARTS).
 var wall_hits := PackedVector2Array() ## Filled by step(); the caller clears it.
 var enemy_hits := PackedVector2Array() ## Filled by step(); the caller clears it.
 ## Per wall hit: the shot's damage and direction (containers take them).

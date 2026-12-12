@@ -1,77 +1,110 @@
 class_name ThreatMeter
 extends RefCounted
-## The threat thermometer (0-100). Kills fill it by the enemy's weight. Past
-## `warning_at` it warns once; past `angered_at` the horde is angered.
-## Draft 28 (owner, Stage 4 playtest): it drains when it is quiet. After
-## `quiet_seconds` with nothing added it drains at `drain_rate` per second,
-## never below `floor_value` (the hulk's base threat). Once angered, the
-## state holds while the meter drains at `angered_drain_rate` whatever you
-## kill (kills add nothing, or the pouring horde would keep it up for good);
-## it calms when the meter is back at the floor. Rates of 0 turn draining off.
+## Threat (0-100; DESIGN §5, Draft 40): your pace. It starts empty, kills and
+## broken containers raise it, and after a short grace with nothing added it
+## falls slowly. Its bands are the ranks C, B, A and S, which set loot quality
+## and amount. Setting off a life pod locks it for the rest of the raid.
 
 const FULL := 100.0
+const RANKS: Array[String] = ["C", "B", "A", "S"]
+const NONE := -1
 
+var def: RaidDef
 var value: float = 0.0
-var angered_at: float = 90.0
-var warning_at: float = 75.0
-## The lowest the meter drains to (the hulk's base threat).
-var floor_value: float = 0.0
-var quiet_seconds: float = 4.0
-var drain_rate: float = 0.0
-var angered_drain_rate: float = 0.0
-## True on the tick the meter crossed the warning line (caller clears).
-var just_warned: bool = false
-## True on the tick the meter crossed into the angered state (caller clears).
-var just_angered: bool = false
-## True on the tick an angered horde calmed (caller clears).
-var just_calmed: bool = false
+## The highest threat this raid (run log).
+var peak: float = 0.0
+var locked: bool = false
+## The rank just climbed to, until the caller clears it.
+var just_reached: int = NONE
+## True on the tick it locked (caller clears).
+var just_locked: bool = false
 
-var _angered: bool = false
 var _quiet: float = 0.0
 
 
-func _init(start: float, angered_line: float, warning_line: float = 75.0) -> void:
-	value = clampf(start, 0.0, FULL)
-	floor_value = value
-	angered_at = angered_line
-	warning_at = warning_line
+func _init(raid_def: RaidDef) -> void:
+	def = raid_def
 
 
-## Adds kill or scream threat (ignored while angered) and resets the quiet clock.
+## Adds threat and restarts the grace (nothing once locked).
 func add(points: float) -> void:
-	if points <= 0.0 or _angered:
+	if points <= 0.0 or locked:
 		return
 	_quiet = 0.0
-	var before: float = value
+	var before: int = rank()
 	value = minf(value + points, FULL)
-	if before < warning_at and value >= warning_at:
-		just_warned = true
-	if before < angered_at and value >= angered_at:
-		just_angered = true
-		_angered = true
+	peak = maxf(peak, value)
+	if rank() > before:
+		just_reached = rank()
 
 
-## Drains the meter: steadily while angered, after the quiet delay otherwise.
+## Falls once the grace is over.
 func tick(delta: float) -> void:
-	if _angered:
-		_drain(angered_drain_rate * delta)
-		if value <= floor_value:
-			_angered = false
-			just_calmed = true
+	if locked:
 		return
 	_quiet += delta
-	if _quiet >= quiet_seconds:
-		_drain(drain_rate * delta)
+	if _quiet > def.threat_grace_seconds:
+		value = maxf(value - def.threat_fall_per_second * delta, 0.0)
 
 
-func is_angered() -> bool:
-	return _angered
+func lock() -> void:
+	if not locked:
+		locked = true
+		just_locked = true
+
+
+## The grace has run out and the meter is dropping.
+func is_falling() -> bool:
+	return not locked and value > 0.0 and _quiet > def.threat_grace_seconds
 
 
 func fraction() -> float:
 	return value / FULL
 
 
-func _drain(amount: float) -> void:
-	if amount > 0.0:
-		value = maxf(value - amount, minf(floor_value, value))
+## Index into RANKS.
+func rank() -> int:
+	return rank_at(value)
+
+
+func rank_at(threat: float) -> int:
+	if threat >= def.rank_s_at:
+		return 3
+	if threat >= def.rank_a_at:
+		return 2
+	return 1 if threat >= def.rank_b_at else 0
+
+
+func letter() -> String:
+	return RANKS[rank()]
+
+
+## What the rank multiplies a drop's bits and item chance by.
+func amount() -> float:
+	match rank():
+		3:
+			return def.rank_s_amount
+		2:
+			return def.rank_a_amount
+		1:
+			return def.rank_b_amount
+	return 1.0
+
+
+## The rank's loot quality (0-100).
+func quality() -> float:
+	match rank():
+		3:
+			return def.rank_s_quality
+		2:
+			return def.rank_a_quality
+		1:
+			return def.rank_b_quality
+	return 0.0
+
+
+## Where each rank starts on the meter (0-1), C first.
+func band_starts() -> PackedFloat32Array:
+	return PackedFloat32Array(
+		[0.0, def.rank_b_at / FULL, def.rank_a_at / FULL, def.rank_s_at / FULL]
+	)

@@ -5,6 +5,8 @@ extends RefCounted
 var bits: int = 0
 var ids := PackedStringArray()
 var counts := PackedInt32Array()
+## Holds something better than the hulk's difficulty normally gives (Draft 41).
+var lucky: bool = false
 
 
 func add(item_id: String, count: int) -> void:

@@ -104,3 +104,13 @@ func test_slot_graph_zones_cover_every_room_with_each_zone_used() -> void:
 
 func test_slot_graph_zones_first_zone_holds_the_dock() -> void:
 	assert_int(_grown(21).zones(Vector2i(0, 2), 3)[Vector2i(0, 2)]).is_equal(0)
+
+
+func test_graph_can_do_without_a_dead_end_but_not_a_way_through() -> void:
+	var graph := SlotGraph.new(Vector2i(3, 1))
+	for x: int in 3:
+		graph.add(Vector2i(x, 0))
+	graph.set_edge(Vector2i(0, 0), "E", SlotGraph.OPEN)
+	graph.set_edge(Vector2i(1, 0), "E", SlotGraph.OPEN)
+	assert_bool(graph.can_do_without(Vector2i(2, 0), Vector2i(0, 0))).is_true()
+	assert_bool(graph.can_do_without(Vector2i(1, 0), Vector2i(0, 0))).is_false()

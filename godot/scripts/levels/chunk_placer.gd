@@ -173,11 +173,14 @@ func _stitch() -> void:
 
 
 ## Bulkhead cells on the west or north side of a bulkhead doorway; bit door
-## cells on the vault's side of its doorway.
+## cells on the vault's side of its doorway. None between two slots of one big
+## chunk: that edge is open floor, not a doorway.
 func _mark_doorways() -> void:
 	for slot: Vector2i in _level.graph.slots:
 		for dir: String in SlotGraph.DIRS:
 			var type: String = _level.graph.edge(slot, dir)
+			if _level.origin_of.get(slot) == _level.origin_of.get(slot + SlotGraph.DIRS[dir]):
+				continue
 			var mark: String = ""
 			if type == SlotGraph.BULKHEAD and (dir == "E" or dir == "S"):
 				_narrow_doorway(slot, dir)

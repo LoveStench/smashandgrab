@@ -10,11 +10,6 @@ var _loot: RaidLoot
 func before_test() -> void:
 	_grid = TestDefs.open_grid(40, 12)
 	_loot = RaidLoot.new(GameData.catalog(), GameData.loot_rules(), 1)
-	_loot.armament = Armament.new(
-		TestDefs.weapon(),
-		TestDefs.weapon({ "id": "side", "ammo_per_shot": 0 }),
-		0,
-	)
 	_loot.consumables = Consumables.new(2, 2)
 
 
@@ -32,9 +27,9 @@ func test_raid_loot_bits_go_to_the_haul() -> void:
 	assert_int(_loot.picked_bits.size()).is_between(1, 7)
 
 
-func test_raid_loot_ammo_box_fills_the_pool_not_the_haul() -> void:
-	_pick("ammo_box", 2)
-	assert_int(_loot.armament.ammo).is_equal(roundi(_loot.catalog.item("ammo_box").power) * 2)
+func test_raid_loot_grenades_fill_the_kit_not_the_haul() -> void:
+	_pick("grenade", 1)
+	assert_int(_loot.consumables.grenades).is_equal(1)
 	assert_bool(_loot.haul.is_empty()).is_true()
 
 
@@ -203,10 +198,9 @@ func test_raid_haul_spend_bits_zero_or_negative_is_refused() -> void:
 
 func test_raid_loot_buy_spends_the_price_and_applies_the_item() -> void:
 	_loot.haul.add_bits(50)
-	var ammo: int = _loot.armament.ammo
-	assert_str(String(_loot.buy("ammo_box", 20))).is_equal(String(RaidLoot.BOUGHT))
+	assert_str(String(_loot.buy("grenade", 20))).is_equal(String(RaidLoot.BOUGHT))
 	assert_int(_loot.haul.bits).is_equal(30)
-	assert_int(_loot.armament.ammo).is_equal(ammo + roundi(_loot.catalog.item("ammo_box").power))
+	assert_int(_loot.consumables.grenades).is_equal(1)
 	assert_int(_loot.bits_spent).is_equal(20)
 
 
@@ -240,13 +234,8 @@ func test_raid_loot_buy_take_home_or_unknown_item_is_refused() -> void:
 	assert_int(_loot.haul.bits).is_equal(500)
 
 
-func _fill_ammo() -> void:
-	_loot.armament = Armament.new(
-		TestDefs.weapon(),
-		TestDefs.weapon({ "id": "side", "ammo_per_shot": 0 }),
-		350,
-		350,
-	)
+func _fill_stims() -> void:
+	_loot.consumables.add_stims(2)
 
 
 func _steps(count: int) -> void:
@@ -254,35 +243,28 @@ func _steps(count: int) -> void:
 		_loot.step(TICK, _grid, SPOT)
 
 
-func test_raid_loot_ammo_box_stays_on_the_ground_while_full() -> void:
-	_fill_ammo()
-	_pick("ammo_box", 1)
+func test_raid_loot_stim_stays_on_the_ground_while_full() -> void:
+	_fill_stims()
+	_pick("stim", 1)
 	assert_int(_loot.ground.count).is_equal(1)
-	assert_int(_loot.armament.ammo).is_equal(350)
 	assert_int(_loot.picked_power.size()).is_equal(0)
 
 
-func test_raid_loot_ammo_box_is_taken_once_there_is_room() -> void:
-	_fill_ammo()
-	_pick("ammo_box", 1)
-	_loot.armament.ammo = 300
+func test_raid_loot_stim_is_taken_once_there_is_room() -> void:
+	_fill_stims()
+	_pick("stim", 1)
+	_loot.consumables.use_stim()
 	_steps(60)
 	assert_int(_loot.ground.count).is_equal(0)
-	assert_int(_loot.armament.ammo).is_equal(350)
+	assert_int(_loot.consumables.stims).is_equal(2)
 
 
-func test_raid_loot_full_ammo_still_takes_other_loot() -> void:
-	_fill_ammo()
+func test_raid_loot_full_stims_still_take_grenades_and_other_loot() -> void:
+	_fill_stims()
 	_pick("scrap_plating", 2)
+	_pick("grenade", 1)
 	assert_int(_loot.haul.items["scrap_plating"]).is_equal(2)
-
-
-func test_raid_loot_buy_ammo_when_full_is_refused_and_spends_nothing() -> void:
-	_fill_ammo()
-	_loot.haul.add_bits(50)
-	assert_str(String(_loot.buy("ammo_box", 20))).is_equal(String(RaidLoot.FULL))
-	assert_int(_loot.haul.bits).is_equal(50)
-	assert_int(_loot.bits_spent).is_equal(0)
+	assert_int(_loot.consumables.grenades).is_equal(1)
 
 
 func test_raid_haul_item_value_leaves_bits_out() -> void:
@@ -338,3 +320,13 @@ func test_raid_loot_other_stash_items_still_drop() -> void:
 	stash.store(kept)
 	loot.exclude_owned(stash)
 	assert_int(loot.drop_from("t", SPOT, 50.0).count_of("rifle_blueprint")).is_equal(1)
+
+
+func test_raid_loot_lucky_drop_raises_its_event_and_clears() -> void:
+	_loot.limit_to(DifficultyDef.from_dict({ "top_rarity": "common", "lucky_chance": 1.0 }))
+	while _loot.lucky_at.is_empty():
+		_loot.clear_events()
+		_loot.drop_from("crate", SPOT, 100.0)
+	assert_vector(_loot.lucky_at[0]).is_equal(SPOT)
+	_loot.clear_events()
+	assert_int(_loot.lucky_at.size()).is_equal(0)

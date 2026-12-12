@@ -1,0 +1,24 @@
+{
+	"id": "rich",
+	"name": "RICH",
+	"bits": 10000,
+	"gun": "rpg",
+	"second_gun": "smg",
+	"entries_finished": 1,
+	"items": {
+		"rifle": 1,
+		"smg": 1,
+		"shotgun": 1,
+		"rpg": 1,
+		"rifle_blueprint": 1,
+		"rpg_blueprint": 1,
+		"reliquary_shard": 3,
+		"star_pearl": 3,
+		"neural_cluster": 5,
+		"gyro_core": 5,
+		"servo_motor": 5
+	},
+	"quests": {
+		"recover_flight_recorder": "done"
+	}
+}

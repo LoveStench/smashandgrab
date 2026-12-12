@@ -1,0 +1,182 @@
+class_name ProfileDebugPanel
+extends CanvasLayer
+## Dev panel (F9 on the mothership): ready-made profiles, one quick save and
+## load of the whole profile, quest states, bits and items. Built in code;
+## each button changes the profile and reports it, and Main saves and redraws
+## the mothership.
+
+signal profile_set(profile: Profile, note: String)
+
+const STATE_PATH := "user://debug_profile.json"
+const BIT_STEP := 1000
+const COMPONENTS := 5
+
+## Where the quick save goes (tests point it at a scratch folder).
+var state_path: String = STATE_PATH
+
+var _profile: Profile
+var _catalog: ItemCatalog
+var _quests: Dictionary[String, QuestDef] = { }
+var _box: VBoxContainer
+var _status: Label
+
+
+func setup(profile: Profile, catalog: ItemCatalog, quests: Dictionary[String, QuestDef]) -> void:
+	_profile = profile
+	_catalog = catalog
+	_quests = quests
+	name = "ProfileDebug"
+	layer = 20
+	visible = false
+
+
+func _ready() -> void:
+	var panel := PanelContainer.new()
+	panel.position = Vector2(180, 90)
+	panel.custom_minimum_size = Vector2(600, 0)
+	var back := StyleBoxFlat.new()
+	back.bg_color = Color(0.05, 0.055, 0.07, 0.97)
+	back.border_color = Color("ffb04a")
+	back.set_border_width_all(2)
+	back.set_content_margin_all(12)
+	panel.add_theme_stylebox_override("panel", back)
+	add_child(panel)
+	_box = VBoxContainer.new()
+	panel.add_child(_box)
+	_label("DEBUG PROFILE  (F9 or Esc closes)")
+	_build_profiles()
+	_build_quests()
+	_build_items()
+	_status = _label("Changes are saved to this slot at once")
+
+
+## Opens the panel showing what was just done.
+func open(note: String) -> void:
+	visible = true
+	_status.text = note
+
+
+func status_text() -> String:
+	return _status.text
+
+
+## Presses the button called `text` (tests). False if there is none.
+func press(text: String) -> bool:
+	for found: Node in _box.find_children("*", "Button", true, false):
+		if (found as Button).text == text:
+			(found as Button).pressed.emit()
+			return true
+	return false
+
+
+func _input(event: InputEvent) -> void:
+	var closing: bool = visible and event.is_action_pressed("ui_cancel")
+	if closing or event.is_action_pressed("debug_profile"):
+		visible = not visible
+		get_viewport().set_input_as_handled()
+
+
+func _build_profiles() -> void:
+	var row: HFlowContainer = _row("START FROM")
+	for preset: DevProfileDef in GameData.dev_profiles():
+		_button(
+			row,
+			preset.name,
+			func() -> void:
+				ProfileDebug.apply_preset(_profile, preset, _catalog)
+				_done("Profile set to %s" % preset.name),
+		)
+	row = _row("SNAPSHOT")
+	_button(row, "QUICK SAVE", _quick_save)
+	_button(row, "QUICK LOAD", _quick_load)
+
+
+func _build_quests() -> void:
+	for quest: QuestDef in _quests.values():
+		var row: HFlowContainer = _row(quest.name.to_upper())
+		var state: String = QuestRules.state_of(_profile, quest)
+		_button(
+			row,
+			"STATE: %s" % state.to_upper(),
+			func() -> void:
+				_done("%s is now %s" % [quest.name, ProfileDebug.step_quest(_profile, quest)]),
+		)
+		_button(
+			row,
+			"GIVE QUEST ITEM",
+			func() -> void:
+				ProfileDebug.add_item(_profile, quest.item, 1, _catalog)
+				_done("Quest item in the stash"),
+		)
+
+
+func _build_items() -> void:
+	var row: HFlowContainer = _row("BITS AND ITEMS")
+	_button(
+		row,
+		"+%d BITS" % BIT_STEP,
+		func() -> void:
+			_profile.bit_pool.add(BIT_STEP)
+			_done("%d bits" % _profile.bit_pool.bits),
+	)
+	_button(
+		row,
+		"ALL GUNS",
+		func() -> void:
+			ProfileDebug.add_kind(_profile, "weapon", 1, _catalog)
+			_done("One of every gun in the stash"),
+	)
+	_button(
+		row,
+		"%d OF EACH COMPONENT" % COMPONENTS,
+		func() -> void:
+			ProfileDebug.add_kind(_profile, "component", COMPONENTS, _catalog)
+			_done("Components in the stash"),
+	)
+	_button(
+		row,
+		"EMPTY STASH",
+		func() -> void:
+			_profile.stash.clear()
+			_done("Stash emptied"),
+	)
+
+
+func _quick_save() -> void:
+	var saved: bool = ProfileDebug.save_state(_profile, state_path)
+	_status.text = "Snapshot saved" if saved else "Snapshot could not be written"
+
+
+func _quick_load() -> void:
+	var loaded: Profile = ProfileDebug.load_state(state_path, _profile.slot, _catalog)
+	if loaded == null:
+		_status.text = "No snapshot to load"
+		return
+	_profile = loaded
+	_done("Snapshot loaded")
+
+
+func _done(note: String) -> void:
+	profile_set.emit(_profile, note)
+
+
+func _label(text: String) -> Label:
+	var label := Label.new()
+	label.text = text
+	_box.add_child(label)
+	return label
+
+
+func _row(title: String) -> HFlowContainer:
+	_label(title).modulate = Color("ffb04a")
+	var row := HFlowContainer.new()
+	_box.add_child(row)
+	return row
+
+
+func _button(row: HFlowContainer, text: String, action: Callable) -> void:
+	var button := Button.new()
+	button.text = text
+	button.focus_mode = Control.FOCUS_NONE
+	button.pressed.connect(action)
+	row.add_child(button)

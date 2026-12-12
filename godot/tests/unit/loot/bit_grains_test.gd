@@ -210,3 +210,22 @@ func test_bit_grains_regions_hold_through_bursts_and_pulls() -> void:
 				or _grains.ages[i] < _rules.bounce_seconds - BitGrains.AGE_EPSILON
 			)
 			assert_bool(active).is_equal(i < _grains.moving)
+
+
+## Draft 37: style ranks triple the bits; a nearly full ground gets fewer,
+## richer pixels so the frame budget holds, and no bit is lost.
+func test_bit_grains_crowded_burst_throws_fewer_pixels_of_the_same_value() -> void:
+	_rules.grain_cap = 100
+	_grains = BitGrains.new(_rules, 1)
+	_grains.add(SPOT, 80)
+	_grains.burst(SPOT, 10)
+	assert_int(_grains.count).is_equal(84)
+	assert_int(_grains.total_value()).is_equal(90)
+
+
+func test_bit_grains_crowded_burst_of_zero_makes_nothing() -> void:
+	_rules.grain_cap = 10
+	_grains = BitGrains.new(_rules, 1)
+	_grains.add(SPOT, 9)
+	_grains.burst(SPOT, 0)
+	assert_int(_grains.count).is_equal(9)

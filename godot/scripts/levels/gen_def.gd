@@ -1,7 +1,7 @@
 class_name GenDef
 extends RefCounted
 ## Level generator numbers from data/generator.json (Stage 4 plan). Budgets
-## scale with a hulk's base threat (0-100) between their at_zero and
+## scale with a hulk's danger (its difficulty, 0-100) between their at_zero and
 ## at_hundred values. First pass; tune with F3 (the Generator tab applies on
 ## the next raid).
 
@@ -31,8 +31,6 @@ const SCHEMA := {
 	"hulk_width_max": { "type": TYPE_INT, "min": 3.0, "max": 12.0 },
 	"hulk_height_min": { "type": TYPE_INT, "min": 3.0, "max": 10.0 },
 	"hulk_height_max": { "type": TYPE_INT, "min": 3.0, "max": 10.0 },
-	"hulk_threat_min": { "type": TYPE_INT, "min": 0.0, "max": 100.0 },
-	"hulk_threat_max": { "type": TYPE_INT, "min": 0.0, "max": 100.0 },
 	"hulk_names": { "type": TYPE_ARRAY, "min_items": 3 },
 	"attempts": { "type": TYPE_INT, "min": 1.0, "max": 50.0 },
 }
@@ -61,7 +59,7 @@ var nests_at_hundred: int = 6
 var sleepers_at_zero: int = 2
 var sleepers_at_hundred: int = 7
 ## Most sleepers in one level (Draft 28): room budgets are scaled down
-## evenly past it, keeping big high-threat hulks near the test level's 300.
+## evenly past it, keeping big dangerous hulks near the test level's 300.
 var sleepers_max: int = 300
 var packs_at_zero: int = 1
 var packs_at_hundred: int = 4
@@ -79,8 +77,6 @@ var hulk_width_min: int = 5
 var hulk_width_max: int = 8
 var hulk_height_min: int = 4
 var hulk_height_max: int = 6
-var hulk_threat_min: int = 10
-var hulk_threat_max: int = 70
 var hulk_names := PackedStringArray()
 ## Seeds tried before a level is given up on (each retry shifts the seed).
 var attempts: int = 8
@@ -94,21 +90,21 @@ static func from_dict(data: Dictionary) -> GenDef:
 	return def
 
 
-## A budget at `threat` (0-100) between its at_zero and at_hundred values.
-static func scaled(at_zero: int, at_hundred: int, threat: float) -> int:
-	return roundi(lerpf(at_zero, at_hundred, clampf(threat, 0.0, 100.0) / 100.0))
+## A budget at `danger` (0-100) between its at_zero and at_hundred values.
+static func scaled(at_zero: int, at_hundred: int, danger: float) -> int:
+	return roundi(lerpf(at_zero, at_hundred, clampf(danger, 0.0, 100.0) / 100.0))
 
 
-func nests_for(threat: float) -> int:
-	return scaled(nests_at_zero, nests_at_hundred, threat)
+func nests_for(danger: float) -> int:
+	return scaled(nests_at_zero, nests_at_hundred, danger)
 
 
-func sleepers_for(threat: float) -> int:
-	return scaled(sleepers_at_zero, sleepers_at_hundred, threat)
+func sleepers_for(danger: float) -> int:
+	return scaled(sleepers_at_zero, sleepers_at_hundred, danger)
 
 
-func packs_for(threat: float) -> int:
-	return scaled(packs_at_zero, packs_at_hundred, threat)
+func packs_for(danger: float) -> int:
+	return scaled(packs_at_zero, packs_at_hundred, danger)
 
 
 ## Pods for a level of `rooms` rooms.
@@ -127,7 +123,6 @@ static func cross_check(data: Dictionary) -> PackedStringArray:
 	for pair: Array in [
 		["hulk_width_min", "hulk_width_max"],
 		["hulk_height_min", "hulk_height_max"],
-		["hulk_threat_min", "hulk_threat_max"],
 	]:
 		if float(data.get(pair[0], 0)) > float(data.get(pair[1], 0)):
 			problems.append("%s is above %s" % [pair[0], pair[1]])

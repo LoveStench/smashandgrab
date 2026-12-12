@@ -9,7 +9,8 @@ extends RefCounted
 ##   'e' sleeper spot  'n' nest spot  'c' container spot  'm' vending spot
 ##   (a machine is one cell)
 ##   's' horde spawn point  'v' vent (the swarm walks it, the player cannot)
-##   'Q' quest item spot (quest chunks)  'P' dock start  'O' escape pod
+##   'Q' quest item spot (quest chunks)  'P' dock start  'O' life pod (the
+##   floor in front of the wall it is set into)
 ## plus '#' wall, '.' floor and '~' gap. Doors are written edge + slot index
 ## along that edge, left to right or top to bottom ("N0", "E1"); "N" means "N0".
 
@@ -295,6 +296,8 @@ func _check_room() -> PackedStringArray:
 		problems.append("a nest chunk needs at least one nest spot 'n'")
 	if room == "vault" and count_of("c") < 3:
 		problems.append("a vault chunk needs at least three container spots 'c'")
+	if room == "pod" and (doors.size() != 1 or width_slots != 1 or height_slots != 1):
+		problems.append("a pod chunk must be one slot with one door (a dead end)")
 	if room == "dock" and (width_slots != 1 or height_slots != 1):
 		problems.append("a dock chunk must be one slot")
 	return problems

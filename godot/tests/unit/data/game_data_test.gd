@@ -4,18 +4,14 @@ extends GdUnitTestSuite
 func test_game_data_player_loads_typed_values() -> void:
 	var def: PlayerDef = GameData.player()
 	assert_float(def.max_health).is_greater(0.0)
-	assert_int(typeof(def.starting_ammo)).is_equal(TYPE_INT)
+	assert_int(typeof(def.starting_stims)).is_equal(TYPE_INT)
 
 
 func test_game_data_player_references_resolve() -> void:
 	var def: PlayerDef = GameData.player()
 	assert_str(GameData.weapon(def.primary_weapon).id).is_equal(def.primary_weapon)
-	assert_str(GameData.weapon(def.sidearm).id).is_equal(def.sidearm)
+	assert_str(GameData.weapon(def.secondary_weapon).id).is_equal(def.secondary_weapon)
 	assert_str(GameData.melee(def.melee).id).is_equal(def.melee)
-
-
-func test_game_data_sidearm_never_runs_out() -> void:
-	assert_int(GameData.weapon(GameData.player().sidearm).ammo_per_shot).is_equal(0)
 
 
 func test_game_data_swarmer_loads() -> void:
@@ -87,12 +83,6 @@ func test_game_data_locker_is_one_tile() -> void:
 	assert_float(locker.hp).is_greater(GameData.container("crate").hp)
 
 
-func test_game_data_player_starts_within_the_ammo_cap() -> void:
-	var def: PlayerDef = GameData.player()
-	assert_int(def.ammo_cap).is_greater(0)
-	assert_int(def.starting_ammo).is_less_equal(def.ammo_cap)
-
-
 func test_game_data_every_gun_is_louder_than_agro() -> void:
 	for id: String in ["rifle", "smg", "shotgun", "rpg", "revolver"]:
 		assert_float(GameData.weapon(id).noise).is_greater(GameData.raid().agro_radius)
@@ -103,10 +93,11 @@ func test_game_data_brute_smashes_containers_swarmer_does_not() -> void:
 	assert_float(GameData.enemy("swarmer").container_bash).is_equal(0.0)
 
 
-func test_game_data_raid_drains_threat_faster_when_angered() -> void:
+## Draft 40: threat is hard to push down: a grace, then a slow fall.
+func test_game_data_raid_threat_falls_slowly_after_a_grace() -> void:
 	var raid: RaidDef = GameData.raid()
-	assert_float(raid.threat_drain_per_second).is_greater(0.0)
-	assert_float(raid.threat_angered_drain_per_second).is_greater(raid.threat_drain_per_second)
+	assert_float(raid.threat_grace_seconds).is_greater(1.0)
+	assert_float(raid.threat_fall_per_second).is_between(0.5, 3.0)
 	assert_float(raid.wake_chain_radius).is_greater(0.0)
 
 
@@ -137,34 +128,27 @@ func test_game_data_prismatic_rolls_are_under_two_percent() -> void:
 				.is_less(0.02)
 
 
-## Draft 30: the quartermaster and freebie numbers.
-func test_game_data_mothership_matches_draft_30() -> void:
+## Draft 30 prices; Draft 40: no ammo.
+func test_game_data_mothership_matches_draft_40() -> void:
 	var def: MothershipDef = GameData.mothership()
-	assert_array(
-		[def.free_ammo, def.ammo_lot, def.ammo_lot_price, def.stim_price, def.grenade_price]
-	).is_equal([100, 50, 15, 40, 40])
-	assert_array([def.freebie_weapon, def.freebie_ammo, def.freebie_stims, def.freebie_grenades]).is_equal(
-		["smg", 150, 1, 1]
+	assert_array([def.stim_price, def.grenade_price]).is_equal([40, 40])
+	assert_array([def.freebie_weapon, def.freebie_stims, def.freebie_grenades]).is_equal(
+		["smg", 1, 1]
 	)
-
-
-func test_game_data_free_ration_plus_five_lots_fills_the_ammo_cap() -> void:
-	var def: MothershipDef = GameData.mothership()
-	assert_int(def.free_ammo + 5 * def.ammo_lot).is_equal(GameData.player().ammo_cap)
 
 
 func test_mothership_cross_check_freebie_over_a_cap() -> void:
 	var problems: PackedStringArray = MothershipDef.cross_check(
-		{ "freebie_ammo": 400, "freebie_stims": 1, "freebie_grenades": 9, "free_ammo": 100 },
-		{ "ammo_cap": 350, "stim_cap": 5, "grenade_cap": 5 },
+		{ "freebie_stims": 6, "freebie_grenades": 9 },
+		{ "stim_cap": 5, "grenade_cap": 5 },
 	)
 	assert_int(problems.size()).is_equal(2)
 
 
 func test_mothership_cross_check_clean_data_passes() -> void:
 	var problems: PackedStringArray = MothershipDef.cross_check(
-		{ "freebie_ammo": 150, "freebie_stims": 1, "freebie_grenades": 1, "free_ammo": 100 },
-		{ "ammo_cap": 350, "stim_cap": 5, "grenade_cap": 5 },
+		{ "freebie_stims": 1, "freebie_grenades": 1 },
+		{ "stim_cap": 5, "grenade_cap": 5 },
 	)
 	assert_int(problems.size()).is_equal(0)
 
@@ -217,8 +201,9 @@ func test_game_data_buffs_cover_the_six_starter_stats() -> void:
 
 
 func test_game_data_entry_waves_fit_inside_the_shmup() -> void:
-	var length: float = GameData.entry().shmup_seconds
-	for spawn: EntrySpawn in GameData.entry_waves().spawns(0.0, 1):
+	var def: EntryDef = GameData.entry()
+	var length: float = def.shmup_seconds
+	for spawn: EntrySpawn in GameData.entry_waves().spawns(def.density(100) - 1.0, 1, 100):
 		assert_float(spawn.at).is_less(length)
 
 
@@ -250,3 +235,62 @@ func test_game_data_entry_cues_are_all_in_the_cue_table() -> void:
 		"insertion_land",
 	]:
 		assert_bool(cues.has(id)).override_failure_message(id).is_true()
+
+
+## Draft 36 (owner playtest): one punch opens any container.
+func test_game_data_one_punch_breaks_every_container() -> void:
+	var punch: MeleeDef = GameData.melee(GameData.player().melee)
+	for path: String in DirAccess.get_files_at("res://data/containers"):
+		var box: ContainerDef = GameData.container(path.get_basename())
+		assert_float(punch.container_damage).override_failure_message(path).is_greater_equal(box.hp)
+
+
+## Draft 36: the fight at 69% is clearly bigger than at 27%. Counts bullets
+## fired over the whole shmup with nobody shooting back.
+func test_game_data_entry_at_69_fires_twice_the_bullets_of_27() -> void:
+	assert_int(_entry_bullets(69)).is_greater(_entry_bullets(27) * 2)
+
+
+func _entry_bullets(threat: int) -> int:
+	var run := EntryRun.new(
+		GameData.entry(),
+		GameData.entry_foes(),
+		GameData.entry_waves(),
+		GameData.buffs(),
+		threat,
+		5,
+	)
+	var fired: int = 0
+	var before: int = 0
+	while not run.finished:
+		run.ship.guard = 1.0
+		run.step(1.0 / 30.0, Vector2.ZERO, false, false)
+		fired += maxi(run.bullets.count - before, 0)
+		before = run.bullets.count
+	return fired
+
+
+## Draft 37 (owner): the entry is engaging from the start, not a loading
+## screen. Even on the calmest hulk, with the player holding fire, bullets are
+## in the air within a second and the field never goes quiet for long.
+func test_game_data_entry_opens_with_a_fight_at_the_lowest_threat() -> void:
+	var run := EntryRun.new(
+		GameData.entry(),
+		GameData.entry_foes(),
+		GameData.entry_waves(),
+		GameData.buffs(),
+		0,
+		5,
+	)
+	var first_bullet: float = INF
+	var quiet: float = 0.0
+	var longest_quiet: float = 0.0
+	while not run.finished:
+		run.ship.guard = 1.0
+		run.step(1.0 / 60.0, Vector2(sin(run.clock * 2.0), 0.0), true, false)
+		if run.bullets.count > 0:
+			first_bullet = minf(first_bullet, run.clock)
+		quiet = 0.0 if run.bullets.count >= 10 else quiet + 1.0 / 60.0
+		longest_quiet = maxf(longest_quiet, quiet)
+	assert_float(first_bullet).is_less(0.75)
+	assert_float(longest_quiet).is_less(1.5)

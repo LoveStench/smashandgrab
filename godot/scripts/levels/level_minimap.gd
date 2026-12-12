@@ -18,7 +18,6 @@ const COLORS := {
 	"k": Color("80501c"),
 	"C": Color("8a6a40"),
 	"L": Color("a07a48"),
-	"A": Color("ffe060"),
 	"H": Color("ffe060"),
 	"G": Color("ffe060"),
 	"S": Color("e040e0"),

@@ -21,7 +21,8 @@ const FLASH_LOST := Color(1, 0.42, 0.42, 0.45)
 const FLASH_SECONDS := 0.4
 const PAD := 16.0
 const SLOT_Y := 60.0
-const SLOT_STEP := 26.0
+const SLOT_STEP := 28.0
+const PIP_STEP := 18.0
 
 var level: EntryLevel
 var _font: Font = ThemeDB.fallback_font
@@ -63,6 +64,16 @@ func buff_lines() -> PackedStringArray:
 	return lines
 
 
+## Stacks held per slot, oldest first, 0 for an empty slot (tests): how many
+## of that row's `max_stacks` symbols are filled.
+func filled_pips() -> Array[int]:
+	var buffs: RunBuffs = level.run.buffs
+	var out: Array[int] = []
+	for k: int in buffs.max_slots:
+		out.append(buffs.stacks[buffs.slots[k]] if k < buffs.slots.size() else 0)
+	return out
+
+
 ## Whole seconds of the shmup left.
 func seconds_left() -> int:
 	return ceili(maxf(level.run.def.shmup_seconds - level.run.clock, 0.0))
@@ -82,9 +93,9 @@ func _draw() -> void:
 
 func _draw_left() -> void:
 	var hulk_name: String = level.hulk.name.to_upper() if level.hulk != null else "TEST HULK"
-	var threat: int = level.hulk.base_threat if level.hulk != null else 0
+	var hulk: HulkDef = level.hulk if level.hulk != null else HulkDef.new()
 	_text(Vector2(PAD, 30), "ENTRY · %s" % hulk_name, 15, HEAD)
-	_text(Vector2(PAD, 50), "base threat %d%%" % threat, 13, MUTE)
+	_text(Vector2(PAD, 50), hulk.difficulty.name.to_upper(), 13, hulk.difficulty.tint())
 	_text(Vector2(PAD, 94), "DEFENCE PULSES", 15, HEAD)
 	for k: int in level.def.pulses:
 		var colour: Color = PULSE_ON if k < level.run.ship.pulses else PULSE_OFF
@@ -112,14 +123,17 @@ func _draw_right(x: float) -> void:
 	var lines: PackedStringArray = buff_lines()
 	_text(Vector2(x, 30), lines[0], 15, HEAD)
 	var buffs: RunBuffs = level.run.buffs
+	var filled: Array[int] = filled_pips()
 	for k: int in buffs.max_slots:
 		var y: float = SLOT_Y + k * SLOT_STEP
+		var text_x: float = x + 8.0 + PIP_STEP * buffs.max_stacks
 		if k < buffs.slots.size():
-			_diamond(Vector2(x + 8, y - 4), Color(buffs.buff_def(buffs.slots[k]).colour))
-			_text(Vector2(x + 24, y), lines[k + 1], 13, PLAIN)
+			var colour := Color(buffs.buff_def(buffs.slots[k]).colour)
+			_pips(Vector2(x + 8, y - 5), colour, filled[k], buffs.max_stacks)
+			_text(Vector2(text_x, y), lines[k + 1], 13, PLAIN)
 		else:
-			_diamond(Vector2(x + 8, y - 4), EDGE)
-			_text(Vector2(x + 24, y), "empty slot", 13, MUTE)
+			_pips(Vector2(x + 8, y - 5), MUTE, 0, buffs.max_stacks)
+			_text(Vector2(text_x, y), "empty slot", 13, MUTE)
 	if _flash > 0.0:
 		var colour := _flash_colour
 		colour.a *= _flash / FLASH_SECONDS
@@ -127,7 +141,16 @@ func _draw_right(x: float) -> void:
 	_text(Vector2(x, SLOT_Y + SLOT_STEP * buffs.max_slots + 6), "last the whole raid", 11, MUTE)
 
 
-func _diamond(centre: Vector2, colour: Color) -> void:
+## One buff's row of symbols: `filled` solid, the rest of `total` outlines, so
+## how far it is from its maximum shows at a glance (owner, Draft 36).
+func _pips(at: Vector2, colour: Color, filled: int, total: int) -> void:
+	for k: int in total:
+		var dim := colour
+		dim.a = 0.45
+		_diamond(at + Vector2(PIP_STEP * k, 0), colour if k < filled else dim, k < filled)
+
+
+func _diamond(centre: Vector2, colour: Color, solid: bool) -> void:
 	var points := PackedVector2Array(
 		[
 			centre + Vector2(0, -7),
@@ -136,7 +159,10 @@ func _diamond(centre: Vector2, colour: Color) -> void:
 			centre + Vector2(-7, 0),
 		],
 	)
-	draw_polyline(points + PackedVector2Array([points[0]]), colour, 2.0)
+	if solid:
+		draw_colored_polygon(points, colour)
+	else:
+		draw_polyline(points + PackedVector2Array([points[0]]), colour, 1.5)
 
 
 func _text(at: Vector2, text: String, size: int, colour: Color) -> void:

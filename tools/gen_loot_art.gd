@@ -68,7 +68,7 @@ func _icons() -> Image:
 func _painters() -> Dictionary:
 	return {
 		"bits": _paint_bits,
-		"ammo_box": _paint_ammo_box,
+		"revolver": _paint_revolver,
 		"stim": _paint_stim,
 		"grenade": _paint_grenade,
 		"scrap_plating": _paint_scrap_plating,
@@ -100,10 +100,14 @@ func _paint_bits(i: Image) -> void:
 		_rect(i, int(at.x) - 1, int(at.y) - 1, 1, 2, IVORY_DARK)
 
 
-func _paint_ammo_box(i: Image) -> void:
-	_rect(i, 3, 6, 10, 7, OLIVE)
-	_rect(i, 3, 6, 10, 2, OLIVE_LIGHT)
-	_bullets(i)
+## Last Resort: a short fat revolver, its grip taped up.
+func _paint_revolver(i: Image) -> void:
+	_rect(i, 2, 5, 9, 3, STEEL)
+	_rect(i, 2, 7, 9, 1, STEEL_DARK)
+	_rect(i, 8, 5, 4, 5, STEEL_DARK)
+	_rect(i, 9, 6, 2, 3, STEEL)
+	_rect(i, 11, 9, 3, 5, WOOD)
+	_rect(i, 11, 11, 3, 1, IVORY_DARK)
 
 
 func _paint_stim(i: Image) -> void:
@@ -233,11 +237,6 @@ func _paint_flight_recorder(i: Image) -> void:
 	_rect(i, 6, 2, 4, 1, STEEL)
 	_rect(i, 5, 3, 1, 2, STEEL)
 	_rect(i, 10, 3, 1, 2, STEEL)
-
-
-func _bullets(i: Image) -> void:
-	for x: int in [5, 8, 11]:
-		_rect(i, x, 3, 2, 3, BRASS)
 
 
 ## Diamond border (white; tinted by rarity in game), 20px so it frames a 16px icon.

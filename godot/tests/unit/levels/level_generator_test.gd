@@ -17,21 +17,27 @@ func _hulk(
 	seed_value: int,
 	biomes: Array = ["industrial", "science", "flesh"],
 	size: Vector2i = Vector2i(7, 5),
-	threat: int = 40,
+	danger: int = 40,
 ) -> HulkDef:
-	return HulkDef.make("Test", PackedStringArray(biomes), size, threat, seed_value)
+	return HulkDef.make(
+		"Test",
+		PackedStringArray(biomes),
+		size,
+		DifficultyDef.of_danger(danger),
+		seed_value,
+	)
 
 
 func _level(
 	seed_value: int,
 	biomes: Array = ["industrial", "science", "flesh"],
 	size: Vector2i = Vector2i(7, 5),
-	threat: int = 40,
+	danger: int = 40,
 ) -> GeneratedLevel:
-	return LevelGenerator.generate(_content, _hulk(seed_value, biomes, size, threat))
+	return LevelGenerator.generate(_content, _hulk(seed_value, biomes, size, danger))
 
 
-## The sweep's hulks: sizes from 3x3 to 10x8, biome blends, threats 0-100.
+## The sweep's hulks: sizes from 3x3 to 10x8, biome blends, dangers 0-100.
 func _sweep_hulk(k: int) -> HulkDef:
 	var all: Array = ["industrial", "science", "flesh"]
 	var biomes: Array = [all[k % 3], all[(k + 1) % 3]] if k % 4 != 0 else all
@@ -44,13 +50,13 @@ func _sweep_hulk(k: int) -> HulkDef:
 
 
 ## The first level from seed rom on that has a vault (most do).
-func _level_with_vault(from: int, threat: int = 40) -> GeneratedLevel:
+func _level_with_vault(from: int, danger: int = 40) -> GeneratedLevel:
 	for k: int in 50:
 		var level: GeneratedLevel = _level(
 			from + k,
 			["industrial", "science", "flesh"],
 			Vector2i(7, 5),
-			threat,
+			danger,
 		)
 		if level.vault.x >= 0:
 			return level
@@ -122,7 +128,45 @@ func test_gen_pods_are_distinct_rooms() -> void:
 		assert_int(level.pods.count(pod)).is_equal(1)
 
 
-func test_gen_nests_follow_base_threat() -> void:
+## Draft 40: a life pod is at the end of a dead end with nothing to shut the
+## horde out, so it can only come from one way.
+func test_gen_sweep_pods_are_dead_ends_with_an_open_way_in() -> void:
+	var failed := PackedStringArray()
+	for k: int in 100:
+		var level: GeneratedLevel = LevelGenerator.generate(_content, _sweep_hulk(k))
+		for pod: Vector2i in level.pods:
+			var edges: Array[String] = []
+			for dir: String in SlotGraph.DIRS:
+				if not level.graph.edge(pod, dir).is_empty():
+					edges.append(level.graph.edge(pod, dir))
+			if edges != [SlotGraph.OPEN]:
+				failed.append("hulk %d pod %s: %s" % [k, pod, edges])
+	assert_array(Array(failed)).override_failure_message("\n".join(failed)).is_empty()
+
+
+func test_gen_pods_are_set_into_a_wall_facing_the_way_in() -> void:
+	for k: int in 30:
+		var level: GeneratedLevel = _level(600 + k)
+		var layout: LevelLayout = LevelLayout.parse(level.rows())
+		for i: int in layout.pods.size():
+			var slot: Vector2i = GeneratedLevel.slot_of(RoomGrid.world_to_cell(layout.pods[i]))
+			var way_in: String = level.graph.walked_dirs(slot)[0]
+			assert_vector(layout.pod_facings[i]).is_equal(Vector2(SlotGraph.DIRS[way_in]))
+
+
+func test_gen_pods_have_sleepers_on_the_approach() -> void:
+	var sleepers: int = 0
+	for k: int in 20:
+		var level: GeneratedLevel = _level(640 + k)
+		for pod: Vector2i in level.pods:
+			for y: int in ChunkDef.SLOT:
+				for x: int in ChunkDef.SLOT:
+					var mark: String = level.char_at(pod * ChunkDef.SLOT + Vector2i(x, y))
+					sleepers += 1 if LevelLayout.ENEMY_CHARS.has(mark) else 0
+	assert_int(sleepers).is_greater(20)
+
+
+func test_gen_nests_follow_the_difficulty() -> void:
 	var calm: GeneratedLevel = _level(30, ["flesh", "science"], Vector2i(8, 6), 0)
 	var hot: GeneratedLevel = _level(30, ["flesh", "science"], Vector2i(8, 6), 100)
 	assert_int(calm.nests.size()).is_equal(_content.gen.nests_for(0))
@@ -309,6 +353,26 @@ func test_gen_sweep_no_one_tile_passages() -> void:
 	assert_array(Array(failed)).override_failure_message("\n".join(failed)).is_empty()
 
 
+## Bug (Draft 40 test run): a bulkhead between two slots of one big room stood
+## in the middle of its floor and pinched it.
+func test_gen_big_rooms_have_no_bulkhead_inside() -> void:
+	var inner_edges: int = 0
+	for k: int in 60:
+		var level: GeneratedLevel = _level(700 + k)
+		for slot: Vector2i in level.graph.slots:
+			for dir: String in ["E", "S"]:
+				var other: Vector2i = slot + SlotGraph.DIRS[dir]
+				if level.graph.edge(slot, dir) != SlotGraph.BULKHEAD:
+					continue
+				if level.origin_of[slot] != level.origin_of[other]:
+					continue
+				inner_edges += 1
+				for cell: Vector2i in ChunkDef.doorway(dir, 0, ChunkDef.SLOT, ChunkDef.SLOT):
+					var at: Vector2i = GeneratedLevel.tile_of(slot, cell)
+					assert_str(level.char_at(at)).is_not_equal("D")
+	assert_int(inner_edges).is_greater(0)
+
+
 func test_gen_bulkhead_doorways_are_two_tiles_wide() -> void:
 	var seen: int = 0
 	for k: int in 10:
@@ -344,7 +408,7 @@ func test_gen_vents_are_two_tiles_wide() -> void:
 	assert_int(vents).is_greater(0)
 
 
-## Sleeper counts by enemy id over some threat-40 levels (packs and nests aside).
+## Sleeper counts by enemy id over some danger-40 levels (packs and nests aside).
 func _sleeper_counts(levels: int) -> Dictionary:
 	var counts: Dictionary = { }
 	for k: int in levels:

@@ -45,43 +45,29 @@ func refresh() -> void:
 	_summary.text = summary(screen.loadout, screen)
 
 
-## "RIFLE · REVOLVER · 250 AMMO · 2 STIMS · 1 GRENADE · 165 b".
+## "RIFLE · SHOTGUN · 2 STIMS · 1 GRENADE · 120 b".
 static func summary(loadout: Loadout, owner_screen: MothershipScreen) -> String:
 	var def: MothershipDef = owner_screen.mothership_def
-	var sidearm: String = GameData.weapon(owner_screen.player_def.sidearm).display_name.to_upper()
 	if loadout.freebie:
-		return "FREEBIE KIT: %s · %s · %s · free" % [
+		return "FREEBIE KIT: %s · %s · free" % [
 			owner_screen.item_name(def.freebie_weapon),
-			sidearm,
-			_supplies(def.freebie_ammo, def.freebie_stims, def.freebie_grenades),
+			_supplies(def.freebie_stims, def.freebie_grenades),
 		]
 	var cart: Quartermaster = loadout.cart
-	var gun: PodSlot = owner_screen.profile.loadout_primary
-	return "%s · %s · %s · %s" % [
-		owner_screen.item_name(gun.item_id) if gun != null else "NO GUN",
-		sidearm,
-		_supplies(cart.ammo(), cart.stims, cart.grenades, _gun_weapon(gun, owner_screen)),
-		"%d b" % cart.cost() if cart.cost() > 0 else "free ration",
+	var guns := PackedStringArray()
+	for gun: PodSlot in owner_screen.profile.guns:
+		if gun != null:
+			guns.append(owner_screen.item_name(gun.item_id))
+	return "%s · %s · %d b" % [
+		"NO GUN" if guns.is_empty() else " · ".join(guns),
+		_supplies(cart.stims, cart.grenades),
+		cart.cost(),
 	]
 
 
-## The weapon file of a loadout gun, or null.
-static func _gun_weapon(gun: PodSlot, owner_screen: MothershipScreen) -> WeaponDef:
-	var item: ItemDef = owner_screen.catalog.item(gun.item_id) if gun != null else null
-	if item == null or item.weapon.is_empty():
-		return null
-	return GameData.weapon(item.weapon)
-
-
-## "250 AMMO · 2 STIMS · 1 GRENADE"; a gun that counts shots adds them:
-## "100 AMMO (25 SHELLS) · ...".
-static func _supplies(ammo: int, stims: int, grenades: int, gun: WeaponDef = null) -> String:
-	var rounds: String = "%d AMMO" % ammo
-	if gun != null and not gun.ammo_unit.is_empty():
-		var shots: int = gun.shown_ammo(ammo)
-		rounds += " (%d %s)" % [shots, gun.ammo_word(shots)]
-	return "%s · %d STIM%s · %d GRENADE%s" % [
-		rounds,
+## "2 STIMS · 1 GRENADE".
+static func _supplies(stims: int, grenades: int) -> String:
+	return "%d STIM%s · %d GRENADE%s" % [
 		stims,
 		"" if stims == 1 else "S",
 		grenades,

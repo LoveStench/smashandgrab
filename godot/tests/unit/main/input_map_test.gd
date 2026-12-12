@@ -11,6 +11,8 @@ const KEY_ACTIONS := {
 	"stim": KEY_Q,
 	"grenade": KEY_E,
 	"interact": KEY_F,
+	"weapon_1": KEY_1,
+	"weapon_2": KEY_2,
 	"pause": KEY_ESCAPE,
 	"pick_slot_1": KEY_1,
 	"pick_slot_2": KEY_2,

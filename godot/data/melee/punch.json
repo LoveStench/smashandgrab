@@ -2,6 +2,7 @@
 	"id": "punch",
 	"display_name": "Punch",
 	"damage": 8,
+	"container_damage": 200,
 	"knockback": 260,
 	"reach": 40,
 	"arc_degrees": 110,

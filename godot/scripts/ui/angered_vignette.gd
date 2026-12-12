@@ -1,6 +1,6 @@
 class_name AngeredVignette
 extends Control
-## The horde-angered red screen-edge vignette (in-house, reserved colour;
+## The red screen-edge vignette while a life pod's horde is out (in-house, reserved colour;
 ## art bible fx_horde_vignette). Pulses while active; nothing else uses it.
 
 const BANDS := 10

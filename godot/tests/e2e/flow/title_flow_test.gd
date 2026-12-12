@@ -78,7 +78,7 @@ func _saved(slot: int, bits: int, armed: bool = false) -> Profile:
 	var profile: Profile = Profile.new_game(slot, PackedStringArray(), 1)
 	profile.bit_pool.bits = bits
 	if armed:
-		profile.loadout_primary = PodSlot.make(profile.take_uid(), "rifle", 1)
+		profile.guns[0] = PodSlot.make(profile.take_uid(), "rifle", 1)
 	_store.write(profile)
 	return profile
 
@@ -123,7 +123,7 @@ func test_title_continue_loads_the_slot() -> void:
 	await _press("ui_accept")
 	assert_int(Session.profile.slot).is_equal(3)
 	assert_int(Session.bit_pool.bits).is_equal(450)
-	assert_str(Session.profile.loadout_primary.item_id).is_equal("rifle")
+	assert_str(Session.profile.guns[0].item_id).is_equal("rifle")
 	assert_int(_main.flow.state).is_equal(GameFlow.State.MOTHERSHIP)
 
 
@@ -141,14 +141,14 @@ func test_title_highlights_the_last_slot_played() -> void:
 func test_title_continue_after_close_shows_lost_notice_once() -> void:
 	var profile: Profile = _saved(1, 10)
 	profile.run_in_progress = true
-	profile.run_gun = "rifle"
+	profile.run_guns = PackedStringArray(["rifle"])
 	_store.write(profile)
 	var title: TitleScreen = await _open()
 	assert_str(title.card(0).summary.rows[0][1]).is_equal("10")
 	assert_bool(title.card(0).summary.lost_run).is_true()
 	await _press("ui_accept")
 	assert_int(title.dialog).is_equal(TitleScreen.Dialog.LOST)
-	assert_str(title.dialog_text()).contains("Your RIFLE and its supplies are gone")
+	assert_str(title.dialog_text()).contains("Your RIFLE and your supplies are gone")
 	assert_array(_cues).contains([&"run_lost"])
 	var disk: Profile = _store.load_profile(1)
 	assert_array([disk.died, disk.lost_at_close, disk.run_in_progress]).is_equal([1, 1, false])
@@ -264,15 +264,14 @@ func test_flow_full_loop_persists_through_the_title() -> void:
 	await _press("mothership_tab_4")
 	await _press("ui_accept")
 	var raid: RaidLevel = _main.raid()
-	raid.raid_def.pod_seconds = 1.0
-	raid.player.position = raid.layout.pods[0]
+	TestRaids.leave(raid)
 	await _ticks(70)
 	await _press("interact")
 	_main.pod_screen().try_launch()
 	await _ticks(2)
 	await _press("pause")
 	await _press("ui_accept")
-	assert_str(Session.profile.loadout_primary.item_id).is_equal("smg")
+	assert_str(Session.profile.guns[0].item_id).is_equal("smg")
 	assert_array([Session.profile.runs, Session.profile.extracted]).is_equal([1, 1])
 
 
@@ -292,7 +291,7 @@ func test_flow_close_mid_run_reopens_as_lost() -> void:
 	await _press("ui_accept")
 	assert_str(title.dialog_text()).contains("RIFLE")
 	var disk: Profile = _store.load_profile(1)
-	assert_object(disk.loadout_primary).is_null()
+	assert_object(disk.guns[0]).is_null()
 	assert_int(disk.died).is_equal(1)
 
 

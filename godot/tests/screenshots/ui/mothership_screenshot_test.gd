@@ -38,7 +38,8 @@ func _profile(parts: int, recorder: bool) -> Profile:
 	profile.bit_pool.bits = 1240
 	profile.runs = 12
 	profile.extracted = 9
-	profile.loadout_primary = PodSlot.make(profile.take_uid(), "rifle", 1)
+	profile.guns[0] = PodSlot.make(profile.take_uid(), "rifle", 1)
+	profile.guns[1] = PodSlot.make(profile.take_uid(), "revolver", 1)
 	var kept: Array[PodSlot] = [
 		PodSlot.make(profile.take_uid(), "shotgun", 1),
 		PodSlot.make(profile.take_uid(), "smg", 1),
@@ -74,8 +75,6 @@ func _screen(profile: Profile, prepare: Callable) -> Control:
 func _states() -> Dictionary:
 	return {
 		"loadout": func(s: MothershipScreen) -> void:
-			s.loadout_tab().buy(Quartermaster.Supply.AMMO)
-			s.loadout_tab().buy(Quartermaster.Supply.AMMO)
 			s.loadout_tab().buy(Quartermaster.Supply.STIM)
 			s.loadout_tab().buy(Quartermaster.Supply.GRENADE),
 		"stash": func(s: MothershipScreen) -> void:
@@ -112,7 +111,7 @@ func _extras() -> Dictionary:
 		"chooser": [
 			_profile(30, true),
 			func(s: MothershipScreen) -> void:
-				s.loadout_tab().open_chooser(),
+				s.loadout_tab().open_chooser(1),
 		],
 		"freebie": [
 			_profile(30, true),
@@ -166,6 +165,21 @@ func _claims_profile() -> Profile:
 	profile.quests["recover_flight_recorder"] = "done"
 	profile.claims.append(PodSlot.make(profile.take_uid(), "rifle", 1))
 	return profile
+
+
+func test_mothership_debug_panel_screenshot_saved() -> void:
+	var path: String = _out("mothership_debug_1080p.png")
+	var profile: Profile = _profile(30, true)
+	var screen: Control = _screen(
+		profile,
+		func(shown: MothershipScreen) -> void:
+			var panel := ProfileDebugPanel.new()
+			panel.setup(profile, GameData.catalog(), Session.level_content().quests)
+			shown.add_child(panel)
+			panel.open("Profile set to RICH"),
+	)
+	await _capture(SIZES["1080p"], screen, path)
+	assert_bool(FileAccess.file_exists(path)).is_true()
 
 
 func _out(file: String) -> String:

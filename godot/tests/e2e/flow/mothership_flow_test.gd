@@ -64,7 +64,7 @@ func _profile(bits: int, armed: bool, stash_ids: Array[String] = []) -> Profile:
 	profile.quests[QUEST_ID] = QuestRules.ACTIVE # accepted; the offer tests reset it
 	profile.bit_pool.bits = bits
 	if armed:
-		profile.loadout_primary = PodSlot.make(profile.take_uid(), "rifle", 1)
+		profile.guns[0] = PodSlot.make(profile.take_uid(), "rifle", 1)
 	for id: String in stash_ids:
 		var kept: Array[PodSlot] = [PodSlot.make(profile.take_uid(), id, 1)]
 		profile.stash.store(kept)
@@ -91,8 +91,7 @@ func _disk() -> Profile:
 
 func _extract() -> void:
 	var raid: RaidLevel = _main.raid()
-	raid.raid_def.pod_seconds = 1.0
-	raid.player.position = raid.layout.pods[0]
+	TestRaids.leave(raid)
 	await _ticks(70)
 	await _press("interact")
 
@@ -263,10 +262,10 @@ func test_mothership_loadout_buy_and_sell_move_the_total() -> void:
 	var tab: LoadoutTab = screen.loadout_tab()
 	var def: MothershipDef = screen.mothership_def
 	tab.buy(Quartermaster.Supply.STIM)
-	tab.buy(Quartermaster.Supply.AMMO)
-	assert_int(screen.loadout.cart.cost()).is_equal(def.stim_price + def.ammo_lot_price)
+	tab.buy(Quartermaster.Supply.GRENADE)
+	assert_int(screen.loadout.cart.cost()).is_equal(def.stim_price + def.grenade_price)
 	tab.sell(Quartermaster.Supply.STIM)
-	assert_int(screen.loadout.cart.cost()).is_equal(def.ammo_lot_price)
+	assert_int(screen.loadout.cart.cost()).is_equal(def.grenade_price)
 	assert_array(_cues).contains([&"vend_buy"])
 	assert_int(Session.profile.bit_pool.bits).is_equal(500)
 
@@ -291,7 +290,7 @@ func test_mothership_loadout_launch_pays_and_takes_the_supplies() -> void:
 	assert_int(_main.flow.state).is_equal(GameFlow.State.RAID)
 	assert_int(Session.profile.bit_pool.bits).is_equal(200 - price)
 	assert_int(_main.run_kit.stims).is_equal(1)
-	assert_str(_main.run_kit.weapon_id).is_equal("rifle")
+	assert_str(_main.run_kit.weapon_ids[0]).is_equal("rifle")
 	assert_int(_disk().bit_pool.bits).is_equal(200 - price)
 
 
@@ -332,12 +331,30 @@ func test_mothership_loadout_chooser_swaps_and_autosaves() -> void:
 	await _press("ui_down")
 	await _press("ui_accept")
 	assert_bool(tab.is_modal_open()).is_false()
-	assert_str(Session.profile.loadout_primary.item_id).is_equal("shotgun")
+	assert_str(Session.profile.guns[0].item_id).is_equal("shotgun")
 	assert_int(Session.profile.stash.count_of("rifle")).is_equal(1)
 	assert_array(_cues).contains([&"equip"])
 	var disk: Profile = _disk()
-	assert_str(disk.loadout_primary.item_id).is_equal("shotgun")
+	assert_str(disk.guns[0].item_id).is_equal("shotgun")
 	assert_int(disk.stash.count_of("rifle")).is_equal(1)
+
+
+## Draft 40: the second slot takes a gun from the stash, and can be emptied.
+func test_mothership_loadout_second_slot_equips_then_empties() -> void:
+	var screen: MothershipScreen = await _start(_profile(0, true, ["shotgun"]))
+	var tab: LoadoutTab = screen.loadout_tab()
+	assert_str(tab.gun_text(1)).is_equal("EMPTY")
+	tab.open_chooser(1)
+	tab.choose(tab.choices.size() - 1)
+	assert_str(Session.profile.guns[1].item_id).is_equal("shotgun")
+	assert_str(tab.gun_text(1)).starts_with("SHOTGUN")
+	assert_str(LaunchTab.summary(screen.loadout, screen)).starts_with("RIFLE · SHOTGUN")
+	assert_str(_disk().guns[1].item_id).is_equal("shotgun")
+	tab.open_chooser(1)
+	assert_object(tab.choices.back()).is_null()
+	tab.choose(tab.choices.size() - 1)
+	assert_object(Session.profile.guns[1]).is_null()
+	assert_int(Session.profile.stash.count_of("shotgun")).is_equal(1)
 
 
 func test_mothership_loadout_chooser_esc_closes_without_change() -> void:
@@ -346,7 +363,7 @@ func test_mothership_loadout_chooser_esc_closes_without_change() -> void:
 	tab.open_chooser()
 	await _press("ui_cancel")
 	assert_bool(tab.is_modal_open()).is_false()
-	assert_str(Session.profile.loadout_primary.item_id).is_equal("rifle")
+	assert_str(Session.profile.guns[0].item_id).is_equal("rifle")
 	assert_int(_main.flow.state).is_equal(GameFlow.State.MOTHERSHIP)
 
 
@@ -363,7 +380,7 @@ func test_mothership_loadout_equip_from_the_freebie_switches_to_your_gear() -> v
 	tab.open_chooser()
 	tab.choose(0)
 	assert_bool(screen.loadout.freebie).is_false()
-	assert_str(Session.profile.loadout_primary.item_id).is_equal("smg")
+	assert_str(Session.profile.guns[0].item_id).is_equal("smg")
 	assert_int(Session.profile.stash.used()).is_equal(0)
 
 
@@ -613,10 +630,44 @@ func test_mothership_stash_hover_shows_a_parts_flavour_then_its_value() -> void:
 
 func test_mothership_loadout_gun_card_has_no_lost_on_death_line() -> void:
 	var screen: MothershipScreen = await _start(_profile(0, true))
-	assert_str(screen.loadout_tab().primary_text()).is_equal("RIFLE  RARE")
+	assert_str(screen.loadout_tab().gun_text(0)).is_equal("RIFLE  RARE")
 
 
 func test_mothership_loadout_freebie_note_says_you_keep_the_smg() -> void:
 	var screen: MothershipScreen = await _start(_profile(0, true))
 	screen.loadout_tab().set_freebie(true)
-	assert_str(screen.loadout_tab().primary_note_text()).is_equal("If you extract you keep the SMG")
+	assert_str(screen.loadout_tab().gun_note_text(0)).is_equal("If you extract you keep the SMG")
+
+
+## F9 (dev): a ready-made profile is applied, saved and shown on the same tab.
+func test_mothership_debug_panel_sets_the_profile_and_saves_it() -> void:
+	var screen: MothershipScreen = await _start()
+	screen.show_tab(MothershipScreen.Tab.STASH)
+	await _press("debug_profile")
+	assert_bool(_main.debug_panel().visible).is_true()
+	assert_bool(_main.debug_panel().press("RICH")).is_true()
+	await _ticks(2)
+	assert_int(_disk().bit_pool.bits).is_equal(10000)
+	assert_int(_main.mothership_screen().tab).is_equal(MothershipScreen.Tab.STASH)
+	assert_str(_main.debug_panel().status_text()).is_equal("Profile set to RICH")
+
+
+func test_mothership_debug_panel_steps_a_quest_and_restores_a_snapshot() -> void:
+	await _start(_profile(50, false))
+	_main.debug_panel().state_path = _root.path_join("snapshot.json")
+	_main.debug_panel().press("QUICK SAVE")
+	_main.debug_panel().press("STATE: ACTIVE")
+	await _ticks(2)
+	assert_str(_disk().quests[QUEST_ID]).is_equal(QuestRules.DONE)
+	_main.debug_panel().state_path = _root.path_join("snapshot.json")
+	_main.debug_panel().press("QUICK LOAD")
+	await _ticks(2)
+	assert_str(_disk().quests[QUEST_ID]).is_equal(QuestRules.ACTIVE)
+
+
+func test_mothership_debug_panel_esc_closes_it_not_the_mothership() -> void:
+	await _start()
+	await _press("debug_profile")
+	await _press("ui_cancel")
+	assert_bool(_main.debug_panel().visible).is_false()
+	assert_object(_main.mothership_screen()).is_not_null()

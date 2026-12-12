@@ -33,7 +33,7 @@ func test_slot_new_game_written_empty_with_quests() -> void:
 	assert_array([disk.slot, disk.bit_pool.bits, disk.stash.used(), disk.runs]).is_equal(
 		[2, 0, 0, 0]
 	)
-	assert_object(disk.loadout_primary).is_null()
+	assert_object(disk.guns[0]).is_null()
 	assert_str(disk.quests["recover_flight_recorder"]).is_equal("available")
 
 
@@ -56,13 +56,13 @@ func test_slot_continue_loads_the_slot() -> void:
 func test_slot_continue_with_run_flag_counts_loss_once() -> void:
 	var profile: Profile = Profile.new_game(1, PackedStringArray(), 1)
 	profile.run_in_progress = true
-	profile.run_gun = "rifle"
+	profile.run_guns = PackedStringArray(["rifle"])
 	_store.write(profile)
 	var first: Profile = SlotActions.continue_slot(_store, 1)
 	var second: Profile = SlotActions.continue_slot(_store, 1)
 	assert_array([first.died, first.lost_at_close, first.run_in_progress]).is_equal([1, 1, false])
 	assert_array([second.died, second.lost_at_close]).is_equal([1, 1])
-	assert_str(_store.load_profile(1).run_gun).is_empty()
+	assert_array(Array(_store.load_profile(1).run_guns)).is_empty()
 
 
 func test_slot_continue_empty_is_null() -> void:

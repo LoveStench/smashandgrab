@@ -19,6 +19,11 @@ const MAGNET_STAGGER := 4
 const AGE_EPSILON := 0.001
 ## Resting slots a fold searches for the nearest pixel to fold into.
 const FOLD_WINDOW := 32
+## Above this share of the cap a burst throws one pixel per CROWDED_BITS
+## bits, worth more each: style ranks triple the bits (Draft 37), and every
+## pixel past the cap costs a fold.
+const CROWDED := 0.8
+const CROWDED_BITS := 3
 const CLEAN := 0
 const MOVED := 1
 const RESLOTTED := 2
@@ -73,6 +78,9 @@ func _init(rules: LootRulesDef, rng_seed: int) -> void:
 ## in wave k % waves, one wave every burst_wave_interval.
 func burst(at: Vector2, bits: int, waves: int = 1, speed_scale: float = 1.0) -> void:
 	var wave_count: int = maxi(waves, 1)
+	if wave_count == 1 and count >= capacity * CROWDED:
+		spill(at, bits, ceili(float(bits) / CROWDED_BITS), speed_scale)
+		return
 	for k: int in maxi(bits, 0):
 		var wave: int = k % wave_count
 		if wave == 0:
@@ -91,10 +99,10 @@ func add(at: Vector2, bits: int, bounce: bool = false, speed_scale: float = 1.0)
 
 ## Spills `value` bits as at most `max_pixels` pixels flying out from `at`
 ## (an item folded into bits); the value is shared out so none is lost.
-func spill(at: Vector2, value: int, max_pixels: int) -> void:
+func spill(at: Vector2, value: int, max_pixels: int, speed_scale: float = 1.0) -> void:
 	var pixels: int = clampi(value, 0, maxi(max_pixels, 1))
 	for k: int in pixels:
-		_add(at, value / pixels + (1 if k < value % pixels else 0), true, 1.0)
+		_add(at, value / pixels + (1 if k < value % pixels else 0), true, speed_scale)
 
 
 ## Pixels still waiting for their wave.

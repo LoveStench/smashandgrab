@@ -1,14 +1,13 @@
 class_name RaidPlayer
 extends Node2D
 ## The raid player: reads input-map actions, moves through the room grid,
-## fires (primary, then the revolver when out of ammo), melees and dashes,
-## and uses the kit: Q for a stim, G for a grenade thrown at the cursor.
+## fires the weapon in hand (1 and 2 pick it), melees and dashes, and uses the
+## kit: Q for a stim, G for a grenade thrown at the cursor.
 ## Stepped by the raid scene each physics tick so ordering is explicit.
 
 signal health_changed(health: float, max_health: float)
-## ammo is what the HUD shows: shots for a gun with an ammo unit ("SHELLS"),
-## else rounds; -1 when infinite.
-signal weapon_changed(weapon_name: String, ammo: int, on_sidearm: bool, unit: String)
+## The name in each slot ("" for an empty one) and the slot in hand.
+signal weapon_changed(names: PackedStringArray, active: int)
 signal died
 ## Each melee swing (hit or miss): containers in the arc take the punch.
 signal meleed(origin: Vector2, facing: Vector2)
@@ -43,9 +42,7 @@ func setup(def: PlayerDef, spawn_at: Vector2, rng_seed: int) -> void:
 	state = PlayerState.new(def)
 	armament = Armament.new(
 		GameData.weapon(def.primary_weapon),
-		GameData.weapon(def.sidearm),
-		def.starting_ammo,
-		def.ammo_cap,
+		GameData.weapon(def.secondary_weapon) if not def.secondary_weapon.is_empty() else null,
 	)
 	melee = MeleeAttack.new(GameData.melee(def.melee))
 	_rng.seed = rng_seed
@@ -60,7 +57,7 @@ func set_feel(feel_def: FeelDef) -> void:
 
 func respawn(at: Vector2) -> void:
 	state.reset()
-	armament.reset(state.def.starting_ammo)
+	armament.reset()
 	position = at
 	_emit_status()
 
@@ -79,9 +76,10 @@ func physics_tick(delta: float, grid: RoomGrid, swarm: SwarmSim, shots: Projecti
 	_move(delta, grid)
 	if kit != null:
 		_use_kit(grid)
+	_pick_weapon()
 	if mouse_blocked:
 		return
-	if Input.is_action_pressed("fire"):
+	if Input.is_action_pressed("fire") or armament.is_mid_volley():
 		_fire(shots)
 	if Input.is_action_pressed("melee"):
 		_melee(swarm)
@@ -146,22 +144,28 @@ func _move(delta: float, grid: RoomGrid) -> void:
 	)
 
 
+## 1 and 2: the weapon in that slot; an empty slot denies.
+func _pick_weapon() -> void:
+	for slot: int in Armament.SLOTS:
+		if not Input.is_action_just_pressed("weapon_%d" % (slot + 1)) or slot == armament.active:
+			continue
+		var swapped: bool = armament.select(slot)
+		CueBus.play(&"weapon_swap" if swapped else &"kit_deny", position)
+		_emit_weapon()
+
+
 func _fire(shots: ProjectileSim) -> void:
 	var weapon: WeaponDef = armament.try_fire()
 	if weapon == null:
 		return
 	var muzzle: Vector2 = position + aim * MUZZLE_OFFSET
-	var style: int = 1 if weapon == armament.sidearm else (2 if weapon.explodes() else 0)
 	for k: int in weapon.pellets:
 		var spread: float = deg_to_rad(_rng.randf_range(-0.5, 0.5) * weapon.spread_degrees)
-		shots.fire(muzzle, aim.rotated(spread), weapon, style)
+		shots.fire(muzzle, aim.rotated(spread), weapon, weapon.shot_style())
 	CueBus.play(StringName(weapon.fire_cue), muzzle, aim)
 	camera.shot(aim, weapon.punch)
 	if feel != null:
 		_recoil = feel.recoil_pixels * weapon.punch
-	if armament.just_emptied:
-		CueBus.play(&"ammo_empty", position)
-	_emit_weapon()
 
 
 ## Where the cursor is in the world; with no mouse yet, range ahead along the aim.
@@ -205,6 +209,8 @@ func _emit_status() -> void:
 
 
 func _emit_weapon() -> void:
-	var weapon: WeaponDef = armament.current()
-	var ammo: int = -1 if armament.infinite else weapon.shown_ammo(armament.ammo)
-	weapon_changed.emit(weapon.display_name, ammo, armament.is_on_sidearm(), weapon.ammo_word(ammo))
+	var names := PackedStringArray()
+	for slot: int in Armament.SLOTS:
+		var weapon: WeaponDef = armament.weapon_in(slot)
+		names.append(weapon.display_name if weapon != null else "")
+	weapon_changed.emit(names, armament.active)

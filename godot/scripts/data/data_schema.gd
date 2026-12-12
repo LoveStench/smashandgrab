@@ -2,7 +2,7 @@ class_name DataSchema
 extends RefCounted
 ## Validates a parsed JSON dictionary against a field schema.
 ## A schema maps field name -> rule: {"type": TYPE_STRING | TYPE_FLOAT | TYPE_INT
-## | TYPE_DICTIONARY | TYPE_ARRAY, "min": float, "max": float, "optional": bool,
+## | TYPE_BOOL | TYPE_DICTIONARY | TYPE_ARRAY, "min": float, "max": float, "optional": bool,
 ## "values": Array[String] (allowed strings, or allowed array items),
 ## "min_items": int (arrays)}.
 ## JSON numbers parse as floats, so TYPE_INT accepts floats with no fraction.
@@ -40,6 +40,8 @@ static func _check_value(value: Variant, rule: Dictionary) -> String:
 			return "" if typeof(value) == TYPE_DICTIONARY else "must be an object"
 		TYPE_ARRAY:
 			return _check_array(value, rule)
+		TYPE_BOOL:
+			return "" if typeof(value) == TYPE_BOOL else "must be true or false"
 		TYPE_FLOAT, TYPE_INT:
 			return _check_number(value, rule, wanted == TYPE_INT)
 	return "has an unsupported schema type"

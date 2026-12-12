@@ -52,7 +52,7 @@ func test_pod_weapons_take_a_slot_each() -> void:
 
 
 func test_pod_run_power_takes_no_slot() -> void:
-	var haul := { "ammo_box": 3, "stim": 1, "grenade": 1, "bits": 40 }
+	var haul := { "stim": 1, "grenade": 1, "bits": 40 }
 	assert_array(PodRules.slots_for(haul, GameData.catalog())).is_empty()
 
 

@@ -1,64 +1,39 @@
 # This is what you need to do next
 
-Written 2026-12-12. **Everything is on `main`**: Stage 5 (the mothership) and Stage 6 (the entry) are merged and the full test suite has been run on them. Neither stage is signed off: tags `stage-05` and `stage-06` wait for this playtest.
+Written 2026-12-12, after the Draft 40 rework and Draft 41 (difficulty). Everything from `fix/stage-06-second-playtest` (Drafts 36 to 41) is merged to `main` and pushed. Tags `stage-05` and `stage-06` wait for your word.
 
-## Test results (2026-12-12, dev PC)
+## Checked
 
-- Unit **1437/1437**, e2e **262/262**, screenshots **29/29** (every image looked at), data lint and import clean. The Windows export builds, opens and quits with no errors.
-- Perf: the full run had **one failure, ground loot's whole frame** (sim p95 6.24 of 6, CPU 9.11 of 8). Run on its own it passed 3 of 3, level with `stage-04`, so nothing has regressed, but it has almost no headroom. The loot and bit-pixel numbers that failed on 12-11 are back in budget, which points at the PC that evening. Details in `docs/performance.md`.
-- The entry is cheap: 0.74 ms of 2 for a full bullet pool, 0.41 ms of 8 at threat 100.
+Ready to playtest with F5. Data lint and the full unit and end-to-end suite pass (2026-12-12). Of the 12 performance probes, the ground loot stress probe is just over budget (about 8.3 of 8 ms), the same before and after Draft 41 (`docs/performance.md`). `build/windows/Game.exe` is still the old game.
 
-The first run found four failures, all fixed:
-- Nests dropped more stims and grenades than ammo once the SMG left their loot table. Stim and grenade weights went from 10 to 8, which puts their odds back where they were. **A balance change: watch it.**
-- The entry's ship and wreck sprites were off the 32px grid (same art, padded canvas).
-- Two tests were out of date (an item with no flavour line; a date fixed to 12-11).
+## What changed
 
-## Set up
+1. **Threat is your pace.** It starts empty, climbs with every kill and container, holds for 2 s, then falls slowly. C, B, A and S are bands on the meter and set how good and how much the loot is. Enemies keep arriving, faster the higher it is.
+2. **The meter is a slot machine.** Chasing lights, sparks and a bigger letter at each rank; S shakes.
+3. **Difficulty.** Hulks are Easy, Medium, Hard, Extreme or Good Luck! One of the three is always Easy. Threat sets how much loot you get; difficulty sets the best it can be (Easy rare, Medium and Hard epic, above that everything), who you fight and how many at once. Very rarely an easier hulk gives a LUCKY DROP.
+4. **No ammo.** Two weapons on 1 and 2. The revolver is Last Resort: found, weak, worth 4 bits.
+5. **Emergency life pods.** At the end of dead-end corridors. F sets one off: threat locks, the horde comes and never stops, and the pod is ready after 30 s and waits for you.
 
-Play `build/windows/Game.exe` (exported 2026-12-12 on the PC this was run on), or `git pull` and play from the editor. **The run log for balancing is only written from the editor**, not by the exported game. Use a **new game** in an empty slot: older saves have the quest already accepted.
+## What to look for
 
-Dev keys in a raid: F3 tuning, F4 next gun, F6 adds a flight recorder.
+- Does S on Easy now feel different from S on Hard? Is Easy too tame?
+- Can you pick out elites in a Good Luck! crowd?
+- Can you reach S in about a minute of good play, and does it feel hard to lose?
+- Is S worth the danger, and does C feel poor?
+- Do you venture out from the pod while the horde is on, or camp it?
+- Is 30 s right? Is the horde beatable on Easy and silly on Good Luck!?
+- Do you ever want to swap weapons mid-fight?
 
-## Playtest 1: the entry (new, matters most)
+## My calls, easy to change
 
-1. LAUNCH at a low-threat hulk, then at one of 60% or more.
-2. Left mouse is the spread; right mouse is the laser (half speed while held). Only the white dot at the ship's centre can be hit.
-3. Get hit on purpose until the pulses are gone, then once more: you should lose your newest buff.
-4. Collect the same buff twice (it stacks), then fill three slots and collect a fourth kind (the oldest goes).
-5. Esc, then GO IN NOW. On a later launch hold Space for 1 s to skip.
+Numbers are in `godot/data/raid.json` and `godot/data/difficulties/` unless said otherwise.
+- A ready pod needs 1 s of standing in the zone to board (`pod_board_seconds`).
+- The horde gets tougher by 20% a minute (`horde_tough_per_minute`), up to 60% tough kinds.
+- Stims and grenades you have no room for now wait on the ground, as ammo used to.
+- Last Resort does 40 damage at 1.4 shots a second (`godot/data/weapons/revolver.json`).
 
-Pay attention to:
-- **Is it dense enough?** The perf probe never saw more than 192 bullets on screen at threat 100, against a cap of 1,500. That may be too sparse for a bullet hell.
-- **Can you read it?** The fast star streaks are about as bright as your own shots in the screenshots. Do they hide bullets or power-ups?
-- Is 30 s right, and is the column wide enough?
-- Are three automatic pulses too forgiving?
-- **The smash-in:** hull rush, impact, ship crashing into the dock wall, character jumping out. Too long by the fifth time?
+## Still open, not built
 
-## Playtest 2: buffs in the raid
+**Easy-only loot** (owner, backburner): parts that only spawn on easier hulks, for staple crafts.
 
-- The HUD lists them under your stats. HEALTH starts you on 115, OXYGEN adds 20 s.
-- Can you feel DMG +10%, SPEED +8% or RATE +10%, at one stack and at three? If not, the numbers are too small to be worth chasing.
-
-## Playtest 3: the mothership and your Stage 5 feedback
-
-- **Quest:** COMMS shows it AVAILABLE. Before you accept, no hulk card names it; after ACCEPT at least one does. Bring the recorder home and HAND IN: 250 bits and a rifle.
-- **Claims:** with a full stash (60) the rifle waits, then moves in by itself after you recycle something.
-- **Freebie SMG:** grey, never found in a hulk, yours if you extract with it.
-- **RPG** (F4): too strong, too weak, fun? A rocket uses 25 ammo and the blast hurts you up close.
-- **Shotgun:** the HUD counts shells, one per shot.
-- **Flavour text:** hover items on STASH and the pod screen.
-- **Gideon's lines:** do they land?
-- **LAUNCH maps:** the biggest hulk's map is drawn smaller than the small ones. Does it bother you?
-- **Keys:** are 1-4, Esc and Enter comfortable?
-
-## Playtest 4: saves and the whole loop
-
-- Close the game on the mothership and CONTINUE: stash, quest and hulk offer should be the same.
-- Close it in the middle of a raid: you should get LAST RUN LOST, and the gun is gone.
-- Play three or four runs in a row. Is there enough ammo? Do nests feel right? Does it still feel quick with the entry in front of every raid?
-
-## After
-
-Send me notes in any form. When you're happy I tag `main` `stage-05` and `stage-06`.
-
-Still open, not built: the cannon view (DESIGN §2), the Spacers' ship upgrades, found-in-raid buffs, buffs matched to loadouts.
+The bandolier's new name and job, the cannon view (DESIGN §2), the Spacers' ship upgrades, found-in-raid buffs, buffs matched to loadouts.

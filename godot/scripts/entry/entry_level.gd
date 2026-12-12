@@ -1,7 +1,7 @@
 class_name EntryLevel
 extends Node2D
 ## The entry (Stage 6, DESIGN §2-§3, Draft 34): between LAUNCH and the raid.
-## The launch flash, fast flight, about 30 s of vertical bullet hell in a 3:4
+## The launch flash, fast flight, about 20 s of vertical bullet hell in a 3:4
 ## field (D1), then the insertion and the impact (D8). Power-ups collected
 ## are raid buffs (D3-D5). WASD moves; left mouse fires the spread, right
 ## mouse the laser (half speed, D9); defence pulses go off on their own.
@@ -14,7 +14,11 @@ signal finished(buffs: RunBuffs, completed: bool)
 
 const PAUSE_MENU := preload("res://scenes/ui/pause_menu.tscn")
 const SCREEN := Vector2(960, 540)
-const SHAKE_PIXELS := 8.0
+const SHAKE_PIXELS := 12.0
+## Each cut of the sequence lands zoomed in and snaps back (owner, Draft 36:
+## quick cuts, each with its own hit).
+const PUNCH_ZOOM := 0.16
+const PUNCH_SECONDS := 0.1
 
 ## The hulk the ship flies at (its threat and seed); null in tests (threat
 ## 0, seed 1).
@@ -45,7 +49,7 @@ var _sim_accum_usec: int = 0
 
 func _ready() -> void:
 	def = GameData.entry()
-	var threat: int = hulk.base_threat if hulk != null else 0
+	var threat: int = hulk.danger if hulk != null else 0
 	var seed_value: int = hulk.level_seed if hulk != null else 1
 	var foes: Array[EntryFoeDef] = GameData.entry_foes()
 	run = EntryRun.new(def, foes, GameData.entry_waves(), GameData.buffs(), threat, seed_value)
@@ -99,7 +103,9 @@ func _process(delta: float) -> void:
 	_view.sync(delta)
 	_hud.sync(delta)
 	_overlay.sync()
-	position = _shake()
+	var zoom: float = punch_zoom()
+	scale = Vector2.ONE * (1.0 + zoom)
+	position = _shake() - SCREEN / 2.0 * zoom
 	frame_usec = _sim_accum_usec + Time.get_ticks_usec() - start
 	_sim_accum_usec = 0
 
@@ -176,6 +182,15 @@ func _send() -> void:
 		return
 	_sent = true
 	finished.emit(run.buffs, run.completed)
+
+
+## Extra zoom now: full on a cut, gone PUNCH_SECONDS later. None on the cut
+## into the shmup (it would move what you are dodging).
+func punch_zoom() -> float:
+	if sequence.phase in [EntrySequence.Phase.SHMUP, EntrySequence.Phase.DONE]:
+		return 0.0
+	var left: float = 1.0 - clampf(sequence.time_in / PUNCH_SECONDS, 0.0, 1.0)
+	return PUNCH_ZOOM * left * left
 
 
 ## The screen shake during the impact, fading out.

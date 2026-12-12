@@ -1,6 +1,5 @@
 extends GdUnitTestSuite
-## Finite ammo, stims (Q) and grenades (G) in the raid level (Draft 20):
-## running dry hands over to the revolver and an ammo box hands back, Q
+## Two weapons (1 and 2), stims (Q) and grenades (G) in the raid level: Q
 ## heals or is refused with the deny cue, G throws a grenade that bursts
 ## and kills a pack, and the HUD counts the kit.
 
@@ -45,6 +44,7 @@ func _start(invulnerable: bool = true, rows: Array[String] = []) -> void:
 	_level.place_sleepers = false
 	_level.invulnerable = invulnerable
 	_level.write_run_log = false
+	_level.arrivals = false
 	_level.restart_on_interact = false
 	_runner = scene_runner(_level)
 	await _ticks(2)
@@ -65,28 +65,33 @@ func _press(action: String) -> void:
 	await _ticks(2)
 
 
-func test_kit_level_starts_with_finite_ammo_and_the_starting_kit() -> void:
+func test_kit_level_starts_with_two_weapons_and_the_starting_kit() -> void:
 	await _start()
-	assert_bool(_level.player.armament.infinite).is_false()
-	assert_int(_level.player.armament.ammo).is_equal(GameData.player().starting_ammo)
+	assert_str(_level.player.armament.weapon_in(0).id).is_equal(GameData.player().primary_weapon)
+	assert_str(_level.player.armament.weapon_in(1).id).is_equal(GameData.player().secondary_weapon)
 	await _ticks(2)
 	assert_str(_level.hud().kit_text()).is_equal("STIM 2   GRENADE 2")
 
 
-func test_kit_running_dry_hands_over_to_the_revolver_and_back() -> void:
+## Draft 40: 1 and 2 pick the weapon.
+func test_kit_number_keys_swap_weapons_with_a_cue() -> void:
 	await _start()
-	_level.player.armament.ammo = 1
-	_runner.simulate_action_press("fire")
-	await _ticks(10)
-	_runner.simulate_action_release("fire")
-	assert_bool(_level.player.armament.is_on_sidearm()).is_true()
-	assert_array(_cues).contains([&"ammo_empty"])
-	_level.loot.ground.add_piece(_level.player.position, "ammo_box", 1)
-	await _ticks(20)
-	assert_bool(_level.player.armament.is_on_sidearm()).is_false()
-	assert_int(_level.player.armament.ammo_found).is_equal(
-		roundi(GameData.catalog().item("ammo_box").power)
-	)
+	await _press("weapon_2")
+	assert_int(_level.player.armament.active).is_equal(1)
+	assert_str(_level.hud().weapon_text()).is_equal("2  SHOTGUN")
+	assert_int(_cues.count(&"weapon_swap")).is_equal(1)
+	await _press("weapon_1")
+	assert_str(_level.hud().weapon_text()).is_equal("1  RIFLE")
+	assert_int(_cues.count(&"weapon_swap")).is_equal(2)
+
+
+func test_kit_number_key_for_an_empty_slot_is_refused() -> void:
+	await _start()
+	_level.player.armament.set_weapon(1, null)
+	await _press("weapon_2")
+	assert_int(_level.player.armament.active).is_equal(0)
+	assert_array(_cues).contains([&"kit_deny"])
+	assert_array(_cues).not_contains([&"weapon_swap"])
 
 
 func test_kit_q_heals_and_spends_a_stim() -> void:
@@ -150,17 +155,18 @@ func test_kit_g_with_none_left_is_refused() -> void:
 	assert_int(_level.kit.grenades.count()).is_equal(0)
 
 
-func test_kit_full_ammo_leaves_an_ammo_box_on_the_ground() -> void:
+func test_kit_full_stims_leave_a_stim_on_the_ground_until_one_is_used() -> void:
 	await _start()
-	var full: int = GameData.player().ammo_cap
-	assert_int(_level.player.armament.ammo).is_equal(full)
-	_level.loot.ground.add_piece(_level.player.position + Vector2(24, 0), "ammo_box", 1)
+	_level.consumables.add_stims(99)
+	var full: int = _level.consumables.stims
+	_level.loot.ground.add_piece(_level.player.position + Vector2(24, 0), "stim", 1)
 	await _ticks(30)
 	assert_int(_level.loot.ground.count).is_equal(1)
-	assert_int(_level.player.armament.ammo).is_equal(full)
-	_level.player.armament.ammo = full - 100
-	await _ticks(30)
+	_level.player.state.health = 50.0
+	await _press("stim")
+	await _ticks(40)
 	assert_int(_level.loot.ground.count).is_equal(0)
+	assert_int(_level.consumables.stims).is_equal(full)
 	assert_array(_cues).contains([&"pickup_power"])
 
 
@@ -188,7 +194,7 @@ func test_kit_refused_stim_does_not_pulse() -> void:
 
 func test_kit_rpg_rocket_bursts_on_a_pack_and_kills_it() -> void:
 	await _start()
-	_level.player.armament.set_primary(GameData.weapon("rpg"))
+	_level.player.armament.set_weapon(0, GameData.weapon("rpg"))
 	_level.player.aim = Vector2.RIGHT
 	var ahead: Vector2 = _level.player.position + Vector2(200, 0)
 	for offset: Vector2 in [Vector2(0, 0), Vector2(30, 20), Vector2(30, -20), Vector2(50, 0)]:
@@ -203,7 +209,7 @@ func test_kit_rpg_rocket_bursts_on_a_pack_and_kills_it() -> void:
 
 func test_kit_rpg_rocket_at_close_range_hurts_you() -> void:
 	await _start(false)
-	_level.player.armament.set_primary(GameData.weapon("rpg"))
+	_level.player.armament.set_weapon(0, GameData.weapon("rpg"))
 	# The wall is about 80 px to the left, well inside the blast.
 	_level.player.aim = Vector2.LEFT
 	var before: float = _level.player.state.health
@@ -215,24 +221,13 @@ func test_kit_rpg_rocket_at_close_range_hurts_you() -> void:
 	assert_float(_level.player.state.health).is_less(before)
 
 
-func test_kit_shotgun_hud_counts_shells_down_one_a_shot() -> void:
+## Draft 36: one tap of fire sends the whole volley of four.
+func test_kit_rpg_tap_fires_a_volley_of_four() -> void:
 	await _start()
-	_level.player.armament.set_primary(GameData.weapon("shotgun"))
-	_level.player.armament.ammo = 100
-	_level.player.refresh_status()
-	await _ticks(1)
-	assert_str(_level.hud().weapon_text()).is_equal("SHOTGUN  25 SHELLS")
+	_level.player.armament.set_weapon(0, GameData.weapon("rpg"))
 	_level.player.aim = Vector2.RIGHT
 	_runner.simulate_action_press("fire")
 	await _ticks(2)
 	_runner.simulate_action_release("fire")
-	await _ticks(2)
-	assert_str(_level.hud().weapon_text()).is_equal("SHOTGUN  24 SHELLS")
-
-
-func test_kit_rifle_hud_still_counts_rounds() -> void:
-	await _start()
-	_level.player.armament.ammo = 120
-	_level.player.refresh_status()
-	await _ticks(1)
-	assert_str(_level.hud().weapon_text()).ends_with("  120")
+	await _ticks(60)
+	assert_int(_cues.count(&"rpg_shot")).is_equal(4)

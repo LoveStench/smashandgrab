@@ -38,7 +38,7 @@ static func text(
 		"",
 		"Time  %d:%02d" % [whole / 60, whole % 60],
 		"Kills  %d" % run.kills,
-		"Threat  %d%%" % roundi(run.threat.value),
+		"Rank  %s, threat %d%%" % [run.threat.letter(), roundi(run.threat.value)],
 		"Oxygen left  %ds" % roundi(run.oxygen.seconds_left),
 	]
 	if not gun_lost.is_empty() and run.outcome != "extracted":

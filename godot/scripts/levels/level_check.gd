@@ -7,7 +7,7 @@ extends RefCounted
 ## reachable by the swarm, vents included). Empty means solvable.
 
 ## Tiles the player cannot cross on the way to a pod (bulkheads start open).
-const FOOT_BLOCKS := "#~vBCLAHG"
+const FOOT_BLOCKS := "#~vBCLHG"
 ## Tiles nothing crosses once containers break and bit doors open.
 const SEALED := "#~"
 

@@ -4,13 +4,13 @@
 	"sprite": "bloater",
 	"health": 42,
 	"radius": 14,
-	"speed": 55,
+	"speed": 120,
 	"pattern": "ring",
 	"bullets": 14,
 	"spread_degrees": 360,
-	"bullet_speed": 105,
-	"fire_every": 1.8,
-	"first_shot": 1.0,
-	"spin_degrees": 9,
-	"power_up_chance": 0.25
+	"bullet_speed": 85,
+	"fire_every": 1.4,
+	"first_shot": 0.15,
+	"spin_degrees": 17,
+	"power_up_chance": 0.06
 }

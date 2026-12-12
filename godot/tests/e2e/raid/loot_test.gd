@@ -34,6 +34,7 @@ func _start(invulnerable: bool = true) -> void:
 	_level.place_sleepers = false
 	_level.invulnerable = invulnerable
 	_level.write_run_log = false
+	_level.arrivals = false
 	_level.restart_on_interact = false
 	_runner = scene_runner(_level)
 	await _ticks(2)
@@ -109,8 +110,8 @@ func test_loot_extraction_lists_the_haul() -> void:
 	await _start()
 	_level.loot.haul.add_bits(30)
 	_level.loot.haul.add_item("gyro_core", 2)
-	_level.player.position = RoomGrid.cell_center(Vector2i(25, 2))
-	await _ticks(roundi((_level.raid_def.pod_seconds + 0.5) * 60.0))
+	TestRaids.leave(_level)
+	await _ticks(60)
 	assert_str(_level.hud().run_end_text()).contains("Gyro core x2")
 
 
@@ -167,8 +168,8 @@ func test_loot_extraction_logs_the_value_carried_out() -> void:
 	await _start()
 	_level.loot.haul.add_bits(30)
 	_level.loot.haul.add_item("gyro_core", 2)
-	_level.player.position = RoomGrid.cell_center(Vector2i(25, 2))
-	await _ticks(roundi((_level.raid_def.pod_seconds + 0.5) * 60.0))
+	TestRaids.leave(_level)
+	await _ticks(60)
 	var row: Dictionary = _level.log_row_now()
 	assert_int(row["loot_value"]).is_equal(
 		30 + GameData.catalog().item("gyro_core").recycle_bits * 2

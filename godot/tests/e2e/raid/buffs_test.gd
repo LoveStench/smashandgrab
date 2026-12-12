@@ -14,8 +14,7 @@ func after_test() -> void:
 
 func _raid(buff_ids: Array) -> RaidLevel:
 	var kit := RunKit.new()
-	kit.weapon_id = "rifle"
-	kit.ammo = 100
+	kit.weapon_ids[0] = "rifle"
 	kit.buffs = RunBuffs.new(GameData.buffs(), 3, 3)
 	for id: Variant in buff_ids:
 		kit.buffs.add(str(id))
@@ -23,6 +22,7 @@ func _raid(buff_ids: Array) -> RaidLevel:
 	level.rows_override = PackedStringArray(ROWS)
 	level.place_sleepers = false
 	level.write_run_log = false
+	level.arrivals = false
 	level.run_kit = kit
 	_runner = scene_runner(level)
 	return level

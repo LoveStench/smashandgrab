@@ -45,20 +45,19 @@ text = "FREEBIE KIT"
 custom_minimum_size = Vector2(0, 6)
 layout_mode = 2
 
-[node name="PrimaryHead" type="Label" parent="Left"]
+[node name="FirstHead" type="Label" parent="Left"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.635, 0.62, 0.584, 1)
 theme_override_font_sizes/font_size = 12
-text = "PRIMARY"
+text = "WEAPON 1  ·  lost on death"
 
-[node name="Primary" type="Button" parent="Left"]
+[node name="First" type="Button" parent="Left"]
 custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
-text = "RIFLE  RARE
-lost on death"
+text = "RIFLE  RARE"
 alignment = 0
 
-[node name="PrimaryNote" type="Label" parent="Left"]
+[node name="FirstNote" type="Label" parent="Left"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.435, 0.424, 0.4, 1)
 theme_override_font_sizes/font_size = 12
@@ -68,18 +67,23 @@ text = "click to choose"
 custom_minimum_size = Vector2(0, 6)
 layout_mode = 2
 
-[node name="SidearmHead" type="Label" parent="Left"]
+[node name="SecondHead" type="Label" parent="Left"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.635, 0.62, 0.584, 1)
 theme_override_font_sizes/font_size = 12
-text = "SIDEARM"
+text = "WEAPON 2  ·  lost on death"
 
-[node name="Sidearm" type="PanelContainer" parent="Left"]
+[node name="Second" type="Button" parent="Left"]
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
+text = "EMPTY"
+alignment = 0
 
-[node name="Text" type="Label" parent="Left/Sidearm"]
+[node name="SecondNote" type="Label" parent="Left"]
 layout_mode = 2
-text = "REVOLVER  ·  always carried, never lost"
+theme_override_colors/font_color = Color(0.435, 0.424, 0.4, 1)
+theme_override_font_sizes/font_size = 12
+text = "click to fill it"
 
 [node name="Right" type="VBoxContainer" parent="."]
 layout_mode = 0
@@ -100,41 +104,6 @@ layout_mode = 2
 [node name="Rows" type="VBoxContainer" parent="Right/Box"]
 layout_mode = 2
 theme_override_constants/separation = 6
-
-[node name="Ammo" type="HBoxContainer" parent="Right/Box/Rows"]
-layout_mode = 2
-theme_override_constants/separation = 6
-
-[node name="Name" type="Label" parent="Right/Box/Rows/Ammo"]
-custom_minimum_size = Vector2(110, 0)
-layout_mode = 2
-text = "AMMO"
-vertical_alignment = 1
-
-[node name="Minus" type="Button" parent="Right/Box/Rows/Ammo"]
-custom_minimum_size = Vector2(30, 26)
-layout_mode = 2
-text = "-"
-
-[node name="Count" type="Label" parent="Right/Box/Rows/Ammo"]
-custom_minimum_size = Vector2(52, 0)
-layout_mode = 2
-text = "100"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Plus" type="Button" parent="Right/Box/Rows/Ammo"]
-custom_minimum_size = Vector2(30, 26)
-layout_mode = 2
-text = "+"
-
-[node name="Cost" type="Label" parent="Right/Box/Rows/Ammo"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.788, 0.655, 1, 1)
-text = "0 b"
-horizontal_alignment = 2
-vertical_alignment = 1
 
 [node name="Stims" type="HBoxContainer" parent="Right/Box/Rows"]
 layout_mode = 2

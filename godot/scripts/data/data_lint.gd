@@ -18,6 +18,8 @@ const FOLDER_SCHEMAS := {
 	"npcs": NpcDef.SCHEMA,
 	"entry_foes": EntryFoeDef.SCHEMA,
 	"buffs": BuffDef.SCHEMA,
+	"dev_profiles": DevProfileDef.SCHEMA,
+	"difficulties": DifficultyDef.SCHEMA,
 }
 
 
@@ -41,7 +43,6 @@ static func _lint_file(root: String, path: String, errors: PackedStringArray) ->
 	if relative == "player.json":
 		_add(errors, path, DataSchema.validate(data, PlayerDef.SCHEMA))
 		_check_player_refs(root, path, data, errors)
-		_check_player_ammo(path, data, errors)
 	elif relative == "feel.json":
 		_add(errors, path, DataSchema.validate(data, FeelDef.SCHEMA))
 	elif relative == "raid.json":
@@ -103,6 +104,10 @@ static func _lint_file(root: String, path: String, errors: PackedStringArray) ->
 		elif folder == "entry_foes":
 			_add(errors, path, EntryFoeDef.cross_check(data))
 			_check_foe_sprite(root, path, data, errors)
+		elif folder == "difficulties":
+			_add(errors, path, DifficultyDef.cross_check(data))
+			for id: String in DifficultyDef.enemy_ids(data):
+				_check_enemy_ref(root, path, "enemy", { "enemy": id }, errors)
 		elif folder == "buffs":
 			_add(errors, path, BuffDef.cross_check(data))
 		if data.get("id", "") != relative.get_file().get_basename():
@@ -117,8 +122,10 @@ static func _check_player_refs(
 	data: Dictionary,
 	errors: PackedStringArray,
 ) -> void:
-	var refs := { "primary_weapon": "weapons", "sidearm": "weapons", "melee": "melee" }
+	var refs := { "primary_weapon": "weapons", "secondary_weapon": "weapons", "melee": "melee" }
 	for field: String in refs:
+		if field == "secondary_weapon" and str(data.get(field, "")).is_empty():
+			continue
 		var target: String = root.path_join(refs[field]).path_join("%s.json" % data.get(field, ""))
 		if not FileAccess.file_exists(target):
 			errors.append("%s: %s '%s' has no file %s" % [path, field, data.get(field, ""), target])
@@ -142,14 +149,6 @@ static func _check_mothership(
 	)
 	if player is Dictionary:
 		_add(errors, path, MothershipDef.cross_check(data, player))
-
-
-## The starting ammo must fit in the ammo cap.
-static func _check_player_ammo(path: String, data: Dictionary, errors: PackedStringArray) -> void:
-	var start: float = float(data.get("starting_ammo", 0))
-	var cap: float = float(data.get("ammo_cap", start))
-	if start > cap:
-		errors.append("%s: starting_ammo %d is above ammo_cap %d" % [path, start, cap])
 
 
 ## A field naming an enemy id (if present) must have a file in enemies/.
@@ -211,7 +210,7 @@ static func _check_vending_item(
 	var item: Dictionary = GameData.read_json(item_path, errors)
 	var kind: String = str(item.get("kind", ""))
 	if kind == "bits" or not ItemDef.RUN_POWER_KINDS.has(kind):
-		errors.append("%s: item '%s' must be run power (ammo, stim or grenade)" % [path, item_id])
+		errors.append("%s: item '%s' must be run power (stim or grenade)" % [path, item_id])
 
 
 ## A container's loot table and sprite must exist.

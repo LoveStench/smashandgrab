@@ -41,7 +41,7 @@ func test_entry_sequence_insertion_follows_the_shmup() -> void:
 	assert_bool(sequence.is_done()).is_true()
 
 
-func test_entry_sequence_insertion_takes_about_three_seconds() -> void:
+func test_entry_sequence_insertion_takes_under_a_second() -> void:
 	var sequence: EntrySequence = _sequence()
 	_run_until(sequence, EntrySequence.Phase.SHMUP, false)
 	sequence.advance(0.01, true)
@@ -49,7 +49,7 @@ func test_entry_sequence_insertion_takes_about_three_seconds() -> void:
 	while not sequence.is_done() and ticks < 1000:
 		sequence.advance(1.0 / 60.0, true)
 		ticks += 1
-	assert_int(ticks).is_between(178, 184)
+	assert_int(ticks).is_between(55, 60)
 
 
 func test_entry_sequence_finish_jumps_to_done() -> void:
@@ -61,5 +61,5 @@ func test_entry_sequence_finish_jumps_to_done() -> void:
 
 func test_entry_sequence_progress_runs_zero_to_one() -> void:
 	var sequence: EntrySequence = _sequence()
-	sequence.advance(0.175, false)
+	sequence.advance(sequence.def.flash_seconds * 0.5, false)
 	assert_float(sequence.progress()).is_equal_approx(0.5, 0.01)

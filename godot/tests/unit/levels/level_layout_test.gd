@@ -30,6 +30,25 @@ func test_parse_reads_pods_spawns_and_gaps() -> void:
 	assert_bool(layout.grid.is_gap(Vector2i(1, 2))).is_true()
 
 
+func test_parse_pods_face_away_from_the_wall_beside_them() -> void:
+	var rows := PackedStringArray(
+		["#######", "#P.O..#", "#.....#", "#O....#", "#.....#", "#....O#", "#######"]
+	)
+	var layout: LevelLayout = LevelLayout.parse(rows)
+	assert_array(layout.pod_facings).is_equal([Vector2.DOWN, Vector2.RIGHT, Vector2.LEFT])
+
+
+func test_parse_pod_with_no_wall_beside_it_has_no_facing() -> void:
+	var rows := PackedStringArray(["#####", "#P..#", "#.O.#", "#...#", "#####"])
+	assert_array(LevelLayout.parse(rows).pod_facings).is_equal([Vector2.ZERO])
+
+
+func test_test_level_pods_are_set_into_walls() -> void:
+	var layout := LevelLayout.parse(PackedStringArray(TestLevel.ROWS))
+	for facing: Vector2 in layout.pod_facings:
+		assert_bool(facing != Vector2.ZERO).is_true()
+
+
 func test_test_level_dock_reaches_every_pod() -> void:
 	var layout := LevelLayout.parse(PackedStringArray(TestLevel.ROWS))
 	var field := FlowField.new(layout.grid)
@@ -90,7 +109,7 @@ func test_test_level_has_many_shooters() -> void:
 
 
 func test_horde_mix_includes_spitters() -> void:
-	assert_bool(RaidLevel.HORDE_MIX.has("spitter")).is_true()
+	assert_bool(DifficultyDef.new().arrivals.has("spitter")).is_true()
 
 
 func test_parse_reads_container_cells_by_id() -> void:
@@ -119,8 +138,7 @@ func test_test_level_containers_all_place_cleanly() -> void:
 
 
 func test_parse_reads_vending_machines_by_id() -> void:
-	var layout := LevelLayout.parse(PackedStringArray(["#####", "#AHG#", "#AHG#", "#####"]))
-	assert_str(layout.vending_cells[Vector2i(1, 1)]).is_equal("ammo")
+	var layout := LevelLayout.parse(PackedStringArray(["#####", "#GHG#", "#GHG#", "#####"]))
 	assert_str(layout.vending_cells[Vector2i(2, 2)]).is_equal("stim")
 	assert_str(layout.vending_cells[Vector2i(3, 1)]).is_equal("grenade")
-	assert_array(Array(layout.used_vending_ids())).is_equal(["ammo", "stim", "grenade"])
+	assert_array(Array(layout.used_vending_ids())).is_equal(["grenade", "stim"])

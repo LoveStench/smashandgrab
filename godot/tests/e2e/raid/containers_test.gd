@@ -2,7 +2,7 @@ extends GdUnitTestSuite
 ## Player-facing container flows: shots, melee and blasts break crates and
 ## lockers open; they burst into loot with cues and debris; enemy shots stop
 ## at them; the swarm cannot pass an intact one and takes the gap once it
-## is broken; breaking adds no threat.
+## is broken; breaking adds a little threat.
 
 const LEVEL := preload("res://scenes/raid/raid_level.tscn")
 # Crate next to the player (4,2); crate plugging the only gap in the wall
@@ -38,6 +38,7 @@ func _start(invulnerable: bool = true) -> void:
 	_level.place_sleepers = false
 	_level.invulnerable = invulnerable
 	_level.write_run_log = false
+	_level.arrivals = false
 	_level.restart_on_interact = false
 	_runner = scene_runner(_level)
 	await _ticks(2)
@@ -79,7 +80,9 @@ func test_containers_shot_breaks_crate_with_loot_debris_and_cues() -> void:
 	assert_array(_cues).contains([&"container_break", &"loot_burst"])
 	assert_array(_cues).not_contains([&"bullet_wall"])
 	assert_int(_level.gore.gib_count + _level.gore.gib_landed_positions.size()).is_greater(0)
-	assert_float(_level.run.threat.value).is_equal(threat_before)
+	assert_float(_level.run.threat.value).is_equal(
+		threat_before + _level.raid_def.threat_per_container
+	)
 
 
 func test_containers_shot_stops_in_container_even_when_piercing() -> void:
@@ -98,16 +101,16 @@ func test_containers_wall_hit_still_plays_bullet_wall() -> void:
 	assert_array(_cues).contains([&"bullet_wall"])
 
 
-func test_containers_melee_punches_crate_in_front() -> void:
+## Owner playtest (Draft 36): one punch opens a crate (it used to take five).
+func test_containers_one_punch_breaks_the_crate_in_front() -> void:
 	await _start()
 	var crate: int = _index(Vector2i(4, 2))
 	_runner.simulate_action_press("melee")
 	await _ticks(2)
 	_runner.simulate_action_release("melee")
 	await _ticks(2)
-	var punch: float = _level.player.melee.def.damage
-	assert_float(_level.containers.hp[crate]).is_equal(40.0 - punch)
-	assert_array(_cues).contains([&"melee_swing", &"container_hit"])
+	assert_bool(_level.containers.is_broken(crate)).is_true()
+	assert_array(_cues).contains([&"melee_swing", &"container_break"])
 
 
 func test_containers_bloater_blast_breaks_nearby_crate() -> void:

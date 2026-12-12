@@ -4,7 +4,7 @@ extends GdUnitTestSuite
 ## entry_bullets (the spike): the bullet pool held full (bullet_cap enemy
 ## bullets, refilled every frame by ring volleys), the ship weaving and
 ## firing the spread, foes on screen; the sim step and the view sync timed.
-## entry_peak: the real entry at threat 100 through its densest stretch
+## entry_peak: the real entry at danger 100 through its densest stretch
 ## (the brood-mother; earlier waves arrive at once, so it is harsher than
 ## play), ship weaving and firing; the entry's game CPU per frame timed.
 ## Budgets as the raid's: sim 6 ms, game CPU 8 ms at p95 (whole frame);
@@ -17,7 +17,7 @@ const MEASURE_FRAMES := 600
 const BUDGET_SIM_P95_MS := 6.0
 const BUDGET_CPU_P95_MS := 8.0
 const BUDGET_BULLETS_P95_MS := 2.0
-const PEAK_FROM := 19.0 ## Seconds into the shmup: the brood-mother's wave.
+const PEAK_FROM := 11.0 ## Seconds into the shmup: the brood-mother's wave.
 
 var _entry: EntryLevel
 
@@ -72,7 +72,7 @@ func test_entry_bullets_full_pool_within_budget() -> void:
 	assert_float(p95).is_less_equal(BUDGET_BULLETS_P95_MS)
 
 
-func test_entry_peak_at_threat_100_within_frame_budget() -> void:
+func test_entry_peak_at_danger_100_within_frame_budget() -> void:
 	await _make(100)
 	_entry.sequence.phase = EntrySequence.Phase.SHMUP
 	_entry.run.clock = PEAK_FROM
@@ -90,19 +90,19 @@ func test_entry_peak_at_threat_100_within_frame_budget() -> void:
 		most = maxi(most, _entry.run.bullets.count)
 	var p95: float = _percentile(cpu_ms, 0.95)
 	print(
-		"PERF entry_peak threat=100 bullets_max=%d frame_ms_avg=%.2f frame_ms_p95=%.2f budget=%.1f machine=%s"
+		"PERF entry_peak danger=100 bullets_max=%d frame_ms_avg=%.2f frame_ms_p95=%.2f budget=%.1f machine=%s"
 		% [most, _mean(cpu_ms), p95, BUDGET_CPU_P95_MS, SectionProfiler.machine()]
 	)
 	assert_int(most).is_greater(0)
 	assert_float(p95).is_less_equal(BUDGET_CPU_P95_MS)
 
 
-## The entry in the real 960x540 game screen, at `threat`.
-func _make(threat: int) -> void:
+## The entry in the real 960x540 game screen, at `danger`.
+func _make(danger: int) -> void:
 	var game: Node = auto_free(MAIN.instantiate())
 	game.raid_scene = null
 	var hulk := HulkDef.new()
-	hulk.base_threat = threat
+	hulk.difficulty = DifficultyDef.of_danger(danger)
 	hulk.level_seed = 5
 	_entry = ENTRY.instantiate()
 	_entry.hulk = hulk

@@ -63,9 +63,9 @@ func test_validate_fractional_int_is_rejected() -> void:
 
 
 func test_apply_converts_json_floats_for_int_properties() -> void:
-	var def: WeaponDef = WeaponDef.from_dict({ "ammo_per_shot": 2.0 })
-	assert_int(typeof(def.ammo_per_shot)).is_equal(TYPE_INT)
-	assert_int(def.ammo_per_shot).is_equal(2)
+	var def: WeaponDef = WeaponDef.from_dict({ "pierce": 2.0 })
+	assert_int(typeof(def.pierce)).is_equal(TYPE_INT)
+	assert_int(def.pierce).is_equal(2)
 
 
 const ENUM_SCHEMA := { "mode": { "type": TYPE_STRING, "values": ["a", "b"] } }
@@ -110,3 +110,9 @@ func test_validate_array_item_outside_values_lists_them() -> void:
 	assert_str(DataSchema.validate({ "tags": ["z"] }, ARRAY_SCHEMA)[0]).contains(
 		"items must be among x, y (got 'z')"
 	)
+
+
+func test_validate_bool_field_accepts_only_true_or_false() -> void:
+	var schema := { "fixed": { "type": TYPE_BOOL } }
+	assert_array(Array(DataSchema.validate({ "fixed": true }, schema))).is_empty()
+	assert_str(DataSchema.validate({ "fixed": 1.0 }, schema)[0]).contains("must be true or false")
