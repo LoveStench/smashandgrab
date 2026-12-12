@@ -37,6 +37,13 @@ func spot() -> Vector2:
 	return middle + offset * minf(minf(scale_x, scale_y), 1.0)
 
 
+## The middle of the distance label: behind the arrow, further back when the
+## arrow points sideways (the label is wide).
+func label_spot() -> Vector2:
+	var ahead: Vector2 = offset.normalized()
+	return spot() - ahead * lerpf(20.0, 48.0, absf(ahead.x))
+
+
 func _process(delta: float) -> void:
 	_time += delta
 
@@ -55,7 +62,7 @@ func _draw() -> void:
 	draw_polyline(points + PackedVector2Array([points[0]]), Color.BLACK, 1.5)
 	var font: Font = get_theme_default_font()
 	var line: String = "POD %d m" % metres()
-	var text_at: Vector2 = at - ahead * 22.0 + Vector2(-40, 4)
+	var text_at: Vector2 = label_spot() + Vector2(-40, 4)
 	var middle := HORIZONTAL_ALIGNMENT_CENTER
 	draw_string_outline(font, text_at, line, middle, 80, 12, 4, Color.BLACK)
 	draw_string(font, text_at, line, middle, 80, 12, colour)

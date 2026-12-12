@@ -2,9 +2,9 @@
 
 Written 2026-12-12, after the Draft 40 rework. Everything is on `fix/stage-06-second-playtest` (Drafts 36 to 40), **not merged or pushed**. Tags `stage-05` and `stage-06` wait for your sign-off.
 
-## Not checked yet
+## Checked
 
-The rework was written without running Godot, because you were gaming. **Nothing in it has been run**: no import, lint, tests, screenshots or performance probes, and the two new sounds and the Last Resort icon have not been generated. Say go and I will do all of that and fix what fails before you play it. `build/windows/Game.exe` is still the old game.
+Ready to playtest with F5. Data lint, the full unit and end-to-end suite, the screenshots and all 11 performance probes pass (2026-12-12). The flow field probe is at 1.49 of its 1.5 ms budget, as before this work. `build/windows/Game.exe` is still the old game.
 
 ## What changed
 
@@ -31,5 +31,7 @@ Numbers are in `godot/data/raid.json` and `godot/data/difficulties/` unless said
 - Last Resort does 40 damage at 1.4 shots a second (`godot/data/weapons/revolver.json`).
 
 ## Still open, not built
+
+**What difficulty means** (owner, 2026-12-12): every hulk feels the same once you reach S. A proposal is with the owner; nothing decided.
 
 The bandolier's new name and job, the cannon view (DESIGN §2), the Spacers' ship upgrades, found-in-raid buffs, buffs matched to loadouts.

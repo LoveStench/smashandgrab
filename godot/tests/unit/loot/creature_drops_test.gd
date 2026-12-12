@@ -57,19 +57,28 @@ func test_creature_drops_bits_chance_matches_data() -> void:
 func test_creature_drops_bits_stay_in_range() -> void:
 	for creature: String in TABLE_OF:
 		var table: LootTableDef = _table_of(creature)
+		# A "bits" entry adds to the bits (Draft 40).
+		var most: int = table.bits_max
+		if table.entry_items.has("bits"):
+			most += table.rolls * table.entry_max[table.entry_items.find("bits")]
 		var roller := LootRoller.new(GameData.catalog(), 12)
 		for k: int in 500:
 			var bits: int = roller.roll(table, 50.0).bits
 			if bits > 0:
 				assert_int(bits).override_failure_message(creature).is_between(
-					table.bits_min,
-					table.bits_max,
+					mini(table.bits_min, most),
+					most,
 				)
 
 
 func test_creature_drops_item_chance_matches_data() -> void:
 	for creature: String in TABLE_OF:
 		var table: LootTableDef = _table_of(creature)
+		# A roll can land on bits (Draft 40), which is not an item in the drop:
+		# a same-rarity item stands in so every roll is counted.
+		var bits_at: int = table.entry_items.find("bits")
+		if bits_at >= 0:
+			table.entry_items[bits_at] = "scrap_plating"
 		var roller := LootRoller.new(GameData.catalog(), 13)
 		var with_item: int = 0
 		for k: int in ROLLS:
@@ -79,6 +88,8 @@ func test_creature_drops_item_chance_matches_data() -> void:
 			_item_chance(table),
 			TOLERANCE,
 		)
+		if bits_at >= 0:
+			table.entry_items[bits_at] = "bits"
 
 
 func test_creature_drops_nest_always_gives_uncommon_or_better() -> void:

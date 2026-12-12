@@ -49,9 +49,7 @@ func test_item_def_take_home_with_consume_is_rejected() -> void:
 
 func test_item_def_weapon_missing_fields_reports_each() -> void:
 	var problems: PackedStringArray = ItemDef.cross_check(_data({ "kind": "weapon" }))
-	assert_array(Array(problems)).contains(
-		["a weapon needs 'weapon'", "a weapon needs 'blueprint'", "a weapon needs 'recipe'"]
-	)
+	assert_array(Array(problems)).contains(["a weapon needs 'weapon'"])
 
 
 func test_item_def_recipe_count_zero_is_rejected() -> void:

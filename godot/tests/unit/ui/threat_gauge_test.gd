@@ -71,3 +71,12 @@ func test_pod_arrow_stays_inside_its_frame() -> void:
 	for turn: int in 16:
 		arrow.point(Vector2.from_angle(TAU * turn / 16.0) * 5000.0, false)
 		assert_bool(PodArrow.FRAME.grow(1.0).has_point(arrow.spot())).is_true()
+
+
+## Bug (Draft 40 screenshots): pointing right, the arrow covered its label.
+func test_pod_arrow_never_covers_its_label() -> void:
+	var arrow: PodArrow = auto_free(PodArrow.new())
+	for turn: int in 32:
+		arrow.point(Vector2.from_angle(TAU * turn / 32.0) * 5000.0, false)
+		var label := Rect2(arrow.label_spot() - Vector2(32, 8), Vector2(64, 14))
+		assert_bool(label.has_point(arrow.spot())).is_false()

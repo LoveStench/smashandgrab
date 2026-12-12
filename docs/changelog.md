@@ -2,7 +2,7 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
-## Threat is pace, life pods end the raid, no ammo (2026-12-12, on trial, not yet run or tested; `fix/stage-06-second-playtest`, Draft 40)
+## Threat is pace, life pods end the raid, no ammo (2026-12-12, on trial; `fix/stage-06-second-playtest`, Draft 40)
 - Threat: ThreatMeter is now the pace you kill at (climbs with kills and containers, holds for 2 s, then falls 1.5 a second). Its ranks C, B, A and S set loot quality and amount (x1, x1.5, x2, x3). StyleMeter, the angered horde, the cool-off and the chain timer are gone.
 - Enemies arrive all raid from off screen: a stream that grows with threat (HordeSpawner). Setting off a life pod locks threat and brings a horde that never stops and gets tougher.
 - Life pods: four one-door pod corridors (`data/chunks/pod_corridor_*.json`) replace the pod bay and lift. The generator puts each at a dead end with no bulkhead or vent. F sets one off, it is ready after 30 s wherever you are and then waits; a second in its half circle boards. LevelLayout works out which wall each is set into.
@@ -11,6 +11,7 @@ Milestone history. Design changes are in the DESIGN.md changelog.
 - HUD: the threat meter is drawn like a slot machine (lights, sparks, rank colours), with the rank under it, an arrow to the nearest pod, and both weapons.
 - Saves: the loadout is now `guns` (two slots) and the run section lists the guns at risk. An older save should still load.
 - Cues: `threat_lock` and `pod_ready` added; `ammo_empty`, `threat_warning`, `horde_calmed` and `pod_alarm_end` removed. Run log columns changed (an older log is set aside).
+- Found by the first test run: a bulkhead could stand in the middle of a big room (between two slots of one chunk) and pinch it to one tile; older than Draft 40, now never placed there. The pod arrow no longer covers its distance.
 - Tests: the tests of the removed rules (style chain, angered horde and cool-off, ammo pool and sidearm, ammo machines and rations, standing in a pod to start it) are replaced by tests of the new ones.
 
 ## The horde as a wave (2026-12-12, on trial; `fix/stage-06-second-playtest`, Draft 39)

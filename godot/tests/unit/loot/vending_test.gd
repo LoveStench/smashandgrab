@@ -42,7 +42,7 @@ func test_vending_machine_is_one_tile() -> void:
 
 
 func test_vending_stacked_cells_are_two_machines() -> void:
-	var layout := LevelLayout.parse(PackedStringArray(["#####", "#.A.#", "#.A.#", "#####"]))
+	var layout := LevelLayout.parse(PackedStringArray(["#####", "#.H.#", "#.H.#", "#####"]))
 	var vending := Vending.new(layout.grid, layout.vending_cells, _defs())
 	assert_int(vending.count()).is_equal(2)
 	assert_array(Array(vending.problems)).is_empty()

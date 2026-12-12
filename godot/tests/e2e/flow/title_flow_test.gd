@@ -148,7 +148,7 @@ func test_title_continue_after_close_shows_lost_notice_once() -> void:
 	assert_bool(title.card(0).summary.lost_run).is_true()
 	await _press("ui_accept")
 	assert_int(title.dialog).is_equal(TitleScreen.Dialog.LOST)
-	assert_str(title.dialog_text()).contains("Your RIFLE and its supplies are gone")
+	assert_str(title.dialog_text()).contains("Your RIFLE and your supplies are gone")
 	assert_array(_cues).contains([&"run_lost"])
 	var disk: Profile = _store.load_profile(1)
 	assert_array([disk.died, disk.lost_at_close, disk.run_in_progress]).is_equal([1, 1, false])

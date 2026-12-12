@@ -353,6 +353,26 @@ func test_gen_sweep_no_one_tile_passages() -> void:
 	assert_array(Array(failed)).override_failure_message("\n".join(failed)).is_empty()
 
 
+## Bug (Draft 40 test run): a bulkhead between two slots of one big room stood
+## in the middle of its floor and pinched it.
+func test_gen_big_rooms_have_no_bulkhead_inside() -> void:
+	var inner_edges: int = 0
+	for k: int in 60:
+		var level: GeneratedLevel = _level(700 + k)
+		for slot: Vector2i in level.graph.slots:
+			for dir: String in ["E", "S"]:
+				var other: Vector2i = slot + SlotGraph.DIRS[dir]
+				if level.graph.edge(slot, dir) != SlotGraph.BULKHEAD:
+					continue
+				if level.origin_of[slot] != level.origin_of[other]:
+					continue
+				inner_edges += 1
+				for cell: Vector2i in ChunkDef.doorway(dir, 0, ChunkDef.SLOT, ChunkDef.SLOT):
+					var at: Vector2i = GeneratedLevel.tile_of(slot, cell)
+					assert_str(level.char_at(at)).is_not_equal("D")
+	assert_int(inner_edges).is_greater(0)
+
+
 func test_gen_bulkhead_doorways_are_two_tiles_wide() -> void:
 	var seen: int = 0
 	for k: int in 10:
