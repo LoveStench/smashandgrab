@@ -8,6 +8,7 @@ const SCHEMA := {
 	"volume_db": { "type": TYPE_FLOAT, "min": -60.0, "max": 12.0 },
 	"max_voices": { "type": TYPE_INT, "min": 1.0, "max": 16.0 },
 	"min_interval": { "type": TYPE_FLOAT, "min": 0.0, "max": 5.0 },
+	"stops": { "type": TYPE_STRING, "optional": true },
 }
 
 var id: String = ""
@@ -15,6 +16,9 @@ var stream: String = ""
 var volume_db: float = 0.0
 var max_voices: int = 1
 var min_interval: float = 0.0
+## A cue whose sound this one cuts off when it plays ("" for none): letting
+## go of the cannon stops its charge whine (Stage 7a).
+var stops: String = ""
 
 
 static func from_dict(cue_id: String, data: Dictionary) -> CueDef:

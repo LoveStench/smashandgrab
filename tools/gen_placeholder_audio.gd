@@ -113,11 +113,6 @@ func _recipes() -> Dictionary:
 				[_square(0.06, 520, 0.04), _square(0.06, 780, 0.04), _square(0.22, 1040, 0.12)]
 			)
 			return _mix(_mix(clunk, _delay(slide, 0.08)), _delay(chime, 0.12)),
-		"hulk_select": func() -> PackedFloat32Array:
-			return _mix(
-				_concat([_square(0.04, 660, 0.02), _square(0.1, 990, 0.06)]),
-				_delay(_whoosh(0.4, 0.3, 0.7), 0.05),
-			),
 		"ui_select": func() -> PackedFloat32Array:
 			return _square(0.05, 880, 0.03),
 		"run_lost": func() -> PackedFloat32Array:
@@ -145,6 +140,29 @@ func _recipes() -> Dictionary:
 					_square(0.08, 784, 0.05),
 					_square(0.32, 1047, 0.2),
 				]
+			),
+		"cannon_enter": func() -> PackedFloat32Array:
+			return _mix(
+				_concat([_noise(0.08, 0.03, 0.4), _silence(0.08), _noise(0.12, 0.05, 0.3)]),
+				_sweep(0.35, 70, 45, 0.2),
+			),
+		"cannon_exit": func() -> PackedFloat32Array:
+			return _mix(_noise(0.1, 0.04, 0.35), _sweep(0.25, 55, 40, 0.15)),
+		"cannon_hover": func() -> PackedFloat32Array:
+			return _concat([_square(0.02, 1400, 0.01), _square(0.03, 1900, 0.015)]),
+		"cannon_charge": func() -> PackedFloat32Array:
+			return _mix(_sweep(2.0, 120, 900, 2.5), _whoosh(2.0, 0.05, 0.5)),
+		"cannon_release": func() -> PackedFloat32Array:
+			return _sweep(0.35, 500, 90, 0.2),
+		"cannon_fire": func() -> PackedFloat32Array:
+			return _mix(
+				_mix(_noise(0.9, 0.3, 0.9), _sweep(0.9, 90, 30, 0.5)),
+				_delay(_whoosh(0.8, 0.9, 0.1), 0.05),
+			),
+		"offer_reroll": func() -> PackedFloat32Array:
+			return _mix(
+				_concat([_square(0.05, 1200, 0.03), _square(0.08, 1600, 0.05)]),
+				_delay(_noise(0.4, 0.15, 0.95), 0.1),
 			),
 		"quest_accept": func() -> PackedFloat32Array:
 			return _concat([_square(0.07, 392, 0.04), _square(0.16, 523, 0.1)]),

@@ -56,6 +56,12 @@ static func _lint_file(root: String, path: String, errors: PackedStringArray) ->
 	elif relative == "generator.json":
 		_add(errors, path, DataSchema.validate(data, GenDef.SCHEMA))
 		_add(errors, path, GenDef.cross_check(data))
+	elif relative == "cannon.json":
+		_add(errors, path, DataSchema.validate(data, CannonDef.SCHEMA))
+		_add(errors, path, CannonDef.cross_check(data))
+	elif relative == "offer.json":
+		_add(errors, path, DataSchema.validate(data, OfferDef.SCHEMA))
+		_add(errors, path, OfferDef.cross_check(data, _ids(root, "difficulties")))
 	elif relative == "pod.json":
 		_add(errors, path, DataSchema.validate(data, PodDef.SCHEMA))
 	elif relative == "mothership.json":
@@ -316,6 +322,9 @@ static func _lint_cues(path: String, data: Dictionary, errors: PackedStringArray
 		var stream: String = entry.get("stream", "")
 		if stream != "" and not ResourceLoader.exists(stream):
 			errors.append("%s: cue '%s' stream %s does not exist" % [path, cue_id, stream])
+		var stops: String = str(entry.get("stops", ""))
+		if stops != "" and not data.has(stops):
+			errors.append("%s: cue '%s' stops '%s', which is not a cue" % [path, cue_id, stops])
 
 
 static func _add(errors: PackedStringArray, where: String, problems: PackedStringArray) -> void:
