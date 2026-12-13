@@ -1,0 +1,27 @@
+{
+	"fade_seconds": 1.5,
+	"tracks": {
+		"space": {
+			"stream": "res://assets/audio/music/space_pondering_the_cosmos.mp3",
+			"volume_db": -14.0
+		},
+		"entry": {
+			"intro": "res://assets/audio/music/entry_boss_battle_2_opening.wav",
+			"stream": "res://assets/audio/music/entry_boss_battle_2_loop.wav",
+			"volume_db": 0.0
+		},
+		"raid": {
+			"intro": "res://assets/audio/music/raid_boss_battle_9_opening.wav",
+			"stream": "res://assets/audio/music/raid_boss_battle_9_loop.wav",
+			"volume_db": -8.0,
+			"start_cues": ["hull_impact", "insertion_crash"]
+		}
+	},
+	"states": {
+		"title": "space",
+		"mothership": "space",
+		"entry": "entry",
+		"raid": "raid",
+		"pod": "space"
+	}
+}

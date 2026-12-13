@@ -796,3 +796,13 @@ func test_mothership_debug_panel_esc_closes_it_not_the_mothership() -> void:
 	await _press("ui_cancel")
 	assert_bool(_main.debug_panel().visible).is_false()
 	assert_object(_main.mothership_screen()).is_not_null()
+
+
+## Background music: space aboard the mothership; with the entry off (no
+## insertion crash), the raid music starts as the raid opens.
+func test_flow_music_space_at_home_hulk_in_the_raid() -> void:
+	var screen: MothershipScreen = await _start()
+	assert_str(_main.music.current).is_equal("space")
+	await TestCannon.fire(_runner, screen)
+	# The entry is off here, so there is no crash to wait for: it starts now.
+	assert_str(_main.music.current).is_equal("raid")

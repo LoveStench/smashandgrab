@@ -10,7 +10,9 @@ Third-party assets used in the game. Each entry matches a row in `assets/manifes
 - (none yet)
 
 ### Audio
-- (none yet)
+- "Pondering the Cosmos" by Ruskerdax, https://opengameart.org/content/pondering-the-cosmos, CC0 (ambient music: title, mothership, cannon, pod screen)
+- "Boss Battle #2 [Symphonic Metal]" by nene, https://opengameart.org/node/84428, CC0 (music in the entry)
+- "Boss Battle #9 [Metal]" by nene, https://opengameart.org/node/151361, CC0 (music in the raid, from the hull impact)
 
 ### Fonts
 - (none yet)

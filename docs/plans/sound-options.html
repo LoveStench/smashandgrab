@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sound pass: free sound options</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { margin: 0; background: #0f1014; color: #e8e4da; font: 16px/1.55 system-ui, sans-serif; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 32px 24px 80px; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  h2 { font-size: 21px; margin: 36px 0 8px; border-bottom: 1px solid #2c2f38; padding-bottom: 6px; }
+  p, li { color: #cfcabe; }
+  .lede { color: #9c978c; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid #2c2f38; }
+  th { color: #9c978c; }
+  a { color: #7fe0ff; }
+  .ok { color: #8fe388; font-weight: 600; }
+  .check { color: #ffcc33; font-weight: 600; }
+  .no { color: #ff5a5a; font-weight: 600; }
+  .note { background: #1a1c22; border-left: 4px solid #ffd23f; padding: 12px 16px; margin: 16px 0; }
+  textarea { width: 100%; box-sizing: border-box; min-height: 60px; background: #0f1014; color: #e8e4da;
+    border: 1px solid #3a3e49; border-radius: 4px; padding: 8px; font: inherit; }
+  .q { background: #16181d; border: 1px solid #2c2f38; border-radius: 6px; padding: 14px 16px; margin: 14px 0; }
+  .q b { display: block; margin-bottom: 6px; }
+  button { background: #35d6a9; color: #0f1014; border: 0; border-radius: 4px; padding: 10px 18px; font: 600 15px system-ui; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Sound pass: what we use, and free options</h1>
+<p class="lede">2026-12-13. Answers save in this browser; <b>Copy answers</b> gives text to paste back.</p>
+
+<div class="note"><b>Where we are.</b> The game plays <b>99 sound cues</b>, every one a synthesized placeholder from <code>tools/gen_placeholder_audio.gd</code>. <b>Music is now in</b>: space music (title, mothership, cannon, entry, pod screen) and hulk music (raids), both CC0 from OpenGameArt, crossfading as you move between them. Per the art rules, <b>gameplay-critical cues stay made in-house</b> (oxygen, pod alarm, threat, horde, low health, lucky drop) so they stay distinct; everything else can come from free packs.</div>
+
+<h2>What could be replaced, by group</h2>
+<table>
+<tr><th>Group</th><th>Cues (examples)</th><th>Keep in-house?</th></tr>
+<tr><td>Guns</td><td>rifle_shot, smg_shot, shotgun_shot, revolver_shot, rpg_shot, bullet_wall</td><td>No: best gain from real recordings</td></tr>
+<tr><td>Explosions and impacts</td><td>grenade_blast, rocket_blast, container_break, bulkhead_hit/break, hull_impact</td><td>No</td></tr>
+<tr><td>Creatures and gore</td><td>enemy_death, enemy_hit, gore_splat, bloater_burst, howler_scream, spitter_shot, brute_footfall</td><td>No: big gain, hardest to synthesize</td></tr>
+<tr><td>Doors and machines</td><td>bulkhead_open/close, bit_door_open, pod_launch, pod_move, vend_buy</td><td>No</td></tr>
+<tr><td>UI and the cannon</td><td>ui_select, equip, kit_deny, quest_*, cannon_*, offer_reroll</td><td>Either</td></tr>
+<tr><td>Gameplay-critical</td><td>oxygen_*, pod_alarm_*, threat_lock, horde_angered, low_health_heartbeat, style_*, lucky_drop, pickup_rare</td><td><b>Yes</b> (art and audio rule)</td></tr>
+</table>
+
+<h2>Free sound sources</h2>
+<table>
+<tr><th>Source</th><th>Licence</th><th>Good for</th><th>Notes</th></tr>
+<tr><td><a href="https://opengameart.org/content/dark-sci-fi-sound-effects">OpenGameArt: dark sci-fi sound effects collection</a> (links to "50 CC0 Sci-Fi SFX", "60 CC0 Sci-Fi SFX" and UI packs)</td><td><span class="ok">CC0</span> (per pack; check each)</td><td>Doors, machines, UI, impacts</td><td>The broadest CC0 pool for our setting.</td></tr>
+<tr><td><a href="https://lentikula.itch.io/sci-fi-weapon-shots-sfx-freecc0">Lentikula: Sci-Fi Weapon Shots</a></td><td><span class="ok">CC0</span></td><td>Guns</td><td>15 shots, mostly lasers; our guns are ballistic, so only a few fit.</td></tr>
+<tr><td><a href="https://hoveaudio.itch.io/free-sci-fi-ui-sound-effects-pack">Hove Audio: Free Sci-Fi UI pack</a></td><td><span class="check">Licence not confirmed</span></td><td>UI, cannon</td><td>100+ bleeps, clicks and glitches. Usable only once its licence is stated.</td></tr>
+<tr><td><a href="https://chrislsound.itch.io/sci-fi-sfx-pack">Chris Logsdon: Sci-Fi SFX Pack</a></td><td><span class="ok">CC-BY 4.0</span>, paid ($15+)</td><td>Everything: UI, ambience, weapons, impacts, monsters</td><td>One coherent pack covering nearly every group. Needs a credit; costs money.</td></tr>
+<tr><td>Kenney audio packs (Impact Sounds, Sci-Fi Sounds, Interface Sounds)</td><td><span class="ok">CC0</span></td><td>Impacts, UI, lasers</td><td>Not in this search's results; I know them as CC0 but would check the pages first.</td></tr>
+</table>
+
+<h2>More music, if you want it</h2>
+<table>
+<tr><th>Track</th><th>Licence</th><th>Notes</th></tr>
+<tr><td><a href="https://opengameart.org/content/ambience-pack-1-sci-fi-horror">Joth: Ambience Pack 1, Sci-Fi Horror</a> (5 loops, ~1 min each)</td><td><span class="ok">CC0</span></td><td>We use "Infestation in the Control Room". The others could give each biome its own loop.</td></tr>
+<tr><td><a href="https://opengameart.org/content/space-graveyard-ambient-track">TinyWorlds: Space Graveyard</a></td><td><span class="ok">CC0</span></td><td>Scary space ambience; an alternative for the cannon or the entry.</td></tr>
+<tr><td><a href="https://opengameart.org/content/dark-sci-fi-audio-pack">SRG774: Dark Sci-Fi Audio Pack</a></td><td><span class="ok">CC0</span></td><td>Gentle dark ambience.</td></tr>
+<tr><td><a href="https://opengameart.org/content/dark-ambience">Aspecty: Dark Ambience</a></td><td><span class="ok">CC-BY 4.0</span></td><td>Needs a credit.</td></tr>
+</table>
+
+<h2>My recommendation</h2>
+<p>Start with <b>creatures and gore, then guns</b>: they play most and gain most over synthesized sound. Use the CC0 OpenGameArt packs first. If they don't hang together, the paid CC-BY pack is the one-stop option. Give each biome its own hulk loop from Joth's pack later.</p>
+
+<h2>Your answers</h2>
+<div class="q"><b>1. Is the music right? (Space track, hulk track, volumes.)</b><textarea id="a1"></textarea></div>
+<div class="q"><b>2. Which groups to replace first?</b><textarea id="a2"></textarea></div>
+<div class="q"><b>3. Free CC0 packs only, or is the paid CC-BY pack OK?</b><textarea id="a3"></textarea></div>
+<div class="q"><b>4. A different hulk loop per biome?</b><textarea id="a4"></textarea></div>
+<button id="copy">Copy answers</button> <span id="copied"></span>
+</div>
+<script>
+  const ids = ["a1", "a2", "a3", "a4"], key = "sound-pass-";
+  for (const id of ids) {
+    const box = document.getElementById(id);
+    box.value = localStorage.getItem(key + id) || "";
+    box.addEventListener("input", () => localStorage.setItem(key + id, box.value));
+  }
+  document.getElementById("copy").addEventListener("click", async () => {
+    const text = ids.map(id => document.getElementById(id).previousElementSibling.textContent + "\n"
+      + (document.getElementById(id).value.trim() || "(no answer)")).join("\n\n");
+    await navigator.clipboard.writeText("Sound pass answers\n\n" + text);
+    document.getElementById("copied").textContent = "Copied";
+  });
+</script>
+</body>
+</html>

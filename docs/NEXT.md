@@ -32,6 +32,8 @@ Run the tests and playtest the build in `build/windows/`. Lint and all unit and 
 
 ## Next
 
+**Sound pass (branch `audio/music-pass`, 2026-12-13).** Music is in (CC0, crossfaded by flow state). Owner's answers: ambient stays on the mothership, but the entry and the raid need hard-hitting music (options: `docs/plans/music-options.html`, all CC0, waiting for picks); free CC0 packs only; one hulk song, not one per biome; Claude picks the order of sound replacement: **creatures and gore first, then guns**, from the CC0 OpenGameArt packs (`docs/plans/sound-options.html`). Gameplay-critical cues stay in-house. **Tried and rolled back on 2026-12-13:** the owner did not like the first CC0 picks (four guns from The Free Firearm Sound Library, rubberduck creatures, EZduzziteh squishes). The owner is choosing sounds themselves next week; all sound effects stay synthesized placeholders until then.
+
 Owner, 2026-12-13: Stage 7a signed off; a real UI pass is wanted later (not scheduled).
 
 Stage 7b: tile sets, blends and props. I will put together a page of permissively licensed tile set options, grouped by wall style (flat or front-facing, never mixed), with animation options including none, for you to pick from.
