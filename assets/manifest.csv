@@ -5,19 +5,19 @@ art_raid_swarmer,res://assets/art/raid/swarmer.png,sprite,tools/gen_placeholder_
 art_raid_bullet_rifle,res://assets/art/raid/bullet_rifle.png,projectile,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-06,placeholder,Rifle projectile
 art_raid_bullet_revolver,res://assets/art/raid/bullet_revolver.png,projectile,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-07,placeholder,Revolver projectile
 art_raid_bullet_rocket,res://assets/art/raid/bullet_rocket.png,projectile,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-11,placeholder,RPG rocket projectile (style 2 in ProjectileView)
-sfx_rifle_shot,res://assets/audio/raid/rifle_shot.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-06,placeholder,Cue 'rifle_shot' (data/cues.json)
-sfx_revolver_shot,res://assets/audio/raid/revolver_shot.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-07,placeholder,Cue 'revolver_shot' (data/cues.json)
+sfx_rifle_shot,res://assets/audio/sfx/rifle_shot.wav,sfx,https://opengameart.org/content/the-free-firearm-sound-library,bart,CC0,2026-12-13,free,"Cue 'rifle_shot' (data/cues.json) (AR-15, one shot cut by tools/prepare_gun_sfx.py)"
+sfx_revolver_shot,res://assets/audio/sfx/revolver_shot.wav,sfx,https://opengameart.org/content/the-free-firearm-sound-library,bart,CC0,2026-12-13,free,"Cue 'revolver_shot' (data/cues.json) (Ruger Single Six, one shot with its room echo, cut by tools/prepare_gun_sfx.py)"
 sfx_melee_swing,res://assets/audio/raid/melee_swing.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-06,placeholder,Cue 'melee_swing' (data/cues.json)
 sfx_melee_hit,res://assets/audio/raid/melee_hit.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-06,placeholder,Cue 'melee_hit' (data/cues.json)
 sfx_dash,res://assets/audio/raid/dash.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-06,placeholder,Cue 'dash' (data/cues.json)
-sfx_enemy_hit,res://assets/audio/raid/enemy_hit.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-06,placeholder,Cue 'enemy_hit' (data/cues.json)
-sfx_enemy_death,res://assets/audio/raid/enemy_death.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-06,placeholder,Cue 'enemy_death' (data/cues.json)
-sfx_player_hurt,res://assets/audio/raid/player_hurt.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-06,placeholder,Cue 'player_hurt' (data/cues.json)
+sfx_enemy_hit,res://assets/audio/sfx/enemy_hit.mp3,sfx,https://opengameart.org/content/squish-sounds-effects,EZduzziteh,CC0,2026-12-13,free,Cue 'enemy_hit' (data/cues.json) (squish_02 from Squish Sounds Effects)
+sfx_enemy_death,res://assets/audio/sfx/enemy_death.ogg,sfx,https://opengameart.org/content/80-cc0-creture-sfx-2,rubberduck,CC0,2026-12-13,free,Cue 'enemy_death' (data/cues.json) (die_01 from 80 CC0 creature SFX #2)
+sfx_player_hurt,res://assets/audio/sfx/player_hurt.ogg,sfx,https://opengameart.org/content/80-cc0-creture-sfx-2,rubberduck,CC0,2026-12-13,free,Cue 'player_hurt' (data/cues.json) (human_01 from 80 CC0 creature SFX #2)
 sfx_player_death,res://assets/audio/raid/player_death.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-06,placeholder,Cue 'player_death' (data/cues.json)
 sfx_bullet_wall,res://assets/audio/raid/bullet_wall.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-06,placeholder,Cue 'bullet_wall' (data/cues.json)
-sfx_gore_splat,res://assets/audio/raid/gore_splat.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-07,placeholder,Cue 'gore_splat' (data/cues.json)
-sfx_gore_spatter,res://assets/audio/raid/gore_spatter.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-07,placeholder,Cue 'gore_spatter' (data/cues.json)
-sfx_enemy_aggro,res://assets/audio/raid/enemy_aggro.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'enemy_aggro' (data/cues.json): a sleeper wakes
+sfx_gore_splat,res://assets/audio/sfx/gore_splat.mp3,sfx,https://opengameart.org/content/squish-sounds-effects,EZduzziteh,CC0,2026-12-13,free,Cue 'gore_splat' (data/cues.json) (squishsplat_impact from Squish Sounds Effects)
+sfx_gore_spatter,res://assets/audio/sfx/gore_spatter.mp3,sfx,https://opengameart.org/content/squish-sounds-effects,EZduzziteh,CC0,2026-12-13,free,Cue 'gore_spatter' (data/cues.json) (squish_05 from Squish Sounds Effects)
+sfx_enemy_aggro,res://assets/audio/sfx/enemy_aggro.ogg,sfx,https://opengameart.org/content/80-cc0-creature-sfx,rubberduck,CC0,2026-12-13,free,Cue 'enemy_aggro' (data/cues.json): a sleeper wakes (roar_01 from 80 CC0 creature SFX)
 sfx_bulkhead_close,res://assets/audio/raid/bulkhead_close.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'bulkhead_close' (data/cues.json): F closes a bulkhead
 sfx_bulkhead_open,res://assets/audio/raid/bulkhead_open.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'bulkhead_open' (data/cues.json): F opens a bulkhead
 sfx_bulkhead_blocked,res://assets/audio/raid/bulkhead_blocked.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'bulkhead_blocked' (data/cues.json): F refused: something in the doorway
@@ -28,7 +28,7 @@ sfx_container_break,res://assets/audio/raid/container_break.wav,sfx,tools/gen_pl
 sfx_spitter_windup,res://assets/audio/raid/spitter_windup.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'spitter_windup' (data/cues.json): spitter tell before it fires
 sfx_spitter_shot,res://assets/audio/raid/spitter_shot.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'spitter_shot' (data/cues.json): spitter fires
 sfx_enemy_shot_wall,res://assets/audio/raid/enemy_shot_wall.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'enemy_shot_wall' (data/cues.json): enemy shot splashes on a wall
-sfx_brute_footfall,res://assets/audio/raid/brute_footfall.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'brute_footfall' (data/cues.json): brute steps (on screen)
+sfx_brute_footfall,res://assets/audio/sfx/brute_footfall.ogg,sfx,https://opengameart.org/content/80-cc0-creture-sfx-2,rubberduck,CC0,2026-12-13,free,Cue 'brute_footfall' (data/cues.json): brute steps (on screen) (stomp_01 from 80 CC0 creature SFX #2)
 sfx_horde_angered,res://assets/audio/raid/horde_angered.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'horde_angered' (data/cues.json): a life pod is set off and the horde comes
 sfx_threat_lock,res://assets/audio/raid/threat_lock.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-12,placeholder,Cue 'threat_lock' (data/cues.json): threat locks as a life pod is set off
 sfx_low_health_heartbeat,res://assets/audio/raid/low_health_heartbeat.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-11,placeholder,Cue 'low_health_heartbeat' (data/cues.json): health at or below the low-health line
@@ -63,8 +63,8 @@ art_raid_bloater,res://assets/art/raid/bloater.png,sprite,tools/gen_placeholder_
 art_raid_lasso,res://assets/art/raid/lasso.png,sprite,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-08,placeholder,Lasso creature atlas: 3 looks-only variants (raid)
 art_raid_howler,res://assets/art/raid/howler.png,sprite,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-08,placeholder,Howler creature atlas: 3 looks-only variants (raid)
 art_raid_nest,res://assets/art/raid/nest.png,sprite,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-08,placeholder,Nest atlas 64px frames: 3 looks-only variants (raid)
-sfx_smg_shot,res://assets/audio/raid/smg_shot.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'smg_shot' (data/cues.json)
-sfx_shotgun_shot,res://assets/audio/raid/shotgun_shot.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'shotgun_shot' (data/cues.json)
+sfx_smg_shot,res://assets/audio/sfx/smg_shot.wav,sfx,https://opengameart.org/content/the-free-firearm-sound-library,bart,CC0,2026-12-13,free,"Cue 'smg_shot' (data/cues.json) (Carl Gustav M45, one round of a burst, cut by tools/prepare_gun_sfx.py)"
+sfx_shotgun_shot,res://assets/audio/sfx/shotgun_shot.wav,sfx,https://opengameart.org/content/the-free-firearm-sound-library,bart,CC0,2026-12-13,free,"Cue 'shotgun_shot' (data/cues.json) (Mossberg 500, one shot, cut by tools/prepare_gun_sfx.py)"
 sfx_rpg_shot,res://assets/audio/raid/rpg_shot.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-11,placeholder,Cue 'rpg_shot' (data/cues.json): the RPG fires a rocket
 sfx_weapon_swap,res://assets/audio/raid/weapon_swap.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'weapon_swap' (data/cues.json): weapon picked with 1 or 2; dev weapon cycle (F4)
 sfx_loot_burst,res://assets/audio/raid/loot_burst.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'loot_burst' (data/cues.json): a kill or container drop that carries an item

@@ -8,7 +8,7 @@
 		"entry": {
 			"intro": "res://assets/audio/music/entry_boss_battle_2_opening.wav",
 			"stream": "res://assets/audio/music/entry_boss_battle_2_loop.wav",
-			"volume_db": -8.0
+			"volume_db": 0.0
 		},
 		"raid": {
 			"intro": "res://assets/audio/music/raid_boss_battle_9_opening.wav",
