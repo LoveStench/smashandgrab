@@ -76,6 +76,14 @@ static func loot_rules() -> LootRulesDef:
 	return LootRulesDef.from_dict(load_checked("loot_rules.json", LootRulesDef.SCHEMA))
 
 
+static func cannon() -> CannonDef:
+	return CannonDef.from_dict(load_checked("cannon.json", CannonDef.SCHEMA))
+
+
+static func offer() -> OfferDef:
+	return OfferDef.from_dict(load_checked("offer.json", OfferDef.SCHEMA))
+
+
 static func pod() -> PodDef:
 	return PodDef.from_dict(load_checked("pod.json", PodDef.SCHEMA))
 

@@ -1,0 +1,16 @@
+{
+	"field_radius": 1500,
+	"keyhole_radius": 250,
+	"sensitivity": 1.0,
+	"hold_seconds": 2.0,
+	"lock_speed": 12,
+	"charge_zoom": 0.12,
+	"charge_shake": 6,
+	"event_radius": 110,
+	"small_radius": 56,
+	"small_orbit_min": 0.45,
+	"small_orbit_max": 0.85,
+	"stars": 3000,
+	"open_seconds": 0.3,
+	"fire_flash_seconds": 0.35
+}

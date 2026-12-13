@@ -33,6 +33,9 @@ func _on_cue(id: StringName, at: Vector2, _direction: Vector2) -> void:
 	if not _cues.has(key):
 		return
 	var cue: CueDef = _cues[key]
+	if _voices.has(cue.stops):
+		for playing: AudioStreamPlayer2D in _voices[cue.stops]:
+			playing.stop()
 	var now: float = Time.get_ticks_msec() / 1000.0
 	if not _throttle.allow(cue, now, _active(key)):
 		return

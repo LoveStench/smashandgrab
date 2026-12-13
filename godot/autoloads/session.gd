@@ -3,14 +3,11 @@ extends Node
 ## stash (items) and the bit pool (currency) kept apart, plus quests, stats
 ## and the run flag. `slot` 0 = a dev or test session that is never saved;
 ## SaveStore writes a slotted profile.
-## Also the hulks (Stage 4 plan D6): the level content, the three hulks on
-## offer and the one the next generated raid uses. Each offer's seed is the
-## session's offer seed stepped by the offers made, so a session is
-## reproducible from its offer seed. The count moves on when a hulk is
-## chosen, not when the offer is made, so a reload shows the same three
-## (Draft 31).
-
-const OFFER_STEP := 7919
+## Also the hulks (Stage 4 plan D6; Drafts 44-45): the level content, the
+## hulks on offer now (HulkOffer: the event hulk, then three small ones,
+## worked out from the profile's offer seed, windows and rerolls) and the one
+## the next generated raid uses. Choosing a hulk does not use it up: each
+## launch builds a new part of it.
 
 var profile := Profile.new()
 ## Forwarded to the profile, so callers read and write it unchanged.
@@ -29,17 +26,17 @@ var offer_seed: int:
 		return profile.offer_seed
 	set(value):
 		profile.offer_seed = value
-var offers_made: int:
-	get:
-		return profile.offers_made
-	set(value):
-		profile.offers_made = value
-## The hulks on offer (empty once one is chosen, until the next offer).
+## The hulks on offer, as last worked out (see offer()).
 var hulk_offer: Array[HulkDef] = []
+## Unix seconds the offer clocks read; -1 means the real clock (tests set it).
+var clock_override: int = -1
 ## The hulk the next generated raid is built from.
 var hulk: HulkDef
 
 var _content: LevelContent
+var _prebuild: LevelPrebuild
+var _offer_def: OfferDef
+var _offer_key := Vector3i(-1, -1, -1)
 
 
 func _ready() -> void:
@@ -53,6 +50,8 @@ func reset() -> void:
 	profile.offer_seed = seed_value
 	hulk_offer.clear()
 	hulk = null
+	drop_prebuild()
+	clock_override = -1
 	level_content().done_quests.clear()
 	level_content().available_quests.clear()
 
@@ -64,20 +63,58 @@ func level_content() -> LevelContent:
 	return _content
 
 
-## The current offer, making one if there is none.
+func offer_def() -> OfferDef:
+	if _offer_def == null:
+		_offer_def = GameData.offer()
+	return _offer_def
+
+
+func now() -> int:
+	return clock_override if clock_override >= 0 else int(Time.get_unix_time_from_system())
+
+
+## The hulks on offer now: the event hulk first, then the three small ones.
+## Worked out again only when a window moves on or a reroll is bought.
 func offer() -> Array[HulkDef]:
-	if hulk_offer.is_empty():
-		hulk_offer = HulkSet.offer(level_content(), offer_seed + offers_made * OFFER_STEP)
+	OfferRules.advance(profile, offer_def(), now())
+	var key := Vector3i(profile.offer_window, profile.offer_rerolls, profile.event_window)
+	if hulk_offer.is_empty() or key != _offer_key:
+		hulk_offer = HulkOffer.roll(level_content(), offer_def(), offer_seed, key.x, key.y, key.z)
+		_offer_key = key
 	return hulk_offer
 
 
-## Takes hulk `index` of the offer for the next raid; the offer is used up.
+## Takes `picked` for the next raid, as a new part of it (Draft 45). Use the
+## hulk as seen, even if the offer moved on meanwhile (Draft 44).
+func choose_hulk(picked: HulkDef) -> HulkDef:
+	hulk = picked.for_launch(profile.launches)
+	profile.launches += 1
+	return hulk
+
+
+## Starts building the chosen hulk's level on a worker thread (at LAUNCH).
+func prebuild_level() -> void:
+	if hulk == null:
+		return
+	_prebuild = LevelPrebuild.new()
+	_prebuild.start(level_content(), hulk)
+
+
+## The level for the current hulk: the prebuilt one if it is for this hulk,
+## otherwise built now.
+func take_level() -> GeneratedLevel:
+	var for_hulk: HulkDef = current_hulk()
+	if _prebuild != null and _prebuild.hulk == for_hulk:
+		var built: GeneratedLevel = _prebuild.take()
+		_prebuild = null
+		return built
+	return LevelGenerator.generate(level_content(), for_hulk)
+
+
+## Takes hulk `index` of the offer now.
 func choose(index: int) -> HulkDef:
 	var hulks: Array[HulkDef] = offer()
-	hulk = hulks[clampi(index, 0, hulks.size() - 1)]
-	hulk_offer = []
-	offers_made += 1
-	return hulk
+	return choose_hulk(hulks[clampi(index, 0, hulks.size() - 1)])
 
 
 ## Plays `loaded` (a slot continued or a new game): its offer comes back.
@@ -88,11 +125,11 @@ func use_profile(loaded: Profile) -> void:
 	sync_quests()
 
 
-## The hulk the next generated raid uses (the first of an offer if none was
-## chosen, as on the very first raid).
+## The hulk the next generated raid uses (the first small hulk on offer if
+## none was chosen, as when a raid is started without the mothership).
 func current_hulk() -> HulkDef:
 	if hulk == null:
-		choose(0)
+		choose(1)
 	return hulk
 
 
@@ -107,3 +144,10 @@ func sync_quests() -> void:
 	for id: String in QuestRules.available_ids(profile):
 		available[id] = true
 	level_content().available_quests = available
+
+
+## Forgets a prebuild (waiting for its worker to finish).
+func drop_prebuild() -> void:
+	if _prebuild != null:
+		_prebuild.take()
+		_prebuild = null

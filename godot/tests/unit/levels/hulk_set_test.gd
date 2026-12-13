@@ -79,16 +79,6 @@ func test_hulks_size_within_the_generator_ranges() -> void:
 			assert_int(hulk.height_slots).is_between(gen.hulk_height_min, gen.hulk_height_max)
 
 
-## Draft 40: there is always an Easy hulk to fall back on.
-func test_hulks_every_offer_has_an_easy_one() -> void:
-	for k: int in SWEEP:
-		var names: Array = HulkSet.offer(_content, k).map(
-			func(h: HulkDef) -> String:
-				return h.difficulty.name,
-		)
-		assert_bool(names.has("Easy")).override_failure_message("offer %d: %s" % [k, names]).is_true()
-
-
 func test_hulks_good_luck_is_rare_but_comes_up() -> void:
 	var tally: Dictionary[String, int] = { }
 	for k: int in SWEEP:
@@ -150,54 +140,6 @@ func test_hulks_missing_biomes_names_the_gap() -> void:
 	assert_array(Array(HulkSet.missing_biomes(_content, hulks))).contains_exactly(
 		["flesh", "science"]
 	)
-
-
-func test_session_offer_is_made_once_and_used_up_by_choose() -> void:
-	Session.reset()
-	Session.offer_seed = 321
-	var offer: Array[HulkDef] = Session.offer()
-	assert_bool(Session.offer() == offer).is_true()
-	var picked: HulkDef = Session.choose(1)
-	assert_object(picked).is_same(offer[1])
-	assert_bool(Session.hulk_offer.is_empty()).is_true()
-	Session.reset()
-
-
-func test_session_next_offer_differs() -> void:
-	Session.reset()
-	Session.offer_seed = 321
-	var first: int = Session.offer()[0].level_seed
-	Session.choose(0)
-	assert_int(Session.offer()[0].level_seed).is_not_equal(first)
-	Session.reset()
-
-
-func test_session_current_hulk_takes_the_first_of_an_offer() -> void:
-	Session.reset()
-	Session.offer_seed = 321
-	var first: HulkDef = Session.offer()[0]
-	assert_object(Session.current_hulk()).is_same(first)
-	Session.reset()
-
-
-## Draft 31: the offer survives a reload. Quit at the picker, continue: the
-## same three hulks; choose one, and the next offer is new.
-func test_session_offer_survives_reload() -> void:
-	Session.reset()
-	Session.offer_seed = 321
-	var seeds: Array[int] = []
-	for hulk: HulkDef in Session.offer():
-		seeds.append(hulk.level_seed)
-	var saved: Profile = SaveCodec.new(GameData.catalog()).decode(SaveCodec.encode(Session.profile))
-	Session.reset()
-	Session.use_profile(saved)
-	var again: Array[int] = []
-	for hulk: HulkDef in Session.offer():
-		again.append(hulk.level_seed)
-	assert_array(again).is_equal(seeds)
-	Session.choose(0)
-	assert_int(Session.offer()[0].level_seed).is_not_equal(seeds[0])
-	Session.reset()
 
 
 ## Draft 32: once a quest is done in the save its room stops being placed.
@@ -304,6 +246,125 @@ func test_difficulty_cross_check_reports_empty_and_bad_mixes() -> void:
 	assert_str(problems).contains("tough_arrivals 'brute' weight must be a number above 0")
 
 
-func test_hulk_card_says_the_best_loot() -> void:
-	var hulk := HulkDef.make("T", PackedStringArray(["flesh"]), Vector2i(5, 4), _named("easy"), 1)
-	assert_str(HulkCards.best_loot(hulk)).is_equal("Loot up to RARE")
+## Draft 44: the low and high guarantee moved to HulkOffer (all four hulks);
+## the three small hulks alone are rolled freely.
+func test_hulks_small_offer_rolls_every_difficulty() -> void:
+	var seen: Dictionary[String, bool] = { }
+	for k: int in SWEEP:
+		for hulk: HulkDef in HulkSet.offer(_content, k):
+			seen[hulk.difficulty.id] = true
+	assert_int(seen.size()).is_equal(_content.difficulties.size())
+
+
+func test_session_offer_is_the_event_hulk_then_three_small() -> void:
+	Session.reset()
+	Session.offer_seed = 321
+	Session.clock_override = 1_000_000
+	var offer: Array[HulkDef] = Session.offer()
+	assert_int(offer.size()).is_equal(4)
+	assert_bool(offer[0].is_event).is_true()
+	assert_bool(Session.offer() == offer).is_true()
+	Session.reset()
+
+
+## Draft 45: choosing does not use the hulk up; each launch is a new part.
+func test_session_choose_keeps_the_offer_and_builds_a_new_part_each_launch() -> void:
+	Session.reset()
+	Session.offer_seed = 321
+	Session.clock_override = 1_000_000
+	var offer: Array[HulkDef] = Session.offer()
+	var first: HulkDef = Session.choose_hulk(offer[1])
+	var second: HulkDef = Session.choose_hulk(offer[1])
+	assert_str(first.name).is_equal(offer[1].name)
+	assert_int(first.level_seed).is_not_equal(second.level_seed)
+	assert_int(Session.profile.launches).is_equal(2)
+	assert_bool(Session.offer() == offer).is_true()
+	Session.reset()
+
+
+func test_session_offer_changes_when_the_small_window_ends() -> void:
+	Session.reset()
+	Session.offer_seed = 321
+	Session.clock_override = 1_000_000
+	var before_offer: Array[HulkDef] = Session.offer()
+	Session.clock_override = 1_000_000 + Session.offer_def().small_window_seconds
+	var after_offer: Array[HulkDef] = Session.offer()
+	assert_int(after_offer[1].level_seed).is_not_equal(before_offer[1].level_seed)
+	Session.reset()
+
+
+func test_session_reroll_in_the_profile_changes_the_small_hulks() -> void:
+	Session.reset()
+	Session.offer_seed = 321
+	Session.clock_override = 1_000_000
+	var before_offer: Array[HulkDef] = Session.offer()
+	Session.profile.bit_pool.bits = 500
+	OfferRules.reroll(Session.profile, Session.offer_def())
+	var after_offer: Array[HulkDef] = Session.offer()
+	assert_int(after_offer[0].level_seed).is_equal(before_offer[0].level_seed)
+	assert_int(after_offer[1].level_seed).is_not_equal(before_offer[1].level_seed)
+	Session.reset()
+
+
+## Draft 31, kept through Draft 44: the offer survives a reload.
+func test_session_offer_survives_reload() -> void:
+	Session.reset()
+	Session.offer_seed = 321
+	Session.clock_override = 1_000_000
+	Session.profile.bit_pool.bits = 500
+	OfferRules.reroll(Session.profile, Session.offer_def())
+	var seeds: Array[int] = []
+	for hulk: HulkDef in Session.offer():
+		seeds.append(hulk.level_seed)
+	var saved: Profile = SaveCodec.new(GameData.catalog()).decode(SaveCodec.encode(Session.profile))
+	Session.reset()
+	Session.clock_override = 1_000_000
+	Session.use_profile(saved)
+	var again: Array[int] = []
+	for hulk: HulkDef in Session.offer():
+		again.append(hulk.level_seed)
+	assert_array(again).is_equal(seeds)
+	Session.reset()
+
+
+func test_session_current_hulk_takes_the_first_small_hulk() -> void:
+	Session.reset()
+	Session.offer_seed = 321
+	Session.clock_override = 1_000_000
+	var first_small: HulkDef = Session.offer()[1]
+	assert_str(Session.current_hulk().name).is_equal(first_small.name)
+	Session.reset()
+
+
+func test_session_prebuilt_level_is_the_same_as_building_it_now() -> void:
+	Session.reset()
+	Session.offer_seed = 321
+	Session.clock_override = 1_000_000
+	Session.choose(1)
+	var direct: GeneratedLevel = LevelGenerator.generate(Session.level_content(), Session.hulk)
+	Session.prebuild_level()
+	var prebuilt: GeneratedLevel = Session.take_level()
+	assert_int(prebuilt.checksum()).is_equal(direct.checksum())
+	Session.reset()
+
+
+func test_session_take_level_without_a_prebuild_builds_it() -> void:
+	Session.reset()
+	Session.offer_seed = 321
+	Session.clock_override = 1_000_000
+	Session.choose(2)
+	assert_int(Session.take_level().checksum()).is_equal(
+		LevelGenerator.generate(Session.level_content(), Session.hulk).checksum()
+	)
+	Session.reset()
+
+
+func test_session_prebuild_for_another_hulk_is_not_used() -> void:
+	Session.reset()
+	Session.offer_seed = 321
+	Session.clock_override = 1_000_000
+	Session.choose(1)
+	Session.prebuild_level()
+	Session.choose(2)
+	assert_str(Session.take_level().hulk.name).is_equal(Session.hulk.name)
+	Session.reset()

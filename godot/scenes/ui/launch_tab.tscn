@@ -1,7 +1,6 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=2 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/launch_tab.gd" id="1_script"]
-[ext_resource type="Script" path="res://scripts/ui/hulk_cards.gd" id="2_cards"]
 
 [node name="LaunchTab" type="Control"]
 layout_mode = 3
@@ -18,21 +17,46 @@ offset_right = 776.0
 offset_bottom = 20.0
 theme_override_colors/font_color = Color(0.635, 0.62, 0.584, 1)
 theme_override_font_sizes/font_size = 12
-text = "CHOOSE A HULK  ·  Left/Right or click selects  ·  Enter or LAUNCH sends you"
+text = "THE LAUNCH BAY  ·  Enter or ENTER SHIP takes you to the cannon"
 
-[node name="Cards" type="Control" parent="."]
+[node name="Panel" type="VBoxContainer" parent="."]
 layout_mode = 0
-offset_top = 26.0
-offset_right = 776.0
-offset_bottom = 326.0
-script = ExtResource("2_cards")
+offset_left = 188.0
+offset_top = 60.0
+offset_right = 588.0
+offset_bottom = 300.0
+theme_override_constants/separation = 14
+
+[node name="Enter" type="Button" parent="Panel"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "ENTER SHIP >"
+
+[node name="Reroll" type="Button" parent="Panel"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "REROLL HULKS · 100 b"
+
+[node name="SmallClock" type="Label" parent="Panel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "New hulks in 30:00"
+horizontal_alignment = 1
+
+[node name="EventClock" type="Label" parent="Panel"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.208, 0.839, 0.663, 1)
+theme_override_font_sizes/font_size = 16
+text = "Event hulk leaves in 2:00:00"
+horizontal_alignment = 1
 
 [node name="Bottom" type="HBoxContainer" parent="."]
 layout_mode = 0
 offset_top = 342.0
 offset_right = 776.0
 offset_bottom = 382.0
-theme_override_constants/separation = 12
 
 [node name="Summary" type="Label" parent="Bottom"]
 layout_mode = 2
@@ -41,12 +65,6 @@ text = "RIFLE · SHOTGUN · 0 STIMS · 0 GRENADES · 0 b"
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="Launch" type="Button" parent="Bottom"]
-custom_minimum_size = Vector2(150, 40)
-layout_mode = 2
-theme_override_font_sizes/font_size = 16
-text = "LAUNCH >"
-
 [node name="Note" type="Label" parent="."]
 layout_mode = 0
 offset_top = 396.0
@@ -54,5 +72,5 @@ offset_right = 776.0
 offset_bottom = 440.0
 theme_override_colors/font_color = Color(0.435, 0.424, 0.4, 1)
 theme_override_font_sizes/font_size = 12
-text = "Procgen hulks change after every launch. A death loses your guns, your supplies and everything you carried."
+text = "Small hulks change every 30 minutes; each launch finds a new part of a hulk. The event hulk stays for 2 hours. A death loses your guns, your supplies and everything you carried."
 autowrap_mode = 3

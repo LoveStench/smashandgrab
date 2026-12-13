@@ -2,7 +2,8 @@ class_name HulkDef
 extends RefCounted
 ## One hulk on offer (Stage 4 plan D6): its name, the biomes it blends, its
 ## size in slots, its difficulty and the seed its level is generated from.
-## Procgen hulks always reset: the same hulk generates the same level.
+## Draft 45: a hulk is a set of conditions, not a level. It stays on offer and
+## each launch at it builds a new part of it (for_launch gives the seed).
 
 var name: String = ""
 var biomes := PackedStringArray()
@@ -15,6 +16,12 @@ var danger: int:
 	get:
 		return difficulty.danger
 var level_seed: int = 1
+## The big event hulk (Draft 44): lasts its window, never rerolled.
+var is_event: bool = false
+## Seconds of air on this hulk; 0 means the raid's oxygen_seconds.
+var air_seconds: float = 0.0
+## Picture angle in the cannon (radians), fixed per hulk so repeats vary.
+var picture_angle: float = 0.0
 
 
 static func make(
@@ -36,3 +43,15 @@ static func make(
 
 func has_biome(biome: String) -> bool:
 	return biomes.has(biome)
+
+
+## The same hulk with the level seed of launch number `launch` (Draft 45).
+func for_launch(launch: int) -> HulkDef:
+	var copy := HulkDef.make(name, biomes, Vector2i(width_slots, height_slots), difficulty, 1)
+	copy.level_seed = hash([level_seed, launch]) & 0x7FFFFFFF
+	if copy.level_seed == 0:
+		copy.level_seed = 1
+	copy.is_event = is_event
+	copy.air_seconds = air_seconds
+	copy.picture_angle = picture_angle
+	return copy

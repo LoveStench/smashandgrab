@@ -503,3 +503,21 @@ func test_gen_sweep_every_level_has_its_pods() -> void:
 		if level.pods.size() < wanted:
 			failed.append("hulk %d: %d of %d pods" % [k, level.pods.size(), wanted])
 	assert_array(Array(failed)).override_failure_message("\n".join(failed)).is_empty()
+
+
+## Draft 45: the event hulk (12 by 8, every biome) builds and is solvable.
+func test_gen_sweep_event_hulks_are_solvable_with_every_biome() -> void:
+	var failed := PackedStringArray()
+	var def: OfferDef = GameData.offer()
+	for k: int in 12:
+		var hulk: HulkDef = HulkOffer.event_hulk(_content, def, 5000 + k * 41)
+		var level: GeneratedLevel = LevelGenerator.generate(_content, hulk)
+		if not level.problems.is_empty():
+			failed.append("event %d: %s" % [k, level.problems])
+			continue
+		var seen: Dictionary[String, bool] = { }
+		for slot: Vector2i in level.graph.slots:
+			seen[level.biome_of[slot]] = true
+		if seen.size() != _content.implemented_biomes().size():
+			failed.append("event %d: biomes %s" % [k, seen.keys()])
+	assert_array(Array(failed)).override_failure_message("\n".join(failed)).is_empty()

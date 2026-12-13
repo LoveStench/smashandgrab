@@ -49,8 +49,11 @@ Freebie kit, stash, bit pool, loadout, one quest, saves (3 slots, atomic, run-in
 ## 6. Entry
 Bullet-hell entry and the smash-in cutscene; bullet pool perf probe. Seamless from the cannon shot: flash, fast space flight into the shmup, "PREPARE FOR INSERTION" at its end, the ship smashing through the hull into the level and the character jumping out (DESIGN §2, Draft 28). Exit criteria: the entry plays from LAUNCH to the raid with its ten calls (DESIGN §3, Draft 34); buffs reach the raid; the bullet and peak probes pass; tests and screenshots pass.
 
-## 7. Map and tile sets
-Map screen, a second tile set and blends. The map is the launch cannon: a first-person view across a starfield, hovering a hulk shows its readout, off-screen hulks get arrows, a big LAUNCH button fires (DESIGN §2, Draft 28; details still to be broken down with the owner).
+## 7a. The cannon and the offer
+The launch cannon (a keyhole onto a field of space; hover readout; hold 2 s to launch; Escape back), the LAUNCH panel (ENTER SHIP, REROLL, countdown), the offer on real-time clocks (small hulks every 30 minutes or by a flat paid reroll; a generated big hulk with every biome as a 2-hour event), and the Easy-or-Medium plus Extreme-or-Good-Luck! guarantee (DESIGN §2, §5, §8, Drafts 43-44). Plan: `docs/plans/stage-07a-plan.html`. Exit: mothership to cannon to entry works by mouse; clocks and rerolls survive save and reload; the big hulk generates within budget; cues, tests and screenshots pass.
+
+## 7b. Tile sets, blends and props
+Real tile sets for Industrial, Science and Flesh picked by the owner from permissively licensed options (one wall style, never mixed; animation optional), blended borders reaching about a room, and biome props that act as crates with their own loot pools (DESIGN §8, Drafts 43-44).
 
 ## 8. NPCs, unlocks, polish
 NPC comms, unlock trees, crafting, blueprints and the component pool (after crafting is designed), market, hand-built level, story, credits and Licences screens.

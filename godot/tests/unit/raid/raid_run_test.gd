@@ -224,3 +224,18 @@ func test_crowd_never_passes_the_swarm_budget() -> void:
 	assert_int(run.spawns_due(600.0, 0)).is_equal(300)
 	run.start_pod(0)
 	assert_int(run.spawns_due(600.0, 0)).is_equal(300)
+
+
+## Draft 45: the event hulk brings its own air.
+func test_raid_run_hulk_air_sets_the_tank() -> void:
+	var def := RaidDef.new()
+	var pods: Array[Vector2] = [POD]
+	var run := RaidRun.new(def, pods, 1, null, [], 360.0)
+	assert_float(run.oxygen.capacity).is_equal(360.0)
+
+
+func test_raid_run_no_hulk_air_uses_the_raid_oxygen() -> void:
+	var def := RaidDef.new()
+	var pods: Array[Vector2] = [POD]
+	var run := RaidRun.new(def, pods, 1, null, [], 0.0)
+	assert_float(run.oxygen.capacity).is_equal(def.oxygen_seconds)

@@ -28,13 +28,16 @@ func _init(
 	rng_seed: int,
 	hulk_difficulty: DifficultyDef = null,
 	pod_facings: Array[Vector2] = [],
+	air_seconds: float = 0.0,
 ) -> void:
 	def = raid_def
 	difficulty = hulk_difficulty if hulk_difficulty != null else DifficultyDef.new()
 	threat = ThreatMeter.new(raid_def)
+	## A hulk's own air (the event hulk, Draft 45) or the raid's.
+	var air: float = air_seconds if air_seconds > 0.0 else raid_def.oxygen_seconds
 	oxygen = OxygenTank.new(
-		raid_def.oxygen_seconds,
-		raid_def.oxygen_seconds * raid_def.oxygen_low_fraction,
+		air,
+		air * raid_def.oxygen_low_fraction,
 		raid_def.oxygen_damage_per_second,
 	)
 	pods = PodSet.new(pod_positions, raid_def, pod_facings)

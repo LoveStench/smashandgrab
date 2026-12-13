@@ -1,0 +1,20 @@
+{
+	"small_window_seconds": 1800,
+	"event_window_seconds": 7200,
+	"reroll_bits": 100,
+	"event_width": 12,
+	"event_height": 8,
+	"event_air_seconds": 360,
+	"low_difficulties": ["easy", "medium"],
+	"high_difficulties": ["extreme", "good_luck"],
+	"event_names": [
+		"The Leviathan",
+		"Saint of Rust",
+		"The Long Choir",
+		"Mother of Wakes",
+		"The Drowned Cathedral",
+		"Iron Psalm",
+		"The Hollow Crown",
+		"Last Covenant"
+	]
+}

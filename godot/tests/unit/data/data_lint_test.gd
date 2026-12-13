@@ -296,3 +296,28 @@ func test_lint_buff_short_too_long_is_reported() -> void:
 func test_lint_difficulty_unknown_enemy_and_rarity_are_reported() -> void:
 	assert_str(_fixture_errors()).contains("ghosts.json: enemy 'goblin' has no enemy file")
 	assert_str(_fixture_errors()).contains("ghosts.json: field 'top_rarity' must be one of")
+
+
+## Stage 7a: a cue may cut off another cue's sound; it must name a real cue.
+func test_lint_cue_stopping_an_unknown_cue_is_reported() -> void:
+	var errors := PackedStringArray()
+	DataLint._lint_cues(
+		"cues.json",
+		{ "a": { "stream": "", "volume_db": 0, "max_voices": 1, "min_interval": 0, "stops": "b" } },
+		errors,
+	)
+	assert_str("\n".join(errors)).contains("cue 'a' stops 'b', which is not a cue")
+
+
+func test_lint_cue_stopping_a_real_cue_passes() -> void:
+	var errors := PackedStringArray()
+	var cue: Dictionary = {
+		"stream": "res://assets/audio/raid/kit_deny.wav",
+		"volume_db": 0,
+		"max_voices": 1,
+		"min_interval": 0,
+	}
+	var stopper: Dictionary = cue.duplicate()
+	stopper["stops"] = "b"
+	DataLint._lint_cues("cues.json", { "a": stopper, "b": cue }, errors)
+	assert_array(Array(errors)).is_empty()

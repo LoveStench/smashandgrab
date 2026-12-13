@@ -425,12 +425,6 @@
 		"max_voices": 2,
 		"min_interval": 0.2
 	},
-	"hulk_select": {
-		"stream": "res://assets/audio/raid/hulk_select.wav",
-		"volume_db": -6,
-		"max_voices": 1,
-		"min_interval": 0.2
-	},
 	"ui_select": {
 		"stream": "res://assets/audio/raid/ui_select.wav",
 		"volume_db": -12,
@@ -556,5 +550,49 @@
 		"volume_db": -2,
 		"max_voices": 1,
 		"min_interval": 0.5
+	},
+	"cannon_enter": {
+		"stream": "res://assets/audio/raid/cannon_enter.wav",
+		"volume_db": -6,
+		"max_voices": 1,
+		"min_interval": 0.2
+	},
+	"cannon_exit": {
+		"stream": "res://assets/audio/raid/cannon_exit.wav",
+		"volume_db": -8,
+		"max_voices": 1,
+		"min_interval": 0.2
+	},
+	"cannon_hover": {
+		"stream": "res://assets/audio/raid/cannon_hover.wav",
+		"volume_db": -12,
+		"max_voices": 1,
+		"min_interval": 0.05
+	},
+	"cannon_charge": {
+		"stream": "res://assets/audio/raid/cannon_charge.wav",
+		"volume_db": -8,
+		"max_voices": 1,
+		"min_interval": 0.0
+	},
+	"cannon_release": {
+		"stream": "res://assets/audio/raid/cannon_release.wav",
+		"volume_db": -10,
+		"max_voices": 1,
+		"min_interval": 0.05,
+		"stops": "cannon_charge"
+	},
+	"cannon_fire": {
+		"stream": "res://assets/audio/raid/cannon_fire.wav",
+		"volume_db": -2,
+		"max_voices": 1,
+		"min_interval": 0.5,
+		"stops": "cannon_charge"
+	},
+	"offer_reroll": {
+		"stream": "res://assets/audio/raid/offer_reroll.wav",
+		"volume_db": -6,
+		"max_voices": 1,
+		"min_interval": 0.2
 	}
 }

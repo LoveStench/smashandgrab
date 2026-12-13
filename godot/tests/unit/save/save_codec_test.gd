@@ -21,7 +21,10 @@ func _full() -> Profile:
 	profile.died = 3
 	profile.lost_at_close = 1
 	profile.next_uid = 212
-	profile.offers_made = 13
+	profile.launches = 13
+	profile.offer_window = 990001
+	profile.offer_rerolls = 2
+	profile.event_window = 247500
 	profile.run_in_progress = true
 	return profile
 
@@ -42,7 +45,10 @@ func test_codec_round_trip_keeps_everything() -> void:
 	assert_int(back.unlocks["extra_pod_slot"]).is_equal(1)
 	assert_str(back.quests["recover_flight_recorder"]).is_equal("available")
 	assert_array([back.runs, back.extracted, back.died, back.lost_at_close]).is_equal([12, 9, 3, 1])
-	assert_array([back.next_uid, back.offer_seed, back.offers_made]).is_equal([212, 48211, 13])
+	assert_array([back.next_uid, back.offer_seed, back.launches]).is_equal([212, 48211, 13])
+	assert_array([back.offer_window, back.offer_rerolls, back.event_window]).is_equal(
+		[990001, 2, 247500]
+	)
 	assert_bool(back.run_in_progress).is_true()
 
 

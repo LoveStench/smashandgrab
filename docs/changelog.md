@@ -2,6 +2,15 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
+## Stage 7a: the cannon and the offer (2026-12-13; `stage/07-map-and-tiles`, Drafts 43-45)
+- The LAUNCH tab is a launch bay: ENTER SHIP (or Enter), REROLL HULKS for 100 bits, and two countdowns (new small hulks every 30 minutes; the event hulk leaves after 2 hours). The hulk cards and `hulk_select` are gone.
+- The offer is worked out from the clock: an event hulk (12x8, every biome, 6:00 of air) and three small hulks, with at least one Easy or Medium and one Extreme or Good Luck! across the four (`HulkOffer`, `OfferRules`, `data/offer.json`). The save keeps the windows seen and the rerolls bought; a clock set back never brings an old offer back.
+- A hulk is a set of conditions: it stays on offer after a raid, and each launch builds a new part of it (`HulkDef.for_launch`, `launches` in the save).
+- The launch cannon (`CannonScreen`, `data/cannon.json`): the mothership pushes in, the captured mouse swings a keyhole view over the field, a hulk under the reticle shows its readout (name, biomes, size, difficulty, best loot, a quest marker, the event clock), holding fire for 2 s locks on and fires with zoom, shake and a white flash; letting go resets; Esc goes back. Hulk pictures are code-drawn, tinted by biome and turned at random.
+- The level is built on a worker while the entry plays (`LevelPrebuild`).
+- Cues: `cannon_enter`, `cannon_exit`, `cannon_hover`, `cannon_charge`, `cannon_release`, `cannon_fire`, `offer_reroll`. A cue can now cut another off (`stops` in `cues.json`): letting go or firing ends the charge whine.
+- Tests changed because the design changed: the "always an Easy hulk" sweep became the low and high guarantee across four hulks; the Session offer tests now cover windows, rerolls and launches; the hulk card tests became cannon and launch bay tests; launches in flow tests go through the cannon (`TestCannon`).
+
 ## Third playtest fixes (2026-12-13; `fix/stage-06-third-playtest`, Draft 42)
 - Life pods only on exterior walls: the planner keeps a pod's way in opposite a side with no room behind it, and a level with too few such dead ends is rebuilt from the next seed (sweeps: every pod on the hull, every level has all its pods).
 - Nothing spawns near a pod (`pod_no_spawn_radius`, 480 px): the stream and the horde no longer arrive from the dead end behind you when you push out.

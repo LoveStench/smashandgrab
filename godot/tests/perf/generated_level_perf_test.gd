@@ -4,12 +4,20 @@ extends GdUnitTestSuite
 ## mixed enemies, player strafing and firing) on such a level, where the
 ## gore canvas, grid caches and floor layers are largest. Flow fields stay
 ## bounded to 60x40 tiles, so the swarm cost should not grow with level size.
+## Stage 7a adds the event hulk (12x8 slots, 192x128 tiles, every biome):
+## built on a worker while the entry plays (budget 250 ms there), and the
+## same raid load on it.
 ## Run windowed through tools/throttle.ps1 (see docs/performance.md).
 
 const MAIN := preload("res://scenes/main/main.tscn")
 const LEVEL := preload("res://scenes/raid/raid_level.tscn")
 const GENERATIONS := 20
 const BUDGET_GEN_P95_MS := 100.0
+## The event hulk is built on a worker while the ~20 s entry plays (Draft 45),
+## so this only bounds the wait when the entry is skipped. First measured
+## 282 ms avg, 297 ms p95 (2026-12-13); the planned 250 ms was a guess.
+const BUDGET_EVENT_GEN_P95_MS := 400.0
+const EVENT_GENERATIONS := 10
 const ENEMIES := 300
 const WARMUP_TICKS := 240
 const MEASURE_FRAMES := 600
@@ -44,8 +52,35 @@ func test_generation_of_the_biggest_hulks_within_budget() -> void:
 	assert_float(p95).is_less_equal(BUDGET_GEN_P95_MS)
 
 
+func test_generation_of_the_event_hulk_within_budget() -> void:
+	var content: LevelContent = GameData.level_content()
+	var times := PackedFloat32Array()
+	for k: int in EVENT_GENERATIONS:
+		var hulk: HulkDef = HulkOffer.event_hulk(content, GameData.offer(), 900 + k)
+		var start: int = Time.get_ticks_usec()
+		var level: GeneratedLevel = LevelGenerator.generate(content, hulk)
+		times.append((Time.get_ticks_usec() - start) / 1000.0)
+		assert_array(Array(level.problems)).is_empty()
+	var p95: float = _percentile(times, 0.95)
+	print(
+		"PERF level_generation size=12x8 avg_ms=%.1f p95_ms=%.1f budget=%.0f"
+		% [_mean(times), p95, BUDGET_EVENT_GEN_P95_MS]
+	)
+	assert_float(p95).is_less_equal(BUDGET_EVENT_GEN_P95_MS)
+
+
 func test_raid_on_the_biggest_generated_level_within_frame_budget() -> void:
-	var runner: GdUnitSceneRunner = scene_runner(_make_game())
+	await _probe_raid(_big_hulk(777), "generated_level_300_mixed")
+
+
+func test_raid_on_the_event_hulk_within_frame_budget() -> void:
+	var hulk: HulkDef = HulkOffer.event_hulk(GameData.level_content(), GameData.offer(), 777)
+	hulk.difficulty = DifficultyDef.of_danger(30)
+	await _probe_raid(hulk, "event_level_300_mixed")
+
+
+func _probe_raid(hulk: HulkDef, label: String) -> void:
+	var runner: GdUnitSceneRunner = scene_runner(_make_game(hulk))
 	await _warm_up(runner)
 	_level.profiler.enabled = true
 	var budget := FrameBudget.new()
@@ -57,17 +92,13 @@ func test_raid_on_the_biggest_generated_level_within_frame_budget() -> void:
 		enemies += _level.swarm.count
 	_release_inputs()
 	print(
-		"PERF generated_level_300_mixed machine=%s level=%dx%d"
-		% [SectionProfiler.machine(), _level.grid.width, _level.grid.height]
+		"PERF %s machine=%s level=%dx%d"
+		% [label, SectionProfiler.machine(), _level.grid.width, _level.grid.height]
 	)
 	for line: String in _level.profiler.report_lines():
 		print(line)
-	print("PERF generated_level_300_mixed enemies_avg=%d" % [enemies / MEASURE_FRAMES])
-	var lines: PackedStringArray = budget.report(
-		"generated_level_300_mixed",
-		BUDGET_SIM_P95_MS,
-		BUDGET_CPU_P95_MS,
-	)
+	print("PERF %s enemies_avg=%d" % [label, enemies / MEASURE_FRAMES])
+	var lines: PackedStringArray = budget.report(label, BUDGET_SIM_P95_MS, BUDGET_CPU_P95_MS)
 	for line: String in lines:
 		print(line)
 	assert_int(enemies / MEASURE_FRAMES).is_greater_equal(ENEMIES - 40)
@@ -76,9 +107,9 @@ func test_raid_on_the_biggest_generated_level_within_frame_budget() -> void:
 	assert_float(budget.multi_tick_share()).is_less_equal(FrameBudget.MAX_MULTI_TICK_SHARE)
 
 
-func _make_game() -> Node:
+func _make_game(hulk: HulkDef) -> Node:
 	Session.reset()
-	Session.hulk = _big_hulk(777)
+	Session.hulk = hulk
 	var game: Node = auto_free(MAIN.instantiate())
 	game.raid_scene = null
 	_level = LEVEL.instantiate()

@@ -56,6 +56,7 @@ func _profile(parts: int, recorder: bool) -> Profile:
 func _screen(profile: Profile, prepare: Callable) -> Control:
 	Session.reset()
 	Session.offer_seed = 4242
+	Session.clock_override = 1_000_000
 	Session.use_profile(profile)
 	var screen: MothershipScreen = SCREEN.instantiate()
 	screen.profile = profile
@@ -64,7 +65,11 @@ func _screen(profile: Profile, prepare: Callable) -> Control:
 	screen.mothership_def = GameData.mothership()
 	screen.player_def = GameData.player()
 	screen.pod_def = GameData.pod()
-	screen.offer = Session.offer()
+	screen.offer_def = Session.offer_def()
+	screen.cannon_def = GameData.cannon()
+	screen.offer_source = Session.offer
+	screen.now_source = Session.now
+	screen.capture_cannon_mouse = false
 	screen.ready.connect(
 		func() -> void:
 			prepare.call(screen),
@@ -82,8 +87,7 @@ func _states() -> Dictionary:
 		"comms": func(s: MothershipScreen) -> void:
 			s.show_tab(MothershipScreen.Tab.COMMS, false),
 		"launch": func(s: MothershipScreen) -> void:
-			s.show_tab(MothershipScreen.Tab.LAUNCH, false)
-			s.launch_tab().cards().select(1),
+			s.show_tab(MothershipScreen.Tab.LAUNCH, false),
 	}
 
 
@@ -134,6 +138,10 @@ func _extras() -> Dictionary:
 			func(s: MothershipScreen) -> void:
 				s.show_tab(MothershipScreen.Tab.COMMS, false),
 		],
+		"cannon": [_profile(30, true), _cannon_state.bind(1, 0.0)],
+		"cannon_event": [_profile(30, true), _cannon_state.bind(0, 0.0)],
+		"cannon_charging": [_profile(30, true), _cannon_state.bind(2, 0.6)],
+		"cannon_space": [_profile(30, true), _cannon_state.bind(-1, 0.0)],
 		"stash_hover": [
 			_profile(30, true),
 			func(s: MothershipScreen) -> void:
@@ -141,6 +149,24 @@ func _extras() -> Dictionary:
 				s.stash_tab()._on_hovered(1, PodSort.POD),
 		],
 	}
+
+
+## The cannon (Stage 7a) open with the reticle on hulk `index` (-1: empty
+## space) and `charge` of the hold done.
+func _cannon_state(s: MothershipScreen, index: int, charge: float) -> void:
+	s.cannon_def.open_seconds = 0.0
+	s.show_tab(MothershipScreen.Tab.LAUNCH, false)
+	s._open_cannon()
+	var cannon: CannonScreen = s.cannon()
+	cannon.set_process(false)
+	cannon.set_process_input(false)
+	cannon.aim.aim = cannon.aim.positions[index] if index >= 0 else Vector2(0, 170)
+	if charge > 0.0:
+		cannon.aim.press()
+		cannon.aim.charge = charge * s.cannon_def.hold_seconds
+		cannon.aim.aim = cannon.aim.positions[index]
+	cannon._update_hover()
+	cannon.queue_redraw()
 
 
 func _recycle_state(s: MothershipScreen) -> void:
