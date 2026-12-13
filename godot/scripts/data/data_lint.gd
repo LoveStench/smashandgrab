@@ -56,6 +56,9 @@ static func _lint_file(root: String, path: String, errors: PackedStringArray) ->
 	elif relative == "generator.json":
 		_add(errors, path, DataSchema.validate(data, GenDef.SCHEMA))
 		_add(errors, path, GenDef.cross_check(data))
+	elif relative == "music.json":
+		_add(errors, path, DataSchema.validate(data, MusicDef.SCHEMA))
+		_add(errors, path, MusicDef.cross_check(data, MusicDef.flow_state_names()))
 	elif relative == "cannon.json":
 		_add(errors, path, DataSchema.validate(data, CannonDef.SCHEMA))
 		_add(errors, path, CannonDef.cross_check(data))

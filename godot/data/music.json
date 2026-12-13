@@ -1,0 +1,20 @@
+{
+	"fade_seconds": 1.5,
+	"tracks": {
+		"space": {
+			"stream": "res://assets/audio/music/space_pondering_the_cosmos.mp3",
+			"volume_db": -14.0
+		},
+		"hulk": {
+			"stream": "res://assets/audio/music/hulk_infestation_control_room.mp3",
+			"volume_db": -12.0
+		}
+	},
+	"states": {
+		"title": "space",
+		"mothership": "space",
+		"entry": "space",
+		"raid": "hulk",
+		"pod": "space"
+	}
+}

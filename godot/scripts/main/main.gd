@@ -52,7 +52,14 @@ var _licences: LicencesScreen
 @onready var _game_screen: GameScreen = $GameScreen
 
 
+## Background music by flow state (data/music.json).
+var music: MusicPlayer
+
+
 func _ready() -> void:
+	music = MusicPlayer.new()
+	music.setup(GameData.music())
+	add_child(music)
 	flow.changed.connect(_show)
 	if raid_scene != null:
 		flow.start(start_at_title)
@@ -94,6 +101,7 @@ func _show(state: GameFlow.State) -> void:
 	_debug_panel = null
 	_title = null
 	_licences = null
+	music.play_for_state(GameFlow.State.keys()[state])
 	match state:
 		GameFlow.State.TITLE:
 			_show_title()

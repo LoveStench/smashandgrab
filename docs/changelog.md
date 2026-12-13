@@ -2,6 +2,9 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
+## Music (2026-12-13; `audio/music-pass`)
+- Background music: CC0 "Pondering the Cosmos" (Ruskerdax) in space (title, mothership, cannon, entry, pod screen) and "Infestation in the Control Room" (Joth) in the hulk. `MusicPlayer` in Main crossfades by flow state from `data/music.json` (linted: every flow state names a track that exists). The first third-party assets, so the Licences screen lists credits now. Sound options page: `docs/plans/sound-options.html`.
+
 ## Stage 7a: the cannon and the offer (2026-12-13; `stage/07-map-and-tiles`, Drafts 43-45)
 - The LAUNCH tab is a launch bay: ENTER SHIP (or Enter), REROLL HULKS for 100 bits, and two countdowns (new small hulks every 30 minutes; the event hulk leaves after 2 hours). The hulk cards and `hulk_select` are gone.
 - The offer is worked out from the clock: an event hulk (12x8, every biome, 6:00 of air) and three small hulks, with at least one Easy or Medium and one Extreme or Good Luck! across the four (`HulkOffer`, `OfferRules`, `data/offer.json`). The save keeps the windows seen and the rerolls bought; a clock set back never brings an old offer back.

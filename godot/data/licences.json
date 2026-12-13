@@ -1,5 +1,26 @@
 {
-	"credits": [],
+	"credits": [
+		{
+			"author": "Ruskerdax",
+			"file": "res://assets/audio/music/space_pondering_the_cosmos.mp3",
+			"id": "mus_space",
+			"kind": "music",
+			"licence": "CC0",
+			"source_url": "https://opengameart.org/content/pondering-the-cosmos",
+			"status": "free"
+		},
+		{
+			"author": "Joth",
+			"file": "res://assets/audio/music/hulk_infestation_control_room.mp3",
+			"id": "mus_hulk",
+			"kind": "music",
+			"licence": "CC0",
+			"source_url": "https://opengameart.org/content/ambience-pack-1-sci-fi-horror",
+			"status": "free"
+		}
+	],
 	"in_house": 123,
-	"texts": {}
+	"texts": {
+		"CC0-1.0.txt": "Creative Commons CC0 1.0 Universal (Public Domain Dedication)\n\nThe person who associated a work with this deed has dedicated the work to the\npublic domain by waiving all of his or her rights to the work worldwide under\ncopyright law, including all related and neighboring rights, to the extent\nallowed by law. You can copy, modify, distribute and perform the work, even for\ncommercial purposes, all without asking permission.\n\nFull legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode\n\nAssets in this game under CC0 (attribution not required, given anyway):\n- \"Pondering the Cosmos\" by Ruskerdax, https://opengameart.org/content/pondering-the-cosmos\n- \"Infestation in the Control Room\" (Ambience Pack 1 - Sci Fi Horror) by Joth, https://opengameart.org/content/ambience-pack-1-sci-fi-horror\n"
+	}
 }
