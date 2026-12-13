@@ -23,6 +23,20 @@ func _init() -> void:
 
 func _recipes() -> Dictionary:
 	return {
+		"rifle_shot": func() -> PackedFloat32Array:
+			return _mix(_noise(0.12, 0.03, 0.5), _sweep(0.12, 140, 60, 0.05)),
+		"revolver_shot": func() -> PackedFloat32Array:
+			return _mix(
+				_mix(_noise(0.05, 0.01, 0.95), _noise(0.6, 0.16, 0.3)),
+				_sweep(0.6, 130, 32, 0.2),
+			),
+		"smg_shot": func() -> PackedFloat32Array:
+			return _mix(_noise(0.07, 0.015, 0.7), _sweep(0.07, 220, 110, 0.025)),
+		"shotgun_shot": func() -> PackedFloat32Array:
+			return _mix(
+				_mix(_noise(0.08, 0.02, 0.9), _noise(0.5, 0.14, 0.35)),
+				_sweep(0.5, 110, 30, 0.16),
+			),
 		"rpg_shot": func() -> PackedFloat32Array:
 			return _mix(
 				_mix(_noise(0.06, 0.02, 0.8), _sweep(0.35, 90, 40, 0.15)),
@@ -214,12 +228,25 @@ func _recipes() -> Dictionary:
 			return _mix(_sweep(0.14, 95, 45, 0.06), _noise(0.03, 0.008, 0.7)),
 		"dash": func() -> PackedFloat32Array:
 			return _whoosh(0.22, 0.3, 0.9),
+		"enemy_hit": func() -> PackedFloat32Array:
+			return _mix(_noise(0.06, 0.01, 0.8), _sweep(0.06, 620, 500, 0.02)),
 		"enemy_death": func() -> PackedFloat32Array:
 			return _mix(_noise(0.3, 0.09, 0.2), _sweep(0.3, 300, 70, 0.12)),
+		"player_hurt": func() -> PackedFloat32Array:
+			return _mix(_square(0.25, 110, 0.1), _noise(0.12, 0.04, 0.4)),
 		"player_death": func() -> PackedFloat32Array:
 			return _mix(_sweep(0.9, 220, 40, 0.4), _noise(0.9, 0.35, 0.1)),
 		"bullet_wall": func() -> PackedFloat32Array:
 			return _noise(0.05, 0.008, 0.95),
+		"gore_splat": func() -> PackedFloat32Array:
+			return _mix(
+				_mix(_sweep(0.22, 170, 45, 0.05), _squelch(0.26, 0.08, 0.35, 38.0)),
+				_delay(_patter(0.25, 7, 0.5), 0.06),
+			),
+		"gore_spatter": func() -> PackedFloat32Array:
+			return _patter(0.3, 9, 0.35),
+		"enemy_aggro": func() -> PackedFloat32Array:
+			return _mix(_squelch(0.35, 0.15, 0.4, 22.0), _sweep(0.35, 180, 320, 0.15)),
 		"bulkhead_close": func() -> PackedFloat32Array:
 			return _concat(
 				[_whoosh(0.12, 0.2, 0.5), _mix(_sweep(0.4, 70, 40, 0.12), _noise(0.06, 0.02, 0.6))]
@@ -250,6 +277,8 @@ func _recipes() -> Dictionary:
 			return _mix(_squelch(0.18, 0.06, 0.6, 30.0), _sweep(0.18, 500, 180, 0.06)),
 		"enemy_shot_wall": func() -> PackedFloat32Array:
 			return _mix(_squelch(0.12, 0.04, 0.5, 40.0), _patter(0.12, 3, 0.6)),
+		"brute_footfall": func() -> PackedFloat32Array:
+			return _mix(_sweep(0.3, 55, 35, 0.1), _noise(0.08, 0.03, 0.15)),
 		"horde_angered": func() -> PackedFloat32Array:
 			return _mix(
 				_mix(_sweep(1.6, 70, 140, 0.9), _sweep(1.6, 105, 200, 0.9)),

@@ -12,6 +12,3 @@ Assets in this game under CC0 (attribution not required, given anyway):
 - "Pondering the Cosmos" by Ruskerdax, https://opengameart.org/content/pondering-the-cosmos
 - "Boss Battle #2 [Symphonic Metal]" by nene, https://opengameart.org/node/84428
 - "Boss Battle #9 [Metal]" by nene, https://opengameart.org/node/151361
-- "The Free Firearm Sound Library" by bart, https://opengameart.org/content/the-free-firearm-sound-library
-- "80 CC0 creature SFX" and "#2" by rubberduck, https://opengameart.org/content/80-cc0-creature-sfx
-- "Squish Sounds Effects" by EZduzziteh, https://opengameart.org/content/squish-sounds-effects

@@ -1,18 +1,18 @@
 {
 	"rifle_shot": {
-		"stream": "res://assets/audio/sfx/rifle_shot.wav",
+		"stream": "res://assets/audio/raid/rifle_shot.wav",
 		"volume_db": -8,
 		"max_voices": 4,
 		"min_interval": 0.04
 	},
 	"smg_shot": {
-		"stream": "res://assets/audio/sfx/smg_shot.wav",
+		"stream": "res://assets/audio/raid/smg_shot.wav",
 		"volume_db": -11,
 		"max_voices": 4,
 		"min_interval": 0.03
 	},
 	"shotgun_shot": {
-		"stream": "res://assets/audio/sfx/shotgun_shot.wav",
+		"stream": "res://assets/audio/raid/shotgun_shot.wav",
 		"volume_db": -2,
 		"max_voices": 2,
 		"min_interval": 0.1
@@ -30,7 +30,7 @@
 		"min_interval": 0.1
 	},
 	"revolver_shot": {
-		"stream": "res://assets/audio/sfx/revolver_shot.wav",
+		"stream": "res://assets/audio/raid/revolver_shot.wav",
 		"volume_db": -3,
 		"max_voices": 2,
 		"min_interval": 0.1
@@ -54,7 +54,7 @@
 		"min_interval": 0.1
 	},
 	"enemy_hit": {
-		"stream": "res://assets/audio/sfx/enemy_hit.mp3",
+		"stream": "res://assets/audio/raid/enemy_hit.wav",
 		"volume_db": -14,
 		"max_voices": 3,
 		"min_interval": 0.03
@@ -66,7 +66,7 @@
 		"min_interval": 0.04
 	},
 	"player_hurt": {
-		"stream": "res://assets/audio/sfx/player_hurt.ogg",
+		"stream": "res://assets/audio/raid/player_hurt.wav",
 		"volume_db": -3,
 		"max_voices": 1,
 		"min_interval": 0.25
@@ -84,19 +84,19 @@
 		"min_interval": 0.05
 	},
 	"gore_splat": {
-		"stream": "res://assets/audio/sfx/gore_splat.mp3",
+		"stream": "res://assets/audio/raid/gore_splat.wav",
 		"volume_db": -7,
 		"max_voices": 4,
 		"min_interval": 0.05
 	},
 	"gore_spatter": {
-		"stream": "res://assets/audio/sfx/gore_spatter.mp3",
+		"stream": "res://assets/audio/raid/gore_spatter.wav",
 		"volume_db": -16,
 		"max_voices": 2,
 		"min_interval": 0.08
 	},
 	"enemy_aggro": {
-		"stream": "res://assets/audio/sfx/enemy_aggro.ogg",
+		"stream": "res://assets/audio/raid/enemy_aggro.wav",
 		"volume_db": -10,
 		"max_voices": 2,
 		"min_interval": 0.15
@@ -162,7 +162,7 @@
 		"min_interval": 0.05
 	},
 	"brute_footfall": {
-		"stream": "res://assets/audio/sfx/brute_footfall.ogg",
+		"stream": "res://assets/audio/raid/brute_footfall.wav",
 		"volume_db": -6,
 		"max_voices": 2,
 		"min_interval": 0.12
