@@ -254,6 +254,9 @@ func _show_raid(source: int = -1) -> void:
 	_raid.finished.connect(_on_raid_finished)
 	_raid.switch_requested.connect(_on_switch_requested)
 	_game_screen.show_content(_raid)
+	if not _raid.insertion:
+		# No crash to wait for (entry off, or a debug switch): start now.
+		music.cut_to("raid")
 
 
 func _default_raid() -> RaidLevel:

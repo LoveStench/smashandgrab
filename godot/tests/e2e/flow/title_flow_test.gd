@@ -302,7 +302,7 @@ func test_title_licences_screen_opens_and_esc_returns() -> void:
 	assert_str(licences.text()).contains("GODOT ENGINE")
 	# The first third-party assets (the music, 2026-12-13) replaced "None yet".
 	assert_str(licences.text()).contains("mus_space (music)  by Ruskerdax  CC0")
-	assert_str(licences.text()).contains("mus_hulk (music)  by Joth  CC0")
+	assert_str(licences.text()).contains("mus_raid (music)  by nene  CC0")
 	assert_bool(title.visible).is_false()
 	await _press("ui_page_down")
 	assert_int(licences.scroll_position()).is_greater(0)

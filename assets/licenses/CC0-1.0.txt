@@ -10,4 +10,5 @@ Full legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode
 
 Assets in this game under CC0 (attribution not required, given anyway):
 - "Pondering the Cosmos" by Ruskerdax, https://opengameart.org/content/pondering-the-cosmos
-- "Infestation in the Control Room" (Ambience Pack 1 - Sci Fi Horror) by Joth, https://opengameart.org/content/ambience-pack-1-sci-fi-horror
+- "Boss Battle #2 [Symphonic Metal]" by nene, https://opengameart.org/node/84428
+- "Boss Battle #9 [Metal]" by nene, https://opengameart.org/node/151361

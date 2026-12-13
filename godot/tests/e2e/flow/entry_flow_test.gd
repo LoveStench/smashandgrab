@@ -160,3 +160,21 @@ func test_entry_flow_go_in_now_does_not_count_as_finished() -> void:
 	await _ticks(3)
 	assert_int(_main.flow.state).is_equal(GameFlow.State.RAID)
 	assert_int(Session.profile.entries_finished).is_equal(0)
+
+
+## Owner, 2026-12-13: the raid music starts the moment the ship smashes into
+## the hull: on the same frame as the hull_impact cue, at full volume.
+func test_entry_flow_raid_music_starts_on_the_hull_impact_frame() -> void:
+	await _start()
+	await _launch()
+	assert_str(_main.music.current).is_equal("entry")
+	var at_impact: Array[String] = []
+	var record := func(id: StringName, _at: Vector2, _dir: Vector2) -> void:
+		if id == &"hull_impact":
+			at_impact.append(_main.music.current)
+	CueBus.cue.connect(record)
+	await _ticks(60)
+	CueBus.cue.disconnect(record)
+	assert_array(at_impact).is_equal(["raid"])
+	assert_float(_main.music._player.volume_db).is_equal(GameData.music().volumes["raid"])
+	assert_str(_main.music.current).is_equal("raid")
