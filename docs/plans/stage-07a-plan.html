@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage 7a plan: the cannon and the offer</title>
+<meta name="claude:search" content="Plan for Stage 7a: the launch cannon (a keyhole onto a field of space, hold to launch), the LAUNCH panel with ENTER SHIP and REROLL, the hulk offer on real-time clocks, and a generated big hulk as a 2-hour event. Includes a playable cannon mockup and five calls.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: build plan in the house style of the stage plans.
+   IDEA: Stage 7a replaces the hulk cards with the launch cannon and puts the offer on clocks.
+   PICTURE: a playable keyhole mockup of the cannon.
+   COLOUR and TYPE: as the other plans. */
+:root{color-scheme:light dark;--bg:light-dark(#f2f1ec,#141519);--panel:light-dark(#ffffff,#1c1e24);--ink:light-dark(#17181c,#ebe7de);--mute:light-dark(#585a62,#a29e95);--line:light-dark(#d8d6ce,#30333c);--rec:light-dark(#08775d,#35d6a9);--ask:light-dark(#b3124f,#ff6b9a);--soft:light-dark(#e8e7e1,#22252c)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Saira Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:10px}h3{font-size:20px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:74ch}
+ul{margin:0 0 12px;padding-left:20px;max-width:74ch}li{margin-bottom:4px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1100px;margin:0 auto}
+.hero{background:#101116;color:#ebe7de}
+.hero .lede{font-size:18px;max-width:72ch;color:#cfcac0;margin-top:12px}.hero .lede b{color:#fff}
+.small{font-size:13px;color:var(--mute)}.hero .small{color:#a29e95}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px);display:flex;gap:6px 18px;flex-wrap:wrap;font-size:15px}
+.nav a{color:var(--ink);text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}
+.nav a:hover,.nav a:focus-visible{border-color:var(--rec)}
+@media(max-width:900px){.nav{position:static}}
+code{font:500 14px "IBM Plex Mono",monospace}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+.dec{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px;margin:0 0 14px}
+.dec legend{padding:0 4px;font-weight:600}.dec .why{color:var(--mute);font-size:15px}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opt{position:relative;display:block;border:1px solid var(--line);border-radius:6px;padding:12px 12px 12px 40px;cursor:pointer;min-height:44px;background:var(--bg)}
+.opt input{position:absolute;left:13px;top:15px;width:18px;height:18px;accent-color:var(--rec)}
+.opt:has(input:checked){border-color:var(--rec);box-shadow:inset 0 0 0 1px var(--rec)}
+.opt b{display:block}.opt span{font-size:14px;color:var(--mute)}
+.note{display:block;width:100%;margin-top:8px;font:14px "IBM Plex Sans",sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+button{font:600 15px "IBM Plex Sans",sans-serif;min-height:40px;padding:0 16px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.big{border-color:var(--rec);background:var(--rec);color:var(--bg)}
+pre.ans{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px;white-space:pre-wrap;font-size:13px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--line);max-width:none}
+.steps li::before{counter-increment:s;content:counter(s);font:700 26px "Saira Condensed",sans-serif;color:var(--mute);grid-row:span 3}
+.steps .meta{font-size:14px;color:var(--mute)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}
+.mock{position:relative;max-width:960px;margin:0 auto}
+.mock canvas{display:block;width:100%;aspect-ratio:16/9;background:#05060a;border:1px solid var(--line);border-radius:6px;cursor:none;image-rendering:pixelated}
+.mock .hint{font-size:14px;color:var(--mute);margin-top:8px}
+</style>
+</head>
+<body>
+<header class="band hero"><div class="wrap">
+<p class="small">Stage 7a plan · 2026-12-13 · Draft 44 · branch <code>stage/07-map-and-tiles</code></p>
+<h1>The cannon and the offer</h1>
+<p class="lede">LAUNCH stops being three cards. It opens a panel: <b>ENTER SHIP</b> takes you into the cannon, <b>REROLL</b> buys a new set of small hulks, and a countdown shows when they change anyway. In the cannon you look through a keyhole onto a big field of space, find the hulks, read them, and <b>hold for two seconds to fire</b>. The offer runs on real-time clocks: small hulks every 30 minutes, a big all-biome hulk every 2 hours.</p>
+<p class="lede">I need five calls from you (below), then I build in the order shown. Tile sets are 7b; I'll have the tile picking page ready for you while this is built.</p>
+</div></header>
+
+<nav class="nav"><a href="#try">Try the cannon</a><a href="#flow">What you'll see</a><a href="#calls">Your calls</a><a href="#mine">My calls</a><a href="#steps">Build order</a><a href="#cues">Cues and art</a><a href="#exit">Exit and tests</a></nav>
+
+<section class="band" id="try"><div class="wrap">
+<h2>Try the cannon</h2>
+<p>A rough mockup of how I read your answers: the mouse aims the cannon, the reticle stays in the middle of the keyhole, arrows point to hulks out of view, hovering shows the readout, and holding the left button locks onto the hulk and fills the ring. Esc resets. Click the picture first so it takes the mouse.</p>
+<div class="mock"><canvas id="cannon" width="960" height="540" tabindex="0" aria-label="Interactive mockup of the launch cannon"></canvas>
+<p class="hint">Mouse: aim. Hold left button on a hulk: launch. Let go early: the ring empties. Esc: release the mouse. This is a sketch of the feel, not the art.</p></div>
+</div></section>
+
+<section class="band" id="flow" style="background:var(--soft)"><div class="wrap">
+<h2>What you'll see</h2>
+<div class="cols">
+<div class="card"><h3>1. The LAUNCH panel</h3><p>On the mothership's LAUNCH tab: <b>ENTER SHIP</b>, <b>REROLL</b> with its price in bits (greyed out if you're short), "New hulks in 23:41" and "Event hulk leaves in 1:12:05". Plain for now; you said the look comes later.</p></div>
+<div class="card"><h3>2. Into the cannon</h3><p>ENTER SHIP pushes the camera in on the mothership screen and fades to the cannon, as close to "walking up to the cannon" as the current screens allow. The mouse is captured: moving it swings the cannon.</p></div>
+<div class="card"><h3>3. Scan and read</h3><p>The big hulk sits in the middle of the field, the three small ones scattered round it. Each picture is in its biomes' colours at a random angle. Quest hulks carry a marker. Reticle on a hulk: the readout shows name, biomes, size, difficulty, best loot and the quest marker.</p></div>
+<div class="card"><h3>4. Hold to fire</h3><p>Hold the left button: the aim snaps to the hulk's centre, the ring fills over 2 s, the camera zooms a little and shakes harder. Let go and it all resets. At 2 s the cannon fires: flash, and the entry starts as it does today. Esc at any time goes back to the mothership.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="calls"><div class="wrap">
+<h2>Your calls</h2>
+<p>Pick one in each; my recommendation is first. Add a note if none fits. Then press <b>Copy answers</b> at the bottom and paste it to me.</p>
+<form id="calls-form">
+<fieldset class="dec" data-q="C1. A small hulk after you raid it"><legend>C1. A small hulk after you raid it</legend>
+<p class="why">Today each raid uses up the offer. With clocks, does the hulk you just raided stay?</p>
+<div class="opts">
+<label class="opt"><input type="radio" name="c1" value="Stays on offer; each launch builds a new part of it (new level)"><b>It stays; each launch is a new part of it</b><span>Fits "procgen levels always reset". The offer only changes by clock or reroll, so the clock means something.</span></label>
+<label class="opt"><input type="radio" name="c1" value="Used up; replaced at once by a fresh small hulk"><b>Used up, and replaced at once</b><span>Always three fresh hulks, but the 30-minute clock barely matters.</span></label>
+<label class="opt"><input type="radio" name="c1" value="Used up; its spot stays empty until the clock or a reroll"><b>Used up, and left empty until the clock</b><span>Pressure to reroll, but you can run out of easy hulks.</span></label>
+</div><input class="note" name="c1note" placeholder="Note (optional)"></fieldset>
+
+<fieldset class="dec" data-q="C2. Big hulk size"><legend>C2. Big hulk size</legend>
+<p class="why">Small hulks are 5-8 by 4-6 rooms. The big one holds all three biomes.</p>
+<div class="opts">
+<label class="opt"><input type="radio" name="c2" value="10 by 7 rooms"><b>10 by 7 rooms</b><span>About 1.5 times the biggest small hulk; room for three biome zones that each feel like a place.</span></label>
+<label class="opt"><input type="radio" name="c2" value="12 by 8 rooms"><b>12 by 8 rooms</b><span>Twice the biggest small hulk; you won't see all of it in 4 minutes.</span></label>
+<label class="opt"><input type="radio" name="c2" value="9 by 6 rooms"><b>9 by 6 rooms</b><span>Only a little bigger; "big" in name more than feel.</span></label>
+</div><input class="note" name="c2note" placeholder="Note (optional)"></fieldset>
+
+<fieldset class="dec" data-q="C3. Big hulk air"><legend>C3. Big hulk air</legend>
+<p class="why">Oxygen is 4:00 everywhere today, and nests give 20 s back.</p>
+<div class="opts">
+<label class="opt"><input type="radio" name="c3" value="5:00 on the big hulk (data)"><b>5:00 on the big hulk</b><span>A bit more room to reach the far biome and its pods.</span></label>
+<label class="opt"><input type="radio" name="c3" value="4:00 like the rest"><b>4:00 like the rest</b><span>The size is the challenge; you won't see it all.</span></label>
+<label class="opt"><input type="radio" name="c3" value="Scaled by room count on every hulk"><b>Scaled by room count, every hulk</b><span>Small hulks get a little less or more too. Changes balance everywhere.</span></label>
+</div><input class="note" name="c3note" placeholder="Note (optional)"></fieldset>
+
+<fieldset class="dec" data-q="C4. Reroll price"><legend>C4. Reroll price</legend>
+<p class="why">Flat, in bits, kept in data so it's easy to change after the playtest.</p>
+<div class="opts">
+<label class="opt"><input type="radio" name="c4" value="100 bits"><b>100 bits</b><span>Less than a good run brings home; a real choice early on, trivial later (rituals replace it).</span></label>
+<label class="opt"><input type="radio" name="c4" value="50 bits"><b>50 bits</b><span>Almost free; you'll reroll until you like it.</span></label>
+<label class="opt"><input type="radio" name="c4" value="250 bits"><b>250 bits</b><span>Costs about a run's bits; you'll mostly wait for the clock.</span></label>
+</div><input class="note" name="c4note" placeholder="Note (optional)"></fieldset>
+
+<fieldset class="dec" data-q="C5. How the mouse aims"><legend>C5. How the mouse aims</legend>
+<p class="why">Your keyhole answer fits either; the mockup above shows the first.</p>
+<div class="opts">
+<label class="opt"><input type="radio" name="c5" value="Captured mouse swings the cannon; reticle fixed in the centre"><b>Moving the mouse swings the cannon; reticle stays in the centre</b><span>Feels like a turret. The view is the keyhole. No cursor on screen.</span></label>
+<label class="opt"><input type="radio" name="c5" value="Free cursor is the reticle; view pans when it nears the edge"><b>The cursor is the reticle; the view pans near the edge</b><span>Feels like a strategy map. Easier to point at a hulk already in view.</span></label>
+</div><input class="note" name="c5note" placeholder="Note (optional)"></fieldset>
+<p><button type="button" class="big" id="copy">Copy answers</button></p>
+<pre class="ans" id="out" hidden></pre>
+</form>
+</div></section>
+
+<section class="band" id="mine" style="background:var(--soft)"><div class="wrap">
+<h2>My calls (technical, already decided)</h2>
+<ul>
+<li><b>No level is generated on the mothership.</b> The cards built a level per hulk to draw their maps; the cannon needs no map, and the quest marker comes from the hulk's biomes and your accepted quests. That removes a pause of up to a quarter of a second each time the mothership opens.</li>
+<li><b>The big hulk is built on a background thread while the entry plays.</b> Building takes about 90 ms at the small maximum (8 by 6) and will take more at the big size; the entry's 20 seconds hide it. The raid waits for it only if the entry is skipped. A new perf probe times the big build (budget 250 ms off the main thread) and the raid on it.</li>
+<li><b>Clocks are stored as real dates in the save:</b> when the current small offer and big event started, and how many rerolls you've bought. An offer is worked out from those, so the same save gives the same hulks. If the PC clock goes backwards, the offer stays as it is rather than changing.</li>
+<li><b>The offer you see when you enter the cannon is the one you can launch at,</b> even if a clock rolls over while you're in there (your answer 7).</li>
+<li><b>The guarantee</b> (an Easy or Medium and an Extreme or Good Luck! among all four) is applied when an offer is rolled, with a seed sweep test.</li>
+<li><b>Saves from before 7a won't load,</b> and you'll need a new game (as agreed for the core loop stage).</li>
+</ul>
+</div></section>
+
+<section class="band" id="steps"><div class="wrap">
+<h2>Build order</h2>
+<ol class="steps">
+<li><b>Offer rules (pure).</b><span>A <code>HulkOffer</code> class: three small hulks from the 30-minute window and the reroll count, the big hulk from the 2-hour window, the guarantee, the quest marker. Numbers in <code>data/offer.json</code> (window lengths, reroll price, big hulk size and air).</span><span class="meta">Tests: same clock and rerolls give the same offer; a reroll changes only the small hulks; the big hulk survives rerolls; windows roll over at 30 min and 2 h; clock going backwards keeps the offer; guarantee across a seed sweep; every biome covered; quest marker only on hulks with an accepted quest's biome.</span></li>
+<li><b>Save and Session.</b><span>The clocks and reroll count in the save; Session asks <code>HulkOffer</code> for what's on offer now.</span><span class="meta">Tests: round trip; a reroll is autosaved and charged once; not enough bits refuses.</span></li>
+<li><b>The big hulk.</b><span>Generated with every implemented biome at the size from C2, on a background thread during the entry; air from C3.</span><span class="meta">Tests: same seed same level on the thread as off it; all biomes present; solvable across a seed sweep at the big size. Probes: big build time; raid frame budget on the big level.</span></li>
+<li><b>The LAUNCH panel.</b><span>ENTER SHIP, REROLL with price, both countdowns; replaces the cards.</span><span class="meta">Tests: countdown text; REROLL greyed when short of bits; reroll plays its cue and changes the small hulks. Screenshots.</span></li>
+<li><b>The cannon scene.</b><span>The field, the keyhole camera, edge arrows, the readout, hold to fire with lock, ring, zoom and shake, Esc back. Aim as C5.</span><span class="meta">e2e: mothership to cannon to entry by input actions; letting go resets the ring; Esc returns; aim locks while holding. Screenshots of the field, the readout and mid-charge.</span></li>
+<li><b>The way in.</b><span>The push-in from the mothership and the fire flash into the entry.</span><span class="meta">e2e: the full LAUNCH to raid flow still passes.</span></li>
+<li><b>Cues, art, bibles, docs.</b><span>The placeholders and sounds below, manifest rows, art and audio bible entries, DESIGN and NEXT updated; full suite, probes and screenshots; a Windows build for the playtest.</span><span class="meta">Tests: each cue fires.</span></li>
+</ol>
+</div></section>
+
+<section class="band" id="cues" style="background:var(--soft)"><div class="wrap">
+<h2>Cues and art (placeholders, made in <code>tools/</code>)</h2>
+<table>
+<tr><th>What</th><th>Cue or asset</th><th>Notes</th></tr>
+<tr><td>Hulk pictures</td><td><code>art_cannon_hulk_*</code></td><td>A hull silhouette per biome mix, patches in each biome's colours; drawn at a random angle. Big hulk larger.</td></tr>
+<tr><td>Reticle, ring, edge arrows, quest marker</td><td><code>ui_cannon_reticle</code>, <code>ui_cannon_ring</code>, <code>ui_cannon_arrow</code>, <code>ui_quest_marker</code></td><td>In-house by rule (HUD and UI).</td></tr>
+<tr><td>Starfield</td><td><code>art_cannon_stars</code></td><td>Generated layers with slight parallax.</td></tr>
+<tr><td>Reticle over a hulk</td><td><code>cannon_hover</code></td><td>A short tick.</td></tr>
+<tr><td>Holding</td><td><code>cannon_charge</code></td><td>A rising whine over 2 s, cut when you let go.</td></tr>
+<tr><td>Let go early</td><td><code>cannon_release</code></td><td>A falling sigh.</td></tr>
+<tr><td>Fire</td><td><code>cannon_fire</code></td><td>The boom before the flash (may reuse <code>ship_launch</code>).</td></tr>
+<tr><td>Reroll</td><td><code>offer_reroll</code></td><td>Cash register and static.</td></tr>
+<tr><td>Into the cannon, back out</td><td><code>cannon_enter</code>, <code>cannon_exit</code></td><td>Heavy mechanical clunks.</td></tr>
+</table>
+</div></section>
+
+<section class="band" id="exit"><div class="wrap">
+<h2>Exit criteria</h2>
+<ul>
+<li>Mothership to LAUNCH panel to cannon to entry to raid works with the mouse, and Esc backs out.</li>
+<li>Clocks and rerolls survive save and reload; the big hulk lasts 2 hours and never rerolls; the guarantee holds across a seed sweep.</li>
+<li>The big hulk builds within budget off the main thread, and the raid on it meets the frame budget.</li>
+<li>Every new cue has a test; lint, the full suite, perf probes and screenshots pass; a Windows build for your playtest.</li>
+</ul>
+</div></section>
+
+<script>
+// Copy answers
+document.getElementById("copy").addEventListener("click", async () => {
+  const form = document.getElementById("calls-form");
+  const lines = ["Stage 7a calls", ""];
+  form.querySelectorAll("fieldset").forEach((f, i) => {
+    const n = "c" + (i + 1);
+    const pick = form.querySelector(`input[name=${n}]:checked`);
+    const note = form.querySelector(`input[name=${n}note]`).value.trim();
+    lines.push(`${f.dataset.q}: ${pick ? pick.value : "(no pick)"}${note ? " | Note: " + note : ""}`);
+  });
+  const text = lines.join("\n");
+  const out = document.getElementById("out");
+  out.textContent = text; out.hidden = false;
+  try { await navigator.clipboard.writeText(text); } catch {}
+});
+
+// Cannon mockup
+(() => {
+  const cv = document.getElementById("cannon");
+  const g = cv.getContext("2d");
+  const W = 960, H = 540, FIELD = 1500, HOLD = 2.0;
+  let rand = 7;
+  const rnd = () => (rand = (rand * 16807) % 2147483647) / 2147483647;
+  const stars = Array.from({length: 900}, () => {
+    const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * FIELD * 1.1;
+    return {x: Math.cos(a) * r, y: Math.sin(a) * r, b: 0.3 + rnd() * 0.7, s: rnd() < 0.1 ? 2 : 1};
+  });
+  const COL = {Industrial: "#b8b2a4", Science: "#9fd4ff", Flesh: "#d0607a"};
+  const hulks = [
+    {name: "Long Vigil", biomes: ["Industrial", "Science", "Flesh"], size: "10 x 7 rooms (event, 1:12:05 left)", diff: "Hard", loot: "Epic", quest: true, x: 0, y: 0, r: 110, big: true},
+    {name: "Ninth Lantern", biomes: ["Industrial", "Science"], size: "6 x 5 rooms", diff: "Easy", loot: "Rare", quest: true, x: -820, y: -420, r: 55},
+    {name: "Quiet Meridian", biomes: ["Flesh", "Science"], size: "8 x 6 rooms", diff: "Extreme", loot: "Prismatic", quest: false, x: 760, y: 520, r: 62},
+    {name: "Brine Regent", biomes: ["Flesh", "Industrial", "Science"], size: "5 x 4 rooms", diff: "Medium", loot: "Epic", quest: false, x: 620, y: -700, r: 48}
+  ];
+  hulks.forEach(h => {
+    h.rot = rnd() * Math.PI * 2;
+    h.parts = Array.from({length: 9}, (_, i) => ({dx: (rnd() - 0.5) * 1.6, dy: (rnd() - 0.5) * 0.7, w: 0.3 + rnd() * 0.5, h: 0.15 + rnd() * 0.25, c: COL[h.biomes[i % h.biomes.length]]}));
+  });
+  let aim = {x: -300, y: 200}, locked = null, holding = false, charge = 0, fired = 0, captured = false;
+  cv.addEventListener("click", () => { if (!captured) cv.requestPointerLock?.(); });
+  document.addEventListener("pointerlockchange", () => { captured = document.pointerLockElement === cv; if (!captured) { holding = false; locked = null; } });
+  cv.addEventListener("mousemove", e => {
+    if (!captured || locked) return;
+    aim.x += e.movementX * 1.2; aim.y += e.movementY * 1.2;
+    const d = Math.hypot(aim.x, aim.y);
+    if (d > FIELD) { aim.x *= FIELD / d; aim.y *= FIELD / d; }
+  });
+  const hover = () => hulks.find(h => Math.hypot(h.x - aim.x, h.y - aim.y) < h.r);
+  cv.addEventListener("mousedown", e => { if (captured && e.button === 0) { holding = true; locked = hover() || null; } });
+  window.addEventListener("mouseup", e => { if (e.button === 0) { holding = false; locked = null; } });
+  function drawHulk(h, sx, sy) {
+    g.save(); g.translate(sx, sy); g.rotate(h.rot);
+    g.fillStyle = "#3a3d46"; g.beginPath(); g.ellipse(0, 0, h.r, h.r * 0.42, 0, 0, Math.PI * 2); g.fill();
+    h.parts.forEach(p => { g.fillStyle = p.c; g.fillRect(p.dx * h.r - p.w * h.r / 2, p.dy * h.r - p.h * h.r / 2, p.w * h.r, p.h * h.r); });
+    g.fillStyle = "#1b1d23"; g.fillRect(-h.r * 0.9, -2, h.r * 1.8, 4);
+    g.restore();
+    if (h.quest) { g.fillStyle = "#ffd23f"; g.beginPath(); g.moveTo(sx, sy - h.r * 0.6 - 18); g.lineTo(sx + 8, sy - h.r * 0.6 - 4); g.lineTo(sx - 8, sy - h.r * 0.6 - 4); g.fill(); }
+  }
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (holding && locked) {
+      aim.x += (locked.x - aim.x) * Math.min(1, dt * 12); aim.y += (locked.y - aim.y) * Math.min(1, dt * 12);
+      charge = Math.min(HOLD, charge + dt);
+      if (charge >= HOLD) { fired = 0.6; charge = 0; holding = false; locked = null; }
+    } else charge = 0;
+    const k = charge / HOLD, zoom = 1 + 0.12 * k, shake = 6 * k * k;
+    const cx = aim.x + (rnd() - 0.5) * shake, cy = aim.y + (rnd() - 0.5) * shake;
+    g.fillStyle = "#05060a"; g.fillRect(0, 0, W, H);
+    g.save(); g.translate(W / 2, H / 2); g.scale(zoom, zoom);
+    stars.forEach(s => { const x = s.x - cx * 0.9, y = s.y - cy * 0.9; if (Math.abs(x) < 560 && Math.abs(y) < 320) { g.fillStyle = `rgba(230,230,255,${s.b})`; g.fillRect(x | 0, y | 0, s.s, s.s); } });
+    g.strokeStyle = "rgba(53,214,169,.25)"; g.lineWidth = 2; g.beginPath(); g.arc(-cx, -cy, FIELD, 0, Math.PI * 2); g.stroke();
+    hulks.forEach(h => drawHulk(h, h.x - cx, h.y - cy));
+    g.restore();
+    // keyhole mask
+    g.save(); g.fillStyle = "rgba(0,0,0,.82)"; g.beginPath(); g.rect(0, 0, W, H); g.arc(W / 2, H / 2, 250, 0, Math.PI * 2, true); g.fill("evenodd"); g.restore();
+    g.strokeStyle = "#30333c"; g.lineWidth = 6; g.beginPath(); g.arc(W / 2, H / 2, 252, 0, Math.PI * 2); g.stroke();
+    // edge arrows
+    hulks.forEach(h => {
+      const dx = h.x - aim.x, dy = h.y - aim.y, d = Math.hypot(dx, dy);
+      if (d < 250 - h.r * 0.5) return;
+      const a = Math.atan2(dy, dx), ax = W / 2 + Math.cos(a) * 232, ay = H / 2 + Math.sin(a) * 232;
+      g.save(); g.translate(ax, ay); g.rotate(a); g.fillStyle = h.big ? "#35d6a9" : "#ebe7de";
+      g.beginPath(); g.moveTo(12, 0); g.lineTo(-6, -8); g.lineTo(-6, 8); g.fill(); g.restore();
+    });
+    // reticle and ring
+    const h = hover();
+    g.strokeStyle = h ? "#35d6a9" : "#ebe7de"; g.lineWidth = 2;
+    g.beginPath(); g.arc(W / 2, H / 2, 22, 0, Math.PI * 2); g.stroke();
+    [[0, -1], [0, 1], [-1, 0], [1, 0]].forEach(([x, y]) => { g.beginPath(); g.moveTo(W / 2 + x * 10, H / 2 + y * 10); g.lineTo(W / 2 + x * 30, H / 2 + y * 30); g.stroke(); });
+    if (k > 0) { g.strokeStyle = "#ffd23f"; g.lineWidth = 5; g.beginPath(); g.arc(W / 2, H / 2, 38, -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2); g.stroke(); }
+    // readout
+    if (h) {
+      const x = W - 300, y = 40;
+      g.fillStyle = "rgba(18,20,26,.94)"; g.fillRect(x, y, 270, 150); g.strokeStyle = "#ebe7de"; g.lineWidth = 2; g.strokeRect(x, y, 270, 150);
+      g.fillStyle = "#ebe7de"; g.font = "700 24px 'Saira Condensed', sans-serif"; g.fillText(h.name.toUpperCase() + (h.quest ? "  ▲" : ""), x + 14, y + 32);
+      g.font = "500 14px 'IBM Plex Mono', monospace"; g.fillStyle = "#cfcac0";
+      [h.biomes.join(", "), h.size, "Difficulty: " + h.diff, "Best loot: " + h.loot, h.quest ? "Quest item here" : ""].forEach((t, i) => g.fillText(t, x + 14, y + 58 + i * 19));
+    }
+    if (!captured) { g.fillStyle = "rgba(0,0,0,.6)"; g.fillRect(0, 0, W, H); g.fillStyle = "#ebe7de"; g.font = "700 30px 'Saira Condensed', sans-serif"; g.textAlign = "center"; g.fillText("CLICK TO TAKE THE CANNON", W / 2, H / 2); g.textAlign = "left"; }
+    if (fired > 0) { fired -= dt; g.fillStyle = `rgba(255,250,230,${Math.max(0, fired / 0.6)})`; g.fillRect(0, 0, W, H); }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
