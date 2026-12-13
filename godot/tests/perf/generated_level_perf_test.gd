@@ -48,14 +48,12 @@ func test_raid_on_the_biggest_generated_level_within_frame_budget() -> void:
 	var runner: GdUnitSceneRunner = scene_runner(_make_game())
 	await _warm_up(runner)
 	_level.profiler.enabled = true
-	var sim_ms := PackedFloat32Array()
-	var cpu_ms := PackedFloat32Array()
+	var budget := FrameBudget.new()
 	var enemies: int = 0
 	for frame: int in MEASURE_FRAMES:
 		_steer(frame)
 		await get_tree().process_frame
-		sim_ms.append(_level.frame_sim_usec / 1000.0)
-		cpu_ms.append((_level.frame_sim_usec + _level.view_usec) / 1000.0)
+		budget.record(_level.frame_tick_usecs, _level.view_usec)
 		enemies += _level.swarm.count
 	_release_inputs()
 	print(
@@ -64,15 +62,18 @@ func test_raid_on_the_biggest_generated_level_within_frame_budget() -> void:
 	)
 	for line: String in _level.profiler.report_lines():
 		print(line)
-	var sim_p95: float = _percentile(sim_ms, 0.95)
-	var cpu_p95: float = _percentile(cpu_ms, 0.95)
-	print(
-		"PERF generated_level_300_mixed enemies_avg=%d sim_ms_p95=%.2f budget=%.1f game_cpu_ms_p95=%.2f budget=%.1f"
-		% [enemies / MEASURE_FRAMES, sim_p95, BUDGET_SIM_P95_MS, cpu_p95, BUDGET_CPU_P95_MS]
+	print("PERF generated_level_300_mixed enemies_avg=%d" % [enemies / MEASURE_FRAMES])
+	var lines: PackedStringArray = budget.report(
+		"generated_level_300_mixed",
+		BUDGET_SIM_P95_MS,
+		BUDGET_CPU_P95_MS,
 	)
+	for line: String in lines:
+		print(line)
 	assert_int(enemies / MEASURE_FRAMES).is_greater_equal(ENEMIES - 40)
-	assert_float(sim_p95).is_less_equal(BUDGET_SIM_P95_MS)
-	assert_float(cpu_p95).is_less_equal(BUDGET_CPU_P95_MS)
+	assert_float(budget.sim_p95()).is_less_equal(BUDGET_SIM_P95_MS)
+	assert_float(budget.cpu_p95()).is_less_equal(BUDGET_CPU_P95_MS)
+	assert_float(budget.multi_tick_share()).is_less_equal(FrameBudget.MAX_MULTI_TICK_SHARE)
 
 
 func _make_game() -> Node:

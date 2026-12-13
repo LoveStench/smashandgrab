@@ -2,6 +2,10 @@
 
 Written 2026-12-12, after the Draft 40 rework and Draft 41 (difficulty). Everything from `fix/stage-06-second-playtest` (Drafts 36 to 41) is merged to `main` and pushed. Tags `stage-05` and `stage-06` wait for your word.
 
+## Update 2026-12-13 (Draft 42, branch `fix/stage-06-third-playtest`, not merged)
+
+Pods are only on exterior walls, and nothing spawns within 480 px of a pod. Lint and all 1812 unit and e2e tests pass. The frame probes now judge the sim per physics tick and fail on too many catch-up frames (`docs/performance.md`); the Good Luck! horde sits at the sim budget. Next: plan Stage 7 (map), with the hulk offer and the ritual idea (DESIGN §5, [OPEN]).
+
 ## Checked
 
 Ready to playtest with F5. Data lint and the full unit and end-to-end suite pass (2026-12-12). Of the 12 performance probes, the ground loot stress probe is just over budget (about 8.3 of 8 ms), the same before and after Draft 41 (`docs/performance.md`). `build/windows/Game.exe` is still the old game.

@@ -479,3 +479,27 @@ func test_gen_lockers_never_touch_another_locker() -> void:
 					% [Vector2i(x, y), 800 + k]) \
 							.is_not_equal("L")
 	assert_int(lockers).is_greater(0)
+
+
+## Draft 42 (owner): pods sit only on exterior walls, so no room lies behind
+## the wall the pod is set into.
+func test_gen_sweep_pods_are_on_the_hull() -> void:
+	var failed := PackedStringArray()
+	for k: int in 100:
+		var level: GeneratedLevel = LevelGenerator.generate(_content, _sweep_hulk(k))
+		for pod: Vector2i in level.pods:
+			var way_in: String = level.graph.walked_dirs(pod)[0]
+			var behind: Vector2i = pod + SlotGraph.DIRS[SlotGraph.OPPOSITE[way_in]]
+			if level.graph.has(behind):
+				failed.append("hulk %d pod %s has room %s behind it" % [k, pod, behind])
+	assert_array(Array(failed)).override_failure_message("\n".join(failed)).is_empty()
+
+
+func test_gen_sweep_every_level_has_its_pods() -> void:
+	var failed := PackedStringArray()
+	for k: int in 100:
+		var level: GeneratedLevel = LevelGenerator.generate(_content, _sweep_hulk(k))
+		var wanted: int = _content.gen.pods_for(level.room_count())
+		if level.pods.size() < wanted:
+			failed.append("hulk %d: %d of %d pods" % [k, level.pods.size(), wanted])
+	assert_array(Array(failed)).override_failure_message("\n".join(failed)).is_empty()

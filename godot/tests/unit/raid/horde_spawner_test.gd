@@ -69,3 +69,40 @@ func test_stream_does_not_advance_the_horde_ramp() -> void:
 	var spawner := HordeSpawner.new(_def(), 1)
 	spawner.stream(30.0, 50.0, 1.0)
 	assert_float(spawner.elapsed).is_equal(0.0)
+
+
+func test_pick_cell_near_a_pod_is_never_chosen() -> void:
+	var grid: RoomGrid = TestDefs.open_grid(60, 40)
+	var field := FlowField.new(grid, false, Vector2i(40, 30))
+	field.build(Vector2i(30, 20))
+	var pod := Vector2(5 * 32.0, 5 * 32.0)
+	var def: RaidDef = _def()
+	def.pod_no_spawn_radius = 320.0
+	var horde := HordeSpawner.new(def, 3)
+	var pods: Array[Vector2] = [pod]
+	for k: int in 60:
+		var at: Vector2 = horde.pick_cell(grid, field, Rect2i(20, 15, 20, 10), pods)
+		if at != Vector2.INF:
+			assert_float(at.distance_to(pod)).is_greater_equal(320.0)
+
+
+func test_pick_cell_with_zero_pod_radius_ignores_pods() -> void:
+	var grid: RoomGrid = TestDefs.open_grid(10, 10)
+	var field := FlowField.new(grid)
+	field.build(Vector2i(5, 5))
+	var def: RaidDef = _def()
+	def.pod_no_spawn_radius = 0.0
+	var pods: Array[Vector2] = [Vector2(48, 48)]
+	var at: Vector2 = HordeSpawner.new(def, 1).pick_cell(grid, field, Rect2i(5, 5, 1, 1), pods)
+	assert_bool(at == Vector2.INF).is_false()
+
+
+func test_pick_cell_with_every_cell_near_a_pod_returns_inf() -> void:
+	var grid: RoomGrid = TestDefs.open_grid(10, 10)
+	var field := FlowField.new(grid)
+	field.build(Vector2i(5, 5))
+	var def: RaidDef = _def()
+	def.pod_no_spawn_radius = 2048.0
+	var pods: Array[Vector2] = [Vector2(160, 160)]
+	var at: Vector2 = HordeSpawner.new(def, 1).pick_cell(grid, field, Rect2i(5, 5, 1, 1), pods)
+	assert_bool(at == Vector2.INF).is_true()

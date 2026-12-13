@@ -46,8 +46,7 @@ func test_ground_loot_at_cap_with_300_enemies_within_frame_budget() -> void:
 	var runner: GdUnitSceneRunner = scene_runner(_make_game())
 	await _warm_up(runner)
 	_level.profiler.enabled = true
-	var sim_ms := PackedFloat32Array()
-	var cpu_ms := PackedFloat32Array()
+	var budget := FrameBudget.new()
 	var loot_ms := PackedFloat32Array()
 	var step_ms := PackedFloat32Array()
 	var grain_ms := PackedFloat32Array()
@@ -60,8 +59,7 @@ func test_ground_loot_at_cap_with_300_enemies_within_frame_budget() -> void:
 		_refill_grains(GRAIN_REFILL_PER_FRAME, true)
 		await get_tree().process_frame
 		var grains_usec: int = _level.loot.ground.grain_usec + layer.grain_view_usec
-		sim_ms.append(_level.frame_sim_usec / 1000.0)
-		cpu_ms.append((_level.frame_sim_usec + _level.view_usec) / 1000.0)
+		budget.record(_level.frame_tick_usecs, _level.view_usec)
 		step_ms.append((_level.loot_sim_usec - _level.loot.ground.grain_usec) / 1000.0)
 		loot_ms.append((_level.loot_sim_usec + _level.loot_view_usec - grains_usec) / 1000.0)
 		grain_ms.append(grains_usec / 1000.0)
@@ -71,16 +69,9 @@ func test_ground_loot_at_cap_with_300_enemies_within_frame_budget() -> void:
 	print("PERF ground_loot_cap machine=%s" % SectionProfiler.machine())
 	for line: String in _level.profiler.report_lines():
 		print(line)
-	var sim_p95: float = _percentile(sim_ms, 0.95)
-	var cpu_p95: float = _percentile(cpu_ms, 0.95)
-	print(
-		"PERF ground_loot_cap pieces_avg=%d sim_ms_avg=%.2f sim_ms_p95=%.2f budget=%.1f"
-		% [pieces / MEASURE_FRAMES, _mean(sim_ms), sim_p95, BUDGET_SIM_P95_MS]
-	)
-	print(
-		"PERF ground_loot_cap game_cpu_ms_avg=%.2f game_cpu_ms_p95=%.2f budget=%.1f"
-		% [_mean(cpu_ms), cpu_p95, BUDGET_CPU_P95_MS]
-	)
+	print("PERF ground_loot_cap pieces_avg=%d" % [pieces / MEASURE_FRAMES])
+	for line: String in budget.report("ground_loot_cap", BUDGET_SIM_P95_MS, BUDGET_CPU_P95_MS):
+		print(line)
 	var loot_p95: float = _percentile(loot_ms, 0.95)
 	print(
 		"PERF ground_loot_cap loot_ms_avg=%.3f loot_ms_p95=%.3f (step_avg=%.3f) budget=%.1f"
@@ -95,8 +86,9 @@ func test_ground_loot_at_cap_with_300_enemies_within_frame_budget() -> void:
 	assert_float(grain_p95).is_less_equal(BUDGET_GRAINS_P95_MS)
 	assert_int(pixels / MEASURE_FRAMES).is_greater_equal(_level.loot.rules.grain_cap - 100)
 	assert_int(pieces / MEASURE_FRAMES).is_greater_equal(_level.loot.rules.ground_cap - 60)
-	assert_float(sim_p95).is_less_equal(BUDGET_SIM_P95_MS)
-	assert_float(cpu_p95).is_less_equal(BUDGET_CPU_P95_MS)
+	assert_float(budget.sim_p95()).is_less_equal(BUDGET_SIM_P95_MS)
+	assert_float(budget.cpu_p95()).is_less_equal(BUDGET_CPU_P95_MS)
+	assert_float(budget.multi_tick_share()).is_less_equal(FrameBudget.MAX_MULTI_TICK_SHARE)
 
 
 ## Adds bit pixels scattered round the player.

@@ -75,6 +75,8 @@ var feel: FeelDef
 var gore: GoreSim
 var sim_usec: int = 0 ## Last physics tick's simulation time.
 var frame_sim_usec: int = 0 ## Simulation time of every tick in the last frame.
+## The time of each physics tick in the last frame (the frame probes judge per tick).
+var frame_tick_usecs := PackedInt32Array()
 var view_usec: int = 0 ## Last frame's time syncing views to the simulation.
 
 var _rng := RandomNumberGenerator.new()
@@ -82,6 +84,7 @@ var _spawn_points: Array[Vector2] = []
 var _player_start := Vector2.ZERO
 var _reset_timer: float = 0.0
 var _sim_accum_usec: int = 0
+var _tick_usecs := PackedInt32Array()
 var _hitstop := Hitstop.new()
 
 @onready var player: RaidPlayer = $Player
@@ -144,6 +147,7 @@ func _physics_process(delta: float) -> void:
 		_top_up(SPAWNS_PER_TICK)
 	sim_usec = Time.get_ticks_usec() - start
 	_sim_accum_usec += sim_usec
+	_tick_usecs.append(sim_usec)
 
 
 func _process(delta: float) -> void:
@@ -154,6 +158,8 @@ func _process(delta: float) -> void:
 	view_usec = Time.get_ticks_usec() - start
 	frame_sim_usec = _sim_accum_usec
 	_sim_accum_usec = 0
+	frame_tick_usecs = _tick_usecs
+	_tick_usecs = PackedInt32Array()
 	_hud.set_debug(
 		"enemies %d/%d  fps %d  sim %.2f ms  [F1/F2 -/+%d]  [F3 tuning]"
 		% [

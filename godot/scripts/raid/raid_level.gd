@@ -150,6 +150,8 @@ var vending: Vending
 var bit_doors: BitDoors
 var sim_usec: int = 0
 var frame_sim_usec: int = 0
+## The time of each physics tick in the last frame (the frame probes judge per tick).
+var frame_tick_usecs := PackedInt32Array()
 var view_usec: int = 0
 ## Loot's share of the last physics tick (step) and frame (view sync), for the probe.
 var loot_sim_usec: int = 0
@@ -159,6 +161,7 @@ var _rng := RandomNumberGenerator.new()
 var _type_of: Dictionary[String, int] = { }
 var _hitstop := Hitstop.new()
 var _sim_accum_usec: int = 0
+var _tick_usecs := PackedInt32Array()
 var _toggle_requested: bool = false
 var _last_hurt: String = "swarm"
 var _ended: bool = false
@@ -349,6 +352,7 @@ func _physics_process(delta: float) -> void:
 	profiler.lap("sim_cues")
 	sim_usec = Time.get_ticks_usec() - start
 	_sim_accum_usec += sim_usec
+	_tick_usecs.append(sim_usec)
 
 
 func _process(delta: float) -> void:
@@ -375,6 +379,8 @@ func _process(delta: float) -> void:
 	view_usec = Time.get_ticks_usec() - start
 	frame_sim_usec = _sim_accum_usec
 	_sim_accum_usec = 0
+	frame_tick_usecs = _tick_usecs
+	_tick_usecs = PackedInt32Array()
 	profiler.lap("view_loot")
 	_update_hud()
 
@@ -848,7 +854,7 @@ func _spawn_off_screen(ids: PackedStringArray) -> void:
 		return
 	var screen: Rect2i = _screen_cells()
 	for id: String in ids:
-		var at: Vector2 = run.spawner.pick_cell(grid, fields.ground, screen)
+		var at: Vector2 = run.spawner.pick_cell(grid, fields.ground, screen, run.pods.positions)
 		if at == Vector2.INF:
 			continue
 		swarm.spawn(at, _roll_type(id), true)

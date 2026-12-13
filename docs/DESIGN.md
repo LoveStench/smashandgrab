@@ -1,6 +1,6 @@
 # DESIGN.md (working title: TBD)
 
-Draft 41. Single source of truth for the design. Tags: [DECIDED] (owner said so), [PROPOSED] (Claude's lean, not yet approved), [OPEN] (unanswered; do not build on it).
+Draft 42. Single source of truth for the design. Tags: [DECIDED] (owner said so), [PROPOSED] (Claude's lean, not yet approved), [OPEN] (unanswered; do not build on it).
 
 ## 1. Pillars
 1. **Smash and grab.** Everything is quick. [DECIDED]
@@ -94,6 +94,7 @@ Draft 41. Single source of truth for the design. Tags: [DECIDED] (owner said so)
 - **Standing still is its own punishment:** enemies keep coming and the air runs out; only nests, which you have to go and find, give it back. [OPEN] If holding a doorway at S still wins, enemies from the stream drop mostly bits.
 - **The meter is a casino.** It gets louder as it climbs: chasing lights that speed up with the rank, a colour per rank, sparks, shaking at S, and a burst, a rising sound and a bigger letter at each rank up. Effects stay round the meter and never cover enemy fire.
 - **Difficulty** belongs to the hulk and replaces base threat: **Easy, Medium, Hard, Extreme, Good Luck!** (`data/difficulties/`). At least one hulk on offer is always Easy; Good Luck! is rare and harder than anything before it. Size is separate.
+  - [OPEN, owner, Draft 42, to be designed] **Which hulks are on offer.** A new player should not see Good Luck! (and probably not Extreme). Owner's idea: a **ritual system** that rerolls the hulks on offer, with ritual items that unlock harder rituals (and so harder hulks). How rituals are earned and spent, what they cost, and how difficulty unlocks over a save are all to be designed. Until then the current offer stays as it is.
 - [DECIDED, owner, Draft 41; numbers PROPOSED] **Threat decides how much you get; difficulty decides what can be in it.** S pays x3 everywhere, so S on Easy is a big pile of basics and you go harder for what Easy does not give.
   - **Best loot:** Easy gives up to **rare**, Medium and Hard up to **epic**, Extreme and Good Luck! everything up to **prismatic** (blueprints). The hulk card says so. A roll above the limit becomes the best the hulk gives.
   - **Lucky drop:** once in a long while a roll above the limit stays as it is (`lucky_chance`: 1% of those rolls on Easy, 3% on Medium and Hard), with its own sound, a rainbow star and LUCKY DROP. Super rare on purpose.
@@ -102,6 +103,8 @@ Draft 41. Single source of truth for the design. Tags: [DECIDED] (owner said so)
   - It also sets how many sleepers, nests and packs there are, how fast the stream and the horde arrive, and a small loot quality bonus (0, 5, 10, 15, 25).
   - [BACKBURNER, owner] Loot that only spawns on easier hulks, for example parts needed for staple crafts, so Easy stays worth a trip later on.
 - **Emergency life pods.** Pods are set into the wall at the end of a **short dead-end corridor**, so you fire one way. The last stretch holds sleepers, so you can arrive at your peak, and there are no bulkheads or vents into it.
+  - [DECIDED, owner, Draft 42] **Pods are only on exterior walls:** the wall a pod is set into has no room behind it (the hull). A level with too few such dead ends is rebuilt from the next seed.
+  - [DECIDED, owner playtest, Draft 42] **Nothing arrives near a pod.** The stream and the horde never spawn within `pod_no_spawn_radius` (480 px, about the pod corridor's length) of any pod, so when you push out for loot the dead end behind you stays empty and the horde only comes from the way in.
   - **F sets one off; there is no stopping it.** EMERGENCY LIFE POD ACTIVE: the alarm **angers the horde, which never stops**, and every other pod goes dead.
   - **Threat locks where it is.** Two hazard-striped clamps slam shut on the meter with a padlock and the rank is stamped LOCKED. Everything the horde drops pays at that rank, so the best ending is to chain all the way there and set it off at your peak.
   - The pod takes **30 s** (`pod_seconds`) wherever you stand. The half circle in front of it (96 px) is the **boarding zone**.
@@ -127,6 +130,7 @@ Draft 41. Single source of truth for the design. Tags: [DECIDED] (owner said so)
 - Quests use two item types: **story quest items** (tied to the quest's story; cannot be recycled) and **normal item requests** (quest givers ask for ordinary items). Story quest items take pod capacity and stash space and are handed in manually at the mothership, so the player must sacrifice something to bring one home. [DECIDED]
 - Story quest items are tied to rooms that appear in certain biomes (for example the water filtration chip in the biodome). [DECIDED]
 - [PROPOSED] Minimum pod capacity never drops below the most story items one quest needs in one run.
+- [OPEN, owner, Draft 42, to be designed] **Gear progression.** Proper gear progression and upgrades (better guns, gear, character and ship upgrades) so the player's power grows. Until it exists, balance is tuned around a fairly static player power; numbers set now (threat pace, difficulty, horde) will need a second pass once it lands.
 - Some items are **blueprints**, rare in raids or given as quest rewards; they let the player craft. [DECIDED]
 - [DECIDED, Stage 5 steps 5-7 plan, Draft 32] **COMMS tab:** the first NPC is **Bay Boss Gideon**, who runs the launch bay: hardened, dry, and fed up that you keep smashing his ships into space hulks and leaving them wrecked in there (owner's brief for his lines). Name, portrait and lines are data (placeholder portrait). His quest card shows the status, where to look, whether the item is in your stash and the reward. **HAND IN** pays at once with no confirm (the story item has no other use), with cue `quest_complete` and a reward line. Rewards live in the quest file (`reward_bits`, `reward_items`, checked by the lint). Rewards that don't fit the stash wait in the **claim queue**, and claims move into the stash on their own whenever there is room (after a recycle, a hand-in, or on opening the mothership), oldest first, with a line in COMMS. The tab shows a dot when a hand-in or a claim is waiting. [DECIDED, owner playtest, Draft 33] **Quests must be accepted.** A new game has each quest **available** (owner's word): the card shows AVAILABLE and an **ACCEPT** button (cue `quest_accept`) with the giver's pitch (`line_available`), and the dot shows. Until accepted the quest's room is **not placed** in hulk offers and it cannot be handed in; accepting redraws the LAUNCH cards with the room and autosaves. Saves from before Draft 33 keep their quests accepted.
 
@@ -227,6 +231,7 @@ Draft 41. Single source of truth for the design. Tags: [DECIDED] (owner said so)
 - Consumable caps; bulkhead HP and bash timings; mod slots and tags for buff matching (the starter buff list is set in §3 D3, Draft 34); found-in-raid buffs; palette and lighting.
 
 ## Changelog
+- Draft 42 (2026-12-13): third playtest. Life pods only on exterior walls; nothing spawns near a pod, so the dead end behind you stays empty while you fight the horde. To be designed: the hulks on offer (no Good Luck! for a new player; a ritual system to reroll the offer, with items for harder rituals) and gear progression.
 - Draft 41 (2026-12-12): **what difficulty means.** Threat sets how much loot, difficulty sets the best rarity, with a super rare lucky drop; creature kinds and crowd size now differ by difficulty, and Good Luck! has elites. Easy-only crafting loot noted for later.
 - Draft 40 (2026-12-12): **threat is pace.** Threat starts empty, is easy to raise and hard to lower, and its bands are the C to S ranks that set loot; a stream of enemies grows with it; the horde comes only from setting off a life pod and never stops; threat locks at that moment and the pod waits for you; pods sit at the end of dead-end corridors; hulks have named difficulties instead of base threat; no ammo, two weapons on 1 and 2, the revolver becomes Last Resort (§4, §5, §6).
 - Draft 39 (2026-12-12): the angered horde is a wave of 250 beaten by kills, followed by a 20 s cool-off; horde enemies and style rank never add threat; loot quality follows the peak threat (§5).
