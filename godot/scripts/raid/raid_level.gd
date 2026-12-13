@@ -232,10 +232,7 @@ func _level_rows() -> PackedStringArray:
 	if not rows_override.is_empty():
 		return rows_override
 	if generated:
-		var built: GeneratedLevel = LevelGenerator.generate(
-			Session.level_content(),
-			Session.current_hulk(),
-		)
+		var built: GeneratedLevel = Session.take_level()
 		if built.problems.is_empty():
 			level = built
 			rng_seed = level.hulk.level_seed
@@ -436,7 +433,14 @@ func _build_sims() -> void:
 	for problem: String in vending.problems:
 		push_warning("vending: " + problem)
 	bit_doors = BitDoors.new(grid, layout.bit_doors, Session.level_content().gen.bit_door_price)
-	run = RaidRun.new(raid_def, layout.pods, rng_seed, _difficulty(), layout.pod_facings)
+	run = RaidRun.new(
+		raid_def,
+		layout.pods,
+		rng_seed,
+		_difficulty(),
+		layout.pod_facings,
+		level.hulk.air_seconds if level != null else 0.0,
+	)
 	hunters = HunterCall.new(raid_def)
 	fields = FieldPair.new(grid, raid_def.field_box())
 	fields.build_now(RoomGrid.world_to_cell(layout.player_start))

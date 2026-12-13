@@ -4,8 +4,8 @@ extends RefCounted
 ## small procgen hulks, each blending 2-3 biomes, that together cover every
 ## implemented biome (and so every active quest's biome, which must be
 ## implemented). Sizes come from the generator numbers; difficulties are
-## rolled by weight, and one hulk is always the easiest (Draft 40).
-## Pure and seeded. The one big hand-built hulk joins the offer later.
+## rolled by weight. HulkOffer adds the big event hulk and the low and high
+## difficulty guarantee across all four (Draft 44). Pure and seeded.
 
 const COUNT := 3
 const MIN_BIOMES := 2
@@ -21,13 +21,12 @@ static func offer(content: LevelContent, offer_seed: int) -> Array[HulkDef]:
 	var all: PackedStringArray = content.implemented_biomes()
 	var dealt: Array[PackedStringArray] = _deal(rng, all)
 	var names: PackedStringArray = _names(rng, content.gen.hulk_names)
-	var easy_one: int = rng.randi_range(0, COUNT - 1)
 	var hulks: Array[HulkDef] = []
 	for k: int in COUNT:
 		var difficulty: DifficultyDef = DifficultyDef.pick(content.difficulties, rng)
-		if k == easy_one and not content.difficulties.is_empty():
-			difficulty = content.difficulties[0]
-		hulks.append(_hulk(rng, content.gen, names[k], dealt[k], difficulty))
+		var hulk: HulkDef = _hulk(rng, content.gen, names[k], dealt[k], difficulty)
+		hulk.picture_angle = rng.randf() * TAU
+		hulks.append(hulk)
 	return hulks
 
 

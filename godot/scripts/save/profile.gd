@@ -3,8 +3,9 @@ extends RefCounted
 ## Everything one save slot remembers (DESIGN §10, Stage 5 plan D1): items
 ## (stash, loadout, reward claims) and unlocks are separate sections that
 ## never mix; the bit pool is currency, apart from both. Also quest states,
-## run stats, the run-in-progress flag and the hulk offer (seed and count,
-## so a reload shows the same three hulks). Scene-free and file-free: the
+## run stats, the run-in-progress flag and the hulk offer (its seed, the
+## latest windows seen and the rerolls bought in this one, so a reload shows
+## the same hulks and a clock moved back never brings an old offer back). Scene-free and file-free: the
 ## codec turns it into a dictionary and SaveStore puts that on disk.
 
 ## No slot: a dev or test session that is never written.
@@ -41,7 +42,13 @@ var lost_at_close: int = 0
 var entries_finished: int = 0
 var next_uid: int = 1
 var offer_seed: int = 0
-var offers_made: int = 0
+## Launches made (each builds a new part of its hulk, Draft 45).
+var launches: int = 0
+## The latest small and event windows seen (HulkOffer.window), and the
+## rerolls bought in that small window.
+var offer_window: int = 0
+var offer_rerolls: int = 0
+var event_window: int = 0
 var saved_at: String = ""
 
 

@@ -53,7 +53,13 @@ static func encode(profile: Profile) -> Dictionary:
 			"entries_finished": profile.entries_finished,
 		},
 		"next_uid": profile.next_uid,
-		"offer": { "seed": profile.offer_seed, "made": profile.offers_made },
+		"offer": {
+			"seed": profile.offer_seed,
+			"launches": profile.launches,
+			"window": profile.offer_window,
+			"rerolls": profile.offer_rerolls,
+			"event_window": profile.event_window,
+		},
 	}
 
 
@@ -180,7 +186,10 @@ static func _read_plain(data: Dictionary, profile: Profile) -> void:
 	profile.next_uid = maxi(int(data.get("next_uid", 1)), 1)
 	var offer: Dictionary = data.get("offer", { }) if data.get("offer") is Dictionary else { }
 	profile.offer_seed = int(offer.get("seed", 0))
-	profile.offers_made = int(offer.get("made", 0))
+	profile.launches = maxi(int(offer.get("launches", 0)), 0)
+	profile.offer_window = maxi(int(offer.get("window", 0)), 0)
+	profile.offer_rerolls = maxi(int(offer.get("rerolls", 0)), 0)
+	profile.event_window = maxi(int(offer.get("event_window", 0)), 0)
 
 
 static func _slot_out(slot: PodSlot) -> Dictionary:
