@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage 7 follow-ups: the cannon, the offer, tile sets, scope</title>
+<meta name="claude:search" content="Second round of Stage 7 planning questions, following the owner's first answers (Draft 43): the launch cannon map screen, which hulks are on offer and the ritual idea, real tile sets and biome blends, and sign-off. Answer boxes save in the browser; Copy answers produces text to paste back to Claude.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: question sheet in the house style of the stage plans.
+   IDEA: gaps in the design that Stage 7 needs filled, answered at the owner's pace.
+   COLOUR and TYPE: as the other plans. */
+:root{color-scheme:light dark;--bg:light-dark(#f2f1ec,#141519);--panel:light-dark(#ffffff,#1c1e24);--ink:light-dark(#17181c,#ebe7de);--mute:light-dark(#585a62,#a29e95);--line:light-dark(#d8d6ce,#30333c);--rec:light-dark(#08775d,#35d6a9);--ask:light-dark(#b3124f,#ff6b9a);--soft:light-dark(#e8e7e1,#22252c)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Saira Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(26px,3.2vw,36px);margin-bottom:14px}
+p{margin:0 0 12px;max-width:74ch}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}.wrap{max-width:900px;margin:0 auto}
+.hero{background:#101116;color:#ebe7de}
+.hero .lede{font-size:18px;max-width:72ch;color:#cfcac0;margin-top:12px}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px);display:flex;gap:6px 18px;flex-wrap:wrap;align-items:center;font-size:15px}
+.nav a{color:var(--ink);text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}
+.nav a:hover,.nav a:focus-visible{border-color:var(--rec)}
+.nav .spacer{flex:1}
+.nav .count{color:var(--mute);font-size:14px}
+button{font:600 15px "IBM Plex Sans",system-ui,sans-serif;padding:8px 14px;border-radius:6px;border:1px solid var(--rec);background:var(--rec);color:var(--bg);cursor:pointer;min-height:40px}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+@media(max-width:700px){.nav{position:static}}
+.q{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin:0 0 14px}
+.q label{display:block;font-weight:600;margin-bottom:4px}
+.q .n{font:600 14px "IBM Plex Mono",monospace;color:var(--ask);margin-right:6px}
+.q .ctx{color:var(--mute);font-size:15px;margin:0 0 10px}
+.q textarea{width:100%;min-height:76px;resize:vertical;font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px}
+.q textarea:focus{outline:2px solid var(--rec);outline-offset:1px}
+.q.done{border-left:4px solid var(--rec)}
+code{font:500 14px "IBM Plex Mono",monospace}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:6px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<header class="band hero"><div class="wrap">
+<p class="small" style="color:#a29e95;margin:0 0 8px">Stage 7 planning, round 2 · 2026-12-13 · Draft 43</p>
+<h1>Stage 7: follow-ups</h1>
+<p class="lede">Your first answers are in DESIGN.md (Draft 43). These are the gaps they left, plus one scope proposal. Answer in your own words, skip anything you have no view on, and say "you decide" where you're happy for me to choose. Your answers save in this browser as you type. When you're done, press <b>Copy answers</b> and paste the result to me.</p>
+</div></header>
+
+<nav class="nav">
+<a href="#cannon">The cannon</a><a href="#offer">Hulks on offer</a><a href="#tiles">Tile sets</a><a href="#close">Scope</a>
+<span class="spacer"></span><span class="count" id="count"></span>
+<button type="button" class="ghost" id="clear">Clear</button>
+<button type="button" id="copy">Copy answers</button>
+</nav>
+
+<main>
+<section class="band" id="cannon"><div class="wrap">
+<h2>The launch cannon</h2>
+<p class="small" style="color:var(--mute)">Your answer: the mouse moves a small reticle over a large circle of space; hover shows the readout with a quest marker; click and hold 2 s to launch while a ring fills, the camera zooms and shakes.</p>
+<div id="q-cannon"></div>
+</div></section>
+
+<section class="band" id="offer" style="background:var(--soft)"><div class="wrap">
+<h2>Which hulks are on offer</h2>
+<p class="small" style="color:var(--mute)">Your answer: refresh every 30 minutes or by a paid reroll; always at least one Easy or Medium and one Extreme or Good Luck!; a generated big hulk with every biome, central. Rituals come after Stage 7.</p>
+<div id="q-offer"></div>
+</div></section>
+
+<section class="band" id="tiles"><div class="wrap">
+<h2>Tile sets and blends</h2>
+<p class="small" style="color:var(--mute)">Your answer: all three biomes at once, with props and set dressing; I collect permissively licensed candidates into a page for you to pick; borders blend so it is hard to tell where one biome ends.</p>
+<div id="q-tiles"></div>
+</div></section>
+
+<section class="band" id="close" style="background:var(--soft)"><div class="wrap">
+<h2>Scope</h2>
+<div id="q-close"></div>
+</div></section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const QUESTIONS = {
+  cannon: [
+    ["Does the view move?", "Is the whole circle of space on screen with the reticle following the mouse, or is the circle bigger than the screen so the view pans as you push towards the edge (with edge arrows for hulks out of view)?"],
+    ["Letting go early", "If you let go before 2 s, does the ring just empty and nothing happens? And if the reticle slides off the hulk while you hold?"],
+    ["Backing out", "How do you get from the cannon back to the mothership?"],
+    ["Hulk pictures", "One picture for every hulk, or should hulks look different from each other (by biome, by difficulty, or just varied)?"],
+    ["Quest marker", "Is it on the hulk out in space (seen without hovering), on the readout, or both?"],
+    ["Refresh timer and reroll", "Where do the countdown to the next refresh and the paid reroll live, given the cannon screen shows nothing else? On the mothership's LAUNCH tab?"]
+  ],
+  offer: [
+    ["The 30-minute clock", "Does it count real time (including while the game is closed) or only time spent playing?"],
+    ["Reroll cost", "Roughly how many bits, and is it flat or rising each time you reroll before the clock runs out?"],
+    ["The big hulk", "Does it refresh and reroll with the others? Which difficulties can it be? How much bigger than the small hulks (today 5-8 by 4-6 rooms)? Does it need more than 4:00 of air?"],
+    ["The guarantee", "Does 'at least one Easy or Medium and one Extreme or Good Luck!' count across all four hulks, big one included?"]
+  ],
+  tiles: [
+    ["One look or several", "Should all three biomes come from one artist or pack (consistent, easier to blend), or is mixing packs fine as long as each passes the style check?"],
+    ["Walls", "The raid is straight top-down. Should walls be flat tops, or show a front face (the 3/4 look many packs use)? This changes which packs fit."],
+    ["How far a blend reaches", "About a room either side of the border, or longer? Bulkheads sit on every biome border today: keep them there?"],
+    ["What props do", "Purely decoration, or can some block movement or shots (cover), or break when shot? Should crates and other containers get biome looks too?"],
+    ["Animation", "Do you want animated tiles and props (steam, flickering lights, pulsing flesh), or still for now?"]
+  ],
+  close: [
+    ["Splitting the stage", "One stage should touch one concern, and this has two. I propose 7a: the cannon, the offer and the big hulk, then 7b: tile sets, blends and props, each with its own playtest. The tile picking page can be ready while 7a is built. OK?"]
+  ]
+};
+const KEY = "smashandgrab-stage07-followups";
+const saved = JSON.parse(localStorage.getItem(KEY) || "{}");
+let n = 0;
+const all = [];
+for (const [section, list] of Object.entries(QUESTIONS)) {
+  const host = document.getElementById("q-" + section);
+  for (const [title, ctx] of list) {
+    n += 1;
+    const id = "q" + n;
+    const box = document.createElement("div");
+    box.className = "q";
+    box.innerHTML = `<label for="${id}"><span class="n">${n}.</span></label><p class="ctx"></p><textarea id="${id}"></textarea>`;
+    box.querySelector("label").append(title);
+    box.querySelector(".ctx").textContent = ctx;
+    const area = box.querySelector("textarea");
+    area.value = saved[id] || "";
+    const mark = () => box.classList.toggle("done", area.value.trim() !== "");
+    area.addEventListener("input", () => { saved[id] = area.value; localStorage.setItem(KEY, JSON.stringify(saved)); mark(); count(); });
+    mark();
+    host.append(box);
+    all.push({ n, title, ctx, area });
+  }
+}
+function count() {
+  const done = all.filter(q => q.area.value.trim() !== "").length;
+  document.getElementById("count").textContent = `${done} of ${all.length} answered`;
+}
+count();
+function toast(text) {
+  const t = document.getElementById("toast");
+  t.textContent = text; t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 1800);
+}
+document.getElementById("copy").addEventListener("click", async () => {
+  const lines = ["Stage 7 follow-up answers", ""];
+  for (const q of all) {
+    lines.push(`${q.n}. ${q.title} ${q.ctx}`);
+    lines.push(q.area.value.trim() || "(no answer)");
+    lines.push("");
+  }
+  const text = lines.join("\n");
+  try { await navigator.clipboard.writeText(text); toast("Answers copied"); }
+  catch { prompt("Copy these answers:", text); }
+});
+document.getElementById("clear").addEventListener("click", () => {
+  if (!confirm("Clear every answer?")) return;
+  for (const q of all) { q.area.value = ""; q.area.dispatchEvent(new Event("input")); }
+});
+</script>
+</body>
+</html>
