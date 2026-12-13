@@ -48,6 +48,7 @@
 	"pod_radius": 96,
 	"pod_board_seconds": 1,
 	"pod_reach": 64,
+	"pod_no_spawn_radius": 480,
 	"pack_creature": "swarmer",
 	"pack_size": 6,
 	"pack_patrol_speed": 45,

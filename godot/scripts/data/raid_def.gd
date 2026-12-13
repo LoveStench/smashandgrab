@@ -53,6 +53,7 @@ const SCHEMA := {
 	"pod_radius": { "type": TYPE_FLOAT, "min": 16.0, "max": 256.0 },
 	"pod_board_seconds": { "type": TYPE_FLOAT, "min": 0.0, "max": 10.0 },
 	"pod_reach": { "type": TYPE_FLOAT, "min": 16.0, "max": 256.0 },
+	"pod_no_spawn_radius": { "type": TYPE_FLOAT, "min": 0.0, "max": 2048.0 },
 	"pack_creature": { "type": TYPE_STRING },
 	"pack_size": { "type": TYPE_INT, "min": 1.0, "max": 24.0 },
 	"pack_patrol_speed": { "type": TYPE_FLOAT, "min": 0.0, "max": 400.0 },
@@ -142,6 +143,9 @@ var pod_seconds: float = 30.0
 var pod_radius: float = 96.0
 var pod_board_seconds: float = 1.0
 var pod_reach: float = 64.0
+## Draft 42: nothing arrives (stream or horde) within this distance of a pod,
+## so the dead-end corridor behind you stays empty when you push out.
+var pod_no_spawn_radius: float = 480.0
 ## Roaming packs: what they are made of, how fast they patrol, and how far an
 ## alerted pack wakes nests.
 var pack_creature: String = "swarmer"

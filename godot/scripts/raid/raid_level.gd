@@ -848,7 +848,7 @@ func _spawn_off_screen(ids: PackedStringArray) -> void:
 		return
 	var screen: Rect2i = _screen_cells()
 	for id: String in ids:
-		var at: Vector2 = run.spawner.pick_cell(grid, fields.ground, screen)
+		var at: Vector2 = run.spawner.pick_cell(grid, fields.ground, screen, run.pods.positions)
 		if at == Vector2.INF:
 			continue
 		swarm.spawn(at, _roll_type(id), true)

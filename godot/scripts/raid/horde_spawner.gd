@@ -56,8 +56,14 @@ func _due(amount: float) -> int:
 	return due
 
 
-## A spawn position off `screen` (cells) inside `field`'s box, or INF if none found.
-func pick_cell(grid: RoomGrid, field: FlowField, screen: Rect2i) -> Vector2:
+## A spawn position off `screen` (cells) inside `field`'s box, and not within
+## `pod_no_spawn_radius` of any of `pods` (Draft 42), or INF if none found.
+func pick_cell(
+	grid: RoomGrid,
+	field: FlowField,
+	screen: Rect2i,
+	pods: Array[Vector2] = [],
+) -> Vector2:
 	var visible: Rect2i = screen.grow(SCREEN_MARGIN)
 	for k: int in TRIES_PER_SPAWN:
 		var cell := Vector2i(
@@ -68,5 +74,16 @@ func pick_cell(grid: RoomGrid, field: FlowField, screen: Rect2i) -> Vector2:
 			continue
 		if field.distance(cell) == FlowField.UNREACHABLE:
 			continue
-		return RoomGrid.cell_center(cell)
+		var at: Vector2 = RoomGrid.cell_center(cell)
+		if _near_pod(at, pods):
+			continue
+		return at
 	return Vector2.INF
+
+
+func _near_pod(at: Vector2, pods: Array[Vector2]) -> bool:
+	var reach_sq: float = _def.pod_no_spawn_radius * _def.pod_no_spawn_radius
+	for pod: Vector2 in pods:
+		if at.distance_squared_to(pod) < reach_sq:
+			return true
+	return false

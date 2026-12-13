@@ -2,6 +2,11 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
+## Third playtest fixes (2026-12-13; `fix/stage-06-third-playtest`, Draft 42)
+- Life pods only on exterior walls: the planner keeps a pod's way in opposite a side with no room behind it, and a level with too few such dead ends is rebuilt from the next seed (sweeps: every pod on the hull, every level has all its pods).
+- Nothing spawns near a pod (`pod_no_spawn_radius`, 480 px): the stream and the horde no longer arrive from the dead end behind you when you push out.
+- The flickering frame probes traced to multi-tick frames (performance.md); a probe change is proposed, not made.
+
 ## What difficulty means (2026-12-12, on trial; `fix/stage-06-second-playtest`, Draft 41)
 - Owner's playtest note: every hulk felt the same once at S. Threat still sets how much loot you get; difficulty now sets the best rarity (Easy rare, Medium and Hard epic, Extreme and Good Luck! prismatic), with a super rare lucky drop past it (`top_rarity`, `lucky_chance`; LootRoller, cue `lucky_drop`). The hulk card shows it.
 - Who you fight is data per difficulty (`arrivals`, `tough_arrivals`, `sleeper_kinds`, `pack_leader`), replacing the two fixed mixes in RaidLevel; crowd size too (`crowd`: 90 awake at S on Easy, 300 on Good Luck!).

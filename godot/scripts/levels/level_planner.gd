@@ -1,7 +1,8 @@
 class_name LevelPlanner
 extends RefCounted
 ## Decides what each room of a grown SlotGraph is for (Stage 4 plan): biome
-## zones, quest rooms, life pods spread by distance (each made a dead end),
+## zones, quest rooms, life pods spread by distance (each made a dead end
+## against the hull),
 ## the vault behind a bit door (a dead end) and nests by danger, then which
 ## doorways get bulkheads (every zone border, and some others). Writes into a
 ## GeneratedLevel. Returns problems (empty if the plan worked).
@@ -26,7 +27,7 @@ func plan() -> PackedStringArray:
 		_level.kinds[slot] = GeneratedLevel.ROOM
 	_level.kinds[_level.dock] = GeneratedLevel.DOCK
 	problems.append_array(_place_quests())
-	_place_pods()
+	problems.append_array(_place_pods())
 	_place_vault()
 	_place_nests()
 	_place_bulkheads()
@@ -103,38 +104,53 @@ func _quieter(a: Vector2i, b: Vector2i, dist: Dictionary[Vector2i, int]) -> bool
 
 ## Life pods by level size, each the room farthest from the dock and the pods
 ## so far that is, or can be made, a dead end (Draft 40: one way in, so you
-## fire one way).
-func _place_pods() -> void:
-	for k: int in _gen.pods_for(_level.room_count()):
+## fire one way) whose pod wall is on the hull: no room behind it (Draft 42).
+## Too few such rooms is a problem, so the generator tries the next seed.
+func _place_pods() -> PackedStringArray:
+	var wanted: int = _gen.pods_for(_level.room_count())
+	for k: int in wanted:
 		var starts: Array[Vector2i] = [_level.dock]
 		starts.append_array(_level.pods)
 		var slot: Vector2i = _level.graph.farthest(starts, _ends())
 		if slot.x < 0:
-			return
+			return PackedStringArray(["%d of %d pods fit on the hull" % [k, wanted]])
 		_level.pods.append(slot)
 		_level.kinds[slot] = GeneratedLevel.POD
-		_close_off(slot)
+		_close_off(slot, _hull_door(slot))
+	return PackedStringArray()
 
 
-## Free rooms the level does not need to pass through: closing all but one of
-## their doorways strands nothing.
+## Free rooms the level does not need to pass through (closing all but one of
+## their doorways strands nothing) that have a way in facing a hull wall.
 func _ends() -> Array[Vector2i]:
 	var ends: Array[Vector2i] = []
 	for slot: Vector2i in _free_rooms(1):
+		if _hull_door(slot).is_empty():
+			continue
 		if _level.graph.can_do_without(slot, _level.dock):
 			ends.append(slot)
 	return ends
 
 
-## Leaves `slot` one doorway (towards the dock) and no vents.
-func _close_off(slot: Vector2i) -> void:
+## The doorway of `slot` to keep as a pod's way in: one whose opposite wall
+## (where the pod sits) has no room behind it, the nearest the dock first;
+## "" if there is none.
+func _hull_door(slot: Vector2i) -> String:
 	var graph: SlotGraph = _level.graph
 	var dist: Dictionary[Vector2i, int] = graph.distances([_level.dock])
 	var keep: String = ""
 	for dir: String in graph.walked_dirs(slot):
+		if graph.has(slot + SlotGraph.DIRS[SlotGraph.OPPOSITE[dir]]):
+			continue
 		var to: Vector2i = slot + SlotGraph.DIRS[dir]
 		if keep.is_empty() or dist[to] < dist[slot + SlotGraph.DIRS[keep]]:
 			keep = dir
+	return keep
+
+
+## Leaves `slot` only the doorway towards `keep` and no vents.
+func _close_off(slot: Vector2i, keep: String) -> void:
+	var graph: SlotGraph = _level.graph
 	for dir: String in SlotGraph.DIRS:
 		if dir != keep and not graph.edge(slot, dir).is_empty():
 			graph.set_edge(slot, dir, "")
