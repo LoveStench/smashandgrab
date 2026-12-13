@@ -8,9 +8,12 @@ extends Control
 ## makes to the profile (equip, recycle, hand-in, claims) emits
 ## profile_changed, and Main autosaves (S1). The supply cart is not part of
 ## the profile and resets every time the screen opens (D4). Placeholder UI.
+## Stage 7a: LAUNCH's ENTER SHIP pushes in and opens the cannon over the
+## screen; the cannon firing at a hulk emits launch_requested with it, and
+## Esc in the cannon comes back here. REROLL pays for new small hulks.
 
 signal profile_changed
-signal launch_requested(loadout: Loadout, hulk_index: int)
+signal launch_requested(loadout: Loadout, hulk: HulkDef)
 signal back_requested
 
 enum Tab {
@@ -34,6 +37,10 @@ const VIOLET := Color("c9a7ff")
 const GOLD := Rarity.QUEST_COLOR
 const AMBER := Color("ffb04a")
 const DANGER := Color("ff8f8f")
+const CANNON_SCENE := preload("res://scenes/cannon/cannon_screen.tscn")
+## Share of the cannon's open time spent pushing in on this screen.
+const PUSH_SHARE := 0.6
+const PUSH_SCALE := 1.12
 
 var profile: Profile
 var catalog: ItemCatalog
@@ -41,11 +48,22 @@ var content: LevelContent
 var mothership_def: MothershipDef
 var player_def: PlayerDef
 var pod_def: PodDef
-var offer: Array[HulkDef] = []
+var offer_def := OfferDef.new()
+var cannon_def := CannonDef.new()
+## The hulks on offer now (Session.offer in the game) and the clock (Unix seconds).
+var offer_source: Callable = func() -> Array[HulkDef]:
+	return []
+var now_source: Callable = func() -> int:
+	return int(Time.get_unix_time_from_system())
+## Off in tests: the cannon then leaves the mouse alone.
+var capture_cannon_mouse: bool = true
 var cue_at := Vector2.ZERO
 ## What the next launch takes; new each time the screen opens (D4).
 var loadout: Loadout
 var tab: Tab = Tab.LOADOUT
+
+var _cannon: CannonScreen
+var _pushing: bool = false
 
 @onready var _tab_buttons: Array[Button] = [
 	$Tabs/List/Loadout,
@@ -143,15 +161,83 @@ func settle_claims() -> void:
 		stash_tab().rebuild()
 
 
-func request_launch() -> void:
+func now() -> int:
+	return int(now_source.call())
+
+
+func cannon() -> CannonScreen:
+	return _cannon
+
+
+## ENTER SHIP: refused (kit_deny) if the cart costs more than the pool, so
+## you never charge the cannon for nothing; otherwise push in and open it.
+func enter_cannon() -> void:
+	if _cannon != null or _pushing:
+		return
 	if loadout.cart.cost() > profile.bit_pool.bits:
 		play(&"kit_deny")
 		return
+	play(&"cannon_enter")
+	_pushing = true
+	var push: float = cannon_def.open_seconds * PUSH_SHARE
+	if push <= 0.0:
+		_open_cannon()
+		return
+	pivot_offset = size * 0.5
+	var tween: Tween = create_tween()
+	tween.tween_property(self, "scale", Vector2(PUSH_SCALE, PUSH_SCALE), push)
+	tween.parallel().tween_property(self, "modulate", Color.BLACK, push)
+	tween.tween_callback(_open_cannon)
+
+
+func _open_cannon() -> void:
+	_pushing = false
+	scale = Vector2.ONE
+	modulate = Color.WHITE
+	_cannon = CANNON_SCENE.instantiate()
+	_cannon.capture_mouse = capture_cannon_mouse
+	_cannon.cue_at = cue_at
+	_cannon.open(cannon_def, content, offer_source.call())
+	_cannon.event_seconds_left = OfferRules.event_seconds_left(profile, offer_def, now())
+	_cannon.fired.connect(_on_cannon_fired)
+	_cannon.closed.connect(close_cannon)
+	_set_mothership_shown(false)
+	add_child(_cannon)
+
+
+## Esc in the cannon: back to the LAUNCH tab.
+func close_cannon() -> void:
+	if _cannon == null:
+		return
+	_cannon.queue_free()
+	_cannon = null
+	_set_mothership_shown(true)
+	refresh()
+
+
+func _set_mothership_shown(shown: bool) -> void:
+	for path: String in ["Top", "TopEdge", "Tabs", "TabsEdge", "Panes"]:
+		(get_node(path) as CanvasItem).visible = shown
+
+
+func _on_cannon_fired(hulk: HulkDef) -> void:
 	play(&"ship_launch")
-	launch_requested.emit(loadout, launch_tab().cards().selected)
+	launch_requested.emit(loadout, hulk)
+
+
+## REROLL: new small hulks for the flat price (offer_reroll), or kit_deny.
+func request_reroll() -> void:
+	OfferRules.advance(profile, offer_def, now())
+	if not OfferRules.reroll(profile, offer_def):
+		play(&"kit_deny")
+		return
+	play(&"offer_reroll")
+	changed()
 
 
 func is_modal_open() -> bool:
+	if _cannon != null or _pushing:
+		return true
 	return bool(_panes[tab].call("is_modal_open"))
 
 

@@ -1,0 +1,94 @@
+extends GdUnitTestSuite
+## HulkReadout and HulkPicture (DESIGN §2, Drafts 43-44): the readout text,
+## the quest marker, the clocks, and pictures that stay the same per hulk.
+
+var _content: LevelContent
+
+
+func before() -> void:
+	_content = GameData.level_content()
+
+
+func _named(id: String) -> DifficultyDef:
+	for def: DifficultyDef in _content.difficulties:
+		if def.id == id:
+			return def
+	return DifficultyDef.new()
+
+
+func _hulk(biomes: Array, event: bool = false) -> HulkDef:
+	var hulk: HulkDef = HulkDef.make(
+		"Ninth Lantern",
+		PackedStringArray(biomes),
+		Vector2i(6, 5),
+		_named("easy"),
+		5,
+	)
+	hulk.is_event = event
+	return hulk
+
+
+func test_readout_clock_under_an_hour_is_minutes_and_seconds() -> void:
+	assert_str(HulkReadout.clock(1421)).is_equal("23:41")
+
+
+func test_readout_clock_over_an_hour_has_hours() -> void:
+	assert_str(HulkReadout.clock(4325)).is_equal("1:12:05")
+
+
+func test_readout_clock_zero_and_negative_read_zero() -> void:
+	assert_array([HulkReadout.clock(0), HulkReadout.clock(-30)]).is_equal(["0:00", "0:00"])
+
+
+func test_readout_says_the_best_loot() -> void:
+	assert_str(HulkReadout.best_loot(_hulk(["flesh"]))).is_equal("Loot up to RARE")
+
+
+func test_readout_lines_name_biomes_size_difficulty_and_loot() -> void:
+	var lines: PackedStringArray = HulkReadout.lines(_hulk(["industrial", "flesh"]), _content, 0)
+	assert_str(lines[0]).is_equal("Industrial, Flesh")
+	assert_str(lines[1]).is_equal("6 x 5 rooms")
+	assert_str(lines[2]).is_equal("Difficulty: Easy")
+	assert_str(lines[3]).is_equal("Loot up to RARE")
+
+
+func test_readout_event_hulk_says_when_it_leaves() -> void:
+	var lines: PackedStringArray = HulkReadout.lines(_hulk(["flesh"], true), _content, 4325)
+	assert_str(lines[1]).contains("EVENT, leaves in 1:12:05")
+
+
+func test_readout_quest_marker_on_a_hulk_with_an_accepted_quests_biome() -> void:
+	var quest: QuestDef = _content.quests.values()[0]
+	_content.available_quests.clear()
+	_content.done_quests.clear()
+	assert_bool(HulkReadout.has_quest(_hulk([quest.biome]), _content)).is_true()
+
+
+func test_readout_no_quest_marker_while_the_quest_is_only_available() -> void:
+	var quest: QuestDef = _content.quests.values()[0]
+	_content.available_quests[quest.id] = true
+	assert_bool(HulkReadout.has_quest(_hulk([quest.biome]), _content)).is_false()
+	_content.available_quests.clear()
+
+
+func test_readout_no_quest_marker_without_the_biome() -> void:
+	var quest: QuestDef = _content.quests.values()[0]
+	var others: Array = Array(_content.implemented_biomes()).filter(
+		func(b: String) -> bool:
+			return b != quest.biome,
+	)
+	assert_bool(HulkReadout.has_quest(_hulk(others), _content)).is_false()
+
+
+func test_picture_plates_are_the_same_for_the_same_hulk() -> void:
+	assert_array(HulkPicture.plates(42, 3)).is_equal(HulkPicture.plates(42, 3))
+
+
+func test_picture_plates_use_only_the_hulks_biome_colours() -> void:
+	for plate: Array in HulkPicture.plates(42, 2):
+		assert_int(plate[2]).is_between(0, 1)
+
+
+func test_picture_plates_with_no_biomes_use_the_first_colour() -> void:
+	for plate: Array in HulkPicture.plates(42, 0):
+		assert_int(plate[2]).is_equal(0)

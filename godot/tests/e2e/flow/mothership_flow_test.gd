@@ -2,7 +2,8 @@ extends GdUnitTestSuite
 ## The mothership through Main (Stage 5 steps 5-6, Draft 32): the four tabs
 ## and their keys, the LOADOUT tab (kit switch, quartermaster, gun chooser),
 ## the STASH tab (recycler, story items, claims), the COMMS tab (hand-in) and
-## the LAUNCH tab (select, then launch). Also the game flow it sits in: a
+## the LAUNCH tab (Stage 7a: ENTER SHIP into the cannon, REROLL, the
+## clocks; the cannon's hold to fire and Esc). Also the game flow it sits in: a
 ## death goes home to the mothership, an extraction through the pod screen.
 ## Generated levels; saves go to a scratch folder.
 
@@ -40,6 +41,13 @@ func _record_cue(id: StringName, _at: Vector2, _direction: Vector2) -> void:
 func _ticks(count: int) -> void:
 	for i: int in count:
 		await get_tree().physics_frame
+
+
+## Process frames: the cannon works in _process, and after a slow frame
+## several physics ticks can run before one process frame.
+func _frames(count: int) -> void:
+	for i: int in count:
+		await get_tree().process_frame
 
 
 func _press(action: String) -> void:
@@ -147,37 +155,135 @@ func test_mothership_esc_goes_to_the_title() -> void:
 	assert_int(_main.flow.state).is_equal(GameFlow.State.TITLE)
 
 
-func test_mothership_hulk_cards_fit_the_pane() -> void:
-	var screen: MothershipScreen = await _start()
+func _offer() -> Array[HulkDef]:
+	return Session.offer()
+
+
+## ENTER SHIP (Enter) on the LAUNCH tab, quick cannon numbers.
+func _enter(screen: MothershipScreen) -> CannonScreen:
+	TestCannon.quick(screen)
 	await _press("mothership_tab_4")
-	var cards: HulkCards = screen.launch_tab().cards()
-	var pane := Rect2(Vector2.ZERO, cards.size)
-	assert_int(cards.hulks.size()).is_equal(3)
-	for i: int in cards.hulks.size():
-		assert_bool(pane.encloses(cards.card_rect(i))).is_true()
-
-
-func test_mothership_launch_selecting_a_hulk_does_not_launch() -> void:
-	var screen: MothershipScreen = await _start()
-	await _press("mothership_tab_4")
-	await _press("ui_right")
-	assert_int(screen.launch_tab().cards().selected).is_equal(1)
-	assert_int(_main.flow.state).is_equal(GameFlow.State.MOTHERSHIP)
-	assert_array(_cues).contains([&"hulk_select"])
-
-
-func test_mothership_launch_enter_launches_on_the_selected_hulk() -> void:
-	var screen: MothershipScreen = await _start()
-	var offer: Array[HulkDef] = screen.offer
-	await _press("mothership_tab_4")
-	await _press("ui_right")
-	await _press("ui_right")
 	await _press("ui_accept")
+	return screen.cannon()
+
+
+func test_mothership_launch_bay_shows_enter_reroll_and_the_clocks() -> void:
+	var screen: MothershipScreen = await _start(_profile(250, false))
+	await _press("mothership_tab_4")
+	var tab: LaunchTab = screen.launch_tab()
+	assert_str(tab.enter_button().text).contains("ENTER SHIP")
+	assert_str(tab.reroll_button().text).contains("100 b")
+	assert_bool(tab.reroll_button().disabled).is_false()
+	assert_str(tab.clock_texts()[0]).starts_with("New hulks in ")
+	assert_str(tab.clock_texts()[1]).starts_with("Event hulk leaves in ")
+
+
+func test_mothership_launch_reroll_short_of_bits_is_greyed() -> void:
+	var screen: MothershipScreen = await _start(_profile(99, false))
+	await _press("mothership_tab_4")
+	assert_bool(screen.launch_tab().reroll_button().disabled).is_true()
+
+
+func test_mothership_launch_reroll_pays_changes_the_small_hulks_and_saves() -> void:
+	var screen: MothershipScreen = await _start(_profile(250, false))
+	var before_offer: Array[HulkDef] = _offer()
+	await _press("mothership_tab_4")
+	screen.launch_tab().reroll_button().pressed.emit()
+	await _ticks(1)
+	var after_offer: Array[HulkDef] = _offer()
+	assert_int(after_offer[0].level_seed).is_equal(before_offer[0].level_seed)
+	assert_int(after_offer[1].level_seed).is_not_equal(before_offer[1].level_seed)
+	assert_int(Session.profile.bit_pool.bits).is_equal(150)
+	assert_int(_disk().bit_pool.bits).is_equal(150)
+	assert_int(_disk().offer_rerolls).is_equal(1)
+	assert_array(_cues).contains([&"offer_reroll"])
+
+
+func test_mothership_launch_reroll_refused_when_short() -> void:
+	var screen: MothershipScreen = await _start(_profile(20, false))
+	screen.request_reroll()
+	assert_int(Session.profile.bit_pool.bits).is_equal(20)
+	assert_array(_cues).contains([&"kit_deny"])
+
+
+func test_mothership_launch_enter_opens_the_cannon_with_the_offer() -> void:
+	var screen: MothershipScreen = await _start()
+	var cannon: CannonScreen = await _enter(screen)
+	assert_object(cannon).is_not_null()
+	assert_int(cannon.hulks.size()).is_equal(4)
+	assert_bool(cannon.hulks[0].is_event).is_true()
+	assert_bool(screen.get_node("Panes").visible).is_false()
+	assert_int(_main.flow.state).is_equal(GameFlow.State.MOTHERSHIP)
+	assert_array(_cues).contains([&"cannon_enter"])
+
+
+func test_mothership_launch_enter_refused_when_the_cart_is_over_the_pool() -> void:
+	var screen: MothershipScreen = await _start(_profile(0, true))
+	screen.loadout.cart.bits = 1000
+	screen.loadout.cart.stims = 5
+	screen.enter_cannon()
+	assert_object(screen.cannon()).is_null()
+	assert_array(_cues).contains([&"kit_deny"])
+
+
+func test_mothership_cannon_esc_goes_back_to_the_launch_tab() -> void:
+	var screen: MothershipScreen = await _start()
+	await _enter(screen)
+	await _press("ui_cancel")
+	await _ticks(1)
+	assert_object(screen.cannon()).is_null()
+	assert_bool(screen.get_node("Panes").visible).is_true()
+	assert_int(_main.flow.state).is_equal(GameFlow.State.MOTHERSHIP)
+	assert_int(screen.tab).is_equal(MothershipScreen.Tab.LAUNCH)
+	assert_array(_cues).contains([&"cannon_exit"])
+
+
+func test_mothership_cannon_reticle_on_a_hulk_shows_its_readout() -> void:
+	var screen: MothershipScreen = await _start()
+	var cannon: CannonScreen = await _enter(screen)
+	cannon.aim.aim = cannon.aim.positions[2]
+	await _frames(2)
+	assert_int(cannon.hovered()).is_equal(2)
+	assert_bool(cannon.readout().visible).is_true()
+	assert_str(cannon.readout().title_text()).is_equal(cannon.hulks[2].name.to_upper())
+	assert_array(_cues).contains([&"cannon_hover"])
+
+
+func test_mothership_cannon_mouse_motion_moves_the_aim() -> void:
+	var screen: MothershipScreen = await _start()
+	var cannon: CannonScreen = await _enter(screen)
+	var motion := InputEventMouseMotion.new()
+	motion.relative = Vector2(40, -10)
+	cannon._unhandled_input(motion)
+	assert_vector(cannon.aim.aim).is_equal(Vector2(40, -10) * screen.cannon_def.sensitivity)
+
+
+func test_mothership_cannon_letting_go_early_resets_and_stays() -> void:
+	var screen: MothershipScreen = await _start()
+	var cannon: CannonScreen = await _enter(screen)
+	screen.cannon_def.hold_seconds = 5.0
+	cannon.aim.aim = cannon.aim.positions[1]
+	_runner.simulate_action_press("fire")
+	await _frames(6)
+	assert_float(cannon.aim.charge).is_greater(0.0)
+	_runner.simulate_action_release("fire")
+	await _frames(2)
+	assert_float(cannon.aim.charge).is_equal(0.0)
+	assert_int(_main.flow.state).is_equal(GameFlow.State.MOTHERSHIP)
+	assert_array(_cues).contains([&"cannon_charge", &"cannon_release"])
+
+
+func test_mothership_cannon_hold_fires_and_launches_a_new_part_of_that_hulk() -> void:
+	var screen: MothershipScreen = await _start()
+	var target: HulkDef = _offer()[2]
+	await TestCannon.fire(_runner, screen, 2)
 	assert_int(_main.flow.state).is_equal(GameFlow.State.RAID)
-	assert_object(Session.hulk).is_same(offer[2])
-	assert_object(_main.raid().level.hulk).is_same(offer[2])
-	assert_array(_cues).contains([&"ship_launch"])
+	assert_str(Session.hulk.name).is_equal(target.name)
+	assert_int(Session.hulk.level_seed).is_equal(target.for_launch(0).level_seed)
+	assert_str(_main.raid().level.hulk.name).is_equal(target.name)
+	assert_array(_cues).contains([&"cannon_fire", &"ship_launch"])
 	assert_bool(_disk().run_in_progress).is_true()
+	assert_int(_disk().launches).is_equal(1)
 
 
 func test_mothership_launch_button_on_loadout_opens_the_launch_tab() -> void:
@@ -190,8 +296,7 @@ func test_mothership_launch_button_on_loadout_opens_the_launch_tab() -> void:
 
 func test_flow_death_goes_home_to_the_mothership() -> void:
 	await _start()
-	await _press("mothership_tab_4")
-	await _press("ui_accept")
+	await TestCannon.fire(_runner, _main.mothership_screen())
 	_main.raid().player.take_hit(100000.0)
 	await _ticks(5)
 	await _press("interact")
@@ -202,8 +307,7 @@ func test_flow_death_goes_home_to_the_mothership() -> void:
 
 func test_flow_extraction_goes_through_the_pod_screen_home() -> void:
 	await _start(null, true)
-	await _press("mothership_tab_4")
-	await _press("ui_accept")
+	await TestCannon.fire(_runner, _main.mothership_screen())
 	await _extract()
 	assert_object(_main.pod_screen()).is_not_null()
 	_main.pod_screen().try_launch()
@@ -214,8 +318,7 @@ func test_flow_extraction_goes_through_the_pod_screen_home() -> void:
 
 func test_flow_f8_switches_the_raid_to_the_test_level() -> void:
 	await _start(null, true)
-	await _press("mothership_tab_4")
-	await _press("ui_accept")
+	await TestCannon.fire(_runner, _main.mothership_screen())
 	var first: RaidLevel = _main.raid()
 	await _press("debug_test_level")
 	assert_object(_main.raid()).is_not_same(first)
@@ -284,9 +387,7 @@ func test_mothership_loadout_launch_pays_and_takes_the_supplies() -> void:
 	var screen: MothershipScreen = await _start(_profile(200, true), true)
 	screen.loadout_tab().buy(Quartermaster.Supply.STIM)
 	var price: int = screen.mothership_def.stim_price
-	screen.show_tab(MothershipScreen.Tab.LAUNCH)
-	screen.request_launch()
-	await _ticks(3)
+	await TestCannon.fire(_runner, screen)
 	assert_int(_main.flow.state).is_equal(GameFlow.State.RAID)
 	assert_int(Session.profile.bit_pool.bits).is_equal(200 - price)
 	assert_int(_main.run_kit.stims).is_equal(1)
@@ -297,8 +398,7 @@ func test_mothership_loadout_launch_pays_and_takes_the_supplies() -> void:
 func test_mothership_loadout_cart_resets_after_a_run() -> void:
 	var screen: MothershipScreen = await _start(_profile(500, true))
 	screen.loadout_tab().buy(Quartermaster.Supply.GRENADE)
-	screen.request_launch()
-	await _ticks(3)
+	await TestCannon.fire(_runner, screen)
 	_main.raid().player.take_hit(100000.0)
 	await _ticks(5)
 	await _press("interact")
@@ -518,10 +618,10 @@ func test_mothership_comms_hand_in_without_the_item_is_refused() -> void:
 	assert_array(_cues).contains([&"kit_deny"])
 
 
-func test_mothership_comms_hand_in_removes_the_quest_room_from_the_cards() -> void:
+func test_mothership_comms_hand_in_removes_the_quest_room_from_the_offer() -> void:
 	var screen: MothershipScreen = await _start(_profile(0, false, ["flight_recorder"]))
 	screen.comms_tab().hand_in()
-	for hulk: HulkDef in screen.offer:
+	for hulk: HulkDef in _offer():
 		var level: GeneratedLevel = LevelGenerator.generate(screen.content, hulk)
 		assert_bool(level.quest_rooms.has(QUEST_ID)).is_false()
 
@@ -544,9 +644,9 @@ func test_mothership_comms_available_quest_shows_accept_and_the_pitch() -> void:
 	assert_bool(screen.get_node("Tabs/List/Comms/Dot").visible).is_true()
 
 
-func test_mothership_comms_available_quest_room_is_not_on_the_cards() -> void:
+func test_mothership_comms_available_quest_room_is_not_on_the_offer() -> void:
 	var screen: MothershipScreen = await _start(_available_profile())
-	for hulk: HulkDef in screen.offer:
+	for hulk: HulkDef in _offer():
 		var level: GeneratedLevel = LevelGenerator.generate(screen.content, hulk)
 		assert_bool(level.quest_rooms.has(QUEST_ID)).is_false()
 
@@ -564,11 +664,11 @@ func test_mothership_comms_accept_plays_its_cue_and_saves() -> void:
 	assert_str(tab.line_text()).is_equal(tab.quest.line_open)
 
 
-func test_mothership_comms_accept_puts_the_quest_room_on_the_cards() -> void:
+func test_mothership_comms_accept_puts_the_quest_room_on_the_offer() -> void:
 	var screen: MothershipScreen = await _start(_available_profile())
 	screen.comms_tab().accept()
 	var placed: bool = false
-	for hulk: HulkDef in screen.offer:
+	for hulk: HulkDef in _offer():
 		var level: GeneratedLevel = LevelGenerator.generate(screen.content, hulk)
 		placed = placed or level.quest_rooms.has(QUEST_ID)
 	assert_bool(placed).is_true()
@@ -588,8 +688,7 @@ func test_mothership_comms_available_quest_cannot_be_handed_in() -> void:
 ## room), bring it home, hand it in, reload the slot: done and paid.
 func test_flow_full_quest_hand_in_survives_a_reload() -> void:
 	await _start(_profile(0, false), true)
-	await _press("mothership_tab_4")
-	await _press("ui_accept")
+	await TestCannon.fire(_runner, _main.mothership_screen())
 	await _press("debug_quest_item")
 	await _extract()
 	_main.pod_screen().try_launch()

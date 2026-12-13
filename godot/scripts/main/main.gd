@@ -155,7 +155,10 @@ func _show_mothership() -> void:
 	_mothership.mothership_def = mothership_def
 	_mothership.player_def = player_def
 	_mothership.pod_def = GameData.pod()
-	_mothership.offer = Session.offer()
+	_mothership.offer_def = Session.offer_def()
+	_mothership.cannon_def = GameData.cannon()
+	_mothership.offer_source = Session.offer
+	_mothership.now_source = Session.now
 	_mothership.cue_at = _screen_centre()
 	Session.stash.capacity = _mothership.pod_def.stash_capacity
 	_mothership.profile_changed.connect(_save)
@@ -183,10 +186,13 @@ func _on_debug_profile(changed: Profile, note: String) -> void:
 	_debug_panel.open(note)
 
 
-## LAUNCH on the mothership: the chosen hulk, then the launch write (S2).
-func _on_launch_requested(loadout: Loadout, hulk_index: int) -> void:
-	Session.choose(hulk_index)
-	launch(loadout)
+## The cannon fired at `hulk` (Stage 7a): a new part of it, then the launch
+## write (S2); its level starts building while the entry plays.
+func _on_launch_requested(loadout: Loadout, hulk: HulkDef) -> void:
+	Session.choose_hulk(hulk)
+	Session.prebuild_level()
+	if not launch(loadout):
+		Session.drop_prebuild()
 
 
 ## S2: the loadout leaves the profile and the run starts. False (and no
