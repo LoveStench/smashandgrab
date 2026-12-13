@@ -159,7 +159,7 @@ func _cannon_state(s: MothershipScreen, index: int, charge: float) -> void:
 	s._open_cannon()
 	var cannon: CannonScreen = s.cannon()
 	cannon.set_process(false)
-	cannon.set_process_unhandled_input(false)
+	cannon.set_process_input(false)
 	cannon.aim.aim = cannon.aim.positions[index] if index >= 0 else Vector2(0, 170)
 	if charge > 0.0:
 		cannon.aim.press()

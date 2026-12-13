@@ -63,10 +63,13 @@ func _ready() -> void:
 	_mouse_before = Input.mouse_mode
 	if capture_mouse:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	get_tree().root.window_input.connect(_on_window_input)
 	_readout.hide()
 
 
 func _exit_tree() -> void:
+	if get_tree().root.window_input.is_connected(_on_window_input):
+		get_tree().root.window_input.disconnect(_on_window_input)
 	if capture_mouse:
 		Input.mouse_mode = _mouse_before
 
@@ -83,23 +86,51 @@ func is_firing() -> bool:
 	return _fired_hulk != null
 
 
-func _unhandled_input(event: InputEvent) -> void:
+## Mouse events straight from the window (owner bug 2026-12-13: the cannon
+## locked up on entry). GameScreen only passes mouse events into the game
+## viewport as GUI input over the container, which a captured mouse does not
+## reliably reach, so with the mouse captured nothing moved or fired. Motion
+## is scaled from window pixels to the 960x540 game view.
+func _on_window_input(event: InputEvent) -> void:
+	if _fired_hulk != null or not is_visible_in_tree():
+		return
+	if event is InputEventMouseMotion:
+		aim.move((event as InputEventMouseMotion).relative * _window_to_game())
+	elif event is InputEventMouseButton and event.is_action("fire"):
+		_fire_button(event.is_pressed())
+
+
+## Keys and actions (Esc; fire bound to a key, or simulated in tests). Mouse
+## events are left to _on_window_input so a click is not counted twice.
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouse:
+		get_viewport().set_input_as_handled()
+		return
 	if _fired_hulk != null:
 		get_viewport().set_input_as_handled()
 		return
-	if event is InputEventMouseMotion:
-		aim.move((event as InputEventMouseMotion).relative)
-	elif event.is_action_pressed("fire"):
-		aim.press()
+	if event.is_action_pressed("fire"):
+		_fire_button(true)
 	elif event.is_action_released("fire"):
-		if aim.release():
-			CueBus.play(&"cannon_release", cue_at)
+		_fire_button(false)
 	elif event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
 		CueBus.play(&"cannon_exit", cue_at)
 		closed.emit()
 	else:
 		return
 	get_viewport().set_input_as_handled()
+
+
+func _fire_button(down: bool) -> void:
+	if down:
+		aim.press()
+	elif aim.release():
+		CueBus.play(&"cannon_release", cue_at)
+
+
+func _window_to_game() -> float:
+	var window: float = get_tree().root.get_visible_rect().size.x
+	return get_viewport().get_visible_rect().size.x / maxf(window, 1.0)
 
 
 func _process(delta: float) -> void:

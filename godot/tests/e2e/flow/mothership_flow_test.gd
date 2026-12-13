@@ -249,13 +249,39 @@ func test_mothership_cannon_reticle_on_a_hulk_shows_its_readout() -> void:
 	assert_array(_cues).contains([&"cannon_hover"])
 
 
-func test_mothership_cannon_mouse_motion_moves_the_aim() -> void:
+## Bug (owner, 2026-12-13): the cannon locked up on entry. The full-screen
+## cannon swallowed mouse events as GUI input, so with the mouse captured
+## nothing moved and nothing fired. These go through the real input path.
+func test_mothership_cannon_real_mouse_motion_moves_the_aim() -> void:
 	var screen: MothershipScreen = await _start()
 	var cannon: CannonScreen = await _enter(screen)
 	var motion := InputEventMouseMotion.new()
 	motion.relative = Vector2(40, -10)
-	cannon._unhandled_input(motion)
-	assert_vector(cannon.aim.aim).is_equal(Vector2(40, -10) * screen.cannon_def.sensitivity)
+	motion.position = Vector2(480, 270)
+	Input.parse_input_event(motion)
+	await _frames(2)
+	var expected: Vector2 = Vector2(40, -10) * screen.cannon_def.sensitivity * cannon._window_to_game()
+	assert_vector(cannon.aim.aim).is_equal_approx(expected, Vector2(0.01, 0.01))
+
+
+func test_mothership_cannon_real_mouse_button_charges() -> void:
+	var screen: MothershipScreen = await _start()
+	var cannon: CannonScreen = await _enter(screen)
+	screen.cannon_def.hold_seconds = 5.0
+	cannon.aim.aim = cannon.aim.positions[1]
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	click.position = Vector2(480, 270)
+	Input.parse_input_event(click)
+	await _frames(4)
+	assert_int(cannon.aim.locked).is_equal(1)
+	assert_float(cannon.aim.charge).is_greater(0.0)
+	click = click.duplicate()
+	click.pressed = false
+	Input.parse_input_event(click)
+	await _frames(2)
+	assert_float(cannon.aim.charge).is_equal(0.0)
 
 
 func test_mothership_cannon_letting_go_early_resets_and_stays() -> void:
