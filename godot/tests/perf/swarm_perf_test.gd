@@ -20,36 +20,28 @@ var _sandbox: RaidSandbox
 func test_swarm_300_enemies_within_frame_budget() -> void:
 	var runner: GdUnitSceneRunner = scene_runner(_make_game())
 	await _warm_up(runner)
-	var sim_ms := PackedFloat32Array()
-	var cpu_ms := PackedFloat32Array()
+	var budget := FrameBudget.new()
 	var frame_ms := PackedFloat32Array()
 	var enemies: int = 0
 	for frame: int in MEASURE_FRAMES:
 		_steer(frame)
 		await get_tree().process_frame
-		sim_ms.append(_sandbox.frame_sim_usec / 1000.0)
-		cpu_ms.append((_sandbox.frame_sim_usec + _sandbox.view_usec) / 1000.0)
+		budget.record(_sandbox.frame_tick_usecs, _sandbox.view_usec)
 		frame_ms.append(get_process_delta_time() * 1000.0)
 		enemies += _sandbox.swarm.count
 	_release_inputs()
 	print("PERF swarm_300 machine=%s" % SectionProfiler.machine())
-	var sim_p95: float = _percentile(sim_ms, 0.95)
-	var cpu_p95: float = _percentile(cpu_ms, 0.95)
-	print(
-		"PERF swarm_300 enemies_avg=%d sim_ms_avg=%.2f sim_ms_p95=%.2f budget=%.1f"
-		% [enemies / MEASURE_FRAMES, _mean(sim_ms), sim_p95, BUDGET_SIM_P95_MS]
-	)
-	print(
-		"PERF swarm_300 game_cpu_ms_avg=%.2f game_cpu_ms_p95=%.2f budget=%.1f"
-		% [_mean(cpu_ms), cpu_p95, BUDGET_CPU_P95_MS]
-	)
+	print("PERF swarm_300 enemies_avg=%d" % [enemies / MEASURE_FRAMES])
+	for line: String in budget.report("swarm_300", BUDGET_SIM_P95_MS, BUDGET_CPU_P95_MS):
+		print(line)
 	print(
 		"PERF swarm_300 frame_ms_avg=%.2f frame_ms_p95=%.2f (vsync-bound)"
 		% [_mean(frame_ms), _percentile(frame_ms, 0.95)]
 	)
 	assert_int(enemies / MEASURE_FRAMES).is_greater_equal(ENEMIES - 30)
-	assert_float(sim_p95).is_less_equal(BUDGET_SIM_P95_MS)
-	assert_float(cpu_p95).is_less_equal(BUDGET_CPU_P95_MS)
+	assert_float(budget.sim_p95()).is_less_equal(BUDGET_SIM_P95_MS)
+	assert_float(budget.cpu_p95()).is_less_equal(BUDGET_CPU_P95_MS)
+	assert_float(budget.multi_tick_share()).is_less_equal(FrameBudget.MAX_MULTI_TICK_SHARE)
 
 
 func _make_game() -> Node:

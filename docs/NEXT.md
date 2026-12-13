@@ -4,7 +4,7 @@ Written 2026-12-12, after the Draft 40 rework and Draft 41 (difficulty). Everyth
 
 ## Update 2026-12-13 (Draft 42, branch `fix/stage-06-third-playtest`, not merged)
 
-Pods are only on exterior walls, and nothing spawns within 480 px of a pod. Lint and all 1812 unit and e2e tests pass. Waiting on the owner: whether the frame probes may judge per physics tick (see `docs/performance.md`, 2026-12-13). Next: plan Stage 7 (map), with the hulk offer and the ritual idea (DESIGN §5, [OPEN]).
+Pods are only on exterior walls, and nothing spawns within 480 px of a pod. Lint and all 1812 unit and e2e tests pass. The frame probes now judge the sim per physics tick and fail on too many catch-up frames (`docs/performance.md`); the Good Luck! horde sits at the sim budget. Next: plan Stage 7 (map), with the hulk offer and the ritual idea (DESIGN §5, [OPEN]).
 
 ## Checked
 
