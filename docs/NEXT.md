@@ -32,6 +32,8 @@ Run the tests and playtest the build in `build/windows/`. Lint and all unit and 
 
 ## Next
 
+Owner, 2026-12-13: Stage 7a signed off; a real UI pass is wanted later (not scheduled).
+
 Stage 7b: tile sets, blends and props. I will put together a page of permissively licensed tile set options, grouped by wall style (flat or front-facing, never mixed), with animation options including none, for you to pick from.
 
 ## Earlier (Draft 41) notes
