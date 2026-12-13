@@ -34,6 +34,8 @@ Run the tests and playtest the build in `build/windows/`. Lint and all unit and 
 
 Owner, 2026-12-13: Stage 7a signed off; a real UI pass is wanted later (not scheduled).
 
+**Stage 7b, where it stands (2026-12-13, branch `stage/07b-tiles`).** Owner took the recommendations (Draft 46). The four packs are downloaded to `assets/incoming/oga/` (each page shows CC0; not registered, not imported). Style gate: Tech Lab 2 is front-facing at 32 px as hoped, but its colours are bright blue floors and olive walls, far from the art bible's dark, grimy hulk. The object set (7 props, muted teal, 3/4 view) fits. **Waiting on the owner:** recolour the lab tiles to our palettes with a script in `tools/` (CC0 allows it; one recolour per biome also gives Industrial and Science their own looks), or use them as they are.
+
 Stage 7b: tile sets, blends and props. I will put together a page of permissively licensed tile set options, grouped by wall style (flat or front-facing, never mixed), with animation options including none, for you to pick from.
 
 ## Earlier (Draft 41) notes

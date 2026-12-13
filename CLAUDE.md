@@ -105,4 +105,4 @@ A pre-commit hook (`.githooks/pre-commit`) runs GDScript Formatter on staged `.g
 - After finishing, summarise what changed, which files were touched, and the tests added.
 
 ## Status
-Design draft 45. Stages 0 to 6 merged and tagged (`stage-00` to `stage-06`). Stage 7 is split: 7a (the cannon and the hulk offer) is built on `stage/07-map-and-tiles` and waits for the owner's playtest; 7b (tile sets) comes next. Handover `docs/NEXT.md`; plans in `docs/plans/`. Keep this section to a few lines; milestone history goes in `docs/changelog.md`.
+Design draft 46. Stages 0 to 7a merged and tagged (`stage-00` to `stage-07a`). Stage 7b (tile sets, blends, props) is on `stage/07b-tiles`: tile picks made (Draft 46), assets not yet imported. Handover `docs/NEXT.md`; plans in `docs/plans/`. Keep this section to a few lines; milestone history goes in `docs/changelog.md`.
