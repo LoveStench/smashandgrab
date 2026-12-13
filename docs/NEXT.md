@@ -32,7 +32,7 @@ Run the tests and playtest the build in `build/windows/`. Lint and all unit and 
 
 ## Next
 
-**Sound pass (branch `audio/music-pass`, 2026-12-13).** Music is in (CC0, crossfaded by flow state). Owner's answers: ambient stays on the mothership, but the entry and the raid need hard-hitting music (options: `docs/plans/music-options.html`, all CC0, waiting for picks); free CC0 packs only; one hulk song, not one per biome; Claude picks the order of sound replacement: **creatures and gore first, then guns**, from the CC0 OpenGameArt packs (`docs/plans/sound-options.html`). Gameplay-critical cues stay in-house. **Done for 11 cues** (four guns, enemy death, hit and wake, gore splat and spatter, brute footfall, player hurt); their volumes are the old placeholder levels and need an ear. Next candidates: explosions, doors and machines, UI.
+**Sound pass (branch `audio/music-pass`, 2026-12-13).** Music is in (CC0, crossfaded by flow state). Owner's answers: ambient stays on the mothership, but the entry and the raid need hard-hitting music (options: `docs/plans/music-options.html`, all CC0, waiting for picks); free CC0 packs only; one hulk song, not one per biome; Claude picks the order of sound replacement: **creatures and gore first, then guns**, from the CC0 OpenGameArt packs (`docs/plans/sound-options.html`). Gameplay-critical cues stay in-house. **Done for 10 cues** (four guns, enemy hit and wake; enemy death stays the placeholder, owner's call; gore splat and spatter, brute footfall, player hurt); their volumes are the old placeholder levels and need an ear. Next candidates: explosions, doors and machines, UI.
 
 Owner, 2026-12-13: Stage 7a signed off; a real UI pass is wanted later (not scheduled).
 

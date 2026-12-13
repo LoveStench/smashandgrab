@@ -11,7 +11,7 @@ sfx_melee_swing,res://assets/audio/raid/melee_swing.wav,sfx,tools/gen_placeholde
 sfx_melee_hit,res://assets/audio/raid/melee_hit.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-06,placeholder,Cue 'melee_hit' (data/cues.json)
 sfx_dash,res://assets/audio/raid/dash.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-06,placeholder,Cue 'dash' (data/cues.json)
 sfx_enemy_hit,res://assets/audio/sfx/enemy_hit.mp3,sfx,https://opengameart.org/content/squish-sounds-effects,EZduzziteh,CC0,2026-12-13,free,Cue 'enemy_hit' (data/cues.json) (squish_02 from Squish Sounds Effects)
-sfx_enemy_death,res://assets/audio/sfx/enemy_death.ogg,sfx,https://opengameart.org/content/80-cc0-creture-sfx-2,rubberduck,CC0,2026-12-13,free,Cue 'enemy_death' (data/cues.json) (die_01 from 80 CC0 creature SFX #2)
+sfx_enemy_death,res://assets/audio/raid/enemy_death.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-06,placeholder,Cue 'enemy_death' (data/cues.json)
 sfx_player_hurt,res://assets/audio/sfx/player_hurt.ogg,sfx,https://opengameart.org/content/80-cc0-creture-sfx-2,rubberduck,CC0,2026-12-13,free,Cue 'player_hurt' (data/cues.json) (human_01 from 80 CC0 creature SFX #2)
 sfx_player_death,res://assets/audio/raid/player_death.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-06,placeholder,Cue 'player_death' (data/cues.json)
 sfx_bullet_wall,res://assets/audio/raid/bullet_wall.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-06,placeholder,Cue 'bullet_wall' (data/cues.json)

@@ -7,7 +7,8 @@ Milestone history. Design changes are in the DESIGN.md changelog.
 - The raid music cuts in at full volume on the exact frame the ship smashes into the hull (`hull_impact`, or `insertion_crash` when the entry is skipped; straight away when there is no insertion). Intro-then-loop tracks play seamlessly (AudioStreamInteractive). `MusicPlayer` in Main, data in `data/music.json` (linted: tracks, intros and start cues must exist). The first third-party assets, so the Licences screen lists credits. Sound options: `docs/plans/sound-options.html`, `docs/plans/music-options.html`.
 
 ## First real sound effects (2026-12-13; `audio/music-pass`)
-- Guns and creatures replace their synthesized placeholders, all CC0 from OpenGameArt: rifle, SMG, shotgun and revolver shots cut from The Free Firearm Sound Library by `tools/prepare_gun_sfx.py` (one shot each, mono 44.1 kHz, normalised); enemy death and wake, brute footfall and player hurt from rubberduck's creature packs; bullet hits and gore from EZduzziteh's squishes. Their recipes left `tools/gen_placeholder_audio.gd`. Gameplay-critical cues (howler, lasso, bloater, spitter, oxygen, pod, threat, nests, bulkheads) stay in-house.
+- Guns and creatures replace their synthesized placeholders, all CC0 from OpenGameArt: rifle, SMG, shotgun and revolver shots cut from The Free Firearm Sound Library by `tools/prepare_gun_sfx.py` (one shot each, mono 44.1 kHz, normalised); enemy wake, brute footfall and player hurt from rubberduck's creature packs; bullet hits and gore from EZduzziteh's squishes. Their recipes left `tools/gen_placeholder_audio.gd`. Gameplay-critical cues (howler, lasso, bloater, spitter, oxygen, pod, threat, nests, bulkheads) stay in-house.
+- The enemy death sound went back to its synthesized placeholder (owner's call).
 - The entry music is 8 dB louder (it was mastered that much quieter than the raid's).
 
 ## Stage 7a: the cannon and the offer (2026-12-13; `stage/07-map-and-tiles`, Drafts 43-45)

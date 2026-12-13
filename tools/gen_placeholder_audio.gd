@@ -214,6 +214,8 @@ func _recipes() -> Dictionary:
 			return _mix(_sweep(0.14, 95, 45, 0.06), _noise(0.03, 0.008, 0.7)),
 		"dash": func() -> PackedFloat32Array:
 			return _whoosh(0.22, 0.3, 0.9),
+		"enemy_death": func() -> PackedFloat32Array:
+			return _mix(_noise(0.3, 0.09, 0.2), _sweep(0.3, 300, 70, 0.12)),
 		"player_death": func() -> PackedFloat32Array:
 			return _mix(_sweep(0.9, 220, 40, 0.4), _noise(0.9, 0.35, 0.1)),
 		"bullet_wall": func() -> PackedFloat32Array:

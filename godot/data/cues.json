@@ -60,7 +60,7 @@
 		"min_interval": 0.03
 	},
 	"enemy_death": {
-		"stream": "res://assets/audio/sfx/enemy_death.ogg",
+		"stream": "res://assets/audio/raid/enemy_death.wav",
 		"volume_db": -10,
 		"max_voices": 4,
 		"min_interval": 0.04
