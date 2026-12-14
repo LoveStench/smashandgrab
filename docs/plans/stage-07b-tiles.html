@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stage 7b: tile set options</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { margin: 0; background: #0f1014; color: #e8e4da; font: 16px/1.55 system-ui, sans-serif; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 32px 24px 80px; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  h2 { font-size: 21px; margin: 40px 0 8px; border-bottom: 1px solid #2c2f38; padding-bottom: 6px; }
+  h3 { font-size: 17px; margin: 22px 0 4px; }
+  p, li { color: #cfcabe; }
+  .lede { color: #9c978c; margin: 0 0 20px; }
+  .note { background: #1a1c22; border-left: 4px solid #ffd23f; padding: 12px 16px; margin: 16px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 6px; font-size: 15px; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid #2c2f38; }
+  th { color: #9c978c; font-weight: 600; }
+  a { color: #7fe0ff; }
+  .ok { color: #8fe388; font-weight: 600; }
+  .check { color: #ffcc33; font-weight: 600; }
+  .no { color: #ff5a5a; font-weight: 600; }
+  .q { background: #16181d; border: 1px solid #2c2f38; border-radius: 6px; padding: 14px 16px; margin: 14px 0; }
+  .q b { display: block; margin-bottom: 6px; }
+  textarea { width: 100%; box-sizing: border-box; min-height: 64px; background: #0f1014; color: #e8e4da;
+    border: 1px solid #3a3e49; border-radius: 4px; padding: 8px; font: inherit; }
+  button { background: #35d6a9; color: #0f1014; border: 0; border-radius: 4px; padding: 10px 18px;
+    font: 600 15px system-ui, sans-serif; cursor: pointer; }
+  #copied { color: #8fe388; margin-left: 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Stage 7b: tile set options</h1>
+<p class="lede">2026-12-13. Free tile sets for the raid, grouped by wall style (you said never to mix styles), plus animation options. Answers save in this browser; <b>Copy answers</b> gives you text to paste back to me.</p>
+
+<div class="note"><b>The short version.</b> Free, permissively licensed (CC0 or CC-BY), top-down sci-fi tiles at 32 px exist, mostly lab and station interiors, so <b>Science and Industrial are coverable</b>. <b>Flesh is not</b>: I found no top-down flesh tile set under a licence we can use, only side-view platformer sets and low-res textures. Whichever style you pick, Flesh will probably have to be made in-house over the chosen set's shapes, so it matches. I have not downloaded anything yet. Before importing I will check each page's licence field and run the style gate (32 px, perspective, palette) against the art bible.</div>
+
+<h2>The two wall styles</h2>
+<p><b>Flat (straight down).</b> Walls are seen from above as a band or outline; floors and walls share one projection. Simplest to autotile, reads well at 960x540, and suits the swarm (nothing hides behind a wall face). Matches what the game draws now.</p>
+<p><b>Front-facing (3/4, "RPG" style).</b> North walls show a tall face; other sides show a top edge. Richer and moodier, but walls take 2 tiles of height, the swarm can be hidden behind wall faces, and blends between biomes are harder (each wall face needs its own blend).</p>
+
+<h2>Flat options</h2>
+<table>
+<tr><th>Set</th><th>Licence</th><th>Fits</th><th>Notes</th></tr>
+<tr><td><a href="https://opengameart.org/content/basic-32x32-sci-fi-tiles-for-roguelike">Basic 32x32 sci-fi tiles for roguelike</a> (Redshrike, Daniel Cook)</td><td><span class="check">CC-BY 3.0 (likely; check)</span></td><td>Industrial (metal, rust)</td><td>Very basic floors and walls; good bones, thin on variety. Needs a credit.</td></tr>
+<tr><td><a href="https://opengameart.org/content/32x32-sci-fi-tileset">32x32 sci-fi tileset</a> (OpenGameArt)</td><td><span class="check">CC-BY 4.0 or CC-BY-SA 4.0 (dual; we would take CC-BY)</span></td><td>Industrial, Science</td><td>Dual licensed, so the CC-BY choice is allowed. Perspective to confirm from the preview.</td></tr>
+<tr><td><a href="https://kenney.nl/assets/sci-fi-rts">Kenney: Sci-Fi RTS</a></td><td><span class="ok">CC0</span></td><td>Industrial</td><td>Clean, high-res top-down look rather than pixel art; likely <b>fails the style gate</b> against our 32 px pixel look. Listed so you can see it.</td></tr>
+<tr><td><a href="https://opengameart.org/content/n64-texture-pack-alien-fleshpng">N64 texture pack: alien flesh</a></td><td><span class="ok">CC0</span></td><td>Flesh floors only</td><td>Low-res textures, not pixel-art tiles. Could seed in-house Flesh floors; not walls.</td></tr>
+</table>
+
+<h2>Front-facing options</h2>
+<table>
+<tr><th>Set</th><th>Licence</th><th>Fits</th><th>Notes</th></tr>
+<tr><td><a href="https://opengameart.org/content/warped-top-down-tech-lab-2">Warped Top-Down Tech Lab 2</a> (ansimuz)</td><td><span class="ok">CC0</span></td><td>Science, some Industrial</td><td>32x32, top-down RPG-style lab. The strongest single find. Perspective is most likely front-facing; I will confirm from the preview.</td></tr>
+<tr><td><a href="https://opengameart.org/content/warped-top-down-tech-lab">Warped Top-Down Tech Lab</a> (ansimuz) + <a href="https://opengameart.org/content/warped-top-down-tech-lab-extension">Extension</a> (knekko)</td><td><span class="ok">CC0 / public domain</span></td><td>Science</td><td>Same artist and style as Lab 2, so they mix with it. The extension adds <b>animated doors</b>.</td></tr>
+<tr><td><a href="https://opengameart.org/content/sci-fi-object-set">Sci-Fi Object Set</a> (Jannax)</td><td><span class="ok">CC0</span></td><td>Props (any style)</td><td>32 px top-view furniture and objects, not floors or walls. Candidates for props that act as crates.</td></tr>
+</table>
+
+<h2>Found but not usable (as things stand)</h2>
+<table>
+<tr><th>Set</th><th>Why not</th></tr>
+<tr><td><a href="https://aske4.itch.io/free-space-station">Aske4: Free Sci-Fi TileSet Space Station</a> (32x32, top-down)</td><td><span class="check">No stated licence.</span> The author says in a comment that commercial use is fine, but our rules need a named licence. Usable if you ask the author to state one (CC0 or CC-BY).</td></tr>
+<tr><td><a href="https://catterpxl.itch.io/sci-fi-exterior-32x32">catterpxl: Sci-Fi Interior (32x32)</a>, <a href="https://dithart.itch.io/ditharts-alien-spaceship">DithArt sets</a></td><td><span class="check">Licence not confirmed.</span> Promising for spaceship interiors; I would need to read their licence text.</td></tr>
+<tr><td><a href="https://helleworld.itch.io/industrialscifi-top-down-tileset">Helleworld: Industrial/SciFi top-down</a></td><td><span class="no">CC-BY-ND</span>: no derivatives, so no recolours or blends. Not allowed.</td></tr>
+<tr><td><a href="https://foozlecc.itch.io/sci-fi-lab-tileset-decor-traps">Foozle: Sci-Fi Lab Tileset</a></td><td><span class="ok">CC0</span> but a side-view platformer set (platforms, traps). Wrong view.</td></tr>
+<tr><td><a href="https://ansimuz.itch.io/living-tissue-environment">ansimuz: Living Tissue</a></td><td>Perfect mood for Flesh, but side-view, 16 px, CC-BY. Wrong view and size.</td></tr>
+</table>
+
+<h2>Animation options</h2>
+<ul>
+<li><b>None.</b> Everything static. Cheapest; matches the current look.</li>
+<li><b>Doors only.</b> Bulkheads and pod doors animate (the Tech Lab extension has door frames).</li>
+<li><b>Ambient.</b> Doors plus a few looping tiles: blinking lights, steam vents, flesh that pulses. One shared clock, so it costs almost nothing to draw. Most of these would be made in-house.</li>
+</ul>
+
+<h2>My recommendation</h2>
+<p><b>Front-facing, built around ansimuz's Warped Tech Lab 1 and 2</b> (CC0, one artist, 32 px) for Science and Industrial, with the Sci-Fi Object Set for props. <b>Flesh made in-house</b> on the same wall shapes, in Flesh's red, purple and yellow, so the style never mixes. Animation: <b>doors only</b> for 7b, ambient later.</p>
+<p>The flat alternative is safer for gameplay (nothing hidden behind wall faces) but the free flat sets are thin and plain. If you pick flat, I would rather make all three biomes in-house on one template than stitch two artists together.</p>
+
+<h2>Your answers</h2>
+<div class="q"><b>1. Wall style: flat or front-facing?</b><textarea id="a1"></textarea></div>
+<div class="q"><b>2. Which sets (or "your recommendation")? Any to drop?</b><textarea id="a2"></textarea></div>
+<div class="q"><b>3. Flesh made in-house on the chosen set's shapes: OK?</b><textarea id="a3"></textarea></div>
+<div class="q"><b>4. Animation: none, doors only, or ambient?</b><textarea id="a4"></textarea></div>
+<div class="q"><b>5. Should I ask Aske4 (or others) to state a licence, or skip unclear sets?</b><textarea id="a5"></textarea></div>
+<button id="copy">Copy answers</button><span id="copied"></span>
+</div>
+<script>
+  const ids = ["a1", "a2", "a3", "a4", "a5"];
+  const key = "stage07b-tiles-";
+  for (const id of ids) {
+    const box = document.getElementById(id);
+    box.value = localStorage.getItem(key + id) || "";
+    box.addEventListener("input", () => localStorage.setItem(key + id, box.value));
+  }
+  document.getElementById("copy").addEventListener("click", async () => {
+    const lines = ids.map((id, k) => {
+      const q = document.getElementById(id).previousElementSibling.textContent;
+      return q + "\n" + (document.getElementById(id).value.trim() || "(no answer)");
+    });
+    await navigator.clipboard.writeText("Stage 7b tile answers\n\n" + lines.join("\n\n"));
+    document.getElementById("copied").textContent = "Copied";
+  });
+</script>
+</body>
+</html>

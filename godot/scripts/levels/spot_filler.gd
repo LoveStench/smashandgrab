@@ -30,6 +30,9 @@ var _spots: Dictionary[Vector2i, Dictionary] = { }
 var _dist: Dictionary[Vector2i, int] = { }
 ## Sleepers placed so far per enemy id (for the caps).
 var _placed: Dictionary[String, int] = { }
+## Prop container id -> footprint, and the ids in a fixed order (Draft 47).
+var _prop_sizes: Dictionary[String, Vector2i] = { }
+var _prop_ids := PackedStringArray()
 
 
 func _init(content: LevelContent, rng: RandomNumberGenerator, level: GeneratedLevel) -> void:
@@ -37,6 +40,11 @@ func _init(content: LevelContent, rng: RandomNumberGenerator, level: GeneratedLe
 	_gen = content.gen
 	_rng = rng
 	_level = level
+	var ids: Array = _gen.prop_weights.keys()
+	ids.sort()
+	for id: String in ids:
+		_prop_ids.append(id)
+		_prop_sizes[id] = GameData.container(id).footprint()
 
 
 func fill() -> void:
@@ -106,8 +114,25 @@ func _fill_containers() -> void:
 		for cell: Vector2i in _spots_of(slot, "c"):
 			if not always and _rng.randf() >= _gen.container_fill:
 				continue
+			if _level.char_at(cell) != "c" or _try_prop(cell):
+				continue
 			var locker: bool = _rng.randf() < _gen.locker_share and not _locker_near(cell)
 			_level.set_char(cell, "L" if locker else "C")
+
+
+## Sometimes puts a biome prop on a container spot instead (Draft 47), if
+## the rolled prop fits there (PropPlacer). Returns true if it did.
+func _try_prop(cell: Vector2i) -> bool:
+	if _prop_ids.is_empty() or _rng.randf() >= _gen.prop_share:
+		return false
+	var weights := PackedFloat32Array()
+	for id: String in _prop_ids:
+		weights.append(float(_gen.prop_weights[id]))
+	var id: String = _prop_ids[HulkTiles.pick(weights, _rng.randf())]
+	if not PropPlacer.fits(_level, cell, _prop_sizes[id]):
+		return false
+	PropPlacer.place(_level, cell, _prop_sizes[id], LevelLayout.PROP_CHARS.find_key(id))
+	return true
 
 
 ## True if a locker stands on any of the 8 cells round `cell` (lockers side

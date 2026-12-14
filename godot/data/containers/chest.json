@@ -1,0 +1,26 @@
+{
+	"id": "chest",
+	"display_name": "Chest",
+	"hp": 90,
+	"width": 2,
+	"height": 1,
+	"loot": "chest",
+	"debris": 6,
+	"sprite": "res://assets/art/tiles/{biome}/scifi_objects.png",
+	"biome_sprite": true,
+	"sprite_region": [
+		96,
+		0,
+		64,
+		32
+	],
+	"broken_regions": [
+		[
+			160,
+			0,
+			64,
+			32
+		]
+	],
+	"solid_when_broken": true
+}

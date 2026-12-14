@@ -25,6 +25,8 @@ const SCHEMA := {
 	"sleeper_caps": { "type": TYPE_DICTIONARY },
 	"container_fill": { "type": TYPE_FLOAT, "min": 0.0, "max": 1.0 },
 	"locker_share": { "type": TYPE_FLOAT, "min": 0.0, "max": 1.0 },
+	"prop_share": { "type": TYPE_FLOAT, "min": 0.0, "max": 1.0 },
+	"prop_weights": { "type": TYPE_DICTIONARY },
 	"vending_count": { "type": TYPE_INT, "min": 0.0, "max": 12.0 },
 	"bit_door_price": { "type": TYPE_INT, "min": 0.0, "max": 10000.0 },
 	"hulk_width_min": { "type": TYPE_INT, "min": 3.0, "max": 12.0 },
@@ -70,6 +72,10 @@ var sleeper_caps: Dictionary = { }
 var container_fill: float = 0.55
 ## Share of placed containers that are lockers (where there is room).
 var locker_share: float = 0.3
+## Share of filled container spots that try a biome prop first (Draft 47),
+## and how often each prop is picked (container id -> weight).
+var prop_share: float = 0.0
+var prop_weights: Dictionary = { }
 var vending_count: int = 3
 ## Bits to open a bit door (the vault's).
 var bit_door_price: int = 60
@@ -126,6 +132,14 @@ static func cross_check(data: Dictionary) -> PackedStringArray:
 	]:
 		if float(data.get(pair[0], 0)) > float(data.get(pair[1], 0)):
 			problems.append("%s is above %s" % [pair[0], pair[1]])
+	var props: Variant = data.get("prop_weights", { })
+	if typeof(props) == TYPE_DICTIONARY:
+		for id: Variant in props:
+			if not LevelLayout.PROP_CHARS.values().has(id):
+				problems.append("prop_weights '%s' is not a prop (LevelLayout.PROP_CHARS)" % id)
+			var w: Variant = props[id]
+			if typeof(w) not in [TYPE_INT, TYPE_FLOAT] or float(w) < 0.0:
+				problems.append("prop_weights '%s' must be a number, 0 or more" % id)
 	var caps: Variant = data.get("sleeper_caps", { })
 	if typeof(caps) == TYPE_DICTIONARY:
 		for id: Variant in caps:

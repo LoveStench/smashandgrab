@@ -322,12 +322,13 @@ func test_level_check_unreachable_quest_item_is_reported() -> void:
 	)
 
 
-## Ground blockers for the width rule in a built level: wall, gap and the
-## vending machines (both cells); outside the level counts as wall.
+## Ground blockers for the width rule in a built level: wall, gap, the
+## vending machines (both cells) and the biome props, which stay solid once
+## broken (Draft 47); outside the level counts as wall.
 static func _ground_blocks(level: GeneratedLevel, cell: Vector2i) -> bool:
 	if cell.x < 0 or cell.y < 0 or cell.x >= level.width or cell.y >= level.height:
 		return true
-	return "#~AHG".contains(level.char_at(cell))
+	return ("#~AHG" + "".join(LevelLayout.PROP_CHARS.keys())).contains(level.char_at(cell))
 
 
 ## One-tile spots (passages, notches, vents, bulkhead doorways) in a level.
@@ -521,3 +522,23 @@ func test_gen_sweep_event_hulks_are_solvable_with_every_biome() -> void:
 		if seen.size() != _content.implemented_biomes().size():
 			failed.append("event %d: biomes %s" % [k, seen.keys()])
 	assert_array(Array(failed)).override_failure_message("\n".join(failed)).is_empty()
+
+
+## Props (Draft 47) turn up across a sweep, in every implemented biome, and
+## each stands whole (its char on every cell of its footprint).
+func test_gen_sweep_places_biome_props() -> void:
+	var by_biome: Dictionary = { }
+	for k: int in 40:
+		var level: GeneratedLevel = LevelGenerator.generate(_content, _sweep_hulk(k))
+		for y: int in level.height:
+			for x: int in level.width:
+				var ch: String = level.char_at(Vector2i(x, y))
+				if LevelLayout.PROP_CHARS.has(ch):
+					by_biome[level.biome_at(Vector2i(x, y))] = true
+		var layout := LevelLayout.parse(level.rows())
+		var defs: Dictionary = { }
+		for id: String in layout.used_container_ids():
+			defs[id] = GameData.container(id)
+		assert_array(Array(Containers.new(layout.grid, layout.container_cells, defs).problems)).is_empty()
+	for biome: String in ["industrial", "science", "flesh"]:
+		assert_bool(by_biome.has(biome)).override_failure_message("no props in " + biome).is_true()

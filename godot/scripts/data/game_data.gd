@@ -80,6 +80,10 @@ static func music() -> MusicDef:
 	return MusicDef.from_dict(load_checked("music.json", MusicDef.SCHEMA))
 
 
+static func hulk_tiles() -> HulkTilesDef:
+	return HulkTilesDef.from_dict(load_checked("hulk_tiles.json", HulkTilesDef.SCHEMA))
+
+
 static func cannon() -> CannonDef:
 	return CannonDef.from_dict(load_checked("cannon.json", CannonDef.SCHEMA))
 

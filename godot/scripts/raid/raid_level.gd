@@ -40,9 +40,8 @@ const FULL_RATE_MARGIN := 64.0
 const MAX_STAINS := 16384
 const POPULATION_STEP := 50
 const SPAWNS_PER_TICK := 8
-const TILE_FLOOR_A := Vector2i(0, 0)
-const TILE_FLOOR_B := Vector2i(1, 0)
-const TILE_WALL := Vector2i(2, 0)
+## Tiles for the test level and any biome without its own (Draft 47).
+const DEFAULT_TILE_BIOME := "industrial"
 const TILE_GAP := Vector2i(3, 0)
 ## Every creature this level can hold; type index = position here.
 const CREATURES: Array[String] = [
@@ -177,6 +176,12 @@ var _pause_menu: PauseMenu
 var _vent_view: VentView
 var _bit_door_view: BitDoorView
 
+## The front-facing tiles and the Flesh growth over them (_paint_floor).
+var hulk_tiles: TileMapLayer
+var hulk_growth: TileMapLayer
+var _tile_ids := PackedStringArray()
+var _tile_blend: BiomeBlend
+
 @onready var player: RaidPlayer = $Player
 @onready var _floor: TileMapLayer = $Floor
 @onready var _gap_cover: TileMapLayer = $GapCover
@@ -208,7 +213,7 @@ func _ready() -> void:
 	_paint_floor()
 	_build_sims()
 	_wire_swarm()
-	_container_view.setup(containers)
+	_container_view.setup(containers, _biome_of_cell)
 	_connect_player()
 	player.setup(GameData.player(), layout.player_start, rng_seed)
 	_setup_loot()
@@ -558,43 +563,74 @@ static func _creature_texture(id: String) -> Texture2D:
 	return load("res://assets/art/raid/%s.png" % id)
 
 
-## Paints the tiles; a vent is a wall tile (its grate is drawn over it). On a
-## generated level each biome's floors and walls go in their own copy of the
-## floor layer, tinted (Stage 4 plan D5).
+## Paints the tiles. Gaps keep the placeholder gap tile; every other cell
+## gets its biome's front-facing tile (HulkTilePainter, Draft 47), fading
+## into neighbouring biomes, with the Flesh growth on a layer above. A vent
+## is a wall tile (its grate is drawn over it).
 func _paint_floor() -> void:
-	var layers: Dictionary[String, TileMapLayer] = _biome_layers()
 	for y: int in grid.height:
 		for x: int in grid.width:
 			var cell := Vector2i(x, y)
-			var tile: Vector2i = TILE_FLOOR_A if (x + y) % 2 == 0 else TILE_FLOOR_B
 			if grid.is_gap(cell):
-				tile = TILE_GAP
+				_floor.set_cell(cell, 0, TILE_GAP)
 				_gap_cover.set_cell(cell, 0, TILE_GAP)
-			elif grid.is_solid(cell) or grid.is_vent(cell):
-				tile = TILE_WALL
-			var key: String = level.biome_at(cell) if level != null else ""
-			key += "#" if tile == TILE_WALL else ""
-			var target: TileMapLayer = layers.get(key, _floor)
-			target.set_cell(cell, 0, tile)
+	var tiles_def: HulkTilesDef = GameData.hulk_tiles()
+	var ids: PackedStringArray = _tile_biomes()
+	var blend: BiomeBlend = BiomeBlend.build(
+		Vector2i(grid.width, grid.height),
+		_biome_indices(ids),
+		tiles_def.blend_radius,
+		tiles_def.blend_jitter,
+		rng_seed,
+	)
+	_tile_ids = ids
+	_tile_blend = blend
+	var painter := HulkTilePainter.new(tiles_def, ids, blend, rng_seed)
+	var tile_set: TileSet = painter.tile_set()
+	hulk_tiles = _tile_layer("HulkTiles", tile_set, _floor.get_index() + 1)
+	hulk_growth = _tile_layer("HulkGrowth", tile_set, hulk_tiles.get_index() + 1)
+	painter.paint(hulk_tiles, hulk_growth, grid)
 
 
-## A tinted copy of the floor layer per biome, for floors and for walls
-## (keys "industrial" and "industrial#"), just above the floor layer.
-func _biome_layers() -> Dictionary[String, TileMapLayer]:
-	var layers: Dictionary[String, TileMapLayer] = { }
+## The biome id a cell's tiles come from (props take their sheet from it).
+func _biome_of_cell(cell: Vector2i) -> String:
+	if _tile_blend == null or _tile_ids.is_empty():
+		return DEFAULT_TILE_BIOME
+	return _tile_ids[maxi(_tile_blend.biome_at(cell), 0)]
+
+
+## The hulk's biomes that have tiles (the test level is Industrial).
+func _tile_biomes() -> PackedStringArray:
+	var ids := PackedStringArray()
+	if level != null:
+		for id: String in level.hulk.biomes:
+			if ResourceLoader.exists(TileRecolour.output_path(id, "tech_lab_1")):
+				ids.append(id)
+	if ids.is_empty():
+		ids.append(DEFAULT_TILE_BIOME)
+	return ids
+
+
+## Each cell's biome as an index into `ids` (-1 outside the rooms).
+func _biome_indices(ids: PackedStringArray) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	out.resize(grid.width * grid.height)
+	out.fill(-1 if level != null else 0)
 	if level == null:
-		return layers
-	var content: LevelContent = Session.level_content()
-	for id: String in level.hulk.biomes:
-		var biome: BiomeDef = content.biomes.get(id)
-		for wall: bool in [false, true]:
-			var layer: TileMapLayer = _floor.duplicate()
-			layer.name = "Floor_%s%s" % [id, "_walls" if wall else ""]
-			layer.modulate = (biome.wall_tint if wall else biome.floor_tint) if biome != null else Color.WHITE
-			add_child(layer)
-			move_child(layer, _floor.get_index() + 1)
-			layers[id + ("#" if wall else "")] = layer
-	return layers
+		return out
+	for y: int in grid.height:
+		for x: int in grid.width:
+			out[y * grid.width + x] = ids.find(level.biome_at(Vector2i(x, y)))
+	return out
+
+
+func _tile_layer(layer_name: String, tile_set: TileSet, index: int) -> TileMapLayer:
+	var layer := TileMapLayer.new()
+	layer.name = layer_name
+	layer.tile_set = tile_set
+	add_child(layer)
+	move_child(layer, index)
+	return layer
 
 
 ## Each 'K' start gets a sleeping pack in formation, patrolling to its 'k'.
@@ -649,9 +685,22 @@ func _setup_feel() -> void:
 	for t: int in swarm.type_count():
 		gib_textures.append(SpriteBatch.base_frame(_swarm_view.texture_of(t)))
 	for def: ContainerDef in containers.kinds():
-		gib_textures.append(load(def.sprite))
+		gib_textures.append(_gib_texture(def))
 	_gibs.textures = gib_textures
 	_gore_stains.gib_textures = gib_textures
+
+
+## A container's debris texture: its sprite, or for a prop its intact
+## region in the hulk's first biome's colours.
+func _gib_texture(def: ContainerDef) -> Texture2D:
+	var biome: String = _tile_ids[0] if not _tile_ids.is_empty() else DEFAULT_TILE_BIOME
+	var texture: Texture2D = load(def.sprite_for(biome))
+	if def.sprite_region.is_empty():
+		return texture
+	var region := AtlasTexture.new()
+	region.atlas = texture
+	region.region = def.region(false, 0, texture.get_size())
+	return region
 
 
 func _add_tuning_sources() -> void:

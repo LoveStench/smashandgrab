@@ -1,0 +1,26 @@
+{
+	"id": "machine",
+	"display_name": "Machine",
+	"hp": 160,
+	"width": 2,
+	"height": 2,
+	"loot": "machine",
+	"debris": 8,
+	"sprite": "res://assets/art/tiles/{biome}/scifi_objects.png",
+	"biome_sprite": true,
+	"sprite_region": [
+		96,
+		32,
+		64,
+		64
+	],
+	"broken_regions": [
+		[
+			160,
+			32,
+			64,
+			64
+		]
+	],
+	"solid_when_broken": true
+}

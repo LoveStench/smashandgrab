@@ -26,7 +26,24 @@ const ENEMY_CHARS := {
 	"h": "howler",
 	"N": "nest",
 }
-const CONTAINER_CHARS := { "C": "crate", "L": "locker" }
+##   'Y' cabinet, 'X' chest, 'Z' glass locker, 'T' terminal, 'M' machine
+##   (PROP_CHARS): biome props, containers that stay solid once broken
+const PROP_CHARS := {
+	"Y": "cabinet",
+	"X": "chest",
+	"Z": "glass_locker",
+	"T": "terminal",
+	"M": "machine",
+}
+const CONTAINER_CHARS := {
+	"C": "crate",
+	"L": "locker",
+	"Y": "cabinet",
+	"X": "chest",
+	"Z": "glass_locker",
+	"T": "terminal",
+	"M": "machine",
+}
 const VENDING_CHARS := { "H": "stim", "G": "grenade" }
 
 var grid: RoomGrid

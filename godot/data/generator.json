@@ -21,6 +21,14 @@
 	},
 	"container_fill": 0.55,
 	"locker_share": 0.3,
+	"prop_share": 0.45,
+	"prop_weights": {
+		"cabinet": 4,
+		"chest": 2,
+		"glass_locker": 2,
+		"terminal": 2,
+		"machine": 1
+	},
 	"vending_count": 3,
 	"bit_door_price": 60,
 	"hulk_width_min": 5,

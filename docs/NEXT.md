@@ -1,34 +1,27 @@
 # This is what you need to do next
 
-Written 2026-12-13. Stage 7a (the cannon and the hulk offer) is built on `stage/07-map-and-tiles`, not merged. Plan: `docs/plans/stage-07a-plan.html`.
+Written 2026-12-14. **Stage 7b (tiles, blends, props) signed off by the owner ("looks great") and merged to `main`, tagged `stage-07b`.** Built on `stage/07b-render` (cut from `stage/07b-tiles`, the state before the renderer). Design: Draft 48. Still open: doors (DESIGN §12).
 
-## Stage 7a: please test
+## Stage 7b: please test
 
-Run the tests and playtest the build in `build/windows/`. Lint and all unit and e2e tests pass; every perf probe is within budget (see Watch below).
+Play from the mothership as usual (`build/windows/Game.exe`, or F5). Lint, all unit and e2e tests pass; perf probes pass except the event hulk's sim, which sits on its budget (see Watch).
 
-**What to try**
-1. LAUNCH tab: ENTER SHIP (or Enter). The mothership pushes in and the cannon opens.
-2. Move the mouse to swing the view. Arrows at the edge point to hulks out of view (the event hulk's in teal). Put the reticle on a hulk to read it.
-3. Hold the left mouse button on a hulk: the ring fills over 2 s, the view zooms and shakes, then it fires. Let go early and it resets. Esc goes back.
-4. REROLL HULKS (100 bits) changes the three small hulks; the event hulk stays.
-5. Fire at the same hulk twice: it is the same hulk, but a new part of it each time.
-6. The event hulk is 12 by 8 rooms with 6:00 of air. Is it too big, or too long?
+**What to look at**
+1. **Walls face you.** A wall with floor below shows its front (plain, screens, consoles, machines); other walls are dark tops with a trim. Industrial is rust and steel, Science dimmed white and mint, Flesh dark steel being eaten.
+2. **Biome borders fade.** Colours slide from one biome to the next over about a room either side. Can you tell where one ends?
+3. **Flesh growth.** Muted meat patches on Flesh floors and drips on its walls, thinning across a border. Do gore and enemies still read on top of it?
+4. **Props.** Cabinets, chests, glass lockers, terminals and big machines, each with its own loot. Shoot or punch one: it bursts into loot but stays standing, open or gutted.
 
-**What to look for**
-- Does the hold to fire feel weighty, or slow? (`hold_seconds` in `godot/data/cannon.json`.)
-- Is the mouse speed right? (`sensitivity`.) Is the field too big to find hulks quickly? (`field_radius`.)
-- Do the hulk pictures read as their biomes?
-- Is the event hulk a good raid, or a slog?
+**My calls, easy to change** (`godot/data/hulk_tiles.json`, `godot/data/generator.json`)
+- Blend radius 16 tiles each side (`blend_radius`), raggedness 0.06 (`blend_jitter`; 0.12 left single dark tiles that looked like holes).
+- Growth on 40% of Flesh floors, 50% of its wall faces (`growth_floor`, `growth_face`); I muted it after the first look, when it read as gore.
+- Props on 45% of filled container spots (`prop_share`), weights in `prop_weights`; only where two tiles stay clear round them or with their back to a straight wall, so no passage is pinched.
+- Broken props stay solid (they block like walls). Prop HP: cabinet 40, chest 90, glass locker and terminal 60, machine 160 (`data/containers/`).
 
-**My calls, easy to change**
-- The event hulk's build budget is 400 ms, not the 250 I planned (it measured 297). It is built while the entry plays, so you only wait for it if you skip the entry.
-- The reroll button greys out when you are short of bits; pressing Enter on the bay always opens the cannon.
-- `hulk_select` and its sound are gone with the cards.
-- The quest marker shows on every hulk holding an accepted quest's biome.
+**Not done: doors.** The extension pack's doors are drawn in the other pack's colours and for one wall direction; bulkheads keep their drawn look. Your call (DESIGN §12): recolour them for horizontal walls only, draw new front-facing doors in-house for both directions, or keep the drawn ones.
 
 **Watch**
-- The Good Luck! horde sits near the sim budget (5.75 ms of 6).
-- The ground loot probe failed once on bit pixels (0.818 of 0.8 ms), then passed twice. Stage 7a does not touch loot.
+- The event hulk's sim p95: 6.32, 6.05, 5.97 ms against 6 (props cost about 0.15 ms; `docs/performance.md`).
 
 ## Next
 
@@ -36,7 +29,7 @@ Run the tests and playtest the build in `build/windows/`. Lint and all unit and 
 
 Owner, 2026-12-13: Stage 7a signed off; a real UI pass is wanted later (not scheduled).
 
-Stage 7b: tile sets, blends and props. I will put together a page of permissively licensed tile set options, grouped by wall style (flat or front-facing, never mixed), with animation options including none, for you to pick from.
+
 
 ## Earlier (Draft 41) notes
 

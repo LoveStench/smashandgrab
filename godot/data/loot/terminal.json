@@ -1,0 +1,66 @@
+{
+	"id": "terminal",
+	"bits_chance": 1.0,
+	"bits_min": 4,
+	"bits_max": 10,
+	"rolls": 1,
+	"roll_chance": 1.0,
+	"rarity_low": {
+		"common": 70,
+		"uncommon": 25,
+		"rare": 4.5,
+		"epic": 0.5,
+		"prismatic": 0.1
+	},
+	"rarity_high": {
+		"common": 20,
+		"uncommon": 38,
+		"rare": 29,
+		"epic": 11,
+		"prismatic": 1.5
+	},
+	"entries": [
+		{
+			"item": "bits",
+			"weight": 45,
+			"min": 5,
+			"max": 12
+		},
+		{
+			"item": "gyro_core",
+			"weight": 12,
+			"min": 1,
+			"max": 1
+		},
+		{
+			"item": "gold_filament",
+			"weight": 8,
+			"min": 1,
+			"max": 1
+		},
+		{
+			"item": "smg_blueprint",
+			"weight": 4,
+			"min": 1,
+			"max": 1
+		},
+		{
+			"item": "rifle_blueprint",
+			"weight": 4,
+			"min": 1,
+			"max": 1
+		},
+		{
+			"item": "shotgun_blueprint",
+			"weight": 4,
+			"min": 1,
+			"max": 1
+		},
+		{
+			"item": "rpg_blueprint",
+			"weight": 3,
+			"min": 1,
+			"max": 1
+		}
+	]
+}
