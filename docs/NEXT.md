@@ -1,6 +1,6 @@
 # This is what you need to do next
 
-Written 2026-12-14. **Stage 7b (tiles, blends, props) is built on `stage/07b-render`**, cut from `stage/07b-tiles` so it can be rolled back (that branch is the state before the renderer). Not merged. Design: Draft 48 (proposed, for this playtest).
+Written 2026-12-14. **Stage 7b (tiles, blends, props) signed off by the owner ("looks great") and merged to `main`, tagged `stage-07b`.** Built on `stage/07b-render` (cut from `stage/07b-tiles`, the state before the renderer). Design: Draft 48. Still open: doors (DESIGN §12).
 
 ## Stage 7b: please test
 
