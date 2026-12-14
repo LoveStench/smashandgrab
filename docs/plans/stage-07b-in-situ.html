@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stage 7b: tiles in situ</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { margin: 0; background: #0f1014; color: #e8e4da; font: 15px/1.5 system-ui, sans-serif; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 28px 24px 80px; }
+  h1 { font-size: 27px; margin: 0 0 4px; }
+  h2 { font-size: 21px; margin: 40px 0 6px; border-bottom: 1px solid #2c2f38; padding-bottom: 6px; }
+  p, li { color: #cfcabe; max-width: 900px; }
+  .muted { color: #8d8a82; }
+  .bar { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; margin: 10px 0 4px; }
+  .seg button { background: #1b1d24; color: #cfcabe; border: 1px solid #343846; padding: 4px 10px; cursor: pointer; font: inherit; }
+  .seg button.on { background: #35d6a9; color: #0f1014; border-color: #35d6a9; }
+  .seg span { margin-right: 6px; color: #8d8a82; }
+  .grid { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 12px; }
+  .card { background: #16181e; border: 1px solid #2c2f38; padding: 10px; }
+  .card canvas { display: block; image-rendering: pixelated; background: #000; }
+  .card label { display: flex; gap: 8px; align-items: baseline; margin-top: 8px; cursor: pointer; }
+  .card .desc { color: #8d8a82; font-size: 13px; margin: 2px 0 0 24px; max-width: 900px; }
+  label.pick { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; margin-right: 14px; }
+  input[type=checkbox] { width: 17px; height: 17px; accent-color: #35d6a9; }
+  .props { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+  .props .card { padding: 8px; }
+  textarea { width: 100%; max-width: 900px; min-height: 80px; background: #16181e; color: #e8e4da; border: 1px solid #343846; font: inherit; padding: 8px; }
+  #copy { margin-top: 10px; background: #35d6a9; color: #0f1014; border: 0; padding: 8px 18px; font: 600 15px system-ui; cursor: pointer; }
+  #copied { margin-left: 10px; color: #35d6a9; }
+  .rec { color: #35d6a9; font-weight: 600; }
+  .warn { color: #f0b860; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Stage 7b: what the tiles could look like in situ</h1>
+<p>Each picture is a real 15 by 9 tile corner of a raid room (480 by 288 game pixels) built from the CC0 packs you picked and <b>recoloured in the browser</b>, the same way the <code>tools/</code> script would do it. At <b>2x</b> it is exactly the size the game draws at 1080p. The player, swarm, enemy fire (magenta), gore and loot are the game's current placeholders, so you can judge readability on each floor.</p>
+<p><b>Tick everything you like</b> (more than one is fine; I will ask if picks clash), add notes at the bottom, then press <b>Copy my picks</b> and paste the result to me. Ticks are remembered if you close the page.</p>
+<p class="muted">Flesh is a rough procedural mock of "painted over the same shapes": the real version would be drawn properly. Wall sets: <b>Lab 1</b> = Warped Top-Down Tech Lab (grey panel walls, plate floors with hazard stripes); <b>Lab 2</b> = Tech Lab 2 (smooth slab walls, riveted panel floors with paint lines). Props: Jannax's Sci-Fi Object Set. Credits: Warped Top-Down Tech Lab 1 and 2 by Luis Zuno (ansimuz), CC0; Sci-Fi Object Set by Jannax, CC0 (OpenGameArt).</p>
+
+<div class="bar">
+  <div class="seg" id="zoom"><span>Size</span><button data-z="1">1x</button><button data-z="1.5">1.5x</button><button data-z="2" class="on">2x (true 1080p)</button></div>
+  <div class="seg" id="swarm"><span>Swarm, gore and loot</span><button data-s="1" class="on">Show</button><button data-s="0">Hide</button></div>
+</div>
+
+<div id="biomes"></div>
+
+<h2>Props that act as crates</h2>
+<p>Each prop is solid until broken, then bursts into loot from its own pool (Draft 46). The set has <b>closed and open pairs</b>, which can double as intact and broken. Shown in each biome's first ticked colour (or its first if none ticked). Tick the props you want in the game.</p>
+<div id="props"></div>
+
+<h2>Blends between biomes</h2>
+<p>Design: it should be hard to tell where one biome ends and the next starts, with the blend running about a room either side of the border. Industrial on the left, Science on the right (each in its first ticked colour and wall set), and Industrial into Flesh at the bottom.</p>
+<div id="blends" class="grid"></div>
+
+<h2>Notes and picks</h2>
+<textarea id="notes" placeholder="Anything else: colours to push, props to drop, a mix of two options..."></textarea>
+<div><button id="copy">Copy my picks</button><span id="copied"></span></div>
+</div>
+
+<script>
+"use strict";
+const IMG = { lab1: "data:image/png;base64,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", lab2: "data:image/png;base64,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", obj: "data:image/png;base64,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" };
+
+// ---- Colour roles: every colour in each sheet belongs to one role, ordered dark to light ----
+const ROLE = {
+  lab2: { floor: ["002060", "2a4582", "4060a0", "5c7cbc"], wall: ["2f2f13", "4a4a2d", "606040", "7e7e5f", "8d8d6d", "9c9c7d", "cdcdc0"],
+          accent: ["8c783c", "e6c45c"], tech: ["004040", "206060", "00a080"], void: ["000000"] },
+  lab1: { floor: ["062c31", "004040", "206060", "00a080"], wall: ["202040", "3a3a5a", "404060", "606080", "a4aec1", "fffcff"],
+          accent: ["3d2e00", "806000", "a2860a"], tech: ["062c31", "004040", "206060", "00a080"], glow: ["283962", "3d5772", "6d9ccd"], void: ["000000"] },
+  obj:  { void: ["191919"], metal: ["323232", "464646", "525252", "6e6e6e", "878787", "969696", "b4b4b4"],
+          body: ["27353d", "33444f", "415764", "4f6979", "68899c"], glow: ["5ab8f0", "addbf7"] },
+};
+function roleOf(sheet, x, y, hex) {
+  if (sheet === "lab1" && ROLE.lab1.floor.includes(hex)) return (y >= 60 && x < 150) ? "floor" : "tech";
+  for (const r in ROLE[sheet]) if (ROLE[sheet][r].includes(hex)) return r;
+  return null;
+}
+
+// ---- Palettes (dark to light ramps). Greys for prop metal are shared. ----
+const GREY = ["141414", "222222", "303030", "444444", "565656", "6a6a6a", "868686"];
+const WARMGREY = ["161412", "24211e", "33302b", "47423b", "5a544b", "6e675d", "8c8478"];
+const COOLGREY = ["2a2e34", "40464e", "586068", "70787f", "889097", "a0a8ae", "c4cace"];
+const BIOMES = [
+  { id: "ind", name: "Industrial", brief: "dirty steel greys, rust, sodium amber; cold, grimy, heavy", walls: "lab1", floors: "lab1", variants: [
+    { id: "rust", name: "Rust and steel", desc: "Gunmetal floor, rusted walls, amber trim and consoles.", rec: true,
+      pal: { floor: ["16171a", "24262a", "34373c", "474b52"], wall: ["1a110c", "2e1d12", "4a2e1a", "6a4126", "7d4e2e", "a06a40", "c99a6a"],
+             accent: ["7a4a0c", "ffae2a"], tech: ["1c1408", "4a3412", "ffae2a"], glow: ["3a2a10", "9a6a20", "ffcf6e"], void: ["070708"],
+             body: ["1c1f23", "262a2f", "343940", "434951", "5c636c"], metal: GREY } },
+    { id: "gun", name: "Gunmetal and hazard", desc: "All steel, near-black floor, yellow hazard paint. Coldest and darkest.",
+      pal: { floor: ["141618", "1f2326", "2b3035", "3c4249"], wall: ["15171a", "22252a", "32363d", "464b54", "525862", "6c727c", "a4aab3"],
+             accent: ["6e5200", "e8b81f"], tech: ["10161a", "24343a", "e8b81f"], glow: ["2a2410", "8a7020", "f2d060"], void: ["060607"],
+             body: ["1a1d21", "24282d", "30353b", "3e444b", "565d66"], metal: GREY } },
+    { id: "grime", name: "Grime", desc: "Oily brown floor, stained steel, dim sodium light. Warmest and dirtiest.",
+      pal: { floor: ["17140f", "241f18", "332c22", "463c2e"], wall: ["141315", "242122", "383230", "4e4239", "5c4c3e", "7c6650", "a8906e"],
+             accent: ["6a4a10", "e0a040"], tech: ["1a140c", "3a2c18", "e0a040"], glow: ["302410", "80602a", "e0b060"], void: ["080706"],
+             body: ["1e1b18", "2a2622", "38322c", "48403a", "605650"], metal: WARMGREY } },
+  ] },
+  { id: "sci", name: "Science", brief: "clean whites, cool greys, colourful accents; sterile, bright, wrong", walls: "lab2", floors: "lab2", variants: [
+    { id: "white", name: "Clean white", desc: "Bright white floor as the brief says. Check the swarm and gore still read on it.",
+      pal: { floor: ["9aa2ac", "b6bdc6", "ccd2d9", "e2e7ec"], wall: ["384150", "525d6d", "6e7a8b", "8c98a8", "98a3b2", "b6c0cc", "f2f5f8"],
+             accent: ["1b88a8", "5fe0ff"], tech: ["16323c", "2c6676", "5fe0ff"], glow: ["1c4a58", "3aa8c8", "9ef0ff"], void: ["0c0f15"],
+             body: ["8e98a4", "a6b0bb", "bcc4cd", "d0d6dd", "e6eaee"], metal: COOLGREY } },
+    { id: "dim", name: "Dimmed white, mint", desc: "The same lab with the lights half down: mid-grey floor, white walls, mint accents.", rec: true,
+      pal: { floor: ["434a53", "535b65", "646d78", "78828e"], wall: ["262b33", "39404b", "4f5864", "68727f", "747e8b", "959fab", "d6dce3"],
+             accent: ["22917a", "6ff0c4"], tech: ["12302a", "24604f", "6ff0c4"], glow: ["1a4a40", "3aa890", "a0f8e0"], void: ["0a0c10"],
+             body: ["5a636e", "6c7580", "7e8893", "949ea8", "b0b8c0"], metal: COOLGREY } },
+    { id: "lime", name: "Cool grey, chemical lime", desc: "Dark cool floor, pale walls, acid-lime accents (chemicals).",
+      pal: { floor: ["262a30", "323840", "40474f", "525a64"], wall: ["3a4250", "4f5866", "677283", "8390a0", "8e9aaa", "aab4c2", "e6eaf0"],
+             accent: ["5a8a14", "b8f040"], tech: ["1a2a10", "3a5a1c", "b8f040"], glow: ["2a4012", "70a828", "d0ff80"], void: ["0a0b0e"],
+             body: ["30363e", "3c434c", "4b535d", "5c6570", "78828c"], metal: COOLGREY } },
+  ] },
+  { id: "fle", name: "Flesh", brief: "red, purple and yellow; a massive creature merged with the hulk", walls: "lab2", floors: "lab2", variants: [
+    { id: "raw", name: "Raw", desc: "Red meat floor, purple sinew walls, yellow fat. Fully taken over.",
+      pal: { floor: ["2a0a12", "3e1019", "55171f", "6e2028"], wall: ["1a0a1c", "2c1032", "411a48", "5a275e", "66306a", "844a86", "c08aa8"],
+             accent: ["8a6a14", "f0cc4a"], tech: ["300a14", "621a28", "ff6a5a"], glow: ["4a1424", "a03044", "ff8a7a"], void: ["0a0306"],
+             body: ["3a1420", "4e1c2a", "642636", "7a3242", "9a4a5a"], metal: ["1a0a10", "2a121a", "3a1a24", "4e2430", "602e3a", "7a4048", "9a5a62"] },
+      flesh: { amt: 0.55, dark: "3a0c1a", mid: "8a2a3a", light: "c85a62", vein: "5a1a4a", pus: "f0cc4a" } },
+    { id: "bruise", name: "Bruised", desc: "Purple floor, red walls. Watch the purple swarm on the purple floor.",
+      pal: { floor: ["1a0e22", "271532", "361e44", "482a58"], wall: ["1e0a0e", "341216", "4e1c20", "6a282a", "783232", "9c4c46", "d89a88"],
+             accent: ["8a6a14", "f0cc4a"], tech: ["2a0a1a", "5a1a3a", "ff6a9a"], glow: ["3a1430", "8a3060", "ff9ac0"], void: ["0a0308"],
+             body: ["2a1430", "3a1c42", "4a2654", "5c3266", "7a4a84"], metal: ["140a14", "22121e", "301a2a", "422436", "542e44", "6a4058", "8a5a72"] },
+      flesh: { amt: 0.5, dark: "2a0c22", mid: "6a2a5a", light: "a05a8a", vein: "8a1a2a", pus: "f0cc4a" } },
+    { id: "eaten", name: "Hulk being eaten", desc: "Steel still showing, flesh growing over it in patches. Reads as a ship first.", rec: true,
+      pal: { floor: ["141618", "1f2326", "2b3035", "3c4249"], wall: ["15171a", "22252a", "32363d", "464b54", "525862", "6c727c", "a4aab3"],
+             accent: ["6a1a24", "c8404a"], tech: ["1a0a10", "4a1420", "f0cc4a"], glow: ["3a1018", "8a2a34", "f08070"], void: ["060405"],
+             body: ["1a1d21", "24282d", "30353b", "3e444b", "565d66"], metal: GREY },
+      flesh: { amt: 0.4, dark: "3a0c1a", mid: "7a2232", light: "b85058", vein: "5a1430", pus: "e8c040" } },
+  ] },
+];
+
+// ---- Tile kits (source rectangles, in each sheet's pixels) ----
+const WALLS = {
+  lab2: { sheet: "lab2", L: 16, M: 48, R: 96, T: 16, Mi: 48, faces: [[128, 16], [160, 16], [192, 16]], faceAlt: [[48, 80], [224, 16]], door: [272, 16] },
+  lab1: { sheet: "lab1", L: 160, M: 176, R: 208, T: 16, Mi: 48, faces: [[48, 16]], faceAlt: [[80, 16], [16, 16], [112, 16]], door: null },
+};
+const FLOORS = {
+  lab2: { sheet: "lab2", base: [[16, 160]], alt: [[48, 128]], vent: [16, 128], grate: [48, 160], line: [112, 160] },
+  lab1: { sheet: "lab1", base: "mirror", alt: [[48, 80]], vent: [48, 80], grate: "stack", line: [48, 128] },
+};
+const PROPS = [
+  { id: "crate", name: "Small cabinet", r: [0, 0, 32, 32] },
+  { id: "crate_open", name: "Small cabinet, open", r: [32, 0, 32, 32] },
+  { id: "crate_dark", name: "Small cabinet, gutted", r: [64, 0, 32, 32] },
+  { id: "chest", name: "Wide chest", r: [96, 0, 64, 32] },
+  { id: "chest_open", name: "Wide chest, open", r: [160, 0, 64, 32] },
+  { id: "locker", name: "Locker (glass)", r: [0, 32, 32, 64] },
+  { id: "terminal", name: "Terminal", r: [32, 32, 32, 64] },
+  { id: "locker_open", name: "Locker, open", r: [64, 32, 32, 64] },
+  { id: "machine", name: "Big machine", r: [96, 32, 64, 64] },
+  { id: "machine_open", name: "Big machine, open", r: [160, 32, 64, 64] },
+];
+
+// ---- Helpers ----
+function hexRgb(h) { return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; }
+function rgbHex(c) { return c.map(v => Math.round(v).toString(16).padStart(2, "0")).join(""); }
+function ramp(stops, t) {
+  if (stops.length === 1) return hexRgb(stops[0]);
+  const p = t * (stops.length - 1), i = Math.min(Math.floor(p), stops.length - 2), f = p - i;
+  const a = hexRgb(stops[i]), b = hexRgb(stops[i + 1]);
+  return [0, 1, 2].map(k => a[k] + (b[k] - a[k]) * f);
+}
+function lerpPal(a, b, t) {
+  const out = {};
+  for (const r of new Set([...Object.keys(a), ...Object.keys(b)])) {
+    if (!a[r] || !b[r]) { out[r] = a[r] || b[r]; continue; }
+    out[r] = [];
+    for (let i = 0; i < 8; i++) {
+      const ca = ramp(a[r], i / 7), cb = ramp(b[r], i / 7);
+      out[r].push(rgbHex([0, 1, 2].map(k => ca[k] + (cb[k] - ca[k]) * t)));
+    }
+  }
+  return out;
+}
+function hash(x, y, s) { let h = (x * 374761393 + y * 668265263 + s * 2147483647) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
+function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function px(ctx, x, y, col, w = 1, h = 1) { ctx.fillStyle = "#" + col; ctx.fillRect(x, y, w, h); }
+function disc(ctx, cx, cy, r, col) {
+  ctx.fillStyle = "#" + col;
+  for (let y = -r; y <= r; y++) { const w = Math.floor(Math.sqrt(r * r - y * y + r * 0.8)); ctx.fillRect(cx - w, cy + y, w * 2 + 1, 1); }
+}
+
+// ---- Recolour ----
+const SRC = {}, cache = new Map();
+function recolour(sheet, pal) {
+  const key = sheet + JSON.stringify(pal);
+  if (cache.has(key)) return cache.get(key);
+  const src = SRC[sheet], c = document.createElement("canvas");
+  c.width = src.width; c.height = src.height;
+  const out = new ImageData(src.width, src.height), d = src.data, o = out.data;
+  for (let i = 0; i < d.length; i += 4) {
+    o[i + 3] = d[i + 3];
+    if (!d[i + 3]) continue;
+    const hex = rgbHex([d[i], d[i + 1], d[i + 2]]), p = i / 4;
+    const role = roleOf(sheet, p % src.width, Math.floor(p / src.width), hex);
+    let rgb = [d[i], d[i + 1], d[i + 2]];
+    if (role && pal[role]) { const list = ROLE[sheet][role]; rgb = ramp(pal[role], list.length > 1 ? list.indexOf(hex) / (list.length - 1) : 0); }
+    o[i] = rgb[0]; o[i + 1] = rgb[1]; o[i + 2] = rgb[2];
+  }
+  c.getContext("2d").putImageData(out, 0, 0);
+  cache.set(key, c);
+  return c;
+}
+
+// ---- Scene rendering ----
+// kitAt(cx, cy) -> { walls, floors, pal, flesh }
+function isWall(map, x, y) { return y < 0 || y >= map.length || x < 0 || x >= map[0].length || map[y][x] === "#"; }
+function drawFloor(ctx, kit, cx, cy, map, seed) {
+  const F = FLOORS[kit.floors], img = recolour(F.sheet, kit.pal), x = cx * 32, y = cy * 32, r = hash(cx, cy, seed);
+  const lineRow = map.lineRow !== undefined && cy === map.lineRow;
+  const pick = lineRow ? "line" : r < 0.07 ? "vent" : r < 0.12 ? "grate" : r < 0.3 ? "alt" : "base";
+  const v = F[pick];
+  if (v === "mirror") { ctx.drawImage(img, 16, 96, 16, 32, x, y, 16, 32); ctx.save(); ctx.translate(x + 32, y); ctx.scale(-1, 1); ctx.drawImage(img, 16, 96, 16, 32, 0, 0, 16, 32); ctx.restore(); }
+  else if (v === "stack") { ctx.drawImage(img, 48, 112, 32, 16, x, y, 32, 16); ctx.drawImage(img, 48, 112, 32, 16, x, y + 16, 32, 16); }
+  else { const s = Array.isArray(v[0]) ? v[Math.floor(r * 97) % v.length] : v; ctx.drawImage(img, s[0], s[1], 32, 32, x, y, 32, 32); }
+}
+function drawWall(ctx, kit, cx, cy, map, seed) {
+  const W = WALLS[kit.walls], img = recolour(W.sheet, kit.pal), x = cx * 32, y = cy * 32;
+  if (!isWall(map, cx, cy + 1)) { // front face
+    if (map.doors && map.doors.some(d => d[0] === cx && d[1] === cy)) {
+      if (W.door) ctx.drawImage(img, W.door[0], W.door[1], 32, 32, x, y, 32, 32);
+      else ctx.drawImage(recolour("lab2", kit.pal), 272, 16, 32, 32, x, y, 32, 32);
+      return;
+    }
+    const r = hash(cx, cy, seed + 7), set = r < 0.22 ? W.faceAlt : W.faces, f = set[Math.floor(r * 131) % set.length];
+    ctx.drawImage(img, f[0], f[1], 32, 32, x, y, 32, 32);
+    return;
+  }
+  const N = !isWall(map, cx, cy - 1), Wf = !isWall(map, cx - 1, cy), E = !isWall(map, cx + 1, cy);
+  const q = (sx, sy, dx, dy) => ctx.drawImage(img, sx, sy, 16, 16, x + dx, y + dy, 16, 16);
+  q(Wf ? W.L : W.M, N ? W.T : W.Mi, 0, 0);
+  q(E ? W.R : W.M + 16, N ? W.T : W.Mi, 16, 0);
+  q(Wf ? W.L : W.M, W.Mi + 16, 0, 16);
+  q(E ? W.R : W.M + 16, W.Mi + 16, 16, 16);
+}
+function drawProps(ctx, props, kitAt) {
+  for (const p of [...props].sort((a, b) => a.y - b.y)) {
+    const def = PROPS.find(d => d.id === p.id), kit = kitAt(Math.floor(p.x / 32), Math.floor(p.y / 32));
+    ctx.drawImage(recolour("obj", kit.pal), def.r[0], def.r[1], def.r[2], def.r[3], p.x, p.y, def.r[2], def.r[3]);
+  }
+}
+function paintFlesh(ctx, map, kitAt, seed) {
+  const R = rng(seed * 31 + 5);
+  for (let cy = 0; cy < map.length; cy++) for (let cx = 0; cx < map[0].length; cx++) {
+    const kit = kitAt(cx, cy); if (!kit.flesh) continue;
+    const f = kit.flesh, a = f.amt * (kit.fleshScale ?? 1), x0 = cx * 32, y0 = cy * 32;
+    if (isWall(map, cx, cy)) {
+      if (isWall(map, cx, cy + 1)) continue;
+      const n = Math.floor(R() * 4 * a * 2);
+      for (let i = 0; i < n; i++) { const dx = x0 + 2 + Math.floor(R() * 28), len = 3 + Math.floor(R() * 14 * a + 2), w = R() < 0.4 ? 2 : 1;
+        px(ctx, dx, y0 + 2, f.mid, w, len); px(ctx, dx + w, y0 + 2, f.dark, 1, len); px(ctx, dx - (w > 1 ? 0 : 1), y0 + 2 + len, f.mid, 2, 2); px(ctx, dx, y0 + 2, f.light, 1, Math.min(3, len)); }
+      continue;
+    }
+    if (R() < a) blobs(ctx, R, x0, y0, f, 1 + Math.floor(R() * 3));
+    if (R() < a * 0.8) vein(ctx, R, x0 + R() * 32, y0 + R() * 32, f);
+    if (R() < a * 0.5) { const px0 = x0 + 4 + Math.floor(R() * 24), py0 = y0 + 4 + Math.floor(R() * 24); px(ctx, px0, py0, f.dark, 3, 3); px(ctx, px0, py0, f.pus, 2, 2); px(ctx, px0, py0, "fff4c0"); }
+  }
+}
+function blobs(ctx, R, x0, y0, f, n) {
+  for (let k = 0; k < n; k++) {
+    const cx = x0 + 4 + R() * 24, cy = y0 + 4 + R() * 24, rx = 4 + R() * 9, ry = 3 + R() * 6;
+    for (let y = Math.floor(cy - ry - 1); y <= cy + ry + 1; y++) for (let x = Math.floor(cx - rx - 1); x <= cx + rx + 1; x++) {
+      const d = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2;
+      if (d > 1.25) continue;
+      let col = d > 0.85 ? f.dark : f.mid;
+      if (d < 0.35 && x < cx && y < cy && ((x + y) & 1)) col = f.light;
+      px(ctx, x, y, col);
+    }
+  }
+}
+function vein(ctx, R, x, y, f) {
+  let ang = R() * 6.28;
+  for (let i = 0; i < 14 + R() * 24; i++) { ang += (R() - 0.5) * 0.9; x += Math.cos(ang); y += Math.sin(ang); px(ctx, Math.round(x), Math.round(y), f.vein); }
+}
+function drawSwarm(ctx) {
+  // gore behind a kill, thrown away from the shot
+  const G = rng(99);
+  for (let i = 0; i < 34; i++) { const a = -0.35 + (G() - 0.5) * 1.0, d = 4 + G() * 34, s = 1 + Math.floor(G() * 4);
+    const x = Math.round(352 + Math.cos(a) * d), y = Math.round(100 + Math.sin(a) * d); px(ctx, x - 1, y - 1, "1c0305", s + 2, s + 2); px(ctx, x, y, "a8121e", s, s); }
+  for (const [x, y, c] of [[344, 104, "35d6a9"], [356, 96, "ffd23f"], [362, 108, "35d6a9"], [349, 92, "e8e4da"]]) { px(ctx, x - 1, y - 1, "101010", 4, 4); px(ctx, x, y, c, 2, 2); }
+  // rare item with a loot beam
+  ctx.fillStyle = "rgba(90,120,255,0.18)"; ctx.fillRect(92, 150, 10, 70); ctx.fillStyle = "rgba(140,170,255,0.35)"; ctx.fillRect(95, 150, 4, 70);
+  px(ctx, 90, 216, "5a78ff", 14, 14); px(ctx, 92, 218, "1a1d24", 10, 10); px(ctx, 94, 221, "c8ccd4", 6, 3);
+  // player fire toward an enemy
+  for (let i = 0; i < 4; i++) px(ctx, 250 + i * 24, 168 - i * 13, "ffcc33", 5, 2);
+  // enemies
+  for (const [x, y] of [[120, 98], [150, 214], [330, 128], [392, 214], [300, 236], [420, 150], [60, 160]]) {
+    disc(ctx, x, y, 10, "2a0f20"); disc(ctx, x, y, 9, "6b2f4f"); px(ctx, x - 5, y - 3, "ffd23f", 3, 3); px(ctx, x + 2, y - 3, "ffd23f", 3, 3); px(ctx, x - 4, y + 3, "3a1428", 8, 2);
+  }
+  // enemy fire (reserved magenta)
+  for (const [x, y] of [[198, 150], [268, 206], [356, 176]]) { ctx.fillStyle = "rgba(255,61,242,0.35)"; disc(ctx, x, y, 7, "ff3df2"); disc(ctx, x, y, 2, "ffffff"); }
+  // player
+  disc(ctx, 236, 178, 11, "1e2a36"); disc(ctx, 236, 178, 10, "5f7f9a"); px(ctx, 239, 172, "7fe0ff", 6, 4); px(ctx, 232, 184, "3e5468", 8, 3);
+}
+function render(canvas, map, kitAt, opts) {
+  const ctx = canvas.getContext("2d");
+  canvas.width = map[0].length * 32; canvas.height = map.length * 32;
+  ctx.imageSmoothingEnabled = false;
+  for (let cy = 0; cy < map.length; cy++) for (let cx = 0; cx < map[0].length; cx++)
+    (isWall(map, cx, cy) ? drawWall : drawFloor)(ctx, kitAt(cx, cy), cx, cy, map, opts.seed);
+  if (map.bulkheads) for (const [bx, by] of map.bulkheads) { px(ctx, bx * 32, by * 32 + 2, "35d6a9", 3, 28); px(ctx, bx * 32 + 29, by * 32 + 2, "35d6a9", 3, 28); }
+  paintFlesh(ctx, map, kitAt, opts.seed);
+  drawProps(ctx, map.props || [], kitAt);
+  if (opts.swarm) drawSwarm(ctx);
+}
+
+// ---- Maps ----
+function mapOf(rows, extra) { const m = rows.slice(); Object.assign(m, extra); return m; }
+const ROOM = mapOf([
+  "###############",
+  "###############",
+  "#.............#",
+  "#.............#",
+  "#...##........#",
+  "#...##........#",
+  "#.............#",
+  "#.............#",
+  "###############",
+], { doors: [[6, 1]], bulkheads: [[6, 2]], lineRow: 6,
+     props: [{ id: "locker", x: 256, y: 64 }, { id: "terminal", x: 288, y: 64 }, { id: "crate", x: 32, y: 64 }, { id: "machine", x: 352, y: 160 }, { id: "chest", x: 32, y: 224 }, { id: "crate_open", x: 416, y: 224 }] });
+const WIDE_DOOR = mapOf([
+  "##############################",
+  "##############################",
+  "#..............#.............#",
+  "#..............#.............#",
+  "#..............#.............#",
+  "#............................#",
+  "#............................#",
+  "#..............#.............#",
+  "##############################",
+], { doors: [[15, 4]], bulkheads: [[15, 5]],
+     props: [{ id: "chest", x: 96, y: 64 }, { id: "locker", x: 640, y: 64 }, { id: "machine", x: 800, y: 160 }, { id: "crate", x: 288, y: 192 }] });
+const WIDE_OPEN = mapOf([
+  "##############################",
+  "##############################",
+  "#............................#",
+  "#....................##......#",
+  "#.....##.............##......#",
+  "#.....##.....................#",
+  "#............................#",
+  "#............................#",
+  "##############################",
+], { lineRow: 6,
+     props: [{ id: "chest", x: 96, y: 64 }, { id: "terminal", x: 448, y: 64 }, { id: "locker", x: 576, y: 64 }, { id: "machine", x: 832, y: 128 }, { id: "crate", x: 320, y: 192 }, { id: "crate_open", x: 512, y: 224 }] });
+
+// ---- State and UI ----
+const KEY = "stage07b-insitu-";
+const state = { zoom: 2, swarm: true, show: {} };
+const picks = JSON.parse(localStorage.getItem(KEY + "picks") || "{}");
+function savePicks() { localStorage.setItem(KEY + "picks", JSON.stringify(picks)); }
+function pickBox(id, label) {
+  const l = document.createElement("label"); l.className = "pick";
+  const c = document.createElement("input"); c.type = "checkbox"; c.checked = !!picks[id]; c.dataset.label = label;
+  c.addEventListener("change", () => { if (c.checked) picks[id] = label; else delete picks[id]; savePicks(); drawAll(); });
+  l.append(c, document.createTextNode(label)); return l;
+}
+function variantOf(b) { return b.variants.find(v => picks["pal-" + b.id + "-" + v.id]) || b.variants.find(v => v.rec) || b.variants[0]; }
+function kitFor(b, v) { const s = state.show[b.id]; return { walls: s.walls, floors: s.floors, pal: v.pal, flesh: v.flesh }; }
+function segment(label, options, get, set) {
+  const d = document.createElement("div"); d.className = "seg"; d.innerHTML = "<span>" + label + "</span>";
+  for (const [val, text] of options) { const bt = document.createElement("button"); bt.textContent = text; bt.className = get() === val ? "on" : "";
+    bt.onclick = () => { set(val); [...d.querySelectorAll("button")].forEach(x => x.classList.toggle("on", x === bt)); drawAll(); }; d.append(bt); }
+  return d;
+}
+const canvases = [];
+function buildBiomes() {
+  const root = document.getElementById("biomes");
+  for (const b of BIOMES) {
+    state.show[b.id] = { walls: b.walls, floors: b.floors };
+    const h = document.createElement("h2"); h.textContent = b.name; root.append(h);
+    const p = document.createElement("p"); p.innerHTML = "Art bible: <i>" + b.brief + "</i>."; root.append(p);
+    const bar = document.createElement("div"); bar.className = "bar";
+    bar.append(segment("Preview walls", [["lab1", "Lab 1"], ["lab2", "Lab 2"]], () => state.show[b.id].walls, v => state.show[b.id].walls = v));
+    bar.append(segment("Preview floor", [["lab1", "Lab 1 plates"], ["lab2", "Lab 2 panels"]], () => state.show[b.id].floors, v => state.show[b.id].floors = v));
+    root.append(bar);
+    const pk = document.createElement("div"); pk.className = "bar";
+    pk.append(pickBox("walls-" + b.id + "-lab1", b.name + ": Lab 1 walls"), pickBox("walls-" + b.id + "-lab2", b.name + ": Lab 2 walls"),
+              pickBox("floor-" + b.id + "-lab1", b.name + ": Lab 1 plate floor"), pickBox("floor-" + b.id + "-lab2", b.name + ": Lab 2 panel floor"));
+    root.append(pk);
+    const grid = document.createElement("div"); grid.className = "grid"; root.append(grid);
+    for (const v of b.variants) {
+      const card = document.createElement("div"); card.className = "card";
+      const cv = document.createElement("canvas"); card.append(cv);
+      const l = pickBox("pal-" + b.id + "-" + v.id, b.name + " colours: " + v.name); l.className = "";
+      if (v.rec) l.append(Object.assign(document.createElement("span"), { className: "rec", textContent: " (my pick)" }));
+      card.append(l, Object.assign(document.createElement("div"), { className: "desc", textContent: v.desc }));
+      grid.append(card);
+      canvases.push({ cv, draw: () => render(cv, ROOM, () => kitFor(b, v), { seed: 11, swarm: state.swarm }) });
+    }
+  }
+}
+function buildProps() {
+  const root = document.getElementById("props");
+  const pk = document.createElement("div"); pk.className = "bar";
+  for (const p of PROPS) pk.append(pickBox("prop-" + p.id, "Prop: " + p.name));
+  root.append(pk);
+  const row = document.createElement("div"); row.className = "props"; root.append(row);
+  for (const b of BIOMES) {
+    const card = document.createElement("div"); card.className = "card"; const cv = document.createElement("canvas");
+    card.append(cv, Object.assign(document.createElement("div"), { textContent: b.name }));
+    row.append(card);
+    const props = [{ id: "crate", x: 32, y: 64 }, { id: "crate_open", x: 64, y: 64 }, { id: "crate_dark", x: 96, y: 64 }, { id: "chest", x: 128, y: 64 }, { id: "chest_open", x: 192, y: 64 },
+                 { id: "locker", x: 32, y: 96 }, { id: "terminal", x: 64, y: 96 }, { id: "locker_open", x: 96, y: 96 }, { id: "machine", x: 128, y: 96 }, { id: "machine_open", x: 192, y: 96 }];
+    const m2 = mapOf(["#########", "#########", "#.......#", "#.......#", "#.......#", "#########"], { props });
+    canvases.push({ cv, draw: () => render(cv, m2, () => kitFor(b, variantOf(b)), { seed: 3, swarm: false }) });
+  }
+}
+function bandKit(a, b, t) { return { walls: t < 0.5 ? a.walls : b.walls, floors: t < 0.5 ? a.floors : b.floors, pal: lerpPal(a.pal, b.pal, Math.round(t * 8) / 8), flesh: b.flesh, fleshScale: t }; }
+function buildBlends() {
+  const root = document.getElementById("blends");
+  const ind = BIOMES[0], sci = BIOMES[1], fle = BIOMES[2];
+  const kA = () => kitFor(ind, variantOf(ind)), kB = () => kitFor(sci, variantOf(sci)), kF = () => kitFor(fle, variantOf(fle));
+  const clamp = v => Math.max(0, Math.min(1, v));
+  const opts = [
+    { id: "hard", name: "Hard edge at a bulkhead", desc: "Biomes change at a door. Simple and clear, but you can always see the seam.", map: WIDE_DOOR,
+      kit: (x) => x < 15 ? kA() : (x > 15 ? kB() : kA()) },
+    { id: "scatter", name: "Tile scatter over a room", desc: "Each tile picks one biome or the other, the odds sliding across about a room. Shapes and colours both jump tile by tile.", map: WIDE_OPEN,
+      kit: (x, y) => hash(x, y, 77) < clamp((x - 10) / 10) ? kB() : kA() },
+    { id: "fade", name: "Colour fade over a room, shapes swap over a few tiles", desc: "Colours slide from one palette to the other across about a room; the tile shapes swap in a ragged band in the middle. Hardest to spot.", rec: true, map: WIDE_OPEN,
+      kit: (x, y) => { const t = clamp((x - 7) / 16), a = kA(), b = kB(), swap = (x + (hash(x, y, 5) - 0.5) * 4) >= 15;
+        return { walls: swap ? b.walls : a.walls, floors: swap ? b.floors : a.floors, pal: lerpPal(a.pal, b.pal, Math.round(t * 8) / 8) }; } },
+    { id: "creep", name: "Flesh creep (Industrial into Flesh)", desc: "For any border with Flesh: the colours fade and the growth thickens across the room, so the creature eats into the ship.", map: WIDE_OPEN,
+      kit: (x, y) => { const t = clamp((x - 8) / 14); return bandKit(kA(), kF(), clamp(t + (hash(x, y, 9) - 0.5) * 0.25)); } },
+  ];
+  for (const o of opts) {
+    const card = document.createElement("div"); card.className = "card"; const cv = document.createElement("canvas"); card.append(cv);
+    const l = pickBox("blend-" + o.id, "Blend: " + o.name); l.className = "";
+    if (o.rec) l.append(Object.assign(document.createElement("span"), { className: "rec", textContent: " (my pick)" }));
+    card.append(l, Object.assign(document.createElement("div"), { className: "desc", textContent: o.desc }));
+    root.append(card);
+    canvases.push({ cv, wide: true, draw: () => render(cv, o.map, o.kit, { seed: 21, swarm: false }) });
+  }
+}
+function drawAll() {
+  for (const c of canvases) { c.draw(); const z = c.wide ? Math.min(state.zoom, 1.25) : state.zoom; c.cv.style.width = (c.cv.width * z) + "px"; }
+}
+function wireTop() {
+  for (const bt of document.querySelectorAll("#zoom button")) bt.onclick = () => { state.zoom = +bt.dataset.z; document.querySelectorAll("#zoom button").forEach(x => x.classList.toggle("on", x === bt)); drawAll(); };
+  for (const bt of document.querySelectorAll("#swarm button")) bt.onclick = () => { state.swarm = bt.dataset.s === "1"; document.querySelectorAll("#swarm button").forEach(x => x.classList.toggle("on", x === bt)); drawAll(); };
+  const notes = document.getElementById("notes"); notes.value = localStorage.getItem(KEY + "notes") || "";
+  notes.addEventListener("input", () => localStorage.setItem(KEY + "notes", notes.value));
+  document.getElementById("copy").onclick = async () => {
+    const lines = Object.values(picks); const text = "Stage 7b in-situ picks\n\n" + (lines.length ? lines.map(l => "- " + l).join("\n") : "(nothing ticked)") + "\n\nNotes:\n" + (notes.value.trim() || "(none)");
+    try { await navigator.clipboard.writeText(text); document.getElementById("copied").textContent = "Copied"; }
+    catch { notes.value += "\n\n" + text; document.getElementById("copied").textContent = "Clipboard blocked: picks added to the notes box, copy from there"; }
+  };
+}
+async function main() {
+  for (const k in IMG) {
+    const im = new Image(); im.src = IMG[k]; await im.decode();
+    const c = document.createElement("canvas"); c.width = im.width; c.height = im.height; const g = c.getContext("2d"); g.drawImage(im, 0, 0);
+    SRC[k] = g.getImageData(0, 0, im.width, im.height);
+  }
+  buildBiomes(); buildProps(); buildBlends(); wireTop(); drawAll();
+}
+main();
+</script>
+</body>
+</html>
