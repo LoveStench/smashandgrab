@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hype music options</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { margin: 0; background: #0f1014; color: #e8e4da; font: 16px/1.55 system-ui, sans-serif; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 32px 24px 80px; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  h2 { font-size: 21px; margin: 32px 0 8px; border-bottom: 1px solid #2c2f38; padding-bottom: 6px; }
+  p, li { color: #cfcabe; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid #2c2f38; }
+  th { color: #9c978c; }
+  a { color: #7fe0ff; }
+  .q { background: #16181d; border: 1px solid #2c2f38; border-radius: 6px; padding: 14px 16px; margin: 14px 0; }
+  .q b { display: block; margin-bottom: 6px; }
+  textarea { width: 100%; box-sizing: border-box; min-height: 60px; background: #0f1014; color: #e8e4da;
+    border: 1px solid #3a3e49; border-radius: 4px; padding: 8px; font: inherit; }
+  button { background: #35d6a9; color: #0f1014; border: 0; border-radius: 4px; padding: 10px 18px; font: 600 15px system-ui; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Hype music: options</h1>
+<p>2026-12-13. You asked for ambient on the mothership and hard-hitting music in space (the entry, the bullet hell) and the hulk (the raid). Every track here is <b>CC0</b>; I checked each page's licence. Each link opens the page, which has a play button. One track for the entry and one for the raid, or the same for both.</p>
+
+<h2>Electronic, synth and techno</h2>
+<table>
+<tr><th>#</th><th>Track</th><th>By</th><th>Notes</th></tr>
+<tr><td>E1</td><td><a href="https://opengameart.org/content/hard-battle-1">Hard Battle 1</a></td><td>MintoDog</td><td>Synth battle theme at 170 BPM, loopable. "Hardcore, exciting." My pick for the entry.</td></tr>
+<tr><td>E2</td><td><a href="https://opengameart.org/content/agressive-action">Agressive Action</a></td><td>Centurion_of_war</td><td>Techno and retrowave, intense. Two versions on the page.</td></tr>
+<tr><td>E3</td><td><a href="https://opengameart.org/node/117317">Technological Messup</a></td><td>Centurion_of_war</td><td>Retro synth and techno combat loop, tagged boss.</td></tr>
+<tr><td>E4</td><td><a href="https://opengameart.org/content/fast-fight-battle-music">Fast fight / battle music</a></td><td>Bonsaiheldin</td><td>Fast, tagged space and boss. The original does not loop; a looped edit is in the comments.</td></tr>
+<tr><td>E5</td><td><a href="https://opengameart.org/content/chipped-urgency">Chipped Urgency</a></td><td>Centurion_of_war</td><td>Chiptune urgency. Probably too retro for us; listed for range.</td></tr>
+</table>
+
+<h2>Metal</h2>
+<table>
+<tr><th>#</th><th>Track</th><th>By</th><th>Notes</th></tr>
+<tr><td>M1</td><td><a href="https://opengameart.org/node/151361">Boss Battle #9 [Metal]</a></td><td>nene</td><td>Fast metal with guitars and drums; separate opening and loop files, so it loops cleanly. My pick for the raid.</td></tr>
+<tr><td>M2</td><td><a href="https://opengameart.org/node/167429">Carnage &amp; Boss Battle</a></td><td>glitchart (Centurion_of_war vs nene)</td><td>Metal and electronic mash-up, with a faster version. Bridges both styles.</td></tr>
+<tr><td>M3</td><td><a href="https://opengameart.org/node/155071">Achilles</a></td><td>Zane Little Music</td><td>Metal and chiptune fusion, "angry, intense".</td></tr>
+<tr><td>M4</td><td><a href="https://opengameart.org/node/84428">Boss Battle #2 [Symphonic Metal]</a></td><td>nene</td><td>Symphonic metal, opening plus loop. Grander, less raw.</td></tr>
+</table>
+
+<p><b>A note on the raid.</b> Hype music under a whole raid is a lot; the oxygen and pod alarm cues must still cut through it. If it feels too much, a later step is music that rises with threat (calm at C, full at S, flat out for the horde). For now: one song, as you said.</p>
+
+<h2>Your picks</h2>
+<div class="q"><b>1. Entry (space, the bullet hell): which track?</b><textarea id="a1"></textarea></div>
+<div class="q"><b>2. Raid (the hulk): which track?</b><textarea id="a2"></textarea></div>
+<div class="q"><b>3. Keep "Pondering the Cosmos" for the title, mothership, cannon and pod screen?</b><textarea id="a3"></textarea></div>
+<button id="copy">Copy answers</button> <span id="copied"></span>
+</div>
+<script>
+  const ids = ["a1", "a2", "a3"], key = "music-options-";
+  for (const id of ids) {
+    const box = document.getElementById(id);
+    box.value = localStorage.getItem(key + id) || "";
+    box.addEventListener("input", () => localStorage.setItem(key + id, box.value));
+  }
+  document.getElementById("copy").addEventListener("click", async () => {
+    const text = ids.map(id => document.getElementById(id).previousElementSibling.textContent + "\n"
+      + (document.getElementById(id).value.trim() || "(no answer)")).join("\n\n");
+    await navigator.clipboard.writeText("Music picks\n\n" + text);
+    document.getElementById("copied").textContent = "Copied";
+  });
+</script>
+</body>
+</html>

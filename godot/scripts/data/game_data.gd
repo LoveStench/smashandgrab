@@ -76,6 +76,10 @@ static func loot_rules() -> LootRulesDef:
 	return LootRulesDef.from_dict(load_checked("loot_rules.json", LootRulesDef.SCHEMA))
 
 
+static func music() -> MusicDef:
+	return MusicDef.from_dict(load_checked("music.json", MusicDef.SCHEMA))
+
+
 static func cannon() -> CannonDef:
 	return CannonDef.from_dict(load_checked("cannon.json", CannonDef.SCHEMA))
 

@@ -1,0 +1,126 @@
+class_name MusicPlayer
+extends Node
+## Plays the background music (data/music.json). Changing flow state
+## crossfades; asking for the track already playing changes nothing. A track
+## with start cues waits in silence and cuts in at full volume, with the old
+## track cut off, on the frame its cue plays (the raid music on the hull
+## impact). A track with an intro plays it once, then its loop forever,
+## seamlessly (AudioStreamInteractive).
+
+signal track_started(id: String)
+
+var def: MusicDef
+var current: String = ""
+
+var _player: AudioStreamPlayer
+
+
+func setup(music_def: MusicDef) -> void:
+	def = music_def
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
+
+func _enter_tree() -> void:
+	CueBus.cue.connect(_on_cue)
+
+
+func _exit_tree() -> void:
+	CueBus.cue.disconnect(_on_cue)
+
+
+## The music for a flow state (lower case name).
+func play_for_state(state_name: String) -> void:
+	if def == null:
+		return
+	var id: String = def.track_for(state_name)
+	if id == current:
+		return
+	if def.waits_for_cue(id):
+		_fade_out(_player)
+		_player = null
+		current = ""
+		return
+	play(id)
+
+
+## Crossfades to track `id` ("" fades to silence).
+func play(id: String) -> void:
+	if id == current or def == null:
+		return
+	_fade_out(_player)
+	_start(id, def.fade_seconds)
+
+
+func is_playing() -> bool:
+	return _player != null and _player.playing
+
+
+func _on_cue(id: StringName, _at: Vector2, _direction: Vector2) -> void:
+	if def != null:
+		cut_to(def.track_started_by(String(id)))
+
+
+## Cuts straight to track `id` at full volume, the old track cut off (the
+## hull impact). Nothing if it is already playing or unknown.
+func cut_to(id: String) -> void:
+	if def == null or id == "" or id == current or not def.streams.has(id):
+		return
+	if _player != null:
+		_player.queue_free()
+	_start(id, 0.0)
+
+
+func _start(id: String, fade: float) -> void:
+	current = id
+	_player = null
+	if id == "" or not def.streams.has(id):
+		return
+	_player = AudioStreamPlayer.new()
+	_player.stream = build_stream(def, id)
+	_player.volume_db = -60.0 if fade > 0.0 else def.volumes[id]
+	add_child(_player)
+	_player.play()
+	if fade > 0.0:
+		create_tween().tween_property(_player, "volume_db", def.volumes[id], fade)
+	track_started.emit(id)
+
+
+func _fade_out(player: AudioStreamPlayer) -> void:
+	if player == null:
+		return
+	if def.fade_seconds <= 0.0:
+		player.queue_free()
+		return
+	var tween: Tween = create_tween()
+	tween.tween_property(player, "volume_db", -60.0, def.fade_seconds)
+	tween.tween_callback(player.queue_free)
+
+
+## The track's stream: its loop, looping; with an intro, the intro once then
+## the loop.
+static func build_stream(music_def: MusicDef, id: String) -> AudioStream:
+	var loop: AudioStream = looping(load(music_def.streams[id]))
+	if not music_def.intros.has(id):
+		return loop
+	var both := AudioStreamInteractive.new()
+	both.clip_count = 2
+	both.set_clip_stream(0, load(music_def.intros[id]))
+	both.set_clip_auto_advance(0, AudioStreamInteractive.AUTO_ADVANCE_ENABLED)
+	both.set_clip_auto_advance_next_clip(0, 1)
+	both.set_clip_stream(1, loop)
+	both.initial_clip = 0
+	return both
+
+
+## Sets a stream to loop end to end.
+static func looping(stream: AudioStream) -> AudioStream:
+	if stream is AudioStreamMP3:
+		(stream as AudioStreamMP3).loop = true
+	elif stream is AudioStreamOggVorbis:
+		(stream as AudioStreamOggVorbis).loop = true
+	elif stream is AudioStreamWAV:
+		var wav := stream as AudioStreamWAV
+		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		wav.loop_begin = 0
+		wav.loop_end = int(wav.get_length() * wav.mix_rate)
+	return stream

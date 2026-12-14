@@ -56,6 +56,9 @@ static func _lint_file(root: String, path: String, errors: PackedStringArray) ->
 	elif relative == "generator.json":
 		_add(errors, path, DataSchema.validate(data, GenDef.SCHEMA))
 		_add(errors, path, GenDef.cross_check(data))
+	elif relative == "music.json":
+		_add(errors, path, DataSchema.validate(data, MusicDef.SCHEMA))
+		_add(errors, path, MusicDef.cross_check(data, MusicDef.flow_state_names(), _cue_ids(root)))
 	elif relative == "cannon.json":
 		_add(errors, path, DataSchema.validate(data, CannonDef.SCHEMA))
 		_add(errors, path, CannonDef.cross_check(data))
@@ -340,3 +343,10 @@ static func _json_files(dir_path: String) -> PackedStringArray:
 	for sub: String in DirAccess.get_directories_at(dir_path):
 		found.append_array(_json_files(dir_path.path_join(sub)))
 	return found
+
+
+## Cue ids in data/cues.json.
+static func _cue_ids(root: String) -> PackedStringArray:
+	var path: String = root.path_join("cues.json")
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	return PackedStringArray((parsed as Dictionary).keys()) if parsed is Dictionary else PackedStringArray()

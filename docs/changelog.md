@@ -2,6 +2,11 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
+## Music (2026-12-13; `audio/music-pass`)
+- Ambient "Pondering the Cosmos" (Ruskerdax) on the title, mothership, cannon and pod screen; nene's "Boss Battle #2 [Symphonic Metal]" in the entry; nene's "Boss Battle #9 [Metal]" in the raid, all CC0.
+- The entry music plays 8 dB louder than the raid's setting, because it was mastered that much quieter.
+- The raid music cuts in at full volume on the exact frame the ship smashes into the hull (`hull_impact`, or `insertion_crash` when the entry is skipped; straight away when there is no insertion). Intro-then-loop tracks play seamlessly (AudioStreamInteractive). `MusicPlayer` in Main, data in `data/music.json` (linted: tracks, intros and start cues must exist). The first third-party assets, so the Licences screen lists credits. Sound options: `docs/plans/sound-options.html`, `docs/plans/music-options.html`.
+
 ## Stage 7a: the cannon and the offer (2026-12-13; `stage/07-map-and-tiles`, Drafts 43-45)
 - The LAUNCH tab is a launch bay: ENTER SHIP (or Enter), REROLL HULKS for 100 bits, and two countdowns (new small hulks every 30 minutes; the event hulk leaves after 2 hours). The hulk cards and `hulk_select` are gone.
 - The offer is worked out from the clock: an event hulk (12x8, every biome, 6:00 of air) and three small hulks, with at least one Easy or Medium and one Extreme or Good Luck! across the four (`HulkOffer`, `OfferRules`, `data/offer.json`). The save keeps the windows seen and the rerolls bought; a clock set back never brings an old offer back.

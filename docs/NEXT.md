@@ -32,6 +32,8 @@ Run the tests and playtest the build in `build/windows/`. Lint and all unit and 
 
 ## Next
 
+**Sound pass (branch `audio/music-pass`, 2026-12-13).** Music is in (CC0, crossfaded by flow state). Owner's answers: ambient stays on the mothership, but the entry and the raid need hard-hitting music (options: `docs/plans/music-options.html`, all CC0, waiting for picks); free CC0 packs only; one hulk song, not one per biome; Claude picks the order of sound replacement: **creatures and gore first, then guns**, from the CC0 OpenGameArt packs (`docs/plans/sound-options.html`). Gameplay-critical cues stay in-house. **Tried and rolled back on 2026-12-13:** the owner did not like the first CC0 picks (four guns from The Free Firearm Sound Library, rubberduck creatures, EZduzziteh squishes). The owner is choosing sounds themselves next week; all sound effects stay synthesized placeholders until then.
+
 Owner, 2026-12-13: Stage 7a signed off; a real UI pass is wanted later (not scheduled).
 
 **Stage 7b, where it stands (2026-12-13, branch `stage/07b-tiles`).** Owner took the recommendations (Draft 46). The four packs are downloaded to `assets/incoming/oga/` (each page shows CC0; not registered, not imported). Style gate: Tech Lab 2 is front-facing at 32 px as hoped, but its colours are bright blue floors and olive walls, far from the art bible's dark, grimy hulk. The object set (7 props, muted teal, 3/4 view) fits. **Owner chose the recolour** (Draft 46). Next session: a `tools/` script that recolours the lab tiles per biome (with tests), then register them (manifest, licences, README credits, art bible), then the front-facing wall renderer, blends and props.

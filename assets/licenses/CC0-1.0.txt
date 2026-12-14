@@ -1,0 +1,14 @@
+Creative Commons CC0 1.0 Universal (Public Domain Dedication)
+
+The person who associated a work with this deed has dedicated the work to the
+public domain by waiving all of his or her rights to the work worldwide under
+copyright law, including all related and neighboring rights, to the extent
+allowed by law. You can copy, modify, distribute and perform the work, even for
+commercial purposes, all without asking permission.
+
+Full legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+
+Assets in this game under CC0 (attribution not required, given anyway):
+- "Pondering the Cosmos" by Ruskerdax, https://opengameart.org/content/pondering-the-cosmos
+- "Boss Battle #2 [Symphonic Metal]" by nene, https://opengameart.org/node/84428
+- "Boss Battle #9 [Metal]" by nene, https://opengameart.org/node/151361
