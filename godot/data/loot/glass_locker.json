@@ -1,0 +1,54 @@
+{
+	"id": "glass_locker",
+	"bits_chance": 1.0,
+	"bits_min": 2,
+	"bits_max": 6,
+	"rolls": 1,
+	"roll_chance": 1.0,
+	"rarity_low": {
+		"common": 70,
+		"uncommon": 25,
+		"rare": 4.5,
+		"epic": 0.5,
+		"prismatic": 0.1
+	},
+	"rarity_high": {
+		"common": 20,
+		"uncommon": 38,
+		"rare": 29,
+		"epic": 11,
+		"prismatic": 1.5
+	},
+	"entries": [
+		{
+			"item": "bits",
+			"weight": 30,
+			"min": 3,
+			"max": 8
+		},
+		{
+			"item": "stim",
+			"weight": 30,
+			"min": 1,
+			"max": 1
+		},
+		{
+			"item": "reagent_vial",
+			"weight": 20,
+			"min": 1,
+			"max": 2
+		},
+		{
+			"item": "catalyst_ampoule",
+			"weight": 12,
+			"min": 1,
+			"max": 1
+		},
+		{
+			"item": "volatile_isotope",
+			"weight": 6,
+			"min": 1,
+			"max": 1
+		}
+	]
+}

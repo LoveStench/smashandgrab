@@ -62,6 +62,9 @@ static func _lint_file(root: String, path: String, errors: PackedStringArray) ->
 	elif relative == "cannon.json":
 		_add(errors, path, DataSchema.validate(data, CannonDef.SCHEMA))
 		_add(errors, path, CannonDef.cross_check(data))
+	elif relative == "hulk_tiles.json":
+		_add(errors, path, DataSchema.validate(data, HulkTilesDef.SCHEMA))
+		_add(errors, path, HulkTilesDef.cross_check(data, _ids(root, "biomes")))
 	elif relative == "tile_recolour.json":
 		_add(errors, path, DataSchema.validate(data, TileRecolour.SCHEMA))
 		_add(errors, path, TileRecolour.cross_check(data, _ids(root, "biomes")))
@@ -235,9 +238,16 @@ static func _check_container_refs(
 	var loot_id: String = str(data.get("loot", ""))
 	if not FileAccess.file_exists(root.path_join("loot").path_join("%s.json" % loot_id)):
 		errors.append("%s: loot '%s' has no loot table file" % [path, loot_id])
-	var sprite: String = str(data.get("sprite", ""))
-	if not ResourceLoader.exists(sprite):
-		errors.append("%s: sprite %s does not exist" % [path, sprite])
+	var def: ContainerDef = ContainerDef.from_dict(data)
+	_add(errors, path, def.check())
+	var biomes: Array = [""]
+	if def.biome_sprite:
+		var recolour: Dictionary = GameData.read_json(root.path_join("tile_recolour.json"), errors)
+		biomes = (recolour.get("biomes", { }) as Dictionary).keys()
+	for biome: String in biomes:
+		var sprite: String = def.sprite_for(biome)
+		if not ResourceLoader.exists(sprite):
+			errors.append("%s: sprite %s does not exist" % [path, sprite])
 
 
 ## A biome's sleepers are enemies with files and a layout character.

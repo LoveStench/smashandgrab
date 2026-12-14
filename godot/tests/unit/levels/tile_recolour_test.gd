@@ -199,7 +199,7 @@ func test_tile_written_sheets_are_up_to_date() -> void:
 			var path: String = TileRecolour.output_path(biome, sheet_id)
 			var written: Image = Image.load_from_file(ProjectSettings.globalize_path(path))
 			written.convert(Image.FORMAT_RGBA8)
-			var made: Image = TileRecolour.recolour(src, sheet, data["biomes"][biome])
+			var made: Image = TileRecolour.make_sheet(src, sheet, data["biomes"][biome])
 			assert_bool(written.get_data() == made.get_data()) \
 					.override_failure_message("%s is out of date: run tools/gen_tile_recolours.gd"
 			% path) \

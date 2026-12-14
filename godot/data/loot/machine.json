@@ -1,0 +1,66 @@
+{
+	"id": "machine",
+	"bits_chance": 1.0,
+	"bits_min": 6,
+	"bits_max": 14,
+	"rolls": 2,
+	"roll_chance": 1.0,
+	"rarity_low": {
+		"common": 70,
+		"uncommon": 25,
+		"rare": 4.5,
+		"epic": 0.5,
+		"prismatic": 0.1
+	},
+	"rarity_high": {
+		"common": 20,
+		"uncommon": 38,
+		"rare": 29,
+		"epic": 11,
+		"prismatic": 1.5
+	},
+	"entries": [
+		{
+			"item": "bits",
+			"weight": 35,
+			"min": 6,
+			"max": 14
+		},
+		{
+			"item": "scrap_plating",
+			"weight": 22,
+			"min": 1,
+			"max": 3
+		},
+		{
+			"item": "servo_motor",
+			"weight": 16,
+			"min": 1,
+			"max": 1
+		},
+		{
+			"item": "gyro_core",
+			"weight": 10,
+			"min": 1,
+			"max": 1
+		},
+		{
+			"item": "volatile_isotope",
+			"weight": 8,
+			"min": 1,
+			"max": 1
+		},
+		{
+			"item": "gold_filament",
+			"weight": 4,
+			"min": 1,
+			"max": 1
+		},
+		{
+			"item": "rpg",
+			"weight": 2,
+			"min": 1,
+			"max": 1
+		}
+	]
+}

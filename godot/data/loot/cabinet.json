@@ -1,0 +1,66 @@
+{
+	"id": "cabinet",
+	"bits_chance": 1.0,
+	"bits_min": 2,
+	"bits_max": 6,
+	"rolls": 1,
+	"roll_chance": 1.0,
+	"rarity_low": {
+		"common": 70,
+		"uncommon": 25,
+		"rare": 4.5,
+		"epic": 0.5,
+		"prismatic": 0.1
+	},
+	"rarity_high": {
+		"common": 20,
+		"uncommon": 38,
+		"rare": 29,
+		"epic": 11,
+		"prismatic": 1.5
+	},
+	"entries": [
+		{
+			"item": "bits",
+			"weight": 55,
+			"min": 3,
+			"max": 8
+		},
+		{
+			"item": "stim",
+			"weight": 14,
+			"min": 1,
+			"max": 1
+		},
+		{
+			"item": "grenade",
+			"weight": 10,
+			"min": 1,
+			"max": 1
+		},
+		{
+			"item": "scrap_plating",
+			"weight": 14,
+			"min": 1,
+			"max": 2
+		},
+		{
+			"item": "reagent_vial",
+			"weight": 8,
+			"min": 1,
+			"max": 1
+		},
+		{
+			"item": "servo_motor",
+			"weight": 4,
+			"min": 1,
+			"max": 1
+		},
+		{
+			"item": "revolver",
+			"weight": 4,
+			"min": 1,
+			"max": 1
+		}
+	]
+}

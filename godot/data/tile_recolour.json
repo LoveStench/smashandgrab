@@ -2,6 +2,7 @@
 	"sheets": {
 		"tech_lab_1": {
 			"source": "res://assets/art/tiles/source/tech_lab_1.png",
+			"layout": "hulk_atlas",
 			"roles": {
 				"floor": ["062c31", "004040", "206060", "00a080"],
 				"wall": ["202040", "3a3a5a", "404060", "606080", "a4aec1", "fffcff"],

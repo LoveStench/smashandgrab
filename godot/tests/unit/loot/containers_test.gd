@@ -168,3 +168,72 @@ func test_containers_flow_field_routes_round_intact_and_through_broken() -> void
 	boxes.damage(0, 40.0)
 	field.build(Vector2i(5, 2))
 	assert_int(field.distance(Vector2i(1, 2))).is_less(FlowField.UNREACHABLE)
+
+
+func _prop_def() -> ContainerDef:
+	return ContainerDef.from_dict(
+		{
+			"id": "machine",
+			"hp": 50.0,
+			"width": 2,
+			"height": 1,
+			"loot": "machine",
+			"debris": 4,
+			"sprite": "res://assets/art/tiles/{biome}/scifi_objects.png",
+			"biome_sprite": true,
+			"sprite_region": [96, 0, 64, 32],
+			"broken_regions": [[160, 0, 64, 32]],
+			"solid_when_broken": true,
+		},
+	)
+
+
+## Props (Draft 47) keep blocking once broken, so the fields never change.
+func test_containers_prop_stays_solid_when_broken() -> void:
+	var cells: Dictionary[Vector2i, String] = {
+		Vector2i(1, 1): "machine",
+		Vector2i(2, 1): "machine",
+	}
+	var grid: RoomGrid = TestDefs.open_grid(5, 4)
+	var boxes := Containers.new(grid, cells, { "machine": _prop_def() })
+	assert_bool(boxes.damage(0, 60.0)).is_true()
+	assert_bool(boxes.is_broken(0)).is_true()
+	assert_bool(grid.is_solid(Vector2i(1, 1))).is_true()
+	assert_bool(grid.is_solid(Vector2i(2, 1))).is_true()
+	assert_bool(boxes.changed).is_false()
+	assert_array(boxes.event_ids).contains([&"container_break"])
+
+
+func test_containers_origin_is_the_top_left_cell() -> void:
+	assert_object(_boxes.origin(_locker())).is_equal(Vector2i(5, 1))
+
+
+func test_container_def_biome_sprite_fills_the_biome() -> void:
+	assert_str(_prop_def().sprite_for("science")).is_equal(
+		"res://assets/art/tiles/science/scifi_objects.png"
+	)
+	assert_str(_defs()["crate"].sprite_for("science")).is_equal("")
+
+
+func test_container_def_regions_intact_broken_and_whole() -> void:
+	var def: ContainerDef = _prop_def()
+	assert_object(def.region(false, 0, Vector2(224, 96))).is_equal(Rect2(96, 0, 64, 32))
+	assert_object(def.region(true, 5, Vector2(224, 96))).is_equal(Rect2(160, 0, 64, 32))
+	assert_object(_defs()["crate"].region(false, 0, Vector2(32, 32))).is_equal(Rect2(0, 0, 32, 32))
+	assert_bool(def.shows_broken()).is_true()
+	assert_bool(_defs()["crate"].shows_broken()).is_false()
+
+
+func test_container_def_check_flags_bad_regions_and_missing_token() -> void:
+	var def: ContainerDef = _prop_def()
+	def.sprite_region = [0, 0, 32, 32]
+	def.broken_regions = [[1, 2]]
+	def.sprite = "res://x.png"
+	var problems: String = " ".join(def.check())
+	assert_str(problems).contains("not the footprint's size")
+	assert_str(problems).contains("must be [x, y, w, h]")
+	assert_str(problems).contains("{biome}")
+
+
+func test_container_def_check_passes_a_good_prop() -> void:
+	assert_array(Array(_prop_def().check())).is_empty()

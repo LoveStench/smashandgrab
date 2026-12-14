@@ -1,0 +1,26 @@
+{
+	"id": "glass_locker",
+	"display_name": "Glass locker",
+	"hp": 60,
+	"width": 1,
+	"height": 2,
+	"loot": "glass_locker",
+	"debris": 5,
+	"sprite": "res://assets/art/tiles/{biome}/scifi_objects.png",
+	"biome_sprite": true,
+	"sprite_region": [
+		0,
+		32,
+		32,
+		64
+	],
+	"broken_regions": [
+		[
+			64,
+			32,
+			32,
+			64
+		]
+	],
+	"solid_when_broken": true
+}

@@ -31,7 +31,7 @@ func _write_all(data: Dictionary) -> int:
 			DirAccess.make_dir_recursive_absolute(
 				ProjectSettings.globalize_path(path.get_base_dir())
 			)
-			TileRecolour.recolour(source, sheet, data["biomes"][biome]).save_png(
+			TileRecolour.make_sheet(source, sheet, data["biomes"][biome]).save_png(
 				ProjectSettings.globalize_path(path)
 			)
 			written += 1

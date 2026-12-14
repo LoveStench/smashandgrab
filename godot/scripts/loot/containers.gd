@@ -61,6 +61,11 @@ func index_at(cell: Vector2i) -> int:
 	return _index_of_cell.get(cell, -1)
 
 
+## Top-left cell of container i.
+func origin(i: int) -> Vector2i:
+	return _origin[i]
+
+
 func bounds(i: int) -> Rect2:
 	var size: Vector2 = Vector2(def_of(i).footprint()) * RoomGrid.TILE
 	return Rect2(Vector2(_origin[i]) * RoomGrid.TILE, size)
@@ -162,10 +167,11 @@ func _place(cell: Vector2i, id: String, cell_ids: Dictionary, defs: Dictionary) 
 
 
 func _break(i: int, direction: Vector2) -> void:
-	for cell: Vector2i in _index_of_cell:
-		if _index_of_cell[cell] == i:
-			_grid.set_solid(cell, false)
-	changed = true
+	if not def_of(i).solid_when_broken:
+		for cell: Vector2i in _index_of_cell:
+			if _index_of_cell[cell] == i:
+				_grid.set_solid(cell, false)
+		changed = true
 	broken.append(i)
 	broken_directions.append(direction)
 	_event(&"container_break", centre(i))

@@ -12,6 +12,8 @@ extends RefCounted
 
 const SCHEMA := { "sheets": { "type": TYPE_DICTIONARY }, "biomes": { "type": TYPE_DICTIONARY } }
 const OUT_DIR := "res://assets/art/tiles/"
+## Sheet layouts: "" keeps the source layout.
+const LAYOUTS: Array[String] = ["", "hulk_atlas"]
 
 
 ## Where the recoloured sheet for a biome is written.
@@ -72,6 +74,15 @@ static func recolour(image: Image, sheet: Dictionary, palette: Dictionary) -> Im
 	return out
 
 
+## The sheet as written to disk for a biome: the recolour, then the sheet's
+## layout ("hulk_atlas": rearranged into the raid's 32 px atlas, HulkTiles).
+static func make_sheet(source: Image, sheet: Dictionary, palette: Dictionary) -> Image:
+	var out: Image = recolour(source, sheet, palette)
+	if str(sheet.get("layout", "")) == "hulk_atlas":
+		return HulkTiles.build_atlas(out)
+	return out
+
+
 ## Opaque colours in image with no role anywhere in the sheet.
 static func unmapped_colours(image: Image, sheet: Dictionary) -> PackedStringArray:
 	var found := PackedStringArray()
@@ -109,6 +120,8 @@ static func _check_sheet(sheet_id: String, sheet: Variant) -> PackedStringArray:
 		errors.append_array(
 			_check_colours("sheet '%s' role '%s'" % [sheet_id, role], sheet["roles"][role])
 		)
+	if not str(sheet.get("layout", "")) in LAYOUTS:
+		errors.append("sheet '%s' layout must be one of %s" % [sheet_id, LAYOUTS])
 	var regions: Variant = sheet.get("regions", { })
 	if typeof(regions) != TYPE_DICTIONARY:
 		return errors + PackedStringArray(["sheet '%s' regions must be an object" % sheet_id])

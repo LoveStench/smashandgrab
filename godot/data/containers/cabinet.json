@@ -1,0 +1,32 @@
+{
+	"id": "cabinet",
+	"display_name": "Cabinet",
+	"hp": 40,
+	"width": 1,
+	"height": 1,
+	"loot": "cabinet",
+	"debris": 4,
+	"sprite": "res://assets/art/tiles/{biome}/scifi_objects.png",
+	"biome_sprite": true,
+	"sprite_region": [
+		0,
+		0,
+		32,
+		32
+	],
+	"broken_regions": [
+		[
+			32,
+			0,
+			32,
+			32
+		],
+		[
+			64,
+			0,
+			32,
+			32
+		]
+	],
+	"solid_when_broken": true
+}
