@@ -10,10 +10,10 @@ extends SceneTree
 
 const OUT := "res://assets/art/tiles/flesh/growth.png"
 const T := 32
-const DARK := Color("3a0c1a")
-const MID := Color("7a2232")
-const LIGHT := Color("b85058")
-const VEIN := Color("5a1430")
+const DARK := Color("2a1218")
+const MID := Color("5e3440")
+const LIGHT := Color("7e4a52")
+const VEIN := Color("3e1a26")
 const PUS := Color("e8c040")
 const PUS_LIGHT := Color("fff4c0")
 
@@ -59,7 +59,7 @@ func _blob(image: Image, at: Vector2i, centre: Vector2, radii: Vector2) -> void:
 func _vein(image: Image, at: Vector2i, start: Vector2) -> void:
 	var p: Vector2 = start
 	var angle: float = _rng.randf() * TAU
-	for k: int in _rng.randi_range(12, 30):
+	for k: int in _rng.randi_range(6, 14):
 		angle += _rng.randf_range(-0.45, 0.45)
 		p += Vector2.from_angle(angle)
 		_dot(image, at, Vector2i(p.round()), VEIN)

@@ -2,6 +2,12 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
+## Stage 7b: tiles, blends and props (2026-12-14; `stage/07b-render`, Drafts 46-48; not merged)
+- Real tiles: ansimuz's Warped Top-Down Tech Lab (CC0) recoloured per biome by `tools/gen_tile_recolours.gd` (`data/tile_recolour.json`) and laid out as a 32 px atlas (HulkTiles): front-facing wall faces, wall tops with trim, three floors. Preview and picks: `docs/plans/stage-07b-in-situ.html`.
+- HulkTilePainter paints the raid on one TileMapLayer; each biome fades into its neighbour over about a room (BiomeBlend, `tile_blend.gdshader` alternatives); Flesh growth (`tools/gen_flesh_growth.gd`, placeholder) on a layer above.
+- Five biome props from Jannax's Sci-Fi Object Set (CC0): containers with their own loot tables that stay standing once broken (`solid_when_broken`, broken regions), drawn in their biome's colours, placed by the generator where they cannot pinch a passage (PropPlacer).
+- Cues: props use `container_hit`, `container_break` and `loot_burst` (e2e test). Tests: hulk tiles, blend, painter, prop placer, container props, recolours, a sweep that props appear in every biome, and the passage sweep now counts props as blocking.
+
 ## Music (2026-12-13; `audio/music-pass`)
 - Ambient "Pondering the Cosmos" (Ruskerdax) on the title, mothership, cannon and pod screen; nene's "Boss Battle #2 [Symphonic Metal]" in the entry; nene's "Boss Battle #9 [Metal]" in the raid, all CC0.
 - The entry music plays 8 dB louder than the raid's setting, because it was mastered that much quieter.

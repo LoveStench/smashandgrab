@@ -1,6 +1,6 @@
 {
 	"blend_radius": 16,
-	"blend_jitter": 0.12,
+	"blend_jitter": 0.06,
 	"floor_weights": [82, 12, 6],
 	"face_weights": [78, 10, 8, 4],
 	"growth_biome": "flesh",
