@@ -44,10 +44,83 @@
 			"licence": "CC0",
 			"source_url": "https://opengameart.org/node/151361",
 			"status": "free"
+		},
+		{
+			"author": "Luis Zuno (ansimuz)",
+			"file": "res://assets/art/tiles/source/tech_lab_1.png",
+			"id": "art_tiles_lab1_src",
+			"kind": "tileset",
+			"licence": "CC0",
+			"source_url": "https://opengameart.org/content/warped-top-down-tech-lab",
+			"status": "free"
+		},
+		{
+			"author": "Jannax",
+			"file": "res://assets/art/tiles/source/scifi_objects.png",
+			"id": "art_tiles_objects_src",
+			"kind": "sprite",
+			"licence": "CC0",
+			"source_url": "https://opengameart.org/content/sci-fi-object-set",
+			"status": "free"
+		},
+		{
+			"author": "Luis Zuno (ansimuz)",
+			"file": "res://assets/art/tiles/industrial/tech_lab_1.png",
+			"id": "art_tiles_industrial_lab1",
+			"kind": "tileset",
+			"licence": "CC0",
+			"source_url": "https://opengameart.org/content/warped-top-down-tech-lab",
+			"status": "free"
+		},
+		{
+			"author": "Jannax",
+			"file": "res://assets/art/tiles/industrial/scifi_objects.png",
+			"id": "art_tiles_industrial_objects",
+			"kind": "sprite",
+			"licence": "CC0",
+			"source_url": "https://opengameart.org/content/sci-fi-object-set",
+			"status": "free"
+		},
+		{
+			"author": "Luis Zuno (ansimuz)",
+			"file": "res://assets/art/tiles/science/tech_lab_1.png",
+			"id": "art_tiles_science_lab1",
+			"kind": "tileset",
+			"licence": "CC0",
+			"source_url": "https://opengameart.org/content/warped-top-down-tech-lab",
+			"status": "free"
+		},
+		{
+			"author": "Jannax",
+			"file": "res://assets/art/tiles/science/scifi_objects.png",
+			"id": "art_tiles_science_objects",
+			"kind": "sprite",
+			"licence": "CC0",
+			"source_url": "https://opengameart.org/content/sci-fi-object-set",
+			"status": "free"
+		},
+		{
+			"author": "Luis Zuno (ansimuz)",
+			"file": "res://assets/art/tiles/flesh/tech_lab_1.png",
+			"id": "art_tiles_flesh_lab1",
+			"kind": "tileset",
+			"licence": "CC0",
+			"source_url": "https://opengameart.org/content/warped-top-down-tech-lab",
+			"status": "free"
+		},
+		{
+			"author": "Jannax",
+			"file": "res://assets/art/tiles/flesh/scifi_objects.png",
+			"id": "art_tiles_flesh_objects",
+			"kind": "sprite",
+			"licence": "CC0",
+			"source_url": "https://opengameart.org/content/sci-fi-object-set",
+			"status": "free"
 		}
 	],
 	"in_house": 123,
 	"texts": {
-		"CC0-1.0.txt": "Creative Commons CC0 1.0 Universal (Public Domain Dedication)\n\nThe person who associated a work with this deed has dedicated the work to the\npublic domain by waiving all of his or her rights to the work worldwide under\ncopyright law, including all related and neighboring rights, to the extent\nallowed by law. You can copy, modify, distribute and perform the work, even for\ncommercial purposes, all without asking permission.\n\nFull legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode\n\nAssets in this game under CC0 (attribution not required, given anyway):\n- \"Pondering the Cosmos\" by Ruskerdax, https://opengameart.org/content/pondering-the-cosmos\n- \"Boss Battle #2 [Symphonic Metal]\" by nene, https://opengameart.org/node/84428\n- \"Boss Battle #9 [Metal]\" by nene, https://opengameart.org/node/151361\n"
+		"CC0-1.0.txt": "Creative Commons CC0 1.0 Universal (Public Domain Dedication)\n\nThe person who associated a work with this deed has dedicated the work to the\npublic domain by waiving all of his or her rights to the work worldwide under\ncopyright law, including all related and neighboring rights, to the extent\nallowed by law. You can copy, modify, distribute and perform the work, even for\ncommercial purposes, all without asking permission.\n\nFull legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode\n\nAssets in this game under CC0 (attribution not required, given anyway):\n- \"Pondering the Cosmos\" by Ruskerdax, https://opengameart.org/content/pondering-the-cosmos\n- \"Boss Battle #2 [Symphonic Metal]\" by nene, https://opengameart.org/node/84428\n- \"Boss Battle #9 [Metal]\" by nene, https://opengameart.org/node/151361\n",
+		"ansimuz-warped-top-down-tech-lab.txt": "Artwork created by Luis Zuno (@ansimuz)\r\n\r\n\r\nLICENSE:\r\nYou may use these assets in personal or commercial projects. You can modify these assets to suit your needs. You can re-distribute the file.\r\nCredit no required but appreciated it.\r\n\r\n____________________\r\n\r\nLINKS\r\n\r\nTwitter @ansimuz\r\n\r\nSupport my work at Patreon https://www.patreon.com/ansimuz\r\n\r\nBuy my stuff https://ansimuz.itch.io/\r\n\r\nGet more Free Assetslike these at: http://www.ansimuz.com\r\n\r\n\r\n____________________\r\n\r\n\r\n"
 	}
 }

@@ -62,6 +62,9 @@ static func _lint_file(root: String, path: String, errors: PackedStringArray) ->
 	elif relative == "cannon.json":
 		_add(errors, path, DataSchema.validate(data, CannonDef.SCHEMA))
 		_add(errors, path, CannonDef.cross_check(data))
+	elif relative == "tile_recolour.json":
+		_add(errors, path, DataSchema.validate(data, TileRecolour.SCHEMA))
+		_add(errors, path, TileRecolour.cross_check(data, _ids(root, "biomes")))
 	elif relative == "offer.json":
 		_add(errors, path, DataSchema.validate(data, OfferDef.SCHEMA))
 		_add(errors, path, OfferDef.cross_check(data, _ids(root, "difficulties")))
