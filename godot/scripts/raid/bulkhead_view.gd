@@ -1,68 +1,94 @@
 class_name BulkheadView
 extends Node2D
-## Code-drawn bulkhead state markers (in-house, see art bible fx_bulkhead):
-## open = teal frame posts at each end, closed = steel slab with teal
-## hazard stripes and an HP bar, broken = torn remains. The bulkhead the
-## player can reach shows an F prompt.
+## Draws the bulkheads from the in-house door sheet (Draft 49, art bible
+## art_bulkheads; BulkheadFrames picks the picture): a shutter in horizontal
+## walls, a floor blade in vertical ones, animating open and shut, battered
+## below half HP, torn when broken. A shut door shows its HP bar; the
+## bulkhead the player can reach shows an F prompt.
 
-const STEEL := Color("5a606e")
-const STEEL_DARK := Color("2c3038")
-const TORN := Color("1c1e24")
 const HP_BACK := Color(0, 0, 0, 0.6)
 const PROMPT_FONT_SIZE := 10
+
+## Seconds an open or shut animation takes (looks only; the state changes at once).
+@export var anim_seconds: float = 0.2
 
 var bulkheads: Bulkheads
 ## Bulkhead in the player's reach (shows the prompt), or -1.
 var highlight: int = -1
 
+var _sheet: Texture2D
+var _cells: Array[Array] = []
+var _horizontal: Array[bool] = []
+var _last_state := PackedByteArray()
+var _since := PackedFloat32Array()
 
-func sync(doors: Bulkheads, reachable: int) -> void:
+
+func _ready() -> void:
+	_sheet = load(BulkheadArt.PATH)
+
+
+func sync(doors: Bulkheads, reachable: int, delta: float) -> void:
+	if doors != bulkheads:
+		_track(doors)
 	bulkheads = doors
 	highlight = reachable
+	_advance(delta)
 	queue_redraw()
 
 
+## The frame bulkhead i shows now (tests).
+func frame_of(i: int) -> int:
+	return BulkheadFrames.frame(
+		bulkheads.states[i],
+		_since[i],
+		bulkheads.hp[i] / bulkheads.max_hp(),
+		anim_seconds,
+	)
+
+
+func _track(doors: Bulkheads) -> void:
+	_cells.clear()
+	_horizontal.clear()
+	_last_state = doors.states.duplicate()
+	_since.resize(doors.count())
+	_since.fill(INF)
+	for i: int in doors.count():
+		var cells: Array[Vector2i] = BulkheadFrames.sorted(doors.cells(i))
+		_cells.append(cells)
+		_horizontal.append(BulkheadFrames.is_horizontal(cells))
+
+
+func _advance(delta: float) -> void:
+	for i: int in bulkheads.count():
+		if bulkheads.states[i] != _last_state[i]:
+			_last_state[i] = bulkheads.states[i]
+			_since[i] = 0.0
+		else:
+			_since[i] += delta
+
+
 func _draw() -> void:
-	if bulkheads == null:
+	if bulkheads == null or _sheet == null:
 		return
 	for i: int in bulkheads.count():
-		for cell: Vector2i in bulkheads.cells(i):
-			var rect := Rect2(Vector2(cell) * RoomGrid.TILE, Vector2.ONE * RoomGrid.TILE)
-			match bulkheads.states[i]:
-				Bulkheads.State.OPEN:
-					_draw_open(rect)
-				Bulkheads.State.CLOSED:
-					_draw_closed(rect)
-				Bulkheads.State.BROKEN:
-					_draw_broken(rect)
+		_draw_door(i, frame_of(i))
 		if bulkheads.states[i] == Bulkheads.State.CLOSED:
 			_draw_hp(i)
 	if highlight >= 0:
 		_draw_prompt(bulkheads.bounds(highlight))
 
 
-func _draw_open(rect: Rect2) -> void:
-	var c := RaidPalette.BULKHEAD * Color(1, 1, 1, 0.55)
-	draw_rect(Rect2(rect.position, Vector2(4, 4)), c)
-	draw_rect(Rect2(rect.end - Vector2(4, 4), Vector2(4, 4)), c)
-
-
-func _draw_closed(rect: Rect2) -> void:
-	draw_rect(rect, STEEL_DARK)
-	draw_rect(rect.grow(-2), STEEL)
-	for k: int in 3:
-		var y: float = rect.position.y + 6 + k * 9
-		draw_line(
-			Vector2(rect.position.x + 3, y + 4),
-			Vector2(rect.end.x - 3, y),
-			RaidPalette.BULKHEAD,
-			2.0,
+func _draw_door(i: int, frame: int) -> void:
+	var cells: Array = _cells[i]
+	for k: int in cells.size():
+		var piece: int = BulkheadFrames.piece(k, cells.size())
+		var coords: Vector2i = BulkheadFrames.coords(_horizontal[i], piece, frame)
+		var tile := Vector2.ONE * BulkheadFrames.TILE
+		draw_texture_rect_region(
+			_sheet,
+			Rect2(Vector2(cells[k] as Vector2i) * BulkheadFrames.TILE, tile),
+			Rect2(Vector2(coords) * BulkheadFrames.TILE, tile),
 		)
-
-
-func _draw_broken(rect: Rect2) -> void:
-	draw_rect(Rect2(rect.position, Vector2(rect.size.x, 5)), TORN)
-	draw_rect(Rect2(rect.position + Vector2(0, rect.size.y - 5), Vector2(rect.size.x, 5)), TORN)
 
 
 func _draw_hp(i: int) -> void:

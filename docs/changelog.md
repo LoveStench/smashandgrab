@@ -2,6 +2,10 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
+## Stage 7c: doors (2026-12-19; `stage/07c-doors`, Draft 49; for playtest)
+- Bulkheads drawn from an in-house sheet (`tools/gen_bulkhead_art.gd`, BulkheadArt): front-facing shutters in horizontal walls, floor blades in vertical walls, one 32 px piece per door cell. Open, two in-between frames, shut, battered (half HP or less) and broken. BulkheadFrames picks the picture; BulkheadView plays the open and shut animation (`anim_seconds` 0.2).
+- Cues unchanged: `bulkhead_open`, `bulkhead_close`, `bulkhead_hit`, `bulkhead_break`, `bulkhead_blocked`. Tests: frame logic, the sheet (size, palette, teal marker, up to date on disk), the view's animation.
+
 ## Stage 7b: tiles, blends and props (2026-12-14; `stage/07b-render`, Drafts 46-48; signed off and merged 2026-12-14)
 - Real tiles: ansimuz's Warped Top-Down Tech Lab (CC0) recoloured per biome by `tools/gen_tile_recolours.gd` (`data/tile_recolour.json`) and laid out as a 32 px atlas (HulkTiles): front-facing wall faces, wall tops with trim, three floors. Preview and picks: `docs/plans/stage-07b-in-situ.html`.
 - HulkTilePainter paints the raid on one TileMapLayer; each biome fades into its neighbour over about a room (BiomeBlend, `tile_blend.gdshader` alternatives); Flesh growth (`tools/gen_flesh_growth.gd`, placeholder) on a layer above.

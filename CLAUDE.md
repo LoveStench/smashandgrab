@@ -105,4 +105,4 @@ A pre-commit hook (`.githooks/pre-commit`) runs GDScript Formatter on staged `.g
 - After finishing, summarise what changed, which files were touched, and the tests added.
 
 ## Status
-Design draft 48. Stages 0 to 7b merged and tagged (`stage-00` to `stage-07b`). Open from 7b: doors (DESIGN §12). Handover `docs/NEXT.md`; plans in `docs/plans/`. Keep this section to a few lines; milestone history goes in `docs/changelog.md`.
+Design draft 49. Stages 0 to 7b merged and tagged (`stage-00` to `stage-07b`). Stage 7c (doors) built on `stage/07c-doors`, awaiting tests and playtest. Handover `docs/NEXT.md`; plans in `docs/plans/`. Keep this section to a few lines; milestone history goes in `docs/changelog.md`.

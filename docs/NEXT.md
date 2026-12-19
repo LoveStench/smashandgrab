@@ -1,31 +1,34 @@
 # This is what you need to do next
 
-Written 2026-12-14. **Stage 7b (tiles, blends, props) signed off by the owner ("looks great") and merged to `main`, tagged `stage-07b`.** Built on `stage/07b-render` (cut from `stage/07b-tiles`, the state before the renderer). Design: Draft 48. Still open: doors (DESIGN §12).
+Written 2026-12-19. **Stage 7c (doors) built on `stage/07c-doors`, for playtest.** Design: Draft 49 (owner picked option b: in-house front-facing doors for both wall directions, animated). Stage 7b is merged and tagged `stage-07b`.
 
-## Stage 7b: please test
+## Stage 7c: please test
 
-Play from the mothership as usual (`build/windows/Game.exe`, or F5). Lint, all unit and e2e tests pass; perf probes pass except the event hulk's sim, which sits on its budget (see Watch).
+Run the checks first (see the bottom of this section), then play from the mothership with F5.
 
 **What to look at**
-1. **Walls face you.** A wall with floor below shows its front (plain, screens, consoles, machines); other walls are dark tops with a trim. Industrial is rust and steel, Science dimmed white and mint, Flesh dark steel being eaten.
-2. **Biome borders fade.** Colours slide from one biome to the next over about a room either side. Can you tell where one ends?
-3. **Flesh growth.** Muted meat patches on Flesh floors and drips on its walls, thinning across a border. Do gore and enemies still read on top of it?
-4. **Props.** Cabinets, chests, glass lockers, terminals and big machines, each with its own loot. Shoot or punch one: it bursts into loot but stays standing, open or gutted.
+1. **Doors in horizontal walls** are roller shutters: a dark housing with a teal light and frame posts. F drops the shutter (slats, with a teal hazard bar at the bottom); F again rolls it back up.
+2. **Doors in vertical walls** are seen side-on: a blade rises out of a floor slot with teal stripes, with a cap at the top and a small front face at the bottom.
+3. **Damage.** A shut door at half HP or less shows dents; a broken one hangs torn (shutters) or leaves jagged stubs (blades).
+4. Can you tell open from shut at a glance in all three biomes, and while the swarm is on top of it?
 
-**My calls, easy to change** (`godot/data/hulk_tiles.json`, `godot/data/generator.json`)
-- Blend radius 16 tiles each side (`blend_radius`), raggedness 0.06 (`blend_jitter`; 0.12 left single dark tiles that looked like holes).
-- Growth on 40% of Flesh floors, 50% of its wall faces (`growth_floor`, `growth_face`); I muted it after the first look, when it read as gore.
-- Props on 45% of filled container spots (`prop_share`), weights in `prop_weights`; only where two tiles stay clear round them or with their back to a straight wall, so no passage is pinched.
-- Broken props stay solid (they block like walls). Prop HP: cabinet 40, chest 90, glass locker and terminal 60, machine 160 (`data/containers/`).
+**My calls, easy to change**
+- Doors keep their own steel and teal in every biome (not recoloured), so a bulkhead always reads as one (`BulkheadArt` palette).
+- The animation takes 0.2 s (`anim_seconds` on the Bulkheads node); the door blocks or frees the moment F is pressed, so the picture lags the truth by at most that.
+- Battered from half HP (`BulkheadFrames.BATTERED_BELOW`).
 
-**Not done: doors.** The extension pack's doors are drawn in the other pack's colours and for one wall direction; bulkheads keep their drawn look. Your call (DESIGN §12): recolour them for horizontal walls only, draw new front-facing doors in-house for both directions, or keep the drawn ones.
+**Checks to run** (PowerShell, project root; set `$env:GODOT_BIN` first)
+- `& $env:GODOT_BIN --headless --path godot --import` (look for `ERROR` lines)
+- `.\tools\lint.ps1` (licences.json was rebuilt)
+- From `godot/`: `.\addons\gdUnit4\runtest.cmd -a res://tests/unit --ignoreHeadlessMode --headless` (new: `raid/bulkhead_frames_test`, `raid/bulkhead_art_test`, `raid/bulkhead_view_test`)
+- e2e and perf: `.\addons\gdUnit4\runtest.cmd -a res://tests/e2e`, then `..\tools\throttle.ps1 addons\gdUnit4\runtest.cmd -a res://tests/perf` (doors are now textured quads instead of rects; watch the event hulk's sim, already at its 6 ms budget)
 
 **Watch**
-- The event hulk's sim p95: 6.32, 6.05, 5.97 ms against 6 (props cost about 0.15 ms; `docs/performance.md`).
+- The event hulk's sim p95 was 6.32, 6.05, 5.97 ms against 6 before this stage (`docs/performance.md`).
 
 ## Next
 
-**Sound pass (branch `audio/music-pass`, 2026-12-13).** Music is in (CC0, crossfaded by flow state). Owner's answers: ambient stays on the mothership, but the entry and the raid need hard-hitting music (options: `docs/plans/music-options.html`, all CC0, waiting for picks); free CC0 packs only; one hulk song, not one per biome; Claude picks the order of sound replacement: **creatures and gore first, then guns**, from the CC0 OpenGameArt packs (`docs/plans/sound-options.html`). Gameplay-critical cues stay in-house. **Tried and rolled back on 2026-12-13:** the owner did not like the first CC0 picks (four guns from The Free Firearm Sound Library, rubberduck creatures, EZduzziteh squishes). The owner is choosing sounds themselves next week; all sound effects stay synthesized placeholders until then.
+**Sound pass (branch `audio/music-pass`, 2026-12-13, merged to `main`).** Music is done: ambient on the mothership, boss-battle tracks in the entry and the raid (CC0; `docs/changelog.md`). Owner's answers: free CC0 packs only; one hulk song, not one per biome; Claude picks the order of sound replacement: **creatures and gore first, then guns**, from the CC0 OpenGameArt packs (`docs/plans/sound-options.html`). Gameplay-critical cues stay in-house. **Tried and rolled back on 2026-12-13:** the owner did not like the first CC0 picks (four guns from The Free Firearm Sound Library, rubberduck creatures, EZduzziteh squishes). The owner is choosing sounds themselves next week; all sound effects stay synthesized placeholders until then.
 
 Owner, 2026-12-13: Stage 7a signed off; a real UI pass is wanted later (not scheduled).
 
