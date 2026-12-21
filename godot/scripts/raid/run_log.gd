@@ -8,8 +8,8 @@ extends RefCounted
 ## the pod screen's kept slots and recycled bits), and the level: the hulk's
 ## name, seed and difficulty, or "test level" (Stage 4), and the launch (Stage
 ## 5): kit (own or freebie), bits paid for supplies, the refund and the save
-## slot, and the entry (Stage 6): played, skipped or none, and the buffs taken
-## in. Appends; writes the header when the file is new. A file with an older
+## slot, and the launch (Draft 50): played or none, and the buffs held at
+## the end. Appends; writes the header when the file is new. A file with an older
 ## header is renamed aside (run_log_old_*) and a new one started, so columns
 ## never misalign.
 

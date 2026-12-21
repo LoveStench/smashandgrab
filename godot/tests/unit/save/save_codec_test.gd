@@ -178,18 +178,14 @@ func test_save_codec_run_gun_never_in_items() -> void:
 	assert_str(JSON.stringify(data["items"])).not_contains("rifle")
 
 
-## Stage 6 (D7): finished entries are kept, so the skip stays unlocked.
-func test_save_codec_entries_finished_round_trips() -> void:
-	var profile: Profile = _full()
-	profile.entries_finished = 4
-	var back: Profile = _codec().decode(SaveCodec.encode(profile))
-	assert_int(back.entries_finished).is_equal(4)
-
-
-func test_save_codec_missing_entries_finished_reads_zero() -> void:
+## Draft 50: the bullet hell and its skip are gone, so the finished-entry
+## count is no longer kept. A save that still holds it loads, and drops it.
+func test_save_codec_old_entries_finished_is_dropped() -> void:
 	var data: Dictionary = SaveCodec.encode(_full())
-	data["stats"].erase("entries_finished")
-	assert_int(_codec().decode(data).entries_finished).is_equal(0)
+	data["stats"]["entries_finished"] = 4
+	var back: Profile = _codec().decode(data)
+	assert_int(back.runs).is_equal(_full().runs)
+	assert_bool(SaveCodec.encode(back)["stats"].has("entries_finished")).is_false()
 
 
 ## Bug (owner, 2026-12-12): saves made before the fix hold shared uids; they

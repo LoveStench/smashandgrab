@@ -2,7 +2,6 @@
 	"id": "fresh",
 	"name": "NEW GAME",
 	"bits": 0,
-	"entries_finished": 0,
 	"items": {},
 	"quests": {
 		"recover_flight_recorder": "available"

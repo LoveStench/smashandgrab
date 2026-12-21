@@ -9,7 +9,6 @@ const SCHEMA := {
 	"bits": { "type": TYPE_INT, "min": 0.0, "max": 1000000.0 },
 	"gun": { "type": TYPE_STRING, "optional": true },
 	"second_gun": { "type": TYPE_STRING, "optional": true },
-	"entries_finished": { "type": TYPE_INT, "min": 0.0, "max": 1000.0 },
 	"items": { "type": TYPE_DICTIONARY },
 	"quests": { "type": TYPE_DICTIONARY },
 }
@@ -20,8 +19,6 @@ var bits: int = 0
 ## The two loadout guns ("" for none; no first gun means the freebie kit).
 var gun: String = ""
 var second_gun: String = ""
-## 1 or more lets Space skip the entry.
-var entries_finished: int = 0
 ## Item id to amount, and quest id to state.
 var items: Dictionary = { }
 var quests: Dictionary = { }

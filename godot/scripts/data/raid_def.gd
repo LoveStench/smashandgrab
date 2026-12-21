@@ -61,6 +61,13 @@ const SCHEMA := {
 	"vend_reach": { "type": TYPE_FLOAT, "min": 8.0, "max": 256.0 },
 	"vend_repeat_delay": { "type": TYPE_FLOAT, "min": 0.0, "max": 3.0 },
 	"vend_repeat_interval": { "type": TYPE_FLOAT, "min": 0.05, "max": 3.0 },
+	"buff_slots": { "type": TYPE_INT, "min": 1.0, "max": 9.0 },
+	"buff_max_stacks": { "type": TYPE_INT, "min": 1.0, "max": 9.0 },
+	"buff_elite_chance": { "type": TYPE_FLOAT, "min": 0.0, "max": 1.0 },
+	"buff_nest_chance": { "type": TYPE_FLOAT, "min": 0.0, "max": 1.0 },
+	"power_up_delay": { "type": TYPE_FLOAT, "min": 0.0, "max": 3.0 },
+	"power_up_speed": { "type": TYPE_FLOAT, "min": 10.0, "max": 2000.0 },
+	"power_up_radius": { "type": TYPE_FLOAT, "min": 4.0, "max": 96.0 },
 }
 
 ## Sleeping enemies wake within this distance (pixels); a life pod's alarm scales it.
@@ -157,6 +164,18 @@ var vend_reach: float = 40.0
 ## Holding E buys again after this pause, then every interval (seconds).
 var vend_repeat_delay: float = 0.4
 var vend_repeat_interval: float = 0.3
+## Raid buffs (Draft 50): `buff_slots` kinds at once, each stacking up to
+## `buff_max_stacks`. They drop from kills: an elite by chance, a destroyed
+## nest by its chance (always, at 1). A power-up pops out, waits
+## `power_up_delay`, then flies to the player and is taken within
+## `power_up_radius`, so it never slows you down.
+var buff_slots: int = 3
+var buff_max_stacks: int = 3
+var buff_elite_chance: float = 0.25
+var buff_nest_chance: float = 1.0
+var power_up_delay: float = 0.35
+var power_up_speed: float = 360.0
+var power_up_radius: float = 18.0
 
 
 static func from_dict(data: Dictionary) -> RaidDef:

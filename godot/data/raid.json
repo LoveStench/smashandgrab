@@ -55,5 +55,12 @@
 	"pack_alert_radius": 640,
 	"vend_reach": 40,
 	"vend_repeat_delay": 0.4,
-	"vend_repeat_interval": 0.3
+	"vend_repeat_interval": 0.3,
+	"buff_slots": 3,
+	"buff_max_stacks": 3,
+	"buff_elite_chance": 0.25,
+	"buff_nest_chance": 1.0,
+	"power_up_delay": 0.35,
+	"power_up_speed": 360,
+	"power_up_radius": 18
 }

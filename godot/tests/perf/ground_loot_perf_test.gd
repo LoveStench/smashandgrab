@@ -119,6 +119,7 @@ func _make_game() -> Node:
 	_level.debug_population = ENEMIES
 	_level.invulnerable = true
 	_level.write_run_log = false
+	_level.drop_buffs = false
 	game.ready.connect(
 		func() -> void:
 			game.get_node("GameScreen").show_content(_level),

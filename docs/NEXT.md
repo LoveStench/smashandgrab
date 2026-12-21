@@ -1,6 +1,29 @@
 # This is what you need to do next
 
-Written 2026-12-19. **Stage 7c (doors) built on `stage/07c-doors`, for playtest.** Design: Draft 49 (owner picked option b: in-house front-facing doors for both wall directions, animated). Stage 7b is merged and tagged `stage-07b`.
+Written 2026-12-21. **Stages 7c (doors, Draft 49) and 7d (the ram launch, Draft 50) and the raid sim perf pass are merged to `main` and tagged `stage-07c` and `stage-07d`** at the owner's request ("get everything into main"), ahead of their playtests: playtest both on `main`. The branches are kept. Next stage: 8 (plan `docs/plans/stage-08-plan.html`, decisions in the Stage 8 decisions doc).
+
+## Stage 7d: please test
+
+Play from the mothership as usual (F5). 
+
+**What to look at**
+1. **The launch.** Fire the cannon: flash, the flight with your target hulk growing ahead, PREPARE FOR INSERTION as the ship goes white-hot, the hull plating rushing up, then the impact (a frozen frame, a white flash, the breach, sparks and shards, a heavy shake). Does it sell the ram? Is 3.7 s right?
+2. **Buffs in the raid.** Kill a nest: a diamond pops out, hangs, then flies to you; the HUD shows "DMG +10%" and the BUFFS line. Elites (Good Luck! hulks only) drop one a quarter of the time.
+
+**My calls, easy to change**
+- Beat timings, shake and debris: `godot/data/entry.json` (flash 0.12, flight 1.4, overdrive 0.7, rush 0.35, impact 0.55 with a 0.07 freeze; shake 3 / 6 / 16 px; 90 sparks, 18 shards).
+- Drops: `godot/data/raid.json` (`buff_nest_chance` 1.0, `buff_elite_chance` 0.25, power-up hang 0.35 s, flight 360 px/s).
+- A health buff heals what it adds; an oxygen buff enlarges the tank once (a replaced one keeps the air it gave).
+
+**Your calls (DESIGN §12)**
+- Launch music: the entry track now plays about 3 s before the raid track cuts in on the impact. Keep it as a sting, start the raid track at the launch, or find a short sting.
+- Elites only come on Good Luck! hulks, so elsewhere nests are almost the only buff source.
+- Parked: some control during the launch, as an interactive loading screen.
+
+**Perf.** The raid probes run with buff drops off so they measure a fixed player; a new probe runs the event hulk fully buffed. The sim perf pass (`perf/raid-sim-headroom`, merged) won back 10-15% of sim p95: every raid probe has about 10% headroom. Still open: `ground_loot_perf_test` whole-frame CPU sits on its 8 ms budget, because of the gore canvas (`docs/performance.md`).
+
+**Stage 8:** the decisions doc ("Stage 8 progression decisions") has your answers to Questions 1-3 and my push-back; Questions 4-8 are still open there (Question 4 now has option E; Question 7 is rewritten for the Spacers' run-start buffs).
+
 
 ## Stage 7c: please test
 

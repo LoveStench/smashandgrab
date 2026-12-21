@@ -11,7 +11,6 @@ static func apply_preset(profile: Profile, preset: DevProfileDef, catalog: ItemC
 	profile.stash.clear()
 	profile.claims.clear()
 	profile.bit_pool.bits = preset.bits
-	profile.entries_finished = preset.entries_finished
 	profile.guns = [null, null]
 	if not preset.gun.is_empty():
 		profile.guns[0] = PodSlot.make(profile.take_uid(), preset.gun, 1)

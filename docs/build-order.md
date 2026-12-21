@@ -14,6 +14,7 @@ Stages and exit criteria. Each stage is a branch `stage/NN-name` cut from `main`
 | 5 | Mothership | `stage/05-mothership` | Merged, tests run 2026-12-12; waiting on the second playtest and sign-off (plan: `docs/plans/stage-05-plan.html`) |
 | 6 | Entry | `stage/06-entry` | Merged, tests run 2026-12-12; waiting on the playtest and sign-off (plan: `docs/plans/stage-06-plan.html`) |
 | 7 | Map and tile sets | `stage/07-map` | |
+| 7d | Ram launch (the bullet hell is cut) | `stage/07d-ram-entry` | Built 2026-12-21 (Draft 50); waiting on the playtest and sign-off |
 | 8 | NPCs, unlocks, polish | `stage/08-npcs` | |
 
 ## 0. Setup
@@ -48,6 +49,9 @@ Freebie kit, stash, bit pool, loadout, one quest, saves (3 slots, atomic, run-in
 
 ## 6. Entry
 Bullet-hell entry and the smash-in cutscene; bullet pool perf probe. Seamless from the cannon shot: flash, fast space flight into the shmup, "PREPARE FOR INSERTION" at its end, the ship smashing through the hull into the level and the character jumping out (DESIGN §2, Draft 28). Exit criteria: the entry plays from LAUNCH to the raid with its ten calls (DESIGN §3, Draft 34); buffs reach the raid; the bullet and peak probes pass; tests and screenshots pass.
+
+## 7d. Ram launch (Draft 50)
+The bullet hell is cut (owner). The cannon fires and the drop ship rams straight into the hulk: flash, flight with the target hulk growing, overdrive with PREPARE FOR INSERTION, the hull rush, the impact (freeze, flash, breach, sparks and shards, shake), then the dock landing; about 3.7 s in all. Raid buffs move to the raid: nests always drop one, elites by chance. **Exit:** the launch plays from the cannon to the raid with no input in 3-4 s; buff drops reach the HUD and the stats; tests and screenshots pass; owner playtest.
 
 ## 7a. The cannon and the offer
 The launch cannon (a keyhole onto a field of space; hover readout; hold 2 s to launch; Escape back), the LAUNCH panel (ENTER SHIP, REROLL, countdown), the offer on real-time clocks (small hulks every 30 minutes or by a flat paid reroll; a generated big hulk with every biome as a 2-hour event), and the Easy-or-Medium plus Extreme-or-Good-Luck! guarantee (DESIGN §2, §5, §8, Drafts 43-44). Plan: `docs/plans/stage-07a-plan.html`. Exit: mothership to cannon to entry works by mouse; clocks and rerolls survive save and reload; the big hulk generates within budget; cues, tests and screenshots pass.

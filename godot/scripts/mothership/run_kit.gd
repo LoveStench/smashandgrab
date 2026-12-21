@@ -16,8 +16,9 @@ var grenades: int = 0
 var stims_bought: int = 0
 var grenades_bought: int = 0
 var paid: int = 0
-## Buffs from the entry (Stage 6); null when the entry was not played or
-## skipped. Run power: never saved.
+## The run's buffs (Draft 50): the raid makes them (empty) unless the kit
+## brings some, and fills them from elite and nest drops. Run power: never
+## saved.
 var buffs: RunBuffs
 
 

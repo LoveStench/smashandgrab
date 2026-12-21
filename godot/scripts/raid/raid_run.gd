@@ -159,7 +159,7 @@ func log_row(loot_value: int = 0, bits_spent: int = 0, loot_lost: int = 0) -> Di
 		"supplies_bits": "",
 		"refund_bits": "",
 		"slot": "",
-		# Filled in by Main (Stage 6): played, skipped or none; the buffs held.
+		# Filled in by Main: the launch played or none; the buffs held at the end.
 		"entry": "",
 		"buffs": "",
 	}
