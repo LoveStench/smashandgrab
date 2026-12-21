@@ -104,4 +104,4 @@ A pre-commit hook (`.githooks/pre-commit`) runs GDScript Formatter on staged `.g
 - After finishing, summarise what changed, which files were touched, and the tests added.
 
 ## Status
-Design draft 50. Stages 0 to 7d merged and tagged (`stage-00` to `stage-07d`): 7c doors (Draft 49), 7d ram launch with the bullet hell cut (Draft 50), plus the raid sim perf pass. Next: Stage 8 (plan `docs/plans/stage-08-plan.html`). Handover `docs/NEXT.md`; plans in `docs/plans/`. Keep this section to a few lines; milestone history goes in `docs/changelog.md`.
+Design draft 51 (Stage 8 progression). Stages 0 to 7d merged and tagged (`stage-00` to `stage-07d`). Stage 8 on `stage/08-progression`: Draft 51 written, build plan and mockup `docs/plans/stage-08-build.html` waiting for the owner's approval. Handover `docs/NEXT.md`; plans in `docs/plans/`. Keep this section to a few lines; milestone history goes in `docs/changelog.md`.

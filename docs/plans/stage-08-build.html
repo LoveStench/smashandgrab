@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage 8 build plan: progression (Draft 51)</title>
+<meta name="claude:search" content="Stage 8 build plan for Draft 51: three NPC upgrade trees (Chief Engineer Lee and the Spacers, the Good Doctor, Mabel Brasswell) with every node, number and cost, quest side lines and radiant quests, run-start buffs at the cannon, mouse-wheel weapon switching, and an interactive mockup of the COMMS upgrade card and the cannon buff picker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: build plan in the house style of the stage plans.
+   IDEA: Stage 8 is too big for one stage; decide progression first, then build it in slices.
+   PICTURE: a table of the proposed slices.
+   COLOUR and TYPE: as the other plans. */
+:root{color-scheme:light dark;--bg:light-dark(#f2f1ec,#141519);--panel:light-dark(#ffffff,#1c1e24);--ink:light-dark(#17181c,#ebe7de);--mute:light-dark(#585a62,#a29e95);--line:light-dark(#d8d6ce,#30333c);--rec:light-dark(#08775d,#35d6a9);--ask:light-dark(#b3124f,#ff6b9a);--soft:light-dark(#e8e7e1,#22252c)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Saira Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:10px}h3{font-size:20px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:74ch}
+ul{margin:0 0 12px;padding-left:20px;max-width:74ch}li{margin-bottom:4px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1100px;margin:0 auto}
+.hero{background:#101116;color:#ebe7de}
+.hero .lede{font-size:18px;max-width:72ch;color:#cfcac0;margin-top:12px}.hero .lede b{color:#fff}
+.small{font-size:13px;color:var(--mute)}.hero .small{color:#a29e95}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px);display:flex;gap:6px 18px;flex-wrap:wrap;font-size:15px}
+.nav a{color:var(--ink);text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}
+.nav a:hover,.nav a:focus-visible{border-color:var(--rec)}
+@media(max-width:900px){.nav{position:static}}
+code{font:500 14px "IBM Plex Mono",monospace}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+.dec{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px;margin:0 0 14px}
+.dec legend{padding:0 4px;font-weight:600}.dec .why{color:var(--mute);font-size:15px}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opt{position:relative;display:block;border:1px solid var(--line);border-radius:6px;padding:12px 12px 12px 40px;cursor:pointer;min-height:44px;background:var(--bg)}
+.opt input{position:absolute;left:13px;top:15px;width:18px;height:18px;accent-color:var(--rec)}
+.opt:has(input:checked){border-color:var(--rec);box-shadow:inset 0 0 0 1px var(--rec)}
+.opt b{display:block}.opt span{font-size:14px;color:var(--mute)}
+.note{display:block;width:100%;margin-top:8px;font:14px "IBM Plex Sans",sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+button{font:600 15px "IBM Plex Sans",sans-serif;min-height:40px;padding:0 16px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.big{border-color:var(--rec);background:var(--rec);color:var(--bg)}
+pre.ans{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px;white-space:pre-wrap;font-size:13px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--line);max-width:none}
+.steps li::before{counter-increment:s;content:counter(s);font:700 26px "Saira Condensed",sans-serif;color:var(--mute);grid-row:span 3}
+.steps .meta{font-size:14px;color:var(--mute)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}
+.mock{position:relative;max-width:960px;margin:0 auto}
+.mock canvas{display:block;width:100%;aspect-ratio:16/9;background:#05060a;border:1px solid var(--line);border-radius:6px;cursor:none;image-rendering:pixelated}
+.mock .hint{font-size:14px;color:var(--mute);margin-top:8px}
+/* Mockup: the game's 960x540 screen at 1x, scaled to fit. Colours from the current mothership. */
+.screen{--g-bg:#0d0f14;--g-panel:#131620;--g-line:#2a2f3c;--g-ink:#e4e2dc;--g-mute:#8d8f98;--g-teal:#2fd6a9;--g-gold:#ffd23f;--g-bits:#b89cff;--g-red:#e85d5d;
+  position:relative;width:960px;height:540px;background:var(--g-bg);color:var(--g-ink);font:14px/1.35 "IBM Plex Sans",sans-serif;overflow:hidden;transform-origin:0 0;border-radius:4px}
+.screen-fit{width:100%;max-width:960px;margin:0 auto;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#05060a}
+.g-top{display:flex;align-items:center;gap:26px;height:40px;padding:0 16px;border-bottom:1px solid var(--g-line);font-size:13px;color:var(--g-mute)}
+.g-top b{font:600 18px "IBM Plex Sans";color:var(--g-ink);margin-right:auto;letter-spacing:.02em}
+.g-top .bits{color:var(--g-bits)}
+.g-side{position:absolute;left:0;top:40px;bottom:0;width:150px;border-right:1px solid var(--g-line);padding-top:12px}
+.g-tab{padding:12px 14px;font-size:16px;color:var(--g-mute)}.g-tab.on{color:var(--g-ink);background:#171b25;box-shadow:inset 3px 0 0 var(--g-teal)}
+.g-tab i{display:inline-block;width:6px;height:6px;background:var(--g-gold);margin-left:8px;vertical-align:middle}
+.g-main{position:absolute;left:150px;right:0;top:40px;bottom:0;display:grid;grid-template-columns:200px 1fr}
+.g-npcs{border-right:1px solid var(--g-line);padding:10px 8px;display:grid;align-content:start;gap:6px}
+.g-npc{display:grid;grid-template-columns:36px 1fr;gap:8px;align-items:center;padding:6px;border:1px solid transparent;border-radius:3px;cursor:pointer;background:none;color:inherit;font:inherit;text-align:left;min-height:0}
+.g-npc:hover{border-color:var(--g-line)}.g-npc.on{border-color:var(--g-teal);background:#151a22}
+.g-face{width:36px;height:36px;background:#1d2230;border:1px solid var(--g-line);display:grid;place-items:center;font:600 13px "IBM Plex Sans";color:var(--g-mute)}
+.g-npc small{display:block;color:var(--g-mute);font-size:11px}
+.g-npc .dot{float:right;font-size:10px;color:var(--g-gold)}
+.g-card{padding:12px 14px;display:grid;grid-template-rows:auto auto 1fr;gap:8px;min-height:0}
+.g-head{display:flex;gap:12px}
+.g-head .g-face{width:64px;height:64px;font-size:20px}
+.g-name{font:600 17px "IBM Plex Sans";letter-spacing:.02em}.g-role{color:var(--g-mute);font-size:12px}
+.g-line{border:1px solid var(--g-line);padding:6px 8px;font-size:12.5px;margin-top:4px}
+.g-sub{display:flex;gap:4px}
+.g-sub button{min-height:0;height:26px;padding:0 12px;font:600 12px "IBM Plex Sans";background:none;border:1px solid var(--g-line);color:var(--g-mute);border-radius:2px}
+.g-sub button.on{color:var(--g-ink);border-color:var(--g-teal)}
+.g-sub button i{color:var(--g-gold);font-style:normal;margin-left:4px}
+.g-body{overflow:auto;min-height:0;border:1px solid var(--g-line);padding:6px}
+.g-node{display:grid;grid-template-columns:16px 1fr auto;gap:8px;align-items:center;padding:5px 6px;border-bottom:1px solid #1d212c;font-size:12.5px}
+.g-node .pip{width:10px;height:10px;border:1px solid var(--g-mute);transform:rotate(45deg);margin-left:3px}
+.g-node.owned{color:var(--g-mute)}.g-node.owned .pip{background:var(--g-teal);border-color:var(--g-teal)}
+.g-node.big .nm{color:var(--g-gold)}
+.g-node .cost{font-size:11.5px;color:var(--g-mute)}.g-node .cost .no{color:var(--g-red)}
+.g-node.locked{opacity:.45}
+.g-node button{min-height:0;height:22px;padding:0 10px;font:600 11px "IBM Plex Sans";background:none;border:1px solid var(--g-teal);color:var(--g-teal);border-radius:2px}
+.g-node button:disabled{border-color:var(--g-line);color:var(--g-mute);cursor:default}
+.g-tier{font-size:11px;color:var(--g-mute);padding:8px 6px 2px;letter-spacing:.06em}
+.g-q{border:1px solid var(--g-line);padding:8px;margin-bottom:6px;font-size:12.5px}
+.g-q b{color:var(--g-gold);font-weight:600}.g-q .st{float:right;font-size:11px;color:var(--g-gold)}
+.g-q .bar{height:4px;background:#222734;margin-top:6px}.g-q .bar span{display:block;height:100%;background:var(--g-teal)}
+.flash{animation:fl .4s}@keyframes fl{0%{background:#2fd6a955}100%{background:transparent}}
+/* cannon buff picker */
+.c-space{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#0c0e16 0 46%,#05060a 47%)}
+.c-ring{position:absolute;left:50%;top:50%;width:520px;height:520px;margin:-260px 0 0 -260px;border:3px solid #2a2d38;border-radius:50%}
+.c-hulk{position:absolute;left:470px;top:230px;width:26px;height:70px;background:#2a2f3c;border-radius:40%;transform:rotate(-14deg)}
+.c-info{position:absolute;right:14px;top:14px;width:300px;background:var(--g-panel);border:1px solid var(--g-line);padding:10px 12px;font-size:13px;display:grid;gap:3px}
+.c-info b{font-size:16px}.c-info .diff{color:#6fc8ff}.c-info .ro{color:var(--g-mute);font-size:12px}.c-info .ro.lock{opacity:.5}
+.c-buffs{position:absolute;left:14px;bottom:44px;width:330px;background:var(--g-panel);border:1px solid var(--g-line);padding:10px 12px;font-size:12.5px}
+.c-buffs h4{margin:0 0 6px;font:600 13px "IBM Plex Sans";letter-spacing:.04em;display:flex;justify-content:space-between}
+.c-slots{display:flex;gap:6px;margin-bottom:8px}
+.c-slot{flex:1;height:28px;border:1px dashed var(--g-line);display:grid;place-items:center;font-size:11px;color:var(--g-mute)}
+.c-slot.full{border-style:solid;color:#fff}.c-slot.lock{opacity:.35}
+.c-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.c-pick button{min-height:0;height:30px;padding:0 4px;font:600 11px "IBM Plex Sans";background:#0f1219;color:var(--g-ink);border:1px solid var(--g-line);border-radius:2px;display:flex;justify-content:space-between;align-items:center}
+.c-pick button span{color:var(--g-bits);font-weight:500}
+.c-pick button:disabled{opacity:.35;cursor:default}
+.c-hint{position:absolute;left:14px;bottom:12px;font-size:12px;color:var(--g-mute)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);margin-top:10px}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{font:600 12px "IBM Plex Sans";padding:1px 6px;border-radius:3px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+</style>
+</head>
+<body>
+<header class="band hero"><div class="wrap">
+<p class="small">Stage 8 build plan · 2026-12-21 · Draft 51 · branch stage/08-progression</p>
+<h1>Progression: three trees, a bench and quests that open them</h1>
+<p class="lede">Your answers are now <b>Draft 51</b> in DESIGN.md. This page is everything I'd build, in one go on one branch: <b>every upgrade with its numbers and cost</b>, the quest lines that open the tiers, and a <b>working mockup</b> of the COMMS upgrade card and the cannon's buff picker. Approve it, change the numbers, or answer the three questions, and I start.</p>
+</div></header>
+<nav class="nav" aria-label="Sections"><a href="#calls">Your three calls</a><a href="#mock">Mockup</a><a href="#trees">The trees</a><a href="#quests">Quests</a><a href="#buffs">Run-start buffs</a><a href="#weapons">Weapon switch</a><a href="#build">How I build it</a><a href="#out">Not in Stage 8</a></nav>
+
+<section class="band" id="calls"><div class="wrap">
+<h2>Your three calls</h2>
+<p>These came up while I wrote Draft 51. Each has my lean; it's what the numbers below assume.</p>
+<div class="cols">
+<div class="card"><h3>1. What Mabel sells before mods exist</h3><p>Her tree was "bench, blueprint learning, mod slots", but mods are Stage 9. Without them her tree is one node.</p><p><b>My lean: the free loadout.</b> You said trees are "how well I can do with free loadouts", so Mabel tunes the freebie kit: its SMG, its supplies, and a second freebie gun as her big unlock. Mod slots join her tree in Stage 9.</p><p class="small">Other options: bench tiers that gate which blueprint rarities you can learn (but a found RPG blueprint you can't use feels bad), or a short tree now and a long one in Stage 9.</p></div>
+<div class="card"><h3>2. How I check "1.25x"</h3><p>A number needs a measure. <b>My lean:</b> power = damage per second × effective health (health, healing and dash uptime). A unit test computes it for a fresh save and for the "all upgrades" profile from the tree data, so a change to the numbers that breaks the target fails the build.</p><p class="small">The run log then shows whether it feels right: kill speed and damage taken, fresh against full, on Easy.</p></div>
+<div class="card"><h3>3. Story items per quest</h3><p>The pod starts at 12, and Draft 51 says it never holds fewer than one quest's story items. <b>My lean:</b> a quest asks for <b>at most 3</b> story items in one run, checked by the lint, so a fresh pod always has room for 9 more slots of loot.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="mock" style="background:var(--soft)"><div class="wrap">
+<h2>Mockup</h2>
+<p>Both screens are at the game's size, 960x540, styled like the mothership today. It's a placeholder look, ahead of the UI pass. Click around: buying takes the cost, opens the next node and moves the badge.</p>
+<h3>COMMS: an NPC card with Talk, Quests and Upgrades</h3>
+<div class="screen-fit"><div class="screen" id="comms"></div></div>
+<p class="legend"><span>◆ filled: owned</span><span>BUY: affordable</span><span>red cost: short of it</span><span>faded: tier still locked by a quest</span><span>gold name: the big unlock</span><span>gold square: something to buy or hand in</span></p>
+<h3 style="margin-top:28px">The cannon: run-start buffs before you fire</h3>
+<div class="screen-fit"><div class="screen" id="cannon"></div></div>
+<p class="legend"><span>Click a buff to fill a slot, click a slot to empty it.</span><span>Bits come off the pool at launch.</span><span>The readout lines grey out until the Spacers sell them.</span></p>
+</div></section>
+
+<section class="band" id="trees"><div class="wrap">
+<h2>The trees</h2>
+<p>Straight lines, cheapest first. <b>Tier 1 is open from the start</b>; each of the NPC's four side quests opens the next tier. Costs are a modest bit price plus components, and every one of the 12 components is used. Run income today is about 400-1,800 in loot value per extracted run (your run log), so tier 1 costs about one run and the big unlock 3-4. It's all data, so it's easy to retune after the playtest.</p>
+<div id="tree-tables"></div>
+<p class="small" id="use-check"></p>
+</div></section>
+
+<section class="band" id="quests" style="background:var(--soft)"><div class="wrap">
+<h2>Quests</h2>
+<p>Each NPC has a <b>side line of four</b>, each one opening a tier. When the line is done, the NPC offers <b>radiant quests</b> rolled from objective templates in their own flavour (Lee: extracts, the Doctor: organic bring-backs and kills, Mabel: kills with a gun), paying bits and components. Gideon's flight recorder stays as it is; his line becomes the main story later.</p>
+<p>The lines below are my drafts, in each voice, for you to rewrite.</p>
+<div id="quest-tables"></div>
+<h3 style="margin-top:20px">Objective variables (one template, many knobs)</h3>
+<table><thead><tr><th>Kind</th><th>Variables</th></tr></thead><tbody>
+<tr><td>Kill</td><td>count, enemy type, biome, difficulty, minimum threat, weapon, during the horde</td></tr>
+<tr><td>Extract</td><td>count, pod size, difficulty, biome, minimum threat, oxygen left, loot value</td></tr>
+<tr><td>Bring back</td><td>item, rarity, count</td></tr>
+<tr><td>Every kind</td><td><b>without dying</b> (progress resets on a death) and <b>in one run</b> (progress resets each launch); otherwise progress counts across runs</td></tr>
+</tbody></table>
+<p class="small">The raid reports each event (a kill with its type, biome, threat, weapon and horde flag; an extract with its numbers; a death) to one tracker, and each accepted quest's objective checks it against its variables. The same events can feed the dev run log, which gives us the telemetry for free.</p>
+</div></section>
+
+<section class="band" id="buffs"><div class="wrap">
+<h2>Run-start buffs</h2>
+<ul>
+<li>A rack on the cannon screen, beside the hulk info (mockup above). You pick before you fire. The bits come off the pool at launch, and change your mind as often as you like until then.</li>
+<li>The Spacers sell <b>slots</b> (1, then 2, then 3) and the <b>stock</b> that comes with them: slot 1 brings damage and max health, slot 2 fire rate and oxygen, slot 3 magnet and move speed.</li>
+<li>Each buff is one stack of the raid buff of the same name (DMG +10% and so on) and costs <b>60 bits</b> (data). One kind per slot, no doubling up.</li>
+<li>They sit in their own row on the HUD, apart from the 3 raid-drop slots, last the whole raid and are lost on death. The run log's <code>buffs</code> column records them.</li>
+<li>Cue: <code>start_buff_pick</code> (a click and a slot flash); the buffs light up on the HUD at impact with the existing buff cue.</li>
+</ul>
+</div></section>
+
+<section class="band" id="weapons" style="background:var(--soft)"><div class="wrap">
+<h2>Weapon switch on the mouse wheel</h2>
+<ul>
+<li>New input actions <code>weapon_next</code> and <code>weapon_prev</code> on wheel down and up; 1 and 2 keep working.</li>
+<li><b>One gesture is one switch.</b> The first wheel tick switches; further ticks are ignored until the wheel has been still for 0.2 s (data). A flick never skips past a gun.</li>
+<li>It wraps around the slots you have. An empty slot is skipped, so the freebie kit's single SMG doesn't switch.</li>
+<li>The HUD shows every slot with the active one bright (it already shows "1 RIFLE 2 SHOTGUN"). It gains a short highlight on a switch and a cue, <code>weapon_switch</code>.</li>
+</ul>
+</div></section>
+
+<section class="band" id="build"><div class="wrap">
+<h2>How I build it</h2>
+<p>One branch, <code>stage/08-progression</code>, cut from <code>main</code>. The rollback point is the tag <code>stage-07d</code>. Small commits in this order:</p>
+<ol class="steps">
+<li><h3>Unlocks and the save</h3><div>The save gains an <code>unlocks</code> section (owned node ids, learned blueprints, quest progress), apart from items. The version is bumped, so a new game is needed. Tree data goes in <code>godot/data/trees/</code>; a pure <code>UnlockResolver</code> turns owned nodes into numbers. The lint checks the costs name real items, the order has no loops, effects are known, quest gates are real, every component is used, and there are at most 3 story items per quest.</div><div class="meta">Tests: the resolver for every effect (none, one, all, unknown); buy rules (tier locked, short of bits, short of components, already owned); save round trip; the lint cases.</div></li>
+<li><h3>Effects wired in</h3><div>The pod screen reads pod capacity; the cannon offer reads reroll price and readout; the player reads health, oxygen, magnet, stims and dash (a cooldown plus a charge count); the freebie kit reads Mabel's nodes.</div><div class="meta">Tests: each effect changes the thing it names, and a fresh save is unchanged from today.</div></li>
+<li><h3>COMMS cards and the bench</h3><div>Four NPCs on COMMS (three new, plus Gideon) with Talk, Quests and Upgrades, and the badge. Mabel's card has the bench: learn a blueprint from the stash (it's used up), then craft any learned recipe with one click. Placeholder portraits are generated in <code>tools/</code>, with manifest and art-bible rows and the licences regenerated.</div><div class="meta">Tests: buy, learn and craft flows end to end; badge on and off; screenshots of each card.</div></li>
+<li><h3>Quests</h3><div>An objective template with the variables above, an event tracker fed by the raid, four side quests per NPC that open tiers, and a seeded radiant-quest generator per NPC.</div><div class="meta">Tests: every variable filters correctly; the "without dying" and "in one run" switches; progress across runs; a radiant roll is the same for the same seed; the procgen sweep finds the rooms that quests need.</div></li>
+<li><h3>Run-start buffs and the weapon wheel</h3><div>The cannon's buff rack, the HUD row, the wheel actions with the debounce, and the slot highlight.</div><div class="meta">Tests: the rack's limits and cost, lost on death, one gesture equals one switch, empty slots skipped.</div></li>
+<li><h3>Cues, dev and docs</h3><div>Cues: <code>upgrade_buy</code>, <code>blueprint_learn</code>, <code>craft_done</code>, <code>quest_progress</code>, <code>start_buff_pick</code>, <code>weapon_switch</code> (synthesised in <code>tools/</code>, with audio-bible rows), each with a test that it fires. F9 profiles "all upgrades" and "fresh"; the run log gains the owned-node count and the power score. DESIGN, the bibles, NEXT and the changelog are updated.</div><div class="meta">Tests are written with each step, but <b>not run until you say</b>, nor are the perf probes or screenshots. Then a Windows build for the playtest.</div></li>
+</ol>
+</div></section>
+
+<section class="band" id="out" style="background:var(--soft)"><div class="wrap">
+<h2>Not in Stage 8</h2>
+<ul>
+<li><b>Stage 9, weapons and gear:</b> mods and dual wielding, after a design pass that also decides which blueprints are quest-locked. Mod slots join Mabel's tree then.</li>
+<li>The market (and the recycler paying less), stash growth, rituals and the occult wizard, story and Gideon's main line, the hand-built level, the credits screen, the UI styling pass.</li>
+<li>The balance pass for a player who grows: after your playtest, using the run log.</li>
+</ul>
+</div></section>
+
+<script>
+/* One source for the tables and the mockup. Costs: bits, then components. */
+const C = {scrap:"Scrap plating",servo:"Servo motor",gyro:"Gyro core",reagent:"Reagent vial",catalyst:"Catalyst ampoule",isotope:"Volatile isotope",tissue:"Tissue sample",gland:"Glandular sac",neural:"Neural cluster",gold:"Gold filament",shard:"Reliquary shard",pearl:"Star pearl"};
+const TREES = [
+ {id:"lee",face:"CL",name:"Chief Engineer Lee",role:"The Spacers · salvage guild",
+  talk:"Back again? Most of 'em don't come back once, let alone twice. Sit down before you fall down. What do you need off the rack?",
+  nodes:[
+  [1,"Pod 16 slots",80,{scrap:8,reagent:4}],
+  [1,"Readout: enemy types on the hulk card",100,{scrap:6,servo:3}],
+  [2,"Run-start buff slot 1 (damage, max health)",150,{servo:4,catalyst:4}],
+  [2,"Pod 20 slots",200,{servo:6,gyro:2}],
+  [3,"Reroll 100 → 75 bits",200,{catalyst:4,isotope:2}],
+  [3,"Readout: elites",250,{gyro:3,catalyst:3}],
+  [3,"Run-start buff slot 2 (fire rate, oxygen)",300,{gyro:3,isotope:3}],
+  [4,"Pod 24 slots",350,{gyro:4,isotope:2,gold:1}],
+  [4,"Readout: buff nests",350,{isotope:3,gold:2}],
+  [4,"Reroll 75 → 50 bits",400,{isotope:4,gyro:2}],
+  [5,"Run-start buff slot 3 (magnet, move speed)",500,{shard:2,gyro:3}],
+  [5,"Readout: estimated loot value",500,{pearl:1,gold:3}],
+  [5,"Pod 30 slots",800,{shard:2,pearl:2,gyro:4},true]]},
+ {id:"doc",face:"GD",name:"The Good Doctor",role:"Bioengineering",
+  talk:"Ah. My favourite specimen, still in one piece. A pity, in a way. Come, let us make you a little more... durable.",
+  nodes:[
+  [1,"Max health +10",80,{tissue:8,reagent:2}],
+  [1,"Dash cooldown 0.6 → 0.55 s",100,{tissue:6,gland:2}],
+  [2,"Magnet +12 px",150,{gland:4,reagent:4}],
+  [2,"Oxygen +15 s",200,{gland:5,catalyst:2}],
+  [3,"Max health +10",250,{neural:3,gland:4}],
+  [3,"Stims heal +20%",250,{neural:3,catalyst:3}],
+  [3,"Dash cooldown 0.55 → 0.5 s",300,{neural:4,isotope:2}],
+  [4,"Oxygen +15 s",350,{neural:4,gold:2}],
+  [4,"Magnet +12 px",350,{neural:3,gland:3,gold:1}],
+  [4,"Max health +10",400,{neural:5,shard:1}],
+  [5,"Stim cap +1",500,{pearl:1,neural:4}],
+  [5,"Dash cooldown 0.5 → 0.45 s",500,{shard:1,neural:4,isotope:2}],
+  [5,"Second dash charge",800,{pearl:2,shard:2,neural:6},true]]},
+ {id:"mabel",face:"MB",name:"Mabel Brasswell",role:"Gunsmith · the bench",
+  talk:"Look at the state of that barrel. Did you fire it or chew it? Give it here. And don't touch anything on the bench.",
+  nodes:[
+  [1,"The bench: learn blueprints and craft",50,{scrap:4,servo:2}],
+  [1,"Freebie SMG damage +10%",100,{scrap:6,servo:3}],
+  [2,"Freebie kit +1 grenade",150,{servo:4,reagent:3}],
+  [2,"Freebie SMG fire rate +10%",200,{servo:5,gyro:1}],
+  [3,"Freebie kit +1 stim",250,{gyro:2,tissue:4}],
+  [3,"Freebie SMG damage +10%",300,{gyro:3,gold:1}],
+  [4,"Freebie SMG range +15%",350,{gyro:3,gold:2}],
+  [4,"Freebie kit +1 grenade",400,{gold:2,catalyst:3}],
+  [5,"Freebie SMG fire rate +10%",500,{gold:3,shard:1}],
+  [5,"Freebie kit: a grey shotgun in slot 2",800,{pearl:2,shard:2,gold:3},true]]}
+];
+const QUESTS = {
+ lee:[["Spare parts","Bring back 20 scrap plating (across runs)","We're short on plate. You're going in anyway. Bring some back."],
+      ["Still breathing","Extract 5 times","Five times out and back. Do that and I'll trust you with the good gear."],
+      ["Deep salvage","Extract from a Hard or harder hulk with threat at 60% or more","The easy wrecks are picked clean. Go somewhere that bites."],
+      ["The big haul","Extract with 1,500 loot value or more, in one run","Fill the pod right up. I want to see what a full one looks like."]],
+ doc:[["Fresh samples","Bring back 10 tissue samples (across runs)","Ten samples, still glistening if you can manage it. Don't dawdle."],
+      ["A census of flesh","Kill 300 enemies in Flesh hulks","Three hundred of them. Watch how they come apart. It's quite lovely."],
+      ["Living thought","Bring back 3 neural clusters, without dying","Three neural clusters. And you, intact. The second part matters less to me."],
+      ["The beautiful horde","Kill 100 enemies during the horde","When the horde comes, don't run. Well, run. But kill a hundred first."]],
+ mabel:[["Show me your hands","Kill 200 enemies with the SMG","Two hundred with the SMG. Then we'll talk about a real gun."],
+      ["Close work","Kill 30 brutes with the shotgun","Brutes. Shotgun. Up close. Thirty of them. You'll see why I love it."],
+      ["Paper treasure","Bring back any blueprint","A blueprint. Any one. Don't fold it."],
+      ["Thoroughbred","Extract from a Hard or harder hulk with an epic or better gun equipped","Take something beautiful into something ugly, and bring it home."]]
+};
+const fmt = n => n.toLocaleString("en-GB");
+const costText = (bits, comp) => fmt(bits) + " bits, " + Object.entries(comp).map(([k,v]) => v + " " + C[k].toLowerCase()).join(", ");
+
+/* Tables */
+const used = {};
+let html = "";
+for (const t of TREES) {
+  let tb = 0;
+  html += `<h3 style="margin-top:22px">${t.name} <span class="tag">${t.role}</span></h3><table><thead><tr><th>Tier</th><th>Upgrade</th><th>Cost</th></tr></thead><tbody>`;
+  for (const [tier,name,bits,comp,big] of t.nodes) {
+    tb += bits; for (const k in comp) used[k] = (used[k]||0) + comp[k];
+    html += `<tr><td class="num">${tier}</td><td>${big?"<b>"+name+"</b> (big unlock)":name}</td><td>${costText(bits,comp)}</td></tr>`;
+  }
+  html += `</tbody></table><p class="small">Whole tree: ${fmt(tb)} bits.</p>`;
+}
+document.getElementById("tree-tables").innerHTML = html;
+const missing = Object.keys(C).filter(k => !used[k]);
+document.getElementById("use-check").textContent = missing.length ? "Unused components: " + missing.join(", ") : "Every component is used by at least one upgrade: " + Object.keys(C).map(k => C[k] + " " + used[k]).join(" · ") + ".";
+let qh = "";
+for (const t of TREES) {
+  qh += `<h3 style="margin-top:18px">${t.name}</h3><table><thead><tr><th>#</th><th>Quest</th><th>Objective</th><th>Pitch (draft)</th><th>Opens</th></tr></thead><tbody>`;
+  QUESTS[t.id].forEach((q,i) => { qh += `<tr><td class="num">${i+1}</td><td>${q[0]}</td><td>${q[1]}</td><td>“${q[2]}”</td><td class="num">Tier ${i+2}</td></tr>`; });
+  qh += "</tbody></table>";
+}
+document.getElementById("quest-tables").innerHTML = qh;
+
+/* Mockup state: a mid-game save. */
+const S = {bits:1240, inv:{scrap:22,servo:9,gyro:3,reagent:10,catalyst:5,isotope:2,tissue:14,gland:6,neural:2,gold:1,shard:0,pearl:0},
+  owned:{lee:2,doc:1,mabel:1}, tier:{lee:2,doc:2,mabel:1}, npc:"lee", sub:"up"};
+const can = (t,i) => { const n = t.nodes[i]; return n[0] <= S.tier[t.id] && S.bits >= n[2] && Object.entries(n[3]).every(([k,v]) => S.inv[k] >= v); };
+const badge = t => S.owned[t.id] < t.nodes.length && can(t, S.owned[t.id]);
+function drawComms(flashId) {
+  const t = TREES.find(x => x.id === S.npc);
+  const anyBadge = TREES.some(badge);
+  const el = document.getElementById("comms");
+  let nodes = "", lastTier = 0;
+  t.nodes.forEach((n,i) => {
+    if (n[0] !== lastTier) { lastTier = n[0]; nodes += `<div class="g-tier">TIER ${n[0]}${n[0] > S.tier[t.id] ? " · opens with quest " + (n[0]-1) : ""}</div>`; }
+    const owned = i < S.owned[t.id], next = i === S.owned[t.id], locked = n[0] > S.tier[t.id];
+    const cost = owned ? "OWNED" : `<span class="${S.bits>=n[2]?"":"no"}">${fmt(n[2])} bits</span> · ` + Object.entries(n[3]).map(([k,v]) => `<span class="${S.inv[k]>=v?"":"no"}">${v} ${C[k].toLowerCase()} (${S.inv[k]})</span>`).join(", ");
+    nodes += `<div class="g-node${owned?" owned":""}${n[4]?" big":""}${locked?" locked":""}${flashId===i?" flash":""}"><span class="pip"></span><div><div class="nm">${n[1]}</div><div class="cost">${cost}</div></div>${next?`<button data-buy="${i}" ${can(t,i)?"":"disabled"}>BUY</button>`:""}</div>`;
+  });
+  const quests = QUESTS[t.id].map((q,i) => {
+    const done = i < S.tier[t.id]-1, active = i === S.tier[t.id]-1;
+    return `<div class="g-q"><span class="st">${done?"DONE":active?"IN PROGRESS":"LATER"}</span><b>${q[0].toUpperCase()}</b><div>${q[1]} · opens tier ${i+2}</div>${active?`<div class="bar"><span style="width:40%"></span></div>`:""}</div>`;
+  }).join("");
+  el.innerHTML = `<div class="g-top"><b>MOTHERSHIP</b><span>SLOT 1</span><span class="bits">BIT POOL ${fmt(S.bits)}</span><span>STASH 34/60</span><span>RUNS 21 · HOME 15</span></div>
+  <div class="g-side"><div class="g-tab">1 LOADOUT</div><div class="g-tab">2 STASH</div><div class="g-tab on">3 COMMS${anyBadge?"<i></i>":""}</div><div class="g-tab">4 LAUNCH</div></div>
+  <div class="g-main"><div class="g-npcs">${TREES.map(x => `<button class="g-npc${x.id===S.npc?" on":""}" data-npc="${x.id}"><span class="g-face">${x.face}</span><span>${badge(x)?'<span class="dot">■</span>':""}${x.name}<small>${x.role}</small></span></button>`).join("")}
+  <button class="g-npc" disabled><span class="g-face">BG</span><span>Bay Boss Gideon<small>Launch bay · no tree</small></span></button></div>
+  <div class="g-card"><div class="g-head"><span class="g-face">${t.face}</span><div style="flex:1"><div class="g-name">${t.name.toUpperCase()}</div><div class="g-role">${t.role}</div><div class="g-line">${t.talk}</div></div></div>
+  <div class="g-sub">${["talk","quests","up"].map(k => `<button data-sub="${k}" class="${S.sub===k?"on":""}">${{talk:"TALK",quests:"QUESTS",up:"UPGRADES"}[k]}${k==="up"&&badge(t)?"<i>■</i>":""}</button>`).join("")}</div>
+  <div class="g-body">${S.sub==="up"?nodes:S.sub==="quests"?quests:`<div class="g-q">${t.talk}<br><br><span style="color:var(--g-mute)">Talk holds the NPC's idle line and lines about your progress. Their lines are data, like Gideon's.</span></div>`}</div></div></div>`;
+}
+document.getElementById("comms").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.npc) { S.npc = b.dataset.npc; drawComms(); }
+  else if (b.dataset.sub) { S.sub = b.dataset.sub; drawComms(); }
+  else if (b.dataset.buy) { const t = TREES.find(x => x.id === S.npc), i = +b.dataset.buy, n = t.nodes[i];
+    if (!can(t,i)) return; S.bits -= n[2]; for (const k in n[3]) S.inv[k] -= n[3][k]; S.owned[t.id]++; drawComms(i); drawCannon(); }
+});
+
+/* Cannon */
+const BUFFS = [["DMG +10%",1],["HEALTH +15",1],["RATE +10%",2],["OXYGEN +20 s",2],["MAGNET +25%",3],["SPEED +8%",3]];
+const P = {picked:[]};
+const slotsOwned = () => { const n = S.owned.lee; return (n>2?1:0) + (n>6?1:0) + (n>10?1:0); };
+function drawCannon() {
+  const slots = slotsOwned(); P.picked = P.picked.slice(0, slots);
+  const ro = ["Enemy types: swarmers, spitters, brutes, lassos","Elites: 2","Buff nests: 3","Estimated loot: 1,100-1,600"];
+  const roNeeds = [2,6,9,12];
+  const el = document.getElementById("cannon");
+  const cost = P.picked.length*60;
+  el.innerHTML = `<div class="c-space"></div><div class="c-ring"></div><div class="c-hulk"></div>
+  <div class="c-info"><b>ASHEN CARTOGRAPHER</b><span>Science, Industrial, Flesh</span><span>6 x 5 rooms</span><span class="diff">Difficulty: Medium</span><span>Loot up to EPIC</span>
+  ${ro.map((r,i) => `<span class="ro${S.owned.lee>=roNeeds[i]?"":" lock"}">${S.owned.lee>=roNeeds[i]?r:"▪ "+r.split(":")[0]+": ask the Spacers"}</span>`).join("")}</div>
+  <div class="c-buffs"><h4><span>RUN-START BUFFS</span><span style="color:var(--g-bits)">${cost?"-"+cost+" bits at launch":"free slots"}</span></h4>
+  <div class="c-slots">${[0,1,2].map(i => i>=slots?`<div class="c-slot lock">locked</div>`:P.picked[i]!==undefined?`<button class="c-slot full" data-un="${i}" style="min-height:0;height:28px;background:none;font:600 11px 'IBM Plex Sans'">${BUFFS[P.picked[i]][0]}</button>`:`<div class="c-slot">empty</div>`).join("")}</div>
+  ${slots?`<div class="c-pick">${BUFFS.map((b,i) => `<button data-pick="${i}" ${b[1]>slots||P.picked.includes(i)||P.picked.length>=slots||S.bits<cost+60?"disabled":""}>${b[0]} <span>60</span></button>`).join("")}</div>`:`<div style="color:var(--g-mute)">The Spacers sell run-start buff slots. Buy one on COMMS (Lee, tier 2) to try this.</div>`}</div>
+  <div class="c-hint">Move the mouse to aim · Hold fire on a hulk to launch · Esc to go back</div>`;
+}
+document.getElementById("cannon").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.pick) { P.picked.push(+b.dataset.pick); drawCannon(); }
+  else if (b.dataset.un) { P.picked.splice(+b.dataset.un,1); drawCannon(); }
+});
+
+/* Scale the 960x540 screens to their box. */
+function fit() { document.querySelectorAll(".screen-fit").forEach(f => { const s = f.firstElementChild, k = Math.min(1, f.clientWidth/960); s.style.transform = `scale(${k})`; f.style.height = (540*k) + "px"; }); }
+addEventListener("resize", fit);
+drawComms(); drawCannon(); fit();
+</script>
+</body>
+</html>

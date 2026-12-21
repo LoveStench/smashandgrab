@@ -1,5 +1,7 @@
 # This is what you need to do next
 
+**Stage 8 (2026-12-21):** branch `stage/08-progression` (rollback point: tag `stage-07d`). Your Stage 8 answers are written into DESIGN.md as **Draft 51**. The build plan, with every tree node, cost, quest draft and an interactive mockup of the COMMS upgrade card and the cannon buff picker, is `docs/plans/stage-08-build.html`. It waits for your approval and three calls: what Mabel sells before mods, how 1.25x is measured, and at most 3 story items per quest. Tests are not run until you say.
+
 Written 2026-12-21. **Stages 7c (doors, Draft 49) and 7d (the ram launch, Draft 50) and the raid sim perf pass are merged to `main` and tagged `stage-07c` and `stage-07d`** at the owner's request ("get everything into main"), ahead of their playtests: playtest both on `main`. The branches are kept. Next stage: 8 (plan `docs/plans/stage-08-plan.html`, decisions in the Stage 8 decisions doc).
 
 ## Stage 7d: please test
