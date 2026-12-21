@@ -37,9 +37,6 @@ var runs: int = 0
 var extracted: int = 0
 var died: int = 0
 var lost_at_close: int = 0
-## Entries played to the end (Stage 6): from the first, the entry can be
-## skipped (D7).
-var entries_finished: int = 0
 var next_uid: int = 1
 var offer_seed: int = 0
 ## Launches made (each builds a new part of its hulk, Draft 45).

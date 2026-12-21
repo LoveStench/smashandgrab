@@ -148,24 +148,9 @@ static func level_content() -> LevelContent:
 	return loaded
 
 
-## The entry's numbers (data/entry.json, Stage 6).
+## The launch's numbers (data/entry.json, Draft 50).
 static func entry() -> EntryDef:
 	return EntryDef.from_dict(load_checked("entry.json", EntryDef.SCHEMA))
-
-
-## The entry's wave timeline (data/entry_waves.json).
-static func entry_waves() -> EntryWaves:
-	return EntryWaves.from_dict(load_checked("entry_waves.json", EntryWaves.SCHEMA))
-
-
-## Every entry foe kind (data/entry_foes), in file-name order.
-static func entry_foes() -> Array[EntryFoeDef]:
-	var out: Array[EntryFoeDef] = []
-	for id: String in ids_in("entry_foes"):
-		out.append(
-			EntryFoeDef.from_dict(load_checked("entry_foes/%s.json" % id, EntryFoeDef.SCHEMA))
-		)
-	return out
 
 
 ## Every raid buff (data/buffs), in file-name order.

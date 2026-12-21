@@ -21,8 +21,8 @@ extends Node
 @export var write_run_log: bool = true
 ## Off in flow tests that start at the mothership with their own profile.
 @export var start_at_title: bool = true
-## LAUNCH plays the entry first (Stage 6); flow tests and probes that want
-## the raid straight away turn it off.
+## LAUNCH plays the launch first (the ram into the hull, Draft 50); flow
+## tests and probes that want the raid straight away turn it off.
 @export var play_entry: bool = true
 
 var flow := GameFlow.new()
@@ -39,7 +39,8 @@ var make_raid: Callable = _default_raid
 
 var _raid: RaidLevel
 var _entry: EntryLevel
-## How the last entry ended for the run log: played, skipped, quit or none.
+## Whether the last run came in through the launch, for the run log:
+## played or none.
 var _entry_outcome: String = "none"
 ## The next raid opens on the insertion (it came from the entry).
 var _insert_next: bool = false
@@ -216,27 +217,17 @@ func launch(loadout: Loadout) -> bool:
 	return flow.launch(play_entry)
 
 
-## The entry (Stage 6): the bullet hell between LAUNCH and the raid, at the
-## chosen hulk. It can be skipped once one has been finished on this save.
+## The launch (Draft 50): the drop ship rams the chosen hulk, then the raid.
 func _show_entry() -> void:
 	_entry = load("res://scenes/entry/entry_level.tscn").instantiate()
 	_entry.hulk = Session.hulk
-	_entry.skip_allowed = Session.profile.entries_finished > 0
 	_entry.finished.connect(_on_entry_finished)
 	_game_screen.show_content(_menu_host(_entry))
 
 
-## The entry is over: its buffs ride in the run kit, a finished one is
-## counted (and saved, so the skip unlocks), and the raid opens on the
-## insertion.
-func _on_entry_finished(buffs: RunBuffs, completed: bool) -> void:
-	if run_kit != null:
-		run_kit.buffs = buffs
-	var skipped: bool = _entry != null and _entry.skipped
-	_entry_outcome = "played" if completed else ("skipped" if skipped else "quit")
-	if completed:
-		Session.profile.entries_finished += 1
-		_save()
+## The launch is over: the raid opens on the crash at the dock.
+func _on_entry_finished() -> void:
+	_entry_outcome = "played"
 	_insert_next = true
 	flow.entry_finished()
 

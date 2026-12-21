@@ -176,18 +176,11 @@ func test_game_data_every_item_has_flavour() -> void:
 		assert_str(def.flavour).override_failure_message(path).is_not_empty()
 
 
-## Stage 6: the entry's content loads and hangs together.
-func test_game_data_entry_foes_are_the_four_hulk_creatures() -> void:
-	var ids: Array[String] = []
-	for foe: EntryFoeDef in GameData.entry_foes():
-		ids.append(foe.id)
-	assert_array(ids).is_equal(["brood_mother", "drifter", "gullet", "spore_pod"])
-
-
-func test_game_data_entry_foes_draw_from_raid_creature_atlases() -> void:
-	for foe: EntryFoeDef in GameData.entry_foes():
-		assert_bool(FileAccess.file_exists("res://data/enemies/%s.json" % foe.sprite)) \
-				.override_failure_message(foe.id).is_true()
+## Owner, Draft 50: the launch rams the hulk in 3-4 s, counting the raid's
+## dock landing (InsertionIntro) after it.
+func test_game_data_entry_launch_with_landing_takes_three_to_four_seconds() -> void:
+	var total: float = GameData.entry().total_seconds() + InsertionIntro.HOLD_SECONDS
+	assert_float(total).is_between(3.0, 4.0)
 
 
 func test_game_data_buffs_cover_the_six_starter_stats() -> void:
@@ -200,35 +193,19 @@ func test_game_data_buffs_cover_the_six_starter_stats() -> void:
 	assert_array(stats).is_equal(expected)
 
 
-func test_game_data_entry_waves_fit_inside_the_shmup() -> void:
-	var def: EntryDef = GameData.entry()
-	var length: float = def.shmup_seconds
-	for spawn: EntrySpawn in GameData.entry_waves().spawns(def.density(100) - 1.0, 1, 100):
-		assert_float(spawn.at).is_less(length)
-
-
-func test_game_data_entry_waves_have_set_carriers() -> void:
-	var carriers: int = 0
-	for spawn: EntrySpawn in GameData.entry_waves().spawns(0.0, 1):
-		if spawn.carrier:
-			carriers += 1
-	assert_int(carriers).is_greater_equal(GameData.entry().buff_slots)
+func test_game_data_buff_slots_come_from_the_raid() -> void:
+	assert_int(GameData.raid().buff_slots).is_equal(3)
+	assert_int(GameData.raid().buff_max_stacks).is_equal(3)
 
 
 func test_game_data_entry_cues_are_all_in_the_cue_table() -> void:
 	var cues: Dictionary[String, CueDef] = CueDef.load_all()
 	for id: String in [
-		"entry_spread",
-		"entry_laser",
-		"entry_foe_hit",
-		"entry_foe_pop",
-		"entry_foe_shot",
-		"defence_pulse",
-		"ship_hit",
-		"buff_lost",
 		"power_up",
+		"power_up_drop",
 		"buff_replaced",
 		"entry_flight",
+		"entry_overdrive",
 		"insertion_warning",
 		"hull_impact",
 		"insertion_crash",
@@ -243,54 +220,3 @@ func test_game_data_one_punch_breaks_every_container() -> void:
 	for path: String in DirAccess.get_files_at("res://data/containers"):
 		var box: ContainerDef = GameData.container(path.get_basename())
 		assert_float(punch.container_damage).override_failure_message(path).is_greater_equal(box.hp)
-
-
-## Draft 36: the fight at 69% is clearly bigger than at 27%. Counts bullets
-## fired over the whole shmup with nobody shooting back.
-func test_game_data_entry_at_69_fires_twice_the_bullets_of_27() -> void:
-	assert_int(_entry_bullets(69)).is_greater(_entry_bullets(27) * 2)
-
-
-func _entry_bullets(threat: int) -> int:
-	var run := EntryRun.new(
-		GameData.entry(),
-		GameData.entry_foes(),
-		GameData.entry_waves(),
-		GameData.buffs(),
-		threat,
-		5,
-	)
-	var fired: int = 0
-	var before: int = 0
-	while not run.finished:
-		run.ship.guard = 1.0
-		run.step(1.0 / 30.0, Vector2.ZERO, false, false)
-		fired += maxi(run.bullets.count - before, 0)
-		before = run.bullets.count
-	return fired
-
-
-## Draft 37 (owner): the entry is engaging from the start, not a loading
-## screen. Even on the calmest hulk, with the player holding fire, bullets are
-## in the air within a second and the field never goes quiet for long.
-func test_game_data_entry_opens_with_a_fight_at_the_lowest_threat() -> void:
-	var run := EntryRun.new(
-		GameData.entry(),
-		GameData.entry_foes(),
-		GameData.entry_waves(),
-		GameData.buffs(),
-		0,
-		5,
-	)
-	var first_bullet: float = INF
-	var quiet: float = 0.0
-	var longest_quiet: float = 0.0
-	while not run.finished:
-		run.ship.guard = 1.0
-		run.step(1.0 / 60.0, Vector2(sin(run.clock * 2.0), 0.0), true, false)
-		if run.bullets.count > 0:
-			first_bullet = minf(first_bullet, run.clock)
-		quiet = 0.0 if run.bullets.count >= 10 else quiet + 1.0 / 60.0
-		longest_quiet = maxf(longest_quiet, quiet)
-	assert_float(first_bullet).is_less(0.75)
-	assert_float(longest_quiet).is_less(1.5)

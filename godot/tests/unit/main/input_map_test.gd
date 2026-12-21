@@ -1,5 +1,6 @@
 extends GdUnitTestSuite
-## Guards the raid and entry input map from DESIGN.md §3 and §4.
+## Guards the raid input map from DESIGN.md §4. The launch takes no input
+## (Draft 50).
 
 const KEY_ACTIONS := {
 	"move_up": KEY_W,
@@ -7,7 +8,6 @@ const KEY_ACTIONS := {
 	"move_left": KEY_A,
 	"move_right": KEY_D,
 	"dash": KEY_SPACE,
-	"entry_skip": KEY_SPACE,
 	"stim": KEY_Q,
 	"grenade": KEY_E,
 	"interact": KEY_F,
@@ -24,12 +24,7 @@ const KEY_ACTIONS := {
 	"mothership_tab_4": KEY_4,
 }
 
-const MOUSE_ACTIONS := {
-	"fire": MOUSE_BUTTON_LEFT,
-	"melee": MOUSE_BUTTON_RIGHT,
-	"entry_spread": MOUSE_BUTTON_LEFT,
-	"entry_laser": MOUSE_BUTTON_RIGHT,
-}
+const MOUSE_ACTIONS := { "fire": MOUSE_BUTTON_LEFT, "melee": MOUSE_BUTTON_RIGHT }
 
 
 func test_input_map_key_actions_use_design_keys() -> void:
@@ -66,3 +61,9 @@ func test_input_map_debug_tuning_is_f3() -> void:
 ## bulkheads); the separate bulkhead action is gone.
 func test_input_map_has_no_separate_bulkhead_action() -> void:
 	assert_bool(InputMap.has_action("toggle_bulkhead")).is_false()
+
+
+## Draft 50: the bullet hell is cut, and its controls with it.
+func test_input_map_launch_actions_are_gone() -> void:
+	for action: String in ["entry_spread", "entry_laser", "entry_skip"]:
+		assert_bool(InputMap.has_action(action)).override_failure_message(action).is_false()

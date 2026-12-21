@@ -1,5 +1,6 @@
 extends GdUnitTestSuite
-## Raid buffs from the entry (Stage 6, D3, Draft 34): each starter buff
+## Raid buffs carried in through the run kit (D3, Draft 34; since Draft 50
+## they drop in the raid or, later, come from the Spacers): each starter buff
 ## changes exactly its own number for the whole raid, and the HUD lists them.
 
 const LEVEL := preload("res://scenes/raid/raid_level.tscn")

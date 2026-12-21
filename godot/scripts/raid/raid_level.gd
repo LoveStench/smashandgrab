@@ -110,7 +110,7 @@ const DEV_WEAPONS: Array[String] = ["rifle", "smg", "shotgun", "rpg", "revolver"
 ## What Main launched with (gun and supplies); null on its own, which keeps
 ## player.json's starting gun and supplies.
 var run_kit: RunKit
-## Main sets this after the entry: the raid opens with the insertion intro
+## Main sets this after the launch: the raid opens with the insertion intro
 ## (D8, Stage 6) at the dock, and waits for it.
 var insertion: bool = false
 var intro: InsertionIntro
@@ -147,6 +147,10 @@ var consumables: Consumables
 var kit: RaidKit
 var vending: Vending
 var bit_doors: BitDoors
+## This run's buffs (Draft 50): dropped by elites and nests, or brought in
+## by the run kit. buff_pickups holds the power-ups on their way to you.
+var buffs: RunBuffs
+var buff_pickups: BuffPickups
 var sim_usec: int = 0
 var frame_sim_usec: int = 0
 ## The time of each physics tick in the last frame (the frame probes judge per tick).
@@ -165,6 +169,9 @@ var _toggle_requested: bool = false
 var _last_hurt: String = "swarm"
 var _ended: bool = false
 var _dev_weapons: Array[WeaponDef] = []
+## Buff bonuses already applied where the raid adds them to a running value.
+var _buff_magnet: float = 0.0
+var _buff_air: float = 0.0
 ## What was carried when the run ended (kept for the summary and log after
 ## a death empties the haul).
 var _haul_at_end: RaidHaul
@@ -217,6 +224,7 @@ func _ready() -> void:
 	_connect_player()
 	player.setup(GameData.player(), layout.player_start, rng_seed)
 	_setup_loot()
+	_setup_buffs()
 	_setup_level_views()
 	_place_quest_items()
 	_setup_feel()
@@ -339,6 +347,7 @@ func _physics_process(delta: float) -> void:
 		var loot_start: int = Time.get_ticks_usec()
 		loot.step(delta, grid, player.position)
 		loot_sim_usec = Time.get_ticks_usec() - loot_start
+		buff_pickups.step(delta, player.position)
 	profiler.lap("sim_loot")
 	_hurt(director.on_deaths(player.position, player.state.def.radius), "bloater")
 	_blast_containers()
@@ -502,21 +511,53 @@ func _apply_run_kit() -> void:
 	consumables.grenades = 0
 	consumables.add_stims(run_kit.stims)
 	consumables.add_grenades(run_kit.grenades)
-	_apply_buffs(run_kit.buffs)
 
 
-## The entry's buffs (D3, Draft 34): each stat for the whole raid. Null or
-## empty changes nothing.
-func _apply_buffs(buffs: RunBuffs) -> void:
-	if buffs == null or buffs.is_empty():
-		return
+## Draft 50: the run's buffs (the kit's, if it brought any) and the power-ups
+## that elites and nests drop, drawn over the loot.
+func _setup_buffs() -> void:
+	if run_kit != null and run_kit.buffs != null:
+		buffs = run_kit.buffs
+	else:
+		buffs = RunBuffs.new(GameData.buffs(), raid_def.buff_slots, raid_def.buff_max_stacks)
+	if run_kit != null:
+		run_kit.buffs = buffs
+	buff_pickups = BuffPickups.new()
+	buff_pickups.name = "PowerUps"
+	add_child(buff_pickups)
+	move_child(buff_pickups, _loot_layer.get_index() + 1)
+	buff_pickups.setup(raid_def, buffs, rng_seed)
+	buff_pickups.taken.connect(_on_buff_taken)
+	_refresh_buffs()
+
+
+func _on_buff_taken(id: String, _result: RunBuffs.Added) -> void:
+	_refresh_buffs()
+	var def: BuffDef = buffs.buff_def(id)
+	_hud.show_message("%s %s" % [def.short, def.bonus_text(1)], 1.2)
+
+
+## Sets every buffed stat from the buffs held (D3: each lasts the raid). A
+## health buff heals what it adds; an oxygen buff enlarges the tank once (a
+## replaced one keeps the air it gave).
+func _refresh_buffs() -> void:
 	projectiles.damage_scale = 1.0 + buffs.total("damage")
 	player.armament.fire_rate_scale = 1.0 + buffs.total("fire_rate")
 	player.state.speed_scale = 1.0 + buffs.total("move_speed")
-	loot.magnet_bonus += loot.rules.magnet_radius * buffs.total("magnet")
-	player.state.bonus_health = buffs.total("max_health")
-	player.state.health = player.state.max_health()
-	run.oxygen.enlarge(buffs.total("oxygen"))
+	var magnet: float = loot.rules.magnet_radius * buffs.total("magnet")
+	loot.magnet_bonus += magnet - _buff_magnet
+	_buff_magnet = magnet
+	var gained: float = buffs.total("max_health") - player.state.bonus_health
+	player.state.bonus_health += gained
+	player.state.health = clampf(
+		player.state.health + maxf(gained, 0.0),
+		0.0,
+		player.state.max_health(),
+	)
+	var air: float = buffs.total("oxygen")
+	if air > _buff_air:
+		run.oxygen.enlarge(air - _buff_air)
+		_buff_air = air
 	_hud.set_buffs(buffs.labels())
 	player.refresh_status()
 
@@ -928,6 +969,7 @@ func _emit_combat_cues() -> void:
 		CueBus.play(&"gore_splat", at, direction)
 		gore.burst(at, direction, def.gibs, swarm.death_types[k], droplets)
 		loot.drop_from(def.loot, at, run.loot_quality(), run.threat.amount())
+		buff_pickups.on_kill(def, at)
 	projectiles.clear_hits()
 	swarm.deaths.clear()
 	swarm.death_directions.clear()

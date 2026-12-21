@@ -1,8 +1,8 @@
 extends SceneTree
-## Draws the Stage 6 entry placeholders (status: placeholder in the manifest)
-## into godot/assets/art/entry/: the player's ship, the enemy bullet, the
-## power-up diamond (white, tinted per buff in game) and the wreck left in
-## the hull wall. Deterministic: rerunning gives identical files.
+## Draws the launch placeholders (status: placeholder in the manifest)
+## into godot/assets/art/entry/: the player's ship, the raid's buff power-up
+## diamond (white, tinted per buff in game) and the wreck left in the hull
+## wall. Deterministic: rerunning gives identical files.
 ## Run from the project root:
 ##   & $env:GODOT_BIN --headless --path godot -s ..\tools\gen_entry_art.gd
 
@@ -14,8 +14,6 @@ const HULL_DARK := Color("4a5a7a")
 const COCKPIT := Color("7fe0ff")
 const ENGINE := Color("ffcc33")
 const ENGINE_CORE := Color("fff6c8")
-const ENEMY_FIRE := Color("ff3df2") ## RaidPalette.ENEMY_FIRE (reserved).
-const ENEMY_RIM := Color("5a0f4c")
 const SCORCH := Color("2a2e38")
 const METAL := Color("8a93a3")
 const METAL_DARK := Color("4a505c")
@@ -24,7 +22,6 @@ const METAL_DARK := Color("4a505c")
 func _init() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
 	_on_grid(_ship()).save_png(OUT + "ship.png")
-	_bullet().save_png(OUT + "enemy_bullet.png")
 	_power_up().save_png(OUT + "power_up.png")
 	_on_grid(_wreck()).save_png(OUT + "wreck.png")
 	print("entry art written to ", OUT)
@@ -62,23 +59,6 @@ func _ship() -> Image:
 		image.fill_rect(Rect2i(x, 26, 2, 4), ENGINE)
 		image.fill_rect(Rect2i(x, 29, 2, 2), ENGINE_CORE)
 	_outline(image)
-	return image
-
-
-## 10x10: a hot magenta ball with a dark rim and a white core, readable on
-## the starfield (enemy fire stays the raid's reserved magenta).
-func _bullet() -> Image:
-	var image := _blank(10, 10)
-	var c := Vector2(4.5, 4.5)
-	for y: int in 10:
-		for x: int in 10:
-			var d: float = Vector2(x, y).distance_to(c)
-			if d <= 2.0:
-				image.set_pixel(x, y, Color.WHITE)
-			elif d <= 3.6:
-				image.set_pixel(x, y, ENEMY_FIRE)
-			elif d <= 4.8:
-				image.set_pixel(x, y, ENEMY_RIM)
 	return image
 
 

@@ -1,24 +1,32 @@
 class_name EntryBackdrop
 extends Node2D
-## Behind the entry: deep space with stars stretched into fast streaks
-## (DESIGN §2: an extremely fast background). During the flight after the
-## launch flash they fill the whole screen; from the shmup on they stay in
-## the field at the same speed (owner playtest, Draft 35: the shmup's stars
-## are as fast as the flight's). Each star moves at half to all of
-## FLIGHT_SPEED, so the layers still read as depth.
-## Drawn in code; the stars are fixed (seeded), so screenshots match.
+## Behind the launch (Draft 50): deep space, stars streaking out from the
+## vanishing point as the ship accelerates, and the target hulk (the cannon's
+## picture of it, HulkPicture) growing ahead until it fills the view. The
+## overdrive ("PREPARE FOR INSERTION") doubles the speed and turns the
+## streaks hot. Drawn in code; the stars are seeded, so screenshots match.
 
 const SPACE := Color("05060a")
-const STAR_NEAR := Color("c9d6ea")
-const STAR_FAR := Color("6f7f9a")
-const STARS := 90
-const FLIGHT_SPEED := 2600.0
-const STREAK := 46.0
+const STAR_COOL := Color("c9d6ea")
+const STAR_HOT := Color("ffb04a")
+const STARS := 140
+## Where the ship is heading: the hulk sits here and the stars fly from it.
+const VANISH := Vector2(480, 230)
+## Speed in depth units a second: flight start, flight end, overdrive end.
+const SPEED := Vector3(0.6, 1.6, 4.0)
+const NEAR := 0.03
+## Hulk radius in px: flight start, flight end (overdrive end in HULK_FULL).
+const HULK_FROM := 10.0
+const HULK_TO := 170.0
+const HULK_FULL := 760.0
 
 var level: EntryLevel
-var scroll: float = 0.0
+## Depth travelled since the launch.
+var travel: float = 0.0
 
-var _stars := PackedVector2Array()
+var _angles := PackedFloat32Array()
+var _depths := PackedFloat32Array()
+var _colours: Array[Color] = []
 
 
 func setup(entry_level: EntryLevel) -> void:
@@ -26,27 +34,58 @@ func setup(entry_level: EntryLevel) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	for k: int in STARS:
-		_stars.append(Vector2(rng.randf_range(0.0, 960.0), rng.randf_range(0.0, 540.0)))
+		_angles.append(rng.randf() * TAU)
+		_depths.append(rng.randf())
+	_colours = level.biome_colours()
 
 
 func sync(delta: float) -> void:
-	scroll += delta * FLIGHT_SPEED
+	travel += delta * speed()
 	queue_redraw()
 
 
-## How fast the fastest stars move now, in px a second (tests).
+## How fast the stars come at you now (depth units a second).
 func speed() -> float:
-	return FLIGHT_SPEED
+	var seq: EntrySequence = level.sequence
+	match seq.phase:
+		EntrySequence.Phase.FLASH:
+			return SPEED.x
+		EntrySequence.Phase.FLIGHT:
+			return lerpf(SPEED.x, SPEED.y, seq.progress() * seq.progress())
+	return lerpf(SPEED.y, SPEED.z, seq.progress()) if seq.phase == EntrySequence.Phase.WARNING else SPEED.z
+
+
+## The hulk's radius now: tiny at launch, filling the view by the rush.
+func hulk_radius() -> float:
+	var seq: EntrySequence = level.sequence
+	match seq.phase:
+		EntrySequence.Phase.FLASH:
+			return HULK_FROM
+		EntrySequence.Phase.FLIGHT:
+			return HULK_FROM * pow(HULK_TO / HULK_FROM, seq.progress())
+		EntrySequence.Phase.WARNING:
+			return HULK_TO * pow(HULK_FULL / HULK_TO, seq.progress() * seq.progress())
+	return HULK_FULL
 
 
 func _draw() -> void:
 	draw_rect(Rect2(0, 0, 960, 540), SPACE)
-	var whole_screen: bool = level.sequence.phase <= EntrySequence.Phase.FLIGHT
-	var left: float = 0.0 if whole_screen else level.field_origin.x
-	var width: float = 960.0 if whole_screen else level.def.field_width
-	for k: int in _stars.size():
-		var star: Vector2 = _stars[k]
-		var x: float = left + fposmod(star.x, width)
-		var y: float = fposmod(star.y + scroll * (0.5 + float(k % 3) * 0.25), 540.0 + STREAK)
-		var colour: Color = STAR_NEAR if k % 2 == 0 else STAR_FAR
-		draw_rect(Rect2(x, y - STREAK, 1, STREAK), colour)
+	if level.sequence.phase >= EntrySequence.Phase.RUSH:
+		return
+	_draw_stars()
+	HulkPicture.draw(self, level.hulk, VANISH, hulk_radius(), _colours)
+
+
+func _draw_stars() -> void:
+	var hot: float = 0.0
+	if level.sequence.phase == EntrySequence.Phase.WARNING:
+		hot = level.sequence.progress()
+	var stretch: float = 0.02 + 0.03 * speed()
+	for k: int in STARS:
+		var depth: float = fposmod(_depths[k] - travel, 1.0) + NEAR
+		var dir := Vector2.from_angle(_angles[k])
+		var head: Vector2 = VANISH + dir * (16.0 / depth)
+		var tail: Vector2 = VANISH + dir * (16.0 / (depth + stretch))
+		var colour: Color = STAR_COOL.lerp(STAR_HOT, hot)
+		colour.a = clampf(1.2 - depth, 0.2, 1.0)
+		draw_line(tail, head, colour, 2.0 if depth < 0.25 else 1.0)

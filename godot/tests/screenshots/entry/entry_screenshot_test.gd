@@ -1,10 +1,10 @@
 extends GdUnitTestSuite
-## Saves PNGs of the entry (Stage 6) to out/screenshots/: each step of the
-## launch-to-raid sequence at 1080p and 1440p (flash, flight, the shmup mid
-## fight with buffs held, a defence pulse, the insertion warning, the hull
-## rush, the impact) and the entry's pause menu; and at 1080p the raid's
-## insertion intro (the ship flying in, the crash, the jump out). Each state
-## is set up with physics stopped, so the picture holds still. Needs a real renderer.
+## Saves PNGs of the launch (Draft 50) to out/screenshots/: each beat of the
+## ram at 1080p and 1440p (flash, early and late flight, the overdrive
+## warning, the hull rush, the frozen hit, the impact burst); and at 1080p
+## the raid's insertion intro (the ship flying in, the crash, the jump out).
+## Each state is set up with physics stopped, so the picture holds still.
+## Needs a real renderer.
 
 const MAIN := preload("res://scenes/main/main.tscn")
 const ENTRY := preload("res://scenes/entry/entry_level.tscn")
@@ -27,7 +27,8 @@ func test_entry_sequence_screenshots_saved() -> void:
 	for state: String in states:
 		for label: String in SIZES:
 			var path: String = _out("entry_%s_%s.png" % [state, label])
-			await _capture(SIZES[label], _entry(states[state]), path)
+			var at: Array = states[state]
+			await _capture(SIZES[label], _entry(_at_phase.bind(at[0], at[1])), path)
 			assert_bool(FileAccess.file_exists(path)).is_true()
 
 
@@ -55,55 +56,30 @@ func _hold_insertion(level: RaidLevel, seconds: float) -> void:
 		level.intro.advance(TICK)
 
 
-## State name -> a prepare callable taking the EntryLevel.
+## State name -> [phase, seconds into it].
 func _states() -> Dictionary:
 	return {
-		"flash": _at_phase.bind(EntrySequence.Phase.FLASH, 0.04),
-		"flight": _at_phase.bind(EntrySequence.Phase.FLIGHT, 0.3),
-		"shmup": _mid_fight,
-		"pulse": _pulse,
-		"warning": _at_phase.bind(EntrySequence.Phase.WARNING, 0.3),
-		"rush": _at_phase.bind(EntrySequence.Phase.RUSH, 0.17),
-		"impact": _at_phase.bind(EntrySequence.Phase.IMPACT, 0.05),
-		"pause": _paused,
+		"flash": [EntrySequence.Phase.FLASH, 0.04],
+		"flight_early": [EntrySequence.Phase.FLIGHT, 0.3],
+		"flight_late": [EntrySequence.Phase.FLIGHT, 1.3],
+		"warning": [EntrySequence.Phase.WARNING, 0.5],
+		"rush": [EntrySequence.Phase.RUSH, 0.25],
+		"impact_freeze": [EntrySequence.Phase.IMPACT, 0.03],
+		"impact": [EntrySequence.Phase.IMPACT, 0.15],
 	}
 
 
+## Plays the sequence up to `phase` and `seconds` in, debris and all.
 func _at_phase(entry: EntryLevel, phase: EntrySequence.Phase, seconds: float) -> void:
-	entry.sequence.phase = phase
-	entry.sequence.time_in = seconds
-	if phase >= EntrySequence.Phase.WARNING:
-		entry.run.stop()
-
-
-## Thirteen seconds of fighting (the brood-mother arriving), the spread
-## held, two buffs and one pulse spent.
-func _mid_fight(entry: EntryLevel) -> void:
-	entry.sequence.phase = EntrySequence.Phase.SHMUP
-	entry.run.ship.pulses = 99
-	for k: int in 13 * 60:
-		var weave := Vector2(sin(k * 0.03), 0.0)
-		entry.run.step(TICK, weave, true, false)
-	entry.run.ship.pulses = 2
-	entry.run.ship.guard = 0.0
-	entry.run.buffs.clear()
-	entry.run.buffs.add("damage_up")
-	entry.run.buffs.add("magnet_up")
-	entry.run.buffs.add("damage_up")
-
-
-func _pulse(entry: EntryLevel) -> void:
-	_mid_fight(entry)
-	entry.view().rings.append(Vector3(entry.run.ship.position.x, entry.run.ship.position.y, 0.12))
-	entry.run.ship.pulses = 1
-
-
-func _paused(entry: EntryLevel) -> void:
-	_mid_fight(entry)
-	# The pause stops the entry's own sync, so draw the fight once first.
-	entry.view().sync(0.0)
-	entry.hud().sync(0.0)
-	entry.open_pause_menu()
+	while entry.sequence.phase != phase:
+		entry.sequence.advance(entry.sequence.length(entry.sequence.phase))
+		if entry.sequence.phase == EntrySequence.Phase.IMPACT:
+			entry.overlay().burst()
+	entry.sequence.advance(seconds)
+	entry.backdrop().sync(0.0)
+	entry.overlay().debris.step(maxf(seconds - entry.def.freeze_seconds, 0.0))
+	entry.set_process(false)
+	entry.overlay().queue_redraw()
 
 
 ## An entry with its physics stopped once `prepare` has set it up.
@@ -112,6 +88,8 @@ func _entry(prepare: Callable) -> EntryLevel:
 	var hulk := HulkDef.new()
 	hulk.name = "Ninth Lantern"
 	hulk.difficulty = DifficultyDef.of_danger(65)
+	hulk.biomes = PackedStringArray(["industrial", "science", "flesh"])
+	hulk.picture_angle = 0.3
 	hulk.level_seed = 11
 	entry.hulk = hulk
 	entry.ready.connect(

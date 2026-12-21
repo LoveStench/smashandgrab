@@ -5,7 +5,7 @@ extends GdUnitTestSuite
 ## gore canvas, grid caches and floor layers are largest. Flow fields stay
 ## bounded to 60x40 tiles, so the swarm cost should not grow with level size.
 ## Stage 7a adds the event hulk (12x8 slots, 192x128 tiles, every biome):
-## built on a worker while the entry plays (budget 250 ms there), and the
+## built on a worker while the launch plays (budget 250 ms there), and the
 ## same raid load on it.
 ## Run windowed through tools/throttle.ps1 (see docs/performance.md).
 
@@ -13,8 +13,8 @@ const MAIN := preload("res://scenes/main/main.tscn")
 const LEVEL := preload("res://scenes/raid/raid_level.tscn")
 const GENERATIONS := 20
 const BUDGET_GEN_P95_MS := 100.0
-## The event hulk is built on a worker while the ~20 s entry plays (Draft 45),
-## so this only bounds the wait when the entry is skipped. First measured
+## The event hulk is built on a worker while the launch plays (about 3 s since
+## Draft 50; Draft 45), so this bounds the wait if the build ever outlasts it. First measured
 ## 282 ms avg, 297 ms p95 (2026-12-13); the planned 250 ms was a guess.
 const BUDGET_EVENT_GEN_P95_MS := 400.0
 const EVENT_GENERATIONS := 10

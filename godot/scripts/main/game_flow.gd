@@ -1,7 +1,7 @@
 class_name GameFlow
 extends RefCounted
 ## The game's screens in order (Stage 5 plan, step 2): title, mothership,
-## the entry (Stage 6: the bullet hell between LAUNCH and the raid), raid,
+## the entry (Draft 50: the launch, ramming the hulk between LAUNCH and the raid), raid,
 ## then the pod screen after an extraction (a death goes straight home),
 ## then the mothership again. Pure: Main shows the screen for each
 ## state and calls a transition when that screen is done. A transition that
