@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage 8 plan: progression first, then split</title>
+<meta name="claude:search" content="Plan for Stage 8: split the grab-bag stage into sub-stages (unlock trees, gear progression and crafting, NPCs and light quests, a balance pass), with six design calls for the owner on what crafting is for, where power growth lives, what upgrades cost, which trees exist, NPC selling and pod capacity steps.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: build plan in the house style of the stage plans.
+   IDEA: Stage 8 is too big for one stage; decide progression first, then build it in slices.
+   PICTURE: a table of the proposed slices.
+   COLOUR and TYPE: as the other plans. */
+:root{color-scheme:light dark;--bg:light-dark(#f2f1ec,#141519);--panel:light-dark(#ffffff,#1c1e24);--ink:light-dark(#17181c,#ebe7de);--mute:light-dark(#585a62,#a29e95);--line:light-dark(#d8d6ce,#30333c);--rec:light-dark(#08775d,#35d6a9);--ask:light-dark(#b3124f,#ff6b9a);--soft:light-dark(#e8e7e1,#22252c)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Saira Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:10px}h3{font-size:20px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:74ch}
+ul{margin:0 0 12px;padding-left:20px;max-width:74ch}li{margin-bottom:4px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1100px;margin:0 auto}
+.hero{background:#101116;color:#ebe7de}
+.hero .lede{font-size:18px;max-width:72ch;color:#cfcac0;margin-top:12px}.hero .lede b{color:#fff}
+.small{font-size:13px;color:var(--mute)}.hero .small{color:#a29e95}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px);display:flex;gap:6px 18px;flex-wrap:wrap;font-size:15px}
+.nav a{color:var(--ink);text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}
+.nav a:hover,.nav a:focus-visible{border-color:var(--rec)}
+@media(max-width:900px){.nav{position:static}}
+code{font:500 14px "IBM Plex Mono",monospace}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+.dec{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px;margin:0 0 14px}
+.dec legend{padding:0 4px;font-weight:600}.dec .why{color:var(--mute);font-size:15px}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opt{position:relative;display:block;border:1px solid var(--line);border-radius:6px;padding:12px 12px 12px 40px;cursor:pointer;min-height:44px;background:var(--bg)}
+.opt input{position:absolute;left:13px;top:15px;width:18px;height:18px;accent-color:var(--rec)}
+.opt:has(input:checked){border-color:var(--rec);box-shadow:inset 0 0 0 1px var(--rec)}
+.opt b{display:block}.opt span{font-size:14px;color:var(--mute)}
+.note{display:block;width:100%;margin-top:8px;font:14px "IBM Plex Sans",sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+button{font:600 15px "IBM Plex Sans",sans-serif;min-height:40px;padding:0 16px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.big{border-color:var(--rec);background:var(--rec);color:var(--bg)}
+pre.ans{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px;white-space:pre-wrap;font-size:13px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--line);max-width:none}
+.steps li::before{counter-increment:s;content:counter(s);font:700 26px "Saira Condensed",sans-serif;color:var(--mute);grid-row:span 3}
+.steps .meta{font-size:14px;color:var(--mute)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}
+.mock{position:relative;max-width:960px;margin:0 auto}
+.mock canvas{display:block;width:100%;aspect-ratio:16/9;background:#05060a;border:1px solid var(--line);border-radius:6px;cursor:none;image-rendering:pixelated}
+.mock .hint{font-size:14px;color:var(--mute);margin-top:8px}
+</style>
+</head>
+<body>
+<header class="band hero"><div class="wrap">
+<p class="small">Stage 8 plan · 2026-12-19 · Draft 49 · branch <code>plan/stage-08</code></p>
+<h1>Progression first, then build it in slices</h1>
+<p class="lede">The build order's Stage 8 is eight things at once: <b>NPC comms, unlock trees, crafting, blueprints and the component pool, the market, a hand-built level, story, credits and Licences screens, polish</b>. Three of them are on the hardest-to-change list (the crafting and component model, the unlock-versus-item split, the save format), and two are still open in the design: what crafting is for (§9) and gear progression (§7).</p>
+<p class="lede">So I propose to <b>decide progression on paper first</b>, then build it in small stages that each end in a playtest. Six calls from you below; with those I write Draft 50 and the first build plan (8b), with a mockup of the upgrade screen.</p>
+</div></header>
+
+<nav class="nav"><a href="#now">Where we are</a><a href="#split">The split</a><a href="#calls">Your calls</a><a href="#mine">My calls</a><a href="#later">Not in Stage 8</a><a href="#next">Next</a></nav>
+
+<section class="band" id="now"><div class="wrap">
+<h2>Where we are</h2>
+<ul>
+<li><b>Already built:</b> the COMMS tab with Bay Boss Gideon and one story quest (accept, hand in, claim queue); the Licences screen (Stage 5); blueprints for the four guns with 2-4 component recipes; 11 components in four families; buffs in the entry and raid.</li>
+<li><b>Decided but not built:</b> the Spacers' ship tree upgrades entry weapon strength, Defence Pulse count and starting buff slots; pod capacity is a Spacers upgrade; unlocks and items never mix; light quests (extract N times, kill 200, bring back 10 of an item).</li>
+<li><b>Open:</b> whether crafting stays and in what form (you're "not wholly convinced"); what crafting offers that finding does not; gear progression; pod capacity steps; crafting UI and costs.</li>
+<li><b>Today the player never gets stronger.</b> Every run starts at the same power, so bits pile up with nothing to spend them on except supplies and rerolls. That's the gap Stage 8 fills.</li>
+</ul>
+</div></section>
+
+<section class="band" id="split" style="background:var(--soft)"><div class="wrap">
+<h2>The split</h2>
+<p>One concern per stage, each on its own branch from <code>main</code>, each ending in a playtest. The order matters: trees first, because they give bits and components something to buy; quests after, because they gate tree tiers.</p>
+<table>
+<tr><th>Stage</th><th>What</th><th>Exit</th></tr>
+<tr><td><b>8a</b> Progression design</td><td>This page, then Draft 50 with crafting, trees and costs [DECIDED]. No code.</td><td>Your answers recorded; the 8b plan and mockup approved.</td></tr>
+<tr><td><b>8b</b> Unlocks and the ship tree</td><td>The permanent unlock system (its own save section, tree data, lint, an upgrade screen on the mothership) and the <b>Spacers' ship tree</b>: pod capacity, entry weapon strength, Defence Pulse count, starting buff slots.</td><td>Buy upgrades, feel them in the entry and on the pod screen; they survive death; tests for every effect.</td></tr>
+<tr><td><b>8c</b> Gear progression</td><td>The character and gun trees, and crafting in whatever form C1 picks (blueprints learned at the mothership, the craft bench).</td><td>A playtest where your power clearly grows over a few hours.</td></tr>
+<tr><td><b>8d</b> NPCs and light quests</td><td>One NPC per tree on COMMS, the light quest kinds (extract N, kill N, bring N of an item), quests that open the next tier of a tree.</td><td>A new game has a path: quests lead you up the trees.</td></tr>
+<tr><td><b>8e</b> Balance pass</td><td>Threat pace, difficulty and the horde re-tuned now that the player grows (§7 says they will need it), using the dev run log.</td><td>Easy feels easy early, Good Luck! stays silly late.</td></tr>
+</table>
+</div></section>
+
+<section class="band" id="calls"><div class="wrap">
+<h2>Your calls</h2>
+<p>Pick one in each; my recommendation is first. Add a note if none fits. Then press <b>Copy answers</b> at the bottom and paste it to me.</p>
+<form id="calls-form">
+
+<fieldset class="dec" data-q="C1. What crafting is for"><legend>C1. What crafting is for</legend>
+<p class="why">Today a crafted gun is the same as a found one (80-90% overlap), so crafting is just a second source, and you're not convinced by it. It needs a job that finding can't do.</p>
+<div class="opts">
+<label class="opt"><input type="radio" name="c1" value="Rebuild: a learned blueprint lets you build that gun again from components, any time"><b>Rebuild: crafting is your insurance</b><span>Learning a blueprint is permanent. After a death you can build that gun again from components. Finding is luck; crafting is reliable. Fits pillar 4 (always a way back in) and gives components a steady use.</span></label>
+<label class="opt"><input type="radio" name="c1" value="Upgrade: components improve guns you own (marks or mods)"><b>Upgrade: components improve your guns</b><span>A Mk II rifle and so on. It's on the item, so a death takes it with you: high stakes, more Tarkov than casual.</span></label>
+<label class="opt"><input type="radio" name="c1" value="Cut crafting: components pay for tree upgrades; blueprints become tree unlocks"><b>Cut crafting</b><span>Simplest. Components become the currency for trees, and blueprints unlock a gun in the gunsmith's tree. You lose the craft bench fantasy.</span></label>
+<label class="opt"><input type="radio" name="c1" value="Keep as designed: crafting is a second source of guns and gear"><b>Keep it as designed</b><span>Crafting stays a second way to get the same items. Still doesn't answer "why craft?"</span></label>
+</div><input class="note" name="c1note" placeholder="Note (optional)"></fieldset>
+
+<fieldset class="dec" data-q="C2. Where power growth lives"><legend>C2. Where power growth lives</legend>
+<p class="why">Gear progression is open (§7). Power can sit on you (permanent unlocks) or on what you carry (items lost on death).</p>
+<div class="opts">
+<label class="opt"><input type="radio" name="c2" value="Permanent trees: upgrades apply to every gun or run, never lost"><b>In permanent trees</b><span>"SMG damage +10%" applies to every SMG you ever carry. A death costs your gear, never your progress. Keeps unlocks and items apart, as §10 asks.</span></label>
+<label class="opt"><input type="radio" name="c2" value="On items: better guns and mods, lost on death"><b>On items</b><span>A better gun is a better gun, and losing it hurts. Strong stakes, but a bad run can set you back hours.</span></label>
+<label class="opt"><input type="radio" name="c2" value="Both: trees for base power, rare mods on items"><b>Both</b><span>Trees for the steady climb, rare item mods as the thing worth risking. Most depth, most work; mod slots and tags are still open.</span></label>
+</div><input class="note" name="c2note" placeholder="Note (optional)"></fieldset>
+
+<fieldset class="dec" data-q="C3. What upgrades cost"><legend>C3. What upgrades cost</legend>
+<p class="why">Bits pile up today, and components only feed recipes and recycling.</p>
+<div class="opts">
+<label class="opt"><input type="radio" name="c3" value="Bits plus components, and each tier is opened by a quest"><b>Bits and components, tiers opened by quests</b><span>Every component family is worth farming (target the biome), bits have a sink, and quests give the trees a story.</span></label>
+<label class="opt"><input type="radio" name="c3" value="Bits only"><b>Bits only</b><span>Simple and readable; components go back to being recycle fodder plus recipes.</span></label>
+<label class="opt"><input type="radio" name="c3" value="Components only"><b>Components only</b><span>Makes biome farming matter most; bits stay for supplies and rerolls.</span></label>
+</div><input class="note" name="c3note" placeholder="Note (optional)"></fieldset>
+
+<fieldset class="dec" data-q="C4. Which trees, and who runs them"><legend>C4. Which trees, and who runs them</legend>
+<p class="why">§7: NPCs are upgrade trees disguised as quests and dialogue (ship, character, guns). Gideon runs the launch bay.</p>
+<div class="opts">
+<label class="opt"><input type="radio" name="c4" value="Three: Spacers (ship), a medic (character), a gunsmith (guns); Gideon stays the bay's quest giver"><b>Three trees, three new voices</b><span>Spacers: pod capacity, entry weapon, Defence Pulse, buff slots. Medic: health, dash, magnet, oxygen. Gunsmith: per-gun upgrades (and rebuilds, if C1 is Rebuild). Gideon keeps the bay quests.</span></label>
+<label class="opt"><input type="radio" name="c4" value="Two: ship (Spacers) and character; guns only through crafting"><b>Two trees</b><span>Less to build; guns grow only through crafting or finding.</span></label>
+<label class="opt"><input type="radio" name="c4" value="Many small trees, one per NPC (5 or more)"><b>Many small trees</b><span>More characters and story, more writing and UI. Better later than now.</span></label>
+</div><input class="note" name="c4note" placeholder="Note (optional, e.g. names or a brief for the new NPCs)"></fieldset>
+
+<fieldset class="dec" data-q="C5. Fixed sell prices at an NPC"><legend>C5. Fixed sell prices at an NPC</legend>
+<p class="why">§7 plans a first-version NPC who buys at fixed prices, but the recycler already pays each item's full value at the mothership, so the NPC would do the same thing again.</p>
+<div class="opts">
+<label class="opt"><input type="radio" name="c5" value="Drop it until the market"><b>Drop it until the market</b><span>The recycler already covers selling.</span></label>
+<label class="opt"><input type="radio" name="c5" value="An NPC buys a few wanted items above recycle value, rotating"><b>A buyer with wants</b><span>A rotating list of items worth more to them than to the recycler: a reason to keep things, and a small market taster.</span></label>
+<label class="opt"><input type="radio" name="c5" value="Build it as designed"><b>Build it as designed</b><span>Same as recycling, in a different place.</span></label>
+</div><input class="note" name="c5note" placeholder="Note (optional)"></fieldset>
+
+<fieldset class="dec" data-q="C6. Pod capacity steps"><legend>C6. Pod capacity steps</legend>
+<p class="why">The pod is 12 slots, the stash 60. These are the first Spacers upgrades. Kept in data, so they're easy to change after the playtest.</p>
+<div class="opts">
+<label class="opt"><input type="radio" name="c6" value="12, 16, 20, 24, 30"><b>12, 16, 20, 24, 30</b><span>Small steps early, so each one is felt; never above half the stash.</span></label>
+<label class="opt"><input type="radio" name="c6" value="12, 18, 24, 30"><b>12, 18, 24, 30</b><span>Fewer, bigger steps.</span></label>
+<label class="opt"><input type="radio" name="c6" value="12, 15, 18, 21, 24 (and stash upgrades too)"><b>12 to 24 in threes, plus stash upgrades</b><span>Slower growth, and the stash grows as well (adds a second upgrade line).</span></label>
+</div><input class="note" name="c6note" placeholder="Note (optional)"></fieldset>
+
+<p><button type="button" class="big" id="copy">Copy answers</button></p>
+<pre class="ans" id="out" hidden></pre>
+</form>
+</div></section>
+
+<section class="band" id="mine" style="background:var(--soft)"><div class="wrap">
+<h2>My calls (technical; I'll go with these unless you say otherwise)</h2>
+<ul>
+<li><b>Unlocks get their own save section</b> (owned node ids), never in the stash or items. Bumping the save version breaks old saves; you'll need a new game.</li>
+<li><b>Trees are data</b> in <code>godot/data/trees/</code>: each node has an id, name, cost, the nodes it needs, and an effect id with an amount. One pure resolver turns owned nodes into numbers that the entry, raid and pod screen read. The lint checks costs name real items, prerequisites form a tree, and effects are known.</li>
+<li><b>Tree costs count as a use</b> in the "every item has a use" lint.</li>
+<li><b>The upgrade screen follows a mockup first</b> (part of the 8b plan): either a fifth mothership tab or each NPC's tree on COMMS.</li>
+<li><b>F9 gets an "all unlocks" dev profile</b> and a "fresh" one for testing.</li>
+</ul>
+</div></section>
+
+<section class="band" id="later"><div class="wrap">
+<h2>Not in Stage 8 (their own stages later)</h2>
+<ul>
+<li><b>Story and the hand-built level:</b> need the NPCs and trees to hang on; a Stage 9.</li>
+<li><b>Credits screen:</b> small; it can ride with the UI pass. The Licences screen already exists.</li>
+<li><b>The market:</b> after C5.</li>
+<li><b>The UI pass</b> you asked for "later", and the open doors playtest on <code>stage/07c-doors</code>.</li>
+</ul>
+</div></section>
+
+<section class="band" id="next" style="background:var(--soft)"><div class="wrap">
+<h2>Next</h2>
+<p>Paste your answers to me. I record them as Draft 50, then write the 8b plan (the tree's nodes and numbers, the save section, and an upgrade screen mockup) for your approval before any code.</p>
+</div></section>
+
+<script>
+document.getElementById("copy").addEventListener("click", async () => {
+  const form = document.getElementById("calls-form");
+  const lines = ["Stage 8 calls", ""];
+  form.querySelectorAll("fieldset").forEach((f, i) => {
+    const n = "c" + (i + 1);
+    const pick = form.querySelector(`input[name=${n}]:checked`);
+    const note = form.querySelector(`input[name=${n}note]`).value.trim();
+    lines.push(`${f.dataset.q}: ${pick ? pick.value : "(no pick)"}${note ? " | Note: " + note : ""}`);
+  });
+  const text = lines.join("\n");
+  const out = document.getElementById("out");
+  out.textContent = text; out.hidden = false;
+  try { await navigator.clipboard.writeText(text); } catch {}
+});
+</script>
+</body>
+</html>
