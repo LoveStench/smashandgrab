@@ -209,3 +209,15 @@ func test_path_pixels_walled_off_is_inf() -> void:
 	var field := FlowField.new(grid)
 	field.build(Vector2i(1, 1))
 	assert_float(field.path_pixels(RoomGrid.cell_center(Vector2i(7, 1)))).is_equal(INF)
+
+
+func test_heading_far_from_target_matches_direction_at_in_every_cell() -> void:
+	var field: FlowField = _field(WALLED, Vector2i(1, 1))
+	var chase := Vector2(48, 48)
+	for y: int in WALLED.size():
+		for x: int in WALLED[0].length():
+			var cell := Vector2i(x, y)
+			if field.distance(cell) == FlowField.UNREACHABLE or field.distance(cell) <= 1:
+				continue
+			var at: Vector2 = RoomGrid.cell_center(cell) + Vector2(5, -3)
+			assert_vector(field.heading(at, chase, 1)).is_equal(field.direction_at(at))

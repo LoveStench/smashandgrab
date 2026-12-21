@@ -185,3 +185,32 @@ func test_local_cache_updates_match_a_fresh_grid() -> void:
 			assert_bool(grid.is_clear(c, false)).is_equal(fresh.is_clear(c, false))
 	assert_array(Array(grid.field_costs(true))).is_equal(Array(fresh.field_costs(true)))
 	assert_array(Array(grid.field_costs(false))).is_equal(Array(fresh.field_costs(false)))
+
+
+func test_clear_mask_matches_is_clear_for_every_cell() -> void:
+	var grid := RoomGrid.from_rows(
+		PackedStringArray(["#######", "#.....#", "#..~..#", "#.#...#", "#.....#", "#######"])
+	)
+	for ground: bool in [true, false]:
+		var mask: PackedByteArray = grid.clear_mask(ground)
+		for y: int in grid.height:
+			for x: int in grid.width:
+				var expected: bool = grid.is_clear(Vector2i(x, y), ground)
+				assert_bool(mask[y * grid.width + x] == 1).is_equal(expected)
+
+
+func test_clear_mask_follows_a_door_closing() -> void:
+	var grid: RoomGrid = _open(10, 10)
+	grid.set_door(Vector2i(5, 5), true, 10)
+	assert_int(grid.clear_mask(true)[4 * 10 + 4]).is_equal(0)
+	assert_int(grid.clear_mask(true)[2 * 10 + 2]).is_equal(1)
+
+
+func test_door_costs_match_door_cost_for_every_cell() -> void:
+	var grid: RoomGrid = _open(6, 6)
+	grid.set_door(Vector2i(2, 3), true, 7)
+	var costs: PackedByteArray = grid.door_costs()
+	for y: int in grid.height:
+		for x: int in grid.width:
+			assert_int(costs[y * grid.width + x]).is_equal(grid.door_cost(Vector2i(x, y)))
+	assert_int(costs[3 * 6 + 2]).is_equal(7)
