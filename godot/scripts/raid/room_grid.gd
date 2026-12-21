@@ -149,6 +149,20 @@ func door_cost(cell: Vector2i) -> int:
 	return _door_cost[cell.y * width + cell.x] if in_bounds(cell) else 0
 
 
+## Every cell's door cost, row by row (0 unless a closed bulkhead). For hot
+## loops that read many cells: hold it only while the grid cannot change.
+func door_costs() -> PackedByteArray:
+	return _door_cost
+
+
+## 1 where a mover of radius under half a tile can move freely (the cell and
+## its neighbours are open), row by row; see is_clear(). Same rule as above.
+func clear_mask(ground: bool) -> PackedByteArray:
+	if _clear_dirty:
+		_rebuild_clear()
+	return _clear if ground else _clear_air
+
+
 ## Per-cell cost for a flow field: 0 blocked, 1 open, a closed bulkhead its
 ## cost. Cached until a cell changes; treat as read-only.
 func field_costs(ground: bool) -> PackedByteArray:

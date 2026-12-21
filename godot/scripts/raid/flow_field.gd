@@ -85,14 +85,24 @@ func direction_at(world: Vector2) -> Vector2:
 	var cell: Vector2i = RoomGrid.world_to_cell(world)
 	if not _grid.in_bounds(cell):
 		return Vector2.ZERO
-	var index: int = cell.y * _width + cell.x
+	return _direction_in(world, cell, cell.y * _width + cell.x)
+
+
+## direction_at() for a cell already known to be on the grid. Hot path (one
+## call per enemy per tick): the cell centre is worked out inline.
+func _direction_in(world: Vector2, cell: Vector2i, index: int) -> Vector2:
 	if _step_built[index] != _generation:
 		_step[index] = _best_step(cell)
 		_step_built[index] = _generation
 	var step: Vector2 = _step[index]
 	if step == Vector2.ZERO:
 		return Vector2.ZERO
-	return world.direction_to(RoomGrid.cell_center(cell + Vector2i(step)))
+	var half: float = RoomGrid.TILE * 0.5
+	var to := Vector2(
+		(cell.x + step.x) * RoomGrid.TILE + half,
+		(cell.y + step.y) * RoomGrid.TILE + half,
+	)
+	return world.direction_to(to)
 
 
 ## Heading for an enemy at `world` chasing `chase_to`: straight at it within
@@ -101,15 +111,16 @@ func direction_at(world: Vector2) -> Vector2:
 ## Inside the box with no route (walled off) it waits: zero. It used to head
 ## straight in and pile up against the wall (Stage 4 playtest bug).
 func heading(world: Vector2, chase_to: Vector2, direct_cells: int) -> Vector2:
-	var cell: Vector2i = RoomGrid.world_to_cell(world)
-	if not _grid.in_bounds(cell):
+	var cell := Vector2i(floori(world.x / RoomGrid.TILE), floori(world.y / RoomGrid.TILE))
+	if cell.x < 0 or cell.y < 0 or cell.x >= _width or cell.y >= _grid.height:
 		return Vector2.ZERO
-	var d: int = _distance[cell.y * _width + cell.x]
+	var index: int = cell.y * _width + cell.x
+	var d: int = _distance[index]
 	if d == UNREACHABLE:
 		return Vector2.ZERO if box.has_point(cell) else world.direction_to(chase_to)
 	if d <= direct_cells:
 		return world.direction_to(chase_to)
-	return direction_at(world)
+	return _direction_in(world, cell, index)
 
 
 ## Walking distance in pixels from `world` to the target, or INF where the
@@ -147,6 +158,7 @@ func _search(start: int) -> void:
 	var costs: PackedByteArray = _grid.field_costs(not air)
 	_pending_cell.clear()
 	_pending_dist.clear()
+	var pending: int = 0
 	var w: int = _width
 	var x0: int = box.position.x
 	var x1: int = box.end.x - 1
@@ -158,13 +170,14 @@ func _search(start: int) -> void:
 	var tail: int = 1
 	while true:
 		var index: int = -1
-		if not _pending_dist.is_empty():
+		if pending > 0:
 			var p: int = _nearest_pending()
 			if head >= tail or _pending_dist[p] < dist[queue[head]]:
 				index = _pending_cell[p]
 				var stale: bool = _pending_dist[p] != dist[index]
 				_pending_cell.remove_at(p)
 				_pending_dist.remove_at(p)
+				pending -= 1
 				if stale:
 					continue
 		if index < 0:
@@ -186,6 +199,7 @@ func _search(start: int) -> void:
 				else:
 					_pending_cell.append(n)
 					_pending_dist.append(here + cost)
+					pending += 1
 		if x < x1:
 			var n: int = index + 1
 			var cost: int = costs[n]
@@ -197,6 +211,7 @@ func _search(start: int) -> void:
 				else:
 					_pending_cell.append(n)
 					_pending_dist.append(here + cost)
+					pending += 1
 		if y > y0:
 			var n: int = index - w
 			var cost: int = costs[n]
@@ -208,6 +223,7 @@ func _search(start: int) -> void:
 				else:
 					_pending_cell.append(n)
 					_pending_dist.append(here + cost)
+					pending += 1
 		if y < y1:
 			var n: int = index + w
 			var cost: int = costs[n]
@@ -219,6 +235,7 @@ func _search(start: int) -> void:
 				else:
 					_pending_cell.append(n)
 					_pending_dist.append(here + cost)
+					pending += 1
 	_distance = dist
 	_queue = queue
 
@@ -232,25 +249,33 @@ func _nearest_pending() -> int:
 
 
 func _best_step(cell: Vector2i) -> Vector2:
-	var best: int = distance(cell)
+	var w: int = _width
+	var h: int = _grid.height
+	var best: int = _distance[cell.y * w + cell.x]
 	if best == UNREACHABLE or best == 0:
 		return Vector2.ZERO
+	# Hot after every rebuild (once per occupied cell): bounds and lookups
+	# inline, as distance() and blocks() calls cost more than the work.
+	var mask: PackedByteArray = _grid.block_mask(not air)
 	var best_step := Vector2i.ZERO
 	for step: Vector2i in ORTHOGONALS:
-		var d: int = distance(cell + step)
+		var nx: int = cell.x + step.x
+		var ny: int = cell.y + step.y
+		if nx < 0 or ny < 0 or nx >= w or ny >= h:
+			continue
+		var d: int = _distance[ny * w + nx]
 		if d < best:
 			best = d
 			best_step = step
 	for step: Vector2i in DIAGONALS:
-		var d: int = distance(cell + step)
-		if d < best and _can_cut(cell, step):
+		var nx: int = cell.x + step.x
+		var ny: int = cell.y + step.y
+		if nx < 0 or ny < 0 or nx >= w or ny >= h:
+			continue
+		var d: int = _distance[ny * w + nx]
+		# A diagonal only past two open sides (no cutting a wall corner);
+		# both are on the grid, as the diagonal cell is.
+		if d < best and mask[cell.y * w + nx] == 0 and mask[ny * w + cell.x] == 0:
 			best = d
 			best_step = step
 	return Vector2(best_step)
-
-
-func _can_cut(cell: Vector2i, step: Vector2i) -> bool:
-	return (
-		not _grid.blocks(cell + Vector2i(step.x, 0), not air)
-		and not _grid.blocks(cell + Vector2i(0, step.y), not air)
-	)

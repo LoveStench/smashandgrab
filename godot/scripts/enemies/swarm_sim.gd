@@ -116,6 +116,13 @@ var _recoil := PackedFloat32Array() ## Bite recoil time left.
 var _neighbours := PackedInt32Array()
 var _crowd := PackedByteArray() ## Overlapping neighbours, from the last separation run.
 var _tick: int = 0
+## The grid's cell tables, held for one step() only (the grid does not change
+## during a step): read inline, as a call per enemy costs more than the work.
+var _clear_ground := PackedByteArray()
+var _clear_air := PackedByteArray()
+var _doors := PackedByteArray()
+var _grid_w: int = 0
+var _grid_h: int = 0
 
 
 func _init(def: EnemyDef, max_enemies: int, area: Vector2) -> void:
@@ -290,6 +297,7 @@ func step(
 ) -> float:
 	reindex()
 	_tick += 1
+	_hold_grid(grid)
 	var dealt: float = 0.0
 	_spread_wakes(delta, grid)
 	var wake_radius: float = maxf(agro_radius, noise_radius)
@@ -324,7 +332,32 @@ func step(
 		dealt += _attack_one(i, def, dt, pos.distance_squared_to(player_pos) <= reach * reach, grid)
 	_remove_dead()
 	reindex()
+	_release_grid()
 	return dealt
+
+
+func _hold_grid(grid: RoomGrid) -> void:
+	_clear_ground = grid.clear_mask(true)
+	_clear_air = grid.clear_mask(false)
+	_doors = grid.door_costs()
+	_grid_w = grid.width
+	_grid_h = grid.height
+
+
+## Lets go of the tables, so a later change to the grid does not copy them.
+func _release_grid() -> void:
+	_clear_ground = PackedByteArray()
+	_clear_air = PackedByteArray()
+	_doors = PackedByteArray()
+
+
+## Row-major index of the cell under `at`, or -1 off the grid.
+func _cell_index(at: Vector2) -> int:
+	var x: int = floori(at.x / RoomGrid.TILE)
+	var y: int = floori(at.y / RoomGrid.TILE)
+	if x < 0 or y < 0 or x >= _grid_w or y >= _grid_h:
+		return -1
+	return y * _grid_w + x
 
 
 func _wake(i: int) -> void:
@@ -421,7 +454,7 @@ func _move_one(
 		heading = _field_heading(i, pos, field, player_pos, half_rate)
 	var knock: Vector2 = _knock[i]
 	var walker: bool = _air[i] == 0
-	pos = GridMover.move(grid, pos, (heading * speed + knock) * delta + push, def.radius, walker)
+	pos = _walk(grid, pos, (heading * speed + knock) * delta + push, def.radius, walker)
 	if knock != Vector2.ZERO:
 		_knock[i] = knock * maxf(0.0, 1.0 - KNOCKBACK_DECAY * delta) if knock.length_squared() > 1.0 else Vector2.ZERO
 	if flash[i] > 0.0:
@@ -434,6 +467,16 @@ func _move_one(
 	elif heading != Vector2.ZERO:
 		facings[i] = heading.angle()
 	return pos
+
+
+## GridMover.move with its fast path inline: a small move from a cell whose
+## neighbours are all open needs no wall checks.
+func _walk(grid: RoomGrid, pos: Vector2, motion: Vector2, radius: float, walker: bool) -> Vector2:
+	if radius + maxf(absf(motion.x), absf(motion.y)) < GridMover.FAST_PATH_LIMIT:
+		var k: int = _cell_index(pos)
+		if k >= 0 and (_clear_ground if walker else _clear_air)[k] == 1:
+			return pos + motion
+	return GridMover.move(grid, pos, motion, radius, walker)
 
 
 ## Enemy i's flow-field heading: fresh near the player, on its odd ticks,
@@ -518,8 +561,9 @@ func _attack_one(i: int, def: EnemyDef, delta: float, in_reach: bool, grid: Room
 		var ahead: Vector2 = positions[i] + Vector2.from_angle(facings[i]) * (
 			def.radius + BASH_PROBE
 		)
-		var cell: Vector2i = RoomGrid.world_to_cell(ahead)
-		if grid.door_cost(cell) > 0:
+		var k: int = _cell_index(ahead)
+		if k >= 0 and _doors[k] > 0:
+			var cell := Vector2i(k % _grid_w, k / _grid_w)
 			_attack_timer[i] = def.attack_cooldown
 			bash_cells.append(cell)
 			bash_damage.append(def.contact_damage * def.bulkhead_bash)
