@@ -57,6 +57,9 @@ func test_bulkhead_view_opening_animates_back_to_open() -> void:
 func test_bulkhead_view_battered_below_half_hp() -> void:
 	_view.sync(_doors, -1, 0.016)
 	_toggle()
+	# The first sync after a change starts the animation at 0; the next one
+	# lets the door finish shutting.
+	_view.sync(_doors, -1, 0.016)
 	_view.sync(_doors, -1, 1.0)
 	_doors.damage(0, 60.0)
 	_view.sync(_doors, -1, 0.016)
