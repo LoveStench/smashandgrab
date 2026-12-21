@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 ## Project
-Working title TBD: a single-player 2D extraction game. Launch at a ruined capital ship (space hulk) through a ~20 second DoDonPachi-style bullet-hell entry, smash into the hull, then fight a swarm in a top-down twin-stick raid, hoover up loot automatically and set off an emergency life pod before the oxygen runs out, then sort what fits the pod and stash. Smash and grab: everything is quick. Killing fast builds threat; the higher the threat, the better the loot and the more enemies come. Setting off the pod locks threat and angers a horde that never stops.
+Working title TBD: a single-player 2D extraction game. Fire out of a launch cannon and ram straight through the hull of a ruined capital ship (space hulk) in a few seconds of spectacle, then fight a swarm in a top-down twin-stick raid, hoover up loot automatically and set off an emergency life pod before the oxygen runs out, then sort what fits the pod and stash. Smash and grab: everything is quick. Killing fast builds threat; the higher the threat, the better the loot and the more enemies come. Setting off the pod locks threat and angers a horde that never stops.
 
 Design doc: `docs/DESIGN.md` is the one source of truth. Before starting a feature, read the sections it touches, plus §1 (pillars) and §10 (technology and hard-to-change decisions). If a request conflicts with it, ask before building. When a design decision changes, update that file (and its changelog) in the same task. Tags: [DECIDED], [PROPOSED], [OPEN]. Do not build on an [OPEN] item without asking.
 
@@ -14,7 +14,6 @@ Companion docs: `docs/build-order.md` (stages and exit criteria), `docs/art-bibl
 - **Swarm budget:** target 300 active enemies at 60fps (confirm in the first perf spike).
 - **Loot budget:** loot bursts, magnet pulls and containers are capped (ground loot capped, bits and stackables merge); budget set in the loot perf probe.
 - **Gore budget:** kill gore (particles and decals) is capped and pooled, drawn beneath enemy fire and loot; budget set in the swarm perf probe.
-- **Bullet budget (entry):** bullets are pooled and drawn in bulk, not one node each; capped at 1,500 (`data/entry.json`), budget in the entry perf probe.
 
 ## Project structure
 - `godot/`: the Godot project (`scenes/`, `scripts/`, `assets/`, `resources/`, `autoloads/`), grouped by feature (`entry/`, `raid/`, `enemies/`, `loot/`, `ui/`, `levels/`).
@@ -105,4 +104,4 @@ A pre-commit hook (`.githooks/pre-commit`) runs GDScript Formatter on staged `.g
 - After finishing, summarise what changed, which files were touched, and the tests added.
 
 ## Status
-Design draft 48. Stages 0 to 7b merged and tagged (`stage-00` to `stage-07b`). Open from 7b: doors (DESIGN §12). Handover `docs/NEXT.md`; plans in `docs/plans/`. Keep this section to a few lines; milestone history goes in `docs/changelog.md`.
+Design draft 50. Stages 0 to 7b merged and tagged (`stage-00` to `stage-07b`). Doors (Draft 49) on `stage/07c-doors` and the ram launch (Draft 50, bullet hell cut) on `stage/07d-ram-entry` wait for playtests. Handover `docs/NEXT.md`; plans in `docs/plans/`. Keep this section to a few lines; milestone history goes in `docs/changelog.md`.

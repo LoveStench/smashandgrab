@@ -1,5 +1,31 @@
 # This is what you need to do next
 
+Written 2026-12-21. **Stage 7d: the ram launch (Draft 50), on `stage/07d-ram-entry`, cut from `main` (`stage-07b`).** The bullet hell is cut: the cannon fires and the drop ship rams the hulk in about 3 s, then the dock landing. Raid buffs now drop from nests and elites. Rollback point: `main` / tag `stage-07b` (nothing else on this branch). Doors (Draft 49) are separate, on `stage/07c-doors`.
+
+## Stage 7d: please test
+
+Play from the mothership as usual (F5). Test results: see the summary at the end of this task (and the run below).
+
+**What to look at**
+1. **The launch.** Fire the cannon: flash, the flight with your target hulk growing ahead, PREPARE FOR INSERTION as the ship goes white-hot, the hull plating rushing up, then the impact (a frozen frame, a white flash, the breach, sparks and shards, a heavy shake). Does it sell the ram? Is 3.7 s right?
+2. **Buffs in the raid.** Kill a nest: a diamond pops out, hangs, then flies to you; the HUD shows "DMG +10%" and the BUFFS line. Elites (Good Luck! hulks only) drop one a quarter of the time.
+
+**My calls, easy to change**
+- Beat timings, shake and debris: `godot/data/entry.json` (flash 0.12, flight 1.4, overdrive 0.7, rush 0.35, impact 0.55 with a 0.07 freeze; shake 3 / 6 / 16 px; 90 sparks, 18 shards).
+- Drops: `godot/data/raid.json` (`buff_nest_chance` 1.0, `buff_elite_chance` 0.25, power-up hang 0.35 s, flight 360 px/s).
+- A health buff heals what it adds; an oxygen buff enlarges the tank once (a replaced one keeps the air it gave).
+
+**Your calls (DESIGN §12)**
+- Launch music: the entry track now plays about 3 s before the raid track cuts in on the impact. Keep it as a sting, start the raid track at the launch, or find a short sting.
+- Elites only come on Good Luck! hulks, so elsewhere nests are almost the only buff source.
+- Parked: some control during the launch, as an interactive loading screen.
+
+**Perf (needs your call).** The event-hulk raid probe now reads 6.55 ms sim p95 against its 6.0 budget (main: 5.64). With the drops turned off it reads 5.68, so the cost is not the drop code: buffs picked up during the probe make the bot fire faster and kill more, so each tick does more. The same load was already possible with entry buffs, the probe just never carried any. Options in the summary. `ground_loot_perf_test` also misses by about 2% on `main`, so that one was already there.
+
+**Stage 8:** the decisions doc ("Stage 8 progression decisions") has your answers to Questions 1-3 and my push-back; Questions 4-8 are still open there (Question 4 now has option E; Question 7 is rewritten for the Spacers' run-start buffs).
+
+## Earlier: Stage 7b
+
 Written 2026-12-14. **Stage 7b (tiles, blends, props) signed off by the owner ("looks great") and merged to `main`, tagged `stage-07b`.** Built on `stage/07b-render` (cut from `stage/07b-tiles`, the state before the renderer). Design: Draft 48. Still open: doors (DESIGN §12).
 
 ## Stage 7b: please test

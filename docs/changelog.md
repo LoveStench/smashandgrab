@@ -2,6 +2,10 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
+## Stage 7d: the ram launch (2026-12-21; `stage/07d-ram-entry`, Draft 50; waiting on the playtest)
+- The bullet hell is cut (owner: no design goal beyond "a shmup first is cool"). The entry is a ~3.1 s code-drawn launch (EntrySequence, EntryBackdrop, EntryOverlay, EntryDebris; `data/entry.json`): flash, a chase-view flight with the cannon's picture of the target hulk growing ahead, an overdrive with PREPARE FOR INSERTION, the hull plating rushing up, and the impact (hit-stop, white flash, breach with glowing cracks, sparks and shards, a 16 px shake). The dock landing follows: about 3.7 s from the cannon to play. No input, pause or skip.
+- Removed: the shmup's runner, foes, waves, bullets, power-ups and panels, the skip (`entries_finished` in the save), GO IN NOW, the entry input actions, eight shmup cues and the enemy bullet art, and the entry perf probes.
+- Raid buffs now drop in the raid (BuffDrops, RaidPowerUps, BuffPickups; `data/raid.json`): a destroyed nest always, an elite at 25%. The power-up hangs, flies to you and is taken; stats change at once. New cues `entry_overdrive` and `power_up_drop` (placeholder audio).
 ## Stage 7b: tiles, blends and props (2026-12-14; `stage/07b-render`, Drafts 46-48; signed off and merged 2026-12-14)
 - Real tiles: ansimuz's Warped Top-Down Tech Lab (CC0) recoloured per biome by `tools/gen_tile_recolours.gd` (`data/tile_recolour.json`) and laid out as a 32 px atlas (HulkTiles): front-facing wall faces, wall tops with trim, three floors. Preview and picks: `docs/plans/stage-07b-in-situ.html`.
 - HulkTilePainter paints the raid on one TileMapLayer; each biome fades into its neighbour over about a room (BiomeBlend, `tile_blend.gdshader` alternatives); Flesh growth (`tools/gen_flesh_growth.gd`, placeholder) on a layer above.
