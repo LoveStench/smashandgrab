@@ -368,7 +368,7 @@ func _process(delta: float) -> void:
 	profiler.lap("view_shots_lasso")
 	_howler_view.sync(swarm, delta)
 	profiler.lap("view_howler")
-	_bulkhead_view.sync(bulkheads, _bulkhead_in_reach())
+	_bulkhead_view.sync(bulkheads, _bulkhead_in_reach(), delta)
 	_bit_door_view.sync(bit_doors, _bit_door_in_reach())
 	_vending_view.sync(loot.haul.bits, _vending_in_reach())
 	_pod_view.sync(run.pods, raid_def.pod_radius, _pod_in_reach(), delta)

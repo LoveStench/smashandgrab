@@ -55,5 +55,8 @@ The launch cannon (a keyhole onto a field of space; hover readout; hold 2 s to l
 ## 7b. Tile sets, blends and props
 Real tile sets for Industrial, Science and Flesh picked by the owner from permissively licensed options (one wall style, never mixed; animation optional), blended borders reaching about a room, and biome props that act as crates with their own loot pools (DESIGN §8, Drafts 43-44).
 
+## 7c. Doors
+In-house front-facing bulkheads for both wall directions, animated open and shut, battered and broken (DESIGN §8, Draft 49). Exit: doors read in every biome and both directions in a playtest; tests for the frame logic and the sheet.
+
 ## 8. NPCs, unlocks, polish
 NPC comms, unlock trees, crafting, blueprints and the component pool (after crafting is designed), market, hand-built level, story, credits and Licences screens.
