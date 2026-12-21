@@ -15,6 +15,8 @@ const HALO_RADIUS := 13.0
 var buffs: RunBuffs
 var drops: BuffDrops
 var pickups: RaidPowerUps
+## False: kills never drop power-ups (the perf probes).
+var dropping: bool = true
 var _clock: float = 0.0
 
 
@@ -29,7 +31,7 @@ func setup(raid_def: RaidDef, run_buffs: RunBuffs, seed_value: int) -> void:
 
 ## A kill of `enemy` at `at`: true if it dropped a power-up.
 func on_kill(enemy: EnemyDef, at: Vector2) -> bool:
-	if not pickups.add(at, drops.roll(enemy)):
+	if not dropping or not pickups.add(at, drops.roll(enemy)):
 		return false
 	CueBus.play(&"power_up_drop", at)
 	return true

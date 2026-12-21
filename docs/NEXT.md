@@ -20,7 +20,7 @@ Play from the mothership as usual (F5). Test results: see the summary at the end
 - Elites only come on Good Luck! hulks, so elsewhere nests are almost the only buff source.
 - Parked: some control during the launch, as an interactive loading screen.
 
-**Perf (needs your call).** The event-hulk raid probe now reads 6.55 ms sim p95 against its 6.0 budget (main: 5.64). With the drops turned off it reads 5.68, so the cost is not the drop code: buffs picked up during the probe make the bot fire faster and kill more, so each tick does more. The same load was already possible with entry buffs, the probe just never carried any. Options in the summary. `ground_loot_perf_test` also misses by about 2% on `main`, so that one was already there.
+**Perf.** The raid probes now run with buff drops off so they keep measuring a fixed player, and a new probe runs the event hulk with fire rate, damage and speed buffs each at 3 stacks: 6.12 ms sim p95, no worse than unbuffed (5.64-6.21 across runs). Open: the event hulk, the Good Luck! horde and ground loot all sit on the 6.0 ms sim budget (failing about half their runs, on `main` too). I suggest a short sim optimisation pass to win back about 10% before Stage 8 adds more per-frame work.
 
 **Stage 8:** the decisions doc ("Stage 8 progression decisions") has your answers to Questions 1-3 and my push-back; Questions 4-8 are still open there (Question 4 now has option E; Question 7 is rewritten for the Spacers' run-start buffs).
 

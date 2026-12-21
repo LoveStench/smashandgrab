@@ -151,6 +151,9 @@ var bit_doors: BitDoors
 ## by the run kit. buff_pickups holds the power-ups on their way to you.
 var buffs: RunBuffs
 var buff_pickups: BuffPickups
+## Off in the raid perf probes, which hold the player's load fixed (a
+## dropped buff makes the bot fire faster and kill more mid-probe).
+var drop_buffs: bool = true
 var sim_usec: int = 0
 var frame_sim_usec: int = 0
 ## The time of each physics tick in the last frame (the frame probes judge per tick).
@@ -527,12 +530,13 @@ func _setup_buffs() -> void:
 	add_child(buff_pickups)
 	move_child(buff_pickups, _loot_layer.get_index() + 1)
 	buff_pickups.setup(raid_def, buffs, rng_seed)
+	buff_pickups.dropping = drop_buffs
 	buff_pickups.taken.connect(_on_buff_taken)
-	_refresh_buffs()
+	refresh_buffs()
 
 
 func _on_buff_taken(id: String, _result: RunBuffs.Added) -> void:
-	_refresh_buffs()
+	refresh_buffs()
 	var def: BuffDef = buffs.buff_def(id)
 	_hud.show_message("%s %s" % [def.short, def.bonus_text(1)], 1.2)
 
@@ -540,7 +544,7 @@ func _on_buff_taken(id: String, _result: RunBuffs.Added) -> void:
 ## Sets every buffed stat from the buffs held (D3: each lasts the raid). A
 ## health buff heals what it adds; an oxygen buff enlarges the tank once (a
 ## replaced one keeps the air it gave).
-func _refresh_buffs() -> void:
+func refresh_buffs() -> void:
 	projectiles.damage_scale = 1.0 + buffs.total("damage")
 	player.armament.fire_rate_scale = 1.0 + buffs.total("fire_rate")
 	player.state.speed_scale = 1.0 + buffs.total("move_speed")

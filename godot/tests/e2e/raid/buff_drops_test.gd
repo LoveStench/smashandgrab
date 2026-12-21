@@ -94,6 +94,14 @@ func test_buff_drops_nest_power_up_flies_to_you_and_is_taken() -> void:
 	assert_str(_level.hud().buffs_text()).starts_with("BUFFS  ")
 
 
+func test_buff_drops_switched_off_nest_drops_nothing() -> void:
+	await _start()
+	_level.buff_pickups.dropping = false
+	await _kill("nest")
+	assert_int(_level.buff_pickups.pickups.count()).is_equal(0)
+	assert_array(_cues).not_contains([&"power_up_drop"])
+
+
 func test_buff_drops_swarm_kill_drops_nothing() -> void:
 	await _start()
 	await _kill("swarmer")
