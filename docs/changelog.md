@@ -2,6 +2,15 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
+## Stage 10: loadout and mods (2026-12-22; `stage/10-loadout-mods`, Draft 58; not yet playtested)
+- LOADOUT is a picture of your character (BodyPanel) with two GunPanels and a list of what fits (FitPanel), by click, keys or drag. LoadoutPlace and LoadoutEdit hold the rules, FitText the words. The gear panel and the choosers are gone, and the tabs lost their numbers.
+- 27 weapon mods (`data/mods/`, ModDef): 12 metal, 6 flesh, 9 signature. WeaponMods works them into one copy of the gun at launch, so they cost nothing per frame beyond what they do. ModRules fits, moves and strips them; ModKills pays for kills.
+- Dual wielding: a gun carries a second in its off hand (`PodSlot.off_hand`); Armament takes turns at 1.28x the rate.
+- Mabel's tree has four more nodes: feed, utility and signature slots, then dual wielding. The bench and stash have a Mods filter, loot has a `mod` type, and the item frame has a cog shape.
+- The save is version 4: start a new game. The run log gained `mods`. F9 has ALL MODS.
+- Five placeholder cues: `mod_fit`, `gun_pair`, `crit_shot`, `motherlode`, `kickback`.
+- New tests and a perf probe (`mods_perf_test`) are written but were not run, at the owner's request.
+
 ## Stage 9: weapons and gear (2026-12-22; `stage/09-weapons-gear`, Drafts 53-57; merged and signed off 2026-12-22)
 - Twenty-three new guns in nine niches (`data/weapons/`), on a small engine: shot traits in ProjectileSim (bounce, home, cut through, splinter, stick, pin), GunStrikes (cones, beams, arcs, tethers), LobSim, PuddleSim, GadgetSim (mines and turrets) and SwarmStatus (burning, plague, slow, nails). GunRig drives them; GunView and GunFx draw them.
 - Flesh guns feed on kills through three stages (FedMeter); their blueprints drop only with the Doctor's `bio_flesh_guns`.

@@ -68,3 +68,6 @@ Built in one go on one branch (owner), to `docs/plans/stage-08-build.html` (appr
 
 ## 9. Weapons and gear
 Built in one go (Draft 53, owner's answers on `docs/plans/stage-09-weapons.html`): twenty-three new guns in nine niches, flesh guns that feed, four pieces of gear and six implants with random buffs, gear on LOADOUT and the bench, and the Doctor's flesh and implant unlocks. Exit: a playtest where each niche plays differently and gear changes a run; every gun fires, hurts and sounds in a test; the new-guns perf probe is within budget. Not in it: mods and dual wielding, which need their own design pass. Later stages: the market, the hand-built level, story, the credits screen, polish.
+
+## 10. Loadout and mods
+Built in one go (Draft 58, owner's answers on `docs/plans/stage-10-plan.html`): the character screen on LOADOUT, 27 weapon mods in four slots, and dual wielding matching pairs. Exit: a playtest where fitting a mod is quick and changes how a gun feels, and pairs feel worth Mabel's last upgrade; the full test run and perf probes pass (not run when built). Not in it: found guns with mods already on, and signature mods for the other guns.
