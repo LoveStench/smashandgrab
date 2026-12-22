@@ -137,10 +137,22 @@ func set_haul(bits: int, value: int) -> void:
 
 
 ## Stims and grenades carried (Q and G), and the dashes ready if the player
-## has more than one.
-func set_kit(stims: int, grenades: int, dashes: int = 1, max_dashes: int = 1) -> void:
+## has more than one. FULL marks a supply you cannot pick more of up.
+func set_kit(
+	stims: int,
+	grenades: int,
+	dashes: int = 1,
+	max_dashes: int = 1,
+	stims_full: bool = false,
+	grenades_full: bool = false,
+) -> void:
 	_kit.visible = true
-	_kit.text = "STIM %d   GRENADE %d" % [stims, grenades]
+	_kit.text = "STIM %d%s   GRENADE %d%s" % [
+		stims,
+		" FULL" if stims_full else "",
+		grenades,
+		" FULL" if grenades_full else "",
+	]
 	if max_dashes > 1:
 		_kit.text += "   DASH %d/%d" % [dashes, max_dashes]
 

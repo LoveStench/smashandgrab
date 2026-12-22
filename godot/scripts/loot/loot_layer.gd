@@ -11,6 +11,7 @@ var _grain_view: BitGrainView
 ## Microseconds the last sync() spent drawing bit pixels (perf probes).
 var grain_view_usec: int = 0
 var _hud: Node
+var _full_tags: FullTags
 
 
 func setup(raid_loot: RaidLoot, hud: Node) -> void:
@@ -24,6 +25,9 @@ func setup(raid_loot: RaidLoot, hud: Node) -> void:
 	_view.name = "Ground"
 	add_child(_view)
 	_view.setup(raid_loot.ground.capacity)
+	_full_tags = FullTags.new()
+	_full_tags.name = "FullTags"
+	add_child(_full_tags)
 
 
 func view() -> GroundLootView:
@@ -51,11 +55,12 @@ func emit_cues() -> void:
 	loot.clear_events()
 
 
-func sync(delta: float) -> void:
+func sync(delta: float, player_pos: Vector2 = Vector2.INF) -> void:
 	var grain_start: int = Time.get_ticks_usec()
 	_grain_view.sync(loot.ground.grains)
 	grain_view_usec = Time.get_ticks_usec() - grain_start
 	_view.sync(loot.ground, delta)
+	_full_tags.sync(loot.ground, player_pos)
 	_hud.set_haul(loot.haul.bits, loot.haul.item_value(loot.catalog))
 
 

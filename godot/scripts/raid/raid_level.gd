@@ -438,7 +438,7 @@ func _process(delta: float) -> void:
 	_step_gore(delta)
 	profiler.lap("view_gore")
 	var loot_start: int = Time.get_ticks_usec()
-	_loot_layer.sync(delta)
+	_loot_layer.sync(delta, player.position)
 	loot_view_usec = Time.get_ticks_usec() - loot_start
 	view_usec = Time.get_ticks_usec() - start
 	frame_sim_usec = _sim_accum_usec
@@ -1361,6 +1361,8 @@ func _update_hud() -> void:
 		consumables.grenades,
 		player.state.dashes,
 		player.state.max_dashes,
+		consumables.stims >= consumables.max_stims,
+		consumables.grenades >= consumables.max_grenades,
 	)
 	_hud.set_threat(run.threat)
 	_point_to_pod()

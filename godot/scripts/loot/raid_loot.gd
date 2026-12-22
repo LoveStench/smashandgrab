@@ -163,10 +163,10 @@ func _refuse_when_full() -> void:
 	if now == _full:
 		return
 	_full = now
-	ground.refused.clear()
+	var ids := PackedStringArray()
 	for kind: String in now:
-		for id: String in _kit_ids[kind]:
-			ground.refused[id] = true
+		ids.append_array(_kit_ids[kind])
+	ground.set_refused(ids)
 
 
 ## Buys one `item_id` for `price` bits (a vending machine): applied at once

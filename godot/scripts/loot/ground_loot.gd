@@ -31,6 +31,8 @@ var item_ids := PackedStringArray()
 var counts := PackedInt32Array()
 var tiers := PackedByteArray()
 var icons := PackedInt32Array()
+## ItemLook.Shape per piece.
+var shapes := PackedByteArray()
 var ages := PackedFloat32Array()
 var pulled := PackedByteArray()
 ## 1 where a piece changed since the view last drew it (the view clears it).
@@ -75,6 +77,7 @@ func _init(catalog: ItemCatalog, rules: LootRulesDef, rng_seed: int) -> void:
 	counts.resize(capacity)
 	tiers.resize(capacity)
 	icons.resize(capacity)
+	shapes.resize(capacity)
 	ages.resize(capacity)
 	pulled.resize(capacity)
 	dirty.resize(capacity)
@@ -238,7 +241,8 @@ func _set_piece(i: int, at: Vector2, item_id: String, amount: int) -> void:
 	item_ids[i] = item_id
 	counts[i] = amount
 	tiers[i] = def.tier if def != null else 0
-	icons[i] = LootIcons.frame(def.icon if def != null else BITS)
+	icons[i] = ItemLook.icon_frame(def, _catalog) if def != null else LootIcons.frame(BITS)
+	shapes[i] = ItemLook.shape(def) if def != null else ItemLook.Shape.PART
 	ages[i] = 0.0
 	pulled[i] = 0
 	dirty[i] = 1
@@ -342,6 +346,7 @@ func _swap(a: int, b: int) -> void:
 	var amount: int = counts[a]
 	var tier: int = tiers[a]
 	var icon: int = icons[a]
+	var shape: int = shapes[a]
 	var age: float = ages[a]
 	var pull: int = pulled[a]
 	var born: int = _born[a]
@@ -352,6 +357,7 @@ func _swap(a: int, b: int) -> void:
 	counts[b] = amount
 	tiers[b] = tier
 	icons[b] = icon
+	shapes[b] = shape
 	ages[b] = age
 	pulled[b] = pull
 	_born[b] = born
@@ -369,7 +375,19 @@ func _copy(from: int, to: int) -> void:
 	counts[to] = counts[from]
 	tiers[to] = tiers[from]
 	icons[to] = icons[from]
+	shapes[to] = shapes[from]
 	ages[to] = ages[from]
 	pulled[to] = pulled[from]
 	_born[to] = _born[from]
 	dirty[to] = 1
+
+
+## Changes which items the magnet leaves alone, and redraws the pieces it
+## changes for.
+func set_refused(ids: PackedStringArray) -> void:
+	for i: int in count:
+		if refused.has(item_ids[i]) != ids.has(item_ids[i]):
+			dirty[i] = 1
+	refused.clear()
+	for id: String in ids:
+		refused[id] = true

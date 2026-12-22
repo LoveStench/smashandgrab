@@ -13,6 +13,7 @@ const FILTERS := {
 	"Components": "component",
 	"Weapons": "weapon",
 	"Gear": "gear",
+	"Implants": "implant",
 	"Blueprints": "blueprint",
 	"Quest": "quest_story",
 }
@@ -24,7 +25,7 @@ var _filter: String = ""
 var _message_left: float = 0.0
 
 @onready var _head: Label = $Left/Head
-@onready var _filters: HBoxContainer = $Left/Filters
+@onready var _filters: Container = $Left/Filters
 @onready var _grid: PodGridView = $Left/Grid
 @onready var _rec_grid: PodGridView = $Right/Grid
 @onready var _worth: Label = $Right/Worth
@@ -50,7 +51,9 @@ func setup(owner_screen: MothershipScreen) -> void:
 	$Confirm/Panel/Box/Buttons/Yes.pressed.connect(confirm_yes)
 	$Confirm/Panel/Box/Buttons/No.pressed.connect(confirm_no)
 	for label: String in FILTERS:
-		(_filters.get_node(label) as Button).pressed.connect(set_filter.bind(FILTERS[label]))
+		var button := _filters.get_node(label) as Button
+		button.icon = ItemLook.badge(FILTERS[label])
+		button.pressed.connect(set_filter.bind(FILTERS[label]))
 	for button: Node in find_children("*", "Button", true, false):
 		(button as Button).focus_mode = Control.FOCUS_NONE
 	_confirm.visible = false
@@ -176,7 +179,7 @@ func _faded(shown: Array[PodSlot]) -> Dictionary[int, bool]:
 	if _filter.is_empty():
 		return faded
 	for found: PodSlot in shown:
-		if screen.catalog.item(found.item_id).kind != _filter:
+		if ItemLook.category(screen.catalog.item(found.item_id)) != _filter:
 			faded[found.uid] = true
 	return faded
 
@@ -222,7 +225,7 @@ func _describe(found: PodSlot) -> String:
 		def.name,
 		found.count,
 		def.rarity,
-		def.kind.replace("_", " "),
+		ItemLook.word(def),
 	]
 	head += "\n" + ItemText.flavour_line(def) + GearText.hover_line(found, screen.catalog)
 	if sort.is_quest(found):
