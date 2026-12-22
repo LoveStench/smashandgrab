@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage 8: last few questions</title>
+<meta name="claude:search" content="Second round of Stage 8 follow-ups: dual wielding, weapon switching, the Spacers' hulk readout, quest content size, the weapons pass, the power ceiling and where the build branch goes. Answer boxes save in the browser; Copy answers produces text to paste back to Claude.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: question sheet in the house style of the stage plans.
+   IDEA: second round of Stage 8 follow-ups, answered at the owner's pace.
+   COLOUR and TYPE: as the other plans. */
+:root{color-scheme:light dark;--bg:light-dark(#f2f1ec,#141519);--panel:light-dark(#ffffff,#1c1e24);--ink:light-dark(#17181c,#ebe7de);--mute:light-dark(#585a62,#a29e95);--line:light-dark(#d8d6ce,#30333c);--rec:light-dark(#08775d,#35d6a9);--ask:light-dark(#b3124f,#ff6b9a);--soft:light-dark(#e8e7e1,#22252c)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Saira Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(26px,3.2vw,36px);margin-bottom:14px}
+p{margin:0 0 12px;max-width:74ch}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}.wrap{max-width:900px;margin:0 auto}
+.hero{background:#101116;color:#ebe7de}
+.hero .lede{font-size:18px;max-width:72ch;color:#cfcac0;margin-top:12px}
+.intro{color:var(--mute);font-size:15px}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px);display:flex;gap:6px 18px;flex-wrap:wrap;align-items:center;font-size:15px}
+.nav a{color:var(--ink);text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}
+.nav a:hover,.nav a:focus-visible{border-color:var(--rec)}
+.nav .spacer{flex:1}
+.nav .count{color:var(--mute);font-size:14px}
+button{font:600 15px "IBM Plex Sans",system-ui,sans-serif;padding:8px 14px;border-radius:6px;border:1px solid var(--rec);background:var(--rec);color:var(--bg);cursor:pointer;min-height:40px}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+@media(max-width:700px){.nav{position:static}}
+.q{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin:0 0 14px}
+.q label{display:block;font-weight:600;margin-bottom:4px}
+.q .n{font:600 14px "IBM Plex Mono",monospace;color:var(--ask);margin-right:6px}
+.q .ctx{color:var(--mute);font-size:15px;margin:0 0 8px}
+.q .rec{font-size:15px;margin:0 0 10px;padding:6px 10px;border-left:3px solid var(--rec);background:var(--soft);border-radius:0 4px 4px 0}
+.q .rec b{color:var(--rec)}
+.q textarea{width:100%;min-height:76px;resize:vertical;font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px}
+.q textarea:focus{outline:2px solid var(--rec);outline-offset:1px}
+.q.done{border-left:4px solid var(--rec)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:6px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<header class="band hero"><div class="wrap">
+<p style="color:#a29e95;margin:0 0 8px;font-size:14px">Stage 8 planning · 2026-12-21 · round 2, after “Stage 8: what I still need to know”</p>
+<h1>Stage 8: last few questions</h1>
+<p class="lede">Your answers mostly fit together. These are the bits that don't add up yet, dual wielding above all. Each has my suggestion; write “yes” to take it, or your own answer. Answers save in this browser as you type. When you're done, press <b>Copy answers</b> and paste them back to me.</p>
+</div></header>
+
+<nav class="nav">
+<a href="#dual">Dual wielding</a><a href="#switch">Switching</a><a href="#readout">Hulk readout</a><a href="#quests">Quests</a><a href="#power">Power ceiling</a><a href="#build">The build</a>
+<span class="spacer"></span><span class="count" id="count"></span>
+<button type="button" class="ghost" id="clear">Clear</button>
+<button type="button" id="copy">Copy answers</button>
+</nav>
+
+<main>
+<section class="band" id="dual"><div class="wrap">
+<h2>Dual wielding</h2>
+<p class="intro">You swapped the third weapon slot for dual wielding. The catch: you set the trees at 1.25 times (with the free kit) and gear at +0.75 on top. Two guns firing at once roughly doubles damage, so a dual-wield unlock in a tree would take the trees alone to about 2 times before any gear.</p>
+<div id="q-dual"></div>
+</div></section>
+
+<section class="band" id="switch" style="background:var(--soft)"><div class="wrap">
+<h2>Weapon switching</h2>
+<p class="intro">Mouse wheel switching and an all-slots HUD go into Stage 8, as you asked.</p>
+<div id="q-switch"></div>
+</div></section>
+
+<section class="band" id="readout"><div class="wrap">
+<h2>The Spacers' hulk readout</h2>
+<p class="intro">You want the Spacers' tree to add information to the readout when you size up a hulk.</p>
+<div id="q-readout"></div>
+</div></section>
+
+<section class="band" id="quests" style="background:var(--soft)"><div class="wrap">
+<h2>Quests and the weapons pass</h2>
+<p class="intro">Every NPC gets a side line, then radiant quests. Gideon's line is the main story and may need the others' quests. You parked quest-locked blueprints until a proper weapons and gear pass.</p>
+<div id="q-quests"></div>
+</div></section>
+
+<section class="band" id="power"><div class="wrap">
+<h2>The power ceiling</h2>
+<div id="q-power"></div>
+</div></section>
+
+<section class="band" id="build" style="background:var(--soft)"><div class="wrap">
+<h2>Building it all at once</h2>
+<p class="intro">Fine by me, on one branch with a rollback point. CLAUDE.md asks for a plan before work this wide, and you agreed (8f) to approve the upgrade screen mockup first. So: Draft 51 in DESIGN.md, then one plan with the mockup, then code.</p>
+<div id="q-build"></div>
+</div></section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+// Each entry: [title, context, my suggestion]
+const QUESTIONS = {
+  dual: [
+    ["Which guns can you dual wield?",
+     "Two RPGs or two shotguns would be silly and hard to balance. Revolver and SMG are the one-handed ones today.",
+     "One-handed guns only (revolver, SMG). Later guns say in their data whether they are one-handed."],
+    ["What does it cost you?",
+     "Without a cost it doubles your damage and blows the 2x ceiling.",
+     "Each gun fires slower or spreads more, so the pair adds about +25-30% damage, not +100%."],
+    ["Which mouse button fires each gun?",
+     "Left click fires today; right click is melee.",
+     "Left click fires both, alternating shots. Melee stays on right click."],
+    ["Does a pair take one weapon slot or both?",
+     "If a pair uses both slots you have no backup gun; if it uses one, you still switch between two loadouts.",
+     "One slot: the pair sits in one “hand”, so you still have a second weapon."],
+    ["Which tree, and which stage?",
+     "If it's Mabel's big unlock, then in Stage 8 her tree is blueprint learning plus mod slots that do nothing until mods arrive in Stage 9.",
+     "Move dual wielding to Stage 9 with mods and the weapons pass. Stage 8 does switching and the HUD only."]
+  ],
+  switch: [
+    ["How should the wheel avoid over-switching?",
+     "You suggested blocking input for 0.5 s after a change. In a swarm, swapping and then swapping back in a hurry would leave you stuck for half a second.",
+     "The first wheel tick switches; more ticks are ignored until the wheel has been still for about 0.2 s. One scroll gesture means one switch, with no fixed lockout."]
+  ],
+  readout: [
+    ["What new information should the Spacers add?",
+     "The readout already shows name, biomes, size, difficulty, best loot and quest room. Hiding that from new players to sell it back would feel bad, so the tree should add new lines instead.",
+     "In tier order: enemy types aboard, elites aboard, number of buff nests, estimated loot value."]
+  ],
+  quests: [
+    ["How much quest content goes into Stage 8?",
+     "Each side line opens the next tier of that NPC's tree, so its length sets how many tiers there are.",
+     "3-4 quests per side line (Lee, the Doctor, Mabel), each opening a tree tier, written by me in each voice for you to rewrite. Radiant quests are generated from objective templates. Gideon's main story stays for a later stage, because it needs the hand-built hulk and more writing."],
+    ["Is the weapons and gear pass before Stage 9?",
+     "Mods (Stage 9) depend on how guns and gear progress, which you parked for a proper pass.",
+     "Yes: a design session (a questions sheet like this one), not code, before Stage 9 starts."]
+  ],
+  power: [
+    ["Does the 2x ceiling include buffs?",
+     "Run-start buffs and raid buffs are temporary and stack on top of trees and gear.",
+     "No: 2x is trees plus gear. Buffs sit on top, so Good Luck! is tuned for about 2x plus buffs."],
+    ["Is losing about 37% on death OK?",
+     "Going from 2x (fully kitted) down to 1.25x (trees plus free kit) loses about 37% of your power. That's close to the “roughly a third” you agreed to; this is the real number.",
+     "Yes, keep it."]
+  ],
+  build: [
+    ["Which branch does Stage 8 start from?",
+     "Stage 8 builds on 7d (raid buff drops, the Spacers' rewrite), which still waits for your playtest. Cutting from main would mean redoing that work.",
+     "Cut stage/08-progression from stage/07d-ram-entry. The rollback point is 7d as it stands."],
+    ["Can I work in a separate folder?",
+     "Your working folder is checked out on perf/raid-sim-headroom with uncommitted swarm and flow-field changes that aren't mine. I won't touch them.",
+     "Yes: a separate git worktree for Stage 8, so the perf work is left alone."],
+    ["Anything else?",
+     "Anything I've misread, or anything you want in the plan.",
+     "-"]
+  ]
+};
+const KEY = "smashandgrab-stage08-clarify-2";
+const saved = JSON.parse(localStorage.getItem(KEY) || "{}");
+let n = 0;
+const all = [];
+for (const [section, list] of Object.entries(QUESTIONS)) {
+  const host = document.getElementById("q-" + section);
+  for (const [title, ctx, rec] of list) {
+    n += 1;
+    const id = "q" + n;
+    const box = document.createElement("div");
+    box.className = "q";
+    box.innerHTML = `<label for="${id}"><span class="n">${n}.</span></label><p class="ctx"></p><p class="rec"><b>My suggestion:</b> </p><textarea id="${id}" placeholder="Your answer"></textarea>`;
+    box.querySelector("label").append(title);
+    box.querySelector(".ctx").textContent = ctx;
+    if (rec === "-") box.querySelector(".rec").remove();
+    else box.querySelector(".rec").append(rec);
+    const area = box.querySelector("textarea");
+    area.value = saved[id] || "";
+    const mark = () => box.classList.toggle("done", area.value.trim() !== "");
+    area.addEventListener("input", () => { saved[id] = area.value; localStorage.setItem(KEY, JSON.stringify(saved)); mark(); count(); });
+    mark();
+    host.append(box);
+    all.push({ n, title, rec, area });
+  }
+}
+function count() {
+  const done = all.filter(q => q.area.value.trim() !== "").length;
+  document.getElementById("count").textContent = `${done} of ${all.length} answered`;
+}
+count();
+function toast(text) {
+  const t = document.getElementById("toast");
+  t.textContent = text; t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 1800);
+}
+document.getElementById("copy").addEventListener("click", async () => {
+  const lines = ["Stage 8 clarifications, round 2", ""];
+  for (const q of all) {
+    lines.push(`${q.n}. ${q.title}`);
+    if (q.rec !== "-") lines.push(`   (suggested: ${q.rec})`);
+    lines.push(q.area.value.trim() || "(no answer)");
+    lines.push("");
+  }
+  const text = lines.join("\n");
+  try { await navigator.clipboard.writeText(text); toast("Answers copied"); }
+  catch { prompt("Copy these answers:", text); }
+});
+document.getElementById("clear").addEventListener("click", () => {
+  if (!confirm("Clear every answer?")) return;
+  for (const q of all) { q.area.value = ""; q.area.dispatchEvent(new Event("input")); }
+});
+</script>
+</body>
+</html>

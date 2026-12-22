@@ -36,6 +36,43 @@ These are synthesised in-house with scripts in `tools/` so they stay consistent 
 | sfx_smg_shot | SMG shot | Each SMG shot (`smg_shot`), at the muzzle | 0.07 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Light, high, rattly; 20 per second must blur into a buzz without fatigue, clearly thinner than the rifle. -11 dB, 4 voices, 30 ms gap |
 | sfx_shotgun_shot | Shotgun shot | Each shotgun blast (`shotgun_shot`) | 0.5 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Wide, chunky boom with a broad noise burst; about 1.6 per second, punchier and wider than the revolver but shorter tail. -2 dB, 2 voices, 100 ms gap |
 | sfx_rpg_shot | RPG shot | Each RPG rocket fired (`rpg_shot`) | 0.45 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | A deep thump into a hissing whoosh as the rocket leaves. Four play 0.1 s apart per volley, so the thump must stay short and the four must read as a burst. -4 dB, 4 voices, 50 ms gap |
+| sfx_minigun_shot | Minigun shot | Each Minigun shot (`minigun_shot`) | 0.05 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | -12 dB, 4 voices, 30 ms gap; many a second, so it must not tire |
+| sfx_nailgun_shot | Nailgun shot | Each Nailgun shot (`nailgun_shot`) | 0.09 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | -8 dB, 3 voices, 50 ms gap; many a second, so it must not tire |
+| sfx_flamethrower_shot | Flamethrower shot | Each Flamethrower shot (`flamethrower_shot`) | 0.22 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | -15 dB, 3 voices, 90 ms gap |
+| sfx_sawn_off_shot | Sawn off shot | Each Sawn-off shot (`sawn_off_shot`) | 0.60 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | -1 dB, 2 voices, 100 ms gap |
+| sfx_rail_lance_shot | Rail lance shot | Each Rail lance shot (`rail_lance_shot`) | 0.70 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | -2 dB, 2 voices, 100 ms gap |
+| sfx_saw_launcher_shot | Saw launcher shot | Each Saw launcher shot (`saw_launcher_shot`) | 0.35 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | -6 dB, 2 voices, 100 ms gap |
+| sfx_harpoon_cannon_shot | Harpoon cannon shot | Each Harpoon cannon shot (`harpoon_cannon_shot`) | 0.40 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | -3 dB, 2 voices, 100 ms gap |
+| sfx_hand_cannon_shot | Hand cannon shot | Each Hand cannon shot (`hand_cannon_shot`) | 0.50 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | -3 dB, 2 voices, 100 ms gap |
+| sfx_grenade_launcher_shot | Grenade launcher shot | Each Bouncing grenade launcher shot (`grenade_launcher_shot`) | 0.20 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | -6 dB, 3 voices, 80 ms gap |
+| sfx_cluster_mortar_shot | Cluster mortar shot | Each Cluster mortar shot (`cluster_mortar_shot`) | 0.45 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | -4 dB, 2 voices, 100 ms gap |
+| sfx_mine_layer_shot | Mine layer shot | Each Mine layer shot (`mine_layer_shot`) | 0.12 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | -9 dB, 2 voices, 100 ms gap |
+| sfx_drop_turret_shot | Drop turret shot | Each Drop turret shot (`drop_turret_shot`) | 0.25 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | -7 dB, 2 voices, 100 ms gap |
+| sfx_tar_gun_shot | Tar gun shot | Each Tar gun shot (`tar_gun_shot`) | 0.24 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | -8 dB, 3 voices, 80 ms gap |
+| sfx_arc_gun_shot | Arc gun shot | Each Arc gun shot (`arc_gun_shot`) | 0.14 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | -9 dB, 3 voices, 50 ms gap |
+| sfx_plague_darts_shot | Plague darts shot | Each Plague darts shot (`plague_darts_shot`) | 0.12 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | -9 dB, 3 voices, 80 ms gap |
+| sfx_prospector_shot | Prospector shot | Each Prospector shot (`prospector_shot`) | 0.14 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | -8 dB, 3 voices, 50 ms gap |
+| sfx_siren_gun_shot | Siren gun shot | Each Siren gun shot (`siren_gun_shot`) | 0.24 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | -7 dB, 2 voices, 100 ms gap |
+| sfx_maw_shot | Maw shot | Each Maw shot (`maw_shot`) | 0.22 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | -6 dB, 3 voices, 80 ms gap |
+| sfx_spine_thrower_shot | Spine thrower shot | Each Spine thrower shot (`spine_thrower_shot`) | 0.09 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | -11 dB, 4 voices, 40 ms gap; many a second, so it must not tire |
+| sfx_bile_gland_shot | Bile gland shot | Each Bile gland shot (`bile_gland_shot`) | 0.26 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | -8 dB, 3 voices, 80 ms gap |
+| sfx_brood_sac_shot | Brood sac shot | Each Brood sac shot (`brood_sac_shot`) | 0.20 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | -7 dB, 3 voices, 80 ms gap |
+| sfx_optic_nerve_shot | Optic nerve shot | Each Optic nerve shot (`optic_nerve_shot`) | 0.16 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | -16 dB, 2 voices, 120 ms gap |
+| sfx_heartstring_shot | Heartstring shot | Each Heartstring shot (`heartstring_shot`) | 0.22 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | -15 dB, 2 voices, 160 ms gap |
+| sfx_small_blast | Small blast | A mine, shell, grub or turret bursting (`small_blast`) | 0.40 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | -6 dB, 4 voices, 50 ms gap |
+| sfx_minigun_spin | Minigun spin | The Minigun starts to wind up (`minigun_spin`) | 0.90 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | -10 dB, 1 voices, 400 ms gap |
+| sfx_rail_charge | Rail charge | The Rail lance starts to charge (`rail_charge`) | 1.10 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | -9 dB, 1 voices, 300 ms gap |
+| sfx_nail_pin | Nail pin | A nailed creature hits the wall (`nail_pin`) | 0.10 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | -9 dB, 3 voices, 50 ms gap; many a second, so it must not tire |
+| sfx_bolt_stick | Bolt stick | A harpoon sticks in a big creature (`bolt_stick`) | 0.16 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | -6 dB, 2 voices, 100 ms gap |
+| sfx_mine_set | Mine set | A mine lands (`mine_set`) | 0.11 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | -12 dB, 2 voices, 100 ms gap |
+| sfx_turret_set | Turret set | A turret lands and unfolds (`turret_set`) | 0.20 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | -8 dB, 2 voices, 100 ms gap |
+| sfx_turret_fire | Turret fire | Each turret shot (`turret_fire`) | 0.05 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | -15 dB, 3 voices, 50 ms gap; many a second, so it must not tire |
+| sfx_puddle_splat | Puddle splat | Tar or bile lands (`puddle_splat`) | 0.30 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | -11 dB, 3 voices, 80 ms gap |
+| sfx_plague_jump | Plague jump | Plague passes to another creature (`plague_jump`) | 0.14 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | -13 dB, 2 voices, 120 ms gap |
+| sfx_gun_fed | Gun fed | A flesh gun grows a stage (`gun_fed`) | 0.44 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | -6 dB, 1 voices, 300 ms gap |
+| sfx_adrenal_rush | Adrenal rush | The Adrenal gland kicks in after a dash (`adrenal_rush`) | 0.22 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | -12 dB, 1 voices, 400 ms gap |
+| sfx_static_shock | Static shock | The Static nerve shocks what bit you (`static_shock`) | 0.25 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | -6 dB, 2 voices, 200 ms gap |
+| sfx_spare_heart | Spare heart | The Spare heart gets you up again (`spare_heart`) | 0.84 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | -1 dB, 1 voices, 500 ms gap |
 | sfx_weapon_swap | Weapon swap | Picking the other weapon with 1 or 2 (`weapon_swap`); also the dev key F4 | 0.11 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Click and clack of a gun being shouldered; heard often, so short and dry. -8 dB, 1 voice, 100 ms gap |
 | sfx_revolver_shot | Last Resort shot | Each Last Resort shot (`revolver_shot`) | 0.6 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Big, heavy boom with a sharp crack on top and a long low tail; about 1.6 per second, so each one should feel like an event. -3 dB, 2 voices, 100 ms gap |
 | sfx_melee_swing | Melee swing | Every melee swing (`melee_swing`) | 0.18 s, one-shot | WAV 16-bit mono 44.1 kHz | placeholder | Whoosh; varies with the melee weapon later |

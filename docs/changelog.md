@@ -2,7 +2,16 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
-## Stage 8: progression (2026-12-22; `stage/08-progression`, Drafts 51-52; merged 2026-12-22, playtest pending)
+## Stage 9: weapons and gear (2026-12-22; `stage/09-weapons-gear`, Draft 53; playtest pending)
+- Twenty-three new guns in nine niches (`data/weapons/`), on a small engine: shot traits in ProjectileSim (bounce, home, cut through, splinter, stick, pin), GunStrikes (cones, beams, arcs, tethers), LobSim, PuddleSim, GadgetSim (mines and turrets) and SwarmStatus (burning, plague, slow, nails). GunRig drives them; GunView and GunFx draw them.
+- Flesh guns feed on kills through three stages (FedMeter); their blueprints drop only with the Doctor's `bio_flesh_guns`.
+- Gear: four pieces and six implants in four rarities, one main effect and two random buffs per copy (`scripts/gear/`, `data/gear.json`), worn on LOADOUT, lost on death. Doctor nodes `bio_implant_3` and `bio_implant_4`.
+- Loot tables name groups (guns, gear and their blueprints), so a new gun or piece of gear drops without editing each table. The bench has filters and pictures.
+- The save is version 3: start a new game. The run log gained `gear`. F9 has ALL GEAR.
+- Thirty-seven new cues, all placeholders: a shot cue per gun, plus `small_blast`, `minigun_spin`, `rail_charge`, `nail_pin`, `bolt_stick`, `mine_set`, `turret_set`, `turret_fire`, `puddle_splat`, `plague_jump`, `gun_fed`, `adrenal_rush`, `static_shock` and `spare_heart`.
+- Not built: weapon mods (no design yet) and dual wielding (waits for mods).
+
+## Stage 8: progression (2026-12-22; `stage/08-progression`, Drafts 51-52; merged and signed off 2026-12-22)
 - Three straight-line trees on COMMS cards (`data/trees/`): Chief Engineer Lee (pod 16 to 30, run-start buff slots, cheaper rerolls, hulk readout), the Good Doctor (health, dash, magnet, oxygen, stims, a second dash charge) and Mabel Brasswell (the bench, a better freebie kit). `Upgrades` turns owned nodes into numbers; `UpgradeRules` buys them.
 - The bench: learn a blueprint, then craft at the full recipe with one click (`BenchRules`).
 - Twelve side quests (`data/side_quests/`), each opening a tier, then seeded radiant quests (`data/radiant/`). One `QuestTracker` counts kills, extracts and bring-backs against each objective's filters.
