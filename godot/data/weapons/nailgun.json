@@ -13,5 +13,6 @@
 	"noise": 480,
 	"shot_art": "nail",
 	"pin_seconds": 2.2,
-	"fire_cue": "nailgun_shot"
+	"fire_cue": "nailgun_shot",
+	"one_handed": true
 }

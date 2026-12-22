@@ -15,6 +15,8 @@ const CRAFTING_SCHEMA := {
 
 var items: Dictionary[String, ItemDef] = { }
 var tables: Dictionary[String, LootTableDef] = { }
+## Weapon mods by id, the same as their item's (Draft 58).
+var mods: Dictionary[String, ModDef] = { }
 ## Gear's shared numbers and buff pool (gear.json).
 var gear := GearRules.new()
 var min_components: int = 2
@@ -22,6 +24,7 @@ var max_components: int = 4
 ## Guns the freebie kit hands out (mothership.json), which need not drop.
 var issued := PackedStringArray()
 var _root: String = ""
+var _guns: Dictionary[String, WeaponDef] = { }
 
 
 ## Loads everything under `root` (no validation; the lint and GameData
@@ -32,6 +35,9 @@ static func load_from(root: String, errors: PackedStringArray) -> ItemCatalog:
 	for path: String in _json_in(root.path_join("items")):
 		var def := ItemDef.from_dict(GameData.read_json(path, errors))
 		catalog.items[def.id] = def
+	for path: String in _json_in(root.path_join("mods")):
+		var mod_def := ModDef.from_dict(GameData.read_json(path, errors))
+		catalog.mods[mod_def.id] = mod_def
 	for path: String in _json_in(root.path_join("loot")):
 		var table := LootTableDef.from_dict(GameData.read_json(path, errors))
 		table.expand_groups(catalog.items, catalog._freebie_gun(errors))
@@ -64,6 +70,20 @@ func item(item_id: String) -> ItemDef:
 	return items.get(item_id)
 
 
+## The mod on the item `mod_id`; null if it is not one.
+func mod(mod_id: String) -> ModDef:
+	return mods.get(mod_id)
+
+
+## A weapon as its file has it, for looking at (kept, so never change it).
+func gun(weapon_id: String) -> WeaponDef:
+	if weapon_id.is_empty():
+		return null
+	if not _guns.has(weapon_id):
+		_guns[weapon_id] = GameData.weapon(weapon_id)
+	return _guns[weapon_id]
+
+
 ## The best rarity any item has (story items have none).
 func best_tier() -> int:
 	var best: int = 0
@@ -89,7 +109,7 @@ func check() -> PackedStringArray:
 			var target: ItemDef = item(def.unlocks)
 			if target == null or not target.is_craftable_kind() or target.blueprint != def.id:
 				problems.append(
-					"%s: unlocks '%s', which is not a gun or gear naming this blueprint"
+					"%s: unlocks '%s', which is not a gun, gear or mod naming this blueprint"
 					% [where, def.unlocks]
 				)
 			elif target.tier != def.tier:
@@ -98,6 +118,9 @@ func check() -> PackedStringArray:
 				)
 		elif def.kind == "component" and not dropped.has(def.id):
 			problems.append("%s: component is in no loot table" % where)
+	for mod_id: String in mods:
+		if item(mod_id) == null or item(mod_id).kind != "mod":
+			problems.append("mods/%s.json: no mod item of that id" % mod_id)
 	return problems
 
 
@@ -130,6 +153,8 @@ func _check_craftable(
 	var gun_file: String = _root.path_join("weapons").path_join("%s.json" % def.weapon)
 	if def.kind == "weapon" and not FileAccess.file_exists(gun_file):
 		problems.append("%s: weapon '%s' has no weapons file" % [where, def.weapon])
+	if def.kind == "mod" and not mods.has(def.id):
+		problems.append("%s: no mods/%s.json says what it does" % [where, def.id])
 	if def.is_found_only():
 		if not dropped.has(def.id) and not issued.has(def.id):
 			problems.append("%s: no blueprint or recipe, and in no loot table" % where)

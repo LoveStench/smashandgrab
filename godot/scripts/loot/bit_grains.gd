@@ -196,6 +196,16 @@ func _scan_magnet(player_pos: Vector2, magnet_sq: float) -> void:
 		j += MAGNET_STAGGER
 
 
+## Sets every resting pixel within `reach` of `at` flying to the player.
+func pull_near(at: Vector2, reach: float) -> void:
+	for j: int in range(moving, count):
+		if positions[j].distance_squared_to(at) <= reach * reach:
+			_swap(j, moving)
+			pulled[moving] = 1
+			_velocities[moving] = Vector2.ZERO
+			moving += 1
+
+
 func _come_to_rest(i: int) -> void:
 	moving -= 1
 	_swap(i, moving)

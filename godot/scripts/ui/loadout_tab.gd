@@ -1,79 +1,214 @@
 class_name LoadoutTab
 extends Control
-## The LOADOUT tab (Stage 5 step 5, Draft 32): the YOUR GEAR / FREEBIE KIT
-## switch, the two weapons (Draft 40; click one for the chooser, D2; the
-## second may stay empty) and the quartermaster: +/- per supply with prices and the
-## total, paid at launch. With the freebie kit the quartermaster is locked
-## and shows the kit. Equipping swaps guns with the stash and autosaves.
-## The gear worn sits under the guns (Draft 53, GearPanel) and uses the same
-## chooser. LAUNCH goes to the LAUNCH tab (D3). Rules: Loadout, Quartermaster, Armory,
-## Wardrobe.
+## The LOADOUT tab (Draft 58): your character with a box over each part, your
+## two guns with their mods, and what fits whichever box is picked. Click a box
+## then a row, or drag; both swap with the stash and autosave. Along the bottom,
+## the quartermaster's stims and grenades (paid at launch) and LAUNCH, which goes
+## to the LAUNCH tab. The freebie kit takes none of your things. Rules:
+## Loadout, Quartermaster, LoadoutEdit.
 
 const SUPPLIES: Array[Quartermaster.Supply] = [
 	Quartermaster.Supply.STIM,
 	Quartermaster.Supply.GRENADE,
 ]
-const MESSAGE_SECONDS := 2.4
-const NO_PLACE := -1
-## The chooser scrolls past this height.
-const LIST_HEIGHT := 288.0
-const ROW_HEIGHT := 46.0
+const MESSAGE_SECONDS := 2.8
+const RISK := "Everything here is lost on death"
+const FREE := "Free, and nothing can be added. Extract and the guns are yours"
 
 var screen: MothershipScreen
-## The guns listed in the open chooser: the one in this slot, the other
-## slot's, the stash's, then null for "leave empty" (second slot only).
+## The place picked, or null; and what could go there instead.
+var selected: LoadoutPlace
 var choices: Array[PodSlot] = []
-var choice_focus: int = 0
-## The weapon slot the chooser fills.
-var choosing: int = 0
-## The gear place the chooser fills, or NO_PLACE while it lists guns.
-var choosing_place: int = NO_PLACE
+## The row the keys are on.
+var focus_row: int = 0
 var _message_left: float = 0.0
 
-@onready var _your_gear: Button = $Left/Kit/YourGear
-@onready var _freebie: Button = $Left/Kit/Freebie
-@onready var _guns: Array[Button] = [$Left/First, $Left/Second]
-@onready var _notes: Array[Label] = [$Left/FirstNote, $Left/SecondNote]
-@onready var gear_panel: GearPanel = $Left/Gear
-@onready var _qm_head: Label = $Right/Head
-@onready var _rows: Array[Control] = [$Right/Box/Rows/Stims, $Right/Box/Rows/Grenades]
-@onready var _total: Label = $Right/Box/Rows/Total/Cost
-@onready var _note: Label = $Right/Note
-@onready var _message: Label = $Right/Message
-@onready var _chooser: Control = $Chooser
-@onready var _chooser_title: Label = $Chooser/Panel/Box/Title
-@onready var _chooser_scroll: ScrollContainer = $Chooser/Panel/Box/Scroll
-@onready var _chooser_hint: Label = $Chooser/Panel/Box/Hint
-@onready var _chooser_list: VBoxContainer = $Chooser/Panel/Box/Scroll/List
+@onready var _your_gear: Button = $Kit/YourGear
+@onready var _freebie: Button = $Kit/Freebie
+@onready var _message: Label = $Message
+@onready var body: BodyPanel = $Body
+@onready var guns: Array[GunPanel] = [$First, $Second]
+@onready var fits: FitPanel = $Fits
+@onready var _rows: Array[Control] = [$Supplies/Stims, $Supplies/Grenades]
+@onready var _total: Label = $Supplies/Cost
+@onready var _refund: Label = $Supplies/Refund
 
 
 func setup(owner_screen: MothershipScreen) -> void:
 	screen = owner_screen
 	_your_gear.pressed.connect(set_freebie.bind(false))
 	_freebie.pressed.connect(set_freebie.bind(true))
-	for slot: int in _guns.size():
-		_guns[slot].pressed.connect(open_chooser.bind(slot))
-	$Right/Launch.pressed.connect(screen.show_tab.bind(MothershipScreen.Tab.LAUNCH))
-	$Chooser/Panel/Box/Back.pressed.connect(close_chooser)
+	$Launch.pressed.connect(screen.show_tab.bind(MothershipScreen.Tab.LAUNCH))
 	for k: int in SUPPLIES.size():
 		_rows[k].get_node("Minus").pressed.connect(sell.bind(SUPPLIES[k]))
 		_rows[k].get_node("Plus").pressed.connect(buy.bind(SUPPLIES[k]))
-	gear_panel.setup(screen)
-	gear_panel.place_pressed.connect(open_gear_chooser)
+		var icon: String = ["stim", "grenade"][k]
+		(_rows[k].get_node("Icon") as TextureRect).texture = GunLooks.picture(
+			screen.catalog.item(icon)
+		)
+	body.setup(self)
+	for k: int in guns.size():
+		guns[k].setup(self, k)
+	fits.setup(self)
 	for button: Node in find_children("*", "Button", true, false):
 		(button as Button).focus_mode = Control.FOCUS_NONE
-	_chooser.visible = false
 
 
 func _process(delta: float) -> void:
 	if _message_left > 0.0:
 		_message_left -= delta
 		if _message_left <= 0.0:
-			_message.text = ""
+			_rest_message()
 
 
+## Nothing here covers the screen, so the tab keys always work.
 func is_modal_open() -> bool:
-	return _chooser.visible
+	return false
+
+
+## Listens to one of the boxes.
+func watch(cell: LoadoutCell) -> void:
+	cell.pressed.connect(
+		func() -> void:
+			pick(cell.place),
+	)
+	cell.mouse_entered.connect(
+		func() -> void:
+			describe(cell.place),
+	)
+	cell.mouse_exited.connect(_rest_message)
+
+
+func is_selected(place: LoadoutPlace) -> bool:
+	return selected != null and selected.same_as(place)
+
+
+func why_shut(place: LoadoutPlace) -> String:
+	return LoadoutEdit.why_shut(screen.profile, place, screen.catalog, screen.upgrades)
+
+
+## Picks a box and lists what fits it; the same box again puts it down.
+func pick(place: LoadoutPlace) -> void:
+	if is_selected(place):
+		screen.play(&"ui_select")
+		clear_selection()
+		return
+	var why: String = why_shut(place)
+	if screen.loadout.freebie and place.kind in [LoadoutPlace.Kind.MOD, LoadoutPlace.Kind.OFF_HAND]:
+		why = "The freebie guns come as they are"
+	if not why.is_empty():
+		say(why)
+		screen.play(&"kit_deny")
+		return
+	# A copy: a mod box changes hand when the pair's other gun is shown.
+	selected = place.copy()
+	focus_row = 0
+	screen.play(&"ui_select")
+	refresh()
+
+
+func clear_selection() -> void:
+	selected = null
+	refresh()
+
+
+## Picks row `index` of the list: what is on comes off, anything else goes on.
+func choose(index: int) -> void:
+	if selected == null or index < 0 or index >= fits.rows().size():
+		return
+	var worn: PodSlot = LoadoutEdit.held(screen.profile, selected)
+	if worn != null and index == 0:
+		take_off(selected)
+		return
+	put_on(selected, choices[index - (1 if worn != null else 0)])
+
+
+func put_on(place: LoadoutPlace, thing: PodSlot) -> void:
+	var name: String = screen.item_name(thing.item_id)
+	if not LoadoutEdit.put(screen.profile, place, thing.uid, screen.catalog):
+		say("No room in the stash for what it replaces")
+		screen.play(&"kit_deny")
+		return
+	say("%s fitted" % name if place.kind == LoadoutPlace.Kind.MOD else "%s on" % name)
+	_done(place)
+
+
+func take_off(place: LoadoutPlace) -> void:
+	if not LoadoutEdit.take_off(screen.profile, place):
+		say("The stash is full")
+		screen.play(&"kit_deny")
+		return
+	_done(place)
+
+
+## After any change: your own things are what you launch with, if there is a gun.
+func _done(place: LoadoutPlace) -> void:
+	var cues: Dictionary[int, StringName] = {
+		LoadoutPlace.Kind.MOD: &"mod_fit",
+		LoadoutPlace.Kind.OFF_HAND: &"gun_pair",
+	}
+	screen.play(cues.get(place.kind, &"equip"))
+	screen.loadout.set_freebie(screen.profile.guns[0] == null)
+	if selected != null and not why_shut(selected).is_empty():
+		selected = null
+	screen.changed(true)
+
+
+## What a drag from `cell` carries ({} for nothing).
+func drag_from(cell: LoadoutCell) -> Dictionary:
+	if cell.choice != null and cell.choice != LoadoutEdit.held(screen.profile, cell.place):
+		return { "thing": cell.choice }
+	if screen.loadout.freebie and cell.place.kind != LoadoutPlace.Kind.GEAR:
+		return { }
+	if LoadoutEdit.held(screen.profile, cell.place) == null or not why_shut(cell.place).is_empty():
+		return { }
+	return { "from": cell.place.copy() }
+
+
+## `cell` is null for the list, where dropping takes a thing off.
+func can_drop(cell: LoadoutCell, data: Variant) -> bool:
+	if not data is Dictionary:
+		return false
+	if cell == null or cell.choice != null:
+		return data.has("from")
+	if not why_shut(cell.place).is_empty():
+		return false
+	if data.has("from"):
+		return LoadoutEdit.can_move(screen.profile, data["from"], cell.place, screen.catalog)
+	return (
+		data.has("thing")
+		and LoadoutEdit.accepts(screen.profile, cell.place, data["thing"], screen.catalog)
+	)
+
+
+func drop(cell: LoadoutCell, data: Dictionary) -> void:
+	if cell == null or cell.choice != null:
+		take_off(data["from"])
+	elif data.has("thing"):
+		put_on(cell.place, data["thing"])
+	elif LoadoutEdit.move(screen.profile, data["from"], cell.place, screen.catalog):
+		_done(cell.place)
+
+
+## While something is dragged, the boxes it can go in light up.
+func _notification(what: int) -> void:
+	if screen == null or not is_node_ready():
+		return
+	if what == NOTIFICATION_DRAG_BEGIN:
+		var data: Variant = get_viewport().gui_get_drag_data()
+		for cell: LoadoutCell in cells():
+			cell.modulate = Color(1.5, 1.5, 1.5) if can_drop(cell, data) else Color(1, 1, 1, 0.4)
+	elif what == NOTIFICATION_DRAG_END:
+		for cell: LoadoutCell in cells():
+			cell.modulate = Color.WHITE
+		refresh()
+
+
+func cells() -> Array[LoadoutCell]:
+	var all: Array[LoadoutCell] = body.cells().duplicate()
+	for panel: GunPanel in guns:
+		all.append_array(panel.cells())
+	return all
 
 
 ## Switches the kit. YOUR GEAR needs a gun of your own.
@@ -85,7 +220,7 @@ func set_freebie(on: bool) -> void:
 		return
 	screen.loadout.set_freebie(on)
 	screen.play(&"ui_select")
-	refresh()
+	clear_selection()
 
 
 func buy(kind: Quartermaster.Supply) -> void:
@@ -99,10 +234,7 @@ func buy(kind: Quartermaster.Supply) -> void:
 
 
 func sell(kind: Quartermaster.Supply) -> void:
-	if screen.loadout.cart.sell(kind):
-		screen.play(&"ui_select")
-	else:
-		screen.play(&"kit_deny")
+	screen.play(&"ui_select" if screen.loadout.cart.sell(kind) else &"kit_deny")
 	refresh()
 
 
@@ -114,301 +246,113 @@ func _refusal(cart: Quartermaster, kind: Quartermaster.Supply) -> String:
 	return "That's as many as you can carry"
 
 
-## Opens the gun list for weapon `slot` (0 or 1).
-func open_chooser(slot: int = 0) -> void:
-	choices = _choices_for(slot)
-	if choices.is_empty():
-		say(
-			(
-				"No guns yet: extract with the freebie SMG to keep it"
-				if screen.profile.guns[0] == null
-				else "No other guns: find or craft one"
-			)
-		)
-		screen.play(&"kit_deny")
-		return
-	choosing = slot
-	choosing_place = NO_PLACE
-	_show_chooser("The gun you swap out goes back to the stash.")
-
-
-## Opens the gear list for worn `place` (GearRules).
-func open_gear_chooser(place: int) -> void:
-	if place >= gear_panel.open_places():
-		screen.play(&"kit_deny")
-		return
-	choices = Wardrobe.choices(screen.profile, place, screen.catalog)
-	if screen.profile.gear[place] != null:
-		choices.push_front(screen.profile.gear[place])
-		choices.append(null)
-	if choices.is_empty():
-		say("No %s in the stash: find or craft one" % GearRules.slot_of(place))
-		screen.play(&"kit_deny")
-		return
-	choosing_place = place
-	_show_chooser("What you take off goes back to the stash. No two implants of one kind.")
-
-
-func _show_chooser(hint: String) -> void:
-	choice_focus = 0
-	screen.play(&"ui_select")
-	_chooser_hint.text = hint + " Up/Down and Enter pick, Esc goes back."
-	_chooser.visible = true
-	_fill_chooser()
-	_chooser_scroll.scroll_vertical = 0
-
-
-func _choices_for(slot: int) -> Array[PodSlot]:
-	var guns: Array[PodSlot] = screen.profile.guns
-	var found: Array[PodSlot] = []
-	if guns[slot] != null:
-		found.append(guns[slot])
-		if guns[1 - slot] != null:
-			found.append(guns[1 - slot])
-	found.append_array(Armory.guns_in(screen.profile.stash, screen.catalog))
-	if slot == 1 and guns[1] != null:
-		found.append(null)
-	return found
-
-
-func close_chooser() -> void:
-	_chooser.visible = false
-
-
-## Picks choice `index`: a gun is equipped (swapped with the one it replaces),
-## the one already there just closes the list, and "leave empty" sends the
-## second gun to the stash. Equipping switches the kit to YOUR GEAR.
-func choose(index: int) -> void:
-	if index < 0 or index >= choices.size():
-		return
-	var picked: PodSlot = choices[index]
-	_chooser.visible = false
-	if choosing_place != NO_PLACE:
-		_choose_gear(picked)
-		return
-	if picked == null:
-		_leave_empty()
-		return
-	if picked == screen.profile.guns[choosing]:
-		screen.play(&"ui_select")
-		return
-	if not Armory.equip(screen.profile, choosing, picked.uid, screen.catalog):
-		screen.play(&"kit_deny")
-		return
-	screen.loadout.set_freebie(false)
-	screen.play(&"equip")
-	say("%s equipped as weapon %d" % [screen.item_name(picked.item_id), choosing + 1])
-	screen.changed(true)
-
-
-## Wears `picked`, or takes off what is worn there for null.
-func _choose_gear(picked: PodSlot) -> void:
-	var profile: Profile = screen.profile
-	if picked != null and picked == profile.gear[choosing_place]:
-		screen.play(&"ui_select")
-		return
-	if picked == null and not Wardrobe.take_off(profile, choosing_place):
-		say("The stash is full")
-		screen.play(&"kit_deny")
-		return
-	if picked != null and not Wardrobe.wear(profile, choosing_place, picked.uid, screen.catalog):
-		screen.play(&"kit_deny")
-		return
-	screen.play(&"equip")
-	if picked != null:
-		say("%s put on" % screen.item_name(picked.item_id))
-	screen.changed(true)
-
-
-func _leave_empty() -> void:
-	if not Armory.unequip(screen.profile, choosing):
-		say("The stash is full")
-		screen.play(&"kit_deny")
-		return
-	screen.play(&"equip")
-	say("Weapon %d left empty; its gun went to the stash" % (choosing + 1))
-	screen.changed(true)
-
-
 func say(text: String) -> void:
 	_message.text = text
+	_message.add_theme_color_override("font_color", MothershipScreen.INK)
 	_message_left = MESSAGE_SECONDS
-
-
-func gun_text(slot: int) -> String:
-	return _guns[slot].text
-
-
-func gun_note_text(slot: int) -> String:
-	return _notes[slot].text
 
 
 func message_text() -> String:
 	return _message.text
 
 
-func chooser_rows() -> Array[Button]:
-	var rows: Array[Button] = []
-	for child: Node in _chooser_list.get_children():
-		if child is Button and not child.is_queued_for_deletion():
-			rows.append(child as Button)
-	return rows
+## A line about the box under the mouse.
+func describe(place: LoadoutPlace) -> void:
+	var held: PodSlot = LoadoutEdit.held(screen.profile, place)
+	var why: String = why_shut(place)
+	if not why.is_empty():
+		say(why)
+	elif held == null:
+		say("%s: nothing yet. Click to see what fits" % _title_of(place).capitalize())
+	else:
+		var name: String = screen.catalog.item(held.item_id).name
+		say("%s: %s" % [name, _plain(FitText.about(held, null, screen.catalog))])
+
+
+static func _plain(text: String) -> String:
+	return text.replace("\n", "  ·  ")
+
+
+func _rest_message() -> void:
+	_message_left = 0.0
+	_message.text = FREE if screen.loadout.freebie else RISK
+	_message.add_theme_color_override("font_color", MothershipScreen.MUTE)
 
 
 func refresh() -> void:
 	var freebie: bool = screen.loadout.freebie
 	_your_gear.set_pressed_no_signal(not freebie)
 	_freebie.set_pressed_no_signal(freebie)
-	for slot: int in _guns.size():
-		_refresh_gun(slot, freebie)
-	gear_panel.refresh()
-	_refresh_quartermaster(freebie)
+	if _message_left <= 0.0:
+		_rest_message()
+	body.refresh()
+	for panel: GunPanel in guns:
+		panel.refresh()
+	_refresh_fits()
+	_refresh_supplies(freebie)
 
 
-func _refresh_gun(slot: int, freebie: bool) -> void:
-	var own: PodSlot = screen.profile.guns[slot]
-	var spare: int = Armory.guns_in(screen.profile.stash, screen.catalog).size()
-	var button: Button = _guns[slot]
-	var issued: PackedStringArray = screen.mothership_def.freebie_guns()
-	if freebie and slot < issued.size():
-		var gun: String = screen.item_name(issued[slot])
-		button.text = "%s  freebie" % gun
-		button.icon = GunLooks.picture(screen.catalog.item(issued[slot]))
-		set_edge(button, MothershipScreen.MUTE)
-		_notes[slot].text = "If you extract you keep the %s" % gun
+func _refresh_fits() -> void:
+	if selected == null:
+		choices = []
+		fits.show_totals()
 		return
-	if freebie or own == null:
-		button.text = "EMPTY"
-		button.icon = null
-		set_edge(button, MothershipScreen.MUTE)
-		_notes[slot].text = (
-			"The freebie kit has one weapon" if freebie else _spare_text(spare, "fill it")
-		)
-		return
-	var def: ItemDef = screen.catalog.item(own.item_id)
-	button.icon = GunLooks.picture(def)
-	button.text = "%s  %s" % [screen.item_name(own.item_id), def.rarity.to_upper()]
-	set_edge(button, screen.rarity_color(own.item_id))
-	_notes[slot].text = _spare_text(spare, "choose")
+	choices = LoadoutEdit.choices(screen.profile, selected, screen.catalog)
+	var worn: PodSlot = LoadoutEdit.held(screen.profile, selected)
+	var last: int = choices.size() - (0 if worn != null else 1)
+	focus_row = clampi(focus_row, 0, maxi(last, 0))
+	fits.show_choices(_title_of(selected), selected, worn, choices, focus_row)
 
 
-func _spare_text(spare: int, verb: String) -> String:
-	if spare == 0:
-		return "no other guns in the stash"
-	return "click to %s (%d gun%s in the stash)" % [verb, spare, "" if spare == 1 else "s"]
+func _title_of(place: LoadoutPlace) -> String:
+	match place.kind:
+		LoadoutPlace.Kind.GEAR:
+			return GearRules.place_name(place.index)
+		LoadoutPlace.Kind.GUN:
+			return "WEAPON %d" % (place.index + 1)
+		LoadoutPlace.Kind.OFF_HAND:
+			return "SECOND GUN"
+	var gun: PodSlot = LoadoutEdit.gun_of(screen.profile, place)
+	var item: ItemDef = screen.catalog.item(gun.item_id)
+	var flesh: bool = screen.catalog.gun(item.weapon).flesh
+	return "%s  ·  %s" % [ModDef.slot_name(place.slot, flesh), item.name.to_upper()]
 
 
-func _refresh_quartermaster(freebie: bool) -> void:
+func _refresh_supplies(freebie: bool) -> void:
 	var cart: Quartermaster = screen.loadout.cart
 	var def: MothershipDef = screen.mothership_def
-	_qm_head.text = "QUARTERMASTER" + ("  ·  locked: freebie kit" if freebie else "")
-	_qm_head.add_theme_color_override(
-		"font_color",
-		MothershipScreen.AMBER if freebie else MothershipScreen.MUTE,
-	)
 	var counts: Array[int] = [cart.stims, cart.grenades]
 	if freebie:
 		counts = [def.freebie_stims, def.freebie_grenades]
 	for k: int in SUPPLIES.size():
 		var row: Control = _rows[k]
 		(row.get_node("Count") as Label).text = str(counts[k])
-		var cost: int = cart.count(SUPPLIES[k]) * cart.price(SUPPLIES[k])
-		(row.get_node("Cost") as Label).text = "free" if freebie else "%d b" % cost
+		var price: String = "free" if freebie else "%d b" % cart.price(SUPPLIES[k])
+		(row.get_node("Cost") as Label).text = price
 		(row.get_node("Minus") as Button).disabled = freebie or cart.count(SUPPLIES[k]) == 0
 		(row.get_node("Plus") as Button).disabled = freebie or not cart.can_buy(SUPPLIES[k])
 	_total.text = "free" if freebie else "%d b" % cart.cost()
-	_note.text = (
-		(
-			"Free. Nothing can be added. Extract and the %s %s yours."
-			% [
-				" and ".join(Array(def.freebie_guns()).map(screen.item_name)),
-				"become" if def.second_issued else "becomes",
-			]
-		)
-		if freebie
-		else "Paid at launch; unused bought supplies refund at the buy price if you extract."
-	)
-
-
-static func set_edge(button: Button, color: Color) -> void:
-	for state: String in ["normal", "hover", "pressed", "hover_pressed"]:
-		var box := (button.get_theme_stylebox(state, "Button") as StyleBoxFlat).duplicate() as StyleBoxFlat
-		box.border_color = color
-		if state.contains("pressed"):
-			box.bg_color = Color("161a22")
-		button.add_theme_stylebox_override(state, box)
-	for name: String in [
-		"font_color",
-		"font_hover_color",
-		"font_pressed_color",
-		"font_hover_pressed_color",
-	]:
-		button.add_theme_color_override(name, MothershipScreen.INK)
-
-
-func _fill_chooser() -> void:
-	for child: Node in _chooser_list.get_children():
-		child.queue_free()
-	_chooser_title.text = "CHOOSE WEAPON %d" % (choosing + 1)
-	if choosing_place != NO_PLACE:
-		_chooser_title.text = "CHOOSE %s" % GearRules.place_name(choosing_place)
-	_chooser_scroll.custom_minimum_size.y = minf(choices.size() * ROW_HEIGHT, LIST_HEIGHT)
-	for k: int in choices.size():
-		var row := Button.new()
-		row.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		row.focus_mode = Control.FOCUS_NONE
-		row.custom_minimum_size.y = ROW_HEIGHT - 6.0
-		row.text = ("> " if k == choice_focus else "") + _choice_text(choices[k])
-		if choices[k] != null:
-			row.icon = GunLooks.picture(screen.catalog.item(choices[k].item_id))
-			row.add_theme_color_override("font_color", screen.rarity_color(choices[k].item_id))
-		row.pressed.connect(choose.bind(k))
-		_chooser_list.add_child(row)
-
-
-func _choice_text(gun: PodSlot) -> String:
-	if gun == null:
-		return "LEAVE EMPTY"
-	if choosing_place != NO_PLACE:
-		return _gear_text(gun)
-	var where: String = "in stash"
-	var at: int = screen.profile.guns.find(gun)
-	if at == choosing:
-		where = "equipped"
-	elif at >= 0:
-		where = "weapon %d, swaps over" % (at + 1)
-	var rarity: String = screen.catalog.item(gun.item_id).rarity.to_upper()
-	return "%s  %s  ·  %s" % [screen.item_name(gun.item_id), rarity, where]
-
-
-func _gear_text(piece: PodSlot) -> String:
-	return "%s  %s%s\n%s" % [
-		screen.item_name(piece.item_id),
-		screen.catalog.item(piece.item_id).rarity.to_upper(),
-		"  ·  worn" if piece == screen.profile.gear[choosing_place] else "",
-		GearText.plain(piece, screen.catalog),
-	]
-
-
-## Keeps the picked row in view.
-func _follow_focus() -> void:
-	_fill_chooser()
-	_chooser_scroll.scroll_vertical = int((choice_focus - 2) * ROW_HEIGHT)
+	_refund.text = "" if freebie else "unused are\nrefunded"
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not is_visible_in_tree() or not _chooser.visible:
+	if not is_visible_in_tree() or selected == null:
 		return
 	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
-		close_chooser()
+		screen.play(&"ui_select")
+		clear_selection()
 	elif event.is_action_pressed("ui_up"):
-		choice_focus = maxi(choice_focus - 1, 0)
-		_follow_focus()
+		_step_focus(-1)
 	elif event.is_action_pressed("ui_down"):
-		choice_focus = mini(choice_focus + 1, choices.size() - 1)
-		_follow_focus()
+		_step_focus(1)
 	elif event.is_action_pressed("ui_accept"):
-		choose(choice_focus)
+		choose(focus_row)
 	else:
 		return
 	get_viewport().set_input_as_handled()
+
+
+func _step_focus(step: int) -> void:
+	focus_row = clampi(focus_row + step, 0, maxi(fits.rows().size() - 1, 0))
+	_refresh_fits()
+	fits.follow(focus_row)

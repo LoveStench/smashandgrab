@@ -1,0 +1,15 @@
+{
+	"id": "scorcher_blueprint",
+	"name": "Scorcher blueprint",
+	"flavour": "Two corners of the page are missing. Burnt.",
+	"kind": "blueprint",
+	"rarity": "rare",
+	"stack": 1,
+	"recycle_bits": 15,
+	"uses": [
+		"unlock",
+		"recycle"
+	],
+	"icon": "blueprint",
+	"unlocks": "scorcher"
+}

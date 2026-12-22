@@ -1,0 +1,11 @@
+{
+	"id": "overload",
+	"slot": "signature",
+	"fits": "arc_gun",
+	"text": "The last creature the lightning reaches explodes",
+	"set": {
+		"bomblet_radius": 22,
+		"bomblet_damage": 5,
+		"blast_cue": "small_blast"
+	}
+}

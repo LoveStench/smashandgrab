@@ -1,0 +1,20 @@
+{
+	"id": "winch",
+	"name": "Winch",
+	"flavour": "Rated for one ton of screaming.",
+	"kind": "mod",
+	"rarity": "rare",
+	"stack": 1,
+	"recycle_bits": 35,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "winch",
+	"blueprint": "winch_blueprint",
+	"recipe": {
+		"scrap_plating": 4,
+		"servo_motor": 2,
+		"gyro_core": 1
+	}
+}

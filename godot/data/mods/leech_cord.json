@@ -1,0 +1,9 @@
+{
+	"id": "leech_cord",
+	"slot": "utility",
+	"fits": "flesh",
+	"text": "Every sixth kill gives back 1 health",
+	"set": {
+		"heal_every": 6
+	}
+}

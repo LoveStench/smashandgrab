@@ -1,0 +1,10 @@
+{
+	"id": "fifth_round",
+	"slot": "feed",
+	"fits": "metal",
+	"text": "Every fifth shot does double damage",
+	"set": {
+		"crit_every": 5,
+		"crit_scale": 2.0
+	}
+}

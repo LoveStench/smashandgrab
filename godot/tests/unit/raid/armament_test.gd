@@ -202,3 +202,51 @@ func test_armament_fire_rate_scale_shortens_the_volley_pause() -> void:
 	var arms: Armament = _volley_gun()
 	arms.fire_rate_scale = 2.0
 	assert_int(_shots_in(arms, 0.8)).is_equal(8)
+
+# --- Mods and pairs (Draft 58) ---
+
+
+func test_armament_pair_takes_turns_and_fires_faster() -> void:
+	var gun: WeaponDef = TestDefs.weapon({ "id": "main", "fire_rate": 10.0 })
+	var arms := Armament.new(gun)
+	arms.pair_rate = 1.28
+	arms.set_weapon(0, gun, TestDefs.weapon({ "id": "main", "fire_rate": 10.0 }))
+	arms.try_fire()
+	var first: int = arms.last_hand
+	arms.tick(1.0)
+	arms.try_fire()
+	assert_int(arms.last_hand).is_not_equal(first)
+	assert_int(_shots_in(arms, 10.0)).is_between(125, 130)
+
+
+func test_armament_every_fifth_shot_is_a_crit() -> void:
+	var arms := Armament.new(
+		TestDefs.weapon({ "damage": 10.0, "crit_every": 5, "crit_scale": 2.0 })
+	)
+	var damage: Array[float] = []
+	for k: int in 5:
+		damage.append(arms.try_fire().damage)
+		arms.tick(1.0)
+	assert_array(damage).is_equal([10.0, 10.0, 10.0, 10.0, 20.0])
+
+
+func test_armament_rush_speeds_up_on_kills_then_runs_out() -> void:
+	var gun: WeaponDef = TestDefs.weapon(
+		{ "id": "main", "rush_bonus": 0.1, "rush_max": 0.2, "rush_seconds": 1.0 }
+	)
+	var arms := Armament.new(gun)
+	for k: int in 5:
+		arms.on_kill(gun)
+	assert_float(arms._speed()).is_equal_approx(1.2, 0.001)
+	arms.tick(1.1)
+	assert_float(arms._speed()).is_equal_approx(1.0, 0.001)
+
+
+func test_armament_spin_keep_holds_the_spin_then_lets_go() -> void:
+	var arms := Armament.new(TestDefs.weapon({ "spin_seconds": 0.5, "spin_keep": 1.0 }))
+	arms.hold(1.0, true)
+	arms.hold(0.5, false)
+	assert_float(arms.spin).is_equal(1.0)
+	arms.hold(0.6, false)
+	arms.hold(0.6, false)
+	assert_float(arms.spin).is_equal(0.0)

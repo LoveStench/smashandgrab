@@ -1,0 +1,20 @@
+{
+	"id": "leech_cord",
+	"name": "Leech cord",
+	"flavour": "Plug in either end. Be sure which.",
+	"kind": "mod",
+	"rarity": "rare",
+	"stack": 1,
+	"recycle_bits": 35,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "leech_cord",
+	"blueprint": "leech_cord_blueprint",
+	"recipe": {
+		"tissue_sample": 3,
+		"glandular_sac": 2,
+		"neural_cluster": 1
+	}
+}

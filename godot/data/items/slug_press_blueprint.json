@@ -1,0 +1,15 @@
+{
+	"id": "slug_press_blueprint",
+	"name": "Slug press blueprint",
+	"flavour": "Nine circles, then one big one.",
+	"kind": "blueprint",
+	"rarity": "rare",
+	"stack": 1,
+	"recycle_bits": 15,
+	"uses": [
+		"unlock",
+		"recycle"
+	],
+	"icon": "blueprint",
+	"unlocks": "slug_press"
+}

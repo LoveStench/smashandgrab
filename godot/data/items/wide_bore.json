@@ -1,0 +1,20 @@
+{
+	"id": "wide_bore",
+	"name": "Wide bore",
+	"flavour": "Drilled out by someone in a hurry.",
+	"kind": "mod",
+	"rarity": "uncommon",
+	"stack": 1,
+	"recycle_bits": 20,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "wide_bore",
+	"blueprint": "wide_bore_blueprint",
+	"recipe": {
+		"scrap_plating": 3,
+		"servo_motor": 1,
+		"catalyst_ampoule": 1
+	}
+}

@@ -1,0 +1,15 @@
+{
+	"id": "daisy_chain_blueprint",
+	"name": "Daisy chain blueprint",
+	"flavour": "Join the dots. Then leave.",
+	"kind": "blueprint",
+	"rarity": "rare",
+	"stack": 1,
+	"recycle_bits": 15,
+	"uses": [
+		"unlock",
+		"recycle"
+	],
+	"icon": "blueprint",
+	"unlocks": "daisy_chain"
+}

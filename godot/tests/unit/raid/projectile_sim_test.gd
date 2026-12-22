@@ -317,3 +317,17 @@ func test_projectile_sim_kill_is_put_down_to_the_gun() -> void:
 		killers.append(sim.guns[source])
 	killers.sort()
 	assert_array(killers).is_equal(["", "shotgun"])
+
+
+## Draft 58: only so many splinters a step, however many hits.
+func test_step_splinters_are_capped_each_step() -> void:
+	var sim := ProjectileSim.new(256)
+	var swarm := SwarmSim.new(TestDefs.enemy(), 64, _grid.size_pixels())
+	var gun: WeaponDef = TestDefs.weapon({ "splinters": 2, "splinter_damage": 1.0 })
+	for k: int in 40:
+		var at := Vector2(100 + (k % 8) * 40, 60 + (k / 8) * 50)
+		swarm.spawn(at)
+		sim.fire(at - Vector2(4, 0), Vector2.RIGHT, gun, 0)
+	swarm.reindex()
+	sim.step(1.0 / 60.0, _grid, swarm)
+	assert_int(sim.count).is_less_equal(40 + ProjectileSim.MAX_SPLINTERS + gun.splinters)

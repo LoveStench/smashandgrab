@@ -1,0 +1,9 @@
+{
+	"id": "bank_shot",
+	"slot": "signature",
+	"fits": "rail_lance",
+	"text": "The beam turns back off the first two walls it hits",
+	"set": {
+		"wall_bounces": 2
+	}
+}

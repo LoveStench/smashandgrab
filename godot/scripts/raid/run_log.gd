@@ -45,6 +45,7 @@ const COLUMNS: Array[String] = [
 	"upgrades",
 	"power",
 	"gear",
+	"mods",
 ]
 
 

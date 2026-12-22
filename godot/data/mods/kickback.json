@@ -1,0 +1,9 @@
+{
+	"id": "kickback",
+	"slot": "utility",
+	"fits": "metal",
+	"text": "Dashing shoves creatures away from you",
+	"set": {
+		"dash_shove": 64
+	}
+}

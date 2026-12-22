@@ -24,6 +24,8 @@ var cues: Array[StringName] = []
 var cue_at := PackedVector2Array()
 ## Health the gun has drunk since take_health().
 var health_due: float = 0.0
+## How fast flesh guns go hungry (1 as normal; mods slow it).
+var hunger: float = 1.0
 ## The beam being held: how long until it goes out, its gun and its length.
 var beam_left: float = 0.0
 var beam_gun: WeaponDef
@@ -74,10 +76,11 @@ func fire(
 ## Steps what is in the air, on the floor and stuck in creatures. Call after
 ## the projectiles and before their blasts are applied.
 func step(delta: float, grid: RoomGrid, swarm: SwarmSim) -> void:
-	fed.tick(delta)
+	fed.tick(delta * hunger)
 	fx.step(delta)
 	beam_left = maxf(beam_left - delta, 0.0)
 	tether_left = maxf(tether_left - delta, 0.0)
+	_split_rockets(grid)
 	_take_bolts()
 	_step_bolts(delta, swarm)
 	lobs.step(delta)
@@ -158,19 +161,29 @@ func _fire_line(
 	grid: RoomGrid,
 	swarm: SwarmSim,
 ) -> void:
-	var end: Vector2 = GunStrikes.wall_along(grid, muzzle, aim, gun.max_range)
-	var stopped := PackedVector2Array()
-	_mark(gun, GunStrikes.line(swarm, muzzle, end, gun, shots.damage_scale, stopped), swarm)
-	if stopped.is_empty():
-		_hit_wall(muzzle, end, aim, gun, grid)
-	else:
-		end = stopped[0]
+	var path := PackedVector2Array([muzzle])
+	var way: Vector2 = aim
+	for leg: int in gun.wall_bounces + 1:
+		var from: Vector2 = path[leg]
+		var end: Vector2 = GunStrikes.wall_along(grid, from, way, gun.max_range)
+		var stopped := PackedVector2Array()
+		_mark(gun, GunStrikes.line(swarm, from, end, gun, shots.damage_scale, stopped), swarm)
+		if not stopped.is_empty():
+			path.append(stopped[0])
+			break
+		_hit_wall(from, end, way, gun, grid)
+		path.append(end)
+		if not grid.is_solid_at(end):
+			break
+		var turned: Vector2 = GunStrikes.turned_back(grid, end, way)
+		path[leg + 1] = end - way * GunStrikes.LINE_STEP
+		way = turned
 	if gun.charge_seconds > 0.0:
-		fx.line(PackedVector2Array([muzzle, end]), gun.line_width, gun.tint(), 0.4)
+		fx.line(path, gun.line_width, gun.tint(), 0.4)
 		return
 	beam_left = HOLD_SECONDS
 	beam_gun = gun
-	beam_length = muzzle.distance_to(end)
+	beam_length = muzzle.distance_to(path[1])
 
 
 ## A strike that reaches a wall hurts a container there.
@@ -194,6 +207,8 @@ func _fire_chain(
 	for j: int in hits:
 		_spark(from, swarm.positions[j], gun.tint())
 		from = swarm.positions[j]
+	if not hits.is_empty() and gun.bomblet_radius > 0.0:
+		shots.burst(from, gun, gun.bomblet_radius, gun.bomblet_damage)
 	if hits.is_empty():
 		var end: Vector2 = GunStrikes.wall_along(grid, muzzle, aim, FIZZLE_LENGTH)
 		_spark(muzzle, end, gun.tint())
@@ -256,11 +271,19 @@ func _scatter_bomblets(gun: WeaponDef, at: Vector2, grid: RoomGrid) -> void:
 		lobs.throw(at, to, gun, flight, true)
 
 
+## Rockets with a Cluster warhead throw out their bombs where they burst.
+func _split_rockets(grid: RoomGrid) -> void:
+	for k: int in shots.cluster_at.size():
+		_scatter_bomblets(shots.cluster_guns[k].bomblet(), shots.cluster_at[k], grid)
+	shots.cluster_at.clear()
+	shots.cluster_guns.clear()
+
+
 func _take_bolts() -> void:
 	for k: int in shots.stuck_ids.size():
 		if bolt_ids.size() >= MAX_BOLTS:
 			_remove_bolt(0)
-		var gun: WeaponDef = shots.gun_defs[shots.stuck_sources[k]]
+		var gun: WeaponDef = shots.stuck_guns[k]
 		bolt_ids.append(shots.stuck_ids[k])
 		bolt_at.append(shots.stuck_at[k])
 		bolt_along.append(shots.stuck_along[k])
@@ -271,6 +294,7 @@ func _take_bolts() -> void:
 	shots.stuck_at.clear()
 	shots.stuck_along.clear()
 	shots.stuck_sources.clear()
+	shots.stuck_guns.clear()
 
 
 func _step_bolts(delta: float, swarm: SwarmSim) -> void:

@@ -1,0 +1,12 @@
+{
+	"id": "winch",
+	"slot": "signature",
+	"fits": "harpoon_cannon",
+	"text": "Harpoons carry small creatures off to the wall",
+	"set": {
+		"pin_seconds": 1.6
+	},
+	"add": {
+		"pierce": 5
+	}
+}

@@ -1,0 +1,20 @@
+{
+	"id": "scorcher",
+	"name": "Scorcher",
+	"flavour": "Smells of singed hair. Not yours, yet.",
+	"kind": "mod",
+	"rarity": "rare",
+	"stack": 1,
+	"recycle_bits": 35,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "scorcher",
+	"blueprint": "scorcher_blueprint",
+	"recipe": {
+		"scrap_plating": 3,
+		"catalyst_ampoule": 2,
+		"volatile_isotope": 1
+	}
+}

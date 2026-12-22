@@ -1,0 +1,15 @@
+{
+	"id": "splitter_blueprint",
+	"name": "Splitter blueprint",
+	"flavour": "The drawing forks. So does the text.",
+	"kind": "blueprint",
+	"rarity": "epic",
+	"stack": 1,
+	"recycle_bits": 15,
+	"uses": [
+		"unlock",
+		"recycle"
+	],
+	"icon": "blueprint",
+	"unlocks": "splitter"
+}

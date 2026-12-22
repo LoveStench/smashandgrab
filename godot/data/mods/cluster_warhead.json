@@ -1,0 +1,11 @@
+{
+	"id": "cluster_warhead",
+	"slot": "signature",
+	"fits": "rpg",
+	"text": "Each rocket bursts into three small bombs",
+	"set": {
+		"bomblets": 3,
+		"bomblet_radius": 34,
+		"bomblet_damage": 26
+	}
+}

@@ -355,6 +355,7 @@ func _row(base: Dictionary, refund: int) -> Dictionary:
 	row["slot"] = Session.profile.slot
 	row["entry"] = _entry_outcome
 	row["gear"] = "" if run_kit == null else GearText.short_list(run_kit.gear, catalog)
+	row["mods"] = "" if run_kit == null else ModText.short_list(run_kit.guns)
 	var buffs: RunBuffs = null if run_kit == null else run_kit.buffs
 	row["buffs"] = "" if buffs == null else " ".join(buffs.labels())
 	if run_kit != null and run_kit.upgrades != null:

@@ -1,0 +1,21 @@
+{
+	"id": "kickback",
+	"name": "Kickback",
+	"flavour": "Personal space, enforced.",
+	"kind": "mod",
+	"rarity": "epic",
+	"stack": 1,
+	"recycle_bits": 80,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "kickback",
+	"blueprint": "kickback_blueprint",
+	"recipe": {
+		"scrap_plating": 4,
+		"gyro_core": 2,
+		"volatile_isotope": 2,
+		"star_pearl": 1
+	}
+}

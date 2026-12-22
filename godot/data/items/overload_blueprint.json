@@ -1,0 +1,15 @@
+{
+	"id": "overload_blueprint",
+	"name": "Overload blueprint",
+	"flavour": "The safety limit is circled, with a tick.",
+	"kind": "blueprint",
+	"rarity": "rare",
+	"stack": 1,
+	"recycle_bits": 15,
+	"uses": [
+		"unlock",
+		"recycle"
+	],
+	"icon": "blueprint",
+	"unlocks": "overload"
+}

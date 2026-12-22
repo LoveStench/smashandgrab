@@ -1,0 +1,20 @@
+{
+	"id": "heavy_load",
+	"name": "Heavy load",
+	"flavour": "Each round is packed by a pessimist.",
+	"kind": "mod",
+	"rarity": "uncommon",
+	"stack": 1,
+	"recycle_bits": 20,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "heavy_load",
+	"blueprint": "heavy_load_blueprint",
+	"recipe": {
+		"scrap_plating": 3,
+		"servo_motor": 1,
+		"reagent_vial": 2
+	}
+}

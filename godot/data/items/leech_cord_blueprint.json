@@ -1,0 +1,15 @@
+{
+	"id": "leech_cord_blueprint",
+	"name": "Leech cord blueprint",
+	"flavour": "The arrows all point at you.",
+	"kind": "blueprint",
+	"rarity": "rare",
+	"stack": 1,
+	"recycle_bits": 15,
+	"uses": [
+		"unlock",
+		"recycle"
+	],
+	"icon": "blueprint",
+	"unlocks": "leech_cord"
+}

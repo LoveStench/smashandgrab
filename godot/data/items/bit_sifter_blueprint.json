@@ -1,0 +1,15 @@
+{
+	"id": "bit_sifter_blueprint",
+	"name": "Bit sifter blueprint",
+	"flavour": "Mostly a sieve. The rest is greed.",
+	"kind": "blueprint",
+	"rarity": "uncommon",
+	"stack": 1,
+	"recycle_bits": 15,
+	"uses": [
+		"unlock",
+		"recycle"
+	],
+	"icon": "blueprint",
+	"unlocks": "bit_sifter"
+}

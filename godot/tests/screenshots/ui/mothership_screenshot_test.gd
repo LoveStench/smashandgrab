@@ -116,17 +116,30 @@ func _extras() -> Dictionary:
 		"chooser": [
 			_profile(30, true),
 			func(s: MothershipScreen) -> void:
-				s.loadout_tab().open_chooser(1),
+				s.loadout_tab().pick(LoadoutPlace.gun(1)),
 		],
 		"gear": [
 			_geared_profile(),
 			func(s: MothershipScreen) -> void:
-				s.loadout_tab().gear_panel.describe(4),
+				s.loadout_tab().describe(LoadoutPlace.gear(4)),
 		],
 		"gear_chooser": [
 			_geared_profile(),
 			func(s: MothershipScreen) -> void:
-				s.loadout_tab().open_gear_chooser(4),
+				s.loadout_tab().pick(LoadoutPlace.gear(4)),
+		],
+		"mods": [
+			_modded_profile(),
+			func(s: MothershipScreen) -> void:
+				s.loadout_tab().pick(LoadoutPlace.mod(1, 0)),
+		],
+		"bench_mods": [
+			_modded_profile(),
+			func(s: MothershipScreen) -> void:
+				_comms_state(s, "mabel_brasswell", CommsTab.Sub.BENCH)
+				(s.find_children("*", "CommsTab", true, false)[0] as CommsTab).bench.set_filter(
+					"MODS"
+				),
 		],
 		"bench_gear": [
 			_all_profile(),
@@ -194,6 +207,23 @@ func _extras() -> Dictionary:
 				s.stash_tab()._on_hovered(1, PodSort.POD),
 		],
 	}
+
+
+## Draft 58: a modded rifle and a pair of SMGs, every slot open.
+func _modded_profile() -> Profile:
+	var profile: Profile = _geared_profile()
+	for id: String in ["scorcher", "long_barrel", "splitter"]:
+		var kept: Array[PodSlot] = [PodSlot.make(profile.take_uid(), id, 1)]
+		profile.stash.store(kept)
+	profile.guns[0] = PodSlot.make(profile.take_uid(), "rifle", 1)
+	profile.guns[0].set_mod(0, "wide_bore")
+	profile.guns[1] = PodSlot.make(profile.take_uid(), "smg", 1)
+	profile.guns[1].off_hand = PodSlot.make(profile.take_uid(), "smg", 1)
+	for node: String in ["gun_bench", "gun_mod_feed", "gun_mod_utility", "gun_dual_wield"]:
+		profile.unlocks[node] = 1
+	for id: String in ["splitter", "slug_press"]:
+		profile.unlocks["learned:%s_blueprint" % id] = 1
+	return profile
 
 
 ## Stage 8: two side quests done, one half way, some upgrades and a blueprint

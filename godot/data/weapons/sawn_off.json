@@ -12,5 +12,6 @@
 	"punch": 3.2,
 	"noise": 760,
 	"pellets": 18,
-	"fire_cue": "sawn_off_shot"
+	"fire_cue": "sawn_off_shot",
+	"one_handed": true
 }

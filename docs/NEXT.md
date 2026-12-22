@@ -1,5 +1,21 @@
 # This is what you need to do next
 
+**Stage 10, the loadout screen, weapon mods and dual wielding, is built and merged to `main` (2026-12-22), and waits for your playtest.** It gets the tag `stage-10` when you sign off. Rollback point: tag `stage-09`.
+
+## Stage 10: what to look at as you play
+
+**Start a new game**: the save format changed. To try everything at once, press F9 on the mothership, load "All upgrades", then press ALL GEAR and ALL MODS.
+
+1. **LOADOUT.** Click a box on the body or a gun, then pick from the list on the right, or drag. Is it quick? Can you see what is better at a glance?
+2. **Mods.** Do rare ones change how a gun feels? Does any seem pointless?
+3. **Flesh mods** are my design: does each suit the guns?
+4. **Pairs.** Two of the same one-handed gun. Worth being Mabel's last upgrade?
+5. **Mabel's tree.** Three mod slots and dual wielding all sit in tier 5: too late?
+
+**Checked (2026-12-22):** lint, unit (1,879), e2e (headless, 322), screenshots (37, every image looked at) and all 15 perf probes pass, and `build/windows/Game.exe` is exported and starts.
+
+**My calls, easy to change:** the flesh mods, all mod numbers (`godot/data/mods/`), recipes, names, prices (500, 700, 900 and 1,200 bits). A full set of mods may be worth more than the 1.2x planned, on top of gear that is already strong.
+
 **Stage 9, weapons and gear, is signed off and merged to `main` (2026-12-22, tag `stage-09`).** Rollback point: tag `stage-08`. The next stage is not chosen yet.
 
 ## Stage 9: what to look at as you play

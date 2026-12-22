@@ -1,0 +1,20 @@
+{
+	"id": "rotting_bite",
+	"name": "Rotting bite",
+	"flavour": "It never cleaned its teeth. Good.",
+	"kind": "mod",
+	"rarity": "rare",
+	"stack": 1,
+	"recycle_bits": 35,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "rotting_bite",
+	"blueprint": "rotting_bite_blueprint",
+	"recipe": {
+		"tissue_sample": 4,
+		"glandular_sac": 2,
+		"volatile_isotope": 1
+	}
+}

@@ -9,6 +9,7 @@ const FOLDER_SCHEMAS := {
 	"weapons": WeaponDef.SCHEMA,
 	"melee": MeleeDef.SCHEMA,
 	"items": ItemDef.SCHEMA,
+	"mods": ModDef.SCHEMA,
 	"loot": LootTableDef.SCHEMA,
 	"containers": ContainerDef.SCHEMA,
 	"vending": VendingDef.SCHEMA,
@@ -110,6 +111,8 @@ static func _lint_file(root: String, path: String, errors: PackedStringArray) ->
 			_check_loot_ref(root, path, data, errors)
 		elif folder == "items":
 			_add(errors, path, ItemDef.cross_check(data))
+		elif folder == "mods":
+			_add(errors, path, ModDef.cross_check(data, _ids(root, "weapons")))
 		elif folder == "weapons":
 			_add(errors, path, WeaponDef.cross_check(data))
 			_check_weapon_cues(root, path, data, errors)

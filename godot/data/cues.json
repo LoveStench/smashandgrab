@@ -816,5 +816,35 @@
 		"volume_db": -1,
 		"max_voices": 1,
 		"min_interval": 0.5
+	},
+	"mod_fit": {
+		"stream": "res://assets/audio/raid/mod_fit.wav",
+		"volume_db": -6,
+		"max_voices": 1,
+		"min_interval": 0.05
+	},
+	"gun_pair": {
+		"stream": "res://assets/audio/raid/gun_pair.wav",
+		"volume_db": -5,
+		"max_voices": 1,
+		"min_interval": 0.1
+	},
+	"crit_shot": {
+		"stream": "res://assets/audio/raid/crit_shot.wav",
+		"volume_db": -9,
+		"max_voices": 2,
+		"min_interval": 0.08
+	},
+	"motherlode": {
+		"stream": "res://assets/audio/raid/motherlode.wav",
+		"volume_db": -4,
+		"max_voices": 1,
+		"min_interval": 0.2
+	},
+	"kickback": {
+		"stream": "res://assets/audio/raid/kickback.wav",
+		"volume_db": -5,
+		"max_voices": 1,
+		"min_interval": 0.1
 	}
 }

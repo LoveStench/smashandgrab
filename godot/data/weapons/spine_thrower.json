@@ -37,5 +37,6 @@
 			2
 		]
 	},
-	"fire_cue": "spine_thrower_shot"
+	"fire_cue": "spine_thrower_shot",
+	"one_handed": true
 }

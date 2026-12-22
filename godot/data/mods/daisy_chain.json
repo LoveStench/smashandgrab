@@ -1,0 +1,12 @@
+{
+	"id": "daisy_chain",
+	"slot": "signature",
+	"fits": "mine_layer",
+	"text": "Bigger mines, and one going off sets off those near it",
+	"set": {
+		"daisy_reach": 78
+	},
+	"scale": {
+		"size": 1.2
+	}
+}

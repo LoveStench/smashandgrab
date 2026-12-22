@@ -12,5 +12,6 @@
 	"punch": 3.6,
 	"noise": 860,
 	"shot_art": "slug",
-	"fire_cue": "hand_cannon_shot"
+	"fire_cue": "hand_cannon_shot",
+	"one_handed": true
 }

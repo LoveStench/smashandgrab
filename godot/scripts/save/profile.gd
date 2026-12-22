@@ -94,6 +94,8 @@ func separate_uids() -> void:
 	for gun: PodSlot in guns:
 		if gun != null:
 			all.append(gun)
+		if gun != null and gun.off_hand != null:
+			all.append(gun.off_hand)
 	for piece: PodSlot in gear:
 		if piece != null:
 			all.append(piece)

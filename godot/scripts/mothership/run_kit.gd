@@ -8,7 +8,9 @@ extends RefCounted
 var freebie: bool = false
 ## The weapon in each slot ("" for an empty second slot).
 var weapon_ids := PackedStringArray(["", ""])
-## Your own guns' stacks by slot (null with the freebie): they return to
+## Which slots hold a matching pair (Draft 58).
+var pairs: Array[bool] = [false, false]
+## Your own guns' stacks by slot, mods and all (null with the freebie): they return to
 ## their loadout slots on extraction.
 var guns: Array[PodSlot] = [null, null]
 ## The gear worn, by GearRules place; it comes home like the guns. None with

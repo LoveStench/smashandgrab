@@ -1,0 +1,19 @@
+{
+	"id": "thick_nerve",
+	"name": "Thick nerve",
+	"flavour": "It flinches at nothing. It bites at most.",
+	"kind": "mod",
+	"rarity": "common",
+	"stack": 1,
+	"recycle_bits": 10,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "thick_nerve",
+	"blueprint": "thick_nerve_blueprint",
+	"recipe": {
+		"tissue_sample": 3,
+		"reagent_vial": 1
+	}
+}

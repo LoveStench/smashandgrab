@@ -1,0 +1,9 @@
+{
+	"id": "second_stomach",
+	"slot": "feed",
+	"fits": "flesh",
+	"text": "Always at least half fed",
+	"set": {
+		"fed_floor": 2
+	}
+}

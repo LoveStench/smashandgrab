@@ -263,3 +263,17 @@ func test_codec_worn_gear_gets_its_own_uid() -> void:
 	profile.stash.store([PodSlot.make(1, "smg", 1)])
 	profile.separate_uids()
 	assert_int(profile.stash.slots[0].uid).is_not_equal(profile.gear[0].uid)
+
+
+## Draft 58: a pair and every mod on both guns come back.
+func test_codec_mods_and_pairs_round_trip() -> void:
+	var profile := Profile.new()
+	profile.guns[0] = PodSlot.make(profile.take_uid(), "smg", 1)
+	profile.guns[0].set_mod(1, "quick_feed")
+	profile.guns[0].off_hand = PodSlot.make(profile.take_uid(), "smg", 1)
+	profile.guns[0].off_hand.set_mod(0, "scorcher")
+	var text: String = JSON.stringify(SaveCodec.encode(profile))
+	var back: Profile = _codec().decode(JSON.parse_string(text))
+	assert_str(back.guns[0].mod_in(1)).is_equal("quick_feed")
+	assert_str(back.guns[0].mod_in(0)).is_empty()
+	assert_str(back.guns[0].off_hand.mod_in(0)).is_equal("scorcher")

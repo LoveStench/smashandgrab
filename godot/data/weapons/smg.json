@@ -11,5 +11,6 @@
 	"shot_radius": 2,
 	"punch": 0.7,
 	"fire_cue": "smg_shot",
-	"noise": 560
+	"noise": 560,
+	"one_handed": true
 }

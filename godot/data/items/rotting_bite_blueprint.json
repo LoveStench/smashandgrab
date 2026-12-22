@@ -1,0 +1,15 @@
+{
+	"id": "rotting_bite_blueprint",
+	"name": "Rotting bite blueprint",
+	"flavour": "Please wash your hands after reading.",
+	"kind": "blueprint",
+	"rarity": "rare",
+	"stack": 1,
+	"recycle_bits": 15,
+	"uses": [
+		"unlock",
+		"recycle"
+	],
+	"icon": "blueprint",
+	"unlocks": "rotting_bite"
+}

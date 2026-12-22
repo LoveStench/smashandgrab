@@ -1,0 +1,21 @@
+{
+	"id": "bloodrush",
+	"name": "Bloodrush",
+	"flavour": "It has a pulse. It likes this.",
+	"kind": "mod",
+	"rarity": "epic",
+	"stack": 1,
+	"recycle_bits": 80,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "bloodrush",
+	"blueprint": "bloodrush_blueprint",
+	"recipe": {
+		"servo_motor": 3,
+		"tissue_sample": 4,
+		"neural_cluster": 2,
+		"reliquary_shard": 1
+	}
+}

@@ -1,0 +1,9 @@
+{
+	"id": "long_tongue",
+	"slot": "muzzle",
+	"fits": "flesh",
+	"text": "10% more reach",
+	"scale": {
+		"range": 1.1
+	}
+}

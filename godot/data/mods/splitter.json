@@ -1,0 +1,18 @@
+{
+	"id": "splitter",
+	"slot": "muzzle",
+	"fits": "metal",
+	"text": "Each hit throws off two splinters",
+	"modes": [
+		"shots"
+	],
+	"without": [
+		"blast_radius",
+		"rehit_seconds",
+		"pin_seconds"
+	],
+	"set": {
+		"splinters": 2
+	},
+	"splinter_share": 0.18
+}

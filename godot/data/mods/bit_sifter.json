@@ -1,0 +1,9 @@
+{
+	"id": "bit_sifter",
+	"slot": "utility",
+	"fits": "metal",
+	"text": "Kills drop about a third more bits",
+	"set": {
+		"bits_share": 0.35
+	}
+}

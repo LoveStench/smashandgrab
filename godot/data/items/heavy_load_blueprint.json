@@ -1,0 +1,15 @@
+{
+	"id": "heavy_load_blueprint",
+	"name": "Heavy load blueprint",
+	"flavour": "Quantities given in \"handfuls\".",
+	"kind": "blueprint",
+	"rarity": "uncommon",
+	"stack": 1,
+	"recycle_bits": 15,
+	"uses": [
+		"unlock",
+		"recycle"
+	],
+	"icon": "blueprint",
+	"unlocks": "heavy_load"
+}

@@ -12,5 +12,6 @@
 	"punch": 4,
 	"fire_cue": "revolver_shot",
 	"noise": 720,
-	"shot_art": "slug"
+	"shot_art": "slug",
+	"one_handed": true
 }

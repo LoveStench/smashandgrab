@@ -1,0 +1,21 @@
+{
+	"id": "splitter",
+	"name": "Splitter",
+	"flavour": "One bullet, three opinions.",
+	"kind": "mod",
+	"rarity": "epic",
+	"stack": 1,
+	"recycle_bits": 80,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "splitter",
+	"blueprint": "splitter_blueprint",
+	"recipe": {
+		"scrap_plating": 4,
+		"servo_motor": 2,
+		"gyro_core": 2,
+		"reliquary_shard": 1
+	}
+}

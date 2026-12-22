@@ -79,6 +79,8 @@ func _icons() -> Image:
 func _token_icon(id: String) -> Image:
 	if _tokens.guns.has(id):
 		return _tokens.icon(_tokens.gun(id), S)
+	if _tokens.mods.has(id):
+		return _tokens.mod(id)
 	var tier: int = Rarity.index(id.get_slice("_", id.get_slice_count("_") - 1))
 	var type: String = id.trim_suffix("_" + Rarity.NAMES[tier])
 	return _tokens.icon(_tokens.gear_piece(type, tier, Rarity.color(tier)), S)
@@ -260,8 +262,8 @@ func _paint_flight_recorder(i: Image) -> void:
 
 ## One 20px frame per ItemLook.Shape, white (tinted by rarity in game) with a
 ## dark fill: diamond part, wide clipped weapon, shield gear, round implant,
-## folded ruled page blueprint, six-sided story item, and the solid white plate
-## of a supply (never tinted).
+## folded ruled page blueprint, six-sided story item, the solid white plate of a
+## supply (never tinted) and a mod's square with a tab on each side.
 const FOLD := 6
 
 
@@ -293,6 +295,10 @@ func _in_shape(k: int, x: int, y: int) -> bool:
 			return dx <= 7.5 and x - (17 - FOLD) <= y
 		ItemLook.Shape.STORY:
 			return dx * 0.55 + dy <= 10.3
+		ItemLook.Shape.MOD:
+			return (
+				(dx <= 8.0 and dy <= 8.0) or (dx <= 9.5 and dy <= 3.0) or (dy <= 9.5 and dx <= 3.0)
+			)
 	return dx + dy <= 16.0
 
 

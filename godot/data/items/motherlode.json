@@ -1,0 +1,20 @@
+{
+	"id": "motherlode",
+	"name": "Motherlode",
+	"flavour": "Nine for the bugs, one for you.",
+	"kind": "mod",
+	"rarity": "rare",
+	"stack": 1,
+	"recycle_bits": 35,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "motherlode",
+	"blueprint": "motherlode_blueprint",
+	"recipe": {
+		"scrap_plating": 3,
+		"servo_motor": 1,
+		"gold_filament": 1
+	}
+}

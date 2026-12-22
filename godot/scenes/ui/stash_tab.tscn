@@ -53,6 +53,12 @@ theme_override_font_sizes/font_size = 12
 toggle_mode = true
 text = "Gear"
 
+[node name="Mods" type="Button" parent="Left/Filters"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+toggle_mode = true
+text = "Mods"
+
 [node name="Implants" type="Button" parent="Left/Filters"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 12

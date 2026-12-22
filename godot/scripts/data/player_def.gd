@@ -18,6 +18,7 @@ const SCHEMA := {
 	"starting_stims": { "type": TYPE_INT, "min": 0.0, "max": 99.0 },
 	"starting_grenades": { "type": TYPE_INT, "min": 0.0, "max": 99.0 },
 	"wheel_still_seconds": { "type": TYPE_FLOAT, "min": 0.0, "max": 2.0, "optional": true },
+	"pair_rate": { "type": TYPE_FLOAT, "min": 1.0, "max": 2.0, "optional": true },
 }
 
 var max_health: float = 100.0
@@ -41,6 +42,8 @@ var starting_stims: int = 0
 var starting_grenades: int = 0
 ## The mouse wheel switches weapon again once it has been still this long.
 var wheel_still_seconds: float = 0.2
+## A pair of guns fires this many times as fast as one (Draft 58).
+var pair_rate: float = 1.28
 
 
 static func from_dict(data: Dictionary) -> PlayerDef:

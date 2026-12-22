@@ -1,0 +1,15 @@
+{
+	"id": "cluster_warhead_blueprint",
+	"name": "Cluster warhead blueprint",
+	"flavour": "\"Stand further back\" is underlined twice.",
+	"kind": "blueprint",
+	"rarity": "epic",
+	"stack": 1,
+	"recycle_bits": 15,
+	"uses": [
+		"unlock",
+		"recycle"
+	],
+	"icon": "blueprint",
+	"unlocks": "cluster_warhead"
+}

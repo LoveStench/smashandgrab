@@ -1,0 +1,13 @@
+{
+	"id": "scorcher",
+	"slot": "muzzle",
+	"fits": "metal",
+	"text": "Hits set creatures alight",
+	"without": [
+		"burn_seconds"
+	],
+	"set": {
+		"burn_dps": 7,
+		"burn_seconds": 2
+	}
+}
