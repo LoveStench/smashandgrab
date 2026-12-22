@@ -232,3 +232,34 @@ func test_save_codec_empty_second_slot_stays_empty() -> void:
 	var profile := Profile.new()
 	profile.guns[0] = PodSlot.make(1, "rifle", 1)
 	assert_object(_codec().decode(SaveCodec.encode(profile)).guns[1]).is_null()
+
+
+func test_codec_round_trip_keeps_worn_gear_and_its_buffs() -> void:
+	var profile := Profile.new()
+	profile.gear[0] = PodSlot.make(3, "helmet_rare", 1)
+	profile.gear[0].buffs = ["bits", "magnet"]
+	profile.gear[7] = PodSlot.make(4, "heart_epic", 1)
+	profile.run_gear = 2
+	var codec := SaveCodec.new(GameData.catalog())
+	var text: String = JSON.stringify(SaveCodec.encode(profile))
+	var back: Profile = codec.decode(JSON.parse_string(text))
+	assert_str(codec.error).is_empty()
+	assert_array(Array(back.gear[0].buffs)).is_equal(["bits", "magnet"])
+	assert_str(back.gear[7].item_id).is_equal("heart_epic")
+	assert_object(back.gear[1]).is_null()
+	assert_int(back.run_gear).is_equal(2)
+
+
+func test_codec_version_2_save_loads_with_no_gear() -> void:
+	var data: Dictionary = SaveCodec.encode(Profile.new())
+	data["version"] = 2
+	var back: Profile = SaveCodec.new(GameData.catalog()).decode(data)
+	assert_int(Wardrobe.worn_count(back.gear)).is_equal(0)
+
+
+func test_codec_worn_gear_gets_its_own_uid() -> void:
+	var profile := Profile.new()
+	profile.gear[0] = PodSlot.make(1, "helmet_rare", 1)
+	profile.stash.store([PodSlot.make(1, "smg", 1)])
+	profile.separate_uids()
+	assert_int(profile.stash.slots[0].uid).is_not_equal(profile.gear[0].uid)

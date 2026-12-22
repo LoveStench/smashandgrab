@@ -166,13 +166,13 @@ func test_game_data_smg_is_grey_and_in_no_loot_table() -> void:
 func test_game_data_rpg_is_purple_and_drops() -> void:
 	var catalog: ItemCatalog = GameData.catalog()
 	assert_str(catalog.item("rpg").rarity).is_equal("epic")
-	var text: String = FileAccess.get_file_as_string("res://data/loot/crate.json")
-	assert_str(text).contains("\"item\": \"rpg\"")
+	assert_array(Array(catalog.table("crate").entry_items)).contains(["rpg"])
 
 
 func test_game_data_every_item_has_flavour() -> void:
+	var catalog: ItemCatalog = GameData.catalog()
 	for path: String in DirAccess.get_files_at("res://data/items"):
-		var def: ItemDef = GameData.catalog().item(path.get_basename())
+		var def: ItemDef = catalog.item(path.get_basename())
 		assert_str(def.flavour).override_failure_message(path).is_not_empty()
 
 

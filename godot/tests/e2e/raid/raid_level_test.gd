@@ -340,7 +340,10 @@ func test_raid_level_dev_key_cycles_the_weapon_in_hand() -> void:
 	await _press("debug_cycle_weapon")
 	await _press("debug_cycle_weapon")
 	assert_str(_level.player.armament.current().id).is_equal("rpg")
-	await _press("debug_cycle_weapon")
+	# On through every gun in the list, then round to the first.
+	for k: int in range(4, RaidLevel.DEV_WEAPONS.size()):
+		await _press("debug_cycle_weapon")
+		assert_str(_level.player.armament.current().id).is_equal(RaidLevel.DEV_WEAPONS[k])
 	await _press("debug_cycle_weapon")
 	assert_str(_level.player.armament.current().id).is_equal("rifle")
 

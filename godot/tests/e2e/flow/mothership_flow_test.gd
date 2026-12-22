@@ -806,3 +806,50 @@ func test_flow_music_space_at_home_hulk_in_the_raid() -> void:
 	await TestCannon.fire(_runner, screen)
 	# The entry is off here, so there is no crash to wait for: it starts now.
 	assert_str(_main.music.current).is_equal("raid")
+
+
+## Draft 53: gear goes on from the stash, comes off, and is saved each time.
+func test_mothership_loadout_gear_is_worn_then_taken_off() -> void:
+	var screen: MothershipScreen = await _start(_profile(0, true, ["helmet_rare", "smg"]))
+	var tab: LoadoutTab = screen.loadout_tab()
+	tab.gear_panel.cell(0).pressed.emit()
+	assert_bool(tab.is_modal_open()).is_true()
+	assert_int(tab.chooser_rows().size()).is_equal(1)
+	tab.choose(0)
+	assert_str(Session.profile.gear[0].item_id).is_equal("helmet_rare")
+	assert_str(_disk().gear[0].item_id).is_equal("helmet_rare")
+	assert_int(Session.profile.stash.count_of("helmet_rare")).is_equal(0)
+	assert_array(_cues).contains([&"equip"])
+	tab.gear_panel.describe(0)
+	assert_str(tab.gear_panel.info_text()).contains("oxygen")
+	tab.open_gear_chooser(0)
+	assert_object(tab.choices.back()).is_null()
+	tab.choose(tab.choices.size() - 1)
+	assert_object(_disk().gear[0]).is_null()
+	assert_int(Session.profile.stash.count_of("helmet_rare")).is_equal(1)
+
+
+func test_mothership_loadout_shut_socket_and_empty_stash_are_refused() -> void:
+	var screen: MothershipScreen = await _start(_profile(0, true, ["heart_common"]))
+	var tab: LoadoutTab = screen.loadout_tab()
+	assert_int(tab.gear_panel.open_places()).is_equal(6)
+	assert_bool(tab.gear_panel.cell(6).disabled).is_true()
+	tab.open_gear_chooser(6)
+	assert_bool(tab.is_modal_open()).is_false()
+	tab.open_gear_chooser(0)
+	assert_bool(tab.is_modal_open()).is_false()
+	assert_array(_cues).contains([&"kit_deny"])
+	tab.open_gear_chooser(4)
+	assert_bool(tab.is_modal_open()).is_true()
+
+
+## The gun chooser after the gear one lists guns again.
+func test_mothership_loadout_gun_chooser_after_gear_picks_a_gun() -> void:
+	var screen: MothershipScreen = await _start(_profile(0, true, ["helmet_rare", "smg"]))
+	var tab: LoadoutTab = screen.loadout_tab()
+	tab.open_gear_chooser(0)
+	tab.close_chooser()
+	tab.open_chooser(1)
+	tab.choose(tab.choices.size() - 1)
+	assert_str(Session.profile.guns[1].item_id).is_equal("smg")
+	assert_object(Session.profile.gear[0]).is_null()

@@ -118,6 +118,24 @@ func _extras() -> Dictionary:
 			func(s: MothershipScreen) -> void:
 				s.loadout_tab().open_chooser(1),
 		],
+		"gear": [
+			_geared_profile(),
+			func(s: MothershipScreen) -> void:
+				s.loadout_tab().gear_panel.describe(4),
+		],
+		"gear_chooser": [
+			_geared_profile(),
+			func(s: MothershipScreen) -> void:
+				s.loadout_tab().open_gear_chooser(4),
+		],
+		"bench_gear": [
+			_all_profile(),
+			func(s: MothershipScreen) -> void:
+				_comms_state(s, "mabel_brasswell", CommsTab.Sub.BENCH)
+				(s.find_children("*", "CommsTab", true, false)[0] as CommsTab).bench.set_filter(
+					"GEAR"
+				),
+		],
 		"freebie": [
 			_profile(30, true),
 			func(s: MothershipScreen) -> void:
@@ -294,3 +312,25 @@ func _capture(window_size: Vector2i, content: Node, path: String) -> void:
 	await RenderingServer.frame_post_draw
 	host.get_texture().get_image().save_png(path)
 	host.queue_free()
+
+
+## Four pieces and an implant worn, more implants in the stash.
+func _geared_profile() -> Profile:
+	var profile: Profile = _profile(4, false)
+	var ids: Array[String] = ["helmet_epic", "armour_rare", "gauntlets_uncommon", "boots_common"]
+	ids.append("adrenal_epic")
+	for k: int in ids.size():
+		profile.gear[k] = PodSlot.make(profile.take_uid(), ids[k], 1)
+	var spare: Array[PodSlot] = []
+	for id: String in [
+		"heart_epic",
+		"lure_rare",
+		"nerve_uncommon",
+		"stim_gland_common",
+		"clot_rare",
+	]:
+		spare.append(PodSlot.make(profile.take_uid(), id, 1))
+	GearRolls.fill(profile.gear, GameData.catalog(), 5)
+	GearRolls.fill(spare, GameData.catalog(), 5)
+	profile.stash.store(spare)
+	return profile

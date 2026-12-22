@@ -330,3 +330,22 @@ func test_raid_loot_lucky_drop_raises_its_event_and_clears() -> void:
 	assert_vector(_loot.lucky_at[0]).is_equal(SPOT)
 	_loot.clear_events()
 	assert_int(_loot.lucky_at.size()).is_equal(0)
+
+
+func test_exclude_flesh_keeps_flesh_blueprints_out_but_not_the_guns() -> void:
+	var loot := RaidLoot.new(GameData.catalog(), GameData.loot_rules(), 1)
+	loot.exclude_flesh(
+		func(gun: String) -> bool:
+			return GameData.weapon(gun).flesh,
+	)
+	assert_bool(loot.roller.excluded.has("maw_blueprint")).is_true()
+	assert_bool(loot.roller.excluded.has("maw")).is_false()
+	assert_bool(loot.roller.excluded.has("minigun_blueprint")).is_false()
+
+
+func test_bits_scale_carries_the_fraction() -> void:
+	var loot := RaidLoot.new(GameData.catalog(), GameData.loot_rules(), 1)
+	loot.bits_scale = 1.25
+	for k: int in 8:
+		loot._find_bits(1)
+	assert_int(loot.haul.bits).is_equal(10)
