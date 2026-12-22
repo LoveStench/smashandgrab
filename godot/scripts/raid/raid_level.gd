@@ -268,7 +268,7 @@ func _ready() -> void:
 	_place_quest_items()
 	_setup_feel()
 	_add_tuning_sources()
-	_set_camera_limits()
+	_setup_space()
 	if place_sleepers:
 		_place_sleepers()
 		_place_packs()
@@ -955,12 +955,9 @@ func _exit_tree() -> void:
 	CueBus.cue.disconnect(_on_cue)
 
 
-func _set_camera_limits() -> void:
-	var size: Vector2 = grid.size_pixels()
-	player.camera.limit_left = 0
-	player.camera.limit_top = 0
-	player.camera.limit_right = int(size.x)
-	player.camera.limit_bottom = int(size.y)
+## The camera is never clamped to the map; past the edge is open space.
+func _setup_space() -> void:
+	SpaceBackdrop.attach(self, player.camera, Rect2(Vector2.ZERO, grid.size_pixels()))
 
 
 func _tick_bulkheads() -> void:

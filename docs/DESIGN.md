@@ -1,6 +1,6 @@
 # DESIGN.md (working title: TBD)
 
-Draft 54. Single source of truth for the design. Tags: [DECIDED] (owner said so), [PROPOSED] (Claude's lean, not yet approved), [OPEN] (unanswered; do not build on it).
+Draft 55. Single source of truth for the design. Tags: [DECIDED] (owner said so), [PROPOSED] (Claude's lean, not yet approved), [OPEN] (unanswered; do not build on it).
 
 ## 1. Pillars
 1. **Smash and grab.** Everything is quick. [DECIDED]
@@ -217,6 +217,7 @@ Draft 54. Single source of truth for the design. Tags: [DECIDED] (owner said so)
 - Everything is 32px (tiles 32x32, characters and props on a 32px grid). [DECIDED]
 - Anything that must be consistent and readable (projectiles, the horde angered vignette, HUD and UI icons, rarity frames, gap and bulkhead markers, effects, gameplay-critical audio cues) is generated in-house; free assets cover characters, enemies, tiles, props, ambience and music. [DECIDED]
 - A **Licences** button on the main menu and credits screen shows all credits and licence texts, generated from the manifest. [DECIDED] Built with the title screen (Stage 5 step 4): a scrolling list from `assets/manifest.csv` and the texts in `assets/licenses/`, packed into exports. [DECIDED, Draft 31]
+- [DECIDED, owner playtest, Draft 55] **The raid camera is never clamped to the map.** It behaves the same at the edge as anywhere else, and past the hull you see open space: a drifting star field.
 - Internal render resolution is 960x540 (30x17 tiles on screen), scaled to the largest size that fits the window and letterboxed if the aspect differs. 1080p (2x) and 4K (4x) are pixel-exact; 1440p (2.67x) uses a sharp-bilinear upscale shader so pixels stay crisp without uneven widths. The HUD renders inside the same 960x540 viewport. Re-check in the Stage 1 sandbox that ranged shots and swarm stay readable, and whether the camera needs sub-pixel smoothing. [DECIDED]
 - Save file format and versioning. [OPEN]
 - Hardest to change: item data model, level/chunk format, input scheme, pod, stash and recycler rules, crafting and component model, unlock-versus-item split, save format. Stop and bring options first.
@@ -249,6 +250,7 @@ Draft 54. Single source of truth for the design. Tags: [DECIDED] (owner said so)
 - Consumable caps; bulkhead HP and bash timings; mod slots and tags for buff matching (the starter buff list is set in §3 D3, Draft 34); palette and lighting.
 
 ## Changelog
+- Draft 55 (2026-12-22): the raid camera no longer stops at the edge of the map; open space shows outside the hull.
 - Draft 54 (2026-12-22): Stage 9 playtest feedback. Item frames get a shape per type, blueprints show what they teach, implants get their own filter, and stims and grenades sit on a white plate with a FULL tag when you have no room.
 - Draft 53 (2026-12-22): Stage 9 weapons and gear, from the owner's answers on the weapons sheet. Twenty-three new guns in nine niches; six flesh guns that feed, with blueprints behind the Doctor; four pieces of gear and six implants in four rarities, each with one main effect and two random buffs; implant sockets three and four in the Doctor's tree. Mods and dual wielding are not in it.
 - Draft 52 (2026-12-22): Stage 8 built. Owner: Mabel sells no gun stats (five nodes, a grey freebie shotgun as the big unlock); 1.25x is a rough, holistic target and not a tested number; health steps +10, +10, +5; at most 3 story items per quest. Proposed while building: buff keys 1-6 on the cannon, the bay shotgun as its own common item, bring-back items are kept, learned blueprints stop dropping unless a quest wants one, buff nest and loot readouts are estimates. Stages 7c and 7d signed off.
