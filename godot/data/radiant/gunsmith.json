@@ -1,0 +1,82 @@
+{
+	"id": "gunsmith",
+	"npc": "mabel_brasswell",
+	"line_open": "Try something for me. Tell me how she handles.",
+	"line_ready": "Well? Any jams? No? Then here.",
+	"templates": [
+		{
+			"name": "Range day",
+			"text": "Kill {count} enemies with the {value}",
+			"objective": {
+				"kind": "kill"
+			},
+			"counts": [
+				120,
+				180,
+				240
+			],
+			"bits": [
+				140,
+				200,
+				260
+			],
+			"parts": {
+				"servo_motor": 2
+			},
+			"vary": {
+				"field": "weapon",
+				"values": [
+					"smg",
+					"rifle",
+					"shotgun"
+				]
+			}
+		},
+		{
+			"name": "Heavy calibre",
+			"text": "Kill {count} brutes",
+			"objective": {
+				"kind": "kill",
+				"enemy": "brute"
+			},
+			"counts": [
+				8,
+				12
+			],
+			"bits": [
+				180,
+				260
+			],
+			"parts": {
+				"gyro_core": 1
+			}
+		},
+		{
+			"name": "One good run",
+			"text": "Kill {count} enemies with the {value}, in one run",
+			"objective": {
+				"kind": "kill",
+				"one_run": true
+			},
+			"counts": [
+				100,
+				150
+			],
+			"bits": [
+				200,
+				280
+			],
+			"parts": {
+				"gold_filament": 1
+			},
+			"vary": {
+				"field": "weapon",
+				"values": [
+					"smg",
+					"rifle",
+					"shotgun"
+				]
+			}
+		}
+	]
+}

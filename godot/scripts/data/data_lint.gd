@@ -16,6 +16,9 @@ const FOLDER_SCHEMAS := {
 	"biomes": BiomeDef.SCHEMA,
 	"quests": QuestDef.SCHEMA,
 	"npcs": NpcDef.SCHEMA,
+	"trees": TreeDef.SCHEMA,
+	"side_quests": SideQuestDef.SCHEMA,
+	"radiant": RadiantDef.SCHEMA,
 	"buffs": BuffDef.SCHEMA,
 	"dev_profiles": DevProfileDef.SCHEMA,
 	"difficulties": DifficultyDef.SCHEMA,
@@ -30,6 +33,9 @@ static func lint(root: String) -> PackedStringArray:
 		_add(errors, root, ItemCatalog.load_from(root, errors).check())
 	if DirAccess.dir_exists_absolute(root.path_join("chunks")):
 		_add(errors, root, LevelContent.load_from(root, errors).check())
+	if DirAccess.dir_exists_absolute(root.path_join("trees")):
+		var content: ProgressionContent = ProgressionContent.load_from(root, errors)
+		_add(errors, root, content.check(root, ItemCatalog.load_from(root, errors)))
 	return errors
 
 
@@ -75,6 +81,11 @@ static func _lint_file(root: String, path: String, errors: PackedStringArray) ->
 	elif relative == "mothership.json":
 		_add(errors, path, DataSchema.validate(data, MothershipDef.SCHEMA))
 		_check_mothership(root, path, data, errors)
+	elif relative == "progression.json":
+		_add(errors, path, DataSchema.validate(data, ProgressionDef.SCHEMA))
+		var pod: Dictionary = GameData.read_json(root.path_join("pod.json"), errors)
+		var slots: int = int(pod.get("pod_capacity", 0))
+		_add(errors, path, ProgressionDef.cross_check(data, _ids(root, "buffs"), slots))
 	elif relative == "entry.json":
 		_add(errors, path, DataSchema.validate(data, EntryDef.SCHEMA))
 	elif relative == "crafting.json":
@@ -116,6 +127,12 @@ static func _lint_file(root: String, path: String, errors: PackedStringArray) ->
 			_add(errors, path, DifficultyDef.cross_check(data))
 			for id: String in DifficultyDef.enemy_ids(data):
 				_check_enemy_ref(root, path, "enemy", { "enemy": id }, errors)
+		elif folder == "trees":
+			_add(errors, path, TreeDef.cross_check(data))
+		elif folder == "side_quests":
+			_add(errors, path, ObjectiveDef.cross_check(data.get("objective")))
+		elif folder == "radiant":
+			_add(errors, path, RadiantDef.cross_check(data))
 		elif folder == "buffs":
 			_add(errors, path, BuffDef.cross_check(data))
 		if data.get("id", "") != relative.get_file().get_basename():
@@ -139,7 +156,7 @@ static func _check_player_refs(
 			errors.append("%s: %s '%s' has no file %s" % [path, field, data.get(field, ""), target])
 
 
-## The freebie gun must be a weapon with an item, and its kit must fit the
+## The freebie guns must each be a weapon with an item, and its kit must fit the
 ## player's caps.
 static func _check_mothership(
 	root: String,
@@ -147,11 +164,12 @@ static func _check_mothership(
 	data: Dictionary,
 	errors: PackedStringArray,
 ) -> void:
-	var gun: String = str(data.get("freebie_weapon", ""))
-	for folder: String in ["weapons", "items"]:
-		var target: String = root.path_join(folder).path_join("%s.json" % gun)
-		if not FileAccess.file_exists(target):
-			errors.append("%s: freebie_weapon '%s' has no file %s" % [path, gun, target])
+	for field: String in ["freebie_weapon", "freebie_second_weapon"]:
+		var gun: String = str(data.get(field, ""))
+		for folder: String in ["weapons", "items"]:
+			var target: String = root.path_join(folder).path_join("%s.json" % gun)
+			if not FileAccess.file_exists(target):
+				errors.append("%s: %s '%s' has no file %s" % [path, field, gun, target])
 	var player: Variant = JSON.parse_string(
 		FileAccess.get_file_as_string(root.path_join("player.json"))
 	)

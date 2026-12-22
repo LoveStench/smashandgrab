@@ -1,0 +1,15 @@
+{
+	"id": "lee_spare_parts",
+	"npc": "chief_engineer_lee",
+	"order": 1,
+	"name": "Spare parts",
+	"text": "Bring back 20 scrap plating",
+	"objective": {
+		"kind": "bring",
+		"count": 20,
+		"item": "scrap_plating"
+	},
+	"line_open": "We're short on plate. You're going in anyway. Bring some back.",
+	"line_ready": "That's the plate? That'll hold. Sign here.",
+	"line_done": "Plate's already on a hull. Not yours."
+}

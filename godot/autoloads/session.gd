@@ -34,6 +34,7 @@ var clock_override: int = -1
 var hulk: HulkDef
 
 var _content: LevelContent
+var _progression: ProgressionContent
 var _prebuild: LevelPrebuild
 var _offer_def: OfferDef
 var _offer_key := Vector3i(-1, -1, -1)
@@ -61,6 +62,18 @@ func level_content() -> LevelContent:
 	if _content == null:
 		_content = GameData.level_content()
 	return _content
+
+
+## Trees, side quests and progression numbers, loaded once.
+func progression() -> ProgressionContent:
+	if _progression == null:
+		_progression = GameData.progression()
+	return _progression
+
+
+## What the profile's upgrades add up to now.
+func upgrades() -> Upgrades:
+	return Upgrades.of(profile, progression())
 
 
 func offer_def() -> OfferDef:

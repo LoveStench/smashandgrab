@@ -8,6 +8,8 @@ extends RefCounted
 var def: KitDef
 var consumables: Consumables
 var grenades: GrenadeSim
+## Stims heal this much more (the Doctor's upgrade).
+var heal_scale: float = 1.0
 
 
 func _init(kit_def: KitDef, player_def: PlayerDef) -> void:
@@ -24,7 +26,7 @@ func use_stim(state: PlayerState) -> bool:
 		return false
 	if not consumables.use_stim():
 		return false
-	return state.start_heal(def.stim_heal, def.stim_seconds)
+	return state.start_heal(def.stim_heal * heal_scale, def.stim_seconds)
 
 
 ## Throws a grenade from `from` at `target` if allowed. True if thrown.

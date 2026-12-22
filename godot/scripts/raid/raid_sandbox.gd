@@ -290,6 +290,7 @@ func _emit_cues() -> void:
 	swarm.deaths.clear()
 	swarm.death_directions.clear()
 	swarm.death_types.clear()
+	swarm.death_sources.clear()
 
 
 func _top_up(max_spawns: int) -> void:

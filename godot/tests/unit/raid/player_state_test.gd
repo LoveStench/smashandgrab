@@ -212,3 +212,48 @@ func test_player_state_speed_scale_scales_walking() -> void:
 	state.speed_scale = 1.08
 	var expected: float = state.def.move_speed * 1.08
 	assert_float(state.velocity(Vector2.RIGHT).x).is_equal_approx(expected, 0.001)
+
+
+## Stage 8: permanent upgrades, apart from the buff bonus.
+func _upgraded(effect: String, amount: float) -> PlayerState:
+	var upgrades := Upgrades.new()
+	upgrades.add(TestProgress.node("x", 1, effect, amount))
+	var state: PlayerState = _state()
+	state.set_upgrades(upgrades)
+	return state
+
+
+func test_player_state_upgrade_health_adds_to_the_buff_bonus() -> void:
+	var state: PlayerState = _upgraded("max_health", 25.0)
+	assert_float(state.health).is_equal(125.0)
+	state.bonus_health = 15.0
+	assert_float(state.max_health()).is_equal(140.0)
+
+
+func test_player_state_dash_upgrade_shortens_the_wait() -> void:
+	var state: PlayerState = _upgraded("dash_cooldown", 0.1)
+	state.try_dash(Vector2.RIGHT)
+	_tick(state, state.def.dash_duration + state.def.dash_cooldown - 0.08)
+	assert_bool(state.try_dash(Vector2.RIGHT)).is_true()
+
+
+func test_player_state_one_charge_waits_for_the_cooldown() -> void:
+	var state: PlayerState = _state()
+	assert_bool(state.try_dash(Vector2.RIGHT)).is_true()
+	_tick(state, state.def.dash_duration + 0.05)
+	assert_bool(state.try_dash(Vector2.RIGHT)).is_false()
+
+
+func test_player_state_second_charge_dashes_again_then_refills_one_by_one() -> void:
+	var state: PlayerState = _upgraded("dash_charges", 1.0)
+	var wait: float = state.def.dash_duration + state.def.dash_cooldown
+	assert_bool(state.try_dash(Vector2.RIGHT)).is_true()
+	assert_bool(state.try_dash(Vector2.RIGHT)).is_false() # still dashing
+	_tick(state, state.def.dash_duration + 0.02)
+	assert_bool(state.try_dash(Vector2.RIGHT)).is_true()
+	_tick(state, state.def.dash_duration + 0.02)
+	assert_bool(state.try_dash(Vector2.RIGHT)).is_false()
+	_tick(state, wait)
+	assert_int(state.dashes).is_equal(1)
+	_tick(state, wait)
+	assert_int(state.dashes).is_equal(2)

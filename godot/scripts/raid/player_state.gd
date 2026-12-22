@@ -1,7 +1,7 @@
 class_name PlayerState
 extends RefCounted
 ## Player health and dash rules. The dash is a short burst of speed with a
-## cooldown; it does not make the player invincible. A swarm contact hit
+## cooldown (an upgrade adds a second charge); it does not make the player invincible. A swarm contact hit
 ## starts a short guard during which further contact hits do nothing, so a
 ## crowd cannot stack bites faster than the player can read them. A stim
 ## heals over time: damage does not cancel it, death and reset do.
@@ -12,6 +12,13 @@ var dash_direction := Vector2.ZERO
 ## Raid buffs (Stage 6): move speed multiplier and extra max health.
 var speed_scale: float = 1.0
 var bonus_health: float = 0.0
+## Permanent upgrades (Draft 51), set once by set_upgrades: extra max health,
+## seconds off the dash cooldown, and the dashes held at most. Charges come
+## back one at a time.
+var upgrade_health: float = 0.0
+var dash_cut: float = 0.0
+var max_dashes: int = 1
+var dashes: int = 1
 
 var _dash_time: float = 0.0
 var _dash_cooldown: float = 0.0
@@ -29,10 +36,19 @@ func reset() -> void:
 	health = max_health()
 	_dash_time = 0.0
 	_dash_cooldown = 0.0
+	dashes = max_dashes
 	_contact_guard = 0.0
 	_heal_left = 0.0
 	_heal_rate = 0.0
 	dash_direction = Vector2.ZERO
+
+
+## The run's upgrades; starts the player again at full health and dashes.
+func set_upgrades(upgrades: Upgrades) -> void:
+	upgrade_health = upgrades.total("max_health")
+	dash_cut = upgrades.total("dash_cooldown")
+	max_dashes = 1 + upgrades.count("dash_charges")
+	reset()
 
 
 func is_dead() -> bool:
@@ -59,9 +75,9 @@ func take_contact(amount: float) -> float:
 	return taken
 
 
-## Max health with the buff bonus.
+## Max health with the upgrades and the buff bonus.
 func max_health() -> float:
-	return def.max_health + bonus_health
+	return def.max_health + upgrade_health + bonus_health
 
 
 func is_full_health() -> bool:
@@ -90,21 +106,38 @@ func is_dashing() -> bool:
 	return _dash_time > 0.0
 
 
-## Starts a dash towards `direction`; false if on cooldown, dead or no direction.
+## Starts a dash towards `direction`; false with no dash ready, while one is
+## under way, dead or with no direction.
 func try_dash(direction: Vector2) -> bool:
-	if is_dead() or _dash_cooldown > 0.0 or direction == Vector2.ZERO:
+	if is_dead() or dashes <= 0 or is_dashing() or direction == Vector2.ZERO:
 		return false
 	dash_direction = direction.normalized()
 	_dash_time = def.dash_duration
-	_dash_cooldown = def.dash_duration + def.dash_cooldown
+	dashes -= 1
+	if _dash_cooldown <= 0.0:
+		_dash_cooldown = _dash_wait()
 	return true
 
 
 func tick(delta: float) -> void:
 	_dash_time = maxf(_dash_time - delta, 0.0)
-	_dash_cooldown = maxf(_dash_cooldown - delta, 0.0)
+	_tick_dashes(delta)
 	_contact_guard = maxf(_contact_guard - delta, 0.0)
 	_tick_heal(delta)
+
+
+func _dash_wait() -> float:
+	return def.dash_duration + maxf(def.dash_cooldown - dash_cut, 0.0)
+
+
+func _tick_dashes(delta: float) -> void:
+	if _dash_cooldown <= 0.0:
+		return
+	_dash_cooldown = maxf(_dash_cooldown - delta, 0.0)
+	if _dash_cooldown <= 0.0:
+		dashes = mini(dashes + 1, max_dashes)
+		if dashes < max_dashes:
+			_dash_cooldown = _dash_wait()
 
 
 func _tick_heal(delta: float) -> void:

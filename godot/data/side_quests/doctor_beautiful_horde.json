@@ -1,0 +1,15 @@
+{
+	"id": "doctor_beautiful_horde",
+	"npc": "the_good_doctor",
+	"order": 4,
+	"name": "The beautiful horde",
+	"text": "Kill 100 enemies during the horde",
+	"objective": {
+		"kind": "kill",
+		"count": 100,
+		"horde": true
+	},
+	"line_open": "When the horde comes, don't run. Well, run. But kill a hundred first.",
+	"line_ready": "You stayed. You actually stayed. Magnificent.",
+	"line_done": "I replay it in my head, you know. The horde."
+}

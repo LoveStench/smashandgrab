@@ -15,7 +15,8 @@ Stages and exit criteria. Each stage is a branch `stage/NN-name` cut from `main`
 | 6 | Entry | `stage/06-entry` | Merged, tests run 2026-12-12; waiting on the playtest and sign-off (plan: `docs/plans/stage-06-plan.html`) |
 | 7 | Map and tile sets | `stage/07-map` | |
 | 7d | Ram launch (the bullet hell is cut) | `stage/07d-ram-entry` | Built 2026-12-21 (Draft 50); waiting on the playtest and sign-off |
-| 8 | NPCs, unlocks, polish | `stage/08-npcs` | |
+| 8 | Progression (Drafts 51-52) | `stage/08-progression` | Built and merged 2026-12-22; playtest and sign-off pending |
+| 9 | Weapons and gear (mods, dual wielding) | `stage/09-gear` | After a weapons and gear design pass |
 
 ## 0. Setup
 Godot project, gdUnit4, input map, 960x540 game screen with scaling for 1080p, 1440p and 4K, pre-commit formatter hook, docs in `docs/`, asset manifest.
@@ -62,5 +63,8 @@ Real tile sets for Industrial, Science and Flesh picked by the owner from permis
 ## 7c. Doors
 In-house front-facing bulkheads for both wall directions, animated open and shut, battered and broken (DESIGN §8, Draft 49). Exit: doors read in every biome and both directions in a playtest; tests for the frame logic and the sheet.
 
-## 8. NPCs, unlocks, polish
-NPC comms, unlock trees, crafting, blueprints and the component pool (after crafting is designed), market, hand-built level, story, credits and Licences screens.
+## 8. Progression (Drafts 51-52)
+Built in one go on one branch (owner), to `docs/plans/stage-08-build.html` (approved 2026-12-22): the unlock system and its save section, the three NPC trees (Spacers, the Good Doctor, Mabel Brasswell) on COMMS cards, the bench (learn blueprints, one-click crafting), run-start buffs at the cannon, NPC side lines and radiant quests, mouse-wheel weapon switching with an all-slots HUD. Exit: a playtest where power visibly grows over a few hours, upgrades survive death, and every tree effect, quest objective and cue has a test.
+
+## 9. Weapons and gear
+Mods (shared by slot plus one signature mod per gun, each its own item and blueprint) and dual wielding, after a design pass that also decides which blueprints are quest-locked. Later stages: the market, the hand-built level, story, the credits screen, polish.

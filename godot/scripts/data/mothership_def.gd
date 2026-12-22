@@ -7,6 +7,7 @@ const SCHEMA := {
 	"stim_price": { "type": TYPE_INT, "min": 0.0, "max": 9999.0 },
 	"grenade_price": { "type": TYPE_INT, "min": 0.0, "max": 9999.0 },
 	"freebie_weapon": { "type": TYPE_STRING },
+	"freebie_second_weapon": { "type": TYPE_STRING },
 	"freebie_stims": { "type": TYPE_INT, "min": 0.0, "max": 99.0 },
 	"freebie_grenades": { "type": TYPE_INT, "min": 0.0, "max": 99.0 },
 }
@@ -15,6 +16,10 @@ var stim_price: int = 40
 var grenade_price: int = 40
 ## The freebie kit (locked; its gun becomes yours on extraction).
 var freebie_weapon: String = "smg"
+## The kit's second gun once Mabel issues it (her big unlock, Draft 52);
+## Upgrades sets `second_issued`, never the data.
+var freebie_second_weapon: String = "bay_shotgun"
+var second_issued: bool = false
 var freebie_stims: int = 1
 var freebie_grenades: int = 1
 
@@ -23,6 +28,14 @@ static func from_dict(data: Dictionary) -> MothershipDef:
 	var def := MothershipDef.new()
 	DataSchema.apply(def, data)
 	return def
+
+
+## The freebie kit's guns: the SMG, and the second one if it is issued.
+func freebie_guns() -> PackedStringArray:
+	var guns := PackedStringArray([freebie_weapon])
+	if second_issued:
+		guns.append(freebie_second_weapon)
+	return guns
 
 
 ## Problems with the freebie's numbers against the player's caps.

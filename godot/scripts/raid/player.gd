@@ -1,7 +1,7 @@
 class_name RaidPlayer
 extends Node2D
 ## The raid player: reads input-map actions, moves through the room grid,
-## fires the weapon in hand (1 and 2 pick it), melees and dashes, and uses the
+## fires the weapon in hand (1, 2 and the wheel pick it), melees and dashes, and uses the
 ## kit: Q for a stim, G for a grenade thrown at the cursor.
 ## Stepped by the raid scene each physics tick so ordering is explicit.
 
@@ -33,6 +33,7 @@ var _rng := RandomNumberGenerator.new()
 var _hurt_flash: float = 0.0
 var _mouse_screen := Vector2.INF
 var _recoil: float = 0.0
+var _wheel := WeaponWheel.new()
 
 @onready var _sprite: Sprite2D = $Sprite
 @onready var camera: RaidCamera = $Camera
@@ -40,6 +41,7 @@ var _recoil: float = 0.0
 
 func setup(def: PlayerDef, spawn_at: Vector2, rng_seed: int) -> void:
 	state = PlayerState.new(def)
+	_wheel.still_seconds = def.wheel_still_seconds
 	armament = Armament.new(
 		GameData.weapon(def.primary_weapon),
 		GameData.weapon(def.secondary_weapon) if not def.secondary_weapon.is_empty() else null,
@@ -77,6 +79,7 @@ func physics_tick(delta: float, grid: RoomGrid, swarm: SwarmSim, shots: Projecti
 	if kit != null:
 		_use_kit(grid)
 	_pick_weapon()
+	_turn_wheel(delta)
 	if mouse_blocked:
 		return
 	if Input.is_action_pressed("fire") or armament.is_mid_volley():
@@ -118,6 +121,12 @@ static func guard_blink_alpha(msec: int) -> float:
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		_mouse_screen = (event as InputEventMouseMotion).position
+	elif mouse_blocked:
+		return
+	elif event.is_action_pressed("weapon_next"):
+		_wheel.turn(1)
+	elif event.is_action_pressed("weapon_prev"):
+		_wheel.turn(-1)
 
 
 ## Aims at the last mouse position, re-projected each tick so the aim follows
@@ -151,6 +160,14 @@ func _pick_weapon() -> void:
 			continue
 		var swapped: bool = armament.select(slot)
 		CueBus.play(&"weapon_swap" if swapped else &"kit_deny", position)
+		_emit_weapon()
+
+
+## The wheel goes round the weapons carried; with only one it does nothing.
+func _turn_wheel(delta: float) -> void:
+	var step: int = _wheel.tick(delta)
+	if step != 0 and armament.select(armament.slot_along(step)):
+		CueBus.play(&"weapon_swap", position)
 		_emit_weapon()
 
 

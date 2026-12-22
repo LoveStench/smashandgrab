@@ -30,6 +30,7 @@ static func text(
 	worth: int = 0,
 	next: String = "F  raid again",
 	gun_lost: String = "",
+	quests := PackedStringArray(),
 ) -> String:
 	var title: String = "EXTRACTED" if run.outcome == "extracted" else CAUSES.get(run.cause, "DEAD")
 	var whole: int = floori(run.seconds)
@@ -53,6 +54,9 @@ static func text(
 			haul_section[0] = "[color=#%s]%s[/color]" % [LOST_COLOR.to_html(false), haul_section[0]]
 		lines.append("")
 		lines.append_array(haul_section)
+	if not quests.is_empty():
+		lines.append("")
+		lines.append_array(quests)
 	lines.append_array(PackedStringArray(["", next]))
 	return "\n".join(lines)
 

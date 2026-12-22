@@ -1,0 +1,9 @@
+{
+	"id": "chief_engineer_lee",
+	"name": "Chief Engineer Lee",
+	"title": "The Spacers · salvage guild",
+	"portrait": "ui_portrait_lee",
+	"line_idle": "Nothing on the job board. Rack's still open.",
+	"line_claims": "There's a crate here with your name on it. Clear some stash space.",
+	"line_talk": "Back again? Most of 'em don't come back once, let alone twice. Sit down before you fall down. What do you need off the rack?"
+}

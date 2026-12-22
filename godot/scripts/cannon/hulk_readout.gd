@@ -4,6 +4,64 @@ extends RefCounted
 ## name, biomes, size, difficulty and best loot, with a quest marker instead
 ## of quest text. The event hulk also says how long it stays. Pure.
 
+## How a line the Spacers have not sold you ends.
+const LOCKED := "ask the Spacers"
+
+
+## The four lines the Spacers' upgrades fill in (Draft 51), top to bottom.
+## The level is only built at the launch, so nests and loot are what a hulk
+## like this has, not a count.
+static func scan_lines(
+	hulk: HulkDef,
+	content: LevelContent,
+	upgrades: Upgrades,
+	numbers: ProgressionDef,
+) -> PackedStringArray:
+	var nests: int = content.gen.nests_for(hulk.danger) if content.gen != null else 0
+	return PackedStringArray(
+		[
+			_scan("Enemy types", ", ".join(enemy_kinds(hulk)), upgrades.has("readout_enemies")),
+			_scan("Elites", elites(hulk), upgrades.has("readout_elites")),
+			_scan("Buff nests", "about %d" % nests, upgrades.has("readout_nests")),
+			_scan(
+				"Estimated loot",
+				loot_range(hulk, content, numbers),
+				upgrades.has("readout_loot"),
+			),
+		]
+	)
+
+
+static func _scan(title: String, value: String, owned: bool) -> String:
+	return "%s: %s" % [title, value if owned else LOCKED]
+
+
+## Every creature this difficulty sends or keeps asleep, as plurals.
+static func enemy_kinds(hulk: HulkDef) -> PackedStringArray:
+	var def: DifficultyDef = hulk.difficulty
+	var kinds := PackedStringArray()
+	for id: String in def.arrivals.keys() + def.tough_arrivals.keys() + def.sleeper_kinds:
+		if not kinds.has(id + "s"):
+			kinds.append(id + "s")
+	return kinds
+
+
+static func elites(hulk: HulkDef) -> String:
+	if hulk.difficulty.elite_share <= 0.0:
+		return "none"
+	return "about 1 in %d" % roundi(1.0 / hulk.difficulty.elite_share)
+
+
+## "660-1,220": what a full sweep is worth, rounded to tens.
+static func loot_range(hulk: HulkDef, content: LevelContent, numbers: ProgressionDef) -> String:
+	var fill: float = content.gen.fill if content.gen != null else 1.0
+	var rooms: float = hulk.width_slots * hulk.height_slots * fill
+	var worth: float = rooms * numbers.loot_per_room * (1.0 + hulk.difficulty.loot_bonus / 100.0)
+	return "%s-%s" % [
+		MothershipScreen.group(roundi(worth * (1.0 - numbers.loot_spread) / 10.0) * 10),
+		MothershipScreen.group(roundi(worth * (1.0 + numbers.loot_spread) / 10.0) * 10),
+	]
+
 
 ## "Loot up to RARE".
 static func best_loot(hulk: HulkDef) -> String:

@@ -46,6 +46,11 @@ var deaths := PackedVector2Array() ## Filled by step(); the caller clears it.
 var death_directions := PackedVector2Array()
 ## Creature type of each entry in deaths.
 var death_types := PackedByteArray()
+## What dealt the last hit of each entry in deaths (hit_source at the time).
+var death_sources := PackedByteArray()
+## Set by whoever deals damage, for the kill quests: the gun's number
+## (ProjectileSim.guns), 0 for anything else.
+var hit_source: int = 0
 var buckets: SpatialHash ## Index of current positions; see reindex().
 var types := PackedByteArray()
 ## Stable id per enemy (indices move on swap-remove; ids never do).
@@ -111,6 +116,7 @@ var _max_radius: float = 0.0
 var _knock := PackedVector2Array()
 var _headings := PackedVector2Array() ## Last flow-field heading (see FRESH_HEADING_RANGE).
 var _hit_dir := PackedVector2Array()
+var _hit_by := PackedByteArray()
 var _attack_timer := PackedFloat32Array()
 var _recoil := PackedFloat32Array() ## Bite recoil time left.
 var _neighbours := PackedInt32Array()
@@ -150,6 +156,7 @@ func _init(def: EnemyDef, max_enemies: int, area: Vector2) -> void:
 	_knock.resize(capacity)
 	_headings.resize(capacity)
 	_hit_dir.resize(capacity)
+	_hit_by.resize(capacity)
 	facings.resize(capacity)
 	health.resize(capacity)
 	flash.resize(capacity)
@@ -230,6 +237,7 @@ func spawn(at: Vector2, type: int = 0, is_awake: bool = true) -> int:
 	_knock[i] = Vector2.ZERO
 	_headings[i] = Vector2.ZERO
 	_hit_dir[i] = Vector2.ZERO
+	_hit_by[i] = 0
 	_attack_timer[i] = 0.0
 	_recoil[i] = 0.0
 	_crowd[i] = 0
@@ -258,6 +266,7 @@ func clear() -> void:
 	deaths.clear()
 	death_directions.clear()
 	death_types.clear()
+	death_sources.clear()
 	woke.clear()
 	bash_cells.clear()
 	bash_damage.clear()
@@ -273,6 +282,7 @@ func damage(i: int, amount: float, direction: Vector2 = Vector2.ZERO) -> bool:
 	if i < 0 or i >= count or health[i] <= 0.0:
 		return false
 	health[i] -= amount
+	_hit_by[i] = hit_source
 	_wake(i)
 	if direction != Vector2.ZERO:
 		_hit_dir[i] = direction.normalized()
@@ -605,6 +615,7 @@ func _remove_dead() -> void:
 		deaths.append(positions[i])
 		death_directions.append(_hit_dir[i])
 		death_types.append(types[i])
+		death_sources.append(_hit_by[i])
 		_swap_remove(i)
 
 
@@ -634,6 +645,7 @@ func _swap_remove(i: int) -> void:
 	_knock[i] = _knock[last]
 	_headings[i] = _headings[last]
 	_hit_dir[i] = _hit_dir[last]
+	_hit_by[i] = _hit_by[last]
 	_attack_timer[i] = _attack_timer[last]
 	_recoil[i] = _recoil[last]
 	_crowd[i] = _crowd[last]

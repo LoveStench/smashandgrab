@@ -1,0 +1,27 @@
+{
+	"id": "all_upgrades",
+	"name": "ALL UPGRADES",
+	"bits": 2000,
+	"gun": "rifle",
+	"second_gun": "shotgun",
+	"items": {
+		"smg": 1,
+		"rpg_blueprint": 1,
+		"scrap_plating": 8,
+		"servo_motor": 8,
+		"gyro_core": 8,
+		"reagent_vial": 8,
+		"catalyst_ampoule": 8,
+		"volatile_isotope": 8,
+		"tissue_sample": 8,
+		"glandular_sac": 8,
+		"neural_cluster": 8,
+		"gold_filament": 8,
+		"reliquary_shard": 8,
+		"star_pearl": 8
+	},
+	"quests": {
+		"recover_flight_recorder": "done"
+	},
+	"all_upgrades": true
+}

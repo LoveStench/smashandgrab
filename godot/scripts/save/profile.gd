@@ -20,10 +20,17 @@ var bit_pool := BitPool.new()
 var guns: Array[PodSlot] = [null, null]
 ## Quest rewards waiting for stash room, oldest first.
 var claims: Array[PodSlot] = []
-## Permanent unlocks (Stage 8). Never item ids: the codec refuses a mix.
+## Permanent unlocks (Stage 8): the ids of upgrades bought, and learned
+## blueprints as "learned:<id>" (BenchRules). Never item ids: the codec
+## refuses a mix.
 var unlocks: Dictionary[String, int] = { }
 ## Quest id -> "available", "active" (accepted) or "done".
+## Side and radiant quests share it (SideQuestRules).
 var quests: Dictionary[String, String] = { }
+## Side or radiant quest id -> how much of its objective is met.
+var quest_progress: Dictionary[String, int] = { }
+## NPC id -> radiant quests handed in; the next one is rolled from it.
+var radiant_done: Dictionary[String, int] = { }
 ## Set in the launch write (S2), cleared by the result write (S3, at pod
 ## LAUNCH or on a death). Found set on load = the run was lost at close.
 var run_in_progress: bool = false

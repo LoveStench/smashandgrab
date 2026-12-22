@@ -66,6 +66,7 @@ func _screen(profile: Profile, prepare: Callable) -> Control:
 	screen.player_def = GameData.player()
 	screen.pod_def = GameData.pod()
 	screen.offer_def = Session.offer_def()
+	screen.progression = Session.progression()
 	screen.cannon_def = GameData.cannon()
 	screen.offer_source = Session.offer
 	screen.now_source = Session.now
@@ -138,6 +139,32 @@ func _extras() -> Dictionary:
 			func(s: MothershipScreen) -> void:
 				s.show_tab(MothershipScreen.Tab.COMMS, false),
 		],
+		"comms_lee_upgrades": [
+			_progress_profile(),
+			_comms_state.bind("chief_engineer_lee", CommsTab.Sub.UPGRADES),
+		],
+		"comms_doctor_quests": [
+			_progress_profile(),
+			_comms_state.bind("the_good_doctor", CommsTab.Sub.QUESTS),
+		],
+		"comms_doctor_talk": [
+			_progress_profile(),
+			_comms_state.bind("the_good_doctor", CommsTab.Sub.TALK),
+		],
+		"comms_mabel_bench": [
+			_progress_profile(),
+			_comms_state.bind("mabel_brasswell", CommsTab.Sub.BENCH),
+		],
+		"comms_mabel_radiant": [
+			_all_profile(),
+			_comms_state.bind("mabel_brasswell", CommsTab.Sub.QUESTS),
+		],
+		"cannon_all_upgrades": [_all_profile(), _rack_state],
+		"freebie_second_gun": [
+			_all_profile(),
+			func(s: MothershipScreen) -> void:
+				s.loadout_tab().set_freebie(true),
+		],
 		"cannon": [_profile(30, true), _cannon_state.bind(1, 0.0)],
 		"cannon_event": [_profile(30, true), _cannon_state.bind(0, 0.0)],
 		"cannon_charging": [_profile(30, true), _cannon_state.bind(2, 0.6)],
@@ -149,6 +176,45 @@ func _extras() -> Dictionary:
 				s.stash_tab()._on_hovered(1, PodSort.POD),
 		],
 	}
+
+
+## Stage 8: two side quests done, one half way, some upgrades and a blueprint
+## to learn beside one learned.
+func _progress_profile() -> Profile:
+	var profile: Profile = _profile(24, false)
+	var progression: ProgressionContent = Session.progression()
+	for npc: String in progression.npcs():
+		var line: Array[SideQuestDef] = progression.line_of(npc)
+		profile.quests[line[0].id] = QuestRules.DONE
+		profile.quests[line[1].id] = QuestRules.ACTIVE
+		profile.quest_progress[line[1].id] = line[1].objective.count / 2
+		for k: int in 2:
+			var nodes: Array[UpgradeNode] = progression.tree_of(npc).nodes
+			profile.unlocks[nodes[k].id] = 1
+	profile.unlocks[BenchRules.PREFIX + "shotgun_blueprint"] = 1
+	ProfileDebug.add_item(profile, "rpg_blueprint", 1, GameData.catalog())
+	return profile
+
+
+## Everything owned (the F9 profile).
+func _all_profile() -> Profile:
+	var profile: Profile = _profile(10, false)
+	for preset: DevProfileDef in GameData.dev_profiles():
+		if preset.all_upgrades:
+			ProfileDebug.apply_preset(profile, preset, GameData.catalog(), Session.progression())
+	return profile
+
+
+func _comms_state(s: MothershipScreen, npc: String, sub: CommsTab.Sub) -> void:
+	s.show_tab(MothershipScreen.Tab.COMMS, false)
+	s.comms_tab().show_npc(npc, false)
+	s.comms_tab().show_sub(sub, false)
+
+
+func _rack_state(s: MothershipScreen) -> void:
+	_cannon_state(s, 1, 0.0)
+	for k: int in [0, 3]:
+		s.cannon().rack().press(k)
 
 
 ## The cannon (Stage 7a) open with the reticle on hulk `index` (-1: empty

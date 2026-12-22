@@ -1,0 +1,16 @@
+{
+	"id": "lee_deep_salvage",
+	"npc": "chief_engineer_lee",
+	"order": 3,
+	"name": "Deep salvage",
+	"text": "Extract from a Hard or harder hulk with threat at 60% or more",
+	"objective": {
+		"kind": "extract",
+		"count": 1,
+		"min_difficulty": "hard",
+		"min_threat": 60
+	},
+	"line_open": "The easy wrecks are picked clean. Go somewhere that bites.",
+	"line_ready": "It bit, then. You've got the look.",
+	"line_done": "You went deep and came up. Not many do."
+}

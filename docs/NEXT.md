@@ -1,53 +1,35 @@
 # This is what you need to do next
 
-Written 2026-12-21. **Stages 7c (doors, Draft 49) and 7d (the ram launch, Draft 50) and the raid sim perf pass are merged to `main` and tagged `stage-07c` and `stage-07d`** at the owner's request ("get everything into main"), ahead of their playtests: playtest both on `main`. The branches are kept. Next stage: 8 (plan `docs/plans/stage-08-plan.html`, decisions in the Stage 8 decisions doc).
+**Stage 8, progression, is built and waiting for your playtest (2026-12-22).** Branch `stage/08-progression`, rollback point `stage-07d`. Merged to `main` and tagged `stage-08` at the owner's request, ahead of the playtest, so it is **not signed off yet**. Stages 7c and 7d are signed off. After sign-off: the weapons and gear design pass for Stage 9.
 
-## Stage 7d: please test
+## Stage 8: please test
 
-Play from the mothership as usual (F5). 
-
-**What to look at**
-1. **The launch.** Fire the cannon: flash, the flight with your target hulk growing ahead, PREPARE FOR INSERTION as the ship goes white-hot, the hull plating rushing up, then the impact (a frozen frame, a white flash, the breach, sparks and shards, a heavy shake). Does it sell the ram? Is 3.7 s right?
-2. **Buffs in the raid.** Kill a nest: a diamond pops out, hangs, then flies to you; the HUD shows "DMG +10%" and the BUFFS line. Elites (Good Luck! hulks only) drop one a quarter of the time.
-
-**My calls, easy to change**
-- Beat timings, shake and debris: `godot/data/entry.json` (flash 0.12, flight 1.4, overdrive 0.7, rush 0.35, impact 0.55 with a 0.07 freeze; shake 3 / 6 / 16 px; 90 sparks, 18 shards).
-- Drops: `godot/data/raid.json` (`buff_nest_chance` 1.0, `buff_elite_chance` 0.25, power-up hang 0.35 s, flight 360 px/s).
-- A health buff heals what it adds; an oxygen buff enlarges the tank once (a replaced one keeps the air it gave).
-
-**Your calls (DESIGN §12)**
-- Launch music: the entry track now plays about 3 s before the raid track cuts in on the impact. Keep it as a sting, start the raid track at the launch, or find a short sting.
-- Elites only come on Good Luck! hulks, so elsewhere nests are almost the only buff source.
-- Parked: some control during the launch, as an interactive loading screen.
-
-**Perf.** The raid probes run with buff drops off so they measure a fixed player; a new probe runs the event hulk fully buffed. The sim perf pass (`perf/raid-sim-headroom`, merged) won back 10-15% of sim p95: every raid probe has about 10% headroom. Still open: `ground_loot_perf_test` whole-frame CPU sits on its 8 ms budget, because of the gore canvas (`docs/performance.md`).
-
-**Stage 8:** the decisions doc ("Stage 8 progression decisions") has your answers to Questions 1-3 and my push-back; Questions 4-8 are still open there (Question 4 now has option E; Question 7 is rewritten for the Spacers' run-start buffs).
-
-
-## Stage 7c: please test
-
-Run the checks first (see the bottom of this section), then play from the mothership with F5.
+**Start a new game**: the save format changed, so older saves won't load. To see the end state, press F9 on the mothership and load "All upgrades".
 
 **What to look at**
-1. **Doors in horizontal walls** are roller shutters: a dark housing with a teal light and frame posts. F drops the shutter (slats, with a teal hazard bar at the bottom); F again rolls it back up.
-2. **Doors in vertical walls** are seen side-on: a blade rises out of a floor slot with teal stripes, with a cap at the top and a small front face at the bottom.
-3. **Damage.** A shut door at half HP or less shows dents; a broken one hangs torn (shutters) or leaves jagged stubs (blades).
-4. Can you tell open from shut at a glance in all three biomes, and while the swarm is on top of it?
+1. **COMMS.** Lee, the Doctor, Mabel and Gideon, each with TALK, QUESTS and UPGRADES (Mabel also has BENCH). A gold square means something to do. Accept a side quest from each: finishing one opens the next tier.
+2. **Upgrades.** Does the first tier cost about one run? Do they feel worth it?
+3. **Full tree against a new game** on Easy: about 1.25x is the aim, by feel.
+4. **The second dash charge**, the Doctor's big unlock.
+5. **Run-start buffs.** Once Lee has sold you a slot, press 1-6 on the cannon.
+6. **The mouse wheel** swaps guns; one flick is one swap.
+7. **The bench.** Learn a blueprint, then craft.
 
 **My calls, easy to change**
-- Doors keep their own steel and teal in every biome (not recoloured), so a bulkhead always reads as one (`BulkheadArt` palette).
-- The animation takes 0.2 s (`anim_seconds` on the Bulkheads node); the door blocks or frees the moment F is pressed, so the picture lags the truth by at most that.
-- Battered from half HP (`BulkheadFrames.BATTERED_BELOW`).
+- Buffs are picked with keys, not clicks, because the mouse aims the cannon.
+- The bay shotgun is a separate, weaker common gun (`godot/data/weapons/bay_shotgun.json`).
+- You keep what a bring-back quest asks for.
+- Learned blueprints stop dropping, unless a quest wants one.
+- The nest and loot readouts are estimates.
+- A side quest on offer badges its NPC, not the COMMS tab.
+- Costs, tiers and quests: `godot/data/trees/`, `side_quests/`, `radiant/`, `progression.json`.
 
-**Checks to run** (PowerShell, project root; set `$env:GODOT_BIN` first)
-- `& $env:GODOT_BIN --headless --path godot --import` (look for `ERROR` lines)
-- `.\tools\lint.ps1` (licences.json was rebuilt)
-- From `godot/`: `.\addons\gdUnit4\runtest.cmd -a res://tests/unit --ignoreHeadlessMode --headless` (new: `raid/bulkhead_frames_test`, `raid/bulkhead_art_test`, `raid/bulkhead_view_test`)
-- e2e and perf: `.\addons\gdUnit4\runtest.cmd -a res://tests/e2e`, then `..\tools\throttle.ps1 addons\gdUnit4\runtest.cmd -a res://tests/perf` (doors are now textured quads instead of rects; watch the event hulk's sim, already at its 6 ms budget)
+**Yours to rewrite:** every line the three new NPCs say (`godot/data/npcs/`, `godot/data/side_quests/`).
 
-**Watch**
-- The event hulk's sim p95 was 6.32, 6.05, 5.97 ms against 6 before this stage (`docs/performance.md`).
+**Checked (2026-12-22):** lint, unit, e2e (headless) and screenshots pass. Two perf probes fail, and fail on `stage-07d` too: the ground loot stress probe is over budget, and the Good Luck! horde probe misses its crowd floor (`docs/performance.md`).
+**Open test issue:** run e2e with `--ignoreHeadlessMode --headless`. In a window, six or seven checks in `kit_test`, `raid_level_test` and `raid_sandbox_test` fail, on `stage-07d` as well. Window size explains only the pod arrow one; the rest is not explained yet.
+
+**Still open from 7d (DESIGN §12):** the launch music, and whether buffs feel rare below Good Luck!.
 
 ## Next
 

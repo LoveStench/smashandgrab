@@ -1,0 +1,15 @@
+{
+	"id": "doctor_census",
+	"npc": "the_good_doctor",
+	"order": 2,
+	"name": "A census of flesh",
+	"text": "Kill 300 enemies in Flesh hulks",
+	"objective": {
+		"kind": "kill",
+		"count": 300,
+		"biome": "flesh"
+	},
+	"line_open": "Three hundred of them. Watch how they come apart. It's quite lovely.",
+	"line_ready": "Three hundred. And you counted every one. How dear.",
+	"line_done": "The census is complete. The population is, regrettably, lower."
+}

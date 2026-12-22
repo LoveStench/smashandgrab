@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/cannon/cannon_screen.gd" id="1_script"]
 [ext_resource type="Script" path="res://scripts/cannon/cannon_readout.gd" id="2_readout"]
+[ext_resource type="Script" path="res://scripts/cannon/start_buff_rack.gd" id="3_rack"]
 
 [node name="CannonScreen" type="Control"]
 layout_mode = 3
@@ -21,6 +22,15 @@ offset_bottom = 150.0
 grow_horizontal = 0
 script = ExtResource("2_readout")
 
+[node name="Rack" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 366.0
+offset_right = 300.0
+offset_bottom = 498.0
+grow_vertical = 0
+script = ExtResource("3_rack")
+
 [node name="Hint" type="Label" parent="."]
 layout_mode = 0
 offset_left = 24.0
@@ -29,4 +39,4 @@ offset_right = 936.0
 offset_bottom = 528.0
 theme_override_colors/font_color = Color(0.635, 0.62, 0.584, 1)
 theme_override_font_sizes/font_size = 12
-text = "Move the mouse to aim  ·  Hold fire on a hulk to launch  ·  Esc to go back"
+text = "Move the mouse to aim  ·  Hold fire on a hulk to launch  ·  1-6 run-start buffs  ·  Esc to go back"

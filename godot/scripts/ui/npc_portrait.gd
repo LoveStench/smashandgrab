@@ -1,7 +1,7 @@
 class_name NpcPortrait
 extends Control
 ## The NPC portrait placeholder on the COMMS tab (manifest-free, code-drawn;
-## art bible `ui_portrait_gideon`): a 96x96 frame with scanlines and the
+## art bible `ui_portrait_*`): a square frame (64 and 36 px) with scanlines and the
 ## NPC's initials, until the UI pass brings a real portrait.
 
 const EDGE := Color("262a33")
@@ -22,7 +22,7 @@ func _draw() -> void:
 		draw_rect(Rect2(0, y, size.x, SCAN), LINE_A if (y / SCAN) % 2 == 0 else LINE_B)
 	draw_rect(rect, EDGE, false, 2.0)
 	var font: Font = ThemeDB.fallback_font
-	var font_size: int = 28
+	var font_size: int = roundi(size.y * 0.3)
 	var width: float = font.get_string_size(initials, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 	draw_string(
 		font,

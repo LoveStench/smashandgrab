@@ -7,7 +7,15 @@ const QUEST_ORDER: Array[String] = [QuestRules.AVAILABLE, QuestRules.ACTIVE, Que
 
 
 ## Turns `profile` into the `preset` (its save slot and offer seed stay).
-static func apply_preset(profile: Profile, preset: DevProfileDef, catalog: ItemCatalog) -> void:
+static func apply_preset(
+	profile: Profile,
+	preset: DevProfileDef,
+	catalog: ItemCatalog,
+	progression: ProgressionContent = null,
+) -> void:
+	_clear_progress(profile, progression)
+	if preset.all_upgrades and progression != null:
+		_own_everything(profile, progression, catalog)
 	profile.stash.clear()
 	profile.claims.clear()
 	profile.bit_pool.bits = preset.bits
@@ -20,6 +28,43 @@ static func apply_preset(profile: Profile, preset: DevProfileDef, catalog: ItemC
 		add_item(profile, item_id, int(preset.items[item_id]), catalog)
 	for quest_id: String in preset.quests:
 		profile.quests[quest_id] = str(preset.quests[quest_id])
+
+
+## Upgrades, learned blueprints and side quests back to a new game's.
+static func _clear_progress(profile: Profile, progression: ProgressionContent) -> void:
+	for id: String in profile.quests.keys():
+		if id.begins_with(RadiantDef.ID_PREFIX):
+			profile.quests.erase(id)
+	if progression != null:
+		for quest: SideQuestDef in progression.side_quests:
+			profile.quests.erase(quest.id)
+	profile.unlocks.clear()
+	profile.quest_progress.clear()
+	profile.radiant_done.clear()
+
+
+static func _own_everything(
+	profile: Profile,
+	progression: ProgressionContent,
+	catalog: ItemCatalog,
+) -> void:
+	for tree: TreeDef in progression.trees:
+		for node: UpgradeNode in tree.nodes:
+			profile.unlocks[node.id] = 1
+	for quest: SideQuestDef in progression.side_quests:
+		profile.quests[quest.id] = QuestRules.DONE
+	for item: ItemDef in catalog.items.values():
+		if item.kind == "blueprint":
+			profile.unlocks[BenchRules.PREFIX + item.id] = 1
+
+
+## Meets every accepted side and radiant quest, ready to hand in. Returns how
+## many there were.
+static func meet_quests(profile: Profile, progression: ProgressionContent) -> int:
+	var accepted: Array[SideQuestDef] = SideQuestRules.accepted(profile, progression)
+	for quest: SideQuestDef in accepted:
+		profile.quest_progress[quest.id] = quest.objective.count
+	return accepted.size()
 
 
 ## Adds `amount` of an item to the stash in full stacks (past capacity too).

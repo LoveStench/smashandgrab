@@ -11,6 +11,7 @@ const SCHEMA := {
 	"portrait": { "type": TYPE_STRING },
 	"line_idle": { "type": TYPE_STRING },
 	"line_claims": { "type": TYPE_STRING },
+	"line_talk": { "type": TYPE_STRING, "optional": true },
 }
 
 var id: String = ""
@@ -22,6 +23,12 @@ var portrait: String = ""
 var line_idle: String = ""
 ## When a reward waits in the claim queue.
 var line_claims: String = ""
+## Small talk, on TALK and UPGRADES ("" uses line_idle).
+var line_talk: String = ""
+
+
+func talk() -> String:
+	return line_talk if not line_talk.is_empty() else line_idle
 
 
 static func from_dict(data: Dictionary) -> NpcDef:

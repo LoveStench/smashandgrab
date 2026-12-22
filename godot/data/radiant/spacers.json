@@ -1,0 +1,86 @@
+{
+	"id": "spacers",
+	"npc": "chief_engineer_lee",
+	"line_open": "Got a job if you want one. Pays, too.",
+	"line_ready": "Job done? Good. Here's your cut.",
+	"templates": [
+		{
+			"name": "Milk run",
+			"text": "Extract {count} times",
+			"objective": {
+				"kind": "extract"
+			},
+			"counts": [
+				2,
+				3,
+				4
+			],
+			"bits": [
+				120,
+				180,
+				240
+			],
+			"parts": {
+				"servo_motor": 2
+			}
+		},
+		{
+			"name": "Rough water",
+			"text": "Extract from a Hard or harder hulk with threat at 60% or more, {count} times",
+			"objective": {
+				"kind": "extract",
+				"min_difficulty": "hard",
+				"min_threat": 60
+			},
+			"counts": [
+				1,
+				2
+			],
+			"bits": [
+				200,
+				350
+			],
+			"parts": {
+				"gyro_core": 1
+			}
+		},
+		{
+			"name": "Full hold",
+			"text": "Extract with 1,200 loot value or more, {count} times",
+			"objective": {
+				"kind": "extract",
+				"min_loot": 1200
+			},
+			"counts": [
+				1,
+				2
+			],
+			"bits": [
+				180,
+				320
+			],
+			"parts": {
+				"volatile_isotope": 1
+			}
+		},
+		{
+			"name": "Air to spare",
+			"text": "Extract with 60 s of oxygen left, {count} times",
+			"objective": {
+				"kind": "extract",
+				"min_oxygen": 60
+			},
+			"counts": [
+				2,
+				3
+			],
+			"bits": [
+				150,
+				220
+			],
+			"parts": {
+				"catalyst_ampoule": 2
+			}
+		}
+	]
+}

@@ -535,6 +535,35 @@ func test_raid_level_rank_and_oxygen_screenshots_saved() -> void:
 		assert_bool(FileAccess.file_exists(path)).is_true()
 
 
+## Stage 8: the run-start buff line, two dashes and an upgraded health bar.
+func test_raid_level_upgraded_hud_screenshot_saved() -> void:
+	var path: String = _out("raid_level_upgraded_1080p.png")
+	await _capture(
+		SIZES["1080p"],
+		_level(
+			func(level: RaidLevel) -> void:
+				var kit := RunKit.new()
+				kit.weapon_ids = ["smg", "bay_shotgun"]
+				kit.stims = 2
+				kit.grenades = 3
+				kit.upgrades = Upgrades.new()
+				kit.start_buffs = RunBuffs.new(GameData.buffs(), 3, 1)
+				for id: String in ["damage_up", "oxygen_up", "magnet_up"]:
+					kit.start_buffs.add(id)
+				for tree: TreeDef in GameData.progression().trees:
+					for node: UpgradeNode in tree.nodes:
+						kit.upgrades.add(node)
+				level.run_kit = kit
+				level._apply_run_kit()
+				level.refresh_buffs()
+				level.hud().set_buffs(PackedStringArray(["DMG +10%", "OXYGEN +20 s"]))
+				_play_ahead(level, 20),
+		),
+		path,
+	)
+	assert_bool(FileAccess.file_exists(path)).is_true()
+
+
 ## Draft 40: the pod is ready and waiting, the player just outside its zone.
 func test_raid_level_pod_ready_screenshot_saved() -> void:
 	var path: String = _out("raid_level_pod_ready_1080p.png")

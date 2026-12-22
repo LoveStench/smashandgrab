@@ -1,0 +1,15 @@
+{
+	"id": "mabel_show_hands",
+	"npc": "mabel_brasswell",
+	"order": 1,
+	"name": "Show me your hands",
+	"text": "Kill 200 enemies with the SMG",
+	"objective": {
+		"kind": "kill",
+		"count": 200,
+		"weapon": "smg"
+	},
+	"line_open": "Two hundred with the SMG. Then we'll talk about a real gun.",
+	"line_ready": "Steady enough. Fine. We'll talk.",
+	"line_done": "Your hands will do."
+}

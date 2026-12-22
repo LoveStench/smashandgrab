@@ -89,6 +89,20 @@ func exclude_owned(stash: Stash) -> void:
 			roller.excluded[id] = true
 
 
+## Learned blueprints never drop either (Draft 51).
+func exclude_learned(blueprint_ids: PackedStringArray) -> void:
+	for id: String in blueprint_ids:
+		roller.excluded[id] = true
+
+
+## A quest that asks for a blueprint brings the known ones back into the loot,
+## or it could never be done once every one is learned.
+func allow_wanted(tracker: QuestTracker) -> void:
+	for id: String in roller.excluded.keys():
+		if tracker.wants_item(catalog.item(id)):
+			roller.excluded.erase(id)
+
+
 ## A blueprint that dropped this raid never drops again in it.
 func _exclude_blueprints(ids: PackedStringArray) -> void:
 	for id: String in ids:

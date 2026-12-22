@@ -1,0 +1,16 @@
+{
+	"id": "mabel_close_work",
+	"npc": "mabel_brasswell",
+	"order": 2,
+	"name": "Close work",
+	"text": "Kill 30 brutes with a shotgun",
+	"objective": {
+		"kind": "kill",
+		"count": 30,
+		"enemy": "brute",
+		"weapon": "shotgun"
+	},
+	"line_open": "Brutes. Shotgun. Up close. Thirty of them. You'll see why I love it.",
+	"line_ready": "Told you. Nothing else sounds like it.",
+	"line_done": "Thirty brutes. That's a proper day's work."
+}

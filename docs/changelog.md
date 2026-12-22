@@ -2,12 +2,19 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
-## Stage 7d: the ram launch (2026-12-21; `stage/07d-ram-entry`, Draft 50; merged 2026-12-21)
+## Stage 8: progression (2026-12-22; `stage/08-progression`, Drafts 51-52; merged 2026-12-22, playtest pending)
+- Three straight-line trees on COMMS cards (`data/trees/`): Chief Engineer Lee (pod 16 to 30, run-start buff slots, cheaper rerolls, hulk readout), the Good Doctor (health, dash, magnet, oxygen, stims, a second dash charge) and Mabel Brasswell (the bench, a better freebie kit). `Upgrades` turns owned nodes into numbers; `UpgradeRules` buys them.
+- The bench: learn a blueprint, then craft at the full recipe with one click (`BenchRules`).
+- Twelve side quests (`data/side_quests/`), each opening a tier, then seeded radiant quests (`data/radiant/`). One `QuestTracker` counts kills, extracts and bring-backs against each objective's filters.
+- Run-start buffs on the cannon (keys 1-6, 60 bits), one-gesture weapon switching on the mouse wheel, and an F9 "all upgrades" profile. The run log gained `upgrades` and `power`.
+- The save is version 2: older saves need a new game. New cues: `upgrade_buy`, `blueprint_learn`, `craft_done`, `quest_progress`, `start_buff_pick` (placeholders); the wheel reuses `weapon_swap`.
+
+## Stage 7d: the ram launch (2026-12-21; `stage/07d-ram-entry`, Draft 50; merged 2026-12-21, signed off 2026-12-22)
 - The bullet hell is cut (owner: no design goal beyond "a shmup first is cool"). The entry is a ~3.1 s code-drawn launch (EntrySequence, EntryBackdrop, EntryOverlay, EntryDebris; `data/entry.json`): flash, a chase-view flight with the cannon's picture of the target hulk growing ahead, an overdrive with PREPARE FOR INSERTION, the hull plating rushing up, and the impact (hit-stop, white flash, breach with glowing cracks, sparks and shards, a 16 px shake). The dock landing follows: about 3.7 s from the cannon to play. No input, pause or skip.
 - Removed: the shmup's runner, foes, waves, bullets, power-ups and panels, the skip (`entries_finished` in the save), GO IN NOW, the entry input actions, eight shmup cues and the enemy bullet art, and the entry perf probes.
 - Raid buffs now drop in the raid (BuffDrops, RaidPowerUps, BuffPickups; `data/raid.json`): a destroyed nest always, an elite at 25%. The power-up hangs, flies to you and is taken; stats change at once. New cues `entry_overdrive` and `power_up_drop` (placeholder audio).
 
-## Stage 7c: doors (2026-12-19; `stage/07c-doors`, Draft 49; merged 2026-12-21)
+## Stage 7c: doors (2026-12-19; `stage/07c-doors`, Draft 49; merged 2026-12-21, signed off 2026-12-22)
 - Bulkheads drawn from an in-house sheet (`tools/gen_bulkhead_art.gd`, BulkheadArt): front-facing shutters in horizontal walls, floor blades in vertical walls, one 32 px piece per door cell. Open, two in-between frames, shut, battered (half HP or less) and broken. BulkheadFrames picks the picture; BulkheadView plays the open and shut animation (`anim_seconds` 0.2).
 - Cues unchanged: `bulkhead_open`, `bulkhead_close`, `bulkhead_hit`, `bulkhead_break`, `bulkhead_blocked`. Tests: frame logic, the sheet (size, palette, teal marker, up to date on disk), the view's animation.
 

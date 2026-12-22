@@ -83,7 +83,7 @@ func _build_profiles() -> void:
 			row,
 			preset.name,
 			func() -> void:
-				ProfileDebug.apply_preset(_profile, preset, _catalog)
+				ProfileDebug.apply_preset(_profile, preset, _catalog, Session.progression())
 				_done("Profile set to %s" % preset.name),
 		)
 	row = _row("SNAPSHOT")
@@ -111,6 +111,13 @@ func _build_quests() -> void:
 
 
 func _build_items() -> void:
+	_button(
+		_row("SIDE QUESTS"),
+		"MEET ACCEPTED",
+		func() -> void:
+			var met: int = ProfileDebug.meet_quests(_profile, Session.progression())
+			_done("%d side quests ready to hand in" % met),
+	)
 	var row: HFlowContainer = _row("BITS AND ITEMS")
 	_button(
 		row,

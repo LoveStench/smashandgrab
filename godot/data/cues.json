@@ -558,5 +558,35 @@
 		"volume_db": -6,
 		"max_voices": 1,
 		"min_interval": 0.2
+	},
+	"upgrade_buy": {
+		"stream": "res://assets/audio/raid/upgrade_buy.wav",
+		"volume_db": -5,
+		"max_voices": 1,
+		"min_interval": 0.2
+	},
+	"blueprint_learn": {
+		"stream": "res://assets/audio/raid/blueprint_learn.wav",
+		"volume_db": -6,
+		"max_voices": 1,
+		"min_interval": 0.3
+	},
+	"craft_done": {
+		"stream": "res://assets/audio/raid/craft_done.wav",
+		"volume_db": -5,
+		"max_voices": 1,
+		"min_interval": 0.2
+	},
+	"quest_progress": {
+		"stream": "res://assets/audio/raid/quest_progress.wav",
+		"volume_db": -5,
+		"max_voices": 1,
+		"min_interval": 0.3
+	},
+	"start_buff_pick": {
+		"stream": "res://assets/audio/raid/start_buff_pick.wav",
+		"volume_db": -7,
+		"max_voices": 1,
+		"min_interval": 0.08
 	}
 }

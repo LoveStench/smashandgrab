@@ -209,11 +209,12 @@ func _refresh_gun(slot: int, freebie: bool) -> void:
 	var own: PodSlot = screen.profile.guns[slot]
 	var spare: int = Armory.guns_in(screen.profile.stash, screen.catalog).size()
 	var button: Button = _guns[slot]
-	if freebie and slot == 0:
-		var smg: String = screen.item_name(screen.mothership_def.freebie_weapon)
-		button.text = "%s  freebie" % smg
+	var issued: PackedStringArray = screen.mothership_def.freebie_guns()
+	if freebie and slot < issued.size():
+		var gun: String = screen.item_name(issued[slot])
+		button.text = "%s  freebie" % gun
 		_set_edge(button, MothershipScreen.MUTE)
-		_notes[0].text = "If you extract you keep the %s" % smg
+		_notes[slot].text = "If you extract you keep the %s" % gun
 		return
 	if freebie or own == null:
 		button.text = "EMPTY"
@@ -254,8 +255,13 @@ func _refresh_quartermaster(freebie: bool) -> void:
 		(row.get_node("Plus") as Button).disabled = freebie or not cart.can_buy(SUPPLIES[k])
 	_total.text = "free" if freebie else "%d b" % cart.cost()
 	_note.text = (
-		"Free. Nothing can be added. Extract and the %s becomes yours."
-		% screen.item_name(def.freebie_weapon)
+		(
+			"Free. Nothing can be added. Extract and the %s %s yours."
+			% [
+				" and ".join(Array(def.freebie_guns()).map(screen.item_name)),
+				"become" if def.second_issued else "becomes",
+			]
+		)
 		if freebie
 		else "Paid at launch; unused bought supplies refund at the buy price if you extract."
 	)

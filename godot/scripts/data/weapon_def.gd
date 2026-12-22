@@ -23,6 +23,7 @@ const SCHEMA := {
 	"volley": { "type": TYPE_INT, "min": 1.0, "max": 16.0, "optional": true },
 	"volley_pause": { "type": TYPE_FLOAT, "min": 0.0, "max": 5.0, "optional": true },
 	"shot_art": { "type": TYPE_STRING, "values": SHOT_ARTS, "optional": true },
+	"family": { "type": TYPE_STRING, "optional": true },
 	"blast_radius": { "type": TYPE_FLOAT, "min": 0.0, "max": 320.0, "optional": true },
 	"blast_player_damage": { "type": TYPE_FLOAT, "min": 0.0, "optional": true },
 	"blast_container_damage": { "type": TYPE_FLOAT, "min": 0.0, "optional": true },
@@ -52,6 +53,8 @@ var pellets: int = 1
 var volley: int = 1
 var volley_pause: float = 0.0
 var shot_art: String = "round"
+## What quests count it as ("" for its own id): the bay shotgun is a shotgun.
+var family: String = ""
 ## Above 0: the shot explodes when it hits an enemy, a wall or a container,
 ## or at the end of its range (the RPG). damage is then what the blast does
 ## to every enemy in the radius (no separate direct hit), shoving them out.
@@ -63,6 +66,11 @@ var blast_container_damage: float = 0.0
 ## True for a shot that explodes (the RPG).
 func explodes() -> bool:
 	return blast_radius > 0.0
+
+
+## The gun a kill is put down to in quest objectives.
+func kill_id() -> String:
+	return family if not family.is_empty() else id
 
 
 ## Index into SHOT_ARTS; whatever explodes is a rocket.
