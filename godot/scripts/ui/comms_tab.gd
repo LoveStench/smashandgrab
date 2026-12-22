@@ -1,6 +1,10 @@
 class_name CommsTab
 extends Control
-## The COMMS tab (Stage 5 step 6, Draft 32 D6-D9): Bay Boss Gideon (name,
+## The COMMS tab. Stage 8 (Draft 51): the NPCs down the left, each with a badge
+## while they have something for you; the one picked on the right with TALK,
+## QUESTS, UPGRADES and (Mabel) BENCH. Opens on Gideon's story quest; the
+## others' lists are SideQuestPanel, UpgradePanel and BenchPanel.
+## Gideon's side (Stage 5 step 6, Draft 32 D6-D9): Bay Boss Gideon (name,
 ## portrait and lines from data/npcs and the quest file), his line, and the
 ## quest card: status, where to look, whether the story item is in your
 ## stash, the reward and one button: ACCEPT while the quest is only available
@@ -10,13 +14,30 @@ extends Control
 ## line when claims moved into the stash. The tab's dot shows when an offer,
 ## a hand-in or a claim is waiting. Rules: QuestRules, ClaimRules.
 
+## The story quest giver; he has no upgrades.
 const NPC_ID := "bay_boss_gideon"
 
+enum Sub {
+	TALK,
+	QUESTS,
+	UPGRADES,
+	BENCH,
+}
+
 var screen: MothershipScreen
+## The NPC shown.
 var npc: NpcDef
+var npc_id: String = NPC_ID
+var sub: Sub = Sub.QUESTS
+var side_quests := SideQuestPanel.new()
+var upgrades := UpgradePanel.new()
+var bench := BenchPanel.new()
 ## The quest on the card (null when Gideon has none).
 var quest: QuestDef
 var _news: String = ""
+var _npcs: Dictionary[String, NpcDef] = { }
+var _rows: Dictionary[String, NpcRow] = { }
+var _sub_buttons: Array[Button] = []
 
 @onready var _portrait: NpcPortrait = $Portrait
 @onready var _name: Label = $Head/Name
@@ -32,15 +53,89 @@ var _news: String = ""
 @onready var _claims: Label = $Claims/Box/List
 @onready var _claims_box: Control = $Claims
 @onready var _news_label: Label = $News
+@onready var _scroll: ScrollContainer = $Scroll
+@onready var _body: VBoxContainer = $Scroll/Margin/Body
 
 
 func setup(owner_screen: MothershipScreen) -> void:
 	screen = owner_screen
-	npc = GameData.npc(NPC_ID)
 	quest = _quest_of(NPC_ID)
-	_portrait.initials = _initials(npc.name)
+	_make_npcs()
+	_make_sub_tabs()
+	for panel: VBoxContainer in [side_quests, upgrades, bench]:
+		panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		panel.connect(&"said", _say)
+		_body.add_child(panel)
+	npc = _npcs[NPC_ID]
 	_hand_in.pressed.connect(_on_quest_button)
 	_hand_in.focus_mode = Control.FOCUS_NONE
+
+
+func _make_npcs() -> void:
+	var ids: PackedStringArray = screen.progression.npcs()
+	ids.append(NPC_ID)
+	for id: String in ids:
+		_npcs[id] = GameData.npc(id)
+		var row := NpcRow.new()
+		row.setup(_npcs[id])
+		row.pressed.connect(show_npc.bind(id))
+		$Npcs.add_child(row)
+		_rows[id] = row
+
+
+func _make_sub_tabs() -> void:
+	for k: int in Sub.size():
+		var button: Button = ScreenParts.button($SubTabs, "", show_sub.bind(k))
+		button.toggle_mode = true
+		_sub_buttons.append(button)
+
+
+func _say(news: String) -> void:
+	_news = news
+
+
+## Shows an NPC, on the same sub-tab if they have it.
+func show_npc(id: String, cue: bool = true) -> void:
+	npc_id = id
+	npc = _npcs[id]
+	_news = ""
+	if not has_sub(sub):
+		sub = Sub.QUESTS
+	_scroll.scroll_vertical = 0
+	if cue:
+		screen.play(&"ui_select")
+	refresh()
+
+
+func show_sub(index: int, cue: bool = true) -> void:
+	if not has_sub(index as Sub):
+		return
+	sub = index as Sub
+	_scroll.scroll_vertical = 0
+	if cue:
+		screen.play(&"ui_select")
+	refresh()
+
+
+func npc_row(id: String) -> NpcRow:
+	return _rows.get(id)
+
+
+func sub_button(index: Sub) -> Button:
+	return _sub_buttons[index]
+
+
+func has_sub(index: Sub) -> bool:
+	var tree: TreeDef = screen.progression.tree_of(npc_id)
+	match index:
+		Sub.UPGRADES:
+			return tree != null
+		Sub.BENCH:
+			return tree != null and tree.nodes.any(
+					func(node: UpgradeNode) -> bool:
+						return node.effect == "bench",
+				)
+	return true
 
 
 ## Gideon's quest: the first open or available one, else the first done one
@@ -65,12 +160,41 @@ func is_modal_open() -> bool:
 	return false
 
 
-## An offer or a hand-in is ready, or a claim is waiting.
+## The tab's dot: something to collect or buy, or a story quest on offer. Side
+## quests on offer only light their NPC's own badge, or with one always on
+## offer the dot would never go out.
 func has_news() -> bool:
+	for id: String in _npcs:
+		if id != NPC_ID and (_can_hand_in(id) or _can_buy(id)):
+			return true
+	return _story_news() or not screen.profile.claims.is_empty()
+
+
+## The NPC's badge in the list.
+func has_badge(id: String) -> bool:
+	if id == NPC_ID:
+		return _story_news()
+	var now: SideQuestDef = SideQuestRules.current(screen.profile, screen.progression, id)
+	var offered: bool = (
+		now != null and SideQuestRules.state_of(screen.profile, now) == QuestRules.AVAILABLE
+	)
+	return offered or _can_hand_in(id) or _can_buy(id)
+
+
+func _can_hand_in(id: String) -> bool:
+	var now: SideQuestDef = SideQuestRules.current(screen.profile, screen.progression, id)
+	return now != null and SideQuestRules.is_ready(screen.profile, now)
+
+
+func _can_buy(id: String) -> bool:
+	var tree: TreeDef = screen.progression.tree_of(id)
+	return UpgradeRules.can_buy_next(screen.profile, screen.progression, tree)
+
+
+func _story_news() -> bool:
 	return (
 		(quest != null and QuestRules.is_available(screen.profile, quest))
 		or (quest != null and QuestRules.can_hand_in(screen.profile, quest))
-		or not screen.profile.claims.is_empty()
 	)
 
 
@@ -124,13 +248,61 @@ func line_text() -> String:
 func refresh() -> void:
 	_name.text = npc.name.to_upper()
 	_title.text = npc.title
+	_portrait.initials = initials_of(npc.name)
 	_news_label.text = _news
+	for id: String in _rows:
+		_rows[id].set_pressed_no_signal(id == npc_id)
+		_rows[id].set_badge(has_badge(id))
+	_refresh_sub_tabs()
 	_refresh_quest()
+	_refresh_body()
 	_refresh_claims()
 	_line.text = _current_line()
 
 
+func _refresh_sub_tabs() -> void:
+	var names: Array[String] = ["TALK", "QUESTS", "UPGRADES", "BENCH"]
+	var badge: Array[bool] = [false, false, false, false]
+	if npc_id != NPC_ID:
+		badge[Sub.QUESTS] = has_badge(npc_id) and not _can_buy(npc_id) or _can_hand_in(npc_id)
+		badge[Sub.UPGRADES] = _can_buy(npc_id)
+	for k: int in _sub_buttons.size():
+		_sub_buttons[k].visible = has_sub(k as Sub)
+		_sub_buttons[k].set_pressed_no_signal(k == sub)
+		_sub_buttons[k].text = names[k] + (" ■" if badge[k] else "")
+
+
+## The list under the sub-tabs, for everyone but Gideon (his is the card).
+func _refresh_body() -> void:
+	var mine: bool = npc_id != NPC_ID
+	_scroll.visible = mine and sub != Sub.TALK
+	side_quests.visible = sub == Sub.QUESTS
+	upgrades.visible = sub == Sub.UPGRADES
+	bench.visible = sub == Sub.BENCH
+	if not mine:
+		return
+	match sub:
+		Sub.QUESTS:
+			side_quests.show_npc(screen, npc_id)
+		Sub.UPGRADES:
+			upgrades.show_tree(screen, screen.progression.tree_of(npc_id))
+		Sub.BENCH:
+			bench.show_bench(screen)
+
+
+## What the NPC shown says.
 func _current_line() -> String:
+	if sub != Sub.QUESTS:
+		return npc.talk()
+	if npc_id == NPC_ID:
+		return _story_line()
+	var now: SideQuestDef = SideQuestRules.current(screen.profile, screen.progression, npc_id)
+	if now == null:
+		return npc.line_idle
+	return now.line_ready if SideQuestRules.is_ready(screen.profile, now) else now.line_open
+
+
+func _story_line() -> String:
 	if quest != null and QuestRules.is_available(screen.profile, quest):
 		return quest.line_available if not quest.line_available.is_empty() else quest.line_open
 	if quest == null or QuestRules.state_of(screen.profile, quest) != QuestRules.ACTIVE:
@@ -143,7 +315,7 @@ func _current_line() -> String:
 
 
 func _refresh_quest() -> void:
-	_card.visible = quest != null
+	_card.visible = quest != null and npc_id == NPC_ID and sub == Sub.QUESTS
 	if quest == null:
 		return
 	var open: bool = QuestRules.is_open(screen.profile, quest)
@@ -177,7 +349,7 @@ func _refresh_quest() -> void:
 
 func _refresh_claims() -> void:
 	var claims: Array[PodSlot] = screen.profile.claims
-	_claims_box.visible = not claims.is_empty()
+	_claims_box.visible = not claims.is_empty() and not _scroll.visible
 	var rows := PackedStringArray()
 	for slot: PodSlot in claims:
 		rows.append("%s  ·  waits for a free stash slot" % screen.item_name(slot.item_id))
@@ -213,7 +385,7 @@ func _biome_name(id: String) -> String:
 	return biome.name if biome != null else id.capitalize()
 
 
-static func _initials(full: String) -> String:
+static func initials_of(full: String) -> String:
 	var letters: String = ""
 	for word: String in full.split(" ", false):
 		if word[0] == word[0].to_upper():

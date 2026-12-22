@@ -37,6 +37,12 @@ var _radius := PackedFloat32Array()
 var _pierce := PackedInt32Array()
 var _ghost := PackedFloat32Array() ## Distance left before it can hit again.
 var _remaining := PackedFloat32Array()
+## The gun each blast came from (index into guns, as SwarmSim.hit_source).
+var blast_sources := PackedByteArray()
+## What shots are put down to (WeaponDef.kill_id), numbered from 1 as each gun
+## first fires; 0 is nothing.
+var guns: Array[String] = [""]
+var _source := PackedByteArray()
 var _blast := PackedFloat32Array() ## Blast radius; 0 for an ordinary shot.
 var _blast_player := PackedFloat32Array()
 var _blast_container := PackedFloat32Array()
@@ -59,6 +65,7 @@ func _init(max_projectiles: int) -> void:
 	_blast.resize(capacity)
 	_blast_player.resize(capacity)
 	_blast_container.resize(capacity)
+	_source.resize(capacity)
 
 
 ## Fires one projectile; returns false if the pool is full.
@@ -77,8 +84,17 @@ func fire(origin: Vector2, direction: Vector2, def: WeaponDef, style: int) -> bo
 	_blast[count] = def.blast_radius
 	_blast_player[count] = def.blast_player_damage
 	_blast_container[count] = def.blast_container_damage
+	_source[count] = _source_of(def.kill_id())
 	count += 1
 	return true
+
+
+func _source_of(gun: String) -> int:
+	var at: int = guns.find(gun)
+	if at < 0:
+		at = guns.size()
+		guns.append(gun)
+	return at
 
 
 func clear() -> void:
@@ -97,6 +113,7 @@ func clear_hits() -> void:
 	blast_enemy_damage.clear()
 	blast_player_damage.clear()
 	blast_container_damage.clear()
+	blast_sources.clear()
 
 
 func step(delta: float, grid: RoomGrid, swarm: SwarmSim) -> void:
@@ -106,6 +123,7 @@ func step(delta: float, grid: RoomGrid, swarm: SwarmSim) -> void:
 			i += 1
 		else:
 			_swap_remove(i)
+	swarm.hit_source = 0
 
 
 ## Returns false if projectile i is spent.
@@ -146,10 +164,12 @@ func _explode(i: int, at: Vector2) -> void:
 	blast_enemy_damage.append(_damage[i])
 	blast_player_damage.append(_blast_player[i])
 	blast_container_damage.append(_blast_container[i])
+	blast_sources.append(_source[i])
 
 
 func _hit(i: int, target: int, swarm: SwarmSim) -> void:
 	var along: Vector2 = velocities[i].normalized()
+	swarm.hit_source = _source[i]
 	swarm.damage(target, _damage[i], along)
 	swarm.knock(target, along * _knockback[i])
 	enemy_hits.append(positions[i])
@@ -180,4 +200,5 @@ func _swap_remove(i: int) -> void:
 	_blast[i] = _blast[last]
 	_blast_player[i] = _blast_player[last]
 	_blast_container[i] = _blast_container[last]
+	_source[i] = _source[last]
 	count -= 1

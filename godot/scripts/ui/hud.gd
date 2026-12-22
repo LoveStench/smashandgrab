@@ -11,6 +11,10 @@ const TOAST_SECONDS := 2.0
 const BUFF_COLOUR := Color("c9a7ff")
 ## The weapon not in hand is this faint.
 const IDLE_WEAPON_ALPHA := 0.45
+const START_BUFF_COLOUR := Color("35d6a9")
+## A weapon just taken in hand is lit this long.
+const SWAP_FLASH_SECONDS := 0.3
+const SWAP_FLASH_COLOUR := Color(1.6, 1.4, 0.6)
 
 ## A low-health heartbeat is due (the level plays the cue at the player).
 signal heartbeat
@@ -46,18 +50,27 @@ var _toast_time: float = 0.0
 var _hurt := HurtFeedback.new(GameData.feel())
 ## Raid buffs from the entry (Stage 6), under the kit line; made in code.
 var _buffs: Label
+## The run-start buffs bought at the cannon, on a line of their own.
+var _start_buffs: Label
 var _in_hand: int = 0
+var _swap_flash: float = 0.0
 
 
 func _ready() -> void:
 	_health.feedback = _hurt
-	_buffs = Label.new()
-	_buffs.name = "Buffs"
-	_buffs.position = Vector2(8, 86)
-	_buffs.size = Vector2(420, 22)
-	_buffs.label_settings = _kit.label_settings.duplicate()
-	_buffs.label_settings.font_color = BUFF_COLOUR
-	add_child(_buffs)
+	_buffs = _buff_line("Buffs", 86.0, BUFF_COLOUR)
+	_start_buffs = _buff_line("StartBuffs", 106.0, START_BUFF_COLOUR)
+
+
+func _buff_line(line_name: String, top: float, colour: Color) -> Label:
+	var line := Label.new()
+	line.name = line_name
+	line.position = Vector2(8, top)
+	line.size = Vector2(420, 22)
+	line.label_settings = _kit.label_settings.duplicate()
+	line.label_settings.font_color = colour
+	add_child(line)
+	return line
 
 
 ## Shares the level's FeelDef so F3 edits reach the damage feedback.
@@ -105,10 +118,12 @@ func threat_colour() -> Color:
 ## nothing.
 func set_weapon(names: PackedStringArray, active: int) -> void:
 	var labels: Array[Label] = [_weapon, _second_weapon]
+	if active != _in_hand:
+		_swap_flash = SWAP_FLASH_SECONDS
 	for slot: int in names.size():
 		labels[slot].visible = not names[slot].is_empty()
 		labels[slot].text = "%d  %s" % [slot + 1, names[slot].to_upper()]
-		labels[slot].modulate.a = 1.0 if slot == active else IDLE_WEAPON_ALPHA
+		labels[slot].modulate = Color(1, 1, 1, 1.0 if slot == active else IDLE_WEAPON_ALPHA)
 	_in_hand = active
 
 
@@ -121,10 +136,13 @@ func set_haul(bits: int, value: int) -> void:
 	_haul.text = "HAUL %d" % value
 
 
-## Stims and grenades carried (Q and G).
-func set_kit(stims: int, grenades: int) -> void:
+## Stims and grenades carried (Q and G), and the dashes ready if the player
+## has more than one.
+func set_kit(stims: int, grenades: int, dashes: int = 1, max_dashes: int = 1) -> void:
 	_kit.visible = true
 	_kit.text = "STIM %d   GRENADE %d" % [stims, grenades]
+	if max_dashes > 1:
+		_kit.text += "   DASH %d/%d" % [dashes, max_dashes]
 
 
 ## A short pickup notice ("+ GYRO CORE") in the item's rarity colour.
@@ -138,6 +156,15 @@ func show_toast(item_name: String, colour: Color) -> void:
 ## The raid buffs line ("BUFFS  DMG +10%  MAGNET +25%"), empty with none.
 func set_buffs(labels: PackedStringArray) -> void:
 	_buffs.text = "" if labels.is_empty() else "BUFFS  " + "  ".join(labels)
+
+
+## The run-start buffs line ("RUN START  DMG +10%"), empty with none.
+func set_start_buffs(labels: PackedStringArray) -> void:
+	_start_buffs.text = "" if labels.is_empty() else "RUN START  " + "  ".join(labels)
+
+
+func start_buffs_text() -> String:
+	return _start_buffs.text
 
 
 func buffs_text() -> String:
@@ -272,6 +299,7 @@ func _process(delta: float) -> void:
 	_time += delta
 	_blink_oxygen()
 	_show_hurt(delta)
+	_show_swap(delta)
 	if _toast_time > 0.0:
 		_toast_time -= delta
 		_toast.visible = _toast_time > 0.0
@@ -279,6 +307,15 @@ func _process(delta: float) -> void:
 		_message_time -= delta
 		if _message_time <= 0.0:
 			_message.visible = false
+
+
+## The weapon just taken in hand glows, then settles.
+func _show_swap(delta: float) -> void:
+	if _swap_flash <= 0.0:
+		return
+	_swap_flash = maxf(_swap_flash - delta, 0.0)
+	var label: Label = _weapon if _in_hand == 0 else _second_weapon
+	label.modulate = Color.WHITE.lerp(SWAP_FLASH_COLOUR, _swap_flash / SWAP_FLASH_SECONDS)
 
 
 func _show_hurt(delta: float) -> void:

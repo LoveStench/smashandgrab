@@ -505,6 +505,7 @@ func _container_defs() -> Dictionary:
 func _apply_run_kit() -> void:
 	if run_kit == null:
 		return
+	_apply_upgrades(run_kit.upgrades)
 	for slot: int in Armament.SLOTS:
 		var id: String = run_kit.weapon_ids[slot]
 		player.armament.set_weapon(slot, GameData.weapon(id) if not id.is_empty() else null)
@@ -514,6 +515,18 @@ func _apply_run_kit() -> void:
 	consumables.grenades = 0
 	consumables.add_stims(run_kit.stims)
 	consumables.add_grenades(run_kit.grenades)
+
+
+## Permanent upgrades (Draft 51), put on the raid's running values and never
+## on its defs, which F3 writes back to disk.
+func _apply_upgrades(upgrades: Upgrades) -> void:
+	if upgrades == null:
+		return
+	player.state.set_upgrades(upgrades)
+	consumables.max_stims += upgrades.count("stim_cap")
+	kit.heal_scale = 1.0 + upgrades.total("stim_heal")
+	loot.magnet_bonus += upgrades.total("magnet")
+	run.oxygen.enlarge(upgrades.total("oxygen"))
 
 
 ## Draft 50: the run's buffs (the kit's, if it brought any) and the power-ups
@@ -545,25 +558,38 @@ func _on_buff_taken(id: String, _result: RunBuffs.Added) -> void:
 ## health buff heals what it adds; an oxygen buff enlarges the tank once (a
 ## replaced one keeps the air it gave).
 func refresh_buffs() -> void:
-	projectiles.damage_scale = 1.0 + buffs.total("damage")
-	player.armament.fire_rate_scale = 1.0 + buffs.total("fire_rate")
-	player.state.speed_scale = 1.0 + buffs.total("move_speed")
-	var magnet: float = loot.rules.magnet_radius * buffs.total("magnet")
+	projectiles.damage_scale = 1.0 + _buffed("damage")
+	player.armament.fire_rate_scale = 1.0 + _buffed("fire_rate")
+	player.state.speed_scale = 1.0 + _buffed("move_speed")
+	var magnet: float = loot.rules.magnet_radius * _buffed("magnet")
 	loot.magnet_bonus += magnet - _buff_magnet
 	_buff_magnet = magnet
-	var gained: float = buffs.total("max_health") - player.state.bonus_health
+	var gained: float = _buffed("max_health") - player.state.bonus_health
 	player.state.bonus_health += gained
 	player.state.health = clampf(
 		player.state.health + maxf(gained, 0.0),
 		0.0,
 		player.state.max_health(),
 	)
-	var air: float = buffs.total("oxygen")
+	var air: float = _buffed("oxygen")
 	if air > _buff_air:
 		run.oxygen.enlarge(air - _buff_air)
 		_buff_air = air
 	_hud.set_buffs(buffs.labels())
+	var bought: RunBuffs = _start_buffs()
+	_hud.set_start_buffs(bought.labels() if bought != null else PackedStringArray())
 	player.refresh_status()
+
+
+## The run-start buffs bought at the cannon (null with none).
+func _start_buffs() -> RunBuffs:
+	return run_kit.start_buffs if run_kit != null else null
+
+
+## The bonus to `stat` from the buffs found and the ones bought.
+func _buffed(stat: String) -> float:
+	var bought: RunBuffs = _start_buffs()
+	return buffs.total(stat) + (bought.total(stat) if bought != null else 0.0)
 
 
 ## Opens on the insertion (D8, Draft 35): the ship crashing into the wall at
@@ -584,6 +610,9 @@ func kit_left() -> PackedInt32Array:
 func _setup_loot() -> void:
 	loot = RaidLoot.new(GameData.catalog(), GameData.loot_rules(), rng_seed)
 	loot.exclude_owned(Session.stash)
+	loot.exclude_learned(BenchRules.learned_ids(Session.profile))
+	if _tracker() != null:
+		loot.allow_wanted(_tracker())
 	loot.limit_to(run.difficulty)
 	kit = RaidKit.new(GameData.kit(), player.state.def)
 	consumables = kit.consumables
@@ -974,10 +1003,28 @@ func _emit_combat_cues() -> void:
 		gore.burst(at, direction, def.gibs, swarm.death_types[k], droplets)
 		loot.drop_from(def.loot, at, run.loot_quality(), run.threat.amount())
 		buff_pickups.on_kill(def, at)
+		_count_kill(def, swarm.death_sources[k])
 	projectiles.clear_hits()
 	swarm.deaths.clear()
 	swarm.death_directions.clear()
 	swarm.death_types.clear()
+	swarm.death_sources.clear()
+
+
+## A kill for the quests; one met by it says so at once.
+func _count_kill(def: EnemyDef, source: int) -> void:
+	var tracker: QuestTracker = _tracker()
+	if tracker == null:
+		return
+	tracker.on_kill(def.kill_id(), run.threat.value, projectiles.guns[source], run.horde_out())
+	for quest: SideQuestDef in tracker.reached:
+		_hud.show_message("QUEST READY: %s" % quest.name.to_upper(), 2.5)
+		CueBus.play(&"quest_progress", player.position)
+	tracker.reached.clear()
+
+
+func _tracker() -> QuestTracker:
+	return run_kit.tracker if run_kit != null else null
 
 
 ## Air from a nest (Draft 37): the cue and the callout.
@@ -1039,6 +1086,7 @@ func _step_kit(delta: float) -> void:
 func _rocket_blasts() -> void:
 	for k: int in projectiles.blasts.size():
 		var at: Vector2 = projectiles.blasts[k]
+		swarm.hit_source = projectiles.blast_sources[k]
 		var radius: float = projectiles.blast_radii[k]
 		var hurt: float = Blasts.explode_at(
 			swarm,
@@ -1053,6 +1101,7 @@ func _rocket_blasts() -> void:
 		containers.damage_circle(at, radius, projectiles.blast_container_damage[k])
 		_effects.rocket_radius = radius
 		CueBus.play(&"rocket_blast", at)
+	swarm.hit_source = 0
 
 
 ## This tick's bloater blasts damage containers they reach.
@@ -1174,7 +1223,12 @@ func _vending_in_reach() -> int:
 
 
 func _update_hud() -> void:
-	_hud.set_kit(consumables.stims, consumables.grenades)
+	_hud.set_kit(
+		consumables.stims,
+		consumables.grenades,
+		player.state.dashes,
+		player.state.max_dashes,
+	)
 	_hud.set_threat(run.threat)
 	_point_to_pod()
 	_hud.set_oxygen(run.oxygen.seconds_left, run.oxygen.is_low(), run.oxygen.fraction())
@@ -1230,12 +1284,35 @@ func _check_end() -> void:
 		_haul_at_end = loot.haul.snapshot()
 	var worth: int = _haul_at_end.item_value(loot.catalog)
 	_hud.show_run_end(
-		RunSummary.text(run, _haul_at_end, loot.catalog, worth, _next_prompt(), _gun_at_risk())
+		RunSummary.text(
+			run,
+			_haul_at_end,
+			loot.catalog,
+			worth,
+			_next_prompt(),
+			_gun_at_risk(),
+			_quest_lines(),
+		)
 	)
 	# Driven, Main writes the row (after the pod screen, with what was kept).
 	if write_run_log and OS.is_debug_build() and not driven:
 		RunLog.append(_log_row())
 	run_ended.emit(run.outcome)
+
+
+## Tells the quests about an extraction, and says which ones the run moved.
+func _quest_lines() -> PackedStringArray:
+	var tracker: QuestTracker = _tracker()
+	if tracker == null:
+		return PackedStringArray()
+	var extracted: bool = run.outcome == "extracted"
+	if extracted:
+		tracker.on_extract(
+			run.threat.value,
+			run.oxygen.seconds_left,
+			_haul_at_end.value(loot.catalog),
+		)
+	return tracker.summary(extracted)
 
 
 ## The dev run log row (D1, close plan): loot_value is what was carried out

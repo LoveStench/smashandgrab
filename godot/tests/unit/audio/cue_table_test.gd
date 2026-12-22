@@ -47,7 +47,18 @@ func test_cue_table_covers_weapon_fire_cues() -> void:
 ## Cues played through the mothership screen by id (not as CueBus literals).
 func test_cue_table_covers_mothership_cues() -> void:
 	var cues: Dictionary[String, CueDef] = CueDef.load_all()
-	for id: String in ["equip", "ship_launch", "quest_accept", "quest_complete"]:
+	var wanted: Array[String] = [
+		"equip",
+		"ship_launch",
+		"quest_accept",
+		"quest_complete",
+		"upgrade_buy",
+		"blueprint_learn",
+		"craft_done",
+		"quest_progress",
+		"start_buff_pick",
+	]
+	for id: String in wanted:
 		assert_bool(cues.has(id)).override_failure_message(id).is_true()
 
 

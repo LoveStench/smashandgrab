@@ -37,7 +37,8 @@ const VIOLET := Color("c9a7ff")
 const GOLD := Rarity.QUEST_COLOR
 const AMBER := Color("ffb04a")
 const DANGER := Color("ff8f8f")
-const CANNON_SCENE := preload("res://scenes/cannon/cannon_screen.tscn")
+## Loaded when opened: the cannon's scripts use this one, so a preload would loop.
+const CANNON_SCENE := "res://scenes/cannon/cannon_screen.tscn"
 ## Share of the cannon's open time spent pushing in on this screen.
 const PUSH_SHARE := 0.6
 const PUSH_SCALE := 1.12
@@ -50,6 +51,10 @@ var player_def: PlayerDef
 var pod_def: PodDef
 var offer_def := OfferDef.new()
 var cannon_def := CannonDef.new()
+## Trees and side quests (Stage 8). The defs above are the data's; the owned
+## upgrades change them here, and again after each purchase.
+var progression := ProgressionContent.new()
+var upgrades := Upgrades.new()
 ## The hulks on offer now (Session.offer in the game) and the clock (Unix seconds).
 var offer_source: Callable = func() -> Array[HulkDef]:
 	return []
@@ -64,6 +69,11 @@ var tab: Tab = Tab.LOADOUT
 
 var _cannon: CannonScreen
 var _pushing: bool = false
+## The defs as Main gave them, before upgrades.
+var _base_mothership: MothershipDef
+var _base_player: PlayerDef
+var _base_pod: PodDef
+var _base_offer: OfferDef
 
 @onready var _tab_buttons: Array[Button] = [
 	$Tabs/List/Loadout,
@@ -85,7 +95,12 @@ var _pushing: bool = false
 
 
 func _ready() -> void:
+	_base_mothership = mothership_def
+	_base_player = player_def
+	_base_pod = pod_def
+	_base_offer = offer_def
 	loadout = Loadout.default_for(profile, mothership_def, player_def)
+	_apply_upgrades()
 	for k: int in _tab_buttons.size():
 		_tab_buttons[k].pressed.connect(show_tab.bind(k))
 		_tab_buttons[k].focus_mode = Control.FOCUS_NONE
@@ -96,6 +111,18 @@ func _ready() -> void:
 		comms_tab().note_claims(moved)
 		profile_changed.emit()
 	show_tab(Tab.LOADOUT, false)
+
+
+func _apply_upgrades() -> void:
+	upgrades = Upgrades.of(profile, progression)
+	mothership_def = upgrades.mothership(_base_mothership)
+	player_def = upgrades.player(_base_player)
+	pod_def = upgrades.pod(_base_pod)
+	offer_def = upgrades.offer(_base_offer)
+	loadout.cart.set_caps(player_def)
+	loadout.start_buffs.slots = upgrades.count("buff_slots")
+	loadout.start_buffs.price = progression.def.start_buff_bits
+	loadout.start_buffs.stock = progression.def.stock(loadout.start_buffs.slots)
 
 
 func loadout_tab() -> LoadoutTab:
@@ -131,7 +158,7 @@ func show_tab(index: int, cue: bool = true) -> void:
 
 ## Redraws the top bar, the COMMS dot and the open tab.
 func refresh() -> void:
-	loadout.cart.bits = profile.bit_pool.bits
+	loadout.set_pool(profile.bit_pool.bits)
 	_slot.text = "SLOT %d" % profile.slot
 	_bits.text = "BIT POOL %s" % group(profile.bit_pool.bits)
 	_stash.text = "STASH %d/%d" % [profile.stash.used(), profile.stash.capacity]
@@ -150,6 +177,7 @@ func changed(stash_moved: bool = false) -> void:
 	if stash_moved:
 		stash_tab().rebuild()
 	profile_changed.emit()
+	_apply_upgrades()
 	refresh()
 
 
@@ -174,7 +202,7 @@ func cannon() -> CannonScreen:
 func enter_cannon() -> void:
 	if _cannon != null or _pushing:
 		return
-	if loadout.cart.cost() > profile.bit_pool.bits:
+	if loadout.cost() > profile.bit_pool.bits:
 		play(&"kit_deny")
 		return
 	play(&"cannon_enter")
@@ -194,10 +222,14 @@ func _open_cannon() -> void:
 	_pushing = false
 	scale = Vector2.ONE
 	modulate = Color.WHITE
-	_cannon = CANNON_SCENE.instantiate()
+	_cannon = (load(CANNON_SCENE) as PackedScene).instantiate()
 	_cannon.capture_mouse = capture_cannon_mouse
 	_cannon.cue_at = cue_at
 	_cannon.open(cannon_def, content, offer_source.call())
+	_cannon.progression = progression
+	_cannon.upgrades = upgrades
+	_cannon.loadout = loadout
+	_cannon.bits = profile.bit_pool.bits
 	_cannon.event_seconds_left = OfferRules.event_seconds_left(profile, offer_def, now())
 	_cannon.fired.connect(_on_cannon_fired)
 	_cannon.closed.connect(close_cannon)

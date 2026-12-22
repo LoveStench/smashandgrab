@@ -103,7 +103,7 @@ static func summary(loadout: Loadout, owner_screen: MothershipScreen) -> String:
 	var def: MothershipDef = owner_screen.mothership_def
 	if loadout.freebie:
 		return "FREEBIE KIT: %s · %s · free" % [
-			owner_screen.item_name(def.freebie_weapon),
+			" · ".join(Array(def.freebie_guns()).map(owner_screen.item_name)),
 			_supplies(def.freebie_stims, def.freebie_grenades),
 		]
 	var cart: Quartermaster = loadout.cart

@@ -1,7 +1,7 @@
 class_name Armament
 extends RefCounted
 ## The two weapons the player carries (DESIGN §3, Draft 40), picked with 1 and
-## 2. There is no ammo: holding fire shoots at the weapon's rate, and each slot
+## 2 or the wheel. There is no ammo: holding fire shoots at the weapon's rate, and each slot
 ## keeps its own cooldown, so swapping while one recovers is worth doing. The
 ## second slot may be empty.
 
@@ -56,6 +56,16 @@ func select(slot: int) -> bool:
 	_end_volley()
 	active = slot
 	return true
+
+
+## The slot `step` along from the one in hand, going round and skipping empty
+## ones; the active slot if there is no other weapon.
+func slot_along(step: int) -> int:
+	for k: int in range(1, SLOTS):
+		var slot: int = posmod(active + step * k, SLOTS)
+		if _slots[slot] != null:
+			return slot
+	return active
 
 
 ## True while a volley is under way: it finishes even if fire is let go.

@@ -165,6 +165,7 @@ func _show_mothership() -> void:
 	_mothership.player_def = player_def
 	_mothership.pod_def = GameData.pod()
 	_mothership.offer_def = Session.offer_def()
+	_mothership.progression = Session.progression()
 	_mothership.cannon_def = GameData.cannon()
 	_mothership.offer_source = Session.offer
 	_mothership.now_source = Session.now
@@ -207,14 +208,39 @@ func _on_launch_requested(loadout: Loadout, hulk: HulkDef) -> void:
 ## S2: the loadout leaves the profile and the run starts. False (and no
 ## change) if the cart costs more than the pool.
 func launch(loadout: Loadout) -> bool:
-	var kit: RunKit = LaunchRules.launch(Session.profile, loadout, mothership_def)
+	var upgrades: Upgrades = Session.upgrades()
+	var kit: RunKit = LaunchRules.launch(
+		Session.profile,
+		loadout,
+		upgrades.mothership(mothership_def),
+	)
 	if kit == null:
 		return false
 	run_kit = kit
+	kit.upgrades = upgrades
+	kit.start_buffs = loadout.start_buffs.to_run(GameData.buffs())
+	kit.tracker = _new_tracker(kit)
 	_save()
 	_entry_outcome = "none"
 	_insert_next = false
 	return flow.launch(play_entry)
+
+
+## Watches this run for the accepted quests. Made before the launch write, so
+## what a death would lose is already gone from the save.
+func _new_tracker(kit: RunKit) -> QuestTracker:
+	var facts: RunFacts = RunFacts.of(
+		Session.hulk,
+		Session.level_content().difficulties,
+		kit,
+		catalog,
+		kit.upgrades.pod(GameData.pod()).pod_capacity,
+	)
+	var accepted: Array[SideQuestDef] = SideQuestRules.accepted(
+		Session.profile,
+		Session.progression(),
+	)
+	return QuestTracker.new(Session.profile, accepted, facts)
 
 
 ## The launch (Draft 50): the drop ship rams the chosen hulk, then the raid.
@@ -260,6 +286,8 @@ func _default_raid() -> RaidLevel:
 func _on_raid_finished(result: RaidResult) -> void:
 	if not result.extracted():
 		ResultRules.died(Session.profile)
+		if run_kit != null and run_kit.tracker != null:
+			run_kit.tracker.finish(Session.profile, false)
 		var row: Dictionary = _row(result.log_row, 0)
 		run_kit = null
 		_save()
@@ -277,7 +305,8 @@ func _on_switch_requested(use_generated: bool) -> void:
 func _show_pod_screen(result: RaidResult) -> void:
 	Session.stash.capacity = result.pod_def.stash_capacity
 	_pod_screen = load("res://scenes/ui/pod_screen.tscn").instantiate()
-	_pod_screen.open(result.haul, catalog, result.pod_def, Session.stash, Session.bit_pool)
+	var pod: PodDef = Session.upgrades().pod(result.pod_def)
+	_pod_screen.open(result.haul, catalog, pod, Session.stash, Session.bit_pool)
 	_pod_screen.sort.freed = QuestRules.freed_items(Session.profile, Session.level_content().quests)
 	_pod_screen.cue_at = _screen_centre()
 	_pod_screen.homecoming_line = Homecoming.gun_line(run_kit, Session.profile, catalog)
@@ -290,6 +319,9 @@ func _show_pod_screen(result: RaidResult) -> void:
 ## the gun and the refund come home in the same write.
 func _on_pod_launched(kept_slots: int, recycled_bits: int, result: RaidResult) -> void:
 	var refund: int = 0
+	if run_kit != null and run_kit.tracker != null:
+		run_kit.tracker.on_brought_home(_pod_screen.sort.in_place(PodSort.POD), catalog)
+		run_kit.tracker.finish(Session.profile, true)
 	if run_kit != null:
 		refund = ResultRules.extracted(Session.profile, run_kit, result.kit_left, mothership_def)
 	else:
@@ -319,6 +351,16 @@ func _row(base: Dictionary, refund: int) -> Dictionary:
 	row["entry"] = _entry_outcome
 	var buffs: RunBuffs = null if run_kit == null else run_kit.buffs
 	row["buffs"] = "" if buffs == null else " ".join(buffs.labels())
+	if run_kit != null and run_kit.upgrades != null:
+		row["upgrades"] = run_kit.upgrades.owned
+		var power: float = run_kit.upgrades.power(
+			player_def,
+			GameData.kit().stim_heal,
+			run_kit.stims,
+		)
+		row["power"] = "%.2f" % power
+		if not run_kit.start_buffs.is_empty():
+			row["buffs"] += " START " + " ".join(run_kit.start_buffs.labels())
 	return row
 
 

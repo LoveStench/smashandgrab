@@ -166,6 +166,36 @@ func _recipes() -> Dictionary:
 			),
 		"quest_accept": func() -> PackedFloat32Array:
 			return _concat([_square(0.07, 392, 0.04), _square(0.16, 523, 0.1)]),
+		"upgrade_buy": func() -> PackedFloat32Array:
+			return _mix(
+				_concat(
+					[
+						_sweep(0.14, 120, 70, 0.08),
+						_square(0.09, 440, 0.05),
+						_square(0.26, 880, 0.16),
+					]
+				),
+				_delay(_noise(0.12, 0.03, 0.6), 0.02),
+			),
+		"blueprint_learn": func() -> PackedFloat32Array:
+			return _mix(
+				_noise(0.3, 0.12, 0.8),
+				_delay(_concat([_square(0.06, 988, 0.04), _square(0.22, 1319, 0.14)]), 0.16),
+			),
+		"craft_done": func() -> PackedFloat32Array:
+			return _concat(
+				[
+					_mix(_noise(0.06, 0.02, 0.9), _square(0.06, 1800, 0.02)),
+					_silence(0.05),
+					_mix(_noise(0.06, 0.02, 0.9), _square(0.06, 1800, 0.02)),
+					_silence(0.05),
+					_mix(_sweep(0.3, 220, 110, 0.12), _square(0.3, 660, 0.12)),
+				]
+			),
+		"quest_progress": func() -> PackedFloat32Array:
+			return _concat([_square(0.07, 659, 0.05), _silence(0.03), _square(0.2, 988, 0.12)]),
+		"start_buff_pick": func() -> PackedFloat32Array:
+			return _mix(_sweep(0.12, 500, 1100, 0.08), _delay(_square(0.06, 1400, 0.04), 0.08)),
 		"vend_buy": func() -> PackedFloat32Array:
 			return _mix(
 				_concat([_sweep(0.12, 160, 90, 0.06), _silence(0.02)]),
