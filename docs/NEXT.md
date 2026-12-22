@@ -1,6 +1,6 @@
 # This is what you need to do next
 
-**Stage 8, progression, is built and waiting for your playtest (2026-12-22).** Branch `stage/08-progression`, rollback point `stage-07d`. Not merged. Stages 7c and 7d are signed off. After sign-off: merge, tag `stage-08`, then the weapons and gear design pass for Stage 9.
+**Stage 8, progression, is built and waiting for your playtest (2026-12-22).** Branch `stage/08-progression`, rollback point `stage-07d`. Merged to `main` and tagged `stage-08` at the owner's request, ahead of the playtest, so it is **not signed off yet**. Stages 7c and 7d are signed off. After sign-off: the weapons and gear design pass for Stage 9.
 
 ## Stage 8: please test
 

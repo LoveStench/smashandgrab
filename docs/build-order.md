@@ -15,7 +15,7 @@ Stages and exit criteria. Each stage is a branch `stage/NN-name` cut from `main`
 | 6 | Entry | `stage/06-entry` | Merged, tests run 2026-12-12; waiting on the playtest and sign-off (plan: `docs/plans/stage-06-plan.html`) |
 | 7 | Map and tile sets | `stage/07-map` | |
 | 7d | Ram launch (the bullet hell is cut) | `stage/07d-ram-entry` | Built 2026-12-21 (Draft 50); waiting on the playtest and sign-off |
-| 8 | Progression (Drafts 51-52) | `stage/08-progression` | Built 2026-12-22; waiting for the playtest and sign-off |
+| 8 | Progression (Drafts 51-52) | `stage/08-progression` | Built and merged 2026-12-22; playtest and sign-off pending |
 | 9 | Weapons and gear (mods, dual wielding) | `stage/09-gear` | After a weapons and gear design pass |
 
 ## 0. Setup

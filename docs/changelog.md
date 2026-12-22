@@ -2,7 +2,7 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
-## Stage 8: progression (2026-12-22; `stage/08-progression`, Drafts 51-52; not merged yet)
+## Stage 8: progression (2026-12-22; `stage/08-progression`, Drafts 51-52; merged 2026-12-22, playtest pending)
 - Three straight-line trees on COMMS cards (`data/trees/`): Chief Engineer Lee (pod 16 to 30, run-start buff slots, cheaper rerolls, hulk readout), the Good Doctor (health, dash, magnet, oxygen, stims, a second dash charge) and Mabel Brasswell (the bench, a better freebie kit). `Upgrades` turns owned nodes into numbers; `UpgradeRules` buys them.
 - The bench: learn a blueprint, then craft at the full recipe with one click (`BenchRules`).
 - Twelve side quests (`data/side_quests/`), each opening a tier, then seeded radiant quests (`data/radiant/`). One `QuestTracker` counts kills, extracts and bring-backs against each objective's filters.
