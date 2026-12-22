@@ -1,0 +1,19 @@
+{
+	"id": "siren_gun",
+	"display_name": "Siren gun",
+	"damage": 12,
+	"fire_rate": 3.2,
+	"projectile_speed": 600,
+	"spread_degrees": 0,
+	"max_range": 130,
+	"knockback": 70,
+	"pierce": 0,
+	"shot_radius": 0,
+	"punch": 1.4,
+	"noise": 1600,
+	"mode": "cone",
+	"arc_degrees": 54,
+	"bonus_threat": 0.3,
+	"colour": "ff5a5a",
+	"fire_cue": "siren_gun_shot"
+}

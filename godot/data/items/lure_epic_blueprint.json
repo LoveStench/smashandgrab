@@ -1,0 +1,15 @@
+{
+	"id": "lure_epic_blueprint",
+	"name": "Perfected lure organ blueprint",
+	"flavour": "Anatomy of wanting things.",
+	"kind": "blueprint",
+	"rarity": "epic",
+	"stack": 1,
+	"recycle_bits": 15,
+	"uses": [
+		"unlock",
+		"recycle"
+	],
+	"icon": "blueprint",
+	"unlocks": "lure_epic"
+}

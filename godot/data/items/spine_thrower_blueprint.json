@@ -1,0 +1,15 @@
+{
+	"id": "spine_thrower_blueprint",
+	"name": "Spine thrower blueprint",
+	"flavour": "Growth chart for something with too many ribs.",
+	"kind": "blueprint",
+	"rarity": "rare",
+	"stack": 1,
+	"recycle_bits": 20,
+	"uses": [
+		"unlock",
+		"recycle"
+	],
+	"icon": "blueprint",
+	"unlocks": "spine_thrower"
+}

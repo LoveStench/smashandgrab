@@ -1,33 +1,35 @@
 # This is what you need to do next
 
-**Stage 8, progression, is built and waiting for your playtest (2026-12-22).** Branch `stage/08-progression`, rollback point `stage-07d`. Merged to `main` and tagged `stage-08` at the owner's request, ahead of the playtest, so it is **not signed off yet**. Stages 7c and 7d are signed off. After sign-off: the weapons and gear design pass for Stage 9.
+**Stage 9, weapons and gear, is signed off and merged to `main` (2026-12-22, tag `stage-09`).** Rollback point: tag `stage-08`. The next stage is not chosen yet.
 
-## Stage 8: please test
+## Stage 9: what to look at as you play
 
-**Start a new game**: the save format changed, so older saves won't load. To see the end state, press F9 on the mothership and load "All upgrades".
+**Start a new game**: the save format changed. To try everything at once, press F9 on the mothership, load "All upgrades" and press ALL GEAR. In a raid, F4 cycles through every gun.
 
 **What to look at**
-1. **COMMS.** Lee, the Doctor, Mabel and Gideon, each with TALK, QUESTS and UPGRADES (Mabel also has BENCH). A gold square means something to do. Accept a side quest from each: finishing one opens the next tier.
-2. **Upgrades.** Does the first tier cost about one run? Do they feel worth it?
-3. **Full tree against a new game** on Easy: about 1.25x is the aim, by feel.
-4. **The second dash charge**, the Doctor's big unlock.
-5. **Run-start buffs.** Once Lee has sold you a slot, press 1-6 on the cannon.
-6. **The mouse wheel** swaps guns; one flick is one swap.
-7. **The bench.** Learn a blueprint, then craft.
+1. **The guns.** Twenty-three new ones in nine niches. Does each niche play differently? Which would you never pick?
+2. **Flesh guns.** They grow as they kill and go hungry when they stop. Can you feel the three stages? Their blueprints only drop once you buy Flesh guns from the Doctor.
+3. **Gear on LOADOUT.** Click a slot under the guns. Two implant sockets are open; the Doctor opens two more.
+4. **Random buffs.** Two per piece, different on each copy. Craft the same thing twice to see it.
+5. **The bench.** There are now 67 things to make, so it has ALL, GUNS, GEAR and READY filters.
+
+6. **Telling items apart (new, Draft 54).** Shape is the type, colour is the rarity: diamond part, capsule weapon, shield gear, circle implant, page blueprint, hexagon story item. Stims and grenades sit on a white plate and say FULL when you have no room. Is it clear at a glance?
+7. **The edge of the map (new, Draft 55).** Walk into a corner: the camera should stay with you and show stars outside the hull.
+8. **Drops (new, Draft 56).** Far fewer guns, more blueprints. Does a raid still leave you with something new to try? Does a blueprint feel like an event? Bits went up 11-16%: are prices still right?
+
+**Not built:** weapon **mods**, because they have no design yet, and **dual wielding**, which was planned to come with them.
 
 **My calls, easy to change**
-- Buffs are picked with keys, not clicks, because the mouse aims the cannon.
-- The bay shotgun is a separate, weaker common gun (`godot/data/weapons/bay_shotgun.json`).
-- You keep what a bring-back quest asks for.
-- Learned blueprints stop dropping, unless a quest wants one.
-- The nest and loot readouts are estimates.
-- A side quest on offer badges its NPC, not the COMMS tab.
-- Costs, tiers and quests: `godot/data/trees/`, `side_quests/`, `radiant/`, `progression.json`.
+- **Gear may be too strong** (owner, 2026-12-22: balance later). A perfect epic set is worth about 1.8x with two implants and 2.1x with four; the aim was about 1.6x. I kept the numbers from the sheet.
+- The prospector pays 1 extra bit a kill, not 5, which would have flooded the economy.
+- The siren gun adds 0.3 threat a kill. The sawn-off does 9 damage a pellet.
+- The freebie kit takes no gear: yours stays home, safe.
+- Armour and the spare heart don't help when you run out of oxygen. Armour stops at 60%.
+- Rarities, recipes, names and flavour text are mine.
+- Numbers: `godot/data/weapons/`, `godot/data/gear.json`, `godot/data/items/`.
 
-**Yours to rewrite:** every line the three new NPCs say (`godot/data/npcs/`, `godot/data/side_quests/`).
-
-**Checked (2026-12-22):** lint, unit, e2e (headless) and screenshots pass. Two perf probes fail, and fail on `stage-07d` too: the ground loot stress probe is over budget, and the Good Luck! horde probe misses its crowd floor (`docs/performance.md`).
-**Open test issue:** run e2e with `--ignoreHeadlessMode --headless`. In a window, six or seven checks in `kit_test`, `raid_level_test` and `raid_sandbox_test` fail, on `stage-07d` as well. Window size explains only the pod arrow one; the rest is not explained yet.
+**Checked (2026-12-22, Draft 57):** lint, unit (1,836), e2e (headless, 318) and screenshots (37, every image looked at) pass, and `build/windows/Game.exe` is exported and starts. All perf probes are within budget, including the two that failed in Stage 8 (ground loot at the cap, the Good Luck! horde); the 8x6 level generation probe read 103 ms once against 100, then 93 twice with no level code changed.
+**Open test issue (from Stage 8):** run e2e with `--ignoreHeadlessMode --headless`. In a window, six or seven older checks fail and only the pod arrow one is explained.
 
 **Still open from 7d (DESIGN §12):** the launch music, and whether buffs feel rare below Good Luck!.
 

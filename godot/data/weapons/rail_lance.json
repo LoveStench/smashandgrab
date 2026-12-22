@@ -1,0 +1,19 @@
+{
+	"id": "rail_lance",
+	"display_name": "Rail lance",
+	"damage": 95,
+	"fire_rate": 5,
+	"projectile_speed": 1900,
+	"spread_degrees": 0,
+	"max_range": 900,
+	"knockback": 220,
+	"pierce": 99,
+	"shot_radius": 0,
+	"punch": 4.0,
+	"noise": 1100,
+	"mode": "line",
+	"line_width": 7,
+	"charge_seconds": 1.15,
+	"colour": "7fe0ff",
+	"fire_cue": "rail_lance_shot"
+}

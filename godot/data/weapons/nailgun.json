@@ -1,0 +1,17 @@
+{
+	"id": "nailgun",
+	"display_name": "Nailgun",
+	"damage": 12,
+	"fire_rate": 8,
+	"projectile_speed": 460,
+	"spread_degrees": 12,
+	"max_range": 600,
+	"knockback": 0,
+	"pierce": 0,
+	"shot_radius": 3,
+	"punch": 0.9,
+	"noise": 480,
+	"shot_art": "nail",
+	"pin_seconds": 2.2,
+	"fire_cue": "nailgun_shot"
+}

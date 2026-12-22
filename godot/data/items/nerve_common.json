@@ -1,0 +1,23 @@
+{
+	"id": "nerve_common",
+	"name": "Raw static nerve",
+	"flavour": "Bite it and find out.",
+	"kind": "gear",
+	"rarity": "common",
+	"stack": 1,
+	"recycle_bits": 10,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "nerve_common",
+	"gear_slot": "implant",
+	"gear_type": "nerve",
+	"stat": "nerve",
+	"amount": 10,
+	"blueprint": "nerve_common_blueprint",
+	"recipe": {
+		"tissue_sample": 3,
+		"scrap_plating": 1
+	}
+}

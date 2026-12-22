@@ -174,6 +174,11 @@ func flies() -> bool:
 	return field == "air"
 
 
+## Brutes and nests: nothing shoves, nails or carries them off.
+func is_big() -> bool:
+	return knockback_resist >= 1.0
+
+
 func is_ranged() -> bool:
 	return behaviour == "hold_at_range"
 

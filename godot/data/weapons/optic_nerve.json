@@ -1,0 +1,31 @@
+{
+	"id": "optic_nerve",
+	"display_name": "Optic nerve",
+	"damage": 4.6,
+	"fire_rate": 10,
+	"projectile_speed": 600,
+	"spread_degrees": 0,
+	"max_range": 420,
+	"knockback": 6,
+	"pierce": 99,
+	"shot_radius": 0,
+	"punch": 0.25,
+	"noise": 460,
+	"mode": "line",
+	"line_width": 2,
+	"flesh": true,
+	"colour": "ff5a6e",
+	"fed": {
+		"line_width": [
+			2,
+			6,
+			13
+		],
+		"damage": [
+			4.6,
+			5.8,
+			7
+		]
+	},
+	"fire_cue": "optic_nerve_shot"
+}

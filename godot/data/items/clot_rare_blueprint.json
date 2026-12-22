@@ -1,0 +1,15 @@
+{
+	"id": "clot_rare_blueprint",
+	"name": "Grafted clot weave blueprint",
+	"flavour": "A knitting pattern. The wool is you.",
+	"kind": "blueprint",
+	"rarity": "rare",
+	"stack": 1,
+	"recycle_bits": 15,
+	"uses": [
+		"unlock",
+		"recycle"
+	],
+	"icon": "blueprint",
+	"unlocks": "clot_rare"
+}

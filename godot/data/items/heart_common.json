@@ -1,0 +1,23 @@
+{
+	"id": "heart_common",
+	"name": "Raw spare heart",
+	"flavour": "For when the first one gives up.",
+	"kind": "gear",
+	"rarity": "common",
+	"stack": 1,
+	"recycle_bits": 10,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "heart_common",
+	"gear_slot": "implant",
+	"gear_type": "heart",
+	"stat": "heart",
+	"amount": 10,
+	"blueprint": "heart_common_blueprint",
+	"recipe": {
+		"tissue_sample": 3,
+		"reagent_vial": 1
+	}
+}

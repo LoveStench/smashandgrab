@@ -1,0 +1,15 @@
+{
+	"id": "stim_gland_common_blueprint",
+	"name": "Raw stim gland blueprint",
+	"flavour": "Dosage tables, optimistic ones.",
+	"kind": "blueprint",
+	"rarity": "common",
+	"stack": 1,
+	"recycle_bits": 15,
+	"uses": [
+		"unlock",
+		"recycle"
+	],
+	"icon": "blueprint",
+	"unlocks": "stim_gland_common"
+}

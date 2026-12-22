@@ -175,13 +175,13 @@ func test_roller_amount_multiplies_bits_and_item_chance() -> void:
 	var ranked := LootRoller.new(GameData.catalog(), 5)
 	var bits := Vector2i.ZERO
 	var items := Vector2i.ZERO
-	for k: int in 2000:
+	for k: int in 20000:
 		var low: LootDrop = plain.roll(table, 50.0)
 		var high: LootDrop = ranked.roll(table, 50.0, 3.0)
 		bits += Vector2i(low.bits, high.bits)
 		items += Vector2i(low.ids.size(), high.ids.size())
 	assert_float(float(bits.y) / bits.x).is_between(2.8, 3.2)
-	assert_float(float(items.y) / items.x).is_between(2.5, 3.5)
+	assert_float(float(items.y) / items.x).is_between(2.7, 3.3)
 
 
 ## Past a sure thing the rest of the amount is the chance of a second item.

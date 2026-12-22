@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage 8: what I still need to know</title>
+<meta name="claude:search" content="Follow-up questions on the Stage 8 progression decisions: clashes between answers, the three trees and their NPCs, gun mods and blueprints, run-start buffs, quest objectives and the stage split. Answer boxes save in the browser; Copy answers produces text to paste back to Claude.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: question sheet in the house style of the stage plans.
+   IDEA: follow-ups to the Stage 8 decisions doc, answered at the owner's pace.
+   COLOUR and TYPE: as the other plans. */
+:root{color-scheme:light dark;--bg:light-dark(#f2f1ec,#141519);--panel:light-dark(#ffffff,#1c1e24);--ink:light-dark(#17181c,#ebe7de);--mute:light-dark(#585a62,#a29e95);--line:light-dark(#d8d6ce,#30333c);--rec:light-dark(#08775d,#35d6a9);--ask:light-dark(#b3124f,#ff6b9a);--soft:light-dark(#e8e7e1,#22252c)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Saira Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(26px,3.2vw,36px);margin-bottom:14px}
+p{margin:0 0 12px;max-width:74ch}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}.wrap{max-width:900px;margin:0 auto}
+.hero{background:#101116;color:#ebe7de}
+.hero .lede{font-size:18px;max-width:72ch;color:#cfcac0;margin-top:12px}
+.intro{color:var(--mute);font-size:15px}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px);display:flex;gap:6px 18px;flex-wrap:wrap;align-items:center;font-size:15px}
+.nav a{color:var(--ink);text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}
+.nav a:hover,.nav a:focus-visible{border-color:var(--rec)}
+.nav .spacer{flex:1}
+.nav .count{color:var(--mute);font-size:14px}
+button{font:600 15px "IBM Plex Sans",system-ui,sans-serif;padding:8px 14px;border-radius:6px;border:1px solid var(--rec);background:var(--rec);color:var(--bg);cursor:pointer;min-height:40px}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+@media(max-width:700px){.nav{position:static}}
+.q{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin:0 0 14px}
+.q label{display:block;font-weight:600;margin-bottom:4px}
+.q .n{font:600 14px "IBM Plex Mono",monospace;color:var(--ask);margin-right:6px}
+.q .ctx{color:var(--mute);font-size:15px;margin:0 0 8px}
+.q .rec{font-size:15px;margin:0 0 10px;padding:6px 10px;border-left:3px solid var(--rec);background:var(--soft);border-radius:0 4px 4px 0}
+.q .rec b{color:var(--rec)}
+.q textarea{width:100%;min-height:76px;resize:vertical;font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px}
+.q textarea:focus{outline:2px solid var(--rec);outline-offset:1px}
+.q.done{border-left:4px solid var(--rec)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:6px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<header class="band hero"><div class="wrap">
+<p style="color:#a29e95;margin:0 0 8px;font-size:14px">Stage 8 planning · 2026-12-21 · follow-up to “Stage 8 progression decisions”</p>
+<h1>Stage 8: what I still need to know</h1>
+<p class="lede">I've read all your answers. Most are clear and I'll write them in as Draft 51. These are the gaps: a few answers clash, a few were “let's talk”, and gun mods raise questions of their own. Each one has my suggestion; write “yes” to take it, or your own answer. Answers save in this browser as you type. When you're done, press <b>Copy answers</b> and paste them back to me.</p>
+</div></header>
+
+<nav class="nav">
+<a href="#clash">Clashes</a><a href="#trees">Trees and NPCs</a><a href="#mods">Mods</a><a href="#buffs">Run-start buffs</a><a href="#quests">Quests</a><a href="#split">The split</a>
+<span class="spacer"></span><span class="count" id="count"></span>
+<button type="button" class="ghost" id="clear">Clear</button>
+<button type="button" id="copy">Copy answers</button>
+</nav>
+
+<main>
+<section class="band" id="clash"><div class="wrap">
+<h2>Answers that clash</h2>
+<p class="intro">These come first because the rest depends on them.</p>
+<div id="q-clash"></div>
+</div></section>
+
+<section class="band" id="trees" style="background:var(--soft)"><div class="wrap">
+<h2>The three trees and their NPCs</h2>
+<p class="intro">You picked option A: the Spacers (Chief Engineer Lee) run the ship tree, The Good Doctor runs character upgrades, Mabel Brasswell runs the gunsmith tree. Gideon keeps the launch bay quests. Trees are straight lines for now, each with one big unlock.</p>
+<div id="q-trees"></div>
+</div></section>
+
+<section class="band" id="mods"><div class="wrap">
+<h2>Gun mods and blueprints</h2>
+<p class="intro">You said each gun has a set rarity (it already does: revolver and SMG common, rifle and shotgun rare, RPG epic), and each mod is its own item with a set rarity, not “common choke / rare choke”. So one blueprint per mod. Mods by rarity are the bulk of your power.</p>
+<div id="q-mods"></div>
+</div></section>
+
+<section class="band" id="buffs" style="background:var(--soft)"><div class="wrap">
+<h2>Run-start buffs (your 7b and 7d)</h2>
+<p class="intro">You wanted to talk these through. Today six buffs (damage, fire rate, magnet, max health, move speed, oxygen) drop in the raid from nests and elites, last one raid and fill 3 slots. The Spacers are meant to sell buffs you start a raid with.</p>
+<div id="q-buffs"></div>
+</div></section>
+
+<section class="band" id="quests"><div class="wrap">
+<h2>Quests as telemetry</h2>
+<p class="intro">You want one simple quest per kind of action, with as many variables exposed as possible, so harder quests can be built from them later.</p>
+<div id="q-quests"></div>
+</div></section>
+
+<section class="band" id="split" style="background:var(--soft)"><div class="wrap">
+<h2>Splitting the stage</h2>
+<div id="q-split"></div>
+</div></section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+// Each entry: [title, context, my suggestion]
+const QUESTIONS = {
+  clash: [
+    ["Do upgrades cost bits?",
+     "The doc's summary says 3a was C (components only; bits are for vendors later), but the answer cell says A (bits plus components, tiers opened by quests). Pushback: if bits buy nothing in the trees, they have almost no use until vendors arrive (supplies, rerolls and vending machines only), and they already pile up.",
+     "A: components plus a modest bit cost, tiers opened by quests. Bits stay a sink until vendors take over."],
+    ["Where does power growth sit?",
+     "2a was “A & B”, which is option C (both): permanent trees as a base, gear as the bulk. Your 4a (a character tree with the Doctor) matches that. Fully kitted is 1.5-2 times a new game. How much of that comes from the trees?",
+     "Trees alone (with free kit) about 1.25 times; trees plus full gear about 2 times. So a death costs you roughly a third of your power, never more."],
+    ["Two answers read “A” on yes/no questions",
+     "6c (the pod always holds at least the most story items one quest needs) and 7a (a blueprint is used up when learned, becoming a permanent unlock). I'm reading both as “yes”. Right?",
+     "Yes to both."]
+  ],
+  trees: [
+    ["Third weapon slot: which tree sells it, and how should switching work?",
+     "You want a third slot and said switching to the second already isn't smooth. Today it's two keys (weapon 1, weapon 2). A third slot makes switching harder unless we fix it first. What feels wrong now: the keys, the swap delay, not knowing what's in the other slot?",
+     "Mabel's big unlock (a third holster). Fix switching in the same slice: mouse wheel cycles, 1-2-3 pick, the HUD shows all slots with the active one lit, no swap delay."],
+    ["Dash upgrades",
+     "You'd rather grow movement through dashes than raw speed. Today a dash is 0.15 s at 420 px/s with a 0.6 s cooldown, one charge. Which do you want: shorter cooldown, more distance, a second charge, invulnerable during the dash, dash damages or shoves enemies?",
+     "The Doctor's tree: shorter cooldown in steps, then a second charge as his big unlock. Keep move speed as a raid buff only."],
+    ["What else is in the Doctor's tree?",
+     "My draft list: max health, oxygen tank, magnet range, stim strength or carry count, dash. Anything to add or cut?",
+     "That list, in that order of tiers. His costs lean on Organic components (tissue, glandular sac, neural cluster), so he sends you to Flesh hulks."],
+    ["What is in Mabel's tree?",
+     "Mods carry gun power, so a gun-damage tree would overlap with them (my earlier pushback). Her tree needs a job mods can't do. Options: unlock mod slots on guns, open the bench for rarer blueprints, the third weapon slot, cheaper crafting.",
+     "Mod slots per gun (each tier opens one more slot across all guns), then the third holster as the big unlock. Costs lean Mechanical and Precious."],
+    ["What is in the Spacers' tree besides pod capacity?",
+     "Pod steps 12, 16, 20, 24, 30 are agreed. Run-start buffs depend on the section below. Anything else ship-side: stash later, more oxygen at the dock, cheaper rerolls, seeing hulk loot before launch?",
+     "Pod steps plus run-start buff capacity. Big unlock: the 30-slot pod. Costs lean Mechanical and Chemical."],
+    ["Should each tree lean on one component family?",
+     "It makes biome choice matter (Flesh for the Doctor and so on). It also means a run with the wrong biome feels wasted for that tree.",
+     "Lean, not lock: each tier wants mostly its tree's family plus one shared part, so every component is used somewhere (your 3c)."],
+    ["Mabel Brasswell: who is she and how does she talk?",
+     "I have the name only. One or two lines, like Gideon's “hardened, dry, fed up that you keep smashing his ships”.",
+     "Your call; I need the brief."],
+    ["The Good Doctor: name and how dark?",
+     "Is “The Good Doctor” all anyone calls him, or does he have a name? His romantic view of gore: played for dark comedy (Gideon's dryness, but delighted), or genuinely unsettling?",
+     "Always “The Good Doctor”; dark comedy, grisly but never cruel to the player."],
+    ["Does each NPC give the quests that open their own tree?",
+     "Gideon keeps the launch bay quests. Should Lee, the Doctor and Mabel each give their own tier-opening quests, flavoured to them (the Doctor wants 10 glandular sacs; Lee wants you to extract from 3 big hulks)?",
+     "Yes. Gideon keeps general and story quests."],
+    ["Where do you open a tree?",
+     "7e: each NPC has their own tree. Is it opened from their card on COMMS, or does each have their own screen or spot on the mothership?",
+     "From their COMMS card: Talk / Quests / Upgrades, with a badge when something is affordable."]
+  ],
+  mods: [
+    ["Gun-specific mods, or mods that fit a slot type on any gun?",
+     "“Each mod for each gun” reads as gun-specific: a shotgun choke fits only the shotgun. With 5 guns, 3 slots and a few mods each that's 45+ items, blueprints, icons and recipes. Shared slot mods (a muzzle mod fits every gun with a muzzle) is far less content for the same feel.",
+     "Mostly shared by slot, plus one signature mod per gun (the choke, the RPG's cluster warhead) as the rare chase item."],
+    ["Which slots does a gun have, and how many?",
+     "For example muzzle, magazine, optic, stock, underbarrel. Does every gun have the same slots?",
+     "Three: muzzle, magazine, and a utility slot. Every gun has all three; Mabel's tree opens them."],
+    ["What can a mod change?",
+     "Damage, fire rate, spread, reload, magazine size, projectile speed, pierce, crits, on-kill effects? Pure numbers only, or some that change how a gun plays?",
+     "Common and uncommon: numbers. Rare and up: one behaviour each (pierce, ricochet, explode on kill)."],
+    ["What happens to mods when you die, and can you move them?",
+     "Power on items is lost on death. Can you take a mod off at the mothership and put it on another gun, or is it fixed once fitted?",
+     "Fitted mods die with the gun. At the mothership you can move them freely and for free. Never in the raid."],
+    ["Where do mods and mod blueprints come from?",
+     "Raid drops from loot tables (rarer at higher threat), containers, quest rewards, elites? Are some mod blueprints quest-only (you said some blueprints are locked behind quests)?",
+     "Mods and their blueprints drop in the raid, weighted by threat. Each NPC's top-tier quest gives one epic-or-better blueprint."],
+    ["Mods in Stage 8, or their own stage?",
+     "Mods are a big feature: new items, the slot system, a fitting screen, icons and recipes. Stage 8 already has three trees and quests.",
+     "Their own stage straight after (Stage 9), so the trees can be tested first. Stage 8 still builds Mabel's slot tier as data."]
+  ],
+  buffs: [
+    ["How should run-start buffs work?",
+     "A: a permanent tree step: every raid starts with, say, +10% damage. Simple, but really just a stat upgrade. B: a consumable crafted from components, spent at launch (my first suggestion). C: bought with bits before each launch: a bit sink. D: pick one free buff from those you've unlocked, each launch. What were you unsure about?",
+     "C: buy with bits at the cannon, the Spacers' tree unlocks which buffs are for sale and how many you can take (1 to 3). Gives bits a job and needs no new crafting."],
+    ["Do start buffs share the 3 raid-buff slots?",
+     "One pool means a start buff can block a nest drop. Separate slots means more buffs on screen and more power stacked.",
+     "Separate: start buffs get their own slot(s) from the Spacers; raid drops keep their 3. The HUD shows them apart."],
+    ["How long does a start buff last?",
+     "The whole raid like a dropped buff, or a timed boost for the first minutes while you get going?",
+     "The whole raid, but lost if you die (bought buffs are part of the stakes)."]
+  ],
+  quests: [
+    ["Which variables should each objective expose?",
+     "My draft. Kill: count, enemy type, biome, difficulty, minimum threat, weapon used, during the horde or not. Extract: count, hulk size, difficulty, biome, minimum threat, oxygen left, loot value. Bring back: item, rarity, count. Anything to add, such as no-damage, time limits or melee kills?",
+     "That list, plus “without dying” and “in one run” as switches on every objective."],
+    ["Does quest progress count across runs, and does death reset it?",
+     "Kill 200 enemies: over many runs, or in one? If you die mid-run, do those kills count?",
+     "Across runs by default; a death keeps progress but loses anything carried for a bring-back quest. “In one run” is a per-quest switch."],
+    ["One-off quests or repeatable?",
+     "Tier gates are one-off. Should there also be repeatable quests (daily-style, for components or bits)?",
+     "One-off only in Stage 8. Repeatables later, with the market."],
+    ["Which blueprints are quest-locked?",
+     "You said some are. A rule I can lint against beats a hand-picked list.",
+     "Every epic-or-better blueprint comes only from a quest; the rest drop."]
+  ],
+  split: [
+    ["Is this slicing OK?",
+     "With three trees, there's more to build. 8a: save section, tree rules and data, upgrade screen mockup. 8b: Spacers (pod steps, run-start buffs). 8c: The Good Doctor (health, oxygen, dash). 8d: Mabel (bench, blueprint learning, third weapon slot and switching). 8e: quest objectives with all variables, and tier gates. 8f: balance pass. Each slice on its own branch with a playtest. Mods follow as their own stage.",
+     "Yes, that order."],
+    ["Anything I've missed or got wrong?",
+     "Anything in your answers you think I've misread, or anything you want that isn't here.",
+     "-"]
+  ]
+};
+const KEY = "smashandgrab-stage08-clarify";
+const saved = JSON.parse(localStorage.getItem(KEY) || "{}");
+let n = 0;
+const all = [];
+for (const [section, list] of Object.entries(QUESTIONS)) {
+  const host = document.getElementById("q-" + section);
+  for (const [title, ctx, rec] of list) {
+    n += 1;
+    const id = "q" + n;
+    const box = document.createElement("div");
+    box.className = "q";
+    box.innerHTML = `<label for="${id}"><span class="n">${n}.</span></label><p class="ctx"></p><p class="rec"><b>My suggestion:</b> </p><textarea id="${id}" placeholder="Your answer"></textarea>`;
+    box.querySelector("label").append(title);
+    box.querySelector(".ctx").textContent = ctx;
+    if (rec === "-") box.querySelector(".rec").remove();
+    else box.querySelector(".rec").append(rec);
+    const area = box.querySelector("textarea");
+    area.value = saved[id] || "";
+    const mark = () => box.classList.toggle("done", area.value.trim() !== "");
+    area.addEventListener("input", () => { saved[id] = area.value; localStorage.setItem(KEY, JSON.stringify(saved)); mark(); count(); });
+    mark();
+    host.append(box);
+    all.push({ n, title, rec, area });
+  }
+}
+function count() {
+  const done = all.filter(q => q.area.value.trim() !== "").length;
+  document.getElementById("count").textContent = `${done} of ${all.length} answered`;
+}
+count();
+function toast(text) {
+  const t = document.getElementById("toast");
+  t.textContent = text; t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 1800);
+}
+document.getElementById("copy").addEventListener("click", async () => {
+  const lines = ["Stage 8 clarifications", ""];
+  for (const q of all) {
+    lines.push(`${q.n}. ${q.title}`);
+    if (q.rec !== "-") lines.push(`   (suggested: ${q.rec})`);
+    lines.push(q.area.value.trim() || "(no answer)");
+    lines.push("");
+  }
+  const text = lines.join("\n");
+  try { await navigator.clipboard.writeText(text); toast("Answers copied"); }
+  catch { prompt("Copy these answers:", text); }
+});
+document.getElementById("clear").addEventListener("click", () => {
+  if (!confirm("Clear every answer?")) return;
+  for (const q of all) { q.area.value = ""; q.area.dispatchEvent(new Event("input")); }
+});
+</script>
+</body>
+</html>

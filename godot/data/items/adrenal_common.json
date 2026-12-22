@@ -1,0 +1,23 @@
+{
+	"id": "adrenal_common",
+	"name": "Raw adrenal gland",
+	"flavour": "A small gland with a short temper.",
+	"kind": "gear",
+	"rarity": "common",
+	"stack": 1,
+	"recycle_bits": 10,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "adrenal_common",
+	"gear_slot": "implant",
+	"gear_type": "adrenal",
+	"stat": "adrenal",
+	"amount": 0.05,
+	"blueprint": "adrenal_common_blueprint",
+	"recipe": {
+		"tissue_sample": 3,
+		"reagent_vial": 1
+	}
+}

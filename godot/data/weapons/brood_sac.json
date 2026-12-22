@@ -1,0 +1,28 @@
+{
+	"id": "brood_sac",
+	"display_name": "Brood sac",
+	"damage": 24,
+	"fire_rate": 1.9,
+	"projectile_speed": 165,
+	"spread_degrees": 40,
+	"max_range": 460,
+	"knockback": 0,
+	"pierce": 0,
+	"shot_radius": 4,
+	"punch": 0.9,
+	"noise": 340,
+	"shot_art": "grub",
+	"homing": 6,
+	"blast_radius": 22,
+	"blast_cue": "small_blast",
+	"flesh": true,
+	"colour": "e08a8a",
+	"fed": {
+		"pellets": [
+			1,
+			2,
+			4
+		]
+	},
+	"fire_cue": "brood_sac_shot"
+}

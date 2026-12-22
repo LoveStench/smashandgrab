@@ -226,6 +226,16 @@ func test_generated_good_luck_hulk_has_elites_and_brute_led_packs() -> void:
 	assert_int(_level.swarm_view().drawn(_level.type_of("elite_swarmer"))).is_greater(0)
 
 
+func test_generated_blueprint_drop_plays_its_cue_and_says_so() -> void:
+	await _start_at("easy")
+	_level.loot.roller.lucky_chance = 0.0
+	while _level.loot.blueprints_at.is_empty():
+		_level.loot.drop_from("terminal", _level.player.position + Vector2(200, 0), 50.0)
+	await _ticks(3)
+	assert_array(_cues).contains([&"blueprint_drop"])
+	assert_str(_level.hud()._message.text).starts_with("BLUEPRINT: ")
+
+
 func test_generated_lucky_drop_plays_its_cue_and_says_so() -> void:
 	await _start_at("easy")
 	_level.loot.roller.lucky_chance = 1.0

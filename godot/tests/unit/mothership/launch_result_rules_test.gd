@@ -241,3 +241,45 @@ func test_launch_freebie_has_one_weapon() -> void:
 	var kit: RunKit = LaunchRules.launch(profile, Loadout.new(_def, _player, 0, true), _def)
 	assert_array(Array(kit.weapon_ids)).is_equal(["smg", ""])
 	assert_array(Array(kit.taken())).is_equal(["smg"])
+
+
+func _geared() -> Profile:
+	var profile := Profile.new()
+	profile.guns[0] = PodSlot.make(profile.take_uid(), "rifle", 1)
+	profile.gear[0] = PodSlot.make(profile.take_uid(), "helmet_rare", 1)
+	profile.gear[0].buffs = ["bits", "stim"]
+	return profile
+
+
+func test_gear_leaves_at_launch_and_comes_home_with_its_buffs() -> void:
+	var profile: Profile = _geared()
+	var def: MothershipDef = GameData.mothership()
+	var kit: RunKit = LaunchRules.launch(
+		profile,
+		Loadout.default_for(profile, def, GameData.player()),
+		def,
+	)
+	assert_int(Wardrobe.worn_count(profile.gear)).is_equal(0)
+	assert_int(profile.run_gear).is_equal(1)
+	ResultRules.extracted(profile, kit, PackedInt32Array([0, 0]), def)
+	assert_array(Array(profile.gear[0].buffs)).is_equal(["bits", "stim"])
+	assert_int(profile.run_gear).is_equal(0)
+
+
+func test_gear_is_lost_on_death() -> void:
+	var profile: Profile = _geared()
+	var def: MothershipDef = GameData.mothership()
+	LaunchRules.launch(profile, Loadout.default_for(profile, def, GameData.player()), def)
+	ResultRules.died(profile)
+	assert_int(Wardrobe.worn_count(profile.gear)).is_equal(0)
+
+
+func test_gear_stays_home_with_the_freebie_kit() -> void:
+	var profile: Profile = _geared()
+	var def: MothershipDef = GameData.mothership()
+	var loadout: Loadout = Loadout.default_for(profile, def, GameData.player())
+	loadout.set_freebie(true)
+	var kit: RunKit = LaunchRules.launch(profile, loadout, def)
+	assert_int(Wardrobe.worn_count(kit.gear)).is_equal(0)
+	ResultRules.died(profile)
+	assert_str(profile.gear[0].item_id).is_equal("helmet_rare")

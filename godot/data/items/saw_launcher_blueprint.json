@@ -1,0 +1,15 @@
+{
+	"id": "saw_launcher_blueprint",
+	"name": "Saw launcher blueprint",
+	"flavour": "Workshop saw, workshop spring, bad idea.",
+	"kind": "blueprint",
+	"rarity": "uncommon",
+	"stack": 1,
+	"recycle_bits": 20,
+	"uses": [
+		"unlock",
+		"recycle"
+	],
+	"icon": "blueprint",
+	"unlocks": "saw_launcher"
+}

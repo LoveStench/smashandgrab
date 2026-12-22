@@ -11,8 +11,14 @@ extends RefCounted
 ## itself: it bursts at the first enemy or wall it reaches, or at the end of
 ## its range, and is reported in `blasts` (with its radius and damages) for
 ## the caller to apply, as grenade blasts are.
+## A few guns add a trait (Draft 53, WeaponDef): shots that skate off walls,
+## cut everything they pass through again and again, steer, splinter, carry a
+## creature off or stick in a big one. Blasts from anything else a gun leaves
+## behind (mines, lobs) join the same list through burst().
 
 const QUERY_SLACK := 4.0
+## How far a homing shot looks for a creature.
+const HOMING_REACH := 170.0
 
 var count: int = 0
 var capacity: int = 0
@@ -42,7 +48,20 @@ var blast_sources := PackedByteArray()
 ## What shots are put down to (WeaponDef.kill_id), numbered from 1 as each gun
 ## first fires; 0 is nothing.
 var guns: Array[String] = [""]
+## The gun behind each number in `guns` (null for 0).
+var gun_defs: Array[WeaponDef] = [null]
+## The cue of each entry in `blasts`, and its colour.
+var blast_cues := PackedStringArray()
+var blast_colours := PackedColorArray()
+## Bolts stuck in a big creature this step: its id, where on it, which way the
+## bolt points, the gun and its number (GunRig takes them).
+var stuck_ids := PackedInt32Array()
+var stuck_at := PackedVector2Array()
+var stuck_along := PackedVector2Array()
+var stuck_sources := PackedByteArray()
 var _source := PackedByteArray()
+var _defs: Array[WeaponDef] = []
+var _bounces := PackedInt32Array()
 var _blast := PackedFloat32Array() ## Blast radius; 0 for an ordinary shot.
 var _blast_player := PackedFloat32Array()
 var _blast_container := PackedFloat32Array()
@@ -66,6 +85,8 @@ func _init(max_projectiles: int) -> void:
 	_blast_player.resize(capacity)
 	_blast_container.resize(capacity)
 	_source.resize(capacity)
+	_defs.resize(capacity)
+	_bounces.resize(capacity)
 
 
 ## Fires one projectile; returns false if the pool is full.
@@ -79,22 +100,50 @@ func fire(origin: Vector2, direction: Vector2, def: WeaponDef, style: int) -> bo
 	_knockback[count] = def.knockback
 	_radius[count] = def.shot_radius
 	_pierce[count] = def.pierce
-	_ghost[count] = 0.0
+	_ghost[count] = INF if def.flies_over else 0.0
 	_remaining[count] = def.max_range
-	_blast[count] = def.blast_radius
+	_blast[count] = def.blast_radius if def.stick_seconds <= 0.0 else 0.0
 	_blast_player[count] = def.blast_player_damage
 	_blast_container[count] = def.blast_container_damage
-	_source[count] = _source_of(def.kill_id())
+	_source[count] = source_of(def)
+	_defs[count] = def
+	_bounces[count] = def.bounces
 	count += 1
 	return true
 
 
-func _source_of(gun: String) -> int:
+## The number kills by `def` go down to.
+func source_of(def: WeaponDef) -> int:
+	var gun: String = def.kill_id()
 	var at: int = guns.find(gun)
 	if at < 0:
 		at = guns.size()
 		guns.append(gun)
+		gun_defs.append(def)
 	return at
+
+
+## Shortens the range of the shot just fired (flames differ).
+func set_last_range(pixels: float) -> void:
+	if count > 0:
+		_remaining[count - 1] = pixels
+
+
+## 1 as a shot leaves the gun, 0 at the end of its range.
+func life_left(i: int) -> float:
+	return clampf(_remaining[i] / _defs[i].max_range, 0.0, 1.0)
+
+
+## Adds a blast by `def` at `at` to this step's list.
+func burst(at: Vector2, def: WeaponDef, radius: float, damage: float) -> void:
+	blasts.append(at)
+	blast_radii.append(radius)
+	blast_enemy_damage.append(damage * damage_scale)
+	blast_player_damage.append(def.blast_player_damage)
+	blast_container_damage.append(def.blast_container_damage)
+	blast_sources.append(source_of(def))
+	blast_cues.append(def.blast_cue)
+	blast_colours.append(def.tint())
 
 
 func clear() -> void:
@@ -114,6 +163,12 @@ func clear_hits() -> void:
 	blast_player_damage.clear()
 	blast_container_damage.clear()
 	blast_sources.clear()
+	blast_cues.clear()
+	blast_colours.clear()
+	stuck_ids.clear()
+	stuck_at.clear()
+	stuck_along.clear()
+	stuck_sources.clear()
 
 
 func step(delta: float, grid: RoomGrid, swarm: SwarmSim) -> void:
@@ -128,34 +183,122 @@ func step(delta: float, grid: RoomGrid, swarm: SwarmSim) -> void:
 
 ## Returns false if projectile i is spent.
 func _advance(i: int, delta: float, grid: RoomGrid, swarm: SwarmSim) -> bool:
+	var def: WeaponDef = _defs[i]
+	if def.homing > 0.0:
+		_steer(i, delta, def, swarm)
 	var motion: Vector2 = velocities[i] * delta
 	positions[i] += motion
 	_remaining[i] -= motion.length()
 	_ghost[i] -= motion.length()
 	if grid.is_solid_at(positions[i]):
-		if _blast[i] > 0.0:
-			_explode(i, positions[i] - motion.normalized() * 2.0)
+		if _bounces[i] <= 0:
+			_stop_at_wall(i, motion)
 			return false
-		wall_hits.append(positions[i])
-		wall_hit_damage.append(_damage[i])
-		wall_hit_directions.append(velocities[i].normalized())
+		_bounce(i, motion, grid)
+	if _ghost[i] <= 0.0 and not _strike(i, def, swarm):
 		return false
-	if _ghost[i] <= 0.0:
-		var target: int = _first_hit(positions[i], _radius[i], swarm)
-		if target >= 0 and _blast[i] > 0.0:
-			_explode(i, positions[i])
-			return false
-		if target >= 0:
-			_hit(i, target, swarm)
-			if _pierce[i] <= 0 or swarm.def_of(target).stops_pierce > 0:
-				return false
-			_pierce[i] -= 1
-			_ghost[i] = (swarm.radius_of(target) + _radius[i]) * 2.0 + 1.0
 	if _remaining[i] > 0.0:
 		return true
 	if _blast[i] > 0.0:
 		_explode(i, positions[i])
 	return false
+
+
+func _stop_at_wall(i: int, motion: Vector2) -> void:
+	if _blast[i] > 0.0:
+		_explode(i, positions[i] - motion.normalized() * 2.0)
+	else:
+		_report_wall(i)
+
+
+func _report_wall(i: int) -> void:
+	wall_hits.append(positions[i])
+	wall_hit_damage.append(_damage[i] if _blast[i] <= 0.0 else 0.0)
+	wall_hit_directions.append(velocities[i].normalized())
+
+
+## Skates off the wall: turns back on each axis that is blocked.
+func _bounce(i: int, motion: Vector2, grid: RoomGrid) -> void:
+	_report_wall(i)
+	_bounces[i] -= 1
+	var back: Vector2 = positions[i] - motion
+	var side: bool = grid.is_solid_at(Vector2(positions[i].x, back.y))
+	var level: bool = grid.is_solid_at(Vector2(back.x, positions[i].y))
+	if side or not level:
+		velocities[i].x = -velocities[i].x
+	if level or not side:
+		velocities[i].y = -velocities[i].y
+	positions[i] = back
+
+
+## Turns a homing shot towards the nearest live creature.
+func _steer(i: int, delta: float, def: WeaponDef, swarm: SwarmSim) -> void:
+	var at: Vector2 = positions[i]
+	_candidates.clear()
+	swarm.buckets.query(at, HOMING_REACH, _candidates)
+	var best_sq: float = HOMING_REACH * HOMING_REACH
+	var target := Vector2.INF
+	for j: int in _candidates:
+		if j < swarm.count and swarm.health[j] > 0.0:
+			var gap: float = swarm.positions[j].distance_squared_to(at)
+			if gap < best_sq:
+				best_sq = gap
+				target = swarm.positions[j]
+	if target != Vector2.INF:
+		var turn: float = velocities[i].angle_to(target - at)
+		var most: float = def.homing * delta
+		velocities[i] = velocities[i].rotated(clampf(turn, -most, most))
+
+
+## Hits what projectile i touches now. False if that spends it.
+func _strike(i: int, def: WeaponDef, swarm: SwarmSim) -> bool:
+	if def.rehit_seconds > 0.0:
+		_cut_all(i, def, swarm)
+		return true
+	var target: int = _first_hit(positions[i], _radius[i], swarm, def.pin_seconds > 0.0)
+	if target < 0:
+		return true
+	if _blast[i] > 0.0:
+		_explode(i, positions[i])
+		return false
+	var big: bool = swarm.def_of(target).is_big()
+	if def.pin_seconds > 0.0 and not big:
+		swarm.wake_alone(target)
+		swarm.status.nail(target, velocities[i], def, _damage[i], _source[i])
+		enemy_hits.append(positions[i])
+		return false
+	_hit(i, target, swarm)
+	if def.stick_seconds > 0.0 and big:
+		_stick(i, target, swarm)
+		return false
+	if _pierce[i] <= 0 or swarm.def_of(target).stops_pierce > 0:
+		return false
+	_pierce[i] -= 1
+	_ghost[i] = (swarm.radius_of(target) + _radius[i]) * 2.0 + 1.0
+	return true
+
+
+## Hurts everything touching projectile i, then waits rehit_seconds of travel.
+func _cut_all(i: int, def: WeaponDef, swarm: SwarmSim) -> void:
+	_candidates.clear()
+	swarm.buckets.query(positions[i], swarm.max_radius() + _radius[i] + QUERY_SLACK, _candidates)
+	var cut: bool = false
+	for j: int in _candidates.duplicate():
+		if j >= swarm.count or swarm.health[j] <= 0.0:
+			continue
+		var reach: float = swarm.radius_of(j) + _radius[i]
+		if swarm.positions[j].distance_squared_to(positions[i]) <= reach * reach:
+			_hit(i, j, swarm)
+			cut = true
+	if cut:
+		_ghost[i] = def.projectile_speed * def.rehit_seconds
+
+
+func _stick(i: int, target: int, swarm: SwarmSim) -> void:
+	stuck_ids.append(swarm.ids[target])
+	stuck_at.append(positions[i] - swarm.positions[target])
+	stuck_along.append(velocities[i].normalized())
+	stuck_sources.append(_source[i])
 
 
 func _explode(i: int, at: Vector2) -> void:
@@ -165,6 +308,8 @@ func _explode(i: int, at: Vector2) -> void:
 	blast_player_damage.append(_blast_player[i])
 	blast_container_damage.append(_blast_container[i])
 	blast_sources.append(_source[i])
+	blast_cues.append(_defs[i].blast_cue)
+	blast_colours.append(_defs[i].tint())
 
 
 func _hit(i: int, target: int, swarm: SwarmSim) -> void:
@@ -173,13 +318,28 @@ func _hit(i: int, target: int, swarm: SwarmSim) -> void:
 	swarm.damage(target, _damage[i], along)
 	swarm.knock(target, along * _knockback[i])
 	enemy_hits.append(positions[i])
+	swarm.status.afflict(target, _defs[i], _source[i])
+	if _defs[i].splinters > 0:
+		_splinter(i, along)
 
 
-func _first_hit(pos: Vector2, shot_radius: float, swarm: SwarmSim) -> int:
+## Throws small shots off a hit, ghosting past the creature that took it.
+func _splinter(i: int, along: Vector2) -> void:
+	var small: WeaponDef = _defs[i].splinter()
+	for k: int in _defs[i].splinters:
+		var side: float = lerpf(-0.7, 0.7, (k + 0.5) / _defs[i].splinters)
+		if fire(positions[i], along.rotated(side), small, styles[i]):
+			_ghost[count - 1] = 24.0
+
+
+## The first live creature a shot touches. A nail passes ones already nailed.
+func _first_hit(pos: Vector2, shot_radius: float, swarm: SwarmSim, nails: bool) -> int:
 	_candidates.clear()
 	swarm.buckets.query(pos, swarm.max_radius() + shot_radius + QUERY_SLACK, _candidates)
 	for j: int in _candidates:
 		if j < swarm.count and swarm.health[j] > 0.0:
+			if nails and swarm.status.nailed[j] != SwarmStatus.NONE:
+				continue
 			var reach: float = swarm.radius_of(j) + shot_radius
 			if swarm.positions[j].distance_squared_to(pos) <= reach * reach:
 				return j
@@ -201,4 +361,6 @@ func _swap_remove(i: int) -> void:
 	_blast_player[i] = _blast_player[last]
 	_blast_container[i] = _blast_container[last]
 	_source[i] = _source[last]
+	_defs[i] = _defs[last]
+	_bounces[i] = _bounces[last]
 	count -= 1

@@ -1,0 +1,16 @@
+{
+	"id": "sawn_off",
+	"display_name": "Sawn-off",
+	"damage": 9,
+	"fire_rate": 0.95,
+	"projectile_speed": 560,
+	"spread_degrees": 80,
+	"max_range": 95,
+	"knockback": 330,
+	"pierce": 0,
+	"shot_radius": 3,
+	"punch": 3.2,
+	"noise": 760,
+	"pellets": 18,
+	"fire_cue": "sawn_off_shot"
+}

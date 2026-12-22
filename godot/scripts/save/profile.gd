@@ -18,6 +18,9 @@ var bit_pool := BitPool.new()
 ## they go home to these slots on extraction, outside the pod and stash
 ## limits). The second only holds one while the first does.
 var guns: Array[PodSlot] = [null, null]
+## Gear worn (Draft 53), by GearRules place: helmet, armour, gauntlets, boots,
+## then the implants. Goes out and comes home with the guns.
+var gear: Array[PodSlot] = bare()
 ## Quest rewards waiting for stash room, oldest first.
 var claims: Array[PodSlot] = []
 ## Permanent unlocks (Stage 8): the ids of upgrades bought, and learned
@@ -40,6 +43,8 @@ var run_in_progress: bool = false
 ## the items at launch.
 var run_guns := PackedStringArray()
 var run_freebie: bool = false
+## How many pieces of gear went out with it.
+var run_gear: int = 0
 var runs: int = 0
 var extracted: int = 0
 var died: int = 0
@@ -68,6 +73,13 @@ static func new_game(slot_number: int, quest_ids: PackedStringArray, seed_value:
 	return profile
 
 
+## Nothing worn.
+static func bare() -> Array[PodSlot]:
+	var none: Array[PodSlot] = []
+	none.resize(GearRules.WORN_SLOTS)
+	return none
+
+
 ## A fresh slot id for a stash, loadout or claim stack.
 func take_uid() -> int:
 	next_uid += 1
@@ -82,6 +94,9 @@ func separate_uids() -> void:
 	for gun: PodSlot in guns:
 		if gun != null:
 			all.append(gun)
+	for piece: PodSlot in gear:
+		if piece != null:
+			all.append(piece)
 	all.append_array(claims)
 	all.append_array(stash.slots)
 	for held: PodSlot in all:
@@ -102,6 +117,7 @@ func settle_lost_run() -> bool:
 	run_in_progress = false
 	run_guns.clear()
 	run_freebie = false
+	run_gear = 0
 	lost_at_close += 1
 	died += 1
 	return true

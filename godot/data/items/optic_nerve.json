@@ -1,0 +1,22 @@
+{
+	"id": "optic_nerve",
+	"name": "Optic nerve",
+	"flavour": "It looks at things until they stop.",
+	"kind": "weapon",
+	"rarity": "epic",
+	"stack": 1,
+	"recycle_bits": 90,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "optic_nerve",
+	"weapon": "optic_nerve",
+	"blueprint": "optic_nerve_blueprint",
+	"recipe": {
+		"tissue_sample": 6,
+		"glandular_sac": 3,
+		"neural_cluster": 2,
+		"star_pearl": 1
+	}
+}

@@ -1,0 +1,21 @@
+{
+	"id": "flamethrower",
+	"display_name": "Flamethrower",
+	"damage": 1.4,
+	"fire_rate": 38,
+	"projectile_speed": 210,
+	"spread_degrees": 26,
+	"max_range": 120,
+	"knockback": 8,
+	"pierce": 0,
+	"shot_radius": 8,
+	"punch": 0.25,
+	"noise": 420,
+	"range_min": 85,
+	"rehit_seconds": 0.3,
+	"shot_art": "flame",
+	"burn_dps": 14,
+	"burn_seconds": 2.5,
+	"colour": "ff8a1e",
+	"fire_cue": "flamethrower_shot"
+}

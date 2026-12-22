@@ -19,6 +19,15 @@
 		"epic": 16,
 		"prismatic": 1.8
 	},
+	"types": {
+		"bits": 45,
+		"component": 37,
+		"supply": 14,
+		"weapon": 1.4,
+		"gear": 1.4,
+		"implant": 1,
+		"blueprint": 0.7
+	},
 	"entries": [
 		{
 			"item": "bits",
@@ -93,52 +102,26 @@
 			"max": 1
 		},
 		{
-			"item": "rpg",
-			"weight": 3,
-			"min": 1,
-			"max": 1
-		},
-		{
-			"item": "rifle",
-			"weight": 3,
-			"min": 1,
-			"max": 1
-		},
-		{
-			"item": "shotgun",
-			"weight": 3,
-			"min": 1,
-			"max": 1
-		},
-		{
-			"item": "smg_blueprint",
-			"weight": 1,
-			"min": 1,
-			"max": 1
-		},
-		{
-			"item": "rifle_blueprint",
-			"weight": 1,
-			"min": 1,
-			"max": 1
-		},
-		{
-			"item": "shotgun_blueprint",
-			"weight": 1,
-			"min": 1,
-			"max": 1
-		},
-		{
-			"item": "rpg_blueprint",
-			"weight": 1,
-			"min": 1,
-			"max": 1
-		},
-		{
 			"item": "revolver",
-			"weight": 6,
+			"weight": 1.5,
 			"min": 1,
 			"max": 1
+		},
+		{
+			"group": "guns",
+			"weight": 3
+		},
+		{
+			"group": "gear",
+			"weight": 3
+		},
+		{
+			"group": "gun_blueprints",
+			"weight": 1
+		},
+		{
+			"group": "gear_blueprints",
+			"weight": 1
 		}
 	]
 }

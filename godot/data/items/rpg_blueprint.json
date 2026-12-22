@@ -3,7 +3,7 @@
 	"name": "RPG blueprint",
 	"flavour": "Rocket launcher schematics. The margins are all warnings.",
 	"kind": "blueprint",
-	"rarity": "prismatic",
+	"rarity": "epic",
 	"stack": 1,
 	"recycle_bits": 25,
 	"uses": [

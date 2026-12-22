@@ -19,12 +19,29 @@
 		"epic": 11,
 		"prismatic": 1.5
 	},
+	"types": {
+		"bits": 61,
+		"component": 30,
+		"blueprint": 9
+	},
 	"entries": [
 		{
 			"item": "bits",
 			"weight": 45,
 			"min": 5,
 			"max": 12
+		},
+		{
+			"item": "scrap_plating",
+			"weight": 12,
+			"min": 1,
+			"max": 2
+		},
+		{
+			"item": "servo_motor",
+			"weight": 12,
+			"min": 1,
+			"max": 1
 		},
 		{
 			"item": "gyro_core",
@@ -39,28 +56,12 @@
 			"max": 1
 		},
 		{
-			"item": "smg_blueprint",
-			"weight": 4,
-			"min": 1,
-			"max": 1
+			"group": "gun_blueprints",
+			"weight": 4
 		},
 		{
-			"item": "rifle_blueprint",
-			"weight": 4,
-			"min": 1,
-			"max": 1
-		},
-		{
-			"item": "shotgun_blueprint",
-			"weight": 4,
-			"min": 1,
-			"max": 1
-		},
-		{
-			"item": "rpg_blueprint",
-			"weight": 3,
-			"min": 1,
-			"max": 1
+			"group": "gear_blueprints",
+			"weight": 4
 		}
 	]
 }

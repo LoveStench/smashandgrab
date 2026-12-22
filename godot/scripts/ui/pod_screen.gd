@@ -14,6 +14,8 @@ const FILTERS := {
 	"All": "",
 	"Components": "component",
 	"Weapons": "weapon",
+	"Gear": "gear",
+	"Implants": "implant",
 	"Blueprints": "blueprint",
 	"Quest": "quest_story",
 }
@@ -41,7 +43,7 @@ var refund_line: String = ""
 @onready var _bits: Label = $Bits
 @onready var _pod_grid: PodGridView = $PodPanel/Grid
 @onready var _rec_grid: PodGridView = $RecPanel/Grid
-@onready var _filters: HBoxContainer = $PodPanel/Filters
+@onready var _filters: Container = $PodPanel/Filters
 @onready var _worth: Label = $RecPanel/Worth
 @onready var _what: RichTextLabel = $Info/What
 @onready var _message: Label = $Info/Message
@@ -89,6 +91,7 @@ func _connect_buttons() -> void:
 	$Confirm/Box/No.pressed.connect(confirm_no)
 	for label: String in FILTERS:
 		var button := _filters.get_node(label) as Button
+		button.icon = ItemLook.badge(FILTERS[label])
 		button.pressed.connect(set_filter.bind(FILTERS[label]))
 	for button: Node in find_children("*", "Button", true, false):
 		(button as Button).focus_mode = Control.FOCUS_NONE
@@ -265,7 +268,7 @@ func _faded(pod: Array[PodSlot]) -> Dictionary[int, bool]:
 	if _filter == "":
 		return faded
 	for found: PodSlot in pod:
-		if sort.catalog.item(found.item_id).kind != _filter:
+		if ItemLook.category(sort.catalog.item(found.item_id)) != _filter:
 			faded[found.uid] = true
 	return faded
 
@@ -313,13 +316,18 @@ func _describe(found: PodSlot, index: int) -> String:
 		def.name,
 		found.count,
 		def.rarity,
-		def.kind.replace("_", " "),
+		ItemLook.word(def),
 	]
+	# Gear's effects take the third line, so its worth goes up here.
+	if def.kind == "gear":
+		head += "  ·  recycles for %d" % def.recycle_bits
 	if index >= 0 and sort.state_at(index) != PodRules.SlotState.OK:
 		head += "  " + _state_text(sort.state_at(index))
-	head += "\n" + ItemText.flavour_line(def)
+	head += "\n" + ItemText.flavour_line(def) + GearText.hover_line(found, sort.catalog)
 	if sort.is_quest(found):
 		return head + "\nStory item: hand it in at the mothership. It always goes home."
+	if def.kind == "gear":
+		return head
 	return head + "\nRecycles for %d each (%d for this slot)" % [
 		def.recycle_bits,
 		sort.value_of(found),

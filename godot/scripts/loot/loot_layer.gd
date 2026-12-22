@@ -11,6 +11,7 @@ var _grain_view: BitGrainView
 ## Microseconds the last sync() spent drawing bit pixels (perf probes).
 var grain_view_usec: int = 0
 var _hud: Node
+var _full_tags: FullTags
 
 
 func setup(raid_loot: RaidLoot, hud: Node) -> void:
@@ -24,6 +25,9 @@ func setup(raid_loot: RaidLoot, hud: Node) -> void:
 	_view.name = "Ground"
 	add_child(_view)
 	_view.setup(raid_loot.ground.capacity)
+	_full_tags = FullTags.new()
+	_full_tags.name = "FullTags"
+	add_child(_full_tags)
 
 
 func view() -> GroundLootView:
@@ -39,6 +43,9 @@ func emit_cues() -> void:
 	_play(&"loot_burst", loot.bursts)
 	for k: int in loot.burst_cues.size():
 		CueBus.play(loot.burst_cues[k], loot.burst_cue_at[k])
+	_play(&"blueprint_drop", loot.blueprints_at)
+	if not loot.blueprint_names.is_empty():
+		_hud.show_message("BLUEPRINT: %s" % loot.blueprint_names[0].to_upper(), 2.5)
 	_play(&"lucky_drop", loot.lucky_at)
 	if not loot.lucky_at.is_empty():
 		_hud.show_message("LUCKY DROP", 2.5)
@@ -51,11 +58,12 @@ func emit_cues() -> void:
 	loot.clear_events()
 
 
-func sync(delta: float) -> void:
+func sync(delta: float, player_pos: Vector2 = Vector2.INF) -> void:
 	var grain_start: int = Time.get_ticks_usec()
 	_grain_view.sync(loot.ground.grains)
 	grain_view_usec = Time.get_ticks_usec() - grain_start
 	_view.sync(loot.ground, delta)
+	_full_tags.sync(loot.ground, player_pos)
 	_hud.set_haul(loot.haul.bits, loot.haul.item_value(loot.catalog))
 
 

@@ -17,6 +17,7 @@ const BUDGET_SIM_P95_MS := 6.0
 const BUDGET_CPU_P95_MS := 8.0
 
 var _level: RaidLevel
+var _gun_storm: bool = false
 
 
 func test_raid_level_300_mixed_enemies_within_frame_budget() -> void:
@@ -40,12 +41,49 @@ func test_raid_level_good_luck_horde_within_frame_budget() -> void:
 	await _measure("raid_level_good_luck_horde")
 
 
+## Draft 53: the new guns' worst case. The minigun held down in a crowd that is
+## burning and plagued, with full puddles, mines and turrets out and the arc
+## gun, tethers and mortar going off on top.
+func test_raid_level_new_guns_within_frame_budget() -> void:
+	var runner: GdUnitSceneRunner = scene_runner(_make_game(ENEMIES))
+	await _warm_up(runner)
+	_level.player.armament.set_weapon(0, GameData.weapon("minigun"))
+	_gun_storm = true
+	await _measure("raid_level_new_guns")
+	_gun_storm = false
+
+
+## Fires every special gun in turn from where the player stands.
+func _storm(frame: int) -> void:
+	var guns: Array[String] = [
+		"arc_gun",
+		"heartstring",
+		"cluster_mortar",
+		"tar_gun",
+		"mine_layer",
+		"drop_turret",
+		"flamethrower",
+		"plague_darts",
+	]
+	if frame % 6 != 0:
+		return
+	var gun: WeaponDef = GameData.weapon(guns[(frame / 6) % guns.size()])
+	var dir: Vector2 = Vector2.from_angle(frame * 0.7)
+	var from: Vector2 = _level.player.position
+	if gun.mode == "shots":
+		_level.projectiles.fire(from, dir, gun, gun.shot_style())
+	else:
+		_level.rig.fire(gun, from, dir, from + dir * 110.0, _level.grid, _level.swarm)
+
+
 func _measure(probe: String) -> void:
 	_level.profiler.enabled = true
 	var budget := FrameBudget.new()
 	var enemies: int = 0
 	for frame: int in MEASURE_FRAMES:
 		_steer(frame)
+		if _gun_storm:
+			_storm(frame)
 		await get_tree().process_frame
 		budget.record(_level.frame_tick_usecs, _level.view_usec)
 		enemies += _level.swarm.count

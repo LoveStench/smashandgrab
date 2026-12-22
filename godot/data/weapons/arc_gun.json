@@ -1,0 +1,19 @@
+{
+	"id": "arc_gun",
+	"display_name": "Arc gun",
+	"damage": 9,
+	"fire_rate": 5,
+	"projectile_speed": 900,
+	"spread_degrees": 0,
+	"max_range": 130,
+	"knockback": 25,
+	"pierce": 0,
+	"shot_radius": 0,
+	"punch": 0.7,
+	"noise": 560,
+	"mode": "chain",
+	"targets": 7,
+	"jump_reach": 68,
+	"colour": "7fe0ff",
+	"fire_cue": "arc_gun_shot"
+}

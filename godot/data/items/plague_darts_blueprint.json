@@ -1,0 +1,15 @@
+{
+	"id": "plague_darts_blueprint",
+	"name": "Plague darts blueprint",
+	"flavour": "Lab notes. The last page is a cough.",
+	"kind": "blueprint",
+	"rarity": "uncommon",
+	"stack": 1,
+	"recycle_bits": 20,
+	"uses": [
+		"unlock",
+		"recycle"
+	],
+	"icon": "blueprint",
+	"unlocks": "plague_darts"
+}

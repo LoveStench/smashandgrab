@@ -1,8 +1,9 @@
 class_name GroundLootView
 extends Node2D
 ## Draws GroundLoot in three batched layers (one draw each): rarity beams
-## (rare and up, taller per tier), diamond rarity frames behind item icons
-## (bits have none: they are round chips), and the 16px icons, which bob in
+## (rare and up, taller per tier), frames behind item icons whose shape says
+## what the item is and whose colour is its rarity (ItemLook; bits have none).
+## Supplies sit on a plain white plate instead, dimmed while you are full, and the 16px icons, which bob in
 ## the shader. Only pieces GroundLoot marked dirty are rewritten, so resting
 ## loot costs nothing per frame. Colours come from Rarity; prismatic pieces
 ## are rewritten every frame to cycle their hue. Drawn above gore and below
@@ -11,6 +12,8 @@ extends Node2D
 const ICON_SHADER := preload("res://resources/shaders/loot_icon.gdshader")
 const ICON_SIZE := 16.0
 const FRAME_SIZE := 20.0
+## A stim or grenade you have no room for.
+const REFUSED := Color(1, 1, 1, 0.35)
 const BEAM_SIZE := Vector2(6, 64)
 ## Beam height per tier above rare (rare 1.0, epic 1.35, prismatic 1.7).
 const BEAM_STEP := 0.35
@@ -29,10 +32,9 @@ func setup(capacity: int) -> void:
 		load("res://assets/art/loot/loot_beam.png"),
 		SpriteBatch.batch_rect(BEAM_SIZE, capacity),
 	)
-	_frames = _layer(
-		load("res://assets/art/loot/loot_frame.png"),
-		SpriteBatch.batch(FRAME_SIZE, capacity),
-	)
+	var frame_atlas: Texture2D = load(ItemLook.ATLAS)
+	_frames = _layer(frame_atlas, SpriteBatch.batch(FRAME_SIZE, capacity, true))
+	_frames.material = SpriteBatch.variant_material(frame_atlas)
 	_icons = _layer(icon_atlas, SpriteBatch.batch(ICON_SIZE, capacity, true))
 	var material := ShaderMaterial.new()
 	material.shader = ICON_SHADER
@@ -59,9 +61,15 @@ func sync(loot: GroundLoot, delta: float) -> void:
 func beams_drawn(loot: GroundLoot) -> int:
 	var beams: int = 0
 	for i: int in loot.count:
-		if Rarity.has_beam(loot.tiers[i]) and loot.pulled[i] == 0:
+		if _has_beam(loot, i):
 			beams += 1
 	return beams
+
+
+## Rare and better items, and every blueprint, while they lie on the ground.
+static func _has_beam(loot: GroundLoot, i: int) -> bool:
+	var blueprint: bool = loot.shapes[i] == ItemLook.Shape.BLUEPRINT
+	return loot.pulled[i] == 0 and (blueprint or Rarity.has_beam(loot.tiers[i]))
 
 
 func _draw_piece(loot: GroundLoot, i: int, tier: int) -> void:
@@ -70,11 +78,15 @@ func _draw_piece(loot: GroundLoot, i: int, tier: int) -> void:
 	var bob: float = 0.0 if bits or loot.pulled[i] == 1 else 1.0
 	var colour: Color = Rarity.color(tier, _time)
 	var xf := Transform2D(0.0, at)
+	if loot.shapes[i] == ItemLook.Shape.SUPPLY:
+		colour = REFUSED if loot.refused.has(loot.item_ids[i]) else Color.WHITE
+	_icons.multimesh.set_instance_color(i, Color(1, 1, 1, colour.a))
 	_icons.multimesh.set_instance_transform_2d(i, xf)
 	_icons.multimesh.set_instance_custom_data(i, Color(loot.icons[i], bob, i * BOB_PHASE, 0))
 	_frames.multimesh.set_instance_transform_2d(i, xf)
+	_frames.multimesh.set_instance_custom_data(i, Color(loot.shapes[i], 0, 0, 0))
 	_frames.multimesh.set_instance_color(i, Color.TRANSPARENT if bits else colour)
-	var beam: bool = Rarity.has_beam(tier) and loot.pulled[i] == 0
+	var beam: bool = _has_beam(loot, i)
 	var height: float = 1.0 + maxi(tier - Rarity.BEAM_FROM, 0) * BEAM_STEP
 	var lift: Vector2 = Vector2(0, BEAM_SIZE.y * height * 0.5)
 	_beams.multimesh.set_instance_transform_2d(

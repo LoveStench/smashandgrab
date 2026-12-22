@@ -19,5 +19,13 @@
 	},
 	"quests": {
 		"recover_flight_recorder": "done"
-	}
+	},
+	"gear": [
+		"helmet_epic",
+		"armour_epic",
+		"gauntlets_epic",
+		"boots_epic",
+		"adrenal_epic",
+		"heart_epic"
+	]
 }

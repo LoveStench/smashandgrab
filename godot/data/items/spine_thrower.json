@@ -1,0 +1,21 @@
+{
+	"id": "spine_thrower",
+	"name": "Spine thrower",
+	"flavour": "A handful of bones that want to be elsewhere.",
+	"kind": "weapon",
+	"rarity": "rare",
+	"stack": 1,
+	"recycle_bits": 40,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "spine_thrower",
+	"weapon": "spine_thrower",
+	"blueprint": "spine_thrower_blueprint",
+	"recipe": {
+		"tissue_sample": 4,
+		"glandular_sac": 2,
+		"neural_cluster": 1
+	}
+}

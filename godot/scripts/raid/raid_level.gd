@@ -30,7 +30,7 @@ const DEV_QUEST_ITEM := "flight_recorder"
 const RANK_CUES: Array[StringName] = [&"", &"style_b", &"style_a", &"style_s"]
 const PAUSE_MENU := preload("res://scenes/ui/pause_menu.tscn")
 const MAX_ENEMIES := 640
-const MAX_PROJECTILES := 256
+const MAX_PROJECTILES := 320
 const MAX_ENEMY_SHOTS := 256
 const MAX_DROPLETS := 1024
 ## Spatter cues played per frame at most (the rest of a mass kill lands quietly).
@@ -91,9 +91,40 @@ const PACK_FORMATION: Array[Vector2] = [
 	Vector2(-0.7, -0.7),
 	Vector2(0.7, -0.7),
 ]
+## The static nerve's shock ring.
+const STATIC := Color("7fe0ff")
 const HALF_SCREEN := Vector2(480, 270)
 ## Guns the dev key (F4) cycles through, in order.
-const DEV_WEAPONS: Array[String] = ["rifle", "smg", "shotgun", "rpg", "revolver"]
+const DEV_WEAPONS: Array[String] = [
+	"rifle",
+	"smg",
+	"shotgun",
+	"rpg",
+	"revolver",
+	"minigun",
+	"nailgun",
+	"flamethrower",
+	"sawn_off",
+	"rail_lance",
+	"saw_launcher",
+	"harpoon_cannon",
+	"hand_cannon",
+	"grenade_launcher",
+	"cluster_mortar",
+	"mine_layer",
+	"drop_turret",
+	"tar_gun",
+	"arc_gun",
+	"plague_darts",
+	"prospector",
+	"siren_gun",
+	"maw",
+	"spine_thrower",
+	"bile_gland",
+	"brood_sac",
+	"optic_nerve",
+	"heartstring",
+]
 
 @export var rng_seed: int = 1
 @export var invulnerable: bool = false
@@ -132,6 +163,10 @@ var swarm: SwarmSim
 ## Section timings for the perf probes (off unless a probe enables it).
 var profiler := SectionProfiler.new()
 var projectiles: ProjectileSim
+## What the new guns do besides plain shots (Draft 53).
+var rig: GunRig
+## The gear worn this raid (Draft 53).
+var gear: RaidGear
 var shots: EnemyShotSim
 var director: CreatureDirector
 var bulkheads: Bulkheads
@@ -226,13 +261,14 @@ func _ready() -> void:
 	_container_view.setup(containers, _biome_of_cell)
 	_connect_player()
 	player.setup(GameData.player(), layout.player_start, rng_seed)
+	player.last_chance = _last_chance
 	_setup_loot()
 	_setup_buffs()
 	_setup_level_views()
 	_place_quest_items()
 	_setup_feel()
 	_add_tuning_sources()
-	_set_camera_limits()
+	_setup_space()
 	if place_sleepers:
 		_place_sleepers()
 		_place_packs()
@@ -265,10 +301,20 @@ func _setup_level_views() -> void:
 	# Over the swarm and howlers: enemies in a vent pass under its grate.
 	move_child(_vent_view, _howler_view.get_index() + 1)
 	_vent_view.setup(grid, layout.vent_cells)
+	_add_gun_view("GunFloor", _swarm_view.get_index(), true)
+	_add_gun_view("GunAir", _projectile_view.get_index() + 1, false)
 	_bit_door_view = BitDoorView.new()
 	_bit_door_view.name = "BitDoors"
 	add_child(_bit_door_view)
 	move_child(_bit_door_view, _bulkhead_view.get_index() + 1)
+
+
+func _add_gun_view(view_name: String, index: int, below: bool) -> void:
+	var view := GunView.new()
+	view.name = view_name
+	view.setup(rig, swarm, player, below)
+	add_child(view)
+	move_child(view, index)
 
 
 ## Each quest item lies on the floor of its quest room.
@@ -341,7 +387,10 @@ func _physics_process(delta: float) -> void:
 	director.before_swarm(delta, player.position, run.threat)
 	profiler.lap("sim_idle_nests")
 	_step_enemies(delta)
+	swarm.status.step(delta, swarm, grid)
 	projectiles.step(delta, grid, swarm)
+	rig.step(delta, grid, swarm)
+	_step_gear(delta)
 	_step_kit(delta)
 	_rocket_blasts()
 	_tick_vending(delta)
@@ -359,6 +408,7 @@ func _physics_process(delta: float) -> void:
 	_top_up_debug()
 	profiler.lap("sim_rules_spawns")
 	_emit_combat_cues()
+	_emit_gun_cues()
 	_emit_creature_cues(delta)
 	_emit_raid_cues()
 	_loot_layer.emit_cues()
@@ -388,7 +438,7 @@ func _process(delta: float) -> void:
 	_step_gore(delta)
 	profiler.lap("view_gore")
 	var loot_start: int = Time.get_ticks_usec()
-	_loot_layer.sync(delta)
+	_loot_layer.sync(delta, player.position)
 	loot_view_usec = Time.get_ticks_usec() - loot_start
 	view_usec = Time.get_ticks_usec() - start
 	frame_sim_usec = _sim_accum_usec
@@ -439,6 +489,8 @@ func _build_sims() -> void:
 		_add_elites(textures)
 	_swarm_view.setup(swarm, textures, MAX_ENEMIES)
 	projectiles = ProjectileSim.new(MAX_PROJECTILES)
+	rig = GunRig.new(projectiles, rng_seed)
+	player.rig = rig
 	shots = EnemyShotSim.new(MAX_ENEMY_SHOTS)
 	_enemy_shot_view.setup(MAX_ENEMY_SHOTS)
 	director = CreatureDirector.new(swarm, grid, raid_def, _type_of, rng_seed)
@@ -529,6 +581,38 @@ func _apply_upgrades(upgrades: Upgrades) -> void:
 	run.oxygen.enlarge(upgrades.total("oxygen"))
 
 
+## The worn gear's steady effects. Those it shares with the buffs (damage,
+## fire rate, magnet, health, oxygen) are added in _buffed.
+func _put_on_gear() -> void:
+	var worn: Array[PodSlot] = run_kit.gear if run_kit != null else Profile.bare()
+	gear = RaidGear.new(GearStats.of(worn, loot.catalog), loot.catalog.gear)
+	kit.heal_scale += gear.stats.total("stim")
+	kit.blast_scale = 1.0 + gear.stats.total("grenade")
+	loot.bits_scale = 1.0 + gear.stats.total("bits")
+	player.state.dash_scale = 1.0 + gear.stats.total("dash")
+	player.melee.damage_scale = 1.0 + gear.stats.total("melee")
+
+
+## The implants that wait for something: the adrenal gland's second after a
+## dash and the static nerve's shock.
+func _step_gear(delta: float) -> void:
+	if gear.tick(delta, player.state.is_dashing()):
+		projectiles.damage_scale = _damage_scale()
+		if gear.damage_bonus() > 0.0:
+			CueBus.play(&"adrenal_rush", player.position)
+	if gear.shock_due <= 0.0:
+		return
+	var reach: float = gear.rules.nerve_radius
+	Blasts.explode_at(swarm, player.position, reach, gear.shock_due, 0.0, player.position, 0.0)
+	rig.fx.ring(player.position, reach, STATIC)
+	CueBus.play(&"static_shock", player.position)
+	gear.shock_due = 0.0
+
+
+func _damage_scale() -> float:
+	return 1.0 + _buffed("damage") + gear.damage_bonus()
+
+
 ## Draft 50: the run's buffs (the kit's, if it brought any) and the power-ups
 ## that elites and nests drop, drawn over the loot.
 func _setup_buffs() -> void:
@@ -558,7 +642,7 @@ func _on_buff_taken(id: String, _result: RunBuffs.Added) -> void:
 ## health buff heals what it adds; an oxygen buff enlarges the tank once (a
 ## replaced one keeps the air it gave).
 func refresh_buffs() -> void:
-	projectiles.damage_scale = 1.0 + _buffed("damage")
+	projectiles.damage_scale = _damage_scale()
 	player.armament.fire_rate_scale = 1.0 + _buffed("fire_rate")
 	player.state.speed_scale = 1.0 + _buffed("move_speed")
 	var magnet: float = loot.rules.magnet_radius * _buffed("magnet")
@@ -586,10 +670,11 @@ func _start_buffs() -> RunBuffs:
 	return run_kit.start_buffs if run_kit != null else null
 
 
-## The bonus to `stat` from the buffs found and the ones bought.
+## The bonus to `stat` from the buffs found, the ones bought and gear.
 func _buffed(stat: String) -> float:
 	var bought: RunBuffs = _start_buffs()
-	return buffs.total(stat) + (bought.total(stat) if bought != null else 0.0)
+	var worn: float = gear.stats.total(stat)
+	return buffs.total(stat) + worn + (bought.total(stat) if bought != null else 0.0)
 
 
 ## Opens on the insertion (D8, Draft 35): the ship crashing into the wall at
@@ -611,14 +696,20 @@ func _setup_loot() -> void:
 	loot = RaidLoot.new(GameData.catalog(), GameData.loot_rules(), rng_seed)
 	loot.exclude_owned(Session.stash)
 	loot.exclude_learned(BenchRules.learned_ids(Session.profile))
+	if run_kit == null or run_kit.upgrades == null or not run_kit.upgrades.has("flesh_blueprints"):
+		loot.exclude_flesh(
+			func(gun: String) -> bool:
+				return GameData.weapon(gun).flesh,
+		)
 	if _tracker() != null:
 		loot.allow_wanted(_tracker())
 	loot.limit_to(run.difficulty)
 	kit = RaidKit.new(GameData.kit(), player.state.def)
 	consumables = kit.consumables
 	_apply_run_kit()
+	_put_on_gear()
 	player.kit = kit
-	_effects.grenade_radius = kit.def.grenade_radius
+	_effects.grenade_radius = kit.grenade_radius()
 	var grenade_view := GrenadeView.new()
 	grenade_view.name = "Grenades"
 	add_child(grenade_view)
@@ -797,12 +888,19 @@ func _add_tuning_sources() -> void:
 			weapon,
 			WeaponDef.SCHEMA,
 		)
+	tuning.value_changed.connect(_on_tuned)
 	tuning.add_source(
 		"Punch",
 		"melee/%s.json" % player.melee.def.id,
 		player.melee.def,
 		MeleeDef.SCHEMA,
 	)
+
+
+## A gun's feeding stages and splinters are copies: make them again.
+func _on_tuned(_source: String, _field: String, _value: float) -> void:
+	for weapon: WeaponDef in _dev_weapons:
+		weapon.refresh()
 
 
 ## The weapon def in use if it is carried, so F3 edits reach it.
@@ -857,12 +955,9 @@ func _exit_tree() -> void:
 	CueBus.cue.disconnect(_on_cue)
 
 
-func _set_camera_limits() -> void:
-	var size: Vector2 = grid.size_pixels()
-	player.camera.limit_left = 0
-	player.camera.limit_top = 0
-	player.camera.limit_right = int(size.x)
-	player.camera.limit_bottom = int(size.y)
+## The camera is never clamped to the map; past the edge is open space.
+func _setup_space() -> void:
+	SpaceBackdrop.attach(self, player.camera, Rect2(Vector2.ZERO, grid.size_pixels()))
 
 
 func _tick_bulkheads() -> void:
@@ -932,13 +1027,24 @@ func _wire_swarm() -> void:
 		return k >= 0 and not containers.is_broken(k)
 
 
+## Health to get up with after a killing blow (the spare heart), or 0.
+func _last_chance(cause: String) -> float:
+	return gear.spend_heart(cause)
+
+
 func _hurt(amount: float, cause: String) -> void:
 	if amount <= 0.0 or invulnerable or player.state.is_dead():
 		return
 	_last_hurt = cause
 	if cause == "oxygen":
 		CueBus.play(&"oxygen_damage", player.position)
-	player.take_hit(amount, cause == "swarm")
+	var taken: float = player.take_hit(gear.soften(amount, cause), cause == "swarm", cause)
+	if taken > 0.0 and not player.state.is_dead():
+		gear.on_hurt(cause)
+	if gear.just_revived:
+		gear.just_revived = false
+		_hud.show_message("SPARE HEART", 2.0)
+		CueBus.play(&"spare_heart", player.position)
 
 
 ## The visible screen in cells (centred on the camera).
@@ -1003,12 +1109,32 @@ func _emit_combat_cues() -> void:
 		gore.burst(at, direction, def.gibs, swarm.death_types[k], droplets)
 		loot.drop_from(def.loot, at, run.loot_quality(), run.threat.amount())
 		buff_pickups.on_kill(def, at)
+		_pay_for_kill(def, at, swarm.death_sources[k])
 		_count_kill(def, swarm.death_sources[k])
 	projectiles.clear_hits()
 	swarm.deaths.clear()
 	swarm.death_directions.clear()
 	swarm.death_types.clear()
 	swarm.death_sources.clear()
+
+
+## What the gun that made the kill adds: a meal, bits or threat (Draft 53).
+func _pay_for_kill(def: EnemyDef, at: Vector2, source: int) -> void:
+	player.drink(gear.on_kill())
+	var gun: WeaponDef = rig.on_kill(source, def)
+	if gun == null:
+		return
+	if gun.bonus_bits > 0:
+		loot.drop_bits(gun.bonus_bits, at)
+	run.threat.add(gun.bonus_threat)
+
+
+## The cues the guns left this tick (one with no place plays at the player).
+func _emit_gun_cues() -> void:
+	for k: int in rig.cues.size():
+		var at: Vector2 = rig.cue_at[k]
+		CueBus.play(rig.cues[k], player.position if at == Vector2.INF else at)
+	rig.clear_cues()
 
 
 ## A kill for the quests; one met by it says so at once.
@@ -1069,14 +1195,14 @@ func _step_kit(delta: float) -> void:
 		var hurt: float = Blasts.explode_at(
 			swarm,
 			at,
-			def.grenade_radius,
+			kit.grenade_radius(),
 			def.grenade_enemy_damage,
 			def.grenade_player_damage,
 			player.position,
 			player.state.def.radius,
 		)
 		_hurt(hurt, "grenade")
-		containers.damage_circle(at, def.grenade_radius, def.grenade_container_damage)
+		containers.damage_circle(at, kit.grenade_radius(), def.grenade_container_damage)
 		CueBus.play(&"grenade_blast", at)
 	kit.grenades.blasts.clear()
 
@@ -1099,8 +1225,12 @@ func _rocket_blasts() -> void:
 		)
 		_hurt(hurt, "rocket")
 		containers.damage_circle(at, radius, projectiles.blast_container_damage[k])
-		_effects.rocket_radius = radius
-		CueBus.play(&"rocket_blast", at)
+		var cue := StringName(projectiles.blast_cues[k])
+		if cue == &"rocket_blast":
+			_effects.rocket_radius = radius
+		else:
+			rig.fx.ring(at, radius, projectiles.blast_colours[k])
+		CueBus.play(cue, at)
 	swarm.hit_source = 0
 
 
@@ -1228,6 +1358,8 @@ func _update_hud() -> void:
 		consumables.grenades,
 		player.state.dashes,
 		player.state.max_dashes,
+		consumables.stims >= consumables.max_stims,
+		consumables.grenades >= consumables.max_grenades,
 	)
 	_hud.set_threat(run.threat)
 	_point_to_pod()

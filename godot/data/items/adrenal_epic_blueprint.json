@@ -1,0 +1,15 @@
+{
+	"id": "adrenal_epic_blueprint",
+	"name": "Perfected adrenal gland blueprint",
+	"flavour": "Growing instructions. Feed it bad news.",
+	"kind": "blueprint",
+	"rarity": "epic",
+	"stack": 1,
+	"recycle_bits": 15,
+	"uses": [
+		"unlock",
+		"recycle"
+	],
+	"icon": "blueprint",
+	"unlocks": "adrenal_epic"
+}

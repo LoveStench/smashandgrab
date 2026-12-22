@@ -1,0 +1,20 @@
+{
+	"id": "saw_launcher",
+	"name": "Saw launcher",
+	"flavour": "Fires a blade that will not take no for an answer.",
+	"kind": "weapon",
+	"rarity": "uncommon",
+	"stack": 1,
+	"recycle_bits": 25,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "saw_launcher",
+	"weapon": "saw_launcher",
+	"blueprint": "saw_launcher_blueprint",
+	"recipe": {
+		"scrap_plating": 4,
+		"servo_motor": 2
+	}
+}

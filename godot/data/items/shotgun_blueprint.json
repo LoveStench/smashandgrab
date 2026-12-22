@@ -3,7 +3,7 @@
 	"name": "Shotgun blueprint",
 	"flavour": "How to build a shotgun, in twelve smudged steps.",
 	"kind": "blueprint",
-	"rarity": "prismatic",
+	"rarity": "rare",
 	"stack": 1,
 	"recycle_bits": 25,
 	"uses": [

@@ -1,0 +1,15 @@
+{
+	"id": "heartstring_blueprint",
+	"name": "Heartstring blueprint",
+	"flavour": "A love letter, medically speaking.",
+	"kind": "blueprint",
+	"rarity": "epic",
+	"stack": 1,
+	"recycle_bits": 20,
+	"uses": [
+		"unlock",
+		"recycle"
+	],
+	"icon": "blueprint",
+	"unlocks": "heartstring"
+}

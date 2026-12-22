@@ -1,0 +1,22 @@
+{
+	"id": "minigun",
+	"name": "Minigun",
+	"flavour": "Takes a breath, then never stops talking.",
+	"kind": "weapon",
+	"rarity": "epic",
+	"stack": 1,
+	"recycle_bits": 90,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "minigun",
+	"weapon": "minigun",
+	"blueprint": "minigun_blueprint",
+	"recipe": {
+		"scrap_plating": 6,
+		"servo_motor": 3,
+		"gyro_core": 2,
+		"star_pearl": 1
+	}
+}

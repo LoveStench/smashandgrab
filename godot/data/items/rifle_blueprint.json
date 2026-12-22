@@ -3,7 +3,7 @@
 	"name": "Rifle blueprint",
 	"flavour": "Rifle schematics, annotated in someone's blood.",
 	"kind": "blueprint",
-	"rarity": "prismatic",
+	"rarity": "rare",
 	"stack": 1,
 	"recycle_bits": 25,
 	"uses": [

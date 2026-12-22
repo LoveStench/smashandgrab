@@ -1,0 +1,23 @@
+{
+	"id": "clot_common",
+	"name": "Raw clot weave",
+	"flavour": "Knits you up. Badly, but for free.",
+	"kind": "gear",
+	"rarity": "common",
+	"stack": 1,
+	"recycle_bits": 10,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "clot_common",
+	"gear_slot": "implant",
+	"gear_type": "clot",
+	"stat": "clot",
+	"amount": 12,
+	"blueprint": "clot_common_blueprint",
+	"recipe": {
+		"tissue_sample": 3,
+		"scrap_plating": 1
+	}
+}

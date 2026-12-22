@@ -341,6 +341,12 @@
 		"max_voices": 1,
 		"min_interval": 0.5
 	},
+	"blueprint_drop": {
+		"stream": "res://assets/audio/raid/blueprint_drop.wav",
+		"volume_db": -1,
+		"max_voices": 1,
+		"min_interval": 0.5
+	},
 	"vend_buy": {
 		"stream": "res://assets/audio/raid/vend_buy.wav",
 		"volume_db": -5,
@@ -588,5 +594,227 @@
 		"volume_db": -7,
 		"max_voices": 1,
 		"min_interval": 0.08
+	},
+	"minigun_shot": {
+		"stream": "res://assets/audio/raid/minigun_shot.wav",
+		"volume_db": -12,
+		"max_voices": 4,
+		"min_interval": 0.03
+	},
+	"nailgun_shot": {
+		"stream": "res://assets/audio/raid/nailgun_shot.wav",
+		"volume_db": -8,
+		"max_voices": 3,
+		"min_interval": 0.05
+	},
+	"flamethrower_shot": {
+		"stream": "res://assets/audio/raid/flamethrower_shot.wav",
+		"volume_db": -15,
+		"max_voices": 3,
+		"min_interval": 0.09
+	},
+	"sawn_off_shot": {
+		"stream": "res://assets/audio/raid/sawn_off_shot.wav",
+		"volume_db": -1,
+		"max_voices": 2,
+		"min_interval": 0.1
+	},
+	"rail_lance_shot": {
+		"stream": "res://assets/audio/raid/rail_lance_shot.wav",
+		"volume_db": -2,
+		"max_voices": 2,
+		"min_interval": 0.1
+	},
+	"saw_launcher_shot": {
+		"stream": "res://assets/audio/raid/saw_launcher_shot.wav",
+		"volume_db": -6,
+		"max_voices": 2,
+		"min_interval": 0.1
+	},
+	"harpoon_cannon_shot": {
+		"stream": "res://assets/audio/raid/harpoon_cannon_shot.wav",
+		"volume_db": -3,
+		"max_voices": 2,
+		"min_interval": 0.1
+	},
+	"hand_cannon_shot": {
+		"stream": "res://assets/audio/raid/hand_cannon_shot.wav",
+		"volume_db": -3,
+		"max_voices": 2,
+		"min_interval": 0.1
+	},
+	"grenade_launcher_shot": {
+		"stream": "res://assets/audio/raid/grenade_launcher_shot.wav",
+		"volume_db": -6,
+		"max_voices": 3,
+		"min_interval": 0.08
+	},
+	"cluster_mortar_shot": {
+		"stream": "res://assets/audio/raid/cluster_mortar_shot.wav",
+		"volume_db": -4,
+		"max_voices": 2,
+		"min_interval": 0.1
+	},
+	"mine_layer_shot": {
+		"stream": "res://assets/audio/raid/mine_layer_shot.wav",
+		"volume_db": -9,
+		"max_voices": 2,
+		"min_interval": 0.1
+	},
+	"drop_turret_shot": {
+		"stream": "res://assets/audio/raid/drop_turret_shot.wav",
+		"volume_db": -7,
+		"max_voices": 2,
+		"min_interval": 0.1
+	},
+	"tar_gun_shot": {
+		"stream": "res://assets/audio/raid/tar_gun_shot.wav",
+		"volume_db": -8,
+		"max_voices": 3,
+		"min_interval": 0.08
+	},
+	"arc_gun_shot": {
+		"stream": "res://assets/audio/raid/arc_gun_shot.wav",
+		"volume_db": -9,
+		"max_voices": 3,
+		"min_interval": 0.05
+	},
+	"plague_darts_shot": {
+		"stream": "res://assets/audio/raid/plague_darts_shot.wav",
+		"volume_db": -9,
+		"max_voices": 3,
+		"min_interval": 0.08
+	},
+	"prospector_shot": {
+		"stream": "res://assets/audio/raid/prospector_shot.wav",
+		"volume_db": -8,
+		"max_voices": 3,
+		"min_interval": 0.05
+	},
+	"siren_gun_shot": {
+		"stream": "res://assets/audio/raid/siren_gun_shot.wav",
+		"volume_db": -7,
+		"max_voices": 2,
+		"min_interval": 0.1
+	},
+	"maw_shot": {
+		"stream": "res://assets/audio/raid/maw_shot.wav",
+		"volume_db": -6,
+		"max_voices": 3,
+		"min_interval": 0.08
+	},
+	"spine_thrower_shot": {
+		"stream": "res://assets/audio/raid/spine_thrower_shot.wav",
+		"volume_db": -11,
+		"max_voices": 4,
+		"min_interval": 0.04
+	},
+	"bile_gland_shot": {
+		"stream": "res://assets/audio/raid/bile_gland_shot.wav",
+		"volume_db": -8,
+		"max_voices": 3,
+		"min_interval": 0.08
+	},
+	"brood_sac_shot": {
+		"stream": "res://assets/audio/raid/brood_sac_shot.wav",
+		"volume_db": -7,
+		"max_voices": 3,
+		"min_interval": 0.08
+	},
+	"optic_nerve_shot": {
+		"stream": "res://assets/audio/raid/optic_nerve_shot.wav",
+		"volume_db": -16,
+		"max_voices": 2,
+		"min_interval": 0.12
+	},
+	"heartstring_shot": {
+		"stream": "res://assets/audio/raid/heartstring_shot.wav",
+		"volume_db": -15,
+		"max_voices": 2,
+		"min_interval": 0.16
+	},
+	"small_blast": {
+		"stream": "res://assets/audio/raid/small_blast.wav",
+		"volume_db": -6,
+		"max_voices": 4,
+		"min_interval": 0.05
+	},
+	"minigun_spin": {
+		"stream": "res://assets/audio/raid/minigun_spin.wav",
+		"volume_db": -10,
+		"max_voices": 1,
+		"min_interval": 0.4
+	},
+	"rail_charge": {
+		"stream": "res://assets/audio/raid/rail_charge.wav",
+		"volume_db": -9,
+		"max_voices": 1,
+		"min_interval": 0.3
+	},
+	"nail_pin": {
+		"stream": "res://assets/audio/raid/nail_pin.wav",
+		"volume_db": -9,
+		"max_voices": 3,
+		"min_interval": 0.05
+	},
+	"bolt_stick": {
+		"stream": "res://assets/audio/raid/bolt_stick.wav",
+		"volume_db": -6,
+		"max_voices": 2,
+		"min_interval": 0.1
+	},
+	"mine_set": {
+		"stream": "res://assets/audio/raid/mine_set.wav",
+		"volume_db": -12,
+		"max_voices": 2,
+		"min_interval": 0.1
+	},
+	"turret_set": {
+		"stream": "res://assets/audio/raid/turret_set.wav",
+		"volume_db": -8,
+		"max_voices": 2,
+		"min_interval": 0.1
+	},
+	"turret_fire": {
+		"stream": "res://assets/audio/raid/turret_fire.wav",
+		"volume_db": -15,
+		"max_voices": 3,
+		"min_interval": 0.05
+	},
+	"puddle_splat": {
+		"stream": "res://assets/audio/raid/puddle_splat.wav",
+		"volume_db": -11,
+		"max_voices": 3,
+		"min_interval": 0.08
+	},
+	"plague_jump": {
+		"stream": "res://assets/audio/raid/plague_jump.wav",
+		"volume_db": -13,
+		"max_voices": 2,
+		"min_interval": 0.12
+	},
+	"gun_fed": {
+		"stream": "res://assets/audio/raid/gun_fed.wav",
+		"volume_db": -6,
+		"max_voices": 1,
+		"min_interval": 0.3
+	},
+	"adrenal_rush": {
+		"stream": "res://assets/audio/raid/adrenal_rush.wav",
+		"volume_db": -12,
+		"max_voices": 1,
+		"min_interval": 0.4
+	},
+	"static_shock": {
+		"stream": "res://assets/audio/raid/static_shock.wav",
+		"volume_db": -6,
+		"max_voices": 2,
+		"min_interval": 0.2
+	},
+	"spare_heart": {
+		"stream": "res://assets/audio/raid/spare_heart.wav",
+		"volume_db": -1,
+		"max_voices": 1,
+		"min_interval": 0.5
 	}
 }

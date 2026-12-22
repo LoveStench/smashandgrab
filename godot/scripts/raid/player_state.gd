@@ -6,12 +6,19 @@ extends RefCounted
 ## crowd cannot stack bites faster than the player can read them. A stim
 ## heals over time: damage does not cancel it, death and reset do.
 
+## Contact hits do nothing for this long after getting up again.
+const REVIVE_GUARD_SECONDS := 1.5
+
 var def: PlayerDef
 var health: float = 0.0
 var dash_direction := Vector2.ZERO
 ## Raid buffs (Stage 6): move speed multiplier and extra max health.
 var speed_scale: float = 1.0
 var bonus_health: float = 0.0
+## The share of walking speed the gun in hand leaves (the Minigun), and how
+## much longer a dash is (boots).
+var gun_scale: float = 1.0
+var dash_scale: float = 1.0
 ## Permanent upgrades (Draft 51), set once by set_upgrades: extra max health,
 ## seconds off the dash cooldown, and the dashes held at most. Charges come
 ## back one at a time.
@@ -98,6 +105,18 @@ func start_heal(amount: float, seconds: float) -> bool:
 	return true
 
 
+## Heals at once (the Maw, implants). Does nothing to the dead.
+func heal(amount: float) -> void:
+	if not is_dead() and amount > 0.0:
+		health = minf(health + amount, max_health())
+
+
+## Gets up again with `amount` health (the spare heart).
+func revive(amount: float) -> void:
+	health = clampf(amount, 1.0, max_health())
+	_contact_guard = REVIVE_GUARD_SECONDS
+
+
 func is_guarded() -> bool:
 	return _contact_guard > 0.0
 
@@ -112,7 +131,7 @@ func try_dash(direction: Vector2) -> bool:
 	if is_dead() or dashes <= 0 or is_dashing() or direction == Vector2.ZERO:
 		return false
 	dash_direction = direction.normalized()
-	_dash_time = def.dash_duration
+	_dash_time = dash_seconds()
 	dashes -= 1
 	if _dash_cooldown <= 0.0:
 		_dash_cooldown = _dash_wait()
@@ -126,8 +145,12 @@ func tick(delta: float) -> void:
 	_tick_heal(delta)
 
 
+func dash_seconds() -> float:
+	return def.dash_duration * dash_scale
+
+
 func _dash_wait() -> float:
-	return def.dash_duration + maxf(def.dash_cooldown - dash_cut, 0.0)
+	return dash_seconds() + maxf(def.dash_cooldown - dash_cut, 0.0)
 
 
 func _tick_dashes(delta: float) -> void:
@@ -159,4 +182,4 @@ func velocity(move_input: Vector2) -> Vector2:
 		return Vector2.ZERO
 	if is_dashing():
 		return dash_direction * def.dash_speed
-	return move_input.limit_length(1.0) * def.move_speed * speed_scale
+	return move_input.limit_length(1.0) * def.move_speed * speed_scale * gun_scale

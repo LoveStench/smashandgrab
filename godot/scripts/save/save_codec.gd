@@ -6,9 +6,20 @@ extends RefCounted
 ## guessed at). Items and unlocks are separate sections: an item id among the
 ## unlocks, or an unknown id among the items, fails the decode. No file access.
 
-const VERSION := 2
+const VERSION := 3
 ## The two weapon slots in the loadout section.
 const LOADOUT_KEYS: Array[String] = ["primary", "secondary"]
+## Worn gear, by GearRules place.
+const GEAR_KEYS: Array[String] = [
+	"helmet",
+	"armour",
+	"gauntlets",
+	"boots",
+	"implant_1",
+	"implant_2",
+	"implant_3",
+	"implant_4",
+]
 const QUEST_STATES: Array[String] = ["available", "active", "done"]
 
 ## Why the last decode failed ("" after a good one).
@@ -35,12 +46,19 @@ static func encode(profile: Profile) -> Dictionary:
 	for k: int in LOADOUT_KEYS.size():
 		if profile.guns[k] != null:
 			loadout[LOADOUT_KEYS[k]] = _slot_out(profile.guns[k])
+	for k: int in GEAR_KEYS.size():
+		if profile.gear[k] != null:
+			loadout[GEAR_KEYS[k]] = _slot_out(profile.gear[k])
 	return {
 		"version": VERSION,
 		"slot": profile.slot,
 		"saved_at": profile.saved_at,
 		"run_in_progress": profile.run_in_progress,
-		"run": { "guns": Array(profile.run_guns), "freebie": profile.run_freebie },
+		"run": {
+			"guns": Array(profile.run_guns),
+			"freebie": profile.run_freebie,
+			"gear": profile.run_gear,
+		},
 		"items": { "stash": stash, "loadout": loadout, "claims": claims },
 		"bit_pool": profile.bit_pool.bits,
 		"unlocks": profile.unlocks.duplicate(),
@@ -109,6 +127,7 @@ func upgrade(data: Dictionary) -> Dictionary:
 ## Version 0 (the Stage 3b session format, never written to disk but used as
 ## the chain's first fixture): bits and the stash at the top level. Version 1
 ## (to Stage 7d) only lacks the quest counts of version 2, which start empty.
+## Version 2 (Stage 8) has no gear, which is simply none worn.
 static func _upgrade_step(from_version: int, data: Dictionary) -> Dictionary:
 	if from_version == 0:
 		data["items"] = { "stash": data.get("stash", []), "loadout": { }, "claims": [] }
@@ -134,12 +153,20 @@ func _read_items(items: Variant, profile: Profile) -> bool:
 	var loadout: Variant = section.get("loadout", { })
 	if not loadout is Dictionary:
 		return _fail("loadout is not an object")
-	for k: int in LOADOUT_KEYS.size():
-		if (loadout as Dictionary).has(LOADOUT_KEYS[k]):
-			var gun: Array[PodSlot] = []
-			if not _read_slots([loadout[LOADOUT_KEYS[k]]], gun, "loadout"):
+	return (
+		_read_places(loadout, LOADOUT_KEYS, profile.guns)
+		and _read_places(loadout, GEAR_KEYS, profile.gear)
+	)
+
+
+## Reads the loadout's `keys` into the places of `into`, null where empty.
+func _read_places(loadout: Dictionary, keys: Array[String], into: Array[PodSlot]) -> bool:
+	for k: int in keys.size():
+		if loadout.has(keys[k]):
+			var held: Array[PodSlot] = []
+			if not _read_slots([loadout[keys[k]]], held, "loadout"):
 				return false
-			profile.guns[k] = gun[0]
+			into[k] = held[0]
 	return true
 
 
@@ -155,7 +182,10 @@ func _read_slots(raw: Variant, out: Array[PodSlot], where: String) -> bool:
 			return _fail("%s has an entry with no id or count" % where)
 		if _catalog != null and _catalog.item(id) == null:
 			return _fail("%s holds an unknown item '%s'" % [where, id])
-		out.append(PodSlot.make(int(entry.get("uid", 0)), id, count))
+		var slot: PodSlot = PodSlot.make(int(entry.get("uid", 0)), id, count)
+		if entry.get("buffs") is Array:
+			slot.buffs = PackedStringArray(entry["buffs"])
+		out.append(slot)
 	return true
 
 
@@ -197,6 +227,7 @@ static func _read_plain(data: Dictionary, profile: Profile) -> void:
 	if run.get("guns") is Array:
 		profile.run_guns = PackedStringArray(run["guns"])
 	profile.run_freebie = bool(run.get("freebie", false))
+	profile.run_gear = maxi(int(run.get("gear", 0)), 0)
 	profile.bit_pool.bits = maxi(int(data.get("bit_pool", 0)), 0)
 	var stats: Dictionary = data.get("stats", { }) if data.get("stats") is Dictionary else { }
 	profile.runs = int(stats.get("runs", 0))
@@ -213,7 +244,10 @@ static func _read_plain(data: Dictionary, profile: Profile) -> void:
 
 
 static func _slot_out(slot: PodSlot) -> Dictionary:
-	return { "uid": slot.uid, "id": slot.item_id, "count": slot.count }
+	var out: Dictionary = { "uid": slot.uid, "id": slot.item_id, "count": slot.count }
+	if not slot.buffs.is_empty():
+		out["buffs"] = Array(slot.buffs)
+	return out
 
 
 func _fail(message: String) -> bool:

@@ -1,0 +1,21 @@
+{
+	"id": "arc_gun",
+	"name": "Arc gun",
+	"flavour": "Lightning with a social life.",
+	"kind": "weapon",
+	"rarity": "rare",
+	"stack": 1,
+	"recycle_bits": 40,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "arc_gun",
+	"weapon": "arc_gun",
+	"blueprint": "arc_gun_blueprint",
+	"recipe": {
+		"servo_motor": 3,
+		"catalyst_ampoule": 2,
+		"gold_filament": 1
+	}
+}

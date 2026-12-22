@@ -10,6 +10,16 @@ const LIFETIMES := {
 	&"revolver_shot": 0.09,
 	&"smg_shot": 0.04,
 	&"shotgun_shot": 0.1,
+	&"minigun_shot": 0.04,
+	&"nailgun_shot": 0.05,
+	&"sawn_off_shot": 0.1,
+	&"rail_lance_shot": 0.12,
+	&"harpoon_cannon_shot": 0.1,
+	&"hand_cannon_shot": 0.09,
+	&"grenade_launcher_shot": 0.08,
+	&"cluster_mortar_shot": 0.12,
+	&"prospector_shot": 0.05,
+	&"turret_fire": 0.04,
 	&"melee_swing": 0.12,
 	&"enemy_hit": 0.06,
 	&"bullet_wall": 0.08,
@@ -37,6 +47,7 @@ const LIFETIMES := {
 	&"loot_burst": 0.25,
 	&"loot_jackpot": 0.8,
 	&"lucky_drop": 1.6,
+	&"blueprint_drop": 1.2,
 	&"stim_use": 0.6,
 	&"kit_deny": 0.3,
 	&"grenade_blast": 0.4,
@@ -58,6 +69,16 @@ const FLASH_SCALE := {
 	&"smg_shot": 0.8,
 	&"shotgun_shot": 2.8,
 	&"rpg_shot": 3.2,
+	&"minigun_shot": 0.9,
+	&"nailgun_shot": 0.8,
+	&"sawn_off_shot": 3.2,
+	&"rail_lance_shot": 2.6,
+	&"harpoon_cannon_shot": 2.4,
+	&"hand_cannon_shot": 2.6,
+	&"grenade_launcher_shot": 1.8,
+	&"cluster_mortar_shot": 2.8,
+	&"prospector_shot": 1.0,
+	&"turret_fire": 0.7,
 }
 const SPARK := Color("ffe9b0")
 const SWING := Color(1, 1, 1, 0.8)
@@ -138,9 +159,10 @@ func _draw() -> void:
 		var t: float = _ages[i] / _lifetimes[_ids[i]]
 		if _draw_raid(_ids[i], _positions[i], t):
 			continue
+		if FLASH_SCALE.has(_ids[i]):
+			_draw_flash(_positions[i], _directions[i], t, FLASH_SCALE[_ids[i]])
+			continue
 		match _ids[i]:
-			&"rifle_shot", &"revolver_shot", &"smg_shot", &"shotgun_shot":
-				_draw_flash(_positions[i], _directions[i], t, FLASH_SCALE[_ids[i]])
 			&"melee_swing":
 				_draw_swing(_positions[i], _directions[i], t)
 			&"enemy_hit", &"bullet_wall":
@@ -259,6 +281,8 @@ func _draw_loot(id: StringName, at: Vector2, t: float) -> bool:
 			_draw_jackpot(at, t, fade)
 		&"lucky_drop":
 			_draw_lucky(at, t, fade)
+		&"blueprint_drop":
+			_draw_blueprint(at, t, fade)
 		&"pickup_power", &"pickup_item":
 			draw_arc(at, 4.0 + 8.0 * t, 0.0, TAU, 12, RING * fade, 1.5)
 		&"pickup_rare":
@@ -289,6 +313,15 @@ func _draw_lucky(at: Vector2, t: float, fade: Color) -> void:
 		var hue := Color.from_hsv(fposmod(k / 12.0 + t, 1.0), 0.45, 1.0) * fade
 		draw_line(at + way * reach * 0.35, at + way * reach, hue, 3.0)
 	draw_arc(at, reach * 0.35, 0.0, TAU, 32, RING * fade, 2.0)
+
+
+## A blueprint landed (Draft 56): two pages opening out, corner to corner, in
+## prismatic's shifting colour, so it stands apart from the round loot rings.
+func _draw_blueprint(at: Vector2, t: float, fade: Color) -> void:
+	var hue := Color.from_hsv(fposmod(t, 1.0), 0.45, 1.0) * fade
+	for k: int in 2:
+		var half: Vector2 = Vector2(12, 15) * (1.0 + (2.0 + k) * sqrt(t))
+		draw_rect(Rect2(at - half, half * 2.0), hue, false, 3.0 - k)
 
 
 ## Stage 3 kit effects (stim, refusal, grenade blast, RPG blast); false if `id` is not one.

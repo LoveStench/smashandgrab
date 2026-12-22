@@ -1,0 +1,23 @@
+{
+	"id": "armour_uncommon",
+	"name": "Plated vest",
+	"flavour": "Plates in all the places that hurt.",
+	"kind": "gear",
+	"rarity": "uncommon",
+	"stack": 1,
+	"recycle_bits": 20,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "armour_uncommon",
+	"gear_slot": "armour",
+	"gear_type": "armour",
+	"stat": "armour",
+	"amount": 0.07,
+	"blueprint": "armour_uncommon_blueprint",
+	"recipe": {
+		"scrap_plating": 4,
+		"servo_motor": 2
+	}
+}

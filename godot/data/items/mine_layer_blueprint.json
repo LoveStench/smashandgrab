@@ -1,0 +1,15 @@
+{
+	"id": "mine_layer_blueprint",
+	"name": "Mine layer blueprint",
+	"flavour": "Nine at once. Remember where you put them.",
+	"kind": "blueprint",
+	"rarity": "uncommon",
+	"stack": 1,
+	"recycle_bits": 20,
+	"uses": [
+		"unlock",
+		"recycle"
+	],
+	"icon": "blueprint",
+	"unlocks": "mine_layer"
+}

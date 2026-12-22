@@ -1,0 +1,25 @@
+{
+	"id": "lure_epic",
+	"name": "Perfected lure organ",
+	"flavour": "Greed, in organ form.",
+	"kind": "gear",
+	"rarity": "epic",
+	"stack": 1,
+	"recycle_bits": 80,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "lure_epic",
+	"gear_slot": "implant",
+	"gear_type": "lure",
+	"stat": "magnet",
+	"amount": 0.45,
+	"blueprint": "lure_epic_blueprint",
+	"recipe": {
+		"tissue_sample": 5,
+		"glandular_sac": 3,
+		"neural_cluster": 2,
+		"reliquary_shard": 1
+	}
+}

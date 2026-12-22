@@ -1,0 +1,15 @@
+{
+	"id": "drop_turret_blueprint",
+	"name": "Drop turret blueprint",
+	"flavour": "Folds flat. Unfolds angry.",
+	"kind": "blueprint",
+	"rarity": "rare",
+	"stack": 1,
+	"recycle_bits": 20,
+	"uses": [
+		"unlock",
+		"recycle"
+	],
+	"icon": "blueprint",
+	"unlocks": "drop_turret"
+}

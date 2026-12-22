@@ -64,6 +64,18 @@
 			"amount": 10
 		},
 		{
+			"id": "bio_flesh_guns",
+			"tier": 3,
+			"name": "Flesh gun blueprints can be found",
+			"bits": 300,
+			"parts": {
+				"tissue_sample": 8,
+				"neural_cluster": 2
+			},
+			"effect": "flesh_blueprints",
+			"amount": 1
+		},
+		{
 			"id": "bio_stim_heal",
 			"tier": 3,
 			"name": "Stims heal +20%",
@@ -74,6 +86,18 @@
 			},
 			"effect": "stim_heal",
 			"amount": 0.2
+		},
+		{
+			"id": "bio_implant_3",
+			"tier": 3,
+			"name": "Third implant socket",
+			"bits": 400,
+			"parts": {
+				"glandular_sac": 5,
+				"neural_cluster": 3
+			},
+			"effect": "implant_slots",
+			"amount": 1
 		},
 		{
 			"id": "bio_dash_2",
@@ -160,6 +184,19 @@
 				"neural_cluster": 6
 			},
 			"effect": "dash_charges",
+			"amount": 1
+		},
+		{
+			"id": "bio_implant_4",
+			"tier": 5,
+			"name": "Fourth implant socket",
+			"bits": 1000,
+			"parts": {
+				"star_pearl": 2,
+				"reliquary_shard": 2,
+				"neural_cluster": 8
+			},
+			"effect": "implant_slots",
 			"amount": 1,
 			"big": true
 		}

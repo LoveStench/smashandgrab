@@ -1,0 +1,23 @@
+{
+	"id": "helmet_common",
+	"name": "Bay hood",
+	"flavour": "Smells of the last owner. They mostly made it back.",
+	"kind": "gear",
+	"rarity": "common",
+	"stack": 1,
+	"recycle_bits": 10,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "helmet_common",
+	"gear_slot": "helmet",
+	"gear_type": "helmet",
+	"stat": "oxygen",
+	"amount": 8,
+	"blueprint": "helmet_common_blueprint",
+	"recipe": {
+		"scrap_plating": 3,
+		"reagent_vial": 1
+	}
+}

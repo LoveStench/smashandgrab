@@ -88,6 +88,8 @@ static func _lint_file(root: String, path: String, errors: PackedStringArray) ->
 		_add(errors, path, ProgressionDef.cross_check(data, _ids(root, "buffs"), slots))
 	elif relative == "entry.json":
 		_add(errors, path, DataSchema.validate(data, EntryDef.SCHEMA))
+	elif relative == "gear.json":
+		_add(errors, path, GearRules.cross_check(data))
 	elif relative == "crafting.json":
 		_add(errors, path, DataSchema.validate(data, ItemCatalog.CRAFTING_SCHEMA))
 	elif relative == "cues.json":
@@ -108,6 +110,9 @@ static func _lint_file(root: String, path: String, errors: PackedStringArray) ->
 			_check_loot_ref(root, path, data, errors)
 		elif folder == "items":
 			_add(errors, path, ItemDef.cross_check(data))
+		elif folder == "weapons":
+			_add(errors, path, WeaponDef.cross_check(data))
+			_check_weapon_cues(root, path, data, errors)
 		elif folder == "loot":
 			_add(errors, path, LootTableDef.cross_check(data))
 			_check_burst_cue(root, path, data, errors)
@@ -219,6 +224,20 @@ static func _check_burst_cue(
 	var cues: Dictionary = GameData.read_json(root.path_join("cues.json"), errors)
 	if not cues.has(cue_id):
 		errors.append("%s: burst_cue '%s' is not a cue in cues.json" % [path, cue_id])
+
+
+## A gun's fire and blast cues must be in cues.json.
+static func _check_weapon_cues(
+	root: String,
+	path: String,
+	data: Dictionary,
+	errors: PackedStringArray,
+) -> void:
+	var cues: PackedStringArray = _cue_ids(root)
+	for field: String in ["fire_cue", "blast_cue"]:
+		var id: String = str(data.get(field, ""))
+		if data.has(field) and not cues.has(id):
+			errors.append("%s: %s '%s' is not a cue in cues.json" % [path, field, id])
 
 
 ## A vending machine sells an item that exists and is run power.

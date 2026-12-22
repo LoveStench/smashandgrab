@@ -2,8 +2,8 @@ class_name ItemCatalog
 extends RefCounted
 ## Every item and loot table under a data root, plus the crafting limits
 ## (crafting.json). check() holds the rules that span files (DESIGN §9 and
-## the CLAUDE.md craftable rule): loot entries name real items; each weapon
-## has its weapon file, a blueprint that unlocks it and a recipe of
+## the CLAUDE.md craftable rule): loot entries name real items; each gun
+## has its weapon file, and guns and gear a blueprint that unlocks it and a recipe of
 ## min_components..max_components components, or neither and drops from a
 ## loot table or comes with the freebie kit (found only); every component drops from at
 ## least one loot table.
@@ -15,6 +15,8 @@ const CRAFTING_SCHEMA := {
 
 var items: Dictionary[String, ItemDef] = { }
 var tables: Dictionary[String, LootTableDef] = { }
+## Gear's shared numbers and buff pool (gear.json).
+var gear := GearRules.new()
 var min_components: int = 2
 var max_components: int = 4
 ## Guns the freebie kit hands out (mothership.json), which need not drop.
@@ -32,7 +34,11 @@ static func load_from(root: String, errors: PackedStringArray) -> ItemCatalog:
 		catalog.items[def.id] = def
 	for path: String in _json_in(root.path_join("loot")):
 		var table := LootTableDef.from_dict(GameData.read_json(path, errors))
+		table.expand_groups(catalog.items, catalog._freebie_gun(errors))
 		catalog.tables[table.id] = table
+	var gear_path: String = root.path_join("gear.json")
+	if FileAccess.file_exists(gear_path):
+		catalog.gear = GearRules.from_dict(GameData.read_json(gear_path, errors))
 	var crafting_path: String = root.path_join("crafting.json")
 	if FileAccess.file_exists(crafting_path):
 		var crafting: Dictionary = GameData.read_json(crafting_path, errors)
@@ -46,8 +52,25 @@ static func load_from(root: String, errors: PackedStringArray) -> ItemCatalog:
 	return catalog
 
 
+## The kit's free gun, which no loot table gives (owner feedback 2026-12-11).
+func _freebie_gun(errors: PackedStringArray) -> String:
+	var path: String = _root.path_join("mothership.json")
+	if not FileAccess.file_exists(path):
+		return ""
+	return str(GameData.read_json(path, errors).get("freebie_weapon", ""))
+
+
 func item(item_id: String) -> ItemDef:
 	return items.get(item_id)
+
+
+## The best rarity any item has (story items have none).
+func best_tier() -> int:
+	var best: int = 0
+	for def: ItemDef in items.values():
+		if def.tier < Rarity.NAMES.size():
+			best = maxi(best, def.tier)
+	return best
 
 
 func table(table_id: String) -> LootTableDef:
@@ -60,14 +83,18 @@ func check() -> PackedStringArray:
 	var dropped: Dictionary = _dropped_items(problems)
 	for def: ItemDef in items.values():
 		var where: String = "items/%s.json" % def.id
-		if def.kind == "weapon":
-			_check_weapon(def, where, dropped, problems)
+		if def.is_craftable_kind():
+			_check_craftable(def, where, dropped, problems)
 		elif def.kind == "blueprint":
 			var target: ItemDef = item(def.unlocks)
-			if target == null or target.kind != "weapon" or target.blueprint != def.id:
+			if target == null or not target.is_craftable_kind() or target.blueprint != def.id:
 				problems.append(
-					"%s: unlocks '%s', which is not a weapon naming this blueprint"
+					"%s: unlocks '%s', which is not a gun or gear naming this blueprint"
 					% [where, def.unlocks]
+				)
+			elif target.tier != def.tier:
+				problems.append(
+					"%s: rarity must match the item it unlocks (%s)" % [where, target.rarity]
 				)
 		elif def.kind == "component" and not dropped.has(def.id):
 			problems.append("%s: component is in no loot table" % where)
@@ -85,16 +112,23 @@ func _dropped_items(problems: PackedStringArray) -> Dictionary:
 				problems.append(
 					"loot/%s.json: entry item '%s' has no item file" % [table_def.id, item_id]
 				)
+		var sorted := LootTypes.new(table_def, self)
+		for type: String in table_def.types:
+			if not sorted.entries.has(type):
+				problems.append(
+					"loot/%s.json: type '%s' has no entry to give" % [table_def.id, type]
+				)
 	return dropped
 
 
-func _check_weapon(
+func _check_craftable(
 	def: ItemDef,
 	where: String,
 	dropped: Dictionary,
 	problems: PackedStringArray,
 ) -> void:
-	if not FileAccess.file_exists(_root.path_join("weapons").path_join("%s.json" % def.weapon)):
+	var gun_file: String = _root.path_join("weapons").path_join("%s.json" % def.weapon)
+	if def.kind == "weapon" and not FileAccess.file_exists(gun_file):
 		problems.append("%s: weapon '%s' has no weapons file" % [where, def.weapon])
 	if def.is_found_only():
 		if not dropped.has(def.id) and not issued.has(def.id):
@@ -103,7 +137,7 @@ func _check_weapon(
 	var print_def: ItemDef = item(def.blueprint)
 	if print_def == null or print_def.kind != "blueprint" or print_def.unlocks != def.id:
 		problems.append(
-			"%s: blueprint '%s' is missing or does not unlock this weapon" % [where, def.blueprint]
+			"%s: blueprint '%s' is missing or does not unlock this item" % [where, def.blueprint]
 		)
 	var parts: int = def.recipe.size()
 	if parts < min_components or parts > max_components:

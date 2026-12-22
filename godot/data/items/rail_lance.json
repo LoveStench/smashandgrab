@@ -1,0 +1,22 @@
+{
+	"id": "rail_lance",
+	"name": "Rail lance",
+	"flavour": "Hold your breath, hold the trigger, make a hole.",
+	"kind": "weapon",
+	"rarity": "epic",
+	"stack": 1,
+	"recycle_bits": 90,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "rail_lance",
+	"weapon": "rail_lance",
+	"blueprint": "rail_lance_blueprint",
+	"recipe": {
+		"scrap_plating": 4,
+		"gyro_core": 3,
+		"volatile_isotope": 2,
+		"reliquary_shard": 1
+	}
+}

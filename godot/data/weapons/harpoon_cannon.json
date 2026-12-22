@@ -1,0 +1,22 @@
+{
+	"id": "harpoon_cannon",
+	"display_name": "Harpoon cannon",
+	"damage": 25,
+	"fire_rate": 0.75,
+	"projectile_speed": 520,
+	"spread_degrees": 0,
+	"max_range": 500,
+	"knockback": 120,
+	"pierce": 3,
+	"shot_radius": 5,
+	"punch": 3.2,
+	"noise": 820,
+	"shot_art": "harpoon",
+	"blast_radius": 38,
+	"stick_seconds": 0.8,
+	"stick_damage": 95,
+	"stick_blast_damage": 40,
+	"blast_container_damage": 80,
+	"colour": "ffb04a",
+	"fire_cue": "harpoon_cannon_shot"
+}

@@ -1,0 +1,15 @@
+{
+	"id": "flamethrower_blueprint",
+	"name": "Flamethrower blueprint",
+	"flavour": "How to pour fire. Step one: point it away.",
+	"kind": "blueprint",
+	"rarity": "rare",
+	"stack": 1,
+	"recycle_bits": 20,
+	"uses": [
+		"unlock",
+		"recycle"
+	],
+	"icon": "blueprint",
+	"unlocks": "flamethrower"
+}

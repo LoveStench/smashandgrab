@@ -1,0 +1,15 @@
+{
+	"id": "arc_gun_blueprint",
+	"name": "Arc gun blueprint",
+	"flavour": "Wiring diagram. Most of it is scorch marks.",
+	"kind": "blueprint",
+	"rarity": "rare",
+	"stack": 1,
+	"recycle_bits": 20,
+	"uses": [
+		"unlock",
+		"recycle"
+	],
+	"icon": "blueprint",
+	"unlocks": "arc_gun"
+}

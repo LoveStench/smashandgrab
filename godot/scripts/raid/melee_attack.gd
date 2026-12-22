@@ -7,6 +7,8 @@ extends RefCounted
 const QUERY_SLACK := 8.0
 
 var def: MeleeDef
+## Gear: every swing deals this much more.
+var damage_scale: float = 1.0
 var _cooldown: float = 0.0
 var _candidates := PackedInt32Array()
 
@@ -33,7 +35,7 @@ func swing(swarm: SwarmSim, origin: Vector2, facing: Vector2) -> int:
 		var away: Vector2 = origin.direction_to(swarm.positions[i])
 		if away == Vector2.ZERO:
 			away = facing
-		swarm.damage(i, def.damage, away)
+		swarm.damage(i, def.damage * damage_scale, away)
 		swarm.knock(i, away * def.knockback)
 	return hits.size()
 

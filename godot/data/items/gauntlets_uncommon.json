@@ -1,0 +1,23 @@
+{
+	"id": "gauntlets_uncommon",
+	"name": "Braced gloves",
+	"flavour": "Wrist braces for bad habits.",
+	"kind": "gear",
+	"rarity": "uncommon",
+	"stack": 1,
+	"recycle_bits": 20,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "gauntlets_uncommon",
+	"gear_slot": "gauntlets",
+	"gear_type": "gauntlets",
+	"stat": "fire_rate",
+	"amount": 0.05,
+	"blueprint": "gauntlets_uncommon_blueprint",
+	"recipe": {
+		"scrap_plating": 3,
+		"servo_motor": 2
+	}
+}

@@ -307,6 +307,11 @@ func _show_pod_screen(result: RaidResult) -> void:
 	_pod_screen = load("res://scenes/ui/pod_screen.tscn").instantiate()
 	var pod: PodDef = Session.upgrades().pod(result.pod_def)
 	_pod_screen.open(result.haul, catalog, pod, Session.stash, Session.bit_pool)
+	GearRolls.fill(
+		_pod_screen.sort.slots,
+		catalog,
+		hash("%d|%d" % [Session.profile.offer_seed, Session.profile.runs]),
+	)
 	_pod_screen.sort.freed = QuestRules.freed_items(Session.profile, Session.level_content().quests)
 	_pod_screen.cue_at = _screen_centre()
 	_pod_screen.homecoming_line = Homecoming.gun_line(run_kit, Session.profile, catalog)
@@ -349,6 +354,7 @@ func _row(base: Dictionary, refund: int) -> Dictionary:
 	row["refund_bits"] = refund
 	row["slot"] = Session.profile.slot
 	row["entry"] = _entry_outcome
+	row["gear"] = "" if run_kit == null else GearText.short_list(run_kit.gear, catalog)
 	var buffs: RunBuffs = null if run_kit == null else run_kit.buffs
 	row["buffs"] = "" if buffs == null else " ".join(buffs.labels())
 	if run_kit != null and run_kit.upgrades != null:

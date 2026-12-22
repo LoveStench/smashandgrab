@@ -9,6 +9,20 @@ extends GdUnitTestSuite
 const MAIN := preload("res://scenes/main/main.tscn")
 const LEVEL := preload("res://scenes/raid/raid_level.tscn")
 const POD_SCREEN := preload("res://scenes/ui/pod_screen.tscn")
+const GUNS: Array[String] = [
+	"flamethrower",
+	"saw_launcher",
+	"rail_lance",
+	"arc_gun",
+	"optic_nerve",
+	"tar_gun",
+	"mine_layer",
+	"drop_turret",
+	"nailgun",
+	"brood_sac",
+	"cluster_mortar",
+	"maw",
+]
 const SIZES := { "1080p": Vector2i(1920, 1080), "1440p": Vector2i(2560, 1440) }
 
 
@@ -61,6 +75,34 @@ func test_raid_level_horde_screenshot_saved() -> void:
 		path,
 	)
 	assert_bool(FileAccess.file_exists(path)).is_true()
+
+
+## Draft 53: each kind of new gun in use, among a crowd.
+func test_raid_level_gun_screenshots_saved() -> void:
+	for id: String in GUNS:
+		var path: String = _out("gun_%s_1080p.png" % id)
+		await _capture(SIZES["1080p"], _level(_shoot_ahead.bind(id)), path)
+		assert_bool(FileAccess.file_exists(path)).is_true()
+
+
+func _shoot_ahead(level: RaidLevel, id: String) -> void:
+	level.player.position = RoomGrid.cell_center(Vector2i(28, 26))
+	for k: int in 14:
+		level.spawn_enemy(level.player.position + Vector2(60 + (k % 5) * 26, -40 + k * 6))
+	var gun: WeaponDef = GameData.weapon(id).at_stage(3)
+	var muzzle: Vector2 = level.player.position + Vector2(14, 0)
+	for k: int in 12:
+		if gun.mode == "shots":
+			level.projectiles.fire(
+				muzzle,
+				Vector2.from_angle(randf_range(-0.2, 0.2)),
+				gun,
+				gun.shot_style(),
+			)
+		elif k % 4 == 3:
+			var to: Vector2 = level.player.position + Vector2(70 + k * 6, k * 5 - 25)
+			level.rig.fire(gun, muzzle, Vector2.RIGHT, to, level.grid, level.swarm)
+		_play_ahead(level, 3 if k < 11 else 1)
 
 
 func test_raid_level_pod_screenshot_saved() -> void:
@@ -386,6 +428,43 @@ func test_raid_level_roster_screenshot_saved() -> void:
 	assert_bool(FileAccess.file_exists(path)).is_true()
 
 
+## Drafts 54-57: in the corner with stars outside, each item shape on the
+## ground, a refused stim and grenade, and a blueprint landing.
+func test_raid_level_corner_loot_screenshot_saved() -> void:
+	var path: String = _out("raid_level_corner_loot_1080p.png")
+	var level: RaidLevel = _level(
+		func(lvl: RaidLevel) -> void:
+			lvl.raid_def.agro_radius = 0.0
+			lvl.player.position = Vector2(100, 100)
+			lvl.consumables.add_stims(99)
+			lvl.consumables.add_grenades(99)
+			var ids: Array[String] = [
+				"scrap_plating",
+				"minigun",
+				"helmet_rare",
+				"heart_uncommon",
+				"tar_gun_blueprint",
+				"flight_recorder",
+			]
+			for k: int in ids.size():
+				lvl.loot.ground.add_piece(Vector2(200 + 44 * k, 180), ids[k], 1)
+			lvl.loot.ground.add_piece(Vector2(80, 140), "stim", 1)
+			lvl.loot.ground.add_piece(Vector2(125, 140), "grenade", 1)
+			_play_ahead(lvl, 4)
+			while lvl.loot.blueprints_at.is_empty():
+				lvl.loot.drop_from("terminal", Vector2(330, 90), 50.0)
+			_play_ahead(lvl, 12),
+	)
+	var rows: Array[String] = []
+	for y: int in 17:
+		rows.append("#".repeat(30) if y == 0 or y == 16 else "#" + ".".repeat(28) + "#")
+	rows[8] = "#.....P" + ".".repeat(22) + "#"
+	rows[14] = "#..O" + ".".repeat(25) + "#"
+	level.rows_override = PackedStringArray(rows)
+	await _capture(SIZES["1080p"], level, path)
+	assert_bool(FileAccess.file_exists(path)).is_true()
+
+
 ## Draft 41: each elite beside its plain creature, and a lucky drop.
 func test_raid_level_elites_and_lucky_drop_screenshot_saved() -> void:
 	var rows: Array[String] = []
@@ -581,3 +660,19 @@ func test_raid_level_pod_ready_screenshot_saved() -> void:
 		path,
 	)
 	assert_bool(FileAccess.file_exists(path)).is_true()
+
+
+## Draft 53: hovering gear, with the longest effect there is.
+func test_raid_level_pod_screen_gear_hover_screenshot_saved() -> void:
+	var path: String = _out("pod_screen_gear_1080p.png")
+	await _capture(SIZES["1080p"], _pod_level(60, _hover_gear), path)
+	assert_bool(FileAccess.file_exists(path)).is_true()
+
+
+func _hover_gear(screen: PodScreen) -> void:
+	for id: String in ["nerve_epic", "helmet_rare", "minigun", "maw"]:
+		screen.sort.slots.append(PodSlot.make(900 + screen.sort.slots.size(), id, 1))
+	var nerve: PodSlot = screen.sort.slots[screen.sort.slots.size() - 4]
+	nerve.buffs = ["melee", "grenade"]
+	screen.refresh()
+	screen._what.text = screen._describe(nerve, -1)

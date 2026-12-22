@@ -1,0 +1,21 @@
+{
+	"id": "drop_turret",
+	"name": "Drop turret",
+	"flavour": "A friend with one job and eight seconds to live.",
+	"kind": "weapon",
+	"rarity": "rare",
+	"stack": 1,
+	"recycle_bits": 40,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "drop_turret",
+	"weapon": "drop_turret",
+	"blueprint": "drop_turret_blueprint",
+	"recipe": {
+		"scrap_plating": 4,
+		"servo_motor": 2,
+		"gyro_core": 1
+	}
+}

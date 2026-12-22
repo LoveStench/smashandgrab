@@ -1,0 +1,23 @@
+{
+	"id": "boots_common",
+	"name": "Deck boots",
+	"flavour": "Two left feet. One of them is right.",
+	"kind": "gear",
+	"rarity": "common",
+	"stack": 1,
+	"recycle_bits": 10,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "boots_common",
+	"gear_slot": "boots",
+	"gear_type": "boots",
+	"stat": "dash",
+	"amount": 0.08,
+	"blueprint": "boots_common_blueprint",
+	"recipe": {
+		"scrap_plating": 2,
+		"reagent_vial": 2
+	}
+}

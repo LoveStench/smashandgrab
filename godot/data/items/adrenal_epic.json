@@ -1,0 +1,25 @@
+{
+	"id": "adrenal_epic",
+	"name": "Perfected adrenal gland",
+	"flavour": "It has never once been calm.",
+	"kind": "gear",
+	"rarity": "epic",
+	"stack": 1,
+	"recycle_bits": 80,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "adrenal_epic",
+	"gear_slot": "implant",
+	"gear_type": "adrenal",
+	"stat": "adrenal",
+	"amount": 0.18,
+	"blueprint": "adrenal_epic_blueprint",
+	"recipe": {
+		"tissue_sample": 5,
+		"glandular_sac": 3,
+		"neural_cluster": 2,
+		"star_pearl": 1
+	}
+}

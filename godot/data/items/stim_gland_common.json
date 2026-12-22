@@ -1,0 +1,23 @@
+{
+	"id": "stim_gland_common",
+	"name": "Raw stim gland",
+	"flavour": "Makes the good stuff last.",
+	"kind": "gear",
+	"rarity": "common",
+	"stack": 1,
+	"recycle_bits": 10,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "stim_gland_common",
+	"gear_slot": "implant",
+	"gear_type": "stim_gland",
+	"stat": "stim",
+	"amount": 0.1,
+	"blueprint": "stim_gland_common_blueprint",
+	"recipe": {
+		"tissue_sample": 3,
+		"reagent_vial": 1
+	}
+}

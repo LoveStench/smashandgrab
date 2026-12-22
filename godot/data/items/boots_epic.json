@@ -1,0 +1,25 @@
+{
+	"id": "boots_epic",
+	"name": "Comet boots",
+	"flavour": "You arrive before the sound of you does.",
+	"kind": "gear",
+	"rarity": "epic",
+	"stack": 1,
+	"recycle_bits": 80,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "boots_epic",
+	"gear_slot": "boots",
+	"gear_type": "boots",
+	"stat": "dash",
+	"amount": 0.3,
+	"blueprint": "boots_epic_blueprint",
+	"recipe": {
+		"scrap_plating": 4,
+		"servo_motor": 3,
+		"volatile_isotope": 2,
+		"star_pearl": 1
+	}
+}

@@ -1,0 +1,23 @@
+{
+	"id": "armour_common",
+	"name": "Scrap vest",
+	"flavour": "Two car doors and a lot of string.",
+	"kind": "gear",
+	"rarity": "common",
+	"stack": 1,
+	"recycle_bits": 10,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "armour_common",
+	"gear_slot": "armour",
+	"gear_type": "armour",
+	"stat": "armour",
+	"amount": 0.04,
+	"blueprint": "armour_common_blueprint",
+	"recipe": {
+		"scrap_plating": 3,
+		"reagent_vial": 1
+	}
+}

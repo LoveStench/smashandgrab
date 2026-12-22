@@ -1,0 +1,24 @@
+{
+	"id": "helmet_rare",
+	"name": "Deep-vac helm",
+	"flavour": "Rated for places nobody rates things for.",
+	"kind": "gear",
+	"rarity": "rare",
+	"stack": 1,
+	"recycle_bits": 35,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "helmet_rare",
+	"gear_slot": "helmet",
+	"gear_type": "helmet",
+	"stat": "oxygen",
+	"amount": 20,
+	"blueprint": "helmet_rare_blueprint",
+	"recipe": {
+		"scrap_plating": 4,
+		"servo_motor": 2,
+		"gyro_core": 1
+	}
+}

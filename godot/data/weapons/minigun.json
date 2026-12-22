@@ -1,0 +1,18 @@
+{
+	"id": "minigun",
+	"display_name": "Minigun",
+	"damage": 9,
+	"fire_rate": 38,
+	"projectile_speed": 720,
+	"spread_degrees": 14,
+	"max_range": 400,
+	"knockback": 45,
+	"pierce": 2,
+	"shot_radius": 2,
+	"punch": 0.7,
+	"noise": 900,
+	"spin_seconds": 1.2,
+	"spin_rate": 6,
+	"move_scale": 0.4,
+	"fire_cue": "minigun_shot"
+}

@@ -38,7 +38,13 @@ const RECORDER := Color("e07030")
 const RECORDER_DARK := Color("8a3e18")
 
 
+## Paints the Draft 53 guns and gear (token_art.gd).
+var _tokens: RefCounted
+
+
 func _init() -> void:
+	var folder: String = (get_script() as Script).resource_path.get_base_dir()
+	_tokens = load(folder.path_join("token_art.gd")).new()
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
 	_save(_icons(), "loot_icons.png")
 	_save(_frame(), "loot_frame.png")
@@ -59,10 +65,23 @@ func _icons() -> Image:
 	var painters: Dictionary = _painters()
 	for k: int in LootIcons.NAMES.size():
 		var icon := Image.create(S, S, false, Image.FORMAT_RGBA8)
-		(painters[LootIcons.NAMES[k]] as Callable).call(icon)
+		var id: String = LootIcons.NAMES[k]
+		if painters.has(id):
+			(painters[id] as Callable).call(icon)
+		else:
+			icon = _token_icon(id)
 		_outline(icon)
 		atlas.blit_rect(icon, Rect2i(0, 0, S, S), Vector2i(k * S, 0))
 	return atlas
+
+
+## A gun's or a piece of gear's icon, from the pictures in gun_art.json.
+func _token_icon(id: String) -> Image:
+	if _tokens.guns.has(id):
+		return _tokens.icon(_tokens.gun(id), S)
+	var tier: int = Rarity.index(id.get_slice("_", id.get_slice_count("_") - 1))
+	var type: String = id.trim_suffix("_" + Rarity.NAMES[tier])
+	return _tokens.icon(_tokens.gear_piece(type, tier, Rarity.color(tier)), S)
 
 
 func _painters() -> Dictionary:
@@ -239,17 +258,62 @@ func _paint_flight_recorder(i: Image) -> void:
 	_rect(i, 10, 3, 1, 2, STEEL)
 
 
-## Diamond border (white; tinted by rarity in game), 20px so it frames a 16px icon.
+## One 20px frame per ItemLook.Shape, white (tinted by rarity in game) with a
+## dark fill: diamond part, wide clipped weapon, shield gear, round implant,
+## folded ruled page blueprint, six-sided story item, and the solid white plate
+## of a supply (never tinted).
+const FOLD := 6
+
+
 func _frame() -> Image:
-	var image := Image.create(20, 20, false, Image.FORMAT_RGBA8)
-	for y: int in 20:
-		for x: int in 20:
-			var d: float = absf(x - 9.5) + absf(y - 9.5)
-			if d <= 9.5 and d > 7.5:
-				image.set_pixel(x, y, Color.WHITE)
-			elif d <= 7.5:
-				image.set_pixel(x, y, Color(0, 0, 0, 0.55))
-	return image
+	var sheet := Image.create(20 * ItemLook.SHAPES.size(), 20, false, Image.FORMAT_RGBA8)
+	for k: int in ItemLook.SHAPES.size():
+		for y: int in 20:
+			for x: int in 20:
+				if _in_shape(k, x, y):
+					sheet.set_pixel(k * 20 + x, y, _shape_pixel(k, x, y))
+	return sheet
+
+
+func _in_shape(k: int, x: int, y: int) -> bool:
+	if x < 0 or x > 19 or y < 0 or y > 19:
+		return false
+	var dx: float = absf(x - 9.5)
+	var dy: float = absf(y - 9.5)
+	match k:
+		ItemLook.Shape.PART:
+			return dx + dy <= 9.5
+		ItemLook.Shape.WEAPON:
+			return dy <= 6.5 and dx + dy <= 13.0
+		ItemLook.Shape.GEAR:
+			return y <= 11 or dx <= 9.5 - (y - 11) * 1.1
+		ItemLook.Shape.IMPLANT:
+			return dx * dx + dy * dy <= 96.0
+		ItemLook.Shape.BLUEPRINT:
+			return dx <= 7.5 and x - (17 - FOLD) <= y
+		ItemLook.Shape.STORY:
+			return dx * 0.55 + dy <= 10.3
+	return dx + dy <= 16.0
+
+
+func _shape_pixel(k: int, x: int, y: int) -> Color:
+	var depth: int = 0
+	while depth < 2 and _surrounded(k, x, y, depth + 1):
+		depth += 1
+	if k == ItemLook.Shape.SUPPLY:
+		return OUTLINE if depth == 0 else IVORY
+	if depth < 2:
+		return Color.WHITE
+	if k == ItemLook.Shape.BLUEPRINT:
+		return Color(1, 1, 1, 0.5 if y % 4 == 1 else 0.22)
+	return Color(0, 0, 0, 0.55)
+
+
+func _surrounded(k: int, x: int, y: int, by: int) -> bool:
+	return (
+		_in_shape(k, x - by, y) and _in_shape(k, x + by, y)
+		and _in_shape(k, x, y - by) and _in_shape(k, x, y + by)
+	)
 
 
 ## Vertical beam, white, fading upward (tinted by rarity in game).

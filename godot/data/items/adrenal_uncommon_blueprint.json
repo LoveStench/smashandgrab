@@ -1,0 +1,15 @@
+{
+	"id": "adrenal_uncommon_blueprint",
+	"name": "Cultured adrenal gland blueprint",
+	"flavour": "Growing instructions. Feed it bad news.",
+	"kind": "blueprint",
+	"rarity": "uncommon",
+	"stack": 1,
+	"recycle_bits": 15,
+	"uses": [
+		"unlock",
+		"recycle"
+	],
+	"icon": "blueprint",
+	"unlocks": "adrenal_uncommon"
+}

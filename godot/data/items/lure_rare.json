@@ -1,0 +1,24 @@
+{
+	"id": "lure_rare",
+	"name": "Grafted lure organ",
+	"flavour": "Pockets, but for the whole room.",
+	"kind": "gear",
+	"rarity": "rare",
+	"stack": 1,
+	"recycle_bits": 35,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "lure_rare",
+	"gear_slot": "implant",
+	"gear_type": "lure",
+	"stat": "magnet",
+	"amount": 0.3,
+	"blueprint": "lure_rare_blueprint",
+	"recipe": {
+		"tissue_sample": 4,
+		"glandular_sac": 2,
+		"neural_cluster": 1
+	}
+}

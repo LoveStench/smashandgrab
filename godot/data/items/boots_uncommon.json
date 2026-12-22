@@ -1,0 +1,24 @@
+{
+	"id": "boots_uncommon",
+	"name": "Grip boots",
+	"flavour": "Hold on to the floor. Let go when it matters.",
+	"kind": "gear",
+	"rarity": "uncommon",
+	"stack": 1,
+	"recycle_bits": 20,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "boots_uncommon",
+	"gear_slot": "boots",
+	"gear_type": "boots",
+	"stat": "dash",
+	"amount": 0.14,
+	"blueprint": "boots_uncommon_blueprint",
+	"recipe": {
+		"scrap_plating": 3,
+		"servo_motor": 1,
+		"catalyst_ampoule": 1
+	}
+}

@@ -19,6 +19,12 @@
 		"epic": 11,
 		"prismatic": 1.5
 	},
+	"types": {
+		"bits": 54,
+		"component": 43,
+		"weapon": 1.5,
+		"gear": 1.5
+	},
 	"entries": [
 		{
 			"item": "bits",
@@ -57,10 +63,12 @@
 			"max": 1
 		},
 		{
-			"item": "rpg",
-			"weight": 2,
-			"min": 1,
-			"max": 1
+			"group": "guns",
+			"weight": 2
+		},
+		{
+			"group": "gear",
+			"weight": 2
 		}
 	]
 }

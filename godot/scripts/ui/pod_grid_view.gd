@@ -1,7 +1,8 @@
 class_name PodGridView
 extends Control
 ## One grid of the pod screen (take-home or recycler), drawn in one _draw:
-## slot cells with the item icon at 2x, a rarity border, the count, a white
+## slot cells with the item icon at 2x, a frame whose shape says what the item
+## is and whose colour is its rarity (ItemLook), the count, a white
 ## outline when selected, and the red "Stash full" (striped) and "Pod full"
 ## (dashed) states past the limit. Click toggles a slot, Shift+click sends it
 ## across, a drag picks every slot it touches, the wheel scrolls rows. The
@@ -35,6 +36,7 @@ var selected: Dictionary[int, bool] = { }
 var dimmed: Dictionary[int, bool] = { }
 var first_row: int = 0
 var _atlas: Texture2D = load(LootIcons.ATLAS)
+var _shapes: Texture2D = load(ItemLook.ATLAS)
 var _press_at := Vector2(-1, -1)
 var _drag_to := Vector2(-1, -1)
 
@@ -179,16 +181,21 @@ func _draw_stripes(rect: Rect2) -> void:
 func _draw_item(rect: Rect2, slot: PodSlot) -> void:
 	var def: ItemDef = catalog.item(slot.item_id)
 	var tint: Color = DIM if dimmed.has(slot.uid) else Color.WHITE
-	var frame: int = LootIcons.frame(def.icon)
+	var frame: int = ItemLook.icon_frame(def, catalog)
 	var icon_size := float(LootIcons.FRAME * ICON_SCALE)
 	var at: Vector2 = rect.position + (rect.size - Vector2(icon_size, icon_size)) / 2.0
+	draw_texture_rect_region(
+		_shapes,
+		rect,
+		ItemLook.region(ItemLook.shape(def)),
+		Color(Rarity.color(def.tier), tint.a),
+	)
 	draw_texture_rect_region(
 		_atlas,
 		Rect2(at, Vector2(icon_size, icon_size)),
 		Rect2(frame * LootIcons.FRAME, 0, LootIcons.FRAME, LootIcons.FRAME),
 		tint,
 	)
-	draw_rect(rect.grow(-1.0), Color(Rarity.color(def.tier), tint.a * 0.85), false, 2.0)
 	if slot.count > 1:
 		var font: Font = ThemeDB.fallback_font
 		var text := str(slot.count)

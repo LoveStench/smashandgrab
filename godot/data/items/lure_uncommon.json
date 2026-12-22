@@ -1,0 +1,24 @@
+{
+	"id": "lure_uncommon",
+	"name": "Cultured lure organ",
+	"flavour": "Things roll towards you now. Try to enjoy it.",
+	"kind": "gear",
+	"rarity": "uncommon",
+	"stack": 1,
+	"recycle_bits": 20,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "lure_uncommon",
+	"gear_slot": "implant",
+	"gear_type": "lure",
+	"stat": "magnet",
+	"amount": 0.2,
+	"blueprint": "lure_uncommon_blueprint",
+	"recipe": {
+		"tissue_sample": 4,
+		"glandular_sac": 1,
+		"catalyst_ampoule": 1
+	}
+}

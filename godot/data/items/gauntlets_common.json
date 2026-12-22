@@ -1,0 +1,23 @@
+{
+	"id": "gauntlets_common",
+	"name": "Work gloves",
+	"flavour": "Grippy. Slightly sticky. Do not ask.",
+	"kind": "gear",
+	"rarity": "common",
+	"stack": 1,
+	"recycle_bits": 10,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "gauntlets_common",
+	"gear_slot": "gauntlets",
+	"gear_type": "gauntlets",
+	"stat": "fire_rate",
+	"amount": 0.03,
+	"blueprint": "gauntlets_common_blueprint",
+	"recipe": {
+		"scrap_plating": 2,
+		"tissue_sample": 1
+	}
+}

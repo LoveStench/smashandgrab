@@ -3,7 +3,7 @@
 	"name": "SMG blueprint",
 	"flavour": "Plans for the bay's sprayer. Gideon has boxes of them.",
 	"kind": "blueprint",
-	"rarity": "prismatic",
+	"rarity": "common",
 	"stack": 1,
 	"recycle_bits": 15,
 	"uses": [

@@ -1,0 +1,26 @@
+{
+	"id": "heartstring",
+	"display_name": "Heartstring",
+	"damage": 3,
+	"fire_rate": 10,
+	"projectile_speed": 600,
+	"spread_degrees": 0,
+	"max_range": 300,
+	"knockback": 0,
+	"pierce": 0,
+	"shot_radius": 0,
+	"punch": 0.25,
+	"noise": 360,
+	"mode": "tether",
+	"big_scale": 2.5,
+	"flesh": true,
+	"colour": "e0485e",
+	"fed": {
+		"targets": [
+			1,
+			2,
+			3
+		]
+	},
+	"fire_cue": "heartstring_shot"
+}

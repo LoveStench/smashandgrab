@@ -101,9 +101,11 @@ static func lost_notice(p: Profile, catalog: ItemCatalog) -> String:
 	var names := PackedStringArray()
 	for id: String in p.run_guns:
 		names.append(item_name(id, catalog))
-	return "The game closed during a raid. Your %s and your supplies are gone." % " and ".join(
-		names
-	)
+	var gear: String = ", your gear" if p.run_gear > 0 else ""
+	return "The game closed during a raid. Your %s%s and your supplies are gone." % [
+		" and ".join(names),
+		gear,
+	]
 
 
 ## "today 20:14" on the same day as `now`, else the date; "" if unknown.

@@ -112,12 +112,14 @@ func test_game_data_horde_cap_within_swarm_budget() -> void:
 	assert_int(GameData.raid().horde_max_awake).is_between(1, 300)
 
 
-## Draft 29: every blueprint is prismatic, so they are the rarest drops.
-func test_game_data_blueprints_are_prismatic() -> void:
-	for id: String in ["rifle_blueprint", "smg_blueprint", "shotgun_blueprint"]:
-		assert_int(GameData.catalog().item(id).tier).override_failure_message(id).is_equal(
-			Rarity.PRISMATIC
-		)
+## Draft 57: a blueprint has the rarity of the item it builds (was prismatic).
+func test_game_data_blueprints_match_the_item_they_build() -> void:
+	var catalog: ItemCatalog = GameData.catalog()
+	for item: ItemDef in catalog.items.values():
+		if item.kind == "blueprint":
+			assert_int(item.tier).override_failure_message(item.id).is_equal(
+				catalog.item(item.unlocks).tier
+			)
 
 
 func test_game_data_prismatic_rolls_are_under_two_percent() -> void:
@@ -166,13 +168,13 @@ func test_game_data_smg_is_grey_and_in_no_loot_table() -> void:
 func test_game_data_rpg_is_purple_and_drops() -> void:
 	var catalog: ItemCatalog = GameData.catalog()
 	assert_str(catalog.item("rpg").rarity).is_equal("epic")
-	var text: String = FileAccess.get_file_as_string("res://data/loot/crate.json")
-	assert_str(text).contains("\"item\": \"rpg\"")
+	assert_array(Array(catalog.table("crate").entry_items)).contains(["rpg"])
 
 
 func test_game_data_every_item_has_flavour() -> void:
+	var catalog: ItemCatalog = GameData.catalog()
 	for path: String in DirAccess.get_files_at("res://data/items"):
-		var def: ItemDef = GameData.catalog().item(path.get_basename())
+		var def: ItemDef = catalog.item(path.get_basename())
 		assert_str(def.flavour).override_failure_message(path).is_not_empty()
 
 

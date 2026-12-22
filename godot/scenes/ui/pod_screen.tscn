@@ -144,13 +144,25 @@ text = "All"
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 toggle_mode = true
-text = "Components"
+text = "Parts"
 
 [node name="Weapons" type="Button" parent="PodPanel/Filters"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 toggle_mode = true
 text = "Weapons"
+
+[node name="Gear" type="Button" parent="PodPanel/Filters"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+toggle_mode = true
+text = "Gear"
+
+[node name="Implants" type="Button" parent="PodPanel/Filters"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+toggle_mode = true
+text = "Implants"
 
 [node name="Blueprints" type="Button" parent="PodPanel/Filters"]
 layout_mode = 2

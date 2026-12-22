@@ -1,0 +1,25 @@
+{
+	"id": "gauntlets_epic",
+	"name": "Gunner's hands",
+	"flavour": "Someone else's hands. Very good ones.",
+	"kind": "gear",
+	"rarity": "epic",
+	"stack": 1,
+	"recycle_bits": 80,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "gauntlets_epic",
+	"gear_slot": "gauntlets",
+	"gear_type": "gauntlets",
+	"stat": "fire_rate",
+	"amount": 0.1,
+	"blueprint": "gauntlets_epic_blueprint",
+	"recipe": {
+		"scrap_plating": 4,
+		"servo_motor": 3,
+		"gyro_core": 2,
+		"gold_filament": 1
+	}
+}

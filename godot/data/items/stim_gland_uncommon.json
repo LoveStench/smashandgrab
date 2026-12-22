@@ -1,0 +1,23 @@
+{
+	"id": "stim_gland_uncommon",
+	"name": "Cultured stim gland",
+	"flavour": "Your blood has started asking for seconds.",
+	"kind": "gear",
+	"rarity": "uncommon",
+	"stack": 1,
+	"recycle_bits": 20,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "stim_gland_uncommon",
+	"gear_slot": "implant",
+	"gear_type": "stim_gland",
+	"stat": "stim",
+	"amount": 0.2,
+	"blueprint": "stim_gland_uncommon_blueprint",
+	"recipe": {
+		"tissue_sample": 4,
+		"glandular_sac": 2
+	}
+}

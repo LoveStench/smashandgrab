@@ -1,0 +1,15 @@
+{
+	"id": "optic_nerve_blueprint",
+	"name": "Optic nerve blueprint",
+	"flavour": "Do not read this by its light.",
+	"kind": "blueprint",
+	"rarity": "epic",
+	"stack": 1,
+	"recycle_bits": 20,
+	"uses": [
+		"unlock",
+		"recycle"
+	],
+	"icon": "blueprint",
+	"unlocks": "optic_nerve"
+}

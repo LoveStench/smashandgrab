@@ -20,12 +20,17 @@ static func apply_preset(
 	profile.claims.clear()
 	profile.bit_pool.bits = preset.bits
 	profile.guns = [null, null]
+	profile.gear = Profile.bare()
 	if not preset.gun.is_empty():
 		profile.guns[0] = PodSlot.make(profile.take_uid(), preset.gun, 1)
 	if not preset.gun.is_empty() and not preset.second_gun.is_empty():
 		profile.guns[1] = PodSlot.make(profile.take_uid(), preset.second_gun, 1)
 	for item_id: String in preset.items:
 		add_item(profile, item_id, int(preset.items[item_id]), catalog)
+	for k: int in preset.gear.size():
+		var piece: PodSlot = PodSlot.make(profile.take_uid(), str(preset.gear[k]), 1)
+		GearRolls.fill([piece], catalog, profile.offer_seed)
+		profile.gear[k] = piece
 	for quest_id: String in preset.quests:
 		profile.quests[quest_id] = str(preset.quests[quest_id])
 
@@ -72,6 +77,7 @@ static func add_item(profile: Profile, item_id: String, amount: int, catalog: It
 	var slots: Array[PodSlot] = PodRules.slots_for({ item_id: amount }, catalog)
 	for slot: PodSlot in slots:
 		slot.uid = profile.take_uid()
+	GearRolls.fill(slots, catalog, profile.offer_seed)
 	profile.stash.store(slots)
 
 

@@ -1,0 +1,15 @@
+{
+	"id": "nerve_rare_blueprint",
+	"name": "Grafted static nerve blueprint",
+	"flavour": "Insulate everything. Everything.",
+	"kind": "blueprint",
+	"rarity": "rare",
+	"stack": 1,
+	"recycle_bits": 15,
+	"uses": [
+		"unlock",
+		"recycle"
+	],
+	"icon": "blueprint",
+	"unlocks": "nerve_rare"
+}

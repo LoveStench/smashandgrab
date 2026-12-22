@@ -24,9 +24,10 @@ theme_override_colors/font_color = Color(0.635, 0.62, 0.584, 1)
 theme_override_font_sizes/font_size = 12
 text = "STASH 0/60"
 
-[node name="Filters" type="HBoxContainer" parent="Left"]
+[node name="Filters" type="HFlowContainer" parent="Left"]
 layout_mode = 2
-theme_override_constants/separation = 4
+theme_override_constants/h_separation = 4
+theme_override_constants/v_separation = 4
 
 [node name="All" type="Button" parent="Left/Filters"]
 layout_mode = 2
@@ -38,13 +39,25 @@ text = "All"
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 toggle_mode = true
-text = "Components"
+text = "Parts"
 
 [node name="Weapons" type="Button" parent="Left/Filters"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 toggle_mode = true
 text = "Weapons"
+
+[node name="Gear" type="Button" parent="Left/Filters"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+toggle_mode = true
+text = "Gear"
+
+[node name="Implants" type="Button" parent="Left/Filters"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+toggle_mode = true
+text = "Implants"
 
 [node name="Blueprints" type="Button" parent="Left/Filters"]
 layout_mode = 2

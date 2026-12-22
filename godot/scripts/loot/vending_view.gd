@@ -28,8 +28,9 @@ func setup(vending: Vending) -> void:
 	_body = load(BODY)
 	_icons = load(LootIcons.ATLAS)
 	_frames.clear()
+	var catalog: ItemCatalog = GameData.catalog()
 	for i: int in vending.count():
-		var item: ItemDef = GameData.catalog().item(vending.def_of(i).item)
+		var item: ItemDef = catalog.item(vending.def_of(i).item)
 		_frames.append(LootIcons.frame(item.icon if item != null else ""))
 	_affordable.resize(vending.count())
 	_affordable.fill(1)

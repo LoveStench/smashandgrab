@@ -1,0 +1,20 @@
+{
+	"id": "grenade_launcher",
+	"name": "Bouncing grenade launcher",
+	"flavour": "Rubber shells. Yes, they bounce. No, not safely.",
+	"kind": "weapon",
+	"rarity": "uncommon",
+	"stack": 1,
+	"recycle_bits": 25,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "grenade_launcher",
+	"weapon": "grenade_launcher",
+	"blueprint": "grenade_launcher_blueprint",
+	"recipe": {
+		"scrap_plating": 3,
+		"catalyst_ampoule": 2
+	}
+}

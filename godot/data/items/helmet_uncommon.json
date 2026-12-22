@@ -1,0 +1,23 @@
+{
+	"id": "helmet_uncommon",
+	"name": "Sealed helm",
+	"flavour": "The seal holds. The sticker says so.",
+	"kind": "gear",
+	"rarity": "uncommon",
+	"stack": 1,
+	"recycle_bits": 20,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "helmet_uncommon",
+	"gear_slot": "helmet",
+	"gear_type": "helmet",
+	"stat": "oxygen",
+	"amount": 14,
+	"blueprint": "helmet_uncommon_blueprint",
+	"recipe": {
+		"scrap_plating": 4,
+		"servo_motor": 2
+	}
+}

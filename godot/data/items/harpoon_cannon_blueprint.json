@@ -1,0 +1,15 @@
+{
+	"id": "harpoon_cannon_blueprint",
+	"name": "Harpoon cannon blueprint",
+	"flavour": "Whaling gear. There were never any whales.",
+	"kind": "blueprint",
+	"rarity": "rare",
+	"stack": 1,
+	"recycle_bits": 20,
+	"uses": [
+		"unlock",
+		"recycle"
+	],
+	"icon": "blueprint",
+	"unlocks": "harpoon_cannon"
+}

@@ -1,0 +1,15 @@
+{
+	"id": "gauntlets_rare_blueprint",
+	"name": "Servo fists blueprint",
+	"flavour": "Glove pattern. Fits most hands, once.",
+	"kind": "blueprint",
+	"rarity": "rare",
+	"stack": 1,
+	"recycle_bits": 15,
+	"uses": [
+		"unlock",
+		"recycle"
+	],
+	"icon": "blueprint",
+	"unlocks": "gauntlets_rare"
+}

@@ -1,0 +1,15 @@
+{
+	"id": "lure_rare_blueprint",
+	"name": "Grafted lure organ blueprint",
+	"flavour": "Anatomy of wanting things.",
+	"kind": "blueprint",
+	"rarity": "rare",
+	"stack": 1,
+	"recycle_bits": 15,
+	"uses": [
+		"unlock",
+		"recycle"
+	],
+	"icon": "blueprint",
+	"unlocks": "lure_rare"
+}

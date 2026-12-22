@@ -1,0 +1,25 @@
+{
+	"id": "nerve_epic",
+	"name": "Perfected static nerve",
+	"flavour": "Please stop touching the crew.",
+	"kind": "gear",
+	"rarity": "epic",
+	"stack": 1,
+	"recycle_bits": 80,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "nerve_epic",
+	"gear_slot": "implant",
+	"gear_type": "nerve",
+	"stat": "nerve",
+	"amount": 50,
+	"blueprint": "nerve_epic_blueprint",
+	"recipe": {
+		"tissue_sample": 5,
+		"glandular_sac": 3,
+		"neural_cluster": 2,
+		"reliquary_shard": 1
+	}
+}

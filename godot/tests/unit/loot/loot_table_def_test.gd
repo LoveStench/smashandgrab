@@ -105,3 +105,36 @@ func test_loot_table_burst_speed_scale_out_of_range_rejected() -> void:
 		assert_str("\n".join(problems)).override_failure_message(str(scale)).contains(
 			"burst_speed_scale"
 		)
+
+
+func test_expand_groups_shares_the_weight_within_each_rarity() -> void:
+	var catalog: ItemCatalog = GameData.catalog()
+	var table: LootTableDef = catalog.table("crate")
+	var by_tier: Dictionary[int, float] = { }
+	for k: int in table.entry_items.size():
+		var item: ItemDef = catalog.item(table.entry_items[k])
+		if item.kind == "gear":
+			by_tier[item.tier] = by_tier.get(item.tier, 0.0) + table.entry_weights[k]
+	assert_int(by_tier.size()).is_equal(4)
+	for tier: int in by_tier:
+		assert_float(by_tier[tier]).is_equal_approx(3.0, 0.001)
+
+
+func test_group_of_found_only_guns_are_in_none() -> void:
+	var catalog: ItemCatalog = GameData.catalog()
+	assert_str(LootTableDef.group_of(catalog.item("revolver"), catalog.items)).is_empty()
+	assert_str(LootTableDef.group_of(catalog.item("maw"), catalog.items)).is_equal("guns")
+	assert_str(LootTableDef.group_of(catalog.item("boots_rare_blueprint"), catalog.items)).is_equal(
+		"gear_blueprints"
+	)
+
+
+func test_cross_check_unknown_group_is_reported() -> void:
+	var data := {
+		"bits_chance": 1.0,
+		"bits_max": 1.0,
+		"rarity_low": { "common": 1.0 },
+		"rarity_high": { "common": 1.0 },
+		"entries": [{ "group": "hats", "weight": 1.0 }],
+	}
+	assert_str("\n".join(LootTableDef.cross_check(data))).contains("'group' must be one of")

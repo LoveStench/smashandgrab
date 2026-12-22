@@ -1,0 +1,15 @@
+{
+	"id": "adrenal_rare_blueprint",
+	"name": "Grafted adrenal gland blueprint",
+	"flavour": "Growing instructions. Feed it bad news.",
+	"kind": "blueprint",
+	"rarity": "rare",
+	"stack": 1,
+	"recycle_bits": 15,
+	"uses": [
+		"unlock",
+		"recycle"
+	],
+	"icon": "blueprint",
+	"unlocks": "adrenal_rare"
+}

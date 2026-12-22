@@ -1,0 +1,15 @@
+{
+	"id": "heart_rare_blueprint",
+	"name": "Grafted spare heart blueprint",
+	"flavour": "How to build a second chance.",
+	"kind": "blueprint",
+	"rarity": "rare",
+	"stack": 1,
+	"recycle_bits": 15,
+	"uses": [
+		"unlock",
+		"recycle"
+	],
+	"icon": "blueprint",
+	"unlocks": "heart_rare"
+}

@@ -1,0 +1,25 @@
+{
+	"id": "helmet_epic",
+	"name": "Warden helm",
+	"flavour": "Somebody guarded something in this. It still works.",
+	"kind": "gear",
+	"rarity": "epic",
+	"stack": 1,
+	"recycle_bits": 80,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "helmet_epic",
+	"gear_slot": "helmet",
+	"gear_type": "helmet",
+	"stat": "oxygen",
+	"amount": 30,
+	"blueprint": "helmet_epic_blueprint",
+	"recipe": {
+		"scrap_plating": 5,
+		"servo_motor": 3,
+		"gyro_core": 2,
+		"reliquary_shard": 1
+	}
+}
