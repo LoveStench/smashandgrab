@@ -38,7 +38,13 @@ const RECORDER := Color("e07030")
 const RECORDER_DARK := Color("8a3e18")
 
 
+## Paints the Draft 53 guns and gear (token_art.gd).
+var _tokens: RefCounted
+
+
 func _init() -> void:
+	var folder: String = (get_script() as Script).resource_path.get_base_dir()
+	_tokens = load(folder.path_join("token_art.gd")).new()
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
 	_save(_icons(), "loot_icons.png")
 	_save(_frame(), "loot_frame.png")
@@ -59,10 +65,23 @@ func _icons() -> Image:
 	var painters: Dictionary = _painters()
 	for k: int in LootIcons.NAMES.size():
 		var icon := Image.create(S, S, false, Image.FORMAT_RGBA8)
-		(painters[LootIcons.NAMES[k]] as Callable).call(icon)
+		var id: String = LootIcons.NAMES[k]
+		if painters.has(id):
+			(painters[id] as Callable).call(icon)
+		else:
+			icon = _token_icon(id)
 		_outline(icon)
 		atlas.blit_rect(icon, Rect2i(0, 0, S, S), Vector2i(k * S, 0))
 	return atlas
+
+
+## A gun's or a piece of gear's icon, from the pictures in gun_art.json.
+func _token_icon(id: String) -> Image:
+	if _tokens.guns.has(id):
+		return _tokens.icon(_tokens.gun(id), S)
+	var tier: int = Rarity.index(id.get_slice("_", id.get_slice_count("_") - 1))
+	var type: String = id.trim_suffix("_" + Rarity.NAMES[tier])
+	return _tokens.icon(_tokens.gear_piece(type, tier, Rarity.color(tier)), S)
 
 
 func _painters() -> Dictionary:
