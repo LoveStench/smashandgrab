@@ -1,0 +1,25 @@
+{
+	"id": "stim_gland_epic",
+	"name": "Perfected stim gland",
+	"flavour": "The Doctor calls it efficient. The Doctor is smiling.",
+	"kind": "gear",
+	"rarity": "epic",
+	"stack": 1,
+	"recycle_bits": 80,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "stim_gland_epic",
+	"gear_slot": "implant",
+	"gear_type": "stim_gland",
+	"stat": "stim",
+	"amount": 0.45,
+	"blueprint": "stim_gland_epic_blueprint",
+	"recipe": {
+		"tissue_sample": 5,
+		"glandular_sac": 3,
+		"neural_cluster": 2,
+		"star_pearl": 1
+	}
+}

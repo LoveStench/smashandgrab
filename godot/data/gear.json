@@ -1,0 +1,140 @@
+{
+	"buff_count": 2,
+	"implant_slots": 2,
+	"adrenal_seconds": 1,
+	"nerve_radius": 90,
+	"nerve_cooldown": 1,
+	"max_armour": 0.6,
+	"buffs": {
+		"damage": {
+			"values": [
+				0.01,
+				0.02,
+				0.03,
+				0.04
+			],
+			"slots": [
+				"gauntlets",
+				"implant"
+			]
+		},
+		"max_health": {
+			"values": [
+				2,
+				3,
+				4,
+				6
+			],
+			"slots": [
+				"helmet",
+				"armour",
+				"implant"
+			]
+		},
+		"oxygen": {
+			"values": [
+				3,
+				5,
+				7,
+				10
+			],
+			"slots": [
+				"helmet",
+				"armour",
+				"gauntlets",
+				"boots",
+				"implant"
+			]
+		},
+		"magnet": {
+			"values": [
+				0.04,
+				0.06,
+				0.09,
+				0.12
+			],
+			"slots": [
+				"helmet",
+				"armour",
+				"gauntlets",
+				"boots",
+				"implant"
+			]
+		},
+		"stim": {
+			"values": [
+				0.04,
+				0.06,
+				0.09,
+				0.12
+			],
+			"slots": [
+				"helmet",
+				"armour",
+				"gauntlets",
+				"boots",
+				"implant"
+			]
+		},
+		"grenade": {
+			"values": [
+				0.04,
+				0.06,
+				0.09,
+				0.12
+			],
+			"slots": [
+				"helmet",
+				"armour",
+				"gauntlets",
+				"boots",
+				"implant"
+			]
+		},
+		"melee": {
+			"values": [
+				0.06,
+				0.1,
+				0.15,
+				0.2
+			],
+			"slots": [
+				"helmet",
+				"armour",
+				"gauntlets",
+				"boots",
+				"implant"
+			]
+		},
+		"bits": {
+			"values": [
+				0.02,
+				0.04,
+				0.06,
+				0.08
+			],
+			"slots": [
+				"helmet",
+				"armour",
+				"gauntlets",
+				"boots",
+				"implant"
+			]
+		},
+		"dash": {
+			"values": [
+				0.03,
+				0.05,
+				0.07,
+				0.1
+			],
+			"slots": [
+				"helmet",
+				"armour",
+				"gauntlets",
+				"boots",
+				"implant"
+			]
+		}
+	}
+}

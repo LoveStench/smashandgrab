@@ -1,0 +1,15 @@
+{
+	"id": "hand_cannon_blueprint",
+	"name": "Hand cannon blueprint",
+	"flavour": "A cannon, but smaller. Not small enough.",
+	"kind": "blueprint",
+	"rarity": "prismatic",
+	"stack": 1,
+	"recycle_bits": 20,
+	"uses": [
+		"unlock",
+		"recycle"
+	],
+	"icon": "blueprint",
+	"unlocks": "hand_cannon"
+}

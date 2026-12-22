@@ -39,28 +39,12 @@
 			"max": 1
 		},
 		{
-			"item": "smg_blueprint",
-			"weight": 4,
-			"min": 1,
-			"max": 1
+			"group": "gun_blueprints",
+			"weight": 4
 		},
 		{
-			"item": "rifle_blueprint",
-			"weight": 4,
-			"min": 1,
-			"max": 1
-		},
-		{
-			"item": "shotgun_blueprint",
-			"weight": 4,
-			"min": 1,
-			"max": 1
-		},
-		{
-			"item": "rpg_blueprint",
-			"weight": 3,
-			"min": 1,
-			"max": 1
+			"group": "gear_blueprints",
+			"weight": 4
 		}
 	]
 }

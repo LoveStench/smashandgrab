@@ -1,0 +1,20 @@
+{
+	"id": "tar_gun",
+	"name": "Tar gun",
+	"flavour": "Roofing tar. Everything sticks, nothing complains.",
+	"kind": "weapon",
+	"rarity": "common",
+	"stack": 1,
+	"recycle_bits": 15,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "tar_gun",
+	"weapon": "tar_gun",
+	"blueprint": "tar_gun_blueprint",
+	"recipe": {
+		"scrap_plating": 2,
+		"reagent_vial": 2
+	}
+}

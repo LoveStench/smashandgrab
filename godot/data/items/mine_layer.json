@@ -1,0 +1,21 @@
+{
+	"id": "mine_layer",
+	"name": "Mine layer",
+	"flavour": "Leave a present. Walk away. Do not look back.",
+	"kind": "weapon",
+	"rarity": "uncommon",
+	"stack": 1,
+	"recycle_bits": 25,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "mine_layer",
+	"weapon": "mine_layer",
+	"blueprint": "mine_layer_blueprint",
+	"recipe": {
+		"scrap_plating": 3,
+		"servo_motor": 1,
+		"catalyst_ampoule": 1
+	}
+}

@@ -10,6 +10,16 @@ const LIFETIMES := {
 	&"revolver_shot": 0.09,
 	&"smg_shot": 0.04,
 	&"shotgun_shot": 0.1,
+	&"minigun_shot": 0.04,
+	&"nailgun_shot": 0.05,
+	&"sawn_off_shot": 0.1,
+	&"rail_lance_shot": 0.12,
+	&"harpoon_cannon_shot": 0.1,
+	&"hand_cannon_shot": 0.09,
+	&"grenade_launcher_shot": 0.08,
+	&"cluster_mortar_shot": 0.12,
+	&"prospector_shot": 0.05,
+	&"turret_fire": 0.04,
 	&"melee_swing": 0.12,
 	&"enemy_hit": 0.06,
 	&"bullet_wall": 0.08,
@@ -58,6 +68,16 @@ const FLASH_SCALE := {
 	&"smg_shot": 0.8,
 	&"shotgun_shot": 2.8,
 	&"rpg_shot": 3.2,
+	&"minigun_shot": 0.9,
+	&"nailgun_shot": 0.8,
+	&"sawn_off_shot": 3.2,
+	&"rail_lance_shot": 2.6,
+	&"harpoon_cannon_shot": 2.4,
+	&"hand_cannon_shot": 2.6,
+	&"grenade_launcher_shot": 1.8,
+	&"cluster_mortar_shot": 2.8,
+	&"prospector_shot": 1.0,
+	&"turret_fire": 0.7,
 }
 const SPARK := Color("ffe9b0")
 const SWING := Color(1, 1, 1, 0.8)
@@ -138,9 +158,10 @@ func _draw() -> void:
 		var t: float = _ages[i] / _lifetimes[_ids[i]]
 		if _draw_raid(_ids[i], _positions[i], t):
 			continue
+		if FLASH_SCALE.has(_ids[i]):
+			_draw_flash(_positions[i], _directions[i], t, FLASH_SCALE[_ids[i]])
+			continue
 		match _ids[i]:
-			&"rifle_shot", &"revolver_shot", &"smg_shot", &"shotgun_shot":
-				_draw_flash(_positions[i], _directions[i], t, FLASH_SCALE[_ids[i]])
 			&"melee_swing":
 				_draw_swing(_positions[i], _directions[i], t)
 			&"enemy_hit", &"bullet_wall":

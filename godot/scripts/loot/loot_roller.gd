@@ -19,6 +19,8 @@ var excluded: Dictionary[String, bool] = { }
 var top_tier: int = Rarity.PRISMATIC
 var lucky_chance: float = 0.0
 
+## Per table, the entries of each rarity (groups make tables long).
+var _tiers: Dictionary[LootTableDef, Array] = { }
 var _catalog: ItemCatalog
 var _rng := RandomNumberGenerator.new()
 
@@ -150,18 +152,31 @@ static func _tier_order(tier: int, upward_first: bool) -> Array[int]:
 
 func _pick_in_tier(table: LootTableDef, tier: int) -> int:
 	var total: float = 0.0
-	for k: int in table.entry_items.size():
-		if _tier_of(table.entry_items[k]) == tier and not excluded.has(table.entry_items[k]):
+	var entries: PackedInt32Array = _entries_of(table, tier)
+	for k: int in entries:
+		if not excluded.has(table.entry_items[k]):
 			total += table.entry_weights[k]
 	if total <= 0.0:
 		return -1
 	var pick: float = _rng.randf() * total
-	for k: int in table.entry_items.size():
-		if _tier_of(table.entry_items[k]) == tier and not excluded.has(table.entry_items[k]):
+	for k: int in entries:
+		if not excluded.has(table.entry_items[k]):
 			pick -= table.entry_weights[k]
 			if pick < 0.0:
 				return k
 	return -1
+
+
+func _entries_of(table: LootTableDef, tier: int) -> PackedInt32Array:
+	if not _tiers.has(table):
+		var by_tier: Array[PackedInt32Array] = []
+		by_tier.resize(Rarity.NAMES.size())
+		for k: int in table.entry_items.size():
+			var own: int = _tier_of(table.entry_items[k])
+			if own >= 0 and own < by_tier.size():
+				by_tier[own].append(k)
+		_tiers[table] = by_tier
+	return _tiers[table][tier]
 
 
 func _tier_of(item_id: String) -> int:

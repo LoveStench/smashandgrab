@@ -11,6 +11,9 @@ var weapon_ids := PackedStringArray(["", ""])
 ## Your own guns' stacks by slot (null with the freebie): they return to
 ## their loadout slots on extraction.
 var guns: Array[PodSlot] = [null, null]
+## The gear worn, by GearRules place; it comes home like the guns. None with
+## the freebie.
+var gear: Array[PodSlot] = Profile.bare()
 var stims: int = 0
 var grenades: int = 0
 var stims_bought: int = 0

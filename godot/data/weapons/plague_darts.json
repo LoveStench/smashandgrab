@@ -1,0 +1,21 @@
+{
+	"id": "plague_darts",
+	"display_name": "Plague darts",
+	"damage": 4,
+	"fire_rate": 2.6,
+	"projectile_speed": 480,
+	"spread_degrees": 4,
+	"max_range": 360,
+	"knockback": 0,
+	"pierce": 0,
+	"shot_radius": 3,
+	"punch": 0.7,
+	"noise": 260,
+	"shot_art": "dart",
+	"plague_dps": 7,
+	"plague_seconds": 5,
+	"plague_jumps": 2,
+	"plague_reach": 85,
+	"colour": "a6e05e",
+	"fire_cue": "plague_darts_shot"
+}

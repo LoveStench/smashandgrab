@@ -1,0 +1,15 @@
+{
+	"id": "cluster_mortar_blueprint",
+	"name": "Cluster mortar blueprint",
+	"flavour": "Please read twice before standing near it.",
+	"kind": "blueprint",
+	"rarity": "prismatic",
+	"stack": 1,
+	"recycle_bits": 20,
+	"uses": [
+		"unlock",
+		"recycle"
+	],
+	"icon": "blueprint",
+	"unlocks": "cluster_mortar"
+}

@@ -1,0 +1,21 @@
+{
+	"id": "siren_gun",
+	"name": "Siren gun",
+	"flavour": "Loud on purpose. Bring friends you do not like.",
+	"kind": "weapon",
+	"rarity": "rare",
+	"stack": 1,
+	"recycle_bits": 40,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "siren_gun",
+	"weapon": "siren_gun",
+	"blueprint": "siren_gun_blueprint",
+	"recipe": {
+		"scrap_plating": 3,
+		"servo_motor": 2,
+		"gyro_core": 1
+	}
+}

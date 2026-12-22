@@ -1,0 +1,15 @@
+{
+	"id": "maw_blueprint",
+	"name": "Maw blueprint",
+	"flavour": "Grown, not built. It has your hand's measure.",
+	"kind": "blueprint",
+	"rarity": "prismatic",
+	"stack": 1,
+	"recycle_bits": 20,
+	"uses": [
+		"unlock",
+		"recycle"
+	],
+	"icon": "blueprint",
+	"unlocks": "maw"
+}

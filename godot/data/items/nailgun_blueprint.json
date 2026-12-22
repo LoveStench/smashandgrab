@@ -1,0 +1,15 @@
+{
+	"id": "nailgun_blueprint",
+	"name": "Nailgun blueprint",
+	"flavour": "Hull fitter's plans. The safety is crossed out.",
+	"kind": "blueprint",
+	"rarity": "prismatic",
+	"stack": 1,
+	"recycle_bits": 20,
+	"uses": [
+		"unlock",
+		"recycle"
+	],
+	"icon": "blueprint",
+	"unlocks": "nailgun"
+}

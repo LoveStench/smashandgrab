@@ -82,7 +82,7 @@ func _update_clocks(force: bool) -> void:
 static func note(def: OfferDef) -> String:
 	return (
 		"Small hulks change every %s; each launch finds a new part of a hulk. "
-		+ "The event hulk stays for %s. A death loses your guns, your supplies "
+		+ "The event hulk stays for %s. A death loses your guns, gear, supplies "
 		+ "and everything you carried."
 	) % [period(def.small_window_seconds), period(def.event_window_seconds)]
 

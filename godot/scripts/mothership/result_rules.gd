@@ -20,6 +20,7 @@ static func extracted(
 		_freebie_guns_home(profile, kit.taken())
 	else:
 		profile.guns = kit.guns.duplicate()
+		profile.gear = kit.gear.duplicate()
 	var refund: int = refund_of(kit, left, mothership)
 	profile.bit_pool.add(refund)
 	profile.separate_uids()
@@ -39,6 +40,7 @@ static func _end_run(profile: Profile) -> void:
 	profile.run_in_progress = false
 	profile.run_guns.clear()
 	profile.run_freebie = false
+	profile.run_gear = 0
 
 
 ## Bits back for what is left of the bought supplies (Draft 30).

@@ -1,0 +1,24 @@
+{
+	"id": "armour_rare",
+	"name": "Hull plate",
+	"flavour": "Cut from a hull. The hull was not asked.",
+	"kind": "gear",
+	"rarity": "rare",
+	"stack": 1,
+	"recycle_bits": 35,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "armour_rare",
+	"gear_slot": "armour",
+	"gear_type": "armour",
+	"stat": "armour",
+	"amount": 0.1,
+	"blueprint": "armour_rare_blueprint",
+	"recipe": {
+		"scrap_plating": 4,
+		"servo_motor": 2,
+		"gyro_core": 1
+	}
+}

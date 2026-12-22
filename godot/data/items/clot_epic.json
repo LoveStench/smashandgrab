@@ -1,0 +1,25 @@
+{
+	"id": "clot_epic",
+	"name": "Perfected clot weave",
+	"flavour": "You are mostly thread by now.",
+	"kind": "gear",
+	"rarity": "epic",
+	"stack": 1,
+	"recycle_bits": 80,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "clot_epic",
+	"gear_slot": "implant",
+	"gear_type": "clot",
+	"stat": "clot",
+	"amount": 5,
+	"blueprint": "clot_epic_blueprint",
+	"recipe": {
+		"tissue_sample": 5,
+		"glandular_sac": 3,
+		"neural_cluster": 2,
+		"reliquary_shard": 1
+	}
+}

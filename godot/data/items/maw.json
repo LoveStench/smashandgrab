@@ -1,0 +1,20 @@
+{
+	"id": "maw",
+	"name": "Maw",
+	"flavour": "It bites. Feed it and it bites wider.",
+	"kind": "weapon",
+	"rarity": "uncommon",
+	"stack": 1,
+	"recycle_bits": 25,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "maw",
+	"weapon": "maw",
+	"blueprint": "maw_blueprint",
+	"recipe": {
+		"tissue_sample": 5,
+		"glandular_sac": 2
+	}
+}

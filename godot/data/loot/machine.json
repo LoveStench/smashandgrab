@@ -57,10 +57,12 @@
 			"max": 1
 		},
 		{
-			"item": "rpg",
-			"weight": 2,
-			"min": 1,
-			"max": 1
+			"group": "guns",
+			"weight": 2
+		},
+		{
+			"group": "gear",
+			"weight": 2
 		}
 	]
 }

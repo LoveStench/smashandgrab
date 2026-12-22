@@ -1,0 +1,25 @@
+{
+	"id": "armour_epic",
+	"name": "Bulkhead suit",
+	"flavour": "You are now, legally, a door.",
+	"kind": "gear",
+	"rarity": "epic",
+	"stack": 1,
+	"recycle_bits": 80,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "armour_epic",
+	"gear_slot": "armour",
+	"gear_type": "armour",
+	"stat": "armour",
+	"amount": 0.14,
+	"blueprint": "armour_epic_blueprint",
+	"recipe": {
+		"scrap_plating": 5,
+		"servo_motor": 3,
+		"gyro_core": 2,
+		"reliquary_shard": 1
+	}
+}

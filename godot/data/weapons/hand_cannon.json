@@ -1,0 +1,16 @@
+{
+	"id": "hand_cannon",
+	"display_name": "Hand cannon",
+	"damage": 62,
+	"fire_rate": 1.7,
+	"projectile_speed": 820,
+	"spread_degrees": 0,
+	"max_range": 560,
+	"knockback": 260,
+	"pierce": 4,
+	"shot_radius": 6,
+	"punch": 3.6,
+	"noise": 860,
+	"shot_art": "slug",
+	"fire_cue": "hand_cannon_shot"
+}

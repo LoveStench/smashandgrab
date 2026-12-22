@@ -81,6 +81,7 @@ static func slots_of(profile: Profile, items: Dictionary, catalog: ItemCatalog) 
 			var amount: int = mini(stack, left)
 			slots.append(PodSlot.make(profile.take_uid(), item_id, amount))
 			left -= amount
+	GearRolls.fill(slots, catalog, profile.offer_seed)
 	return slots
 
 

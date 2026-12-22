@@ -24,7 +24,10 @@ const SCHEMA := {
 	"burst_speed_scale": { "type": TYPE_FLOAT, "min": 1.0, "max": 3.0, "optional": true },
 	"burst_cue": { "type": TYPE_STRING, "optional": true },
 }
-const ENTRY_FIELDS: Array[String] = ["item", "weight", "min", "max"]
+const ENTRY_FIELDS: Array[String] = ["item", "group", "weight", "min", "max"]
+## An entry can name a group in place of an item: `weight` is then shared evenly
+## by the group's items of each rarity, so a new gun never makes guns likelier.
+const GROUPS: Array[String] = ["guns", "gear", "gun_blueprints", "gear_blueprints"]
 
 var id: String = ""
 var bits_chance: float = 1.0
@@ -44,6 +47,8 @@ var entry_max := PackedInt32Array()
 ## Waves the burst comes out in (1 = all at once), its bounce speed factor,
 ## and an extra cue played where it bursts ("" for none).
 var burst_waves: int = 1
+## Group -> its weight, until expand_groups() turns them into entries.
+var groups: Dictionary[String, float] = { }
 var burst_speed_scale: float = 1.0
 var burst_cue: StringName = &""
 
@@ -63,12 +68,43 @@ static func from_dict(data: Dictionary) -> LootTableDef:
 	def.burst_speed_scale = maxf(float(data.get("burst_speed_scale", 1.0)), 1.0)
 	def.burst_cue = StringName(str(data.get("burst_cue", "")))
 	for entry: Variant in data.get("entries", []):
-		if typeof(entry) == TYPE_DICTIONARY:
+		if typeof(entry) == TYPE_DICTIONARY and entry.has("group"):
+			def.groups[str(entry["group"])] = float(entry.get("weight", 0.0))
+		elif typeof(entry) == TYPE_DICTIONARY:
 			def.entry_items.append(str(entry.get("item", "")))
 			def.entry_weights.append(float(entry.get("weight", 0.0)))
 			def.entry_min.append(int(entry.get("min", 1)))
 			def.entry_max.append(int(entry.get("max", 1)))
 	return def
+
+
+## Replaces each group with one entry per item in it.
+func expand_groups(items: Dictionary[String, ItemDef]) -> void:
+	for group: String in groups:
+		var by_tier: Dictionary[int, PackedStringArray] = { }
+		for item: ItemDef in items.values():
+			if group_of(item, items) == group:
+				var ids: PackedStringArray = by_tier.get(item.tier, PackedStringArray())
+				ids.append(item.id)
+				by_tier[item.tier] = ids
+		for tier: int in by_tier:
+			for item_id: String in by_tier[tier]:
+				entry_items.append(item_id)
+				entry_weights.append(groups[group] / by_tier[tier].size())
+				entry_min.append(1)
+				entry_max.append(1)
+	groups.clear()
+
+
+## The group an item belongs to, or "". Found-only guns are listed by hand.
+static func group_of(item: ItemDef, items: Dictionary[String, ItemDef]) -> String:
+	if item.is_craftable_kind():
+		if item.is_found_only():
+			return ""
+		return "guns" if item.kind == "weapon" else "gear"
+	if item.kind != "blueprint" or not items.has(item.unlocks):
+		return ""
+	return "gun_blueprints" if items[item.unlocks].kind == "weapon" else "gear_blueprints"
 
 
 static func _weights(by_name: Dictionary) -> PackedFloat32Array:
@@ -121,7 +157,10 @@ static func _check_entry(k: int, entry: Variant, problems: PackedStringArray) ->
 	for field: Variant in entry:
 		if not ENTRY_FIELDS.has(field):
 			problems.append("entry %d: unknown field '%s'" % [k, field])
-	if str(entry.get("item", "")).is_empty():
+	if entry.has("group"):
+		if entry.has("item") or not GROUPS.has(entry["group"]):
+			problems.append("entry %d: 'group' must be one of %s" % [k, ", ".join(GROUPS)])
+	elif str(entry.get("item", "")).is_empty():
 		problems.append("entry %d needs an 'item'" % k)
 	if float(entry.get("weight", 0.0)) <= 0.0:
 		problems.append("entry %d: weight must be above 0" % k)

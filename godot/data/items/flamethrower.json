@@ -1,0 +1,21 @@
+{
+	"id": "flamethrower",
+	"name": "Flamethrower",
+	"flavour": "The bay calls it a heater. The bay is lying.",
+	"kind": "weapon",
+	"rarity": "rare",
+	"stack": 1,
+	"recycle_bits": 40,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "flamethrower",
+	"weapon": "flamethrower",
+	"blueprint": "flamethrower_blueprint",
+	"recipe": {
+		"scrap_plating": 3,
+		"catalyst_ampoule": 2,
+		"volatile_isotope": 1
+	}
+}

@@ -1,0 +1,21 @@
+{
+	"id": "cluster_mortar",
+	"name": "Cluster mortar",
+	"flavour": "One shell goes up. Seven come down.",
+	"kind": "weapon",
+	"rarity": "rare",
+	"stack": 1,
+	"recycle_bits": 40,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "cluster_mortar",
+	"weapon": "cluster_mortar",
+	"blueprint": "cluster_mortar_blueprint",
+	"recipe": {
+		"scrap_plating": 4,
+		"catalyst_ampoule": 2,
+		"volatile_isotope": 1
+	}
+}

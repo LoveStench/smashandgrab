@@ -1,0 +1,21 @@
+{
+	"id": "brood_sac",
+	"name": "Brood sac",
+	"flavour": "They hatch hungry and they know the way.",
+	"kind": "weapon",
+	"rarity": "rare",
+	"stack": 1,
+	"recycle_bits": 40,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "brood_sac",
+	"weapon": "brood_sac",
+	"blueprint": "brood_sac_blueprint",
+	"recipe": {
+		"tissue_sample": 4,
+		"glandular_sac": 2,
+		"neural_cluster": 1
+	}
+}

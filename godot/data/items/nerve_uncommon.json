@@ -1,0 +1,24 @@
+{
+	"id": "nerve_uncommon",
+	"name": "Cultured static nerve",
+	"flavour": "Woolly jumper, weaponised.",
+	"kind": "gear",
+	"rarity": "uncommon",
+	"stack": 1,
+	"recycle_bits": 20,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "nerve_uncommon",
+	"gear_slot": "implant",
+	"gear_type": "nerve",
+	"stat": "nerve",
+	"amount": 20,
+	"blueprint": "nerve_uncommon_blueprint",
+	"recipe": {
+		"tissue_sample": 4,
+		"glandular_sac": 1,
+		"catalyst_ampoule": 1
+	}
+}

@@ -1,0 +1,15 @@
+{
+	"id": "sawn_off_blueprint",
+	"name": "Sawn-off blueprint",
+	"flavour": "One shotgun, one hacksaw, no regrets.",
+	"kind": "blueprint",
+	"rarity": "prismatic",
+	"stack": 1,
+	"recycle_bits": 20,
+	"uses": [
+		"unlock",
+		"recycle"
+	],
+	"icon": "blueprint",
+	"unlocks": "sawn_off"
+}

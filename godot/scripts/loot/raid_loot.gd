@@ -31,6 +31,9 @@ var picked_bits := PackedVector2Array()
 var picked_power := PackedVector2Array()
 var picked_items := PackedVector2Array()
 var picked_rare := PackedVector2Array()
+## Gear: bits found are worth this much more (the fraction is carried over).
+var bits_scale: float = 1.0
+var _bits_owed: float = 0.0
 ## Bits spent at vending machines this raid (dev run log).
 var bits_spent: int = 0
 ## Rare-or-better take-home pickups this tick, for the HUD toast.
@@ -75,6 +78,11 @@ func drop_from(table_id: String, at: Vector2, quality: float, amount: float = 1.
 	return drop
 
 
+## A few bits thrown out at `at`, on top of any drop (the Prospector).
+func drop_bits(amount: int, at: Vector2) -> void:
+	ground.grains.burst(at, amount, 1, rules.grain_speed_scale)
+
+
 ## What this hulk's loot can be (Draft 41). The raid calls this at its start.
 func limit_to(difficulty: DifficultyDef) -> void:
 	roller.top_tier = difficulty.top_tier()
@@ -93,6 +101,14 @@ func exclude_owned(stash: Stash) -> void:
 func exclude_learned(blueprint_ids: PackedStringArray) -> void:
 	for id: String in blueprint_ids:
 		roller.excluded[id] = true
+
+
+## Flesh gun blueprints stay out of the loot until the Doctor's upgrade.
+func exclude_flesh(is_flesh: Callable) -> void:
+	for id: String in catalog.items:
+		var gun: ItemDef = catalog.item(catalog.items[id].unlocks)
+		if gun != null and gun.kind == "weapon" and is_flesh.call(gun.weapon):
+			roller.excluded[id] = true
 
 
 ## A quest that asks for a blueprint brings the known ones back into the loot,
@@ -124,9 +140,16 @@ func step(delta: float, grid: RoomGrid, player_pos: Vector2) -> void:
 ## and one pickup_bits event per tick (a stream of pixels makes a rattle).
 func _collect_bits(grains: BitGrains) -> void:
 	if grains.collected_value > 0:
-		haul.add_bits(grains.collected_value)
+		_find_bits(grains.collected_value)
 		picked_bits.append(grains.collected_at)
 	grains.clear_collected()
+
+
+func _find_bits(amount: int) -> void:
+	_bits_owed += amount * bits_scale
+	var whole: int = floori(_bits_owed + 0.0001)
+	_bits_owed -= whole
+	haul.add_bits(whole)
 
 
 ## Stims and grenades you have no room for are left on the ground, so they
@@ -190,7 +213,7 @@ func clear_events() -> void:
 func _apply(item_id: String, amount: int, at: Vector2) -> void:
 	var def: ItemDef = catalog.item(item_id)
 	if item_id == GroundLoot.BITS or def == null:
-		haul.add_bits(amount)
+		_find_bits(amount)
 		picked_bits.append(at)
 		return
 	if def.is_run_power():

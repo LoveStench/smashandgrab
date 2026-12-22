@@ -1,0 +1,15 @@
+{
+	"id": "grenade_launcher_blueprint",
+	"name": "Bouncing grenade launcher blueprint",
+	"flavour": "Riot kit, loaded with something worse.",
+	"kind": "blueprint",
+	"rarity": "prismatic",
+	"stack": 1,
+	"recycle_bits": 20,
+	"uses": [
+		"unlock",
+		"recycle"
+	],
+	"icon": "blueprint",
+	"unlocks": "grenade_launcher"
+}

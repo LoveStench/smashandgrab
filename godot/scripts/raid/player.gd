@@ -24,6 +24,10 @@ var armament: Armament
 var melee: MeleeAttack
 ## Stims and grenades; null in scenes without a kit (Q and G do nothing).
 var kit: RaidKit
+## Given the cause of a killing blow, the health to get up with (0 = none).
+var last_chance: Callable
+## What guns do besides plain shots (null in the sandbox: only those fire).
+var rig: GunRig
 var aim := Vector2.RIGHT
 var feel: FeelDef
 ## Set by the raid scene while the mouse is over a debug panel, so clicks there do not fire.
@@ -80,19 +84,26 @@ func physics_tick(delta: float, grid: RoomGrid, swarm: SwarmSim, shots: Projecti
 		_use_kit(grid)
 	_pick_weapon()
 	_turn_wheel(delta)
+	var firing: bool = not mouse_blocked and Input.is_action_pressed("fire")
+	_hold_gun(delta, firing)
 	if mouse_blocked:
 		return
-	if Input.is_action_pressed("fire") or armament.is_mid_volley():
-		_fire(shots)
+	if firing or armament.is_mid_volley():
+		_fire(shots, grid, swarm)
 	if Input.is_action_pressed("melee"):
 		_melee(swarm)
 
 
-## Applies damage; a swarm contact hit respects the contact guard.
-func take_hit(amount: float, contact: bool = false) -> void:
+## Applies damage; a swarm contact hit respects the contact guard. Returns
+## what landed. `last_chance` may hand back health after a killing blow.
+func take_hit(amount: float, contact: bool = false, cause: String = "") -> float:
 	var taken: float = state.take_contact(amount) if contact else state.take_damage(amount)
 	if taken <= 0.0:
-		return
+		return 0.0
+	if state.is_dead() and last_chance.is_valid():
+		var spare: float = last_chance.call(cause)
+		if spare > 0.0:
+			state.revive(spare)
 	_hurt_flash = HURT_FLASH_TIME
 	health_changed.emit(state.health, state.max_health())
 	if state.is_dead():
@@ -100,6 +111,7 @@ func take_hit(amount: float, contact: bool = false) -> void:
 		died.emit()
 	else:
 		CueBus.play(&"player_hurt", position)
+	return taken
 
 
 func _process(delta: float) -> void:
@@ -171,18 +183,47 @@ func _turn_wheel(delta: float) -> void:
 		_emit_weapon()
 
 
-func _fire(shots: ProjectileSim) -> void:
+## Winds up, charges and feeds the gun in hand, whether or not it fires.
+func _hold_gun(delta: float, firing: bool) -> void:
+	if rig != null:
+		armament.stage = rig.fed.stage()
+	armament.hold(delta, firing)
+	state.gun_scale = armament.move_scale(firing)
+	if armament.just_started:
+		armament.just_started = false
+		var winding: bool = armament.current().spin_seconds > 0.0
+		CueBus.play(&"minigun_spin" if winding else &"rail_charge", position)
+
+
+func _fire(shots: ProjectileSim, grid: RoomGrid, swarm: SwarmSim) -> void:
 	var weapon: WeaponDef = armament.try_fire()
 	if weapon == null:
 		return
 	var muzzle: Vector2 = position + aim * MUZZLE_OFFSET
-	for k: int in weapon.pellets:
-		var spread: float = deg_to_rad(_rng.randf_range(-0.5, 0.5) * weapon.spread_degrees)
-		shots.fire(muzzle, aim.rotated(spread), weapon, weapon.shot_style())
+	if weapon.mode == "shots":
+		_shoot(weapon, muzzle, shots)
+	elif rig != null:
+		rig.fire(weapon, muzzle, aim, aim_target(weapon.max_range), grid, swarm)
+		drink(rig.take_health())
 	CueBus.play(StringName(weapon.fire_cue), muzzle, aim)
 	camera.shot(aim, weapon.punch)
 	if feel != null:
 		_recoil = feel.recoil_pixels * weapon.punch
+
+
+func _shoot(weapon: WeaponDef, muzzle: Vector2, shots: ProjectileSim) -> void:
+	for k: int in weapon.pellets:
+		var spread: float = deg_to_rad(_rng.randf_range(-0.5, 0.5) * weapon.spread_degrees)
+		var fired: bool = shots.fire(muzzle, aim.rotated(spread), weapon, weapon.shot_style())
+		if fired and weapon.range_min > 0.0:
+			shots.set_last_range(_rng.randf_range(weapon.range_min, weapon.max_range))
+
+
+## Health a gun or an implant gives back.
+func drink(amount: float) -> void:
+	if amount > 0.0 and not state.is_full_health():
+		state.heal(amount)
+		health_changed.emit(state.health, state.max_health())
 
 
 ## Where the cursor is in the world; with no mouse yet, range ahead along the aim.

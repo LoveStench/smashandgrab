@@ -12,6 +12,7 @@ const FILTERS := {
 	"All": "",
 	"Components": "component",
 	"Weapons": "weapon",
+	"Gear": "gear",
 	"Blueprints": "blueprint",
 	"Quest": "quest_story",
 }
@@ -223,7 +224,7 @@ func _describe(found: PodSlot) -> String:
 		def.rarity,
 		def.kind.replace("_", " "),
 	]
-	head += "\n" + ItemText.flavour_line(def)
+	head += "\n" + ItemText.flavour_line(def) + GearText.hover_line(found, screen.catalog)
 	if sort.is_quest(found):
 		return head + "\nStory item: hand it in on COMMS. It can't be recycled while its quest is open."
 	if def.kind == "quest_story":

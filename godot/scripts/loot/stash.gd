@@ -25,7 +25,7 @@ func is_over_capacity() -> bool:
 ## Stores the given slots as they are (no merging into existing stacks).
 func store(kept: Array[PodSlot]) -> void:
 	for slot: PodSlot in kept:
-		slots.append(PodSlot.make(slot.uid, slot.item_id, slot.count))
+		slots.append(slot.copy())
 
 
 func count_of(item_id: String) -> int:

@@ -1,0 +1,36 @@
+{
+	"id": "bile_gland",
+	"display_name": "Bile gland",
+	"damage": 1,
+	"fire_rate": 1.9,
+	"projectile_speed": 300,
+	"spread_degrees": 0,
+	"max_range": 190,
+	"knockback": 0,
+	"pierce": 0,
+	"shot_radius": 5,
+	"punch": 0.9,
+	"noise": 320,
+	"mode": "lob",
+	"payload": "puddle",
+	"flight_seconds": 0.5,
+	"scatter": 8,
+	"puddle_radius": 23,
+	"puddle_seconds": 3,
+	"puddle_dps": 26,
+	"flesh": true,
+	"colour": "b8c840",
+	"fed": {
+		"puddle_radius": [
+			23,
+			31,
+			39
+		],
+		"puddle_seconds": [
+			3,
+			3.8,
+			4.6
+		]
+	},
+	"fire_cue": "bile_gland_shot"
+}

@@ -1,0 +1,20 @@
+{
+	"id": "plague_darts",
+	"name": "Plague darts",
+	"flavour": "One cough in a crowded room.",
+	"kind": "weapon",
+	"rarity": "uncommon",
+	"stack": 1,
+	"recycle_bits": 25,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "plague_darts",
+	"weapon": "plague_darts",
+	"blueprint": "plague_darts_blueprint",
+	"recipe": {
+		"reagent_vial": 3,
+		"glandular_sac": 1
+	}
+}

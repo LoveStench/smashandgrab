@@ -1,0 +1,20 @@
+{
+	"id": "nailgun",
+	"name": "Nailgun",
+	"flavour": "For hanging pictures. The picture is of a swarmer.",
+	"kind": "weapon",
+	"rarity": "uncommon",
+	"stack": 1,
+	"recycle_bits": 25,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "nailgun",
+	"weapon": "nailgun",
+	"blueprint": "nailgun_blueprint",
+	"recipe": {
+		"scrap_plating": 3,
+		"servo_motor": 2
+	}
+}

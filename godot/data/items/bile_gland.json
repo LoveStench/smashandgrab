@@ -1,0 +1,21 @@
+{
+	"id": "bile_gland",
+	"name": "Bile gland",
+	"flavour": "Still warm. Still producing.",
+	"kind": "weapon",
+	"rarity": "uncommon",
+	"stack": 1,
+	"recycle_bits": 25,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "bile_gland",
+	"weapon": "bile_gland",
+	"blueprint": "bile_gland_blueprint",
+	"recipe": {
+		"tissue_sample": 4,
+		"glandular_sac": 1,
+		"reagent_vial": 1
+	}
+}

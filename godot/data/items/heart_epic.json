@@ -1,0 +1,25 @@
+{
+	"id": "heart_epic",
+	"name": "Perfected spare heart",
+	"flavour": "It is only pretending to be the spare.",
+	"kind": "gear",
+	"rarity": "epic",
+	"stack": 1,
+	"recycle_bits": 80,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "heart_epic",
+	"gear_slot": "implant",
+	"gear_type": "heart",
+	"stat": "heart",
+	"amount": 50,
+	"blueprint": "heart_epic_blueprint",
+	"recipe": {
+		"tissue_sample": 5,
+		"glandular_sac": 3,
+		"neural_cluster": 2,
+		"star_pearl": 1
+	}
+}

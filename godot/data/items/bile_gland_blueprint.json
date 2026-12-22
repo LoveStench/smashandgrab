@@ -1,0 +1,15 @@
+{
+	"id": "bile_gland_blueprint",
+	"name": "Bile gland blueprint",
+	"flavour": "Keep it fed. Keep it away from the carpet.",
+	"kind": "blueprint",
+	"rarity": "prismatic",
+	"stack": 1,
+	"recycle_bits": 20,
+	"uses": [
+		"unlock",
+		"recycle"
+	],
+	"icon": "blueprint",
+	"unlocks": "bile_gland"
+}

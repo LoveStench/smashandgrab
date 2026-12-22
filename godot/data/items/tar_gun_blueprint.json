@@ -1,0 +1,15 @@
+{
+	"id": "tar_gun_blueprint",
+	"name": "Tar gun blueprint",
+	"flavour": "Heat, pour, do not step in it.",
+	"kind": "blueprint",
+	"rarity": "prismatic",
+	"stack": 1,
+	"recycle_bits": 20,
+	"uses": [
+		"unlock",
+		"recycle"
+	],
+	"icon": "blueprint",
+	"unlocks": "tar_gun"
+}

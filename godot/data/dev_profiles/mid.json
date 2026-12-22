@@ -14,5 +14,9 @@
 	},
 	"quests": {
 		"recover_flight_recorder": "active"
-	}
+	},
+	"gear": [
+		"helmet_uncommon",
+		"armour_common"
+	]
 }

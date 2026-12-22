@@ -39,7 +39,7 @@ func _init(haul: RaidHaul, item_catalog: ItemCatalog, pod_def: PodDef, free_in_s
 static func of_stash(stash: Stash, item_catalog: ItemCatalog, pod_def: PodDef) -> PodSort:
 	var sort := PodSort.new(RaidHaul.new(), item_catalog, pod_def, stash.capacity)
 	for kept: PodSlot in stash.slots:
-		sort.slots.append(PodSlot.make(kept.uid, kept.item_id, kept.count))
+		sort.slots.append(kept.copy())
 	return sort
 
 

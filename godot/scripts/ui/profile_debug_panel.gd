@@ -135,6 +135,13 @@ func _build_items() -> void:
 	)
 	_button(
 		row,
+		"ALL GEAR",
+		func() -> void:
+			ProfileDebug.add_kind(_profile, "gear", 1, _catalog)
+			_done("One of every piece of gear in the stash"),
+	)
+	_button(
+		row,
 		"%d OF EACH COMPONENT" % COMPONENTS,
 		func() -> void:
 			ProfileDebug.add_kind(_profile, "component", COMPONENTS, _catalog)

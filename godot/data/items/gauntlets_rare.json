@@ -1,0 +1,24 @@
+{
+	"id": "gauntlets_rare",
+	"name": "Servo fists",
+	"flavour": "They pull the trigger a little before you do.",
+	"kind": "gear",
+	"rarity": "rare",
+	"stack": 1,
+	"recycle_bits": 35,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "gauntlets_rare",
+	"gear_slot": "gauntlets",
+	"gear_type": "gauntlets",
+	"stat": "fire_rate",
+	"amount": 0.07,
+	"blueprint": "gauntlets_rare_blueprint",
+	"recipe": {
+		"scrap_plating": 3,
+		"servo_motor": 3,
+		"gyro_core": 1
+	}
+}

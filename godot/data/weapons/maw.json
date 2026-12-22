@@ -1,0 +1,46 @@
+{
+	"id": "maw",
+	"display_name": "Maw",
+	"damage": 17,
+	"fire_rate": 2.4,
+	"projectile_speed": 600,
+	"spread_degrees": 0,
+	"max_range": 61,
+	"knockback": 70,
+	"pierce": 0,
+	"shot_radius": 0,
+	"punch": 1.6,
+	"noise": 360,
+	"mode": "cone",
+	"arc_degrees": 71,
+	"flesh": true,
+	"colour": "e0485e",
+	"fed": {
+		"fire_rate": [
+			2.4,
+			2.8,
+			3.2
+		],
+		"max_range": [
+			61,
+			74,
+			87
+		],
+		"arc_degrees": [
+			71,
+			91,
+			110
+		],
+		"damage": [
+			17,
+			21,
+			25
+		],
+		"heal_on_hit": [
+			0,
+			0.5,
+			1
+		]
+	},
+	"fire_cue": "maw_shot"
+}

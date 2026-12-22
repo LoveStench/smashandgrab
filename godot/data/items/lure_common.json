@@ -1,0 +1,23 @@
+{
+	"id": "lure_common",
+	"name": "Raw lure organ",
+	"flavour": "Hums. Loose change hums back.",
+	"kind": "gear",
+	"rarity": "common",
+	"stack": 1,
+	"recycle_bits": 10,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "lure_common",
+	"gear_slot": "implant",
+	"gear_type": "lure",
+	"stat": "magnet",
+	"amount": 0.1,
+	"blueprint": "lure_common_blueprint",
+	"recipe": {
+		"tissue_sample": 3,
+		"scrap_plating": 1
+	}
+}

@@ -9,6 +9,7 @@ const SCHEMA := {
 	"bits": { "type": TYPE_INT, "min": 0.0, "max": 1000000.0 },
 	"gun": { "type": TYPE_STRING, "optional": true },
 	"second_gun": { "type": TYPE_STRING, "optional": true },
+	"gear": { "type": TYPE_ARRAY, "optional": true },
 	"items": { "type": TYPE_DICTIONARY },
 	"quests": { "type": TYPE_DICTIONARY },
 	"all_upgrades": { "type": TYPE_BOOL, "optional": true },
@@ -20,6 +21,8 @@ var bits: int = 0
 ## The two loadout guns ("" for none; no first gun means the freebie kit).
 var gun: String = ""
 var second_gun: String = ""
+## Gear worn, in GearRules' order (helmet, armour, gauntlets, boots, implants).
+var gear: Array = []
 ## Item id to amount, and quest id to state.
 var items: Dictionary = { }
 var quests: Dictionary = { }

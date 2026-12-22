@@ -10,6 +10,8 @@ var consumables: Consumables
 var grenades: GrenadeSim
 ## Stims heal this much more (the Doctor's upgrade).
 var heal_scale: float = 1.0
+## Gear: grenades burst this much wider.
+var blast_scale: float = 1.0
 
 
 func _init(kit_def: KitDef, player_def: PlayerDef) -> void:
@@ -35,6 +37,11 @@ func throw_grenade(from: Vector2, target: Vector2, grid: RoomGrid) -> bool:
 		return false
 	consumables.use_grenade()
 	return grenades.throw(from, target, grid)
+
+
+## Pixels a grenade reaches.
+func grenade_radius() -> float:
+	return def.grenade_radius * blast_scale
 
 
 func step(delta: float) -> void:

@@ -1,0 +1,23 @@
+{
+	"id": "grenade_launcher",
+	"display_name": "Bouncing grenade launcher",
+	"damage": 60,
+	"fire_rate": 2.4,
+	"projectile_speed": 270,
+	"spread_degrees": 16,
+	"max_range": 290,
+	"knockback": 0,
+	"pierce": 0,
+	"shot_radius": 5,
+	"punch": 1.8,
+	"noise": 900,
+	"shot_art": "shell",
+	"bounces": 6,
+	"flies_over": true,
+	"blast_radius": 40,
+	"blast_player_damage": 6,
+	"blast_container_damage": 60,
+	"blast_cue": "small_blast",
+	"colour": "7fc241",
+	"fire_cue": "grenade_launcher_shot"
+}

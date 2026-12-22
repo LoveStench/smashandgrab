@@ -1,0 +1,15 @@
+{
+	"id": "nerve_common_blueprint",
+	"name": "Raw static nerve blueprint",
+	"flavour": "Insulate everything. Everything.",
+	"kind": "blueprint",
+	"rarity": "prismatic",
+	"stack": 1,
+	"recycle_bits": 15,
+	"uses": [
+		"unlock",
+		"recycle"
+	],
+	"icon": "blueprint",
+	"unlocks": "nerve_common"
+}

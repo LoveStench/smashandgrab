@@ -1,0 +1,20 @@
+{
+	"id": "sawn_off",
+	"name": "Sawn-off",
+	"flavour": "Half a shotgun, twice the opinion.",
+	"kind": "weapon",
+	"rarity": "common",
+	"stack": 1,
+	"recycle_bits": 15,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "sawn_off",
+	"weapon": "sawn_off",
+	"blueprint": "sawn_off_blueprint",
+	"recipe": {
+		"scrap_plating": 3,
+		"reagent_vial": 1
+	}
+}

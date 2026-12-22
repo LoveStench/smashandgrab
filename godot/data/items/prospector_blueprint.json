@@ -1,0 +1,15 @@
+{
+	"id": "prospector_blueprint",
+	"name": "Prospector blueprint",
+	"flavour": "Pays for itself, the salesman swore.",
+	"kind": "blueprint",
+	"rarity": "prismatic",
+	"stack": 1,
+	"recycle_bits": 20,
+	"uses": [
+		"unlock",
+		"recycle"
+	],
+	"icon": "blueprint",
+	"unlocks": "prospector"
+}

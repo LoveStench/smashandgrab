@@ -14,6 +14,7 @@ const FILTERS := {
 	"All": "",
 	"Components": "component",
 	"Weapons": "weapon",
+	"Gear": "gear",
 	"Blueprints": "blueprint",
 	"Quest": "quest_story",
 }
@@ -315,11 +316,16 @@ func _describe(found: PodSlot, index: int) -> String:
 		def.rarity,
 		def.kind.replace("_", " "),
 	]
+	# Gear's effects take the third line, so its worth goes up here.
+	if def.kind == "gear":
+		head += "  ·  recycles for %d" % def.recycle_bits
 	if index >= 0 and sort.state_at(index) != PodRules.SlotState.OK:
 		head += "  " + _state_text(sort.state_at(index))
-	head += "\n" + ItemText.flavour_line(def)
+	head += "\n" + ItemText.flavour_line(def) + GearText.hover_line(found, sort.catalog)
 	if sort.is_quest(found):
 		return head + "\nStory item: hand it in at the mothership. It always goes home."
+	if def.kind == "gear":
+		return head
 	return head + "\nRecycles for %d each (%d for this slot)" % [
 		def.recycle_bits,
 		sort.value_of(found),

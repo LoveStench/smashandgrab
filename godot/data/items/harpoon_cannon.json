@@ -1,0 +1,21 @@
+{
+	"id": "harpoon_cannon",
+	"name": "Harpoon cannon",
+	"flavour": "Sticks in the big ones. Then it goes off.",
+	"kind": "weapon",
+	"rarity": "rare",
+	"stack": 1,
+	"recycle_bits": 40,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "harpoon_cannon",
+	"weapon": "harpoon_cannon",
+	"blueprint": "harpoon_cannon_blueprint",
+	"recipe": {
+		"scrap_plating": 4,
+		"servo_motor": 2,
+		"volatile_isotope": 1
+	}
+}

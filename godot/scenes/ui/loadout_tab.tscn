@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/loadout_tab.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/ui/gear_panel.gd" id="2_gear"]
 
 [node name="LoadoutTab" type="Control"]
 layout_mode = 3
@@ -15,7 +16,7 @@ script = ExtResource("1_script")
 layout_mode = 0
 offset_right = 370.0
 offset_bottom = 472.0
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 
 [node name="KitHead" type="Label" parent="Left"]
 layout_mode = 2
@@ -42,7 +43,7 @@ toggle_mode = true
 text = "FREEBIE KIT"
 
 [node name="Gap1" type="Control" parent="Left"]
-custom_minimum_size = Vector2(0, 6)
+custom_minimum_size = Vector2(0, 2)
 layout_mode = 2
 
 [node name="FirstHead" type="Label" parent="Left"]
@@ -52,7 +53,7 @@ theme_override_font_sizes/font_size = 12
 text = "WEAPON 1  ·  lost on death"
 
 [node name="First" type="Button" parent="Left"]
-custom_minimum_size = Vector2(0, 56)
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 text = "RIFLE  RARE"
 alignment = 0
@@ -64,7 +65,7 @@ theme_override_font_sizes/font_size = 12
 text = "click to choose"
 
 [node name="Gap2" type="Control" parent="Left"]
-custom_minimum_size = Vector2(0, 6)
+custom_minimum_size = Vector2(0, 2)
 layout_mode = 2
 
 [node name="SecondHead" type="Label" parent="Left"]
@@ -74,7 +75,7 @@ theme_override_font_sizes/font_size = 12
 text = "WEAPON 2  ·  lost on death"
 
 [node name="Second" type="Button" parent="Left"]
-custom_minimum_size = Vector2(0, 56)
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 text = "EMPTY"
 alignment = 0
@@ -84,6 +85,10 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.435, 0.424, 0.4, 1)
 theme_override_font_sizes/font_size = 12
 text = "click to fill it"
+
+[node name="Gear" type="VBoxContainer" parent="Left"]
+layout_mode = 2
+script = ExtResource("2_gear")
 
 [node name="Right" type="VBoxContainer" parent="."]
 layout_mode = 0
@@ -233,9 +238,9 @@ color = Color(0.02, 0.024, 0.035, 0.62)
 
 [node name="Panel" type="PanelContainer" parent="Chooser"]
 layout_mode = 0
-offset_left = 168.0
-offset_top = 80.0
-offset_right = 608.0
+offset_left = 58.0
+offset_top = 30.0
+offset_right = 718.0
 offset_bottom = 200.0
 theme_type_variation = &"ModalPanel"
 
@@ -250,8 +255,13 @@ theme_override_font_sizes/font_size = 18
 text = "CHOOSE YOUR GUN"
 horizontal_alignment = 1
 
-[node name="List" type="VBoxContainer" parent="Chooser/Panel/Box"]
+[node name="Scroll" type="ScrollContainer" parent="Chooser/Panel/Box"]
 layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="List" type="VBoxContainer" parent="Chooser/Panel/Box/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_constants/separation = 6
 
 [node name="Hint" type="Label" parent="Chooser/Panel/Box"]

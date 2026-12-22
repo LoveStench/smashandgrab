@@ -1,0 +1,20 @@
+{
+	"id": "prospector",
+	"name": "Prospector",
+	"flavour": "Brass, polished daily. It finds change in anyone.",
+	"kind": "weapon",
+	"rarity": "common",
+	"stack": 1,
+	"recycle_bits": 15,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "prospector",
+	"weapon": "prospector",
+	"blueprint": "prospector_blueprint",
+	"recipe": {
+		"scrap_plating": 3,
+		"servo_motor": 1
+	}
+}

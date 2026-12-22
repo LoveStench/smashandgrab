@@ -1,0 +1,15 @@
+{
+	"id": "armour_rare_blueprint",
+	"name": "Hull plate blueprint",
+	"flavour": "Where to put the plates, and where not to.",
+	"kind": "blueprint",
+	"rarity": "prismatic",
+	"stack": 1,
+	"recycle_bits": 15,
+	"uses": [
+		"unlock",
+		"recycle"
+	],
+	"icon": "blueprint",
+	"unlocks": "armour_rare"
+}

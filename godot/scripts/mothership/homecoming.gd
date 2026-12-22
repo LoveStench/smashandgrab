@@ -11,6 +11,8 @@ static func gun_line(kit: RunKit, profile: Profile, catalog: ItemCatalog) -> Str
 		return ""
 	var gun: String = gun_names(kit, catalog)
 	if not kit.freebie:
+		if Wardrobe.worn_count(kit.gear) > 0:
+			return "%s and your gear return to your loadout" % gun
 		var verb: String = "returns" if kit.taken().size() == 1 else "return"
 		return "%s %s to your loadout" % [gun, verb]
 	var places: PackedStringArray = ResultRules.freebie_destinations(profile, kit.taken().size())

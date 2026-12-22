@@ -5,13 +5,19 @@ extends Control
 ## second may stay empty) and the quartermaster: +/- per supply with prices and the
 ## total, paid at launch. With the freebie kit the quartermaster is locked
 ## and shows the kit. Equipping swaps guns with the stash and autosaves.
-## LAUNCH goes to the LAUNCH tab (D3). Rules: Loadout, Quartermaster, Armory.
+## The gear worn sits under the guns (Draft 53, GearPanel) and uses the same
+## chooser. LAUNCH goes to the LAUNCH tab (D3). Rules: Loadout, Quartermaster, Armory,
+## Wardrobe.
 
 const SUPPLIES: Array[Quartermaster.Supply] = [
 	Quartermaster.Supply.STIM,
 	Quartermaster.Supply.GRENADE,
 ]
 const MESSAGE_SECONDS := 2.4
+const NO_PLACE := -1
+## The chooser scrolls past this height.
+const LIST_HEIGHT := 288.0
+const ROW_HEIGHT := 46.0
 
 var screen: MothershipScreen
 ## The guns listed in the open chooser: the one in this slot, the other
@@ -20,12 +26,15 @@ var choices: Array[PodSlot] = []
 var choice_focus: int = 0
 ## The weapon slot the chooser fills.
 var choosing: int = 0
+## The gear place the chooser fills, or NO_PLACE while it lists guns.
+var choosing_place: int = NO_PLACE
 var _message_left: float = 0.0
 
 @onready var _your_gear: Button = $Left/Kit/YourGear
 @onready var _freebie: Button = $Left/Kit/Freebie
 @onready var _guns: Array[Button] = [$Left/First, $Left/Second]
 @onready var _notes: Array[Label] = [$Left/FirstNote, $Left/SecondNote]
+@onready var gear_panel: GearPanel = $Left/Gear
 @onready var _qm_head: Label = $Right/Head
 @onready var _rows: Array[Control] = [$Right/Box/Rows/Stims, $Right/Box/Rows/Grenades]
 @onready var _total: Label = $Right/Box/Rows/Total/Cost
@@ -33,7 +42,9 @@ var _message_left: float = 0.0
 @onready var _message: Label = $Right/Message
 @onready var _chooser: Control = $Chooser
 @onready var _chooser_title: Label = $Chooser/Panel/Box/Title
-@onready var _chooser_list: VBoxContainer = $Chooser/Panel/Box/List
+@onready var _chooser_scroll: ScrollContainer = $Chooser/Panel/Box/Scroll
+@onready var _chooser_hint: Label = $Chooser/Panel/Box/Hint
+@onready var _chooser_list: VBoxContainer = $Chooser/Panel/Box/Scroll/List
 
 
 func setup(owner_screen: MothershipScreen) -> void:
@@ -47,6 +58,8 @@ func setup(owner_screen: MothershipScreen) -> void:
 	for k: int in SUPPLIES.size():
 		_rows[k].get_node("Minus").pressed.connect(sell.bind(SUPPLIES[k]))
 		_rows[k].get_node("Plus").pressed.connect(buy.bind(SUPPLIES[k]))
+	gear_panel.setup(screen)
+	gear_panel.place_pressed.connect(open_gear_chooser)
 	for button: Node in find_children("*", "Button", true, false):
 		(button as Button).focus_mode = Control.FOCUS_NONE
 	_chooser.visible = false
@@ -115,10 +128,34 @@ func open_chooser(slot: int = 0) -> void:
 		screen.play(&"kit_deny")
 		return
 	choosing = slot
+	choosing_place = NO_PLACE
+	_show_chooser("The gun you swap out goes back to the stash.")
+
+
+## Opens the gear list for worn `place` (GearRules).
+func open_gear_chooser(place: int) -> void:
+	if place >= gear_panel.open_places():
+		screen.play(&"kit_deny")
+		return
+	choices = Wardrobe.choices(screen.profile, place, screen.catalog)
+	if screen.profile.gear[place] != null:
+		choices.push_front(screen.profile.gear[place])
+		choices.append(null)
+	if choices.is_empty():
+		say("No %s in the stash: find or craft one" % GearRules.slot_of(place))
+		screen.play(&"kit_deny")
+		return
+	choosing_place = place
+	_show_chooser("What you take off goes back to the stash. No two implants of one kind.")
+
+
+func _show_chooser(hint: String) -> void:
 	choice_focus = 0
 	screen.play(&"ui_select")
+	_chooser_hint.text = hint + " Up/Down and Enter pick, Esc goes back."
 	_chooser.visible = true
 	_fill_chooser()
+	_chooser_scroll.scroll_vertical = 0
 
 
 func _choices_for(slot: int) -> Array[PodSlot]:
@@ -146,6 +183,9 @@ func choose(index: int) -> void:
 		return
 	var picked: PodSlot = choices[index]
 	_chooser.visible = false
+	if choosing_place != NO_PLACE:
+		_choose_gear(picked)
+		return
 	if picked == null:
 		_leave_empty()
 		return
@@ -158,6 +198,25 @@ func choose(index: int) -> void:
 	screen.loadout.set_freebie(false)
 	screen.play(&"equip")
 	say("%s equipped as weapon %d" % [screen.item_name(picked.item_id), choosing + 1])
+	screen.changed(true)
+
+
+## Wears `picked`, or takes off what is worn there for null.
+func _choose_gear(picked: PodSlot) -> void:
+	var profile: Profile = screen.profile
+	if picked != null and picked == profile.gear[choosing_place]:
+		screen.play(&"ui_select")
+		return
+	if picked == null and not Wardrobe.take_off(profile, choosing_place):
+		say("The stash is full")
+		screen.play(&"kit_deny")
+		return
+	if picked != null and not Wardrobe.wear(profile, choosing_place, picked.uid, screen.catalog):
+		screen.play(&"kit_deny")
+		return
+	screen.play(&"equip")
+	if picked != null:
+		say("%s put on" % screen.item_name(picked.item_id))
 	screen.changed(true)
 
 
@@ -202,6 +261,7 @@ func refresh() -> void:
 	_freebie.set_pressed_no_signal(freebie)
 	for slot: int in _guns.size():
 		_refresh_gun(slot, freebie)
+	gear_panel.refresh()
 	_refresh_quartermaster(freebie)
 
 
@@ -213,19 +273,22 @@ func _refresh_gun(slot: int, freebie: bool) -> void:
 	if freebie and slot < issued.size():
 		var gun: String = screen.item_name(issued[slot])
 		button.text = "%s  freebie" % gun
-		_set_edge(button, MothershipScreen.MUTE)
+		button.icon = GunLooks.picture(screen.catalog.item(issued[slot]))
+		set_edge(button, MothershipScreen.MUTE)
 		_notes[slot].text = "If you extract you keep the %s" % gun
 		return
 	if freebie or own == null:
 		button.text = "EMPTY"
-		_set_edge(button, MothershipScreen.MUTE)
+		button.icon = null
+		set_edge(button, MothershipScreen.MUTE)
 		_notes[slot].text = (
 			"The freebie kit has one weapon" if freebie else _spare_text(spare, "fill it")
 		)
 		return
 	var def: ItemDef = screen.catalog.item(own.item_id)
+	button.icon = GunLooks.picture(def)
 	button.text = "%s  %s" % [screen.item_name(own.item_id), def.rarity.to_upper()]
-	_set_edge(button, screen.rarity_color(own.item_id))
+	set_edge(button, screen.rarity_color(own.item_id))
 	_notes[slot].text = _spare_text(spare, "choose")
 
 
@@ -267,7 +330,7 @@ func _refresh_quartermaster(freebie: bool) -> void:
 	)
 
 
-func _set_edge(button: Button, color: Color) -> void:
+static func set_edge(button: Button, color: Color) -> void:
 	for state: String in ["normal", "hover", "pressed", "hover_pressed"]:
 		var box := (button.get_theme_stylebox(state, "Button") as StyleBoxFlat).duplicate() as StyleBoxFlat
 		box.border_color = color
@@ -287,11 +350,18 @@ func _fill_chooser() -> void:
 	for child: Node in _chooser_list.get_children():
 		child.queue_free()
 	_chooser_title.text = "CHOOSE WEAPON %d" % (choosing + 1)
+	if choosing_place != NO_PLACE:
+		_chooser_title.text = "CHOOSE %s" % GearRules.place_name(choosing_place)
+	_chooser_scroll.custom_minimum_size.y = minf(choices.size() * ROW_HEIGHT, LIST_HEIGHT)
 	for k: int in choices.size():
 		var row := Button.new()
 		row.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		row.focus_mode = Control.FOCUS_NONE
+		row.custom_minimum_size.y = ROW_HEIGHT - 6.0
 		row.text = ("> " if k == choice_focus else "") + _choice_text(choices[k])
+		if choices[k] != null:
+			row.icon = GunLooks.picture(screen.catalog.item(choices[k].item_id))
+			row.add_theme_color_override("font_color", screen.rarity_color(choices[k].item_id))
 		row.pressed.connect(choose.bind(k))
 		_chooser_list.add_child(row)
 
@@ -299,6 +369,8 @@ func _fill_chooser() -> void:
 func _choice_text(gun: PodSlot) -> String:
 	if gun == null:
 		return "LEAVE EMPTY"
+	if choosing_place != NO_PLACE:
+		return _gear_text(gun)
 	var where: String = "in stash"
 	var at: int = screen.profile.guns.find(gun)
 	if at == choosing:
@@ -309,6 +381,21 @@ func _choice_text(gun: PodSlot) -> String:
 	return "%s  %s  ·  %s" % [screen.item_name(gun.item_id), rarity, where]
 
 
+func _gear_text(piece: PodSlot) -> String:
+	return "%s  %s%s\n%s" % [
+		screen.item_name(piece.item_id),
+		screen.catalog.item(piece.item_id).rarity.to_upper(),
+		"  ·  worn" if piece == screen.profile.gear[choosing_place] else "",
+		GearText.plain(piece, screen.catalog),
+	]
+
+
+## Keeps the picked row in view.
+func _follow_focus() -> void:
+	_fill_chooser()
+	_chooser_scroll.scroll_vertical = int((choice_focus - 2) * ROW_HEIGHT)
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_visible_in_tree() or not _chooser.visible:
 		return
@@ -316,10 +403,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		close_chooser()
 	elif event.is_action_pressed("ui_up"):
 		choice_focus = maxi(choice_focus - 1, 0)
-		_fill_chooser()
+		_follow_focus()
 	elif event.is_action_pressed("ui_down"):
 		choice_focus = mini(choice_focus + 1, choices.size() - 1)
-		_fill_chooser()
+		_follow_focus()
 	elif event.is_action_pressed("ui_accept"):
 		choose(choice_focus)
 	else:

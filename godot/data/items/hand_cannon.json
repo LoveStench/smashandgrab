@@ -1,0 +1,21 @@
+{
+	"id": "hand_cannon",
+	"name": "Hand cannon",
+	"flavour": "One shot, one large hole, one sore wrist.",
+	"kind": "weapon",
+	"rarity": "uncommon",
+	"stack": 1,
+	"recycle_bits": 25,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "hand_cannon",
+	"weapon": "hand_cannon",
+	"blueprint": "hand_cannon_blueprint",
+	"recipe": {
+		"scrap_plating": 4,
+		"servo_motor": 1,
+		"reagent_vial": 1
+	}
+}

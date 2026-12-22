@@ -1,0 +1,15 @@
+{
+	"id": "brood_sac_blueprint",
+	"name": "Brood sac blueprint",
+	"flavour": "Husbandry notes. Mostly apologies.",
+	"kind": "blueprint",
+	"rarity": "prismatic",
+	"stack": 1,
+	"recycle_bits": 20,
+	"uses": [
+		"unlock",
+		"recycle"
+	],
+	"icon": "blueprint",
+	"unlocks": "brood_sac"
+}

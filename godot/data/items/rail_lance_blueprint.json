@@ -1,0 +1,15 @@
+{
+	"id": "rail_lance_blueprint",
+	"name": "Rail lance blueprint",
+	"flavour": "A magnet, a rod and a very long corridor.",
+	"kind": "blueprint",
+	"rarity": "prismatic",
+	"stack": 1,
+	"recycle_bits": 20,
+	"uses": [
+		"unlock",
+		"recycle"
+	],
+	"icon": "blueprint",
+	"unlocks": "rail_lance"
+}

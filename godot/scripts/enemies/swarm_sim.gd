@@ -100,6 +100,8 @@ var smash_damage := PackedFloat32Array()
 ## Takes a cell, true if it holds an intact container (the raid sets it;
 ## unset, nothing is smashed).
 var smashable: Callable
+## Burning, plague, slow and nails (player guns, Draft 53).
+var status: SwarmStatus
 
 var _chain_at := PackedVector2Array()
 var _chain_due := PackedFloat32Array()
@@ -163,6 +165,7 @@ func _init(def: EnemyDef, max_enemies: int, area: Vector2) -> void:
 	_attack_timer.resize(capacity)
 	_recoil.resize(capacity)
 	_crowd.resize(capacity)
+	status = SwarmStatus.new(capacity)
 	buckets = SpatialHash.new(area, BUCKET_SIZE)
 
 
@@ -241,6 +244,7 @@ func spawn(at: Vector2, type: int = 0, is_awake: bool = true) -> int:
 	_attack_timer[i] = 0.0
 	_recoil[i] = 0.0
 	_crowd[i] = 0
+	status.reset(i)
 	count += 1
 	return i
 
@@ -290,6 +294,17 @@ func damage(i: int, amount: float, direction: Vector2 = Vector2.ZERO) -> bool:
 	return health[i] <= 0.0
 
 
+## Damage over time (burning, plague, puddles): like `damage`, but it lands every
+## tick, so it leaves the hit flash alone or the creature would strobe.
+func wear_down(i: int, amount: float) -> bool:
+	if i < 0 or i >= count:
+		return false
+	var flashing: float = flash[i]
+	var killed: bool = damage(i, amount)
+	flash[i] = flashing
+	return killed
+
+
 func knock(i: int, impulse: Vector2) -> void:
 	if i >= 0 and i < count:
 		_knock[i] += impulse * (1.0 - def_of(i).knockback_resist)
@@ -315,6 +330,8 @@ func step(
 	var flyer_field: FlowField = air_field if air_field != null else field
 	for i: int in count:
 		if _anchored[i] == 1:
+			continue
+		if status.on[i] == 1 and status.nailed[i] != SwarmStatus.NONE:
 			continue
 		if awake[i] == 0:
 			if positions[i].distance_squared_to(player_pos) > agro_sq:
@@ -342,6 +359,7 @@ func step(
 		dealt += _attack_one(i, def, dt, pos.distance_squared_to(player_pos) <= reach * reach, grid)
 	_remove_dead()
 	reindex()
+	status.spread(self)
 	_release_grid()
 	return dealt
 
@@ -455,6 +473,8 @@ func _move_one(
 	var push: Vector2 = _separation(i, pos) if (i + _tick) % SEPARATION_EVERY == 0 else Vector2.ZERO
 	var heading: Vector2 = Vector2.ZERO
 	var speed: float = def.move_speed / (1.0 + _crowd[i] * CROWD_DAMPING)
+	if status.on[i] == 1:
+		speed *= status.speed_scale(i)
 	var recoiling: bool = _recoil[i] > 0.0
 	if recoiling:
 		_recoil[i] -= delta
@@ -613,6 +633,7 @@ func _remove_dead() -> void:
 			i += 1
 			continue
 		deaths.append(positions[i])
+		status.on_death(i, positions[i])
 		death_directions.append(_hit_dir[i])
 		death_types.append(types[i])
 		death_sources.append(_hit_by[i])
@@ -649,4 +670,5 @@ func _swap_remove(i: int) -> void:
 	_attack_timer[i] = _attack_timer[last]
 	_recoil[i] = _recoil[last]
 	_crowd[i] = _crowd[last]
+	status.swap(i, last)
 	count -= 1

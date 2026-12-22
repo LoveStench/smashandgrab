@@ -18,11 +18,13 @@ static func launch(profile: Profile, loadout: Loadout, mothership: MothershipDef
 	var kit: RunKit = _freebie_kit(mothership) if loadout.freebie else _own_kit(profile, cart)
 	if not loadout.freebie:
 		profile.guns = [null, null]
+		profile.gear = Profile.bare()
 	kit.buff_bits = loadout.start_buffs.cost()
 	profile.bit_pool.bits -= kit.paid + kit.buff_bits
 	profile.run_in_progress = true
 	profile.run_guns = kit.taken()
 	profile.run_freebie = kit.freebie
+	profile.run_gear = Wardrobe.worn_count(kit.gear)
 	profile.runs += 1
 	return kit
 
@@ -41,6 +43,7 @@ static func _freebie_kit(mothership: MothershipDef) -> RunKit:
 static func _own_kit(profile: Profile, cart: Quartermaster) -> RunKit:
 	var kit := RunKit.new()
 	kit.guns = profile.guns.duplicate()
+	kit.gear = profile.gear.duplicate()
 	for slot: int in kit.guns.size():
 		if kit.guns[slot] != null:
 			kit.weapon_ids[slot] = kit.guns[slot].item_id

@@ -25,6 +25,8 @@ const EFFECTS := {
 	"freebie_grenades": "grenades",
 	"freebie_stims": "stims",
 	"freebie_shotgun": "on",
+	"flesh_blueprints": "on",
+	"implant_slots": "sockets",
 }
 const TIERS := 5
 const SCHEMA := {

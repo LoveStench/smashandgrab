@@ -6,13 +6,14 @@ extends RefCounted
 ## everything else is take-home loot sorted on the pod screen.
 
 const RUN_POWER_KINDS: Array[String] = ["bits", "stim", "grenade"]
-const TAKE_HOME_KINDS: Array[String] = ["component", "weapon", "blueprint", "quest_story"]
+const TAKE_HOME_KINDS: Array[String] = ["component", "weapon", "gear", "blueprint", "quest_story"]
 const KINDS: Array[String] = [
 	"bits",
 	"stim",
 	"grenade",
 	"component",
 	"weapon",
+	"gear",
 	"blueprint",
 	"quest_story",
 ]
@@ -21,6 +22,7 @@ const FLAVOUR_MAX := 64
 const FAMILIES: Array[String] = ["mechanical", "chemical", "organic", "precious"]
 ## What the game uses an item for; every item names at least one.
 const USES: Array[String] = ["craft", "quest", "unlock", "recycle", "consume", "equip"]
+const GEAR_SLOTS: Array[String] = ["helmet", "armour", "gauntlets", "boots", "implant"]
 const SCHEMA := {
 	"id": { "type": TYPE_STRING },
 	"name": { "type": TYPE_STRING },
@@ -37,6 +39,10 @@ const SCHEMA := {
 	"blueprint": { "type": TYPE_STRING, "optional": true },
 	"recipe": { "type": TYPE_DICTIONARY, "optional": true },
 	"unlocks": { "type": TYPE_STRING, "optional": true },
+	"gear_slot": { "type": TYPE_STRING, "values": GEAR_SLOTS, "optional": true },
+	"gear_type": { "type": TYPE_STRING, "optional": true },
+	"stat": { "type": TYPE_STRING, "optional": true },
+	"amount": { "type": TYPE_FLOAT, "min": 0.0, "max": 1000.0, "optional": true },
 }
 
 var id: String = ""
@@ -63,6 +69,12 @@ var blueprint: String = ""
 var recipe: Dictionary = { }
 ## Blueprints: the item id they let the player craft.
 var unlocks: String = ""
+## Gear: where it is worn, which kind it is (no two implants of one kind), and
+## its own always-on effect (GearRules.STATS).
+var gear_slot: String = ""
+var gear_type: String = ""
+var stat: String = ""
+var amount: float = 0.0
 
 
 static func from_dict(data: Dictionary) -> ItemDef:
@@ -81,9 +93,14 @@ func is_run_power() -> bool:
 	return RUN_POWER_KINDS.has(kind)
 
 
-## A gun that is only ever found, never crafted.
+## A gun or gear that is only ever found, never crafted.
 func is_found_only() -> bool:
-	return kind == "weapon" and blueprint.is_empty() and recipe.is_empty()
+	return is_craftable_kind() and blueprint.is_empty() and recipe.is_empty()
+
+
+## Something the bench can make (a gun or gear).
+func is_craftable_kind() -> bool:
+	return kind == "weapon" or kind == "gear"
 
 
 func recyclable() -> bool:
@@ -118,11 +135,15 @@ static func _check_kind_fields(
 ) -> void:
 	if kind_name == "component" and not data.has("family"):
 		problems.append("a component needs a 'family'")
-	if kind_name == "weapon":
-		if not data.has("weapon"):
-			problems.append("a weapon needs 'weapon'")
+	if kind_name == "weapon" and not data.has("weapon"):
+		problems.append("a weapon needs 'weapon'")
+	if kind_name == "gear":
+		_check_gear_fields(data, problems)
+	if kind_name == "weapon" or kind_name == "gear":
 		if data.has("blueprint") != data.has("recipe"):
-			problems.append("a weapon needs both 'blueprint' and 'recipe', or neither (found only)")
+			problems.append(
+				"a %s needs both 'blueprint' and 'recipe', or neither (found only)" % kind_name
+			)
 		for component: Variant in (data.get("recipe", { }) as Dictionary):
 			var amount: Variant = data["recipe"][component]
 			if (
@@ -139,3 +160,13 @@ static func _check_kind_fields(
 			problems.append("a story quest item cannot be recycled")
 		if not (data.get("uses", []) as Array).has("quest"):
 			problems.append("a story quest item needs the use 'quest'")
+
+
+static func _check_gear_fields(data: Dictionary, problems: PackedStringArray) -> void:
+	for field: String in ["gear_slot", "gear_type", "stat", "amount"]:
+		if not data.has(field):
+			problems.append("gear needs '%s'" % field)
+	if not GearRules.STATS.has(data.get("stat", "")):
+		problems.append("gear stat '%s' is not one of the gear stats" % data.get("stat", ""))
+	if Rarity.index(str(data.get("rarity", ""))) >= GearRules.TIERS:
+		problems.append("there is no prismatic gear")

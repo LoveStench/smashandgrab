@@ -4,9 +4,13 @@ extends VBoxContainer
 ## craft what the learned ones make, at the full recipe each time. Shut until
 ## the bench is bought.
 
+## What the CRAFT list can be narrowed to.
+const FILTERS: Array[String] = ["ALL", "GUNS", "GEAR", "READY"]
+
 signal said(news: String)
 
 var screen: MothershipScreen
+var filter: String = "ALL"
 
 
 func show_bench(owner_screen: MothershipScreen) -> void:
@@ -27,14 +31,51 @@ func show_bench(owner_screen: MothershipScreen) -> void:
 		var line: HBoxContainer = _row(id)
 		ScreenParts.button(line, "LEARN", learn.bind(id)).custom_minimum_size = Vector2(80, 28)
 	ScreenParts.label(self, "CRAFT", MothershipScreen.MUTE)
-	var craftable: Array[ItemDef] = BenchRules.craftable(screen.profile, screen.catalog)
+	var craftable: Array[ItemDef] = _shown(BenchRules.craftable(screen.profile, screen.catalog))
+	_add_filters()
 	if craftable.is_empty():
-		ScreenParts.label(self, "Nothing learned yet", MothershipScreen.FAINT)
+		var why: String = "Nothing learned yet" if filter == "ALL" else "Nothing here"
+		ScreenParts.label(self, why, MothershipScreen.FAINT)
 	for item: ItemDef in craftable:
 		var line: HBoxContainer = _row(item.id, item.recipe)
 		var make: Button = ScreenParts.button(line, "CRAFT", craft.bind(item.id))
 		make.custom_minimum_size = Vector2(80, 28)
 		make.disabled = not BenchRules.can_craft(screen.profile, item)
+
+
+func set_filter(to: String) -> void:
+	filter = to
+	screen.play(&"ui_select")
+	show_bench(screen)
+
+
+func _add_filters() -> void:
+	var line: HBoxContainer = ScreenParts.row(self, 4)
+	for choice: String in FILTERS:
+		var button: Button = ScreenParts.button(line, choice, set_filter.bind(choice))
+		button.toggle_mode = true
+		button.set_pressed_no_signal(choice == filter)
+		button.add_theme_font_size_override("font_size", 12)
+
+
+## The craftables the filter lets through, best rarity first.
+func _shown(all: Array[ItemDef]) -> Array[ItemDef]:
+	var found: Array[ItemDef] = all.filter(
+		func(item: ItemDef) -> bool:
+			match filter:
+				"GUNS":
+					return item.kind == "weapon"
+				"GEAR":
+					return item.kind == "gear"
+				"READY":
+					return BenchRules.can_craft(screen.profile, item)
+			return true,
+	)
+	found.sort_custom(
+		func(a: ItemDef, b: ItemDef) -> bool:
+			return a.name < b.name if a.tier == b.tier else a.tier > b.tier,
+	)
+	return found
 
 
 func learn(blueprint_id: String) -> void:
@@ -59,11 +100,19 @@ func craft(item_id: String) -> void:
 
 func _row(item_id: String, recipe: Dictionary = { }) -> HBoxContainer:
 	var line: HBoxContainer = ScreenParts.row(self)
+	_add_picture(line, screen.catalog.item(item_id))
 	var words := VBoxContainer.new()
 	words.add_theme_constant_override("separation", 0)
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(words)
 	ScreenParts.label(words, screen.item_name(item_id), screen.rarity_color(item_id), 13)
+	var item: ItemDef = screen.catalog.item(item_id)
+	if item.kind == "gear":
+		var effect: String = GearRules.stat_text(item.stat, item.amount) + "  ·  %d random buffs" % screen \
+				.catalog \
+				.gear \
+				.buff_count
+		ScreenParts.label(words, effect, MothershipScreen.MUTE)
 	if not recipe.is_empty():
 		var cost := HFlowContainer.new()
 		cost.add_theme_constant_override("h_separation", 12)
@@ -71,3 +120,15 @@ func _row(item_id: String, recipe: Dictionary = { }) -> HBoxContainer:
 		words.add_child(cost)
 		UpgradePanel.parts_labels(cost, recipe, screen)
 	return line
+
+
+## What the item (or what its blueprint makes) looks like.
+func _add_picture(line: HBoxContainer, item: ItemDef) -> void:
+	var made: ItemDef = screen.catalog.item(item.unlocks) if item.kind == "blueprint" else item
+	var picture := TextureRect.new()
+	picture.texture = GunLooks.picture(made)
+	picture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	picture.custom_minimum_size = Vector2(GunLooks.SIZE.x, 32)
+	line.add_child(picture)

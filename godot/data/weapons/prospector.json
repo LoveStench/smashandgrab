@@ -1,0 +1,16 @@
+{
+	"id": "prospector",
+	"display_name": "Prospector",
+	"damage": 11,
+	"fire_rate": 5.5,
+	"projectile_speed": 600,
+	"spread_degrees": 5,
+	"max_range": 330,
+	"knockback": 60,
+	"pierce": 0,
+	"shot_radius": 3,
+	"punch": 1.1,
+	"noise": 480,
+	"bonus_bits": 1,
+	"fire_cue": "prospector_shot"
+}

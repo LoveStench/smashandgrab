@@ -1,0 +1,22 @@
+{
+	"id": "heartstring",
+	"name": "Heartstring",
+	"flavour": "Ties itself to something big and drinks.",
+	"kind": "weapon",
+	"rarity": "epic",
+	"stack": 1,
+	"recycle_bits": 90,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "heartstring",
+	"weapon": "heartstring",
+	"blueprint": "heartstring_blueprint",
+	"recipe": {
+		"tissue_sample": 6,
+		"glandular_sac": 3,
+		"neural_cluster": 2,
+		"reliquary_shard": 1
+	}
+}

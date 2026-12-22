@@ -1,0 +1,41 @@
+{
+	"id": "spine_thrower",
+	"display_name": "Spine thrower",
+	"damage": 10,
+	"fire_rate": 12,
+	"projectile_speed": 520,
+	"spread_degrees": 19,
+	"max_range": 330,
+	"knockback": 35,
+	"pierce": 0,
+	"shot_radius": 2,
+	"punch": 0.6,
+	"noise": 420,
+	"shot_art": "needle",
+	"flesh": true,
+	"splinter_damage": 6,
+	"colour": "e8dcc0",
+	"fed": {
+		"fire_rate": [
+			12,
+			15,
+			18
+		],
+		"spread_degrees": [
+			19,
+			22,
+			25
+		],
+		"splinters": [
+			0,
+			1,
+			2
+		],
+		"pellets": [
+			1,
+			1,
+			2
+		]
+	},
+	"fire_cue": "spine_thrower_shot"
+}

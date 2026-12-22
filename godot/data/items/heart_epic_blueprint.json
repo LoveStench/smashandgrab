@@ -1,0 +1,15 @@
+{
+	"id": "heart_epic_blueprint",
+	"name": "Perfected spare heart blueprint",
+	"flavour": "How to build a second chance.",
+	"kind": "blueprint",
+	"rarity": "prismatic",
+	"stack": 1,
+	"recycle_bits": 15,
+	"uses": [
+		"unlock",
+		"recycle"
+	],
+	"icon": "blueprint",
+	"unlocks": "heart_epic"
+}

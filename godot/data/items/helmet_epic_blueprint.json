@@ -1,0 +1,15 @@
+{
+	"id": "helmet_epic_blueprint",
+	"name": "Warden helm blueprint",
+	"flavour": "Cut, seal, breathe out. In that order.",
+	"kind": "blueprint",
+	"rarity": "prismatic",
+	"stack": 1,
+	"recycle_bits": 15,
+	"uses": [
+		"unlock",
+		"recycle"
+	],
+	"icon": "blueprint",
+	"unlocks": "helmet_epic"
+}
