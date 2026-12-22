@@ -1,0 +1,9 @@
+{
+	"id": "tractor_coil",
+	"slot": "utility",
+	"fits": "metal",
+	"text": "A kill pulls nearby loot over to you",
+	"set": {
+		"pull_reach": 70
+	}
+}

@@ -12,5 +12,6 @@
 	"punch": 1.1,
 	"noise": 480,
 	"bonus_bits": 1,
-	"fire_cue": "prospector_shot"
+	"fire_cue": "prospector_shot",
+	"one_handed": true
 }

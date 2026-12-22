@@ -1,0 +1,15 @@
+{
+	"id": "barbed_tongue_blueprint",
+	"name": "Barbed tongue blueprint",
+	"flavour": "The ink is saliva. It is still wet.",
+	"kind": "blueprint",
+	"rarity": "rare",
+	"stack": 1,
+	"recycle_bits": 15,
+	"uses": [
+		"unlock",
+		"recycle"
+	],
+	"icon": "blueprint",
+	"unlocks": "barbed_tongue"
+}

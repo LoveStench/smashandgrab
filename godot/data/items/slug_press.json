@@ -1,0 +1,20 @@
+{
+	"id": "slug_press",
+	"name": "Slug press",
+	"flavour": "All the pellets, one address.",
+	"kind": "mod",
+	"rarity": "rare",
+	"stack": 1,
+	"recycle_bits": 35,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "slug_press",
+	"blueprint": "slug_press_blueprint",
+	"recipe": {
+		"scrap_plating": 4,
+		"servo_motor": 2,
+		"gyro_core": 1
+	}
+}

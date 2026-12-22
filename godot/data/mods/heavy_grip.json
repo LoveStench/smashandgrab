@@ -1,0 +1,12 @@
+{
+	"id": "heavy_grip",
+	"slot": "utility",
+	"fits": "metal",
+	"text": "20% more knockback",
+	"needs": [
+		"knockback"
+	],
+	"scale": {
+		"knockback": 1.2
+	}
+}

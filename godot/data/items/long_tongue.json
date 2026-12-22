@@ -1,0 +1,19 @@
+{
+	"id": "long_tongue",
+	"name": "Long tongue",
+	"flavour": "It found the back of the locker by itself.",
+	"kind": "mod",
+	"rarity": "common",
+	"stack": 1,
+	"recycle_bits": 10,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "long_tongue",
+	"blueprint": "long_tongue_blueprint",
+	"recipe": {
+		"tissue_sample": 3,
+		"reagent_vial": 1
+	}
+}

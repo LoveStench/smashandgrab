@@ -1,0 +1,21 @@
+{
+	"id": "cluster_warhead",
+	"name": "Cluster warhead",
+	"flavour": "The bang has children.",
+	"kind": "mod",
+	"rarity": "epic",
+	"stack": 1,
+	"recycle_bits": 80,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "cluster_warhead",
+	"blueprint": "cluster_warhead_blueprint",
+	"recipe": {
+		"scrap_plating": 4,
+		"catalyst_ampoule": 2,
+		"volatile_isotope": 2,
+		"reliquary_shard": 1
+	}
+}

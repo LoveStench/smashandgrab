@@ -1,0 +1,21 @@
+{
+	"id": "second_stomach",
+	"name": "Second stomach",
+	"flavour": "The first one was only for starters.",
+	"kind": "mod",
+	"rarity": "epic",
+	"stack": 1,
+	"recycle_bits": 80,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "second_stomach",
+	"blueprint": "second_stomach_blueprint",
+	"recipe": {
+		"tissue_sample": 5,
+		"glandular_sac": 3,
+		"neural_cluster": 2,
+		"star_pearl": 1
+	}
+}

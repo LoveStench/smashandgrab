@@ -1,0 +1,15 @@
+{
+	"id": "motherlode_blueprint",
+	"name": "Motherlode blueprint",
+	"flavour": "X marks nearly everything.",
+	"kind": "blueprint",
+	"rarity": "rare",
+	"stack": 1,
+	"recycle_bits": 15,
+	"uses": [
+		"unlock",
+		"recycle"
+	],
+	"icon": "blueprint",
+	"unlocks": "motherlode"
+}

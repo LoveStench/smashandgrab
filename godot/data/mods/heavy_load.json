@@ -1,0 +1,10 @@
+{
+	"id": "heavy_load",
+	"slot": "feed",
+	"fits": "metal",
+	"text": "15% more damage, fires 7% slower",
+	"scale": {
+		"damage": 1.15,
+		"rate": 0.93
+	}
+}

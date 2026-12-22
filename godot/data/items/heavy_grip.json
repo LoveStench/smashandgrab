@@ -1,0 +1,19 @@
+{
+	"id": "heavy_grip",
+	"name": "Heavy grip",
+	"flavour": "For people who lean into things.",
+	"kind": "mod",
+	"rarity": "common",
+	"stack": 1,
+	"recycle_bits": 10,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "heavy_grip",
+	"blueprint": "heavy_grip_blueprint",
+	"recipe": {
+		"scrap_plating": 3,
+		"reagent_vial": 1
+	}
+}

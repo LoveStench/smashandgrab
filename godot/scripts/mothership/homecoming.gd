@@ -13,7 +13,8 @@ static func gun_line(kit: RunKit, profile: Profile, catalog: ItemCatalog) -> Str
 	if not kit.freebie:
 		if Wardrobe.worn_count(kit.gear) > 0:
 			return "%s and your gear return to your loadout" % gun
-		var verb: String = "returns" if kit.taken().size() == 1 else "return"
+		var many: bool = kit.taken().size() > 1 or kit.pairs.has(true)
+		var verb: String = "return" if many else "returns"
 		return "%s %s to your loadout" % [gun, verb]
 	var places: PackedStringArray = ResultRules.freebie_destinations(profile, kit.taken().size())
 	var wheres := PackedStringArray()
@@ -28,12 +29,16 @@ static func gun_line(kit: RunKit, profile: Profile, catalog: ItemCatalog) -> Str
 	]
 
 
-## "RIFLE and SMG": the guns a kit took in.
+## "RIFLE and SMG x2": the guns a kit took in.
 static func gun_names(kit: RunKit, catalog: ItemCatalog) -> String:
 	var names := PackedStringArray()
-	for id: String in kit.taken():
+	for slot: int in kit.weapon_ids.size():
+		var id: String = kit.weapon_ids[slot]
+		if id.is_empty():
+			continue
 		var item: ItemDef = catalog.item(id)
-		names.append((item.name if item != null else id).to_upper())
+		var pair: String = " x2" if kit.pairs[slot] else ""
+		names.append((item.name if item != null else id).to_upper() + pair)
 	return " and ".join(names)
 
 

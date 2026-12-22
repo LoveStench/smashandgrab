@@ -1,0 +1,9 @@
+{
+	"id": "long_barrel",
+	"slot": "muzzle",
+	"fits": "metal",
+	"text": "12% more range",
+	"scale": {
+		"range": 1.12
+	}
+}

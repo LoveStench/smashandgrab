@@ -19,6 +19,8 @@ extends RefCounted
 const QUERY_SLACK := 4.0
 ## How far a homing shot looks for a creature.
 const HOMING_REACH := 170.0
+## Splinters thrown in one step at most.
+const MAX_SPLINTERS := 24
 
 var count: int = 0
 var capacity: int = 0
@@ -50,7 +52,14 @@ var blast_sources := PackedByteArray()
 var guns: Array[String] = [""]
 ## The gun behind each number in `guns` (null for 0).
 var gun_defs: Array[WeaponDef] = [null]
-## The cue of each entry in `blasts`, and its colour.
+## What told each apart when it was numbered (WeaponDef.source).
+var _keys: Array[String] = [""]
+## Rockets that split when they burst this step, and where (GunRig scatters
+## their bomblets).
+var cluster_at := PackedVector2Array()
+var cluster_guns: Array[WeaponDef] = []
+## The gun, the cue and the colour of each entry in `blasts`.
+var blast_guns: Array[WeaponDef] = []
 var blast_cues := PackedStringArray()
 var blast_colours := PackedColorArray()
 ## Bolts stuck in a big creature this step: its id, where on it, which way the
@@ -59,6 +68,7 @@ var stuck_ids := PackedInt32Array()
 var stuck_at := PackedVector2Array()
 var stuck_along := PackedVector2Array()
 var stuck_sources := PackedByteArray()
+var stuck_guns: Array[WeaponDef] = []
 var _source := PackedByteArray()
 var _defs: Array[WeaponDef] = []
 var _bounces := PackedInt32Array()
@@ -66,6 +76,7 @@ var _blast := PackedFloat32Array() ## Blast radius; 0 for an ordinary shot.
 var _blast_player := PackedFloat32Array()
 var _blast_container := PackedFloat32Array()
 var _candidates := PackedInt32Array()
+var _splintered: int = 0
 ## Raid buff (Stage 6): every player shot deals this much more damage.
 var damage_scale: float = 1.0
 
@@ -112,13 +123,15 @@ func fire(origin: Vector2, direction: Vector2, def: WeaponDef, style: int) -> bo
 	return true
 
 
-## The number kills by `def` go down to.
+## The number kills by `def` go down to. Two copies of a gun with different mods
+## have a number each.
 func source_of(def: WeaponDef) -> int:
-	var gun: String = def.kill_id()
-	var at: int = guns.find(gun)
+	var key: String = def.source()
+	var at: int = _keys.find(key)
 	if at < 0:
-		at = guns.size()
-		guns.append(gun)
+		at = _keys.size()
+		_keys.append(key)
+		guns.append(def.kill_id())
 		gun_defs.append(def)
 	return at
 
@@ -142,6 +155,7 @@ func burst(at: Vector2, def: WeaponDef, radius: float, damage: float) -> void:
 	blast_player_damage.append(def.blast_player_damage)
 	blast_container_damage.append(def.blast_container_damage)
 	blast_sources.append(source_of(def))
+	blast_guns.append(def)
 	blast_cues.append(def.blast_cue)
 	blast_colours.append(def.tint())
 
@@ -163,15 +177,20 @@ func clear_hits() -> void:
 	blast_player_damage.clear()
 	blast_container_damage.clear()
 	blast_sources.clear()
+	blast_guns.clear()
 	blast_cues.clear()
 	blast_colours.clear()
 	stuck_ids.clear()
 	stuck_at.clear()
 	stuck_along.clear()
 	stuck_sources.clear()
+	stuck_guns.clear()
+	cluster_at.clear()
+	cluster_guns.clear()
 
 
 func step(delta: float, grid: RoomGrid, swarm: SwarmSim) -> void:
+	_splintered = 0
 	var i: int = 0
 	while i < count:
 		if _advance(i, delta, grid, swarm):
@@ -265,8 +284,10 @@ func _strike(i: int, def: WeaponDef, swarm: SwarmSim) -> bool:
 	if def.pin_seconds > 0.0 and not big:
 		swarm.wake_alone(target)
 		swarm.status.nail(target, velocities[i], def, _damage[i], _source[i])
+		swarm.status.afflict(target, def, _source[i])
 		enemy_hits.append(positions[i])
-		return false
+		_pierce[i] -= 1
+		return _pierce[i] >= 0
 	_hit(i, target, swarm)
 	if def.stick_seconds > 0.0 and big:
 		_stick(i, target, swarm)
@@ -299,6 +320,7 @@ func _stick(i: int, target: int, swarm: SwarmSim) -> void:
 	stuck_at.append(positions[i] - swarm.positions[target])
 	stuck_along.append(velocities[i].normalized())
 	stuck_sources.append(_source[i])
+	stuck_guns.append(_defs[i])
 
 
 func _explode(i: int, at: Vector2) -> void:
@@ -308,8 +330,12 @@ func _explode(i: int, at: Vector2) -> void:
 	blast_player_damage.append(_blast_player[i])
 	blast_container_damage.append(_blast_container[i])
 	blast_sources.append(_source[i])
+	blast_guns.append(_defs[i])
 	blast_cues.append(_defs[i].blast_cue)
 	blast_colours.append(_defs[i].tint())
+	if _defs[i].bomblets > 0:
+		cluster_at.append(at)
+		cluster_guns.append(_defs[i])
 
 
 func _hit(i: int, target: int, swarm: SwarmSim) -> void:
@@ -323,8 +349,12 @@ func _hit(i: int, target: int, swarm: SwarmSim) -> void:
 		_splinter(i, along)
 
 
-## Throws small shots off a hit, ghosting past the creature that took it.
+## Throws small shots off a hit, ghosting past the creature that took it. Only
+## so many a step, so a crowd under a fast gun costs no more than this.
 func _splinter(i: int, along: Vector2) -> void:
+	if _splintered >= MAX_SPLINTERS:
+		return
+	_splintered += _defs[i].splinters
 	var small: WeaponDef = _defs[i].splinter()
 	for k: int in _defs[i].splinters:
 		var side: float = lerpf(-0.7, 0.7, (k + 0.5) / _defs[i].splinters)

@@ -47,6 +47,7 @@ static func _own_kit(profile: Profile, cart: Quartermaster) -> RunKit:
 	for slot: int in kit.guns.size():
 		if kit.guns[slot] != null:
 			kit.weapon_ids[slot] = kit.guns[slot].item_id
+			kit.pairs[slot] = kit.guns[slot].off_hand != null
 	kit.stims = cart.stims
 	kit.grenades = cart.grenades
 	kit.stims_bought = cart.stims

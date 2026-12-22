@@ -165,6 +165,8 @@ var profiler := SectionProfiler.new()
 var projectiles: ProjectileSim
 ## What the new guns do besides plain shots (Draft 53).
 var rig: GunRig
+## What the guns' mods pay for kills.
+var mod_kills := ModKills.new()
 ## The gear worn this raid (Draft 53).
 var gear: RaidGear
 var shots: EnemyShotSim
@@ -559,14 +561,24 @@ func _apply_run_kit() -> void:
 		return
 	_apply_upgrades(run_kit.upgrades)
 	for slot: int in Armament.SLOTS:
-		var id: String = run_kit.weapon_ids[slot]
-		player.armament.set_weapon(slot, GameData.weapon(id) if not id.is_empty() else null)
+		_arm(slot)
 	player.armament.reset()
 	player.refresh_status()
 	consumables.stims = 0
 	consumables.grenades = 0
 	consumables.add_stims(run_kit.stims)
 	consumables.add_grenades(run_kit.grenades)
+
+
+## Slot `slot`'s gun and its pair, each with its own mods worked in.
+func _arm(slot: int) -> void:
+	var own: PodSlot = run_kit.guns[slot]
+	if own != null:
+		var off: WeaponDef = ModRules.built(own.off_hand, loot.catalog)
+		player.armament.set_weapon(slot, ModRules.built(own, loot.catalog), off)
+		return
+	var id: String = run_kit.weapon_ids[slot]
+	player.armament.set_weapon(slot, GameData.weapon(id) if not id.is_empty() else null)
 
 
 ## Permanent upgrades (Draft 51), put on the raid's running values and never
@@ -903,11 +915,12 @@ func _on_tuned(_source: String, _field: String, _value: float) -> void:
 		weapon.refresh()
 
 
-## The weapon def in use if it is carried, so F3 edits reach it.
+## The weapon def in use if it is carried with no mods, so F3 edits reach it (a
+## modded copy's numbers must never be written back to the gun's file).
 func _carried_or_fresh(id: String) -> WeaponDef:
 	for slot: int in Armament.SLOTS:
 		var weapon: WeaponDef = player.armament.weapon_in(slot)
-		if weapon != null and weapon.id == id:
+		if weapon != null and weapon.id == id and weapon.source_key.is_empty():
 			return weapon
 	return GameData.weapon(id)
 
@@ -1111,6 +1124,9 @@ func _emit_combat_cues() -> void:
 		buff_pickups.on_kill(def, at)
 		_pay_for_kill(def, at, swarm.death_sources[k])
 		_count_kill(def, swarm.death_sources[k])
+	if mod_kills.pull_reach > 0.0:
+		loot.ground.pull_near(mod_kills.pull_at, mod_kills.pull_reach)
+		mod_kills.pull_reach = 0.0
 	projectiles.clear_hits()
 	swarm.deaths.clear()
 	swarm.death_directions.clear()
@@ -1124,8 +1140,14 @@ func _pay_for_kill(def: EnemyDef, at: Vector2, source: int) -> void:
 	var gun: WeaponDef = rig.on_kill(source, def)
 	if gun == null:
 		return
-	if gun.bonus_bits > 0:
-		loot.drop_bits(gun.bonus_bits, at)
+	player.armament.on_kill(gun)
+	mod_kills.on_kill(gun, at)
+	player.drink(mod_kills.health)
+	var bits: int = gun.bonus_bits + mod_kills.bits
+	if bits > 0:
+		loot.drop_bits(bits, at)
+	if mod_kills.jackpot:
+		CueBus.play(&"motherlode", at)
 	run.threat.add(gun.bonus_threat)
 
 
@@ -1222,6 +1244,7 @@ func _rocket_blasts() -> void:
 			projectiles.blast_player_damage[k],
 			player.position,
 			player.state.def.radius,
+			projectiles.blast_guns[k],
 		)
 		_hurt(hurt, "rocket")
 		containers.damage_circle(at, radius, projectiles.blast_container_damage[k])

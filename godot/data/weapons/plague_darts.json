@@ -17,5 +17,6 @@
 	"plague_jumps": 2,
 	"plague_reach": 85,
 	"colour": "a6e05e",
-	"fire_cue": "plague_darts_shot"
+	"fire_cue": "plague_darts_shot",
+	"one_handed": true
 }

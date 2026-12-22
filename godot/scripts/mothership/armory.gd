@@ -5,7 +5,9 @@ extends RefCounted
 ## Each is one change to the profile: a gun from the stash leaves it and the
 ## gun it replaces takes the freed stash slot, so it always fits; a gun from
 ## the other slot changes places. The first slot is never left empty while the
-## second holds a gun. The caller autosaves right after (S1).
+## second holds a gun. A pair (Draft 58) moves between the slots as one, but its
+## two guns go to the stash apart, so there must be room for both. The caller
+## autosaves right after (S1).
 
 
 ## The stash's guns (items of kind "weapon"), in stash order.
@@ -23,7 +25,7 @@ static func is_gun(item_id: String, catalog: ItemCatalog) -> bool:
 
 
 ## Equips the gun with `uid` (in the stash or the other slot) in `slot`.
-## False, and no change, if it is neither.
+## False, and no change, if it is neither, or a pair would not fit in the stash.
 static func equip(profile: Profile, slot: int, uid: int, catalog: ItemCatalog) -> bool:
 	var other: PodSlot = profile.guns[1 - slot]
 	if other != null and other.uid == uid:
@@ -35,8 +37,11 @@ static func equip(profile: Profile, slot: int, uid: int, catalog: ItemCatalog) -
 	if index < 0 or not is_gun(profile.stash.slots[index].item_id, catalog):
 		return false
 	var chosen: PodSlot = profile.stash.slots[index]
-	if profile.guns[slot] != null:
-		profile.stash.slots[index] = profile.guns[slot]
+	var old: PodSlot = profile.guns[slot]
+	if old != null and old.off_hand != null and not ModRules.unpair(profile, old):
+		return false
+	if old != null:
+		profile.stash.slots[index] = old
 	else:
 		profile.stash.slots.remove_at(index)
 	profile.guns[slot] = chosen
@@ -47,8 +52,10 @@ static func equip(profile: Profile, slot: int, uid: int, catalog: ItemCatalog) -
 ## Puts the gun in `slot` back in the stash. False, and no change, if the slot
 ## is empty or the stash is full.
 static func unequip(profile: Profile, slot: int) -> bool:
-	if profile.guns[slot] == null or profile.stash.free_slots() <= 0:
+	var gun: PodSlot = profile.guns[slot]
+	if gun == null or profile.stash.free_slots() < (1 if gun.off_hand == null else 2):
 		return false
+	ModRules.unpair(profile, gun)
 	var back: Array[PodSlot] = [profile.guns[slot]]
 	profile.stash.store(back)
 	profile.guns[slot] = null

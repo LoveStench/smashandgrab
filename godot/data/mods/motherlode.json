@@ -1,0 +1,10 @@
+{
+	"id": "motherlode",
+	"slot": "signature",
+	"fits": "prospector",
+	"text": "Every tenth kill bursts into bits",
+	"set": {
+		"jackpot_every": 10,
+		"jackpot_bits": 12
+	}
+}

@@ -3,7 +3,8 @@ extends RefCounted
 ## Mines and turrets left on the floor (Draft 53), scene-free. A mine arms,
 ## then bursts under the first creature to come close. A turret shoots the
 ## nearest creature it can see until its time is up, then bursts. `max_out` of
-## a gun's own can be out; one more sets off the oldest.
+## a gun's own can be out; one more sets off the oldest. With a Daisy chain mod
+## (Draft 58) a mine lights the ones near it, and they burst a tick later.
 
 const ARM_SECONDS := 0.4
 ## A turret looks for a target this often.
@@ -18,6 +19,7 @@ var facings := PackedFloat32Array()
 ## Turret shots fired this step, for their cue (the caller clears it).
 var fired_at := PackedVector2Array()
 
+var _lit := PackedByteArray() ## 1 for a mine set off by its neighbour.
 var _targets := PackedVector2Array()
 var _looks := PackedFloat32Array()
 var _cooldowns := PackedFloat32Array()
@@ -50,6 +52,7 @@ func add(at: Vector2, gun: WeaponDef, shots: ProjectileSim) -> void:
 	guns.append(gun)
 	ages.append(0.0)
 	facings.append(0.0)
+	_lit.append(0)
 	_targets.append(NO_TARGET)
 	_looks.append(0.0)
 	_cooldowns.append(ARM_SECONDS)
@@ -60,6 +63,8 @@ func step(delta: float, swarm: SwarmSim, grid: RoomGrid, shots: ProjectileSim) -
 		ages[k] += delta
 		if is_turret(k):
 			_step_turret(k, delta, swarm, grid, shots)
+		elif _lit[k] == 1:
+			_go_off(k, shots)
 		elif ages[k] >= ARM_SECONDS and _nearest(k, guns[k].trigger_radius, swarm, grid) >= 0:
 			_go_off(k, shots)
 
@@ -116,6 +121,10 @@ func _nearest(k: int, reach: float, swarm: SwarmSim, grid: RoomGrid) -> int:
 
 func _go_off(k: int, shots: ProjectileSim) -> void:
 	shots.burst(positions[k], guns[k], guns[k].bomblet_radius, guns[k].bomblet_damage)
+	for other: int in count():
+		if other != k and not is_turret(other):
+			if positions[other].distance_to(positions[k]) <= guns[k].daisy_reach:
+				_lit[other] = 1
 	_remove(k)
 
 
@@ -124,6 +133,7 @@ func _remove(k: int) -> void:
 	guns.remove_at(k)
 	ages.remove_at(k)
 	facings.remove_at(k)
+	_lit.remove_at(k)
 	_targets.remove_at(k)
 	_looks.remove_at(k)
 	_cooldowns.remove_at(k)

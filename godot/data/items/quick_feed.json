@@ -1,0 +1,19 @@
+{
+	"id": "quick_feed",
+	"name": "Quick feed",
+	"flavour": "Oiled with something. Best not to ask.",
+	"kind": "mod",
+	"rarity": "common",
+	"stack": 1,
+	"recycle_bits": 10,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "quick_feed",
+	"blueprint": "quick_feed_blueprint",
+	"recipe": {
+		"scrap_plating": 2,
+		"servo_motor": 1
+	}
+}

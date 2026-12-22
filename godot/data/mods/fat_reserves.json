@@ -1,0 +1,9 @@
+{
+	"id": "fat_reserves",
+	"slot": "feed",
+	"fits": "flesh",
+	"text": "Goes hungry 35% slower",
+	"set": {
+		"hunger_scale": 0.65
+	}
+}

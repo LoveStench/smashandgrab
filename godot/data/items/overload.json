@@ -1,0 +1,20 @@
+{
+	"id": "overload",
+	"name": "Overload",
+	"flavour": "Someone has to be the fuse.",
+	"kind": "mod",
+	"rarity": "rare",
+	"stack": 1,
+	"recycle_bits": 35,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "overload",
+	"blueprint": "overload_blueprint",
+	"recipe": {
+		"servo_motor": 2,
+		"catalyst_ampoule": 2,
+		"volatile_isotope": 1
+	}
+}

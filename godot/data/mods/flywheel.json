@@ -1,0 +1,10 @@
+{
+	"id": "flywheel",
+	"slot": "signature",
+	"fits": "minigun",
+	"text": "Stays spun up for 4 seconds and slows you less",
+	"set": {
+		"spin_keep": 4.0,
+		"move_scale": 0.6
+	}
+}

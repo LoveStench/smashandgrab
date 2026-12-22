@@ -1,0 +1,21 @@
+{
+	"id": "daisy_chain",
+	"name": "Daisy chain",
+	"flavour": "They have been talking to each other.",
+	"kind": "mod",
+	"rarity": "rare",
+	"stack": 1,
+	"recycle_bits": 35,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "daisy_chain",
+	"blueprint": "daisy_chain_blueprint",
+	"recipe": {
+		"scrap_plating": 3,
+		"servo_motor": 1,
+		"catalyst_ampoule": 1,
+		"gold_filament": 1
+	}
+}

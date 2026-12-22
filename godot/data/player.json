@@ -13,5 +13,6 @@
 	"grenade_cap": 5,
 	"starting_stims": 2,
 	"starting_grenades": 2,
-	"wheel_still_seconds": 0.2
+	"wheel_still_seconds": 0.2,
+	"pair_rate": 1.28
 }

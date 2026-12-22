@@ -42,6 +42,15 @@ static func wall_along(grid: RoomGrid, from: Vector2, aim: Vector2, reach: float
 	return from + aim * reach
 
 
+## Which way a beam that met a wall at `at` goes on: turned back on each axis
+## that is blocked.
+static func turned_back(grid: RoomGrid, at: Vector2, aim: Vector2) -> Vector2:
+	var back: Vector2 = at - aim * LINE_STEP
+	var side: bool = grid.is_solid_at(Vector2(at.x, back.y))
+	var level: bool = grid.is_solid_at(Vector2(back.x, at.y))
+	return Vector2(-aim.x if side or not level else aim.x, -aim.y if level or not side else aim.y)
+
+
 ## Everything touching the line from `from` to `to`, nearest first, up to and
 ## including the first creature that stops shots (a brute). Returns the hits;
 ## `stopped` gets the point it ended at if one did.

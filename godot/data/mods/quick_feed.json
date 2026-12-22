@@ -1,0 +1,9 @@
+{
+	"id": "quick_feed",
+	"slot": "feed",
+	"fits": "metal",
+	"text": "Fires 7% faster",
+	"scale": {
+		"rate": 1.07
+	}
+}

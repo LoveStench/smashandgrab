@@ -44,7 +44,8 @@ func has_all(wanted: Dictionary) -> bool:
 	return true
 
 
-## Takes `amount` of an item out, smallest stacks first (so slots free up).
+## Takes `amount` of an item out, smallest stacks first (so slots free up), and
+## guns with no mods on them before ones with.
 ## False, and no change, if there is not enough.
 func take(item_id: String, amount: int) -> bool:
 	if amount <= 0 or count_of(item_id) < amount:
@@ -55,6 +56,8 @@ func take(item_id: String, amount: int) -> bool:
 	)
 	held.sort_custom(
 		func(a: PodSlot, b: PodSlot) -> bool:
+			if a.count == b.count:
+				return a.fitted().size() < b.fitted().size()
 			return a.count < b.count,
 	)
 	var left: int = amount

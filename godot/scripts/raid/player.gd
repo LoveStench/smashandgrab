@@ -15,7 +15,10 @@ signal meleed(origin: Vector2, facing: Vector2)
 const MUZZLE_OFFSET := 14.0
 const HURT_FLASH_TIME := 0.12
 const HURT_TINT := Color(2.5, 1.2, 1.2)
+## How far to each side the two guns of a pair fire from.
+const PAIR_OFFSET := 5.0
 const RECOIL_RETURN := 25.0 ## Recoil eases back at this rate per second.
+const KICK := Color("ff8a1e")
 const GUARD_BLINK_MSEC := 50
 const GUARD_BLINK_ALPHA := 0.35
 
@@ -50,6 +53,7 @@ func setup(def: PlayerDef, spawn_at: Vector2, rng_seed: int) -> void:
 		GameData.weapon(def.primary_weapon),
 		GameData.weapon(def.secondary_weapon) if not def.secondary_weapon.is_empty() else null,
 	)
+	armament.pair_rate = def.pair_rate
 	melee = MeleeAttack.new(GameData.melee(def.melee))
 	_rng.seed = rng_seed
 	respawn(spawn_at)
@@ -79,7 +83,7 @@ func physics_tick(delta: float, grid: RoomGrid, swarm: SwarmSim, shots: Projecti
 	if state.is_dead():
 		return
 	_update_aim()
-	_move(delta, grid)
+	_move(delta, grid, swarm)
 	if kit != null:
 		_use_kit(grid)
 	_pick_weapon()
@@ -152,17 +156,30 @@ func _update_aim() -> void:
 		aim = to_mouse.normalized()
 
 
-func _move(delta: float, grid: RoomGrid) -> void:
+func _move(delta: float, grid: RoomGrid, swarm: SwarmSim) -> void:
 	var input: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	if Input.is_action_just_pressed("dash"):
 		if state.try_dash(input if input != Vector2.ZERO else aim):
 			CueBus.play(&"dash", position, state.dash_direction)
+			_kick_back(swarm)
 	position = GridMover.move_player(
 		grid,
 		position,
 		state.velocity(input) * delta,
 		state.def.radius,
 	)
+
+
+## The Kickback mod: a dash shoves what is near the player away.
+func _kick_back(swarm: SwarmSim) -> void:
+	var reach: float = 0.0
+	for gun: WeaponDef in armament.in_hands():
+		reach = maxf(reach, gun.dash_shove)
+	if reach <= 0.0 or rig == null:
+		return
+	Blasts.shove(swarm, position, reach)
+	rig.fx.ring(position, reach, KICK)
+	CueBus.play(&"kickback", position)
 
 
 ## 1 and 2: the weapon in that slot; an empty slot denies.
@@ -186,7 +203,12 @@ func _turn_wheel(delta: float) -> void:
 ## Winds up, charges and feeds the gun in hand, whether or not it fires.
 func _hold_gun(delta: float, firing: bool) -> void:
 	if rig != null:
-		armament.stage = rig.fed.stage()
+		var least: int = 1
+		rig.hunger = 1.0
+		for gun: WeaponDef in armament.in_hands():
+			least = maxi(least, gun.fed_floor)
+			rig.hunger = minf(rig.hunger, gun.hunger_scale)
+		armament.stage = maxi(rig.fed.stage(), least)
 	armament.hold(delta, firing)
 	state.gun_scale = armament.move_scale(firing)
 	if armament.just_started:
@@ -200,6 +222,10 @@ func _fire(shots: ProjectileSim, grid: RoomGrid, swarm: SwarmSim) -> void:
 	if weapon == null:
 		return
 	var muzzle: Vector2 = position + aim * MUZZLE_OFFSET
+	if armament.off_hand_in(armament.active) != null:
+		muzzle += aim.orthogonal() * PAIR_OFFSET * (1.0 if armament.last_hand == 0 else -1.0)
+	if weapon != armament.last_fired:
+		CueBus.play(&"crit_shot", muzzle)
 	if weapon.mode == "shots":
 		_shoot(weapon, muzzle, shots)
 	elif rig != null:
@@ -270,5 +296,6 @@ func _emit_weapon() -> void:
 	var names := PackedStringArray()
 	for slot: int in Armament.SLOTS:
 		var weapon: WeaponDef = armament.weapon_in(slot)
-		names.append(weapon.display_name if weapon != null else "")
+		var pair: String = " x2" if armament.off_hand_in(slot) != null else ""
+		names.append(weapon.display_name + pair if weapon != null else "")
 	weapon_changed.emit(names, armament.active)

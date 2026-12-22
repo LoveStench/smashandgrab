@@ -1,0 +1,19 @@
+{
+	"id": "long_barrel",
+	"name": "Long barrel",
+	"flavour": "More barrel. The argument starts sooner.",
+	"kind": "mod",
+	"rarity": "common",
+	"stack": 1,
+	"recycle_bits": 10,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "long_barrel",
+	"blueprint": "long_barrel_blueprint",
+	"recipe": {
+		"scrap_plating": 3,
+		"servo_motor": 1
+	}
+}

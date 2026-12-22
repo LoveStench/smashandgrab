@@ -1,0 +1,11 @@
+{
+	"id": "bloodrush",
+	"slot": "feed",
+	"fits": "metal",
+	"text": "Kills speed up your firing, up to 24% for 2 seconds",
+	"set": {
+		"rush_bonus": 0.03,
+		"rush_max": 0.24,
+		"rush_seconds": 2.0
+	}
+}

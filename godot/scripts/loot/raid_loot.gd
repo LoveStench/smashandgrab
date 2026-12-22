@@ -106,12 +106,20 @@ func exclude_learned(blueprint_ids: PackedStringArray) -> void:
 		roller.excluded[id] = true
 
 
-## Flesh gun blueprints stay out of the loot until the Doctor's upgrade.
+## Flesh gun and flesh mod blueprints stay out of the loot until the Doctor's upgrade.
 func exclude_flesh(is_flesh: Callable) -> void:
 	for id: String in catalog.items:
 		var gun: ItemDef = catalog.item(catalog.items[id].unlocks)
 		if gun != null and gun.kind == "weapon" and is_flesh.call(gun.weapon):
 			roller.excluded[id] = true
+		elif gun != null and gun.kind == "mod" and _for_flesh(catalog.mod(gun.id), is_flesh):
+			roller.excluded[id] = true
+
+
+static func _for_flesh(mod: ModDef, is_flesh: Callable) -> bool:
+	if mod == null or mod.fits == ModDef.METAL:
+		return false
+	return mod.fits == ModDef.FLESH or is_flesh.call(mod.fits)
 
 
 ## A quest that asks for a blueprint brings the known ones back into the loot,

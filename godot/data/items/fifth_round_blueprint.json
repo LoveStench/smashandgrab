@@ -1,0 +1,15 @@
+{
+	"id": "fifth_round_blueprint",
+	"name": "Fifth round blueprint",
+	"flavour": "Rounds one to four are labelled \"manners\".",
+	"kind": "blueprint",
+	"rarity": "rare",
+	"stack": 1,
+	"recycle_bits": 15,
+	"uses": [
+		"unlock",
+		"recycle"
+	],
+	"icon": "blueprint",
+	"unlocks": "fifth_round"
+}

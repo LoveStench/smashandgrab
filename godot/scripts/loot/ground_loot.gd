@@ -221,6 +221,19 @@ func _scan_magnet(player_pos: Vector2, magnet_sq: float) -> void:
 		j += MAGNET_STAGGER
 
 
+## Sets everything resting within `reach` of `at` flying to the player, however
+## far off they are (the Tractor coil mod).
+func pull_near(at: Vector2, reach: float) -> void:
+	for j: int in range(moving, count):
+		if refused.has(item_ids[j]) or positions[j].distance_squared_to(at) > reach * reach:
+			continue
+		_swap(j, moving)
+		pulled[moving] = 1
+		_velocities[moving] = Vector2.ZERO
+		moving += 1
+	grains.pull_near(at, reach)
+
+
 ## Moves a bounced-out piece into the resting region, then merges it into a
 ## resting match nearby if there is one.
 func _come_to_rest(i: int) -> void:

@@ -1,0 +1,16 @@
+{
+	"id": "wide_bore",
+	"slot": "muzzle",
+	"fits": "metal",
+	"text": "Bigger shots, blasts and beams",
+	"modes": [
+		"shots",
+		"cone",
+		"line",
+		"lob"
+	],
+	"scale": {
+		"shot_size": 1.5,
+		"size": 1.18
+	}
+}

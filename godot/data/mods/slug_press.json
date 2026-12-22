@@ -1,0 +1,16 @@
+{
+	"id": "slug_press",
+	"slot": "signature",
+	"fits": "shotgun",
+	"text": "Fires one huge slug that goes through everything",
+	"set": {
+		"pellets": 1,
+		"damage": 80,
+		"spread_degrees": 2,
+		"shot_radius": 12,
+		"max_range": 460,
+		"knockback": 300,
+		"shot_art": "slug",
+		"rehit_seconds": 0.05
+	}
+}

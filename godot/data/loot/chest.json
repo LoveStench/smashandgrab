@@ -20,11 +20,12 @@
 		"prismatic": 1.5
 	},
 	"types": {
-		"bits": 38,
-		"component": 24,
+		"bits": 33.2,
+		"component": 20.8,
 		"supply": 10,
 		"weapon": 10,
 		"gear": 8,
+		"mod": 8,
 		"implant": 5,
 		"blueprint": 5
 	},
@@ -73,6 +74,14 @@
 		},
 		{
 			"group": "gear_blueprints",
+			"weight": 2
+		},
+		{
+			"group": "mods",
+			"weight": 6
+		},
+		{
+			"group": "mod_blueprints",
 			"weight": 2
 		}
 	]

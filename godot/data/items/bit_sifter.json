@@ -1,0 +1,20 @@
+{
+	"id": "bit_sifter",
+	"name": "Bit sifter",
+	"flavour": "Pans the gore for change.",
+	"kind": "mod",
+	"rarity": "uncommon",
+	"stack": 1,
+	"recycle_bits": 20,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "bit_sifter",
+	"blueprint": "bit_sifter_blueprint",
+	"recipe": {
+		"scrap_plating": 2,
+		"servo_motor": 1,
+		"catalyst_ampoule": 1
+	}
+}

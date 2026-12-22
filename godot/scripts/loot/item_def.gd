@@ -6,7 +6,14 @@ extends RefCounted
 ## everything else is take-home loot sorted on the pod screen.
 
 const RUN_POWER_KINDS: Array[String] = ["bits", "stim", "grenade"]
-const TAKE_HOME_KINDS: Array[String] = ["component", "weapon", "gear", "blueprint", "quest_story"]
+const TAKE_HOME_KINDS: Array[String] = [
+	"component",
+	"weapon",
+	"gear",
+	"mod",
+	"blueprint",
+	"quest_story",
+]
 const KINDS: Array[String] = [
 	"bits",
 	"stim",
@@ -14,6 +21,7 @@ const KINDS: Array[String] = [
 	"component",
 	"weapon",
 	"gear",
+	"mod",
 	"blueprint",
 	"quest_story",
 ]
@@ -93,14 +101,15 @@ func is_run_power() -> bool:
 	return RUN_POWER_KINDS.has(kind)
 
 
-## A gun or gear that is only ever found, never crafted.
+## A gun, gear or mod that is only ever found, never crafted.
 func is_found_only() -> bool:
 	return is_craftable_kind() and blueprint.is_empty() and recipe.is_empty()
 
 
-## Something the bench can make (a gun or gear).
+## Something the bench can make (a gun, gear or a mod, whose data/mods file
+## has the item's own id).
 func is_craftable_kind() -> bool:
-	return kind == "weapon" or kind == "gear"
+	return kind == "weapon" or kind == "gear" or kind == "mod"
 
 
 func recyclable() -> bool:
@@ -139,7 +148,7 @@ static func _check_kind_fields(
 		problems.append("a weapon needs 'weapon'")
 	if kind_name == "gear":
 		_check_gear_fields(data, problems)
-	if kind_name == "weapon" or kind_name == "gear":
+	if kind_name == "weapon" or kind_name == "gear" or kind_name == "mod":
 		if data.has("blueprint") != data.has("recipe"):
 			problems.append(
 				"a %s needs both 'blueprint' and 'recipe', or neither (found only)" % kind_name

@@ -1,0 +1,15 @@
+{
+	"id": "bank_shot_blueprint",
+	"name": "Bank shot blueprint",
+	"flavour": "Covered in angles and one apology.",
+	"kind": "blueprint",
+	"rarity": "epic",
+	"stack": 1,
+	"recycle_bits": 15,
+	"uses": [
+		"unlock",
+		"recycle"
+	],
+	"icon": "blueprint",
+	"unlocks": "bank_shot"
+}

@@ -1,0 +1,15 @@
+{
+	"id": "kickback_blueprint",
+	"name": "Kickback blueprint",
+	"flavour": "A bomb with the bomb part crossed out.",
+	"kind": "blueprint",
+	"rarity": "epic",
+	"stack": 1,
+	"recycle_bits": 15,
+	"uses": [
+		"unlock",
+		"recycle"
+	],
+	"icon": "blueprint",
+	"unlocks": "kickback"
+}

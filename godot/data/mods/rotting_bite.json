@@ -1,0 +1,15 @@
+{
+	"id": "rotting_bite",
+	"slot": "muzzle",
+	"fits": "flesh",
+	"text": "Hits leave a plague that spreads",
+	"without": [
+		"plague_seconds"
+	],
+	"set": {
+		"plague_dps": 5,
+		"plague_seconds": 4,
+		"plague_jumps": 1,
+		"plague_reach": 70
+	}
+}

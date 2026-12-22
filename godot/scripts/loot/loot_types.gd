@@ -7,7 +7,16 @@ extends RefCounted
 const BITS := "bits"
 const BLUEPRINT := "blueprint"
 const COMPONENT := "component"
-const NAMES: Array[String] = [BITS, COMPONENT, "supply", "weapon", "gear", "implant", BLUEPRINT]
+const NAMES: Array[String] = [
+	BITS,
+	COMPONENT,
+	"supply",
+	"weapon",
+	"gear",
+	"mod",
+	"implant",
+	BLUEPRINT,
+]
 
 ## Type -> per rarity tier, the indices of the table's entries.
 var entries: Dictionary[String, Array] = { }

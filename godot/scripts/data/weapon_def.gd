@@ -97,6 +97,23 @@ const SCHEMA := {
 	"turret_rate": { "type": TYPE_FLOAT, "min": 0.0, "max": 60.0, "optional": true },
 	"bonus_bits": { "type": TYPE_INT, "min": 0.0, "max": 100.0, "optional": true },
 	"bonus_threat": { "type": TYPE_FLOAT, "min": 0.0, "max": 50.0, "optional": true },
+	"one_handed": { "type": TYPE_BOOL, "optional": true },
+	"crit_every": { "type": TYPE_INT, "min": 0.0, "max": 100.0, "optional": true },
+	"crit_scale": { "type": TYPE_FLOAT, "min": 1.0, "max": 10.0, "optional": true },
+	"rush_bonus": { "type": TYPE_FLOAT, "min": 0.0, "max": 1.0, "optional": true },
+	"rush_max": { "type": TYPE_FLOAT, "min": 0.0, "max": 2.0, "optional": true },
+	"rush_seconds": { "type": TYPE_FLOAT, "min": 0.0, "max": 10.0, "optional": true },
+	"pull_reach": { "type": TYPE_FLOAT, "min": 0.0, "max": 320.0, "optional": true },
+	"dash_shove": { "type": TYPE_FLOAT, "min": 0.0, "max": 320.0, "optional": true },
+	"spin_keep": { "type": TYPE_FLOAT, "min": 0.0, "max": 20.0, "optional": true },
+	"wall_bounces": { "type": TYPE_INT, "min": 0.0, "max": 4.0, "optional": true },
+	"daisy_reach": { "type": TYPE_FLOAT, "min": 0.0, "max": 320.0, "optional": true },
+	"jackpot_every": { "type": TYPE_INT, "min": 0.0, "max": 1000.0, "optional": true },
+	"jackpot_bits": { "type": TYPE_INT, "min": 0.0, "max": 1000.0, "optional": true },
+	"bits_share": { "type": TYPE_FLOAT, "min": 0.0, "max": 5.0, "optional": true },
+	"heal_every": { "type": TYPE_INT, "min": 0.0, "max": 1000.0, "optional": true },
+	"hunger_scale": { "type": TYPE_FLOAT, "min": 0.0, "max": 5.0, "optional": true },
+	"fed_floor": { "type": TYPE_INT, "min": 1.0, "max": 3.0, "optional": true },
 }
 
 var id: String = ""
@@ -214,9 +231,46 @@ var turret_rate: float = 0.0
 ## Greed guns: extra bits and extra threat for each kill.
 var bonus_bits: int = 0
 var bonus_threat: float = 0.0
+## Can be carried as a pair (Draft 58).
+var one_handed: bool = false
+## What mods add (Draft 58). Every `crit_every`th shot does `crit_scale` times
+## the damage.
+var crit_every: int = 0
+var crit_scale: float = 1.0
+## Each kill fires this much faster, up to rush_max, until rush_seconds pass
+## without one.
+var rush_bonus: float = 0.0
+var rush_max: float = 0.0
+var rush_seconds: float = 0.0
+## A kill pulls the loot this close to it over to the player.
+var pull_reach: float = 0.0
+## A dash with the gun in hand shoves everything this close.
+var dash_shove: float = 0.0
+## Stays wound up this long after the trigger is let go.
+var spin_keep: float = 0.0
+## A beam turns back off this many walls.
+var wall_bounces: int = 0
+## A mine going off sets off its neighbours this close.
+var daisy_reach: float = 0.0
+## Every `jackpot_every`th kill throws out `jackpot_bits`.
+var jackpot_every: int = 0
+var jackpot_bits: int = 0
+## Extra bits per kill, on average.
+var bits_share: float = 0.0
+## Every so many kills give back 1 health.
+var heal_every: int = 0
+## A flesh gun goes hungry this many times as fast, and never drops below this
+## feeding stage.
+var hunger_scale: float = 1.0
+var fed_floor: int = 1
+## What tells this gun's shots from another's with different mods
+## (ProjectileSim.source_of).
+var source_key: String = ""
 
 var _stages: Array[WeaponDef] = []
 var _splinter: WeaponDef
+var _crit: WeaponDef
+var _bomblet: WeaponDef
 
 
 ## True for a shot that explodes (the RPG).
@@ -254,9 +308,11 @@ func at_stage(stage: int) -> WeaponDef:
 func refresh() -> void:
 	_stages.clear()
 	_splinter = null
+	_crit = null
+	_bomblet = null
 
 
-## The small shot each hit throws off.
+## The small shot each hit throws off: it spreads no fire or plague.
 func splinter() -> WeaponDef:
 	if _splinter == null:
 		_splinter = _copy()
@@ -264,7 +320,44 @@ func splinter() -> WeaponDef:
 		_splinter.damage = splinter_damage
 		_splinter.max_range = 90.0
 		_splinter.pierce = 0
+		_splinter.rehit_seconds = 0.0
+		_splinter.burn_seconds = 0.0
+		_splinter.plague_seconds = 0.0
 	return _splinter
+
+
+## The gun's one shot in every `crit_every` that hits harder.
+func crit() -> WeaponDef:
+	if _crit == null:
+		_crit = _copy()
+		_crit.punch = minf(punch * 1.5, 8.0)
+		_crit.shot_radius = shot_radius * 1.6
+		for field: String in ModDef.GROUPS["damage"]:
+			_crit.set(field, float(get(field)) * crit_scale)
+	return _crit
+
+
+## The small bombs a rocket splits into: quieter, and kinder to the player.
+func bomblet() -> WeaponDef:
+	if _bomblet == null:
+		_bomblet = _copy()
+		_bomblet.blast_cue = "small_blast"
+		_bomblet.colour = "ff8a1e"
+		_bomblet.blast_player_damage = blast_player_damage * 0.3
+		_bomblet.blast_container_damage = blast_container_damage * 0.3
+	return _bomblet
+
+
+## A copy to work mods into, feeding stages and all.
+func modded_copy() -> WeaponDef:
+	var def: WeaponDef = _copy()
+	def.fed = fed.duplicate(true)
+	return def
+
+
+## What ProjectileSim numbers its shots by.
+func source() -> String:
+	return source_key if not source_key.is_empty() else id
 
 
 func _grown(index: int) -> WeaponDef:
@@ -280,6 +373,7 @@ func _copy() -> WeaponDef:
 	for field: String in SCHEMA:
 		if field != "fed":
 			def.set(field, get(field))
+	def.source_key = source_key
 	return def
 
 

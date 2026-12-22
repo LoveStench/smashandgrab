@@ -30,7 +30,21 @@ const SCHEMA := {
 const ENTRY_FIELDS: Array[String] = ["item", "group", "weight", "min", "max"]
 ## An entry can name a group in place of an item: `weight` is then shared evenly
 ## by the group's items of each rarity, so a new gun never makes guns likelier.
-const GROUPS: Array[String] = ["guns", "gear", "gun_blueprints", "gear_blueprints"]
+const GROUPS: Array[String] = [
+	"guns",
+	"gear",
+	"mods",
+	"gun_blueprints",
+	"gear_blueprints",
+	"mod_blueprints",
+]
+## Item kind -> its group, and its blueprints' group.
+const KIND_GROUPS := { "weapon": "guns", "gear": "gear", "mod": "mods" }
+const PLAN_GROUPS := {
+	"weapon": "gun_blueprints",
+	"gear": "gear_blueprints",
+	"mod": "mod_blueprints",
+}
 
 var id: String = ""
 var bits_chance: float = 1.0
@@ -110,10 +124,10 @@ static func group_of(item: ItemDef, items: Dictionary[String, ItemDef]) -> Strin
 	if item.is_craftable_kind():
 		if item.is_found_only():
 			return ""
-		return "guns" if item.kind == "weapon" else "gear"
+		return KIND_GROUPS[item.kind]
 	if item.kind != "blueprint" or not items.has(item.unlocks):
 		return ""
-	return "gun_blueprints" if items[item.unlocks].kind == "weapon" else "gear_blueprints"
+	return PLAN_GROUPS.get(items[item.unlocks].kind, "")
 
 
 static func _weights(by_name: Dictionary) -> PackedFloat32Array:

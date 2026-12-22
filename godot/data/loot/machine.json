@@ -20,10 +20,11 @@
 		"prismatic": 1.5
 	},
 	"types": {
-		"bits": 54,
-		"component": 43,
+		"bits": 53.1,
+		"component": 42.4,
 		"weapon": 1.5,
-		"gear": 1.5
+		"gear": 1.5,
+		"mod": 1.5
 	},
 	"entries": [
 		{
@@ -68,6 +69,10 @@
 		},
 		{
 			"group": "gear",
+			"weight": 2
+		},
+		{
+			"group": "mods",
 			"weight": 2
 		}
 	]

@@ -1,0 +1,19 @@
+{
+	"id": "fat_reserves",
+	"name": "Fat reserves",
+	"flavour": "It has been saving some for later.",
+	"kind": "mod",
+	"rarity": "uncommon",
+	"stack": 1,
+	"recycle_bits": 20,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "fat_reserves",
+	"blueprint": "fat_reserves_blueprint",
+	"recipe": {
+		"tissue_sample": 4,
+		"glandular_sac": 1
+	}
+}

@@ -1,0 +1,15 @@
+{
+	"id": "heavy_grip_blueprint",
+	"name": "Heavy grip blueprint",
+	"flavour": "Step one: hold it like you mean it.",
+	"kind": "blueprint",
+	"rarity": "common",
+	"stack": 1,
+	"recycle_bits": 15,
+	"uses": [
+		"unlock",
+		"recycle"
+	],
+	"icon": "blueprint",
+	"unlocks": "heavy_grip"
+}

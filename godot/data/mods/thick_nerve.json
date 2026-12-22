@@ -1,0 +1,9 @@
+{
+	"id": "thick_nerve",
+	"slot": "utility",
+	"fits": "flesh",
+	"text": "8% more damage",
+	"scale": {
+		"damage": 1.08
+	}
+}

@@ -6,7 +6,7 @@ extends RefCounted
 ## guessed at). Items and unlocks are separate sections: an item id among the
 ## unlocks, or an unknown id among the items, fails the decode. No file access.
 
-const VERSION := 3
+const VERSION := 4
 ## The two weapon slots in the loadout section.
 const LOADOUT_KEYS: Array[String] = ["primary", "secondary"]
 ## Worn gear, by GearRules place.
@@ -127,7 +127,8 @@ func upgrade(data: Dictionary) -> Dictionary:
 ## Version 0 (the Stage 3b session format, never written to disk but used as
 ## the chain's first fixture): bits and the stash at the top level. Version 1
 ## (to Stage 7d) only lacks the quest counts of version 2, which start empty.
-## Version 2 (Stage 8) has no gear, which is simply none worn.
+## Version 2 (Stage 8) has no gear, which is simply none worn, and version 3
+## (Stage 9) no mods or pairs.
 static func _upgrade_step(from_version: int, data: Dictionary) -> Dictionary:
 	if from_version == 0:
 		data["items"] = { "stash": data.get("stash", []), "loadout": { }, "claims": [] }
@@ -185,7 +186,27 @@ func _read_slots(raw: Variant, out: Array[PodSlot], where: String) -> bool:
 		var slot: PodSlot = PodSlot.make(int(entry.get("uid", 0)), id, count)
 		if entry.get("buffs") is Array:
 			slot.buffs = PackedStringArray(entry["buffs"])
+		if not _read_fitted(entry, slot, where):
+			return false
 		out.append(slot)
+	return true
+
+
+## The mods on a gun and the one in its off hand (Draft 58).
+func _read_fitted(entry: Dictionary, slot: PodSlot, where: String) -> bool:
+	if entry.get("mods") is Array:
+		slot.mods = PackedStringArray(entry["mods"])
+		for id: String in slot.fitted():
+			if _catalog != null and _catalog.mod(id) == null:
+				return _fail("%s holds a gun with an unknown mod '%s'" % [where, id])
+	if not entry.has("off_hand"):
+		return true
+	var held: Array[PodSlot] = []
+	if not _read_slots([entry["off_hand"]], held, where):
+		return false
+	if held[0].item_id != slot.item_id or held[0].off_hand != null:
+		return _fail("%s holds a pair that does not match" % where)
+	slot.off_hand = held[0]
 	return true
 
 
@@ -247,6 +268,10 @@ static func _slot_out(slot: PodSlot) -> Dictionary:
 	var out: Dictionary = { "uid": slot.uid, "id": slot.item_id, "count": slot.count }
 	if not slot.buffs.is_empty():
 		out["buffs"] = Array(slot.buffs)
+	if not slot.fitted().is_empty():
+		out["mods"] = Array(slot.mods)
+	if slot.off_hand != null:
+		out["off_hand"] = _slot_out(slot.off_hand)
 	return out
 
 

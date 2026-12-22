@@ -62,6 +62,10 @@
 		{
 			"group": "gear_blueprints",
 			"weight": 4
+		},
+		{
+			"group": "mod_blueprints",
+			"weight": 4
 		}
 	]
 }

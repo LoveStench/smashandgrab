@@ -1,0 +1,9 @@
+{
+	"id": "barbed_tongue",
+	"slot": "signature",
+	"fits": "maw",
+	"text": "Bites drag creatures in instead of pushing them off",
+	"set": {
+		"knockback": -150
+	}
+}

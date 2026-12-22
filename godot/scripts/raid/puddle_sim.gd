@@ -70,6 +70,7 @@ func _soak(k: int, swarm: SwarmSim, shots: ProjectileSim) -> void:
 			continue
 		if gun.slow_scale < 1.0:
 			swarm.status.slow(j, gun.slow_scale, TICK * 2.0)
+		swarm.status.afflict(j, gun, swarm.hit_source)
 		if gun.puddle_dps > 0.0:
 			swarm.wear_down(j, gun.puddle_dps * TICK * shots.damage_scale)
 
