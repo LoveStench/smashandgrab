@@ -1,8 +1,8 @@
 # This is what you need to do next
 
-**Stage 9, weapons and gear, is built and waiting for your playtest (2026-12-22).** Branch `stage/09-weapons-gear`, not merged. **Rollback point: `main` (tag `stage-08`).** Stage 8 is signed off.
+**Stage 9, weapons and gear, is signed off and merged to `main` (2026-12-22, tag `stage-09`).** Rollback point: tag `stage-08`. The next stage is not chosen yet.
 
-## Stage 9: please test
+## Stage 9: what to look at as you play
 
 **Start a new game**: the save format changed. To try everything at once, press F9 on the mothership, load "All upgrades" and press ALL GEAR. In a raid, F4 cycles through every gun.
 

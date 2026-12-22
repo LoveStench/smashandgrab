@@ -2,7 +2,7 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
-## Stage 9: weapons and gear (2026-12-22; `stage/09-weapons-gear`, Draft 53; playtest pending)
+## Stage 9: weapons and gear (2026-12-22; `stage/09-weapons-gear`, Drafts 53-57; merged and signed off 2026-12-22)
 - Twenty-three new guns in nine niches (`data/weapons/`), on a small engine: shot traits in ProjectileSim (bounce, home, cut through, splinter, stick, pin), GunStrikes (cones, beams, arcs, tethers), LobSim, PuddleSim, GadgetSim (mines and turrets) and SwarmStatus (burning, plague, slow, nails). GunRig drives them; GunView and GunFx draw them.
 - Flesh guns feed on kills through three stages (FedMeter); their blueprints drop only with the Doctor's `bio_flesh_guns`.
 - Gear: four pieces and six implants in four rarities, one main effect and two random buffs per copy (`scripts/gear/`, `data/gear.json`), worn on LOADOUT, lost on death. Doctor nodes `bio_implant_3` and `bio_implant_4`.
