@@ -3,7 +3,7 @@
 	"name": "Cultured clot weave blueprint",
 	"flavour": "A knitting pattern. The wool is you.",
 	"kind": "blueprint",
-	"rarity": "prismatic",
+	"rarity": "uncommon",
 	"stack": 1,
 	"recycle_bits": 15,
 	"uses": [

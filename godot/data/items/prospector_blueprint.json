@@ -3,7 +3,7 @@
 	"name": "Prospector blueprint",
 	"flavour": "Pays for itself, the salesman swore.",
 	"kind": "blueprint",
-	"rarity": "prismatic",
+	"rarity": "common",
 	"stack": 1,
 	"recycle_bits": 20,
 	"uses": [

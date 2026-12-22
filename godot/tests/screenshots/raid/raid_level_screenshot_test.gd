@@ -428,6 +428,43 @@ func test_raid_level_roster_screenshot_saved() -> void:
 	assert_bool(FileAccess.file_exists(path)).is_true()
 
 
+## Drafts 54-57: in the corner with stars outside, each item shape on the
+## ground, a refused stim and grenade, and a blueprint landing.
+func test_raid_level_corner_loot_screenshot_saved() -> void:
+	var path: String = _out("raid_level_corner_loot_1080p.png")
+	var level: RaidLevel = _level(
+		func(lvl: RaidLevel) -> void:
+			lvl.raid_def.agro_radius = 0.0
+			lvl.player.position = Vector2(100, 100)
+			lvl.consumables.add_stims(99)
+			lvl.consumables.add_grenades(99)
+			var ids: Array[String] = [
+				"scrap_plating",
+				"minigun",
+				"helmet_rare",
+				"heart_uncommon",
+				"tar_gun_blueprint",
+				"flight_recorder",
+			]
+			for k: int in ids.size():
+				lvl.loot.ground.add_piece(Vector2(200 + 44 * k, 180), ids[k], 1)
+			lvl.loot.ground.add_piece(Vector2(80, 140), "stim", 1)
+			lvl.loot.ground.add_piece(Vector2(125, 140), "grenade", 1)
+			_play_ahead(lvl, 4)
+			while lvl.loot.blueprints_at.is_empty():
+				lvl.loot.drop_from("terminal", Vector2(330, 90), 50.0)
+			_play_ahead(lvl, 12),
+	)
+	var rows: Array[String] = []
+	for y: int in 17:
+		rows.append("#".repeat(30) if y == 0 or y == 16 else "#" + ".".repeat(28) + "#")
+	rows[8] = "#.....P" + ".".repeat(22) + "#"
+	rows[14] = "#..O" + ".".repeat(25) + "#"
+	level.rows_override = PackedStringArray(rows)
+	await _capture(SIZES["1080p"], level, path)
+	assert_bool(FileAccess.file_exists(path)).is_true()
+
+
 ## Draft 41: each elite beside its plain creature, and a lucky drop.
 func test_raid_level_elites_and_lucky_drop_screenshot_saved() -> void:
 	var rows: Array[String] = []

@@ -3,7 +3,7 @@
 	"name": "Harpoon cannon blueprint",
 	"flavour": "Whaling gear. There were never any whales.",
 	"kind": "blueprint",
-	"rarity": "prismatic",
+	"rarity": "rare",
 	"stack": 1,
 	"recycle_bits": 20,
 	"uses": [

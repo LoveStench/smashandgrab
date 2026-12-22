@@ -3,7 +3,7 @@
 	"name": "Maw blueprint",
 	"flavour": "Grown, not built. It has your hand's measure.",
 	"kind": "blueprint",
-	"rarity": "prismatic",
+	"rarity": "uncommon",
 	"stack": 1,
 	"recycle_bits": 20,
 	"uses": [

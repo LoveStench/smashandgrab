@@ -3,7 +3,7 @@
 	"name": "Raw static nerve blueprint",
 	"flavour": "Insulate everything. Everything.",
 	"kind": "blueprint",
-	"rarity": "prismatic",
+	"rarity": "common",
 	"stack": 1,
 	"recycle_bits": 15,
 	"uses": [

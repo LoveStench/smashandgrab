@@ -3,7 +3,7 @@
 	"name": "Grafted static nerve blueprint",
 	"flavour": "Insulate everything. Everything.",
 	"kind": "blueprint",
-	"rarity": "prismatic",
+	"rarity": "rare",
 	"stack": 1,
 	"recycle_bits": 15,
 	"uses": [

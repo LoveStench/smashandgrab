@@ -3,7 +3,7 @@
 	"name": "Perfected spare heart blueprint",
 	"flavour": "How to build a second chance.",
 	"kind": "blueprint",
-	"rarity": "prismatic",
+	"rarity": "epic",
 	"stack": 1,
 	"recycle_bits": 15,
 	"uses": [

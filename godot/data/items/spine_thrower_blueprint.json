@@ -3,7 +3,7 @@
 	"name": "Spine thrower blueprint",
 	"flavour": "Growth chart for something with too many ribs.",
 	"kind": "blueprint",
-	"rarity": "prismatic",
+	"rarity": "rare",
 	"stack": 1,
 	"recycle_bits": 20,
 	"uses": [

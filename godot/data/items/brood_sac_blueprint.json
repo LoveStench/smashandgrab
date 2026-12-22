@@ -3,7 +3,7 @@
 	"name": "Brood sac blueprint",
 	"flavour": "Husbandry notes. Mostly apologies.",
 	"kind": "blueprint",
-	"rarity": "prismatic",
+	"rarity": "rare",
 	"stack": 1,
 	"recycle_bits": 20,
 	"uses": [

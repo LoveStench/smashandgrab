@@ -3,7 +3,7 @@
 	"name": "Cultured adrenal gland blueprint",
 	"flavour": "Growing instructions. Feed it bad news.",
 	"kind": "blueprint",
-	"rarity": "prismatic",
+	"rarity": "uncommon",
 	"stack": 1,
 	"recycle_bits": 15,
 	"uses": [

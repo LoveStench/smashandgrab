@@ -3,7 +3,7 @@
 	"name": "Grafted lure organ blueprint",
 	"flavour": "Anatomy of wanting things.",
 	"kind": "blueprint",
-	"rarity": "prismatic",
+	"rarity": "rare",
 	"stack": 1,
 	"recycle_bits": 15,
 	"uses": [

@@ -3,7 +3,7 @@
 	"name": "Deep-vac helm blueprint",
 	"flavour": "Cut, seal, breathe out. In that order.",
 	"kind": "blueprint",
-	"rarity": "prismatic",
+	"rarity": "rare",
 	"stack": 1,
 	"recycle_bits": 15,
 	"uses": [

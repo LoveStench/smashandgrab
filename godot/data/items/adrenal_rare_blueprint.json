@@ -3,7 +3,7 @@
 	"name": "Grafted adrenal gland blueprint",
 	"flavour": "Growing instructions. Feed it bad news.",
 	"kind": "blueprint",
-	"rarity": "prismatic",
+	"rarity": "rare",
 	"stack": 1,
 	"recycle_bits": 15,
 	"uses": [

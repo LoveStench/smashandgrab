@@ -123,3 +123,10 @@ func test_readout_loot_range_grows_with_the_hulk() -> void:
 			MothershipScreen.group(roundi(worth * 0.15) * 10),
 		]
 	)
+
+
+## Draft 57: nothing is prismatic, so the card must not promise it.
+func test_best_loot_never_promises_a_rarity_no_item_has() -> void:
+	var hulk: HulkDef = _hulk(["flesh"])
+	hulk.difficulty = DifficultyDef.from_dict({ "top_rarity": "prismatic" })
+	assert_str(HulkReadout.best_loot(hulk)).is_equal("Loot up to EPIC")

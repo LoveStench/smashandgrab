@@ -3,7 +3,7 @@
 	"name": "Bile gland blueprint",
 	"flavour": "Keep it fed. Keep it away from the carpet.",
 	"kind": "blueprint",
-	"rarity": "prismatic",
+	"rarity": "uncommon",
 	"stack": 1,
 	"recycle_bits": 20,
 	"uses": [

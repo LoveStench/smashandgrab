@@ -42,13 +42,6 @@ func test_types_guns_drop_at_their_weight_whatever_the_quality() -> void:
 		assert_float(guns / 8000.0).is_equal_approx(table.types["weapon"] / total, 0.006)
 
 
-func test_types_blueprint_counts_as_the_rarity_it_teaches() -> void:
-	assert_int(LootTypes.tier_of(_catalog.item("tar_gun_blueprint"), _catalog)).is_equal(
-		Rarity.COMMON
-	)
-	assert_int(LootTypes.tier_of(_catalog.item("rpg_blueprint"), _catalog)).is_equal(Rarity.EPIC)
-
-
 func test_types_easy_hulk_gives_a_common_blueprint_but_not_an_epic_one() -> void:
 	var table: LootTableDef = _only_blueprints(["tar_gun_blueprint", "rpg_blueprint"])
 	var found: Dictionary[String, bool] = { }
@@ -97,6 +90,14 @@ func test_cross_check_reports_a_bad_type() -> void:
 	var problems: String = "\n".join(LootTableDef.cross_check(data))
 	assert_str(problems).contains("'hats' must be one of")
 	assert_str(problems).contains("weight for 'weapon' must be a number above 0")
+
+
+func test_ground_view_common_blueprint_still_has_a_beam() -> void:
+	var loot := GroundLoot.new(_catalog, GameData.loot_rules(), 1)
+	loot.add_piece(Vector2(20, 0), "tar_gun_blueprint", 1)
+	loot.add_piece(Vector2(0, 90), "scrap_plating", 1)
+	var view: GroundLootView = auto_free(GroundLootView.new())
+	assert_int(view.beams_drawn(loot)).is_equal(1)
 
 
 func test_raid_loot_blueprint_raises_its_event_and_clears() -> void:

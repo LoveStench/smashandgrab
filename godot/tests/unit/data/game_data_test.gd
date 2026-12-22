@@ -112,12 +112,14 @@ func test_game_data_horde_cap_within_swarm_budget() -> void:
 	assert_int(GameData.raid().horde_max_awake).is_between(1, 300)
 
 
-## Draft 29: every blueprint is prismatic, so they are the rarest drops.
-func test_game_data_blueprints_are_prismatic() -> void:
-	for id: String in ["rifle_blueprint", "smg_blueprint", "shotgun_blueprint"]:
-		assert_int(GameData.catalog().item(id).tier).override_failure_message(id).is_equal(
-			Rarity.PRISMATIC
-		)
+## Draft 57: a blueprint has the rarity of the item it builds (was prismatic).
+func test_game_data_blueprints_match_the_item_they_build() -> void:
+	var catalog: ItemCatalog = GameData.catalog()
+	for item: ItemDef in catalog.items.values():
+		if item.kind == "blueprint":
+			assert_int(item.tier).override_failure_message(item.id).is_equal(
+				catalog.item(item.unlocks).tier
+			)
 
 
 func test_game_data_prismatic_rolls_are_under_two_percent() -> void:

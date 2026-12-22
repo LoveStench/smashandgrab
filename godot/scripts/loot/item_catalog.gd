@@ -64,6 +64,15 @@ func item(item_id: String) -> ItemDef:
 	return items.get(item_id)
 
 
+## The best rarity any item has (story items have none).
+func best_tier() -> int:
+	var best: int = 0
+	for def: ItemDef in items.values():
+		if def.tier < Rarity.NAMES.size():
+			best = maxi(best, def.tier)
+	return best
+
+
 func table(table_id: String) -> LootTableDef:
 	return tables.get(table_id)
 
@@ -82,6 +91,10 @@ func check() -> PackedStringArray:
 				problems.append(
 					"%s: unlocks '%s', which is not a gun or gear naming this blueprint"
 					% [where, def.unlocks]
+				)
+			elif target.tier != def.tier:
+				problems.append(
+					"%s: rarity must match the item it unlocks (%s)" % [where, target.rarity]
 				)
 		elif def.kind == "component" and not dropped.has(def.id):
 			problems.append("%s: component is in no loot table" % where)

@@ -3,7 +3,7 @@
 	"name": "Braced gloves blueprint",
 	"flavour": "Glove pattern. Fits most hands, once.",
 	"kind": "blueprint",
-	"rarity": "prismatic",
+	"rarity": "uncommon",
 	"stack": 1,
 	"recycle_bits": 15,
 	"uses": [

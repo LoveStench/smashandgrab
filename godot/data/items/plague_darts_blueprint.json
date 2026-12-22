@@ -3,7 +3,7 @@
 	"name": "Plague darts blueprint",
 	"flavour": "Lab notes. The last page is a cough.",
 	"kind": "blueprint",
-	"rarity": "prismatic",
+	"rarity": "uncommon",
 	"stack": 1,
 	"recycle_bits": 20,
 	"uses": [

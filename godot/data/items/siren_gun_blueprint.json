@@ -3,7 +3,7 @@
 	"name": "Siren gun blueprint",
 	"flavour": "Two horns and a volume knob stuck on full.",
 	"kind": "blueprint",
-	"rarity": "prismatic",
+	"rarity": "rare",
 	"stack": 1,
 	"recycle_bits": 20,
 	"uses": [

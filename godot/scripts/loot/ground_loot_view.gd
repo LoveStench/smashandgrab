@@ -61,9 +61,15 @@ func sync(loot: GroundLoot, delta: float) -> void:
 func beams_drawn(loot: GroundLoot) -> int:
 	var beams: int = 0
 	for i: int in loot.count:
-		if Rarity.has_beam(loot.tiers[i]) and loot.pulled[i] == 0:
+		if _has_beam(loot, i):
 			beams += 1
 	return beams
+
+
+## Rare and better items, and every blueprint, while they lie on the ground.
+static func _has_beam(loot: GroundLoot, i: int) -> bool:
+	var blueprint: bool = loot.shapes[i] == ItemLook.Shape.BLUEPRINT
+	return loot.pulled[i] == 0 and (blueprint or Rarity.has_beam(loot.tiers[i]))
 
 
 func _draw_piece(loot: GroundLoot, i: int, tier: int) -> void:
@@ -80,7 +86,7 @@ func _draw_piece(loot: GroundLoot, i: int, tier: int) -> void:
 	_frames.multimesh.set_instance_transform_2d(i, xf)
 	_frames.multimesh.set_instance_custom_data(i, Color(loot.shapes[i], 0, 0, 0))
 	_frames.multimesh.set_instance_color(i, Color.TRANSPARENT if bits else colour)
-	var beam: bool = Rarity.has_beam(tier) and loot.pulled[i] == 0
+	var beam: bool = _has_beam(loot, i)
 	var height: float = 1.0 + maxi(tier - Rarity.BEAM_FROM, 0) * BEAM_STEP
 	var lift: Vector2 = Vector2(0, BEAM_SIZE.y * height * 0.5)
 	_beams.multimesh.set_instance_transform_2d(

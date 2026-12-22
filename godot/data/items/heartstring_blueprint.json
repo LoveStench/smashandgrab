@@ -3,7 +3,7 @@
 	"name": "Heartstring blueprint",
 	"flavour": "A love letter, medically speaking.",
 	"kind": "blueprint",
-	"rarity": "prismatic",
+	"rarity": "epic",
 	"stack": 1,
 	"recycle_bits": 20,
 	"uses": [

@@ -3,7 +3,7 @@
 	"name": "Arc gun blueprint",
 	"flavour": "Wiring diagram. Most of it is scorch marks.",
 	"kind": "blueprint",
-	"rarity": "prismatic",
+	"rarity": "rare",
 	"stack": 1,
 	"recycle_bits": 20,
 	"uses": [

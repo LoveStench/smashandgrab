@@ -3,7 +3,7 @@
 	"name": "Raw clot weave blueprint",
 	"flavour": "A knitting pattern. The wool is you.",
 	"kind": "blueprint",
-	"rarity": "prismatic",
+	"rarity": "common",
 	"stack": 1,
 	"recycle_bits": 15,
 	"uses": [

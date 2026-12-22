@@ -3,7 +3,7 @@
 	"name": "Sawn-off blueprint",
 	"flavour": "One shotgun, one hacksaw, no regrets.",
 	"kind": "blueprint",
-	"rarity": "prismatic",
+	"rarity": "common",
 	"stack": 1,
 	"recycle_bits": 20,
 	"uses": [

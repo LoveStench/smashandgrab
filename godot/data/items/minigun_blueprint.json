@@ -3,7 +3,7 @@
 	"name": "Minigun blueprint",
 	"flavour": "Six barrels and a warning about your wrists.",
 	"kind": "blueprint",
-	"rarity": "prismatic",
+	"rarity": "epic",
 	"stack": 1,
 	"recycle_bits": 20,
 	"uses": [

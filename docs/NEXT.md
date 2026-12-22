@@ -20,7 +20,7 @@
 **Not built:** weapon **mods**, because they have no design yet, and **dual wielding**, which was planned to come with them.
 
 **My calls, easy to change**
-- **Gear may be too strong.** A perfect epic set is worth about 1.8x with two implants and 2.1x with four; the aim was about 1.6x. I kept the numbers from the sheet.
+- **Gear may be too strong** (owner, 2026-12-22: balance later). A perfect epic set is worth about 1.8x with two implants and 2.1x with four; the aim was about 1.6x. I kept the numbers from the sheet.
 - The prospector pays 1 extra bit a kill, not 5, which would have flooded the economy.
 - The siren gun adds 0.3 threat a kill. The sawn-off does 9 damage a pellet.
 - The freebie kit takes no gear: yours stays home, safe.
@@ -28,8 +28,7 @@
 - Rarities, recipes, names and flavour text are mine.
 - Numbers: `godot/data/weapons/`, `godot/data/gear.json`, `godot/data/items/`.
 
-**Checked (2026-12-22):** lint, unit (1,813), e2e (headless, 317) and screenshots (36) pass, and `build/windows/Game.exe` is exported and starts. The new-guns perf probe is within budget. The same two perf probes fail as in Stage 8: ground loot stress, and the Good Luck! horde's crowd floor (`docs/performance.md`).
-**Not checked since:** the Draft 54 to 56 changes compile and lint clean, but no tests, screenshots or perf probes have been run on them, and the exported build is from before them.
+**Checked (2026-12-22, Draft 57):** lint, unit (1,836), e2e (headless, 318) and screenshots (37, every image looked at) pass, and `build/windows/Game.exe` is exported and starts. All perf probes are within budget, including the two that failed in Stage 8 (ground loot at the cap, the Good Luck! horde); the 8x6 level generation probe read 103 ms once against 100, then 93 twice with no level code changed.
 **Open test issue (from Stage 8):** run e2e with `--ignoreHeadlessMode --headless`. In a window, six or seven older checks fail and only the pod arrow one is explained.
 
 **Still open from 7d (DESIGN §12):** the launch music, and whether buffs feel rare below Good Luck!.

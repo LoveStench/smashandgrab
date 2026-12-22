@@ -3,7 +3,7 @@
 	"name": "Grip boots blueprint",
 	"flavour": "Boot pattern, with a page on landing.",
 	"kind": "blueprint",
-	"rarity": "prismatic",
+	"rarity": "uncommon",
 	"stack": 1,
 	"recycle_bits": 15,
 	"uses": [

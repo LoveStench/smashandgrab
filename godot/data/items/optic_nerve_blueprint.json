@@ -3,7 +3,7 @@
 	"name": "Optic nerve blueprint",
 	"flavour": "Do not read this by its light.",
 	"kind": "blueprint",
-	"rarity": "prismatic",
+	"rarity": "epic",
 	"stack": 1,
 	"recycle_bits": 20,
 	"uses": [

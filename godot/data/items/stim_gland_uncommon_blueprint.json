@@ -3,7 +3,7 @@
 	"name": "Cultured stim gland blueprint",
 	"flavour": "Dosage tables, optimistic ones.",
 	"kind": "blueprint",
-	"rarity": "prismatic",
+	"rarity": "uncommon",
 	"stack": 1,
 	"recycle_bits": 15,
 	"uses": [

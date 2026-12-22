@@ -3,7 +3,7 @@
 	"name": "Saw launcher blueprint",
 	"flavour": "Workshop saw, workshop spring, bad idea.",
 	"kind": "blueprint",
-	"rarity": "prismatic",
+	"rarity": "uncommon",
 	"stack": 1,
 	"recycle_bits": 20,
 	"uses": [

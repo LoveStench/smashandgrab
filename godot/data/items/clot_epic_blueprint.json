@@ -3,7 +3,7 @@
 	"name": "Perfected clot weave blueprint",
 	"flavour": "A knitting pattern. The wool is you.",
 	"kind": "blueprint",
-	"rarity": "prismatic",
+	"rarity": "epic",
 	"stack": 1,
 	"recycle_bits": 15,
 	"uses": [

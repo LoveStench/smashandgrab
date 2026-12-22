@@ -3,7 +3,7 @@
 	"name": "Cluster mortar blueprint",
 	"flavour": "Please read twice before standing near it.",
 	"kind": "blueprint",
-	"rarity": "prismatic",
+	"rarity": "rare",
 	"stack": 1,
 	"recycle_bits": 20,
 	"uses": [

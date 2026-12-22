@@ -3,7 +3,7 @@
 	"name": "Scrap vest blueprint",
 	"flavour": "Where to put the plates, and where not to.",
 	"kind": "blueprint",
-	"rarity": "prismatic",
+	"rarity": "common",
 	"stack": 1,
 	"recycle_bits": 15,
 	"uses": [

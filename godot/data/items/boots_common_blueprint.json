@@ -3,7 +3,7 @@
 	"name": "Deck boots blueprint",
 	"flavour": "Boot pattern, with a page on landing.",
 	"kind": "blueprint",
-	"rarity": "prismatic",
+	"rarity": "common",
 	"stack": 1,
 	"recycle_bits": 15,
 	"uses": [

@@ -229,7 +229,7 @@ func _apply(item_id: String, amount: int, at: Vector2) -> void:
 		picked_power.append(at)
 		return
 	haul.add_item(item_id, amount)
-	if def.tier >= Rarity.RARE:
+	if def.tier >= Rarity.RARE or def.kind == "blueprint":
 		picked_rare.append(at)
 		toasts.append(def)
 	else:

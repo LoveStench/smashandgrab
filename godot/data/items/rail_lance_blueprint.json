@@ -3,7 +3,7 @@
 	"name": "Rail lance blueprint",
 	"flavour": "A magnet, a rod and a very long corridor.",
 	"kind": "blueprint",
-	"rarity": "prismatic",
+	"rarity": "epic",
 	"stack": 1,
 	"recycle_bits": 20,
 	"uses": [

@@ -63,9 +63,11 @@ static func loot_range(hulk: HulkDef, content: LevelContent, numbers: Progressio
 	]
 
 
-## "Loot up to RARE".
+## "Loot up to RARE": the hulk's best, or the best there is while no item is
+## prismatic.
 static func best_loot(hulk: HulkDef) -> String:
-	return "Loot up to " + hulk.difficulty.top_rarity.to_upper()
+	var tier: int = mini(hulk.difficulty.top_tier(), GameData.catalog().best_tier())
+	return "Loot up to " + Rarity.NAMES[tier].to_upper()
 
 
 ## True if an accepted quest's room is placed in this hulk.

@@ -3,7 +3,7 @@
 	"name": "Raw lure organ blueprint",
 	"flavour": "Anatomy of wanting things.",
 	"kind": "blueprint",
-	"rarity": "prismatic",
+	"rarity": "common",
 	"stack": 1,
 	"recycle_bits": 15,
 	"uses": [

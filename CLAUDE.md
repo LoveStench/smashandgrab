@@ -104,4 +104,4 @@ A pre-commit hook (`.githooks/pre-commit`) runs GDScript Formatter on staged `.g
 - After finishing, summarise what changed, which files were touched, and the tests added.
 
 ## Status
-Design draft 56 (Stage 9 weapons and gear). Stages 0 to 8 merged, tagged (`stage-00` to `stage-08`) and signed off. Stage 9 (`stage/09-weapons-gear`) is built and waiting for the owner's playtest; mods and dual wielding are not in it. Handover `docs/NEXT.md`; plans in `docs/plans/`. Keep this section to a few lines; milestone history goes in `docs/changelog.md`.
+Design draft 57 (Stage 9 weapons and gear). Stages 0 to 8 merged, tagged (`stage-00` to `stage-08`) and signed off. Stage 9 (`stage/09-weapons-gear`) is built and waiting for the owner's playtest; mods and dual wielding are not in it. Handover `docs/NEXT.md`; plans in `docs/plans/`. Keep this section to a few lines; milestone history goes in `docs/changelog.md`.

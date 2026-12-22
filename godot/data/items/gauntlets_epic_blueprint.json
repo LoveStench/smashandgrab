@@ -3,7 +3,7 @@
 	"name": "Gunner's hands blueprint",
 	"flavour": "Glove pattern. Fits most hands, once.",
 	"kind": "blueprint",
-	"rarity": "prismatic",
+	"rarity": "epic",
 	"stack": 1,
 	"recycle_bits": 15,
 	"uses": [

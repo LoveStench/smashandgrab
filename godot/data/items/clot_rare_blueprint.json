@@ -3,7 +3,7 @@
 	"name": "Grafted clot weave blueprint",
 	"flavour": "A knitting pattern. The wool is you.",
 	"kind": "blueprint",
-	"rarity": "prismatic",
+	"rarity": "rare",
 	"stack": 1,
 	"recycle_bits": 15,
 	"uses": [

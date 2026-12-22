@@ -3,7 +3,7 @@
 	"name": "Drop turret blueprint",
 	"flavour": "Folds flat. Unfolds angry.",
 	"kind": "blueprint",
-	"rarity": "prismatic",
+	"rarity": "rare",
 	"stack": 1,
 	"recycle_bits": 20,
 	"uses": [

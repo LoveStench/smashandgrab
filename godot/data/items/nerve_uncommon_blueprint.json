@@ -3,7 +3,7 @@
 	"name": "Cultured static nerve blueprint",
 	"flavour": "Insulate everything. Everything.",
 	"kind": "blueprint",
-	"rarity": "prismatic",
+	"rarity": "uncommon",
 	"stack": 1,
 	"recycle_bits": 15,
 	"uses": [

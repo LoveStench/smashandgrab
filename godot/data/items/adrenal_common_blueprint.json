@@ -3,7 +3,7 @@
 	"name": "Raw adrenal gland blueprint",
 	"flavour": "Growing instructions. Feed it bad news.",
 	"kind": "blueprint",
-	"rarity": "prismatic",
+	"rarity": "common",
 	"stack": 1,
 	"recycle_bits": 15,
 	"uses": [

@@ -3,7 +3,7 @@
 	"name": "Servo fists blueprint",
 	"flavour": "Glove pattern. Fits most hands, once.",
 	"kind": "blueprint",
-	"rarity": "prismatic",
+	"rarity": "rare",
 	"stack": 1,
 	"recycle_bits": 15,
 	"uses": [

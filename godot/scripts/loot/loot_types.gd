@@ -23,20 +23,12 @@ func _init(table: LootTableDef, catalog: ItemCatalog) -> void:
 			var tiers: Array[PackedInt32Array] = []
 			tiers.resize(Rarity.NAMES.size())
 			entries[type] = tiers
-		var tier: int = tier_of(item, catalog)
-		if tier < entries[type].size():
-			entries[type][tier].append(k)
+		if item.tier < entries[type].size():
+			entries[type][item.tier].append(k)
 
 
 static func of(item: ItemDef) -> String:
 	return BITS if item.id == BITS else ItemLook.category(item)
-
-
-## The rarity a roll treats an item as: a blueprint counts as what it teaches
-## (it still looks prismatic), so an Easy hulk can teach you a rare gun.
-static func tier_of(item: ItemDef, catalog: ItemCatalog) -> int:
-	var made: ItemDef = catalog.item(item.unlocks) if item.kind == BLUEPRINT else null
-	return made.tier if made != null else item.tier
 
 
 ## A type by weight. Types this table has no items for are left out, and so

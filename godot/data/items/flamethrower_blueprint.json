@@ -3,7 +3,7 @@
 	"name": "Flamethrower blueprint",
 	"flavour": "How to pour fire. Step one: point it away.",
 	"kind": "blueprint",
-	"rarity": "prismatic",
+	"rarity": "rare",
 	"stack": 1,
 	"recycle_bits": 20,
 	"uses": [

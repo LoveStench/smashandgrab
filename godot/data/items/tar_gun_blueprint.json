@@ -3,7 +3,7 @@
 	"name": "Tar gun blueprint",
 	"flavour": "Heat, pour, do not step in it.",
 	"kind": "blueprint",
-	"rarity": "prismatic",
+	"rarity": "common",
 	"stack": 1,
 	"recycle_bits": 20,
 	"uses": [

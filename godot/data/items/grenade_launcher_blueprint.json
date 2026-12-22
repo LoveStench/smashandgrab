@@ -3,7 +3,7 @@
 	"name": "Bouncing grenade launcher blueprint",
 	"flavour": "Riot kit, loaded with something worse.",
 	"kind": "blueprint",
-	"rarity": "prismatic",
+	"rarity": "uncommon",
 	"stack": 1,
 	"recycle_bits": 20,
 	"uses": [
