@@ -27,6 +27,9 @@ var burst_cues: Array[StringName] = []
 var burst_cue_at := PackedVector2Array()
 ## Where a lucky drop landed this tick (better than this hulk should give).
 var lucky_at := PackedVector2Array()
+## Where a blueprint landed this tick, and what it teaches.
+var blueprints_at := PackedVector2Array()
+var blueprint_names := PackedStringArray()
 var picked_bits := PackedVector2Array()
 var picked_power := PackedVector2Array()
 var picked_items := PackedVector2Array()
@@ -66,7 +69,7 @@ func drop_from(table_id: String, at: Vector2, quality: float, amount: float = 1.
 	var drop: LootDrop = roller.roll(table, quality, amount)
 	if drop.is_empty():
 		return drop
-	_exclude_blueprints(drop.ids)
+	_note_blueprints(drop.ids, at)
 	ground.burst(at, drop, table.burst_waves, table.burst_speed_scale)
 	if not drop.ids.is_empty():
 		bursts.append(at)
@@ -119,12 +122,15 @@ func allow_wanted(tracker: QuestTracker) -> void:
 			roller.excluded.erase(id)
 
 
-## A blueprint that dropped this raid never drops again in it.
-func _exclude_blueprints(ids: PackedStringArray) -> void:
+## A blueprint that dropped this raid never drops again in it, and is an event.
+func _note_blueprints(ids: PackedStringArray, at: Vector2) -> void:
 	for id: String in ids:
 		var def: ItemDef = catalog.item(id)
 		if def != null and def.kind == "blueprint":
 			roller.excluded[id] = true
+			var made: ItemDef = catalog.item(def.unlocks)
+			blueprints_at.append(at)
+			blueprint_names.append(made.name if made != null else def.name)
 
 
 func step(delta: float, grid: RoomGrid, player_pos: Vector2) -> void:
@@ -203,6 +209,8 @@ func clear_events() -> void:
 	burst_cues.clear()
 	burst_cue_at.clear()
 	lucky_at.clear()
+	blueprints_at.clear()
+	blueprint_names.clear()
 	picked_bits.clear()
 	picked_power.clear()
 	picked_items.clear()

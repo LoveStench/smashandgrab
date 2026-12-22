@@ -34,7 +34,7 @@ static func load_from(root: String, errors: PackedStringArray) -> ItemCatalog:
 		catalog.items[def.id] = def
 	for path: String in _json_in(root.path_join("loot")):
 		var table := LootTableDef.from_dict(GameData.read_json(path, errors))
-		table.expand_groups(catalog.items)
+		table.expand_groups(catalog.items, catalog._freebie_gun(errors))
 		catalog.tables[table.id] = table
 	var gear_path: String = root.path_join("gear.json")
 	if FileAccess.file_exists(gear_path):
@@ -50,6 +50,14 @@ static func load_from(root: String, errors: PackedStringArray) -> ItemCatalog:
 		for field: String in ["freebie_weapon", "freebie_second_weapon"]:
 			catalog.issued.append(str(kit.get(field, "")))
 	return catalog
+
+
+## The kit's free gun, which no loot table gives (owner feedback 2026-12-11).
+func _freebie_gun(errors: PackedStringArray) -> String:
+	var path: String = _root.path_join("mothership.json")
+	if not FileAccess.file_exists(path):
+		return ""
+	return str(GameData.read_json(path, errors).get("freebie_weapon", ""))
 
 
 func item(item_id: String) -> ItemDef:
@@ -90,6 +98,12 @@ func _dropped_items(problems: PackedStringArray) -> Dictionary:
 			else:
 				problems.append(
 					"loot/%s.json: entry item '%s' has no item file" % [table_def.id, item_id]
+				)
+		var sorted := LootTypes.new(table_def, self)
+		for type: String in table_def.types:
+			if not sorted.entries.has(type):
+				problems.append(
+					"loot/%s.json: type '%s' has no entry to give" % [table_def.id, type]
 				)
 	return dropped
 

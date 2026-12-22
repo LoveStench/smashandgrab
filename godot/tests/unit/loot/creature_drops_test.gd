@@ -130,13 +130,17 @@ func test_creature_drops_no_table_drops_ammo() -> void:
 		assert_bool(table.entry_items.has("ammo_box")).override_failure_message(table.id).is_false()
 
 
-## Draft 40: Last Resort is a common find, worth next to nothing.
+## Draft 40: Last Resort is a common find, worth next to nothing. Draft 56: guns
+## are rarer, so it is measured against the other guns: none is likelier.
 func test_creature_drops_last_resort_is_found_and_recycles_for_little() -> void:
 	var catalog: ItemCatalog = GameData.catalog()
-	var found: int = 0
+	var found: Dictionary[String, int] = { }
 	var roller := LootRoller.new(catalog, 22)
-	for k: int in 2000:
-		found += roller.roll(catalog.table("crate"), 0.0).count_of("revolver")
-	assert_int(found).is_greater(40)
+	for k: int in 20000:
+		for id: String in roller.roll(catalog.table("crate"), 0.0).ids:
+			if catalog.item(id).kind == "weapon":
+				found[id] = found.get(id, 0) + 1
+	assert_int(found.get("revolver", 0)).is_greater(40)
+	assert_int(found.get("revolver", 0)).is_equal(found.values().max())
 	assert_bool(catalog.item("revolver").is_found_only()).is_true()
 	assert_int(catalog.item("revolver").recycle_bits).is_less(catalog.item("smg").recycle_bits)

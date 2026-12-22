@@ -186,6 +186,12 @@ func _recipes() -> Dictionary:
 				_delay(_square(0.6, 2637, 0.25), 0.08),
 			)
 			return _mix(run, _delay(shimmer, 0.42)),
+		"blueprint_drop": func() -> PackedFloat32Array:
+			var chord: PackedFloat32Array = _mix(
+				_square(0.8, 587, 0.3),
+				_mix(_square(0.8, 880, 0.3), _square(0.8, 1175, 0.3)),
+			)
+			return _mix(_whoosh(0.25, 0.9, 0.4), _delay(chord, 0.16)),
 		"stim_use": func() -> PackedFloat32Array:
 			return _mix(_whoosh(0.35, 0.9, 0.3), _delay(_sweep(0.4, 300, 700, 0.25), 0.05)),
 		"pod_move": func() -> PackedFloat32Array:

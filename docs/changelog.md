@@ -11,6 +11,7 @@ Milestone history. Design changes are in the DESIGN.md changelog.
 - Thirty-seven new cues, all placeholders: a shot cue per gun, plus `small_blast`, `minigun_spin`, `rail_charge`, `nail_pin`, `bolt_stick`, `mine_set`, `turret_set`, `turret_fire`, `puddle_splat`, `plague_jump`, `gun_fed`, `adrenal_rush`, `static_shock` and `spare_heart`.
 - Playtest fixes (Draft 54): an item's frame shape says what it is and its colour how rare (ItemLook), blueprints show what they teach, an Implants filter, and stims and grenades on a white plate with a FULL tag (FullTags) when you have no room.
 - Playtest fix (Draft 55): the raid camera is not clamped at the map edge; a star field shows outside the hull (SpaceBackdrop).
+- Playtest fix (Draft 56): loot rolls type first (LootTypes), about a quarter of the guns on Easy and an eighth on Extreme; blueprints drop on every difficulty with their own cue, never repeat, and become top parts when none are left.
 - Not built: weapon mods (no design yet) and dual wielding (waits for mods).
 
 ## Stage 8: progression (2026-12-22; `stage/08-progression`, Drafts 51-52; merged and signed off 2026-12-22)

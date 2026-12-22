@@ -19,6 +19,15 @@
 		"epic": 17.5,
 		"prismatic": 1.9
 	},
+	"types": {
+		"bits": 50,
+		"component": 27,
+		"supply": 18,
+		"weapon": 1.5,
+		"gear": 1.5,
+		"implant": 1,
+		"blueprint": 1
+	},
 	"entries": [
 		{
 			"item": "bits",
@@ -94,7 +103,7 @@
 		},
 		{
 			"item": "revolver",
-			"weight": 6,
+			"weight": 1.5,
 			"min": 1,
 			"max": 1
 		},

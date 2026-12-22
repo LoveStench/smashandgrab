@@ -47,6 +47,7 @@ const LIFETIMES := {
 	&"loot_burst": 0.25,
 	&"loot_jackpot": 0.8,
 	&"lucky_drop": 1.6,
+	&"blueprint_drop": 1.2,
 	&"stim_use": 0.6,
 	&"kit_deny": 0.3,
 	&"grenade_blast": 0.4,
@@ -280,6 +281,8 @@ func _draw_loot(id: StringName, at: Vector2, t: float) -> bool:
 			_draw_jackpot(at, t, fade)
 		&"lucky_drop":
 			_draw_lucky(at, t, fade)
+		&"blueprint_drop":
+			_draw_blueprint(at, t, fade)
 		&"pickup_power", &"pickup_item":
 			draw_arc(at, 4.0 + 8.0 * t, 0.0, TAU, 12, RING * fade, 1.5)
 		&"pickup_rare":
@@ -310,6 +313,15 @@ func _draw_lucky(at: Vector2, t: float, fade: Color) -> void:
 		var hue := Color.from_hsv(fposmod(k / 12.0 + t, 1.0), 0.45, 1.0) * fade
 		draw_line(at + way * reach * 0.35, at + way * reach, hue, 3.0)
 	draw_arc(at, reach * 0.35, 0.0, TAU, 32, RING * fade, 2.0)
+
+
+## A blueprint landed (Draft 56): two pages opening out, corner to corner, in
+## prismatic's shifting colour, so it stands apart from the round loot rings.
+func _draw_blueprint(at: Vector2, t: float, fade: Color) -> void:
+	var hue := Color.from_hsv(fposmod(t, 1.0), 0.45, 1.0) * fade
+	for k: int in 2:
+		var half: Vector2 = Vector2(12, 15) * (1.0 + (2.0 + k) * sqrt(t))
+		draw_rect(Rect2(at - half, half * 2.0), hue, false, 3.0 - k)
 
 
 ## Stage 3 kit effects (stim, refusal, grenade blast, RPG blast); false if `id` is not one.

@@ -15,6 +15,7 @@
 
 6. **Telling items apart (new, Draft 54).** Shape is the type, colour is the rarity: diamond part, capsule weapon, shield gear, circle implant, page blueprint, hexagon story item. Stims and grenades sit on a white plate and say FULL when you have no room. Is it clear at a glance?
 7. **The edge of the map (new, Draft 55).** Walk into a corner: the camera should stay with you and show stars outside the hull.
+8. **Drops (new, Draft 56).** Far fewer guns, more blueprints. Does a raid still leave you with something new to try? Does a blueprint feel like an event? Bits went up 11-16%: are prices still right?
 
 **Not built:** weapon **mods**, because they have no design yet, and **dual wielding**, which was planned to come with them.
 
@@ -28,7 +29,7 @@
 - Numbers: `godot/data/weapons/`, `godot/data/gear.json`, `godot/data/items/`.
 
 **Checked (2026-12-22):** lint, unit (1,813), e2e (headless, 317) and screenshots (36) pass, and `build/windows/Game.exe` is exported and starts. The new-guns perf probe is within budget. The same two perf probes fail as in Stage 8: ground loot stress, and the Good Luck! horde's crowd floor (`docs/performance.md`).
-**Not checked since:** the Draft 54 and 55 changes compile and lint clean, but no tests, screenshots or perf probes have been run on them, and the exported build is from before them.
+**Not checked since:** the Draft 54 to 56 changes compile and lint clean, but no tests, screenshots or perf probes have been run on them, and the exported build is from before them.
 **Open test issue (from Stage 8):** run e2e with `--ignoreHeadlessMode --headless`. In a window, six or seven older checks fail and only the pod arrow one is explained.
 
 **Still open from 7d (DESIGN §12):** the launch music, and whether buffs feel rare below Good Luck!.

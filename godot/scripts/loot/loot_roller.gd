@@ -8,6 +8,8 @@ extends RefCounted
 
 ## Most items one roll can give, whatever the amount.
 const MAX_PER_ROLL := 2.0
+## Best parts given in place of a blueprint once there are none left to find.
+const PARTS_FOR_BLUEPRINT := 2
 
 ## Items never rolled (blueprints already owned or dropped this raid; Draft
 ## 29: a blueprint is never a dupe). A tier left empty falls to the next.
@@ -21,6 +23,7 @@ var lucky_chance: float = 0.0
 
 ## Per table, the entries of each rarity (groups make tables long).
 var _tiers: Dictionary[LootTableDef, Array] = { }
+var _types: Dictionary[LootTableDef, LootTypes] = { }
 var _catalog: ItemCatalog
 var _rng := RandomNumberGenerator.new()
 
@@ -66,11 +69,47 @@ func _add_item(
 	if forced:
 		tier = maxi(tier, table.guaranteed)
 	var limit: int = _limit_for(tier)
+	if not table.types.is_empty():
+		_add_typed(drop, table, tier, limit, forced)
+		return
 	var entry: int = _pick_entry(table, mini(tier, limit), forced, limit)
 	if entry < 0:
 		return
+	drop.lucky = drop.lucky or _tier_of(table.entry_items[entry]) > top_tier
+	_give(drop, table, entry)
+
+
+## Type first, then an entry of that type near `tier`.
+func _add_typed(drop: LootDrop, table: LootTableDef, tier: int, limit: int, forced: bool) -> void:
+	if not _types.has(table):
+		_types[table] = LootTypes.new(table, _catalog)
+	var sorted: LootTypes = _types[table]
+	var type: String = sorted.pick(table.types, forced, _rng)
+	if type.is_empty():
+		return
+	for candidate: int in _tier_order(mini(tier, limit), forced):
+		if candidate > limit:
+			continue
+		var entry: int = _pick_weighted(table, sorted.entries[type][candidate])
+		if entry >= 0:
+			drop.lucky = drop.lucky or candidate > top_tier
+			_give(drop, table, entry)
+			_drop_blueprint_once(table.entry_items[entry], type)
+			return
+	if type == LootTypes.BLUEPRINT:
+		var parts: PackedStringArray = LootTypes.best_parts(_catalog, limit)
+		if not parts.is_empty():
+			drop.add(parts[_rng.randi() % parts.size()], PARTS_FOR_BLUEPRINT)
+
+
+## Excluded at once, so one drop with several rolls cannot hold it twice.
+func _drop_blueprint_once(id: String, type: String) -> void:
+	if type == LootTypes.BLUEPRINT:
+		excluded[id] = true
+
+
+func _give(drop: LootDrop, table: LootTableDef, entry: int) -> void:
 	var id: String = table.entry_items[entry]
-	drop.lucky = drop.lucky or _tier_of(id) > top_tier
 	var count: int = _rng.randi_range(table.entry_min[entry], table.entry_max[entry])
 	if id == GroundLoot.BITS:
 		drop.bits += count
@@ -151,8 +190,12 @@ static func _tier_order(tier: int, upward_first: bool) -> Array[int]:
 
 
 func _pick_in_tier(table: LootTableDef, tier: int) -> int:
+	return _pick_weighted(table, _entries_of(table, tier))
+
+
+## One of `entries` by weight, leaving out excluded items; -1 if none is left.
+func _pick_weighted(table: LootTableDef, entries: PackedInt32Array) -> int:
 	var total: float = 0.0
-	var entries: PackedInt32Array = _entries_of(table, tier)
 	for k: int in entries:
 		if not excluded.has(table.entry_items[k]):
 			total += table.entry_weights[k]

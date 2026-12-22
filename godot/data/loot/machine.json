@@ -19,6 +19,12 @@
 		"epic": 11,
 		"prismatic": 1.5
 	},
+	"types": {
+		"bits": 54,
+		"component": 43,
+		"weapon": 1.5,
+		"gear": 1.5
+	},
 	"entries": [
 		{
 			"item": "bits",

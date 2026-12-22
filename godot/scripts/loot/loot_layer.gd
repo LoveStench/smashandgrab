@@ -43,6 +43,9 @@ func emit_cues() -> void:
 	_play(&"loot_burst", loot.bursts)
 	for k: int in loot.burst_cues.size():
 		CueBus.play(loot.burst_cues[k], loot.burst_cue_at[k])
+	_play(&"blueprint_drop", loot.blueprints_at)
+	if not loot.blueprint_names.is_empty():
+		_hud.show_message("BLUEPRINT: %s" % loot.blueprint_names[0].to_upper(), 2.5)
 	_play(&"lucky_drop", loot.lucky_at)
 	if not loot.lucky_at.is_empty():
 		_hud.show_message("LUCKY DROP", 2.5)
