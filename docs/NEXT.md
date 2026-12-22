@@ -1,6 +1,6 @@
 # This is what you need to do next
 
-**Stage 10, the loadout screen, weapon mods and dual wielding, is built on `stage/10-loadout-mods` and waits for your playtest (2026-12-22).** Rollback point: tag `stage-09`.
+**Stage 10, the loadout screen, weapon mods and dual wielding, is built and merged to `main` (2026-12-22), and waits for your playtest.** It gets the tag `stage-10` when you sign off. Rollback point: tag `stage-09`.
 
 ## Stage 10: what to look at as you play
 
@@ -12,7 +12,7 @@
 4. **Pairs.** Two of the same one-handed gun. Worth being Mabel's last upgrade?
 5. **Mabel's tree.** Three mod slots and dual wielding all sit in tier 5: too late?
 
-**Not checked:** no tests, screenshots or perf probes were run (owner's request). New ones are written, and old LOADOUT tests were rewritten for the new screen; run them all before merging.
+**Checked (2026-12-22):** lint, unit (1,879), e2e (headless, 322), screenshots (37, every image looked at) and all 15 perf probes pass, and `build/windows/Game.exe` is exported and starts.
 
 **My calls, easy to change:** the flesh mods, all mod numbers (`godot/data/mods/`), recipes, names, prices (500, 700, 900 and 1,200 bits). A full set of mods may be worth more than the 1.2x planned, on top of gear that is already strong.
 

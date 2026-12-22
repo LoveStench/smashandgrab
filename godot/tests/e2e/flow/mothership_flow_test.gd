@@ -853,7 +853,7 @@ func test_mothership_loadout_gun_box_after_gear_picks_a_gun() -> void:
 	var tab: LoadoutTab = screen.loadout_tab()
 	tab.pick(LoadoutPlace.gear(0))
 	tab.pick(LoadoutPlace.gun(1))
-	tab.choose(1)
+	tab.choose(0)
 	assert_str(Session.profile.guns[1].item_id).is_equal("smg")
 	assert_object(Session.profile.gear[0]).is_null()
 
@@ -864,7 +864,7 @@ func test_mothership_loadout_mod_is_fitted_dragged_and_taken_off() -> void:
 	var screen: MothershipScreen = await _start(_profile(0, true, ["smg", "scorcher"]))
 	var tab: LoadoutTab = screen.loadout_tab()
 	tab.pick(LoadoutPlace.gun(1))
-	tab.choose(1)
+	tab.choose(0)
 	tab.pick(LoadoutPlace.mod(0, 0))
 	tab.choose(0)
 	assert_str(_disk().guns[0].mod_in(0)).is_equal("scorcher")

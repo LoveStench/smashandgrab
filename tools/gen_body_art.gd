@@ -25,7 +25,12 @@ var _image: Image
 func _init() -> void:
 	var size: Vector2i = BodyLooks.SIZE
 	var frames: int = 1 + GearRules.PIECES.size() * GearRules.TIERS
-	var sheet := Image.create_empty(size.x * frames, size.y, false, Image.FORMAT_RGBA8)
+	var sheet := Image.create_empty(
+		size.x * frames,
+		BodyLooks.SHEET_HEIGHT,
+		false,
+		Image.FORMAT_RGBA8,
+	)
 	var painters: Array[Callable] = [_helmet, _armour, _gauntlets, _boots]
 	for frame: int in frames:
 		_image = Image.create_empty(size.x, size.y, false, Image.FORMAT_RGBA8)

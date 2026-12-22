@@ -6,6 +6,8 @@ extends RefCounted
 
 const ATLAS := "res://assets/art/loot/body_parts.png"
 const SIZE := Vector2i(64, 112)
+## The sheet is taller than a frame, to sit on the 32px grid.
+const SHEET_HEIGHT := 128
 ## Drawn in this order, so gauntlets sit over the armour's sleeves.
 const LAYERS: Array[int] = [1, 2, 3, 0]
 

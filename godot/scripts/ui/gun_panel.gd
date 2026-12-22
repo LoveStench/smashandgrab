@@ -96,7 +96,7 @@ func _refresh_freebie(id: String) -> void:
 	var item: ItemDef = _tab.screen.catalog.item(id)
 	_title.text = "WEAPON %d" % (_index + 1)
 	if item != null:
-		_title.text += "  ·  %s  ·  yours if you extract" % item.name.to_upper()
+		_title.text = "%s  ·  yours if you extract" % item.name.to_upper()
 	_gun.text = "" if item != null else "NONE IN THE KIT"
 	_gun.show_thing(GunLooks.picture(item), 3.0, LoadoutCell.FAINT_EDGE, _on(_gun))
 

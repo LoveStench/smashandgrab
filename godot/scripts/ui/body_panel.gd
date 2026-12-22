@@ -15,7 +15,7 @@ const BOXES: Array[Array] = [
 const LABELS: Array[Vector2] = [
 	Vector2(202, 14),
 	Vector2(224, 96),
-	Vector2(214, 218),
+	Vector2(206, 218),
 	Vector2(202, 274),
 ]
 const SOCKET := Vector2(8, 22)

@@ -83,5 +83,5 @@ func test_body_looks_every_piece_and_rarity_is_inside_the_atlas() -> void:
 	var whole := Rect2(Vector2.ZERO, atlas.get_size())
 	assert_bool(whole.encloses(BodyLooks.bare())).is_true()
 	for piece: int in BodyLooks.LAYERS:
-		for tier: int in Rarity.NAMES.size():
+		for tier: int in GearRules.TIERS:
 			assert_bool(whole.encloses(BodyLooks.region(piece, tier))).is_true()
