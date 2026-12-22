@@ -11,6 +11,7 @@ const SHADED := 0.66
 
 var guns: Dictionary = { }
 var gear: Dictionary = { }
+var mods: Dictionary = { }
 var _palette: Dictionary = { }
 
 
@@ -19,11 +20,17 @@ func _init() -> void:
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file))
 	guns = data["guns"]
 	gear = data["gear"]
+	mods = data["mods"]
 	_palette = data["palette"]
 
 
 func gun(id: String) -> Image:
 	return _finish(_paint(guns[id], Vector2i(56, 24), Color.WHITE))
+
+
+## A weapon mod's icon, drawn at its own size.
+func mod(id: String) -> Image:
+	return _finish(_paint(mods[id], Vector2i(16, 16), Color.WHITE))
 
 
 ## A piece of gear at rarity `tier`: the base plus what each rarity adds.

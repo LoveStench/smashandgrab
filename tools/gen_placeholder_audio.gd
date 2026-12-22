@@ -130,6 +130,29 @@ func _recipes() -> Dictionary:
 			return _mix(_squelch(0.14, 0.04, 0.6, 260), _sweep(0.14, 500, 900, 0.05)),
 		"gun_fed": func() -> PackedFloat32Array:
 			return _concat([_squelch(0.14, 0.05, 0.4, 90), _sweep(0.3, 70, 180, 0.14)]),
+		"mod_fit": func() -> PackedFloat32Array:
+			return _concat([_noise(0.02, 0.006, 0.9), _silence(0.03), _square(0.05, 620, 0.02)]),
+		"gun_pair": func() -> PackedFloat32Array:
+			return _concat(
+				[
+					_noise(0.05, 0.012, 0.6),
+					_silence(0.07),
+					_mix(_noise(0.05, 0.012, 0.7), _square(0.09, 310, 0.03)),
+				]
+			),
+		"crit_shot": func() -> PackedFloat32Array:
+			return _mix(_noise(0.12, 0.03, 0.5), _sweep(0.16, 520, 130, 0.06)),
+		"motherlode": func() -> PackedFloat32Array:
+			return _concat(
+				[
+					_square(0.05, 784, 0.03),
+					_square(0.05, 988, 0.03),
+					_square(0.05, 1175, 0.03),
+					_square(0.22, 1568, 0.09),
+				]
+			),
+		"kickback": func() -> PackedFloat32Array:
+			return _mix(_whoosh(0.28, 0.1, 0.9), _sweep(0.24, 150, 45, 0.09)),
 		"adrenal_rush": func() -> PackedFloat32Array:
 			return _concat([_sweep(0.06, 90, 60, 0.03), _sweep(0.16, 300, 700, 0.08)]),
 		"static_shock": func() -> PackedFloat32Array:
