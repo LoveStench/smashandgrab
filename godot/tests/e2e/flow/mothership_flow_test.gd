@@ -314,7 +314,7 @@ func test_mothership_cannon_hold_fires_and_launches_a_new_part_of_that_hulk() ->
 
 func test_mothership_launch_button_on_loadout_opens_the_launch_tab() -> void:
 	var screen: MothershipScreen = await _start()
-	(screen.loadout_tab().get_node("Right/Launch") as Button).pressed.emit()
+	(screen.loadout_tab().get_node("Launch") as Button).pressed.emit()
 	await _ticks(1)
 	assert_int(screen.tab).is_equal(MothershipScreen.Tab.LAUNCH)
 	assert_int(_main.flow.state).is_equal(GameFlow.State.MOTHERSHIP)
@@ -433,30 +433,26 @@ func test_mothership_loadout_cart_resets_after_a_run() -> void:
 	assert_int(home.loadout.cart.grenades).is_equal(0)
 
 
-func test_mothership_loadout_chooser_lists_equipped_then_stash_guns() -> void:
+func test_mothership_loadout_list_shows_the_gun_on_then_the_stash_guns() -> void:
 	var screen: MothershipScreen = await _start(
 		_profile(0, true, ["shotgun", "scrap_plating", "smg"])
 	)
 	var tab: LoadoutTab = screen.loadout_tab()
-	tab.open_chooser()
+	tab.guns[0].gun_cell().pressed.emit()
 	await _ticks(1)
-	assert_bool(tab.is_modal_open()).is_true()
 	assert_array(
-		tab.choices.map(
-			func(s: PodSlot) -> String:
-				return s.item_id,
+		tab.fits.rows().map(
+			func(row: LoadoutCell) -> String:
+				return row.choice.item_id,
 		)
 	).contains_exactly(["rifle", "shotgun", "smg"])
-	assert_int(tab.chooser_rows().size()).is_equal(3)
 
 
-func test_mothership_loadout_chooser_swaps_and_autosaves() -> void:
+func test_mothership_loadout_list_keys_swap_and_autosave() -> void:
 	var screen: MothershipScreen = await _start(_profile(0, true, ["shotgun"]))
-	var tab: LoadoutTab = screen.loadout_tab()
-	tab.open_chooser()
+	screen.loadout_tab().pick(LoadoutPlace.gun(0))
 	await _press("ui_down")
 	await _press("ui_accept")
-	assert_bool(tab.is_modal_open()).is_false()
 	assert_str(Session.profile.guns[0].item_id).is_equal("shotgun")
 	assert_int(Session.profile.stash.count_of("rifle")).is_equal(1)
 	assert_array(_cues).contains([&"equip"])
@@ -469,52 +465,62 @@ func test_mothership_loadout_chooser_swaps_and_autosaves() -> void:
 func test_mothership_loadout_second_slot_equips_then_empties() -> void:
 	var screen: MothershipScreen = await _start(_profile(0, true, ["shotgun"]))
 	var tab: LoadoutTab = screen.loadout_tab()
-	assert_str(tab.gun_text(1)).is_equal("EMPTY")
-	tab.open_chooser(1)
-	tab.choose(tab.choices.size() - 1)
+	assert_str(tab.guns[1].gun_cell().text).is_equal("EMPTY")
+	tab.pick(LoadoutPlace.gun(1))
+	tab.choose(0)
 	assert_str(Session.profile.guns[1].item_id).is_equal("shotgun")
-	assert_str(tab.gun_text(1)).starts_with("SHOTGUN")
+	assert_str(tab.guns[1].title()).contains("SHOTGUN")
 	assert_str(LaunchTab.summary(screen.loadout, screen)).starts_with("RIFLE · SHOTGUN")
 	assert_str(_disk().guns[1].item_id).is_equal("shotgun")
-	tab.open_chooser(1)
-	assert_object(tab.choices.back()).is_null()
-	tab.choose(tab.choices.size() - 1)
+	tab.choose(0)
 	assert_object(Session.profile.guns[1]).is_null()
 	assert_int(Session.profile.stash.count_of("shotgun")).is_equal(1)
 
 
-func test_mothership_loadout_chooser_esc_closes_without_change() -> void:
+func test_mothership_loadout_esc_puts_the_box_down_without_change() -> void:
 	var screen: MothershipScreen = await _start(_profile(0, true, ["shotgun"]))
 	var tab: LoadoutTab = screen.loadout_tab()
-	tab.open_chooser()
+	tab.pick(LoadoutPlace.gun(0))
 	await _press("ui_cancel")
-	assert_bool(tab.is_modal_open()).is_false()
+	assert_object(tab.selected).is_null()
+	assert_str(tab.fits.heading()).is_equal("YOUR TOTALS")
 	assert_str(Session.profile.guns[0].item_id).is_equal("rifle")
 	assert_int(_main.flow.state).is_equal(GameFlow.State.MOTHERSHIP)
 
 
-func test_mothership_loadout_chooser_with_no_guns_is_refused() -> void:
+func test_mothership_loadout_list_with_no_guns_says_so() -> void:
 	var screen: MothershipScreen = await _start(_profile(0, false))
-	screen.loadout_tab().open_chooser()
-	assert_bool(screen.loadout_tab().is_modal_open()).is_false()
-	assert_array(_cues).contains([&"kit_deny"])
+	var tab: LoadoutTab = screen.loadout_tab()
+	tab.pick(LoadoutPlace.gun(0))
+	assert_array(tab.fits.rows()).is_empty()
+	assert_str(tab.fits.text()).contains("No other guns")
 
 
 func test_mothership_loadout_equip_from_the_freebie_switches_to_your_gear() -> void:
 	var screen: MothershipScreen = await _start(_profile(0, false, ["smg"]))
 	var tab: LoadoutTab = screen.loadout_tab()
-	tab.open_chooser()
+	tab.pick(LoadoutPlace.gun(0))
 	tab.choose(0)
 	assert_bool(screen.loadout.freebie).is_false()
 	assert_str(Session.profile.guns[0].item_id).is_equal("smg")
 	assert_int(Session.profile.stash.used()).is_equal(0)
 
 
-func test_mothership_number_keys_do_nothing_while_the_chooser_is_open() -> void:
+## Draft 58: nothing covers the screen now, so the tab keys work with a box
+## picked, though the tabs no longer show their numbers.
+func test_mothership_number_keys_change_tab_with_a_box_picked() -> void:
 	var screen: MothershipScreen = await _start(_profile(0, true, ["shotgun"]))
-	screen.loadout_tab().open_chooser()
+	screen.loadout_tab().pick(LoadoutPlace.gun(0))
 	await _press("mothership_tab_3")
-	assert_int(screen.tab).is_equal(MothershipScreen.Tab.LOADOUT)
+	assert_int(screen.tab).is_equal(MothershipScreen.Tab.COMMS)
+
+
+func test_mothership_tabs_show_no_numbers() -> void:
+	var screen: MothershipScreen = await _start(_profile(0, true))
+	for button: Node in screen.find_children("*", "Button", true, false):
+		for label: String in ["LOADOUT", "STASH", "COMMS"]:
+			if (button as Button).text.ends_with(label):
+				assert_str((button as Button).text).is_equal(label)
 
 # --- STASH ---
 
@@ -753,15 +759,16 @@ func test_mothership_stash_hover_shows_a_parts_flavour_then_its_value() -> void:
 	assert_str(lines[2]).starts_with("Recycles for")
 
 
-func test_mothership_loadout_gun_card_has_no_lost_on_death_line() -> void:
+func test_mothership_loadout_gun_title_names_only_the_gun() -> void:
 	var screen: MothershipScreen = await _start(_profile(0, true))
-	assert_str(screen.loadout_tab().gun_text(0)).is_equal("RIFLE  RARE")
+	assert_str(screen.loadout_tab().guns[0].title()).is_equal("WEAPON 1  ·  RIFLE")
 
 
-func test_mothership_loadout_freebie_note_says_you_keep_the_smg() -> void:
+func test_mothership_loadout_freebie_title_says_you_keep_the_smg() -> void:
 	var screen: MothershipScreen = await _start(_profile(0, true))
 	screen.loadout_tab().set_freebie(true)
-	assert_str(screen.loadout_tab().gun_note_text(0)).is_equal("If you extract you keep the SMG")
+	var title: String = screen.loadout_tab().guns[0].title()
+	assert_str(title).contains("SMG").contains("yours if you extract")
 
 
 ## F9 (dev): a ready-made profile is applied, saved and shown on the same tab.
@@ -812,44 +819,85 @@ func test_flow_music_space_at_home_hulk_in_the_raid() -> void:
 func test_mothership_loadout_gear_is_worn_then_taken_off() -> void:
 	var screen: MothershipScreen = await _start(_profile(0, true, ["helmet_rare", "smg"]))
 	var tab: LoadoutTab = screen.loadout_tab()
-	tab.gear_panel.cell(0).pressed.emit()
-	assert_bool(tab.is_modal_open()).is_true()
-	assert_int(tab.chooser_rows().size()).is_equal(1)
+	tab.body.cell(0).pressed.emit()
+	assert_int(tab.fits.rows().size()).is_equal(1)
 	tab.choose(0)
 	assert_str(Session.profile.gear[0].item_id).is_equal("helmet_rare")
 	assert_str(_disk().gear[0].item_id).is_equal("helmet_rare")
 	assert_int(Session.profile.stash.count_of("helmet_rare")).is_equal(0)
 	assert_array(_cues).contains([&"equip"])
-	tab.gear_panel.describe(0)
-	assert_str(tab.gear_panel.info_text()).contains("oxygen")
-	tab.open_gear_chooser(0)
-	assert_object(tab.choices.back()).is_null()
-	tab.choose(tab.choices.size() - 1)
+	tab.describe(LoadoutPlace.gear(0))
+	assert_str(tab.message_text()).contains("oxygen")
+	tab.choose(0)
 	assert_object(_disk().gear[0]).is_null()
 	assert_int(Session.profile.stash.count_of("helmet_rare")).is_equal(1)
 
 
-func test_mothership_loadout_shut_socket_and_empty_stash_are_refused() -> void:
+func test_mothership_loadout_shut_socket_is_refused_and_an_open_one_lists() -> void:
 	var screen: MothershipScreen = await _start(_profile(0, true, ["heart_common"]))
 	var tab: LoadoutTab = screen.loadout_tab()
-	assert_int(tab.gear_panel.open_places()).is_equal(6)
-	assert_bool(tab.gear_panel.cell(6).disabled).is_true()
-	tab.open_gear_chooser(6)
-	assert_bool(tab.is_modal_open()).is_false()
-	tab.open_gear_chooser(0)
-	assert_bool(tab.is_modal_open()).is_false()
+	assert_str(tab.body.cell(6).text).is_equal("SHUT")
+	tab.pick(LoadoutPlace.gear(6))
+	assert_object(tab.selected).is_null()
+	assert_str(tab.message_text()).contains("Doctor")
 	assert_array(_cues).contains([&"kit_deny"])
-	tab.open_gear_chooser(4)
-	assert_bool(tab.is_modal_open()).is_true()
+	tab.pick(LoadoutPlace.gear(0))
+	assert_array(tab.fits.rows()).is_empty()
+	tab.pick(LoadoutPlace.gear(4))
+	assert_int(tab.fits.rows().size()).is_equal(1)
 
 
-## The gun chooser after the gear one lists guns again.
-func test_mothership_loadout_gun_chooser_after_gear_picks_a_gun() -> void:
+## Picking a gun box after a gear one lists guns.
+func test_mothership_loadout_gun_box_after_gear_picks_a_gun() -> void:
 	var screen: MothershipScreen = await _start(_profile(0, true, ["helmet_rare", "smg"]))
 	var tab: LoadoutTab = screen.loadout_tab()
-	tab.open_gear_chooser(0)
-	tab.close_chooser()
-	tab.open_chooser(1)
-	tab.choose(tab.choices.size() - 1)
+	tab.pick(LoadoutPlace.gear(0))
+	tab.pick(LoadoutPlace.gun(1))
+	tab.choose(1)
 	assert_str(Session.profile.guns[1].item_id).is_equal("smg")
 	assert_object(Session.profile.gear[0]).is_null()
+
+
+## Draft 58: a mod is fitted, moved by dragging, and taken off by dropping it on
+## the list.
+func test_mothership_loadout_mod_is_fitted_dragged_and_taken_off() -> void:
+	var screen: MothershipScreen = await _start(_profile(0, true, ["smg", "scorcher"]))
+	var tab: LoadoutTab = screen.loadout_tab()
+	tab.pick(LoadoutPlace.gun(1))
+	tab.choose(1)
+	tab.pick(LoadoutPlace.mod(0, 0))
+	tab.choose(0)
+	assert_str(_disk().guns[0].mod_in(0)).is_equal("scorcher")
+	assert_array(_cues).contains([&"mod_fit"])
+	var from: LoadoutCell = tab.guns[0].mod_cell(0)
+	var data: Dictionary = tab.drag_from(from)
+	assert_bool(tab.can_drop(tab.guns[1].mod_cell(0), data)).is_true()
+	assert_bool(tab.can_drop(tab.body.cell(0), data)).is_false()
+	tab.drop(tab.guns[1].mod_cell(0), data)
+	assert_str(_disk().guns[1].mod_in(0)).is_equal("scorcher")
+	assert_str(_disk().guns[0].mod_in(0)).is_empty()
+	tab.drop(null, tab.drag_from(tab.guns[1].mod_cell(0)))
+	assert_int(_disk().stash.count_of("scorcher")).is_equal(1)
+
+
+func test_mothership_loadout_shut_mod_slot_names_who_opens_it() -> void:
+	var screen: MothershipScreen = await _start(_profile(0, true))
+	screen.loadout_tab().pick(LoadoutPlace.mod(0, 1))
+	assert_str(screen.loadout_tab().message_text()).contains("Mabel")
+	assert_array(_cues).contains([&"kit_deny"])
+
+
+## Draft 58: with Mabel's last upgrade, two of a one-handed gun go out together.
+func test_mothership_loadout_pair_is_made_and_goes_on_the_raid() -> void:
+	var profile: Profile = _profile(0, false, ["smg", "smg"])
+	profile.unlocks["gun_dual_wield"] = 1
+	var screen: MothershipScreen = await _start(profile)
+	var tab: LoadoutTab = screen.loadout_tab()
+	tab.pick(LoadoutPlace.gun(0))
+	tab.choose(0)
+	tab.pick(LoadoutPlace.off_hand(0))
+	tab.choose(0)
+	assert_array(_cues).contains([&"gun_pair"])
+	assert_object(_disk().guns[0].off_hand).is_not_null()
+	await TestCannon.fire(_runner, screen)
+	assert_object(_main.raid().player.armament.off_hand_in(0)).is_not_null()

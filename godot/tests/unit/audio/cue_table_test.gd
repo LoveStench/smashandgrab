@@ -80,3 +80,9 @@ func _scripts(dir: String) -> PackedStringArray:
 	for sub: String in DirAccess.get_directories_at(dir):
 		found.append_array(_scripts(dir.path_join(sub)))
 	return found
+
+
+func test_cue_table_covers_mod_and_pair_cues() -> void:
+	var cues: Dictionary[String, CueDef] = CueDef.load_all()
+	for id: String in ["mod_fit", "gun_pair", "crit_shot", "motherlode", "kickback"]:
+		assert_bool(cues.has(id)).override_failure_message(id).is_true()
