@@ -97,7 +97,7 @@ custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 theme_type_variation = &"TabButton"
 toggle_mode = true
-text = "1  LOADOUT"
+text = "LOADOUT"
 alignment = 0
 
 [node name="Stash" type="Button" parent="Tabs/List"]
@@ -105,7 +105,7 @@ custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 theme_type_variation = &"TabButton"
 toggle_mode = true
-text = "2  STASH"
+text = "STASH"
 alignment = 0
 
 [node name="Comms" type="Button" parent="Tabs/List"]
@@ -113,7 +113,7 @@ custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 theme_type_variation = &"TabButton"
 toggle_mode = true
-text = "3  COMMS"
+text = "COMMS"
 alignment = 0
 
 [node name="Dot" type="ColorRect" parent="Tabs/List/Comms"]
@@ -131,7 +131,7 @@ custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 theme_type_variation = &"TabButton"
 toggle_mode = true
-text = "4  LAUNCH"
+text = "LAUNCH"
 alignment = 0
 
 [node name="Hint" type="Label" parent="Tabs"]

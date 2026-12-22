@@ -5,7 +5,7 @@ extends VBoxContainer
 ## the bench is bought.
 
 ## What the CRAFT list can be narrowed to.
-const FILTERS: Array[String] = ["ALL", "GUNS", "GEAR", "READY"]
+const FILTERS: Array[String] = ["ALL", "GUNS", "MODS", "GEAR", "READY"]
 
 signal said(news: String)
 
@@ -65,6 +65,8 @@ func _shown(all: Array[ItemDef]) -> Array[ItemDef]:
 			match filter:
 				"GUNS":
 					return item.kind == "weapon"
+				"MODS":
+					return item.kind == "mod"
 				"GEAR":
 					return item.kind == "gear"
 				"READY":
@@ -113,6 +115,10 @@ func _row(item_id: String, recipe: Dictionary = { }) -> HBoxContainer:
 				.gear \
 				.buff_count
 		ScreenParts.label(words, effect, MothershipScreen.MUTE)
+	var mod: ModDef = screen.catalog.mod(item_id)
+	if mod != null:
+		var does: String = "%s  ·  %s" % [mod.text, ModText.where(mod, screen.catalog)]
+		ScreenParts.label(words, does, MothershipScreen.MUTE, 11, true)
 	if not recipe.is_empty():
 		var cost := HFlowContainer.new()
 		cost.add_theme_constant_override("h_separation", 12)

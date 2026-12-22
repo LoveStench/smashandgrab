@@ -142,6 +142,13 @@ func _build_items() -> void:
 	)
 	_button(
 		row,
+		"ALL MODS",
+		func() -> void:
+			ProfileDebug.add_kind(_profile, "mod", 1, _catalog)
+			_done("One of every mod in the stash"),
+	)
+	_button(
+		row,
 		"%d OF EACH COMPONENT" % COMPONENTS,
 		func() -> void:
 			ProfileDebug.add_kind(_profile, "component", COMPONENTS, _catalog)

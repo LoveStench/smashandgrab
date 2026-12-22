@@ -15,6 +15,7 @@ const FILTERS := {
 	"Components": "component",
 	"Weapons": "weapon",
 	"Gear": "gear",
+	"Mods": "mod",
 	"Implants": "implant",
 	"Blueprints": "blueprint",
 	"Quest": "quest_story",
@@ -319,14 +320,14 @@ func _describe(found: PodSlot, index: int) -> String:
 		ItemLook.word(def),
 	]
 	# Gear's effects take the third line, so its worth goes up here.
-	if def.kind == "gear":
+	if def.kind == "gear" or def.kind == "mod":
 		head += "  ·  recycles for %d" % def.recycle_bits
 	if index >= 0 and sort.state_at(index) != PodRules.SlotState.OK:
 		head += "  " + _state_text(sort.state_at(index))
-	head += "\n" + ItemText.flavour_line(def) + GearText.hover_line(found, sort.catalog)
+	head += "\n" + ItemText.flavour_line(def) + _effects(found)
 	if sort.is_quest(found):
 		return head + "\nStory item: hand it in at the mothership. It always goes home."
-	if def.kind == "gear":
+	if def.kind == "gear" or def.kind == "mod":
 		return head
 	return head + "\nRecycles for %d each (%d for this slot)" % [
 		def.recycle_bits,
@@ -362,3 +363,7 @@ func _launch_now() -> void:
 
 func _play(id: StringName) -> void:
 	CueBus.play(id, cue_at)
+
+
+func _effects(found: PodSlot) -> String:
+	return GearText.hover_line(found, sort.catalog) + ModText.hover_line(found, sort.catalog)

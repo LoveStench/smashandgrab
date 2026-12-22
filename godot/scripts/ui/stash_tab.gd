@@ -13,6 +13,7 @@ const FILTERS := {
 	"Components": "component",
 	"Weapons": "weapon",
 	"Gear": "gear",
+	"Mods": "mod",
 	"Implants": "implant",
 	"Blueprints": "blueprint",
 	"Quest": "quest_story",
@@ -135,6 +136,14 @@ func ask_recycle() -> void:
 ## into the room made, and the profile is saved (one write).
 func confirm_yes() -> void:
 	_confirm.visible = false
+	var leaving: Array[PodSlot] = sort.in_place(PodSort.RECYCLER)
+	var uids: Array[int] = []
+	for slot: PodSlot in leaving:
+		uids.append(slot.uid)
+	if not ModRules.strip(screen.profile, uids, leaving.size()):
+		say("No room for the mods on those guns: free some slots first")
+		screen.play(&"kit_deny")
+		return
 	var gained: int = sort.recycle()
 	sort.remove_recycled(screen.profile.stash)
 	screen.profile.bit_pool.add(gained)
@@ -227,7 +236,7 @@ func _describe(found: PodSlot) -> String:
 		def.rarity,
 		ItemLook.word(def),
 	]
-	head += "\n" + ItemText.flavour_line(def) + GearText.hover_line(found, screen.catalog)
+	head += "\n" + ItemText.flavour_line(def) + _effects(found)
 	if sort.is_quest(found):
 		return head + "\nStory item: hand it in on COMMS. It can't be recycled while its quest is open."
 	if def.kind == "quest_story":
@@ -258,3 +267,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	else:
 		return
 	get_viewport().set_input_as_handled()
+
+
+func _effects(found: PodSlot) -> String:
+	return GearText.hover_line(found, screen.catalog) + ModText.hover_line(found, screen.catalog)
