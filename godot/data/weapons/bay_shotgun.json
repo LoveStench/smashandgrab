@@ -1,0 +1,17 @@
+{
+	"id": "bay_shotgun",
+	"display_name": "Bay shotgun",
+	"damage": 10,
+	"fire_rate": 1.4,
+	"projectile_speed": 640,
+	"spread_degrees": 34,
+	"max_range": 220,
+	"knockback": 140,
+	"pierce": 1,
+	"shot_radius": 3,
+	"punch": 2.2,
+	"fire_cue": "shotgun_shot",
+	"pellets": 9,
+	"noise": 720,
+	"family": "shotgun"
+}

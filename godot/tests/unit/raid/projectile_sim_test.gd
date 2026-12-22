@@ -298,3 +298,22 @@ func test_projectile_sim_damage_scale_raises_shot_damage() -> void:
 	sim.fire(Vector2(100, 100), Vector2.RIGHT, TestDefs.weapon({ "damage": 4.0 }), 0)
 	_run(sim, 10)
 	assert_float(_swarm.health[0]).is_equal(14.0)
+
+
+## Stage 8: a kill knows the gun, for the quests (a family counts as one gun).
+func test_projectile_sim_kill_is_put_down_to_the_gun() -> void:
+	var sim := ProjectileSim.new(4)
+	var gun: WeaponDef = TestDefs.weapon({ "id": "loaner", "family": "shotgun", "damage": 999.0 })
+	_swarm.spawn(Vector2(160, 100))
+	_swarm.spawn(Vector2(400, 100))
+	_swarm.reindex()
+	sim.fire(Vector2(100, 100), Vector2.RIGHT, gun, 0)
+	_run(sim, 10)
+	_swarm.damage(1, 999.0, Vector2.RIGHT)
+	var field := FlowField.new(_grid)
+	_swarm.step(0.016, _grid, field, Vector2(1000, 1000), 8.0)
+	var killers: Array[String] = []
+	for source: int in _swarm.death_sources:
+		killers.append(sim.guns[source])
+	killers.sort()
+	assert_array(killers).is_equal(["", "shotgun"])

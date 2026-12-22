@@ -1,0 +1,20 @@
+{
+	"max_story_items": 3,
+	"start_buff_bits": 60,
+	"start_buffs": [
+		[
+			"damage_up",
+			"max_health_up"
+		],
+		[
+			"fire_rate_up",
+			"oxygen_up"
+		],
+		[
+			"magnet_up",
+			"move_speed_up"
+		]
+	],
+	"loot_per_room": 45,
+	"loot_spread": 0.3
+}

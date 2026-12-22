@@ -17,6 +17,7 @@ const SCHEMA := {
 	"grenade_cap": { "type": TYPE_INT, "min": 0.0, "max": 99.0 },
 	"starting_stims": { "type": TYPE_INT, "min": 0.0, "max": 99.0 },
 	"starting_grenades": { "type": TYPE_INT, "min": 0.0, "max": 99.0 },
+	"wheel_still_seconds": { "type": TYPE_FLOAT, "min": 0.0, "max": 2.0, "optional": true },
 }
 
 var max_health: float = 100.0
@@ -38,6 +39,8 @@ var stim_cap: int = 5
 var grenade_cap: int = 5
 var starting_stims: int = 0
 var starting_grenades: int = 0
+## The mouse wheel switches weapon again once it has been still this long.
+var wheel_still_seconds: float = 0.2
 
 
 static func from_dict(data: Dictionary) -> PlayerDef:

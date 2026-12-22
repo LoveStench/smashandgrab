@@ -1,0 +1,15 @@
+{
+	"id": "bay_shotgun",
+	"name": "Bay shotgun",
+	"flavour": "Mabel's loaner. The stock is mostly tape and spite.",
+	"kind": "weapon",
+	"rarity": "common",
+	"stack": 1,
+	"recycle_bits": 15,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "shotgun",
+	"weapon": "bay_shotgun"
+}

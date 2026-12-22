@@ -1,0 +1,109 @@
+{
+	"id": "bioengineering",
+	"npc": "the_good_doctor",
+	"line_open": "A small errand. You'll enjoy it. I certainly will.",
+	"line_ready": "Splendid. Your fee, as promised.",
+	"templates": [
+		{
+			"name": "House call",
+			"text": "Bring back {count} {value}s",
+			"objective": {
+				"kind": "bring"
+			},
+			"counts": [
+				4,
+				6,
+				8
+			],
+			"bits": [
+				120,
+				180,
+				240
+			],
+			"parts": {
+				"glandular_sac": 2
+			},
+			"vary": {
+				"field": "item",
+				"values": [
+					"tissue_sample",
+					"glandular_sac"
+				]
+			}
+		},
+		{
+			"name": "Thinning the herd",
+			"text": "Kill {count} enemies in {value} hulks",
+			"objective": {
+				"kind": "kill"
+			},
+			"counts": [
+				150,
+				250,
+				350
+			],
+			"bits": [
+				150,
+				220,
+				300
+			],
+			"parts": {
+				"neural_cluster": 1
+			},
+			"vary": {
+				"field": "biome",
+				"values": [
+					"flesh",
+					"science",
+					"industrial"
+				]
+			}
+		},
+		{
+			"name": "Late rounds",
+			"text": "Kill {count} enemies during the horde, without dying",
+			"objective": {
+				"kind": "kill",
+				"horde": true,
+				"without_dying": true
+			},
+			"counts": [
+				60,
+				100
+			],
+			"bits": [
+				180,
+				280
+			],
+			"parts": {
+				"neural_cluster": 1
+			}
+		},
+		{
+			"name": "Specimens",
+			"text": "Kill {count} {value}s",
+			"objective": {
+				"kind": "kill"
+			},
+			"counts": [
+				25,
+				40
+			],
+			"bits": [
+				150,
+				230
+			],
+			"parts": {
+				"tissue_sample": 5
+			},
+			"vary": {
+				"field": "enemy",
+				"values": [
+					"spitter",
+					"drifter",
+					"bloater"
+				]
+			}
+		}
+	]
+}

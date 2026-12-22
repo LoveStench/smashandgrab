@@ -1,0 +1,16 @@
+{
+	"id": "doctor_living_thought",
+	"npc": "the_good_doctor",
+	"order": 3,
+	"name": "Living thought",
+	"text": "Bring back 3 neural clusters, without dying",
+	"objective": {
+		"kind": "bring",
+		"count": 3,
+		"item": "neural_cluster",
+		"without_dying": true
+	},
+	"line_open": "Three neural clusters. And you, intact. The second part matters less to me.",
+	"line_ready": "All three, and you as well. A pleasant surprise.",
+	"line_done": "They hum when you walk past. I shouldn't read into it."
+}

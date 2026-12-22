@@ -1,0 +1,9 @@
+{
+	"id": "mabel_brasswell",
+	"name": "Mabel Brasswell",
+	"title": "Gunsmith · the bench",
+	"portrait": "ui_portrait_mabel",
+	"line_idle": "No jobs. Go shoot something, then bring me the gun to clean.",
+	"line_claims": "I've got your things under the bench. Clear some stash space.",
+	"line_talk": "Look at the state of that barrel. Did you fire it or chew it? Give it here. And don't touch anything on the bench."
+}

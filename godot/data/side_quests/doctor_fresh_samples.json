@@ -1,0 +1,15 @@
+{
+	"id": "doctor_fresh_samples",
+	"npc": "the_good_doctor",
+	"order": 1,
+	"name": "Fresh samples",
+	"text": "Bring back 10 tissue samples",
+	"objective": {
+		"kind": "bring",
+		"count": 10,
+		"item": "tissue_sample"
+	},
+	"line_open": "Ten samples, still glistening if you can manage it. Don't dawdle.",
+	"line_ready": "Oh, they're still warm. Wonderful.",
+	"line_done": "The samples are settling in nicely. Two have names."
+}

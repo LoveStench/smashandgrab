@@ -92,3 +92,34 @@ func test_picture_plates_use_only_the_hulks_biome_colours() -> void:
 func test_picture_plates_with_no_biomes_use_the_first_colour() -> void:
 	for plate: Array in HulkPicture.plates(42, 0):
 		assert_int(plate[2]).is_equal(0)
+
+
+## Stage 8: the lines the Spacers sell.
+func test_readout_scan_lines_say_who_sells_them_until_bought() -> void:
+	var numbers: ProgressionDef = GameData.progression().def
+	var hulk: HulkDef = _hulk(["flesh"])
+	for line: String in HulkReadout.scan_lines(hulk, _content, Upgrades.new(), numbers):
+		assert_str(line).ends_with(HulkReadout.LOCKED)
+	var upgrades := Upgrades.new()
+	for effect: String in ["readout_enemies", "readout_elites", "readout_nests", "readout_loot"]:
+		upgrades.add(TestProgress.node(effect, 1, effect, 1.0))
+	var lines: PackedStringArray = HulkReadout.scan_lines(hulk, _content, upgrades, numbers)
+	assert_str(lines[0]).contains("swarmers")
+	assert_str(lines[1]).is_equal("Elites: none")
+	assert_str(lines[2]).contains(str(_content.gen.nests_for(hulk.danger)))
+	assert_str(lines[3]).contains("-")
+
+
+func test_readout_loot_range_grows_with_the_hulk() -> void:
+	var numbers := ProgressionDef.new()
+	numbers.loot_per_room = 100.0
+	numbers.loot_spread = 0.5
+	var hulk: HulkDef = _hulk(["flesh"])
+	var worth: float = 30 * _content.gen.fill * 100.0
+	assert_str(HulkReadout.loot_range(hulk, _content, numbers)).is_equal(
+		"%s-%s"
+		% [
+			MothershipScreen.group(roundi(worth * 0.05) * 10),
+			MothershipScreen.group(roundi(worth * 0.15) * 10),
+		]
+	)

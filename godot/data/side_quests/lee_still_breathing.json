@@ -1,0 +1,14 @@
+{
+	"id": "lee_still_breathing",
+	"npc": "chief_engineer_lee",
+	"order": 2,
+	"name": "Still breathing",
+	"text": "Extract 5 times",
+	"objective": {
+		"kind": "extract",
+		"count": 5
+	},
+	"line_open": "Five times out and back. Do that and I'll trust you with the good gear.",
+	"line_ready": "Five for five. Alright. Come round the back.",
+	"line_done": "You're still here. Good."
+}

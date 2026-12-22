@@ -1,0 +1,166 @@
+{
+	"id": "spacers",
+	"order": 1,
+	"npc": "chief_engineer_lee",
+	"nodes": [
+		{
+			"id": "spacers_pod_16",
+			"tier": 1,
+			"name": "Pod 16 slots",
+			"bits": 80,
+			"parts": {
+				"scrap_plating": 8,
+				"reagent_vial": 4
+			},
+			"effect": "pod_slots",
+			"amount": 4
+		},
+		{
+			"id": "spacers_readout_enemies",
+			"tier": 1,
+			"name": "Readout: enemy types",
+			"bits": 100,
+			"parts": {
+				"scrap_plating": 6,
+				"servo_motor": 3
+			},
+			"effect": "readout_enemies",
+			"amount": 1
+		},
+		{
+			"id": "spacers_buff_slot_1",
+			"tier": 2,
+			"name": "Run-start buff slot 1 (damage, max health)",
+			"bits": 150,
+			"parts": {
+				"servo_motor": 4,
+				"catalyst_ampoule": 4
+			},
+			"effect": "buff_slots",
+			"amount": 1
+		},
+		{
+			"id": "spacers_pod_20",
+			"tier": 2,
+			"name": "Pod 20 slots",
+			"bits": 200,
+			"parts": {
+				"servo_motor": 6,
+				"gyro_core": 2
+			},
+			"effect": "pod_slots",
+			"amount": 4
+		},
+		{
+			"id": "spacers_reroll_75",
+			"tier": 3,
+			"name": "Reroll 100 to 75 bits",
+			"bits": 200,
+			"parts": {
+				"catalyst_ampoule": 4,
+				"volatile_isotope": 2
+			},
+			"effect": "reroll_discount",
+			"amount": 25
+		},
+		{
+			"id": "spacers_readout_elites",
+			"tier": 3,
+			"name": "Readout: elites",
+			"bits": 250,
+			"parts": {
+				"gyro_core": 3,
+				"catalyst_ampoule": 3
+			},
+			"effect": "readout_elites",
+			"amount": 1
+		},
+		{
+			"id": "spacers_buff_slot_2",
+			"tier": 3,
+			"name": "Run-start buff slot 2 (fire rate, oxygen)",
+			"bits": 300,
+			"parts": {
+				"gyro_core": 3,
+				"volatile_isotope": 3
+			},
+			"effect": "buff_slots",
+			"amount": 1
+		},
+		{
+			"id": "spacers_pod_24",
+			"tier": 4,
+			"name": "Pod 24 slots",
+			"bits": 350,
+			"parts": {
+				"gyro_core": 4,
+				"volatile_isotope": 2,
+				"gold_filament": 1
+			},
+			"effect": "pod_slots",
+			"amount": 4
+		},
+		{
+			"id": "spacers_readout_nests",
+			"tier": 4,
+			"name": "Readout: buff nests",
+			"bits": 350,
+			"parts": {
+				"volatile_isotope": 3,
+				"gold_filament": 2
+			},
+			"effect": "readout_nests",
+			"amount": 1
+		},
+		{
+			"id": "spacers_reroll_50",
+			"tier": 4,
+			"name": "Reroll 75 to 50 bits",
+			"bits": 400,
+			"parts": {
+				"volatile_isotope": 4,
+				"gyro_core": 2
+			},
+			"effect": "reroll_discount",
+			"amount": 25
+		},
+		{
+			"id": "spacers_buff_slot_3",
+			"tier": 5,
+			"name": "Run-start buff slot 3 (magnet, move speed)",
+			"bits": 500,
+			"parts": {
+				"reliquary_shard": 2,
+				"gyro_core": 3
+			},
+			"effect": "buff_slots",
+			"amount": 1
+		},
+		{
+			"id": "spacers_readout_loot",
+			"tier": 5,
+			"name": "Readout: estimated loot value",
+			"bits": 500,
+			"parts": {
+				"star_pearl": 1,
+				"gold_filament": 3
+			},
+			"effect": "readout_loot",
+			"amount": 1
+		},
+		{
+			"id": "spacers_pod_30",
+			"tier": 5,
+			"name": "Pod 30 slots",
+			"bits": 800,
+			"parts": {
+				"reliquary_shard": 2,
+				"star_pearl": 2,
+				"gyro_core": 4
+			},
+			"effect": "pod_slots",
+			"amount": 6,
+			"big": true
+		}
+	]
+}

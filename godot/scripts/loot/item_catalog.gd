@@ -5,7 +5,7 @@ extends RefCounted
 ## the CLAUDE.md craftable rule): loot entries name real items; each weapon
 ## has its weapon file, a blueprint that unlocks it and a recipe of
 ## min_components..max_components components, or neither and drops from a
-## loot table (found only); every component drops from at
+## loot table or comes with the freebie kit (found only); every component drops from at
 ## least one loot table.
 
 const CRAFTING_SCHEMA := {
@@ -17,6 +17,8 @@ var items: Dictionary[String, ItemDef] = { }
 var tables: Dictionary[String, LootTableDef] = { }
 var min_components: int = 2
 var max_components: int = 4
+## Guns the freebie kit hands out (mothership.json), which need not drop.
+var issued := PackedStringArray()
 var _root: String = ""
 
 
@@ -36,6 +38,11 @@ static func load_from(root: String, errors: PackedStringArray) -> ItemCatalog:
 		var crafting: Dictionary = GameData.read_json(crafting_path, errors)
 		catalog.min_components = int(crafting.get("min_components", 2))
 		catalog.max_components = int(crafting.get("max_components", 4))
+	var mothership_path: String = root.path_join("mothership.json")
+	if FileAccess.file_exists(mothership_path):
+		var kit: Dictionary = GameData.read_json(mothership_path, errors)
+		for field: String in ["freebie_weapon", "freebie_second_weapon"]:
+			catalog.issued.append(str(kit.get(field, "")))
 	return catalog
 
 
@@ -90,7 +97,7 @@ func _check_weapon(
 	if not FileAccess.file_exists(_root.path_join("weapons").path_join("%s.json" % def.weapon)):
 		problems.append("%s: weapon '%s' has no weapons file" % [where, def.weapon])
 	if def.is_found_only():
-		if not dropped.has(def.id):
+		if not dropped.has(def.id) and not issued.has(def.id):
 			problems.append("%s: no blueprint or recipe, and in no loot table" % where)
 		return
 	var print_def: ItemDef = item(def.blueprint)

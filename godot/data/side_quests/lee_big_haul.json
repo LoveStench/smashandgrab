@@ -1,0 +1,16 @@
+{
+	"id": "lee_big_haul",
+	"npc": "chief_engineer_lee",
+	"order": 4,
+	"name": "The big haul",
+	"text": "Extract with 1,500 loot value or more, in one run",
+	"objective": {
+		"kind": "extract",
+		"count": 1,
+		"min_loot": 1500,
+		"one_run": true
+	},
+	"line_open": "Fill the pod right up. I want to see what a full one looks like.",
+	"line_ready": "Would you look at that. It barely shuts.",
+	"line_done": "Best haul on the board. For now."
+}

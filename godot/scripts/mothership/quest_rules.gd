@@ -47,26 +47,36 @@ static func can_hand_in(profile: Profile, quest: QuestDef) -> bool:
 static func hand_in(profile: Profile, quest: QuestDef, catalog: ItemCatalog) -> bool:
 	if not can_hand_in(profile, quest):
 		return false
-	_take_one(profile.stash, quest.item)
+	profile.stash.take(quest.item, 1)
 	profile.bit_pool.add(quest.reward_bits)
-	for slot: PodSlot in reward_slots(profile, quest, catalog):
+	give_items(profile, quest.reward_items, catalog)
+	profile.quests[quest.id] = DONE
+	return true
+
+
+## Puts items (item id -> count) in the stash, or in the claim queue when it
+## is full.
+static func give_items(profile: Profile, items: Dictionary, catalog: ItemCatalog) -> void:
+	for slot: PodSlot in slots_of(profile, items, catalog):
 		if profile.stash.free_slots() > 0:
 			var kept: Array[PodSlot] = [slot]
 			profile.stash.store(kept)
 		else:
 			profile.claims.append(slot)
-	profile.quests[quest.id] = DONE
-	return true
 
 
 ## The reward items as stacks (each no larger than its stack size), with
 ## fresh uids from the profile.
 static func reward_slots(profile: Profile, quest: QuestDef, catalog: ItemCatalog) -> Array[PodSlot]:
+	return slots_of(profile, quest.reward_items, catalog)
+
+
+static func slots_of(profile: Profile, items: Dictionary, catalog: ItemCatalog) -> Array[PodSlot]:
 	var slots: Array[PodSlot] = []
-	for item_id: String in quest.reward_items:
+	for item_id: String in items:
 		var def: ItemDef = catalog.item(item_id)
 		var stack: int = def.stack if def != null else 1
-		var left: int = int(quest.reward_items[item_id])
+		var left: int = int(items[item_id])
 		while left > 0:
 			var amount: int = mini(stack, left)
 			slots.append(PodSlot.make(profile.take_uid(), item_id, amount))
@@ -110,15 +120,3 @@ static func freed_items(
 	for item_id: String in locked:
 		freed.erase(item_id)
 	return freed
-
-
-static func _take_one(stash: Stash, item_id: String) -> void:
-	for k: int in stash.slots.size():
-		var slot: PodSlot = stash.slots[k]
-		if slot.item_id != item_id:
-			continue
-		if slot.count > 1:
-			stash.slots[k] = PodSlot.make(slot.uid, item_id, slot.count - 1)
-		else:
-			stash.slots.remove_at(k)
-		return

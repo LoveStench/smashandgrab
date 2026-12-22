@@ -148,6 +148,16 @@ static func level_content() -> LevelContent:
 	return loaded
 
 
+## Trees, side quests, radiant templates and progression numbers (Stage 8).
+## Files are checked by the lint; read errors are pushed here.
+static func progression() -> ProgressionContent:
+	var errors := PackedStringArray()
+	var loaded: ProgressionContent = ProgressionContent.load_from(ROOT.trim_suffix("/"), errors)
+	if not errors.is_empty():
+		push_error("\n".join(errors))
+	return loaded
+
+
 ## The launch's numbers (data/entry.json, Draft 50).
 static func entry() -> EntryDef:
 	return EntryDef.from_dict(load_checked("entry.json", EntryDef.SCHEMA))

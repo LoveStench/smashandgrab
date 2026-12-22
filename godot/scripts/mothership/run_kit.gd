@@ -20,6 +20,14 @@ var paid: int = 0
 ## brings some, and fills them from elite and nest drops. Run power: never
 ## saved.
 var buffs: RunBuffs
+## The run-start buffs bought at the cannon (Draft 51), in slots of their own,
+## and the bits paid for them (never refunded).
+var start_buffs: RunBuffs
+var buff_bits: int = 0
+## The owned upgrades this run has, and what watches its quests (Main sets
+## both; null in tests that build a kit by hand).
+var upgrades: Upgrades
+var tracker: QuestTracker
 
 
 ## The weapons taken, without empty slots.

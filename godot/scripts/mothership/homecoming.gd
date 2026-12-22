@@ -13,8 +13,17 @@ static func gun_line(kit: RunKit, profile: Profile, catalog: ItemCatalog) -> Str
 	if not kit.freebie:
 		var verb: String = "returns" if kit.taken().size() == 1 else "return"
 		return "%s %s to your loadout" % [gun, verb]
-	var where: String = ResultRules.freebie_destination(profile)
-	return "%s becomes yours (%s)" % [gun, "claim queue" if where == "claims" else where]
+	var places: PackedStringArray = ResultRules.freebie_destinations(profile, kit.taken().size())
+	var wheres := PackedStringArray()
+	for place: String in places:
+		var words: String = "claim queue" if place == "claims" else place
+		if not wheres.has(words):
+			wheres.append(words)
+	return "%s %s yours (%s)" % [
+		gun,
+		"becomes" if places.size() == 1 else "become",
+		", ".join(wheres),
+	]
 
 
 ## "RIFLE and SMG": the guns a kit took in.

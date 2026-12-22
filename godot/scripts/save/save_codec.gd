@@ -6,7 +6,7 @@ extends RefCounted
 ## guessed at). Items and unlocks are separate sections: an item id among the
 ## unlocks, or an unknown id among the items, fails the decode. No file access.
 
-const VERSION := 1
+const VERSION := 2
 ## The two weapon slots in the loadout section.
 const LOADOUT_KEYS: Array[String] = ["primary", "secondary"]
 const QUEST_STATES: Array[String] = ["available", "active", "done"]
@@ -45,6 +45,8 @@ static func encode(profile: Profile) -> Dictionary:
 		"bit_pool": profile.bit_pool.bits,
 		"unlocks": profile.unlocks.duplicate(),
 		"quests": profile.quests.duplicate(),
+		"quest_progress": profile.quest_progress.duplicate(),
+		"radiant_done": profile.radiant_done.duplicate(),
 		"stats": {
 			"runs": profile.runs,
 			"extracted": profile.extracted,
@@ -76,6 +78,14 @@ func decode(data: Dictionary) -> Profile:
 		return null
 	if not _read_quests(upgraded.get("quests", { }), profile):
 		return null
+	if not _read_counts(
+		upgraded.get("quest_progress", { }),
+		profile.quest_progress,
+		"quest_progress",
+	):
+		return null
+	if not _read_counts(upgraded.get("radiant_done", { }), profile.radiant_done, "radiant_done"):
+		return null
 	_read_plain(upgraded, profile)
 	profile.separate_uids()
 	return profile
@@ -97,13 +107,17 @@ func upgrade(data: Dictionary) -> Dictionary:
 
 
 ## Version 0 (the Stage 3b session format, never written to disk but used as
-## the chain's first fixture): bits and the stash at the top level.
+## the chain's first fixture): bits and the stash at the top level. Version 1
+## (to Stage 7d) only lacks the quest counts of version 2, which start empty.
 static func _upgrade_step(from_version: int, data: Dictionary) -> Dictionary:
 	if from_version == 0:
 		data["items"] = { "stash": data.get("stash", []), "loadout": { }, "claims": [] }
 		data["bit_pool"] = data.get("bits", 0)
 		data.erase("stash")
 		data.erase("bits")
+	elif from_version == 1:
+		data["quest_progress"] = { }
+		data["radiant_done"] = { }
 	return data
 
 
@@ -164,6 +178,14 @@ func _read_quests(raw: Variant, profile: Profile) -> bool:
 		if not QUEST_STATES.has(state):
 			return _fail("quest '%s' has an unknown state '%s'" % [key, state])
 		profile.quests[str(key)] = state
+	return true
+
+
+func _read_counts(raw: Variant, out: Dictionary[String, int], where: String) -> bool:
+	if not raw is Dictionary:
+		return _fail("%s is not an object" % where)
+	for key: Variant in raw:
+		out[str(key)] = maxi(int(raw[key]), 0)
 	return true
 
 

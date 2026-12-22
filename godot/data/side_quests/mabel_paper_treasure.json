@@ -1,0 +1,15 @@
+{
+	"id": "mabel_paper_treasure",
+	"npc": "mabel_brasswell",
+	"order": 3,
+	"name": "Paper treasure",
+	"text": "Bring back any blueprint",
+	"objective": {
+		"kind": "bring",
+		"count": 1,
+		"item_kind": "blueprint"
+	},
+	"line_open": "A blueprint. Any one. Don't fold it.",
+	"line_ready": "Let me see. Oh, that's lovely drafting. Keep it, I've got it in my head.",
+	"line_done": "I still think about that drafting."
+}

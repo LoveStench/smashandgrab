@@ -1,0 +1,167 @@
+{
+	"id": "bioengineering",
+	"order": 2,
+	"npc": "the_good_doctor",
+	"nodes": [
+		{
+			"id": "bio_health_1",
+			"tier": 1,
+			"name": "Max health +10",
+			"bits": 80,
+			"parts": {
+				"tissue_sample": 8,
+				"reagent_vial": 2
+			},
+			"effect": "max_health",
+			"amount": 10
+		},
+		{
+			"id": "bio_dash_1",
+			"tier": 1,
+			"name": "Dash cooldown 0.6 to 0.55 s",
+			"bits": 100,
+			"parts": {
+				"tissue_sample": 6,
+				"glandular_sac": 2
+			},
+			"effect": "dash_cooldown",
+			"amount": 0.05
+		},
+		{
+			"id": "bio_magnet_1",
+			"tier": 2,
+			"name": "Magnet +12 px",
+			"bits": 150,
+			"parts": {
+				"glandular_sac": 4,
+				"reagent_vial": 4
+			},
+			"effect": "magnet",
+			"amount": 12
+		},
+		{
+			"id": "bio_oxygen_1",
+			"tier": 2,
+			"name": "Oxygen +15 s",
+			"bits": 200,
+			"parts": {
+				"glandular_sac": 5,
+				"catalyst_ampoule": 2
+			},
+			"effect": "oxygen",
+			"amount": 15
+		},
+		{
+			"id": "bio_health_2",
+			"tier": 3,
+			"name": "Max health +10",
+			"bits": 250,
+			"parts": {
+				"neural_cluster": 3,
+				"glandular_sac": 4
+			},
+			"effect": "max_health",
+			"amount": 10
+		},
+		{
+			"id": "bio_stim_heal",
+			"tier": 3,
+			"name": "Stims heal +20%",
+			"bits": 250,
+			"parts": {
+				"neural_cluster": 3,
+				"catalyst_ampoule": 3
+			},
+			"effect": "stim_heal",
+			"amount": 0.2
+		},
+		{
+			"id": "bio_dash_2",
+			"tier": 3,
+			"name": "Dash cooldown 0.55 to 0.5 s",
+			"bits": 300,
+			"parts": {
+				"neural_cluster": 4,
+				"volatile_isotope": 2
+			},
+			"effect": "dash_cooldown",
+			"amount": 0.05
+		},
+		{
+			"id": "bio_oxygen_2",
+			"tier": 4,
+			"name": "Oxygen +15 s",
+			"bits": 350,
+			"parts": {
+				"neural_cluster": 4,
+				"gold_filament": 2
+			},
+			"effect": "oxygen",
+			"amount": 15
+		},
+		{
+			"id": "bio_magnet_2",
+			"tier": 4,
+			"name": "Magnet +12 px",
+			"bits": 350,
+			"parts": {
+				"neural_cluster": 3,
+				"glandular_sac": 3,
+				"gold_filament": 1
+			},
+			"effect": "magnet",
+			"amount": 12
+		},
+		{
+			"id": "bio_health_3",
+			"tier": 4,
+			"name": "Max health +5",
+			"bits": 400,
+			"parts": {
+				"neural_cluster": 5,
+				"reliquary_shard": 1
+			},
+			"effect": "max_health",
+			"amount": 5
+		},
+		{
+			"id": "bio_stim_cap",
+			"tier": 5,
+			"name": "Stim cap +1",
+			"bits": 500,
+			"parts": {
+				"star_pearl": 1,
+				"neural_cluster": 4
+			},
+			"effect": "stim_cap",
+			"amount": 1
+		},
+		{
+			"id": "bio_dash_3",
+			"tier": 5,
+			"name": "Dash cooldown 0.5 to 0.45 s",
+			"bits": 500,
+			"parts": {
+				"reliquary_shard": 1,
+				"neural_cluster": 4,
+				"volatile_isotope": 2
+			},
+			"effect": "dash_cooldown",
+			"amount": 0.05
+		},
+		{
+			"id": "bio_second_dash",
+			"tier": 5,
+			"name": "Second dash charge",
+			"bits": 800,
+			"parts": {
+				"star_pearl": 2,
+				"reliquary_shard": 2,
+				"neural_cluster": 6
+			},
+			"effect": "dash_charges",
+			"amount": 1,
+			"big": true
+		}
+	]
+}

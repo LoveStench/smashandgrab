@@ -1,0 +1,16 @@
+{
+	"id": "mabel_thoroughbred",
+	"npc": "mabel_brasswell",
+	"order": 4,
+	"name": "Thoroughbred",
+	"text": "Extract from a Hard or harder hulk with an epic or better gun equipped",
+	"objective": {
+		"kind": "extract",
+		"count": 1,
+		"min_difficulty": "hard",
+		"min_gun_rarity": "epic"
+	},
+	"line_open": "Take something beautiful into something ugly, and bring it home.",
+	"line_ready": "Not a scratch on it. Well. Four scratches.",
+	"line_done": "She came home. That's all I ask."
+}

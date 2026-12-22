@@ -2,7 +2,7 @@ class_name ResultRules
 extends RefCounted
 ## The result write, S3 (DESIGN §10, Drafts 29 and 30), as one change to the
 ## profile; the caller saves right after. Extraction: your guns back in their
-## loadout slots, or the freebie gun yours (first loadout slot, else the stash, else
+## loadout slots, or the freebie guns yours (their loadout slots, else the stash, else
 ## the claim queue), unused bought supplies refunded, counted. Death (or a
 ## quit): nothing comes back, counted. Either way the run flag goes off. The
 ## pod screen has already put the kept slots and bits into the profile.
@@ -17,7 +17,7 @@ static func extracted(
 	mothership: MothershipDef,
 ) -> int:
 	if kit.freebie:
-		_freebie_gun_home(profile, kit.weapon_ids[0])
+		_freebie_guns_home(profile, kit.taken())
 	else:
 		profile.guns = kit.guns.duplicate()
 	var refund: int = refund_of(kit, left, mothership)
@@ -56,22 +56,37 @@ static func refund_of(kit: RunKit, left: PackedInt32Array, mothership: Mothershi
 	)
 
 
-## Where the freebie gun lands: "loadout", "stash" or "claims".
-static func _freebie_gun_home(profile: Profile, weapon_id: String) -> String:
-	var gun: PodSlot = PodSlot.make(profile.take_uid(), weapon_id, 1)
-	if profile.guns[0] == null:
-		profile.guns[0] = gun
-		return "loadout"
-	if profile.stash.free_slots() > 0:
-		var kept: Array[PodSlot] = [gun]
-		profile.stash.store(kept)
-		return "stash"
-	profile.claims.append(gun)
-	return "claims"
+## The freebie guns become yours, each where freebie_destinations says.
+static func _freebie_guns_home(profile: Profile, weapon_ids: PackedStringArray) -> void:
+	var places: PackedStringArray = freebie_destinations(profile, weapon_ids.size())
+	for k: int in weapon_ids.size():
+		var gun: PodSlot = PodSlot.make(profile.take_uid(), weapon_ids[k], 1)
+		match places[k]:
+			"loadout":
+				profile.guns[k] = gun
+			"stash":
+				var kept: Array[PodSlot] = [gun]
+				profile.stash.store(kept)
+			_:
+				profile.claims.append(gun)
 
 
-## Where the freebie gun would land now (for the pod screen's line).
+## Where each of `count` freebie guns would land now: "loadout" (its own slot,
+## if empty), "stash", or "claims" when the stash is full.
+static func freebie_destinations(profile: Profile, count: int) -> PackedStringArray:
+	var places := PackedStringArray()
+	var room: int = profile.stash.free_slots()
+	for k: int in count:
+		if profile.guns[k] == null:
+			places.append("loadout")
+		elif room > 0:
+			places.append("stash")
+			room -= 1
+		else:
+			places.append("claims")
+	return places
+
+
+## Where a lone freebie gun would land now (for the pod screen's line).
 static func freebie_destination(profile: Profile) -> String:
-	if profile.guns[0] == null:
-		return "loadout"
-	return "stash" if profile.stash.free_slots() > 0 else "claims"
+	return freebie_destinations(profile, 1)[0]

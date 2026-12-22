@@ -22,9 +22,16 @@ const KEY_ACTIONS := {
 	"mothership_tab_2": KEY_2,
 	"mothership_tab_3": KEY_3,
 	"mothership_tab_4": KEY_4,
+	"buff_pick_1": KEY_1,
+	"buff_pick_6": KEY_6,
 }
 
-const MOUSE_ACTIONS := { "fire": MOUSE_BUTTON_LEFT, "melee": MOUSE_BUTTON_RIGHT }
+const MOUSE_ACTIONS := {
+	"fire": MOUSE_BUTTON_LEFT,
+	"melee": MOUSE_BUTTON_RIGHT,
+	"weapon_next": MOUSE_BUTTON_WHEEL_DOWN,
+	"weapon_prev": MOUSE_BUTTON_WHEEL_UP,
+}
 
 
 func test_input_map_key_actions_use_design_keys() -> void:

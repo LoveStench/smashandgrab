@@ -30,6 +30,12 @@ func _init(mothership: MothershipDef, player: PlayerDef, bit_pool: int) -> void:
 	_grenade_cap = player.grenade_cap
 
 
+## New caps (the Doctor sold a bigger stim cap).
+func set_caps(player: PlayerDef) -> void:
+	_stim_cap = player.stim_cap
+	_grenade_cap = player.grenade_cap
+
+
 func cost() -> int:
 	return stims * def.stim_price + grenades * def.grenade_price
 
