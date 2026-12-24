@@ -33,6 +33,9 @@ var buff_bits: int = 0
 ## both; null in tests that build a kit by hand).
 var upgrades: Upgrades
 var tracker: QuestTracker
+## The save's ritual level and its luck with parts at the launch (Draft 59).
+var ritual_level: int = 0
+var part_misses: int = 0
 
 
 ## The weapons taken, without empty slots.

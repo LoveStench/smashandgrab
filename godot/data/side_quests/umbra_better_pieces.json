@@ -1,0 +1,17 @@
+{
+	"id": "umbra_better_pieces",
+	"npc": "mother_umbra",
+	"order": 3,
+	"name": "Better pieces",
+	"text": "Bring back 3 uncommon parts, or better",
+	"objective": {
+		"kind": "bring",
+		"count": 3,
+		"item_kind": "monster_part",
+		"min_rarity": "uncommon"
+	},
+	"opens": "Opens Major rituals",
+	"line_open": "Those first ones were scraps, dear. Three finer pieces, now. You are ready for something worse, and I would like to ask it to come.",
+	"line_ready": "Oh, these are lovely. Major rituals are open to you. They are for good, mind.",
+	"line_done": "Finer pieces. Finer company."
+}

@@ -1,0 +1,15 @@
+{
+	"id": "rust_king",
+	"name": "Rust king's hand",
+	"flavour": "Foundries went quiet when this one closed.",
+	"kind": "monster_part",
+	"strain": "rust",
+	"rarity": "prismatic",
+	"stack": 50,
+	"recycle_bits": 250,
+	"uses": [
+		"ritual",
+		"recycle"
+	],
+	"icon": "part_rust"
+}

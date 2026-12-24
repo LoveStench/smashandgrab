@@ -1,0 +1,16 @@
+{
+	"id": "umbra_ask_nicely",
+	"npc": "mother_umbra",
+	"order": 2,
+	"name": "Ask nicely",
+	"text": "Do a Minor ritual, then extract from the hulk it called",
+	"objective": {
+		"kind": "extract",
+		"count": 1,
+		"called_by": "minor"
+	},
+	"opens": "One step closer to Major rituals",
+	"line_open": "Choose a hulk you don't care for, and ask for another. Calmer, or nastier. It listens. Then go and visit what comes.",
+	"line_ready": "You asked, and it came, and you went. That is all worship is.",
+	"line_done": "You asked so nicely."
+}

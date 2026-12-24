@@ -1,0 +1,19 @@
+{
+	"id": "grave_needle",
+	"slot": "muzzle",
+	"fits": "metal",
+	"text": "Shots turn towards creatures and throw off three splinters",
+	"modes": [
+		"shots"
+	],
+	"without": [
+		"blast_radius",
+		"rehit_seconds",
+		"pin_seconds"
+	],
+	"set": {
+		"homing": 5,
+		"splinters": 3
+	},
+	"splinter_share": 0.2
+}

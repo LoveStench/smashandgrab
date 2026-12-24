@@ -15,11 +15,10 @@ func show_npc(owner_screen: MothershipScreen, npc_id: String) -> void:
 	npc = npc_id
 	ScreenParts.clear(self)
 	var now: SideQuestDef = current()
-	if now == null:
-		return
-	_card(now)
+	if now != null:
+		_card(now)
 	for quest: SideQuestDef in screen.progression.line_of(npc):
-		if quest.id != now.id:
+		if now == null or quest.id != now.id:
 			_line(quest)
 	var jobs: int = int(screen.profile.radiant_done.get(npc, 0))
 	if jobs > 0:
@@ -53,6 +52,8 @@ func hand_in() -> void:
 
 ## "Opens tier 2 of the upgrades", or what a radiant quest pays.
 func reward_text(quest: SideQuestDef) -> String:
+	if not quest.opens.is_empty():
+		return quest.opens
 	if not quest.is_radiant():
 		return "Opens tier %d of the upgrades" % (quest.order + 1)
 	var parts := PackedStringArray(["%d bits" % quest.reward_bits])
@@ -73,6 +74,8 @@ func _card(quest: SideQuestDef) -> void:
 		words = "READY" if ready_now else "IN PROGRESS"
 	ScreenParts.label(top, words, MothershipScreen.TEAL if ready_now else MothershipScreen.MUTE)
 	ScreenParts.label(box, quest.text, MothershipScreen.INK, 12, true)
+	if not quest.note.is_empty():
+		ScreenParts.label(box, quest.note, MothershipScreen.MUTE)
 	if state == QuestRules.ACTIVE:
 		_progress(box, quest)
 	ScreenParts.label(box, reward_text(quest), MothershipScreen.VIOLET)

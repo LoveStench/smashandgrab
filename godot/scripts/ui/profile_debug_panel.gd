@@ -10,6 +10,7 @@ signal profile_set(profile: Profile, note: String)
 const STATE_PATH := "user://debug_profile.json"
 const BIT_STEP := 1000
 const COMPONENTS := 5
+const PARTS := 3
 
 ## Where the quick save goes (tests point it at a scratch folder).
 var state_path: String = STATE_PATH
@@ -32,7 +33,7 @@ func setup(profile: Profile, catalog: ItemCatalog, quests: Dictionary[String, Qu
 
 func _ready() -> void:
 	var panel := PanelContainer.new()
-	panel.position = Vector2(180, 90)
+	panel.position = Vector2(180, 10)
 	panel.custom_minimum_size = Vector2(600, 0)
 	var back := StyleBoxFlat.new()
 	back.bg_color = Color(0.05, 0.055, 0.07, 0.97)
@@ -47,6 +48,7 @@ func _ready() -> void:
 	_build_profiles()
 	_build_quests()
 	_build_items()
+	_build_rituals()
 	_status = _label("Changes are saved to this slot at once")
 
 
@@ -160,6 +162,25 @@ func _build_items() -> void:
 		func() -> void:
 			_profile.stash.clear()
 			_done("Stash emptied"),
+	)
+
+
+func _build_rituals() -> void:
+	var row: HFlowContainer = _row("RITUALS")
+	_button(
+		row,
+		"LEVEL: %d" % _profile.ritual_level,
+		func() -> void:
+			var top: int = Session.rituals().max_level()
+			ProfileDebug.set_ritual_level(_profile, (_profile.ritual_level + 1) % (top + 1))
+			_done("Ritual level %d" % _profile.ritual_level),
+	)
+	_button(
+		row,
+		"%d OF EACH PART" % PARTS,
+		func() -> void:
+			ProfileDebug.add_kind(_profile, "monster_part", PARTS, _catalog)
+			_done("Monster parts in the stash"),
 	)
 
 

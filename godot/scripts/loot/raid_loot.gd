@@ -30,6 +30,8 @@ var lucky_at := PackedVector2Array()
 ## Where a blueprint landed this tick, and what it teaches.
 var blueprints_at := PackedVector2Array()
 var blueprint_names := PackedStringArray()
+## Where a monster part landed this tick (Draft 59).
+var parts_at := PackedVector2Array()
 var picked_bits := PackedVector2Array()
 var picked_power := PackedVector2Array()
 var picked_items := PackedVector2Array()
@@ -79,6 +81,14 @@ func drop_from(table_id: String, at: Vector2, quality: float, amount: float = 1.
 		burst_cues.append(table.burst_cue)
 		burst_cue_at.append(at)
 	return drop
+
+
+## A monster part thrown out at `at`. A full floor gives it straight to you: it
+## is too rare to lose to the ground cap.
+func drop_part(item_id: String, at: Vector2) -> void:
+	parts_at.append(at)
+	if ground.add_piece(at, item_id, 1, true) < 0:
+		_apply(item_id, 1, at)
 
 
 ## A few bits thrown out at `at`, on top of any drop (the Prospector).
@@ -219,6 +229,7 @@ func clear_events() -> void:
 	lucky_at.clear()
 	blueprints_at.clear()
 	blueprint_names.clear()
+	parts_at.clear()
 	picked_bits.clear()
 	picked_power.clear()
 	picked_items.clear()
@@ -237,7 +248,7 @@ func _apply(item_id: String, amount: int, at: Vector2) -> void:
 		picked_power.append(at)
 		return
 	haul.add_item(item_id, amount)
-	if def.tier >= Rarity.RARE or def.kind == "blueprint":
+	if def.tier >= Rarity.RARE or def.kind == "blueprint" or def.kind == "monster_part":
 		picked_rare.append(at)
 		toasts.append(def)
 	else:

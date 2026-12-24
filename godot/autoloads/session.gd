@@ -5,7 +5,7 @@ extends Node
 ## SaveStore writes a slotted profile.
 ## Also the hulks (Stage 4 plan D6; Drafts 44-45): the level content, the
 ## hulks on offer now (HulkOffer: the event hulk, then three small ones,
-## worked out from the profile's offer seed, windows and rerolls) and the one
+## worked out from the profile's offer seed, windows and rituals) and the one
 ## the next generated raid uses. Choosing a hulk does not use it up: each
 ## launch builds a new part of it.
 
@@ -37,7 +37,8 @@ var _content: LevelContent
 var _progression: ProgressionContent
 var _prebuild: LevelPrebuild
 var _offer_def: OfferDef
-var _offer_key := Vector3i(-1, -1, -1)
+var _rituals: RitualDef
+var _offer_key: Array = []
 
 
 func _ready() -> void:
@@ -82,17 +83,29 @@ func offer_def() -> OfferDef:
 	return _offer_def
 
 
+func rituals() -> RitualDef:
+	if _rituals == null:
+		_rituals = GameData.rituals()
+	return _rituals
+
+
 func now() -> int:
 	return clock_override if clock_override >= 0 else int(Time.get_unix_time_from_system())
 
 
 ## The hulks on offer now: the event hulk first, then the three small ones.
-## Worked out again only when a window moves on or a reroll is bought.
+## Worked out again only when a window moves on or a ritual is done.
 func offer() -> Array[HulkDef]:
 	OfferRules.advance(profile, offer_def(), now())
-	var key := Vector3i(profile.offer_window, profile.offer_rerolls, profile.event_window)
+	var key: Array = [
+		offer_seed,
+		profile.offer_window,
+		profile.event_window,
+		profile.rituals_done,
+		profile.ritual_level,
+	]
 	if hulk_offer.is_empty() or key != _offer_key:
-		hulk_offer = HulkOffer.roll(level_content(), offer_def(), offer_seed, key.x, key.y, key.z)
+		hulk_offer = HulkOffer.roll(level_content(), offer_def(), rituals(), profile)
 		_offer_key = key
 	return hulk_offer
 

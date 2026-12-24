@@ -33,16 +33,16 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "ENTER SHIP >"
 
-[node name="Reroll" type="Button" parent="Panel"]
+[node name="Ritual" type="Button" parent="Panel"]
 custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
-text = "REROLL HULKS · 100 b"
+text = "RITUAL · LEVEL 0"
 
 [node name="SmallClock" type="Label" parent="Panel"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
-text = "New hulks in 30:00"
+text = "New hulks in 2:00:00"
 horizontal_alignment = 1
 
 [node name="EventClock" type="Label" parent="Panel"]
@@ -72,5 +72,5 @@ offset_right = 776.0
 offset_bottom = 440.0
 theme_override_colors/font_color = Color(0.435, 0.424, 0.4, 1)
 theme_override_font_sizes/font_size = 12
-text = "Small hulks change every 30 minutes; each launch finds a new part of a hulk. The event hulk stays for 2 hours. A death loses your guns, your supplies and everything you carried."
+text = "Small hulks change every 2 hours, or when a ritual replaces them; each launch finds a new part of a hulk. The event hulk stays for 2 hours. A death loses your guns, gear, supplies and everything you carried."
 autowrap_mode = 3

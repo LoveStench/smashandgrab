@@ -21,6 +21,12 @@ const SCHEMA := {
 	"min_oxygen": { "type": TYPE_FLOAT, "min": 0.0, "max": 3600.0, "optional": true },
 	"min_loot": { "type": TYPE_INT, "min": 0.0, "max": 1000000.0, "optional": true },
 	"min_gun_rarity": { "type": TYPE_STRING, "values": Rarity.NAMES, "optional": true },
+	"called_by": {
+		"type": TYPE_STRING,
+		"values": [HulkSummon.MINOR, HulkSummon.MAJOR],
+		"optional": true,
+	},
+	"min_ritual_level": { "type": TYPE_INT, "min": 1.0, "max": 20.0, "optional": true },
 	"item": { "type": TYPE_STRING, "optional": true },
 	"item_kind": { "type": TYPE_STRING, "values": ItemDef.TAKE_HOME_KINDS, "optional": true },
 	"min_rarity": { "type": TYPE_STRING, "values": Rarity.NAMES, "optional": true },
@@ -37,6 +43,8 @@ const ONLY_FOR := {
 	"min_oxygen": ["extract"],
 	"min_loot": ["extract"],
 	"min_gun_rarity": ["extract"],
+	"called_by": ["extract"],
+	"min_ritual_level": ["extract"],
 	"item": ["bring"],
 	"item_kind": ["bring"],
 	"min_rarity": ["bring"],
@@ -59,6 +67,9 @@ var min_oxygen: float = 0.0
 var min_loot: int = 0
 ## The best gun taken in must be at least this rare.
 var min_gun_rarity: String = ""
+## The kind of ritual that called the hulk, and the ritual level at launch.
+var called_by: String = ""
+var min_ritual_level: int = 0
 var item: String = ""
 var item_kind: String = ""
 var min_rarity: String = ""
@@ -101,8 +112,10 @@ func counts_kill(
 ## An extraction from this run counts.
 func counts_extract(run: RunFacts, threat: float, oxygen_left: float, loot: int) -> bool:
 	return (
-		kind == "extract" and _hulk_counts(run, threat) and run.pod_slots >= min_pod_slots
-		and oxygen_left >= min_oxygen and loot >= min_loot
+		kind == "extract" and _hulk_counts(run, threat)
+		and run.pod_slots >= min_pod_slots and oxygen_left >= min_oxygen
+		and loot >= min_loot and (called_by.is_empty() or run.called_by == called_by)
+		and run.ritual_level >= min_ritual_level
 		and (min_gun_rarity.is_empty() or run.gun_tier >= Rarity.index(min_gun_rarity))
 	)
 

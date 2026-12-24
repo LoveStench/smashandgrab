@@ -91,6 +91,8 @@ static func lines(
 		size += " · EVENT, leaves in %s" % clock(event_seconds_left)
 	out.append(size)
 	out.append("Difficulty: " + hulk.difficulty.name)
+	if not hulk.called_by.is_empty():
+		out.append("Called by a %s ritual" % hulk.called_by.capitalize())
 	out.append(best_loot(hulk))
 	return out
 

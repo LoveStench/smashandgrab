@@ -1,0 +1,16 @@
+{
+	"id": "umbra_underneath",
+	"npc": "mother_umbra",
+	"order": 5,
+	"name": "What is underneath",
+	"text": "At ritual level 4, bring back 1 black heart",
+	"objective": {
+		"kind": "bring",
+		"count": 1,
+		"item": "black_heart"
+	},
+	"opens": "Opens the Deepening",
+	"line_open": "The altar has a floor, dear, and something under the floor. On the very worst hulks they carry black hearts. Bring me one, when you have called all that can be called.",
+	"line_ready": "Listen to it. Lay your hand flat. Yes. We can go down now.",
+	"line_done": "It is open. It was always going to be open."
+}

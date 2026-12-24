@@ -1,0 +1,16 @@
+{
+	"id": "third_bell_blueprint",
+	"name": "Third bell blueprint",
+	"flavour": "Umbra wrote it out for you. In a very steady hand.",
+	"kind": "blueprint",
+	"rarity": "prismatic",
+	"stack": 1,
+	"recycle_bits": 60,
+	"uses": [
+		"unlock",
+		"recycle"
+	],
+	"icon": "blueprint",
+	"ritual_only": true,
+	"unlocks": "third_bell"
+}

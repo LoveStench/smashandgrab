@@ -1,0 +1,11 @@
+{
+	"id": "crown_of_teeth",
+	"slot": "feed",
+	"fits": "metal",
+	"text": "Kills speed up your firing, up to 60% for 4 seconds",
+	"set": {
+		"rush_bonus": 0.05,
+		"rush_max": 0.6,
+		"rush_seconds": 4.0
+	}
+}

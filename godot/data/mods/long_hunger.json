@@ -1,0 +1,9 @@
+{
+	"id": "long_hunger",
+	"slot": "feed",
+	"fits": "flesh",
+	"text": "Always fully fed",
+	"set": {
+		"fed_floor": 3
+	}
+}

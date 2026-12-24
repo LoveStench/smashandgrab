@@ -13,6 +13,7 @@ const TAKE_HOME_KINDS: Array[String] = [
 	"mod",
 	"blueprint",
 	"quest_story",
+	"monster_part",
 ]
 const KINDS: Array[String] = [
 	"bits",
@@ -24,12 +25,15 @@ const KINDS: Array[String] = [
 	"mod",
 	"blueprint",
 	"quest_story",
+	"monster_part",
 ]
 ## Longest flavour line the hover boxes fit on one line.
 const FLAVOUR_MAX := 64
 const FAMILIES: Array[String] = ["mechanical", "chemical", "organic", "precious"]
 ## What the game uses an item for; every item names at least one.
-const USES: Array[String] = ["craft", "quest", "unlock", "recycle", "consume", "equip"]
+const USES: Array[String] = ["craft", "quest", "unlock", "recycle", "consume", "equip", "ritual"]
+## Monster parts come in three strains; a black heart has none (Draft 59).
+const STRAINS: Array[String] = ["rust", "glass", "meat"]
 const GEAR_SLOTS: Array[String] = ["helmet", "armour", "gauntlets", "boots", "implant"]
 const SCHEMA := {
 	"id": { "type": TYPE_STRING },
@@ -51,6 +55,8 @@ const SCHEMA := {
 	"gear_type": { "type": TYPE_STRING, "optional": true },
 	"stat": { "type": TYPE_STRING, "optional": true },
 	"amount": { "type": TYPE_FLOAT, "min": 0.0, "max": 1000.0, "optional": true },
+	"strain": { "type": TYPE_STRING, "values": STRAINS, "optional": true },
+	"ritual_only": { "type": TYPE_BOOL, "optional": true },
 }
 
 var id: String = ""
@@ -83,6 +89,10 @@ var gear_slot: String = ""
 var gear_type: String = ""
 var stat: String = ""
 var amount: float = 0.0
+## Monster parts: the strain, which pulls a ritual towards a biome.
+var strain: String = ""
+## Only a Deepening gives it (and its blueprint): it is in no loot group.
+var ritual_only: bool = false
 
 
 static func from_dict(data: Dictionary) -> ItemDef:
@@ -162,6 +172,10 @@ static func _check_kind_fields(
 				problems.append(
 					"recipe count for '%s' must be a whole number of at least 1" % component
 				)
+	if (kind_name == "monster_part") != item_has(data, "ritual"):
+		problems.append("monster parts, and only they, have the use 'ritual'")
+	if data.has("strain") and kind_name != "monster_part":
+		problems.append("only a monster part has a 'strain'")
 	if kind_name == "blueprint" and not data.has("unlocks"):
 		problems.append("a blueprint needs 'unlocks' (the item it crafts)")
 	if kind_name == "quest_story":
@@ -169,6 +183,10 @@ static func _check_kind_fields(
 			problems.append("a story quest item cannot be recycled")
 		if not (data.get("uses", []) as Array).has("quest"):
 			problems.append("a story quest item needs the use 'quest'")
+
+
+static func item_has(data: Dictionary, use: String) -> bool:
+	return (data.get("uses", []) as Array).has(use)
 
 
 static func _check_gear_fields(data: Dictionary, problems: PackedStringArray) -> void:

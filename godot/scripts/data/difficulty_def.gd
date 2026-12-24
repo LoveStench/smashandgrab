@@ -10,7 +10,6 @@ const SCHEMA := {
 	"id": { "type": TYPE_STRING },
 	"name": { "type": TYPE_STRING },
 	"danger": { "type": TYPE_INT, "min": 0.0, "max": 100.0 },
-	"weight": { "type": TYPE_INT, "min": 1.0, "max": 1000.0 },
 	"spawn_scale": { "type": TYPE_FLOAT, "min": 0.1, "max": 5.0 },
 	"tough": { "type": TYPE_FLOAT, "min": 0.0, "max": 1.0 },
 	"crowd": { "type": TYPE_FLOAT, "min": 0.1, "max": 5.0 },
@@ -23,6 +22,14 @@ const SCHEMA := {
 	"pack_leader": { "type": TYPE_STRING, "optional": true },
 	"elite_share": { "type": TYPE_FLOAT, "min": 0.0, "max": 1.0, "optional": true },
 	"color": { "type": TYPE_STRING },
+	"part_rarity": { "type": TYPE_STRING, "values": Rarity.NAMES },
+	"hearts": { "type": TYPE_BOOL, "optional": true },
+	"loot_amount": { "type": TYPE_FLOAT, "min": 0.1, "max": 5.0, "optional": true },
+	"toughness": { "type": TYPE_FLOAT, "min": 0.5, "max": 5.0, "optional": true },
+	"pack_leaders": { "type": TYPE_INT, "min": 0.0, "max": 4.0, "optional": true },
+	"nest_pack": { "type": TYPE_INT, "min": 0.0, "max": 20.0, "optional": true },
+	"elite_brutes": { "type": TYPE_BOOL, "optional": true },
+	"stalker": { "type": TYPE_STRING, "optional": true },
 }
 ## Sleeper caps (brutes, howlers) grow by this much per point of `tough`.
 const CAPS_PER_TOUGH := 5.0
@@ -30,8 +37,6 @@ const CAPS_PER_TOUGH := 5.0
 var id: String = ""
 var name: String = "Medium"
 var danger: int = 30
-## How often it comes up among the hulks on offer.
-var weight: int = 1
 ## Multiplies the stream's and the horde's spawn rate.
 var spawn_scale: float = 1.0
 ## Share of those spawns drawn from the tough kinds.
@@ -54,12 +59,32 @@ var pack_leader: String = ""
 ## Share of creatures that are elite, where the kind has an elite.
 var elite_share: float = 0.0
 var color: String = "ffffff"
+## The best monster part it drops, and whether it holds black hearts (Draft 59).
+var part_rarity: String = "common"
+var hearts: bool = false
+## What the Deepenings change: more in every drop, every creature's health,
+## how many leaders a pack has, how many creatures a broken nest turns elite,
+## brutes among the elites, and a creature that hunts you once a raid.
+var loot_amount: float = 1.0
+var toughness: float = 1.0
+var pack_leaders: int = 1
+var nest_pack: int = 0
+var elite_brutes: bool = false
+var stalker: String = ""
 
 
 static func from_dict(data: Dictionary) -> DifficultyDef:
 	var def := DifficultyDef.new()
 	DataSchema.apply(def, data)
 	return def
+
+
+## The same difficulty, to change (the data's own is shared).
+func copy() -> DifficultyDef:
+	var made := DifficultyDef.new()
+	for field: String in SCHEMA:
+		made.set(field, get(field))
+	return made
 
 
 ## A plain difficulty of this danger (tests and tools).
@@ -109,8 +134,9 @@ static func enemy_ids(data: Dictionary) -> PackedStringArray:
 	if typeof(data.get("sleeper_kinds")) == TYPE_ARRAY:
 		for id: Variant in data["sleeper_kinds"]:
 			ids.append(str(id))
-	if not str(data.get("pack_leader", "")).is_empty():
-		ids.append(str(data["pack_leader"]))
+	for field: String in ["pack_leader", "stalker"]:
+		if not str(data.get(field, "")).is_empty():
+			ids.append(str(data[field]))
 	return ids
 
 
@@ -131,16 +157,23 @@ static func cross_check(data: Dictionary) -> PackedStringArray:
 	return problems
 
 
-## One of `all` by weight, or a plain one if there are none.
-static func pick(all: Array[DifficultyDef], rng: RandomNumberGenerator) -> DifficultyDef:
+## One of `all` by `odds` (id -> weight; none given, each is as likely), or a
+## plain one if there are none.
+static func pick(
+	all: Array[DifficultyDef],
+	rng: RandomNumberGenerator,
+	odds: Dictionary = { },
+) -> DifficultyDef:
 	if all.is_empty():
 		return DifficultyDef.new()
-	var total: int = 0
+	if odds.is_empty():
+		return all[rng.randi_range(0, all.size() - 1)]
+	return find(all, roll_mix(odds, rng))
+
+
+## The one of `all` with this id, or the hardest if none has it.
+static func find(all: Array[DifficultyDef], wanted: String) -> DifficultyDef:
 	for def: DifficultyDef in all:
-		total += def.weight
-	var roll: int = rng.randi_range(0, total - 1)
-	for def: DifficultyDef in all:
-		roll -= def.weight
-		if roll < 0:
+		if def.id == wanted:
 			return def
 	return all[-1]

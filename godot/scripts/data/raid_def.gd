@@ -38,6 +38,7 @@ const SCHEMA := {
 	"elite_speed": { "type": TYPE_FLOAT, "min": 0.5, "max": 3.0 },
 	"elite_size": { "type": TYPE_FLOAT, "min": 1.0, "max": 2.0 },
 	"elite_threat": { "type": TYPE_FLOAT, "min": 0.0, "max": 20.0 },
+	"stalker_after_seconds": { "type": TYPE_FLOAT, "min": 0.0, "max": 600.0 },
 	"hunter_quiet_seconds": { "type": TYPE_FLOAT, "min": 0.0, "max": 120.0, "optional": true },
 	"hunter_check_radius": { "type": TYPE_FLOAT, "min": 0.0, "max": 3200.0, "optional": true },
 	"hunter_max_distance": { "type": TYPE_FLOAT, "min": 0.0, "max": 3200.0, "optional": true },
@@ -124,6 +125,8 @@ var elite_damage: float = 1.5
 var elite_speed: float = 1.1
 var elite_size: float = 1.3
 var elite_threat: float = 2.0
+## When a hulk's stalker comes (Draft 59).
+var stalker_after_seconds: float = 45.0
 ## Hunters (Draft 29): after this long with no awake enemy within
 ## hunter_check_radius of the player, the nearest off-screen sleepers within
 ## hunter_max_distance are sent at the player, hunters_at_zero at 0% threat up

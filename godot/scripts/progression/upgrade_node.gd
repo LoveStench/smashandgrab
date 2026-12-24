@@ -13,7 +13,7 @@ const EFFECTS := {
 	"readout_nests": "on",
 	"readout_loot": "on",
 	"buff_slots": "slots",
-	"reroll_discount": "bits",
+	"minor_discount": "parts",
 	"max_health": "health",
 	"dash_cooldown": "seconds off",
 	"dash_charges": "charges",

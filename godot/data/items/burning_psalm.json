@@ -1,0 +1,21 @@
+{
+	"id": "burning_psalm",
+	"name": "Burning psalm",
+	"flavour": "Sung once. The choir did not need a second.",
+	"kind": "mod",
+	"rarity": "prismatic",
+	"stack": 1,
+	"recycle_bits": 300,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "burning_psalm",
+	"ritual_only": true,
+	"blueprint": "burning_psalm_blueprint",
+	"recipe": {
+		"star_pearl": 2,
+		"volatile_isotope": 4,
+		"catalyst_ampoule": 4
+	}
+}

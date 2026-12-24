@@ -1,0 +1,15 @@
+{
+	"id": "glass_twins",
+	"name": "Glass twins",
+	"flavour": "Two eyes that refuse to look at each other.",
+	"kind": "monster_part",
+	"strain": "glass",
+	"rarity": "uncommon",
+	"stack": 50,
+	"recycle_bits": 8,
+	"uses": [
+		"ritual",
+		"recycle"
+	],
+	"icon": "part_glass"
+}

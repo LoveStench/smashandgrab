@@ -1,0 +1,15 @@
+{
+	"id": "glass_eye",
+	"name": "Glass eye",
+	"flavour": "It blinks. Glass shouldn't.",
+	"kind": "monster_part",
+	"strain": "glass",
+	"rarity": "common",
+	"stack": 50,
+	"recycle_bits": 3,
+	"uses": [
+		"ritual",
+		"recycle"
+	],
+	"icon": "part_glass"
+}

@@ -166,6 +166,7 @@ func _show_mothership() -> void:
 	_mothership.pod_def = GameData.pod()
 	_mothership.offer_def = Session.offer_def()
 	_mothership.progression = Session.progression()
+	_mothership.ritual_def = Session.rituals()
 	_mothership.cannon_def = GameData.cannon()
 	_mothership.offer_source = Session.offer
 	_mothership.now_source = Session.now
@@ -324,6 +325,12 @@ func _show_pod_screen(result: RaidResult) -> void:
 ## the gun and the refund come home in the same write.
 func _on_pod_launched(kept_slots: int, recycled_bits: int, result: RaidResult) -> void:
 	var refund: int = 0
+	RitualRules.note_extraction(
+		Session.profile,
+		Session.rituals(),
+		_pod_screen.sort.in_place(PodSort.POD),
+		catalog,
+	)
 	if run_kit != null and run_kit.tracker != null:
 		run_kit.tracker.on_brought_home(_pod_screen.sort.in_place(PodSort.POD), catalog)
 		run_kit.tracker.finish(Session.profile, true)

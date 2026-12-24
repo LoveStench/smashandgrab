@@ -10,7 +10,8 @@ extends Control
 ## the profile and resets every time the screen opens (D4). Placeholder UI.
 ## Stage 7a: LAUNCH's ENTER SHIP pushes in and opens the cannon over the
 ## screen; the cannon firing at a hulk emits launch_requested with it, and
-## Esc in the cannon comes back here. REROLL pays for new small hulks.
+## Esc in the cannon comes back here. RITUAL opens the altar the same way
+## (Draft 59).
 
 signal profile_changed
 signal launch_requested(loadout: Loadout, hulk: HulkDef)
@@ -39,6 +40,7 @@ const AMBER := Color("ffb04a")
 const DANGER := Color("ff8f8f")
 ## Loaded when opened: the cannon's scripts use this one, so a preload would loop.
 const CANNON_SCENE := "res://scenes/cannon/cannon_screen.tscn"
+const ALTAR_SCENE := "res://scenes/ui/altar_screen.tscn"
 ## Share of the cannon's open time spent pushing in on this screen.
 const PUSH_SHARE := 0.6
 const PUSH_SCALE := 1.12
@@ -51,6 +53,7 @@ var player_def: PlayerDef
 var pod_def: PodDef
 var offer_def := OfferDef.new()
 var cannon_def := CannonDef.new()
+var ritual_def := RitualDef.new()
 ## Trees and side quests (Stage 8). The defs above are the data's; the owned
 ## upgrades change them here, and again after each purchase.
 var progression := ProgressionContent.new()
@@ -68,12 +71,12 @@ var loadout: Loadout
 var tab: Tab = Tab.LOADOUT
 
 var _cannon: CannonScreen
+var _altar: AltarScreen
 var _pushing: bool = false
 ## The defs as Main gave them, before upgrades.
 var _base_mothership: MothershipDef
 var _base_player: PlayerDef
 var _base_pod: PodDef
-var _base_offer: OfferDef
 
 @onready var _tab_buttons: Array[Button] = [
 	$Tabs/List/Loadout,
@@ -98,7 +101,6 @@ func _ready() -> void:
 	_base_mothership = mothership_def
 	_base_player = player_def
 	_base_pod = pod_def
-	_base_offer = offer_def
 	loadout = Loadout.default_for(profile, mothership_def, player_def)
 	_apply_upgrades()
 	for k: int in _tab_buttons.size():
@@ -118,7 +120,6 @@ func _apply_upgrades() -> void:
 	mothership_def = upgrades.mothership(_base_mothership)
 	player_def = upgrades.player(_base_player)
 	pod_def = upgrades.pod(_base_pod)
-	offer_def = upgrades.offer(_base_offer)
 	loadout.cart.set_caps(player_def)
 	loadout.start_buffs.slots = upgrades.count("buff_slots")
 	loadout.start_buffs.price = progression.def.start_buff_bits
@@ -200,7 +201,7 @@ func cannon() -> CannonScreen:
 ## ENTER SHIP: refused (kit_deny) if the cart costs more than the pool, so
 ## you never charge the cannon for nothing; otherwise push in and open it.
 func enter_cannon() -> void:
-	if _cannon != null or _pushing:
+	if _cannon != null or _altar != null or _pushing:
 		return
 	if loadout.cost() > profile.bit_pool.bits:
 		play(&"kit_deny")
@@ -257,18 +258,38 @@ func _on_cannon_fired(hulk: HulkDef) -> void:
 	launch_requested.emit(loadout, hulk)
 
 
-## REROLL: new small hulks for the flat price (offer_reroll), or kit_deny.
-func request_reroll() -> void:
-	OfferRules.advance(profile, offer_def, now())
-	if not OfferRules.reroll(profile, offer_def):
+## RITUAL: the altar over the mothership, or kit_deny before Mother Umbra has
+## opened it.
+func open_altar() -> void:
+	if is_modal_open():
+		return
+	if not RitualRules.can_do_minor(profile, ritual_def, progression):
 		play(&"kit_deny")
 		return
-	play(&"offer_reroll")
-	changed()
+	play(&"altar_open")
+	_altar = (load(ALTAR_SCENE) as PackedScene).instantiate()
+	_altar.open(self)
+	_altar.closed.connect(close_altar)
+	_set_mothership_shown(false)
+	add_child(_altar)
+
+
+func altar() -> AltarScreen:
+	return _altar
+
+
+func close_altar() -> void:
+	if _altar == null:
+		return
+	_altar.queue_free()
+	_altar = null
+	play(&"ui_select")
+	_set_mothership_shown(true)
+	refresh()
 
 
 func is_modal_open() -> bool:
-	if _cannon != null or _pushing:
+	if _cannon != null or _altar != null or _pushing:
 		return true
 	return bool(_panes[tab].call("is_modal_open"))
 

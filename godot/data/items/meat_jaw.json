@@ -1,0 +1,15 @@
+{
+	"id": "meat_jaw",
+	"name": "Meat jaw",
+	"flavour": "Chews when it thinks nobody is listening.",
+	"kind": "monster_part",
+	"strain": "meat",
+	"rarity": "uncommon",
+	"stack": 50,
+	"recycle_bits": 8,
+	"uses": [
+		"ritual",
+		"recycle"
+	],
+	"icon": "part_meat"
+}

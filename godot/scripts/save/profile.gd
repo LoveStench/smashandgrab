@@ -4,8 +4,9 @@ extends RefCounted
 ## (stash, loadout, reward claims) and unlocks are separate sections that
 ## never mix; the bit pool is currency, apart from both. Also quest states,
 ## run stats, the run-in-progress flag and the hulk offer (its seed, the
-## latest windows seen and the rerolls bought in this one, so a reload shows
-## the same hulks and a clock moved back never brings an old offer back). Scene-free and file-free: the
+## latest windows seen and the hulks rituals called, so a reload shows the same
+## hulks and a clock moved back never brings an old offer back) and the ritual
+## level. Scene-free and file-free: the
 ## codec turns it into a dictionary and SaveStore puts that on disk.
 
 ## No slot: a dev or test session that is never written.
@@ -53,11 +54,21 @@ var next_uid: int = 1
 var offer_seed: int = 0
 ## Launches made (each builds a new part of its hulk, Draft 45).
 var launches: int = 0
-## The latest small and event windows seen (HulkOffer.window), and the
-## rerolls bought in that small window.
+## The latest small and event windows seen (HulkOffer.window).
 var offer_window: int = 0
-var offer_rerolls: int = 0
 var event_window: int = 0
+## The ritual level the event hulk arrived at.
+var event_level: int = 0
+## Rituals (Draft 59). The level is an unlock: it only goes up and nothing
+## takes it away. `summons` are the hulks rituals called, by small hulk (null
+## for one the clock rolled), until the small window ends.
+var ritual_level: int = 0
+var rituals_done: int = 0
+var summons: Array[HulkSummon] = [null, null, null]
+## Extractions since the last part the next ritual needs (its rising chance).
+var part_misses: int = 0
+## NPC id -> the ritual level their radiant quest was accepted at.
+var radiant_level: Dictionary[String, int] = { }
 var saved_at: String = ""
 
 
@@ -78,6 +89,10 @@ static func bare() -> Array[PodSlot]:
 	var none: Array[PodSlot] = []
 	none.resize(GearRules.WORN_SLOTS)
 	return none
+
+
+func clear_summons() -> void:
+	summons = [null, null, null]
 
 
 ## A fresh slot id for a stash, loadout or claim stack.

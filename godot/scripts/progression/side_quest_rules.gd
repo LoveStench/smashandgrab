@@ -16,11 +16,13 @@ static func current(profile: Profile, content: ProgressionContent, npc: String) 
 	var radiant: RadiantDef = content.radiant_of(npc)
 	if radiant == null:
 		return null
-	return radiant.roll(
-		profile.offer_seed,
-		int(profile.radiant_done.get(npc, 0)),
-		content.value_name,
-	)
+	var number: int = int(profile.radiant_done.get(npc, 0))
+	# An accepted one keeps the ritual level it was offered at, or a ritual
+	# would swap it for another.
+	var level: int = profile.ritual_level
+	if profile.quests.has(RadiantDef.quest_id(npc, number)):
+		level = int(profile.radiant_level.get(npc, level))
+	return radiant.roll(profile.offer_seed, number, content.value_name, level)
 
 
 static func state_of(profile: Profile, quest: SideQuestDef) -> String:
@@ -56,6 +58,8 @@ static func accept(profile: Profile, quest: SideQuestDef) -> bool:
 		return false
 	profile.quests[quest.id] = QuestRules.ACTIVE
 	profile.quest_progress[quest.id] = 0
+	if quest.is_radiant():
+		profile.radiant_level[quest.npc] = profile.ritual_level
 	return true
 
 

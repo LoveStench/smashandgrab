@@ -1,0 +1,9 @@
+{
+	"id": "mother_umbra",
+	"name": "Mother Umbra",
+	"title": "Keeper of the altar",
+	"portrait": "ui_portrait_umbra",
+	"line_idle": "Rest, dear. The altar keeps. It has been patient for longer than there have been ships.",
+	"line_claims": "Something of yours is waiting, dear. Make a little room for it.",
+	"line_talk": "Rust remembers the foundries. Glass remembers the laboratories. Meat remembers the wet halls. Lay down what you miss, dear, and it calls its own."
+}

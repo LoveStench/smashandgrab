@@ -1,0 +1,21 @@
+{
+	"id": "third_bell",
+	"name": "Third bell",
+	"flavour": "Three rings are a warning. The fourth is not.",
+	"kind": "mod",
+	"rarity": "prismatic",
+	"stack": 1,
+	"recycle_bits": 300,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "third_bell",
+	"ritual_only": true,
+	"blueprint": "third_bell_blueprint",
+	"recipe": {
+		"star_pearl": 2,
+		"reliquary_shard": 2,
+		"gyro_core": 4
+	}
+}

@@ -77,6 +77,12 @@ theme_override_font_sizes/font_size = 12
 toggle_mode = true
 text = "Quest"
 
+[node name="Ritual" type="Button" parent="Left/Filters"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+toggle_mode = true
+text = "Ritual"
+
 [node name="Grid" type="Control" parent="Left"]
 custom_minimum_size = Vector2(436, 260)
 layout_mode = 2

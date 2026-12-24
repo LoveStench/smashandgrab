@@ -14,6 +14,7 @@ static func apply_preset(
 	progression: ProgressionContent = null,
 ) -> void:
 	_clear_progress(profile, progression)
+	set_ritual_level(profile, preset.ritual_level)
 	if preset.all_upgrades and progression != null:
 		_own_everything(profile, progression, catalog)
 	profile.stash.clear()
@@ -46,6 +47,15 @@ static func _clear_progress(profile: Profile, progression: ProgressionContent) -
 	profile.unlocks.clear()
 	profile.quest_progress.clear()
 	profile.radiant_done.clear()
+	profile.radiant_level.clear()
+
+
+## The ritual level, as if the rituals had been done long ago.
+static func set_ritual_level(profile: Profile, level: int) -> void:
+	profile.ritual_level = maxi(level, 0)
+	profile.event_level = profile.ritual_level
+	profile.part_misses = 0
+	profile.clear_summons()
 
 
 static func _own_everything(

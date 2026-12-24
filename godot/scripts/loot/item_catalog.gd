@@ -25,6 +25,7 @@ var max_components: int = 4
 var issued := PackedStringArray()
 var _root: String = ""
 var _guns: Dictionary[String, WeaponDef] = { }
+var _parts: Dictionary[String, String] = { }
 
 
 ## Loads everything under `root` (no validation; the lint and GameData
@@ -84,10 +85,22 @@ func gun(weapon_id: String) -> WeaponDef:
 	return _guns[weapon_id]
 
 
-## The best rarity any item has (story items have none).
+## The monster part of `strain` at rarity `tier`, or "" (Draft 59).
+func part_of(strain: String, tier: int) -> String:
+	if _parts.is_empty():
+		for def: ItemDef in items.values():
+			if def.kind == "monster_part" and not def.strain.is_empty():
+				_parts["%s:%d" % [def.strain, def.tier]] = def.id
+	return _parts.get("%s:%d" % [strain, tier], "")
+
+
+## The best rarity loot has (story items have none, and what only rituals use
+## or give is not loot).
 func best_tier() -> int:
 	var best: int = 0
 	for def: ItemDef in items.values():
+		if def.kind == "monster_part" or def.ritual_only:
+			continue
 		if def.tier < Rarity.NAMES.size():
 			best = maxi(best, def.tier)
 	return best

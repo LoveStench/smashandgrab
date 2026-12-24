@@ -15,6 +15,7 @@ enum Shape {
 	STORY,
 	SUPPLY,
 	MOD,
+	RITUAL,
 }
 
 const ATLAS := "res://assets/art/loot/loot_frame.png"
@@ -29,6 +30,7 @@ const SHAPES: Dictionary[String, Shape] = {
 	"quest_story": Shape.STORY,
 	"supply": Shape.SUPPLY,
 	"mod": Shape.MOD,
+	"monster_part": Shape.RITUAL,
 }
 ## Category id -> what the player reads.
 const WORDS: Dictionary[String, String] = {
@@ -40,6 +42,7 @@ const WORDS: Dictionary[String, String] = {
 	"quest_story": "story item",
 	"supply": "supply",
 	"mod": "weapon mod",
+	"monster_part": "monster part",
 }
 
 

@@ -19,6 +19,7 @@ const FILTERS := {
 	"Implants": "implant",
 	"Blueprints": "blueprint",
 	"Quest": "quest_story",
+	"Ritual": "monster_part",
 }
 const OK_COLOR := Color("5ee05e")
 const OVER_COLOR := RaidPalette.VIGNETTE

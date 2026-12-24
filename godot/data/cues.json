@@ -559,12 +559,6 @@
 		"min_interval": 0.5,
 		"stops": "cannon_charge"
 	},
-	"offer_reroll": {
-		"stream": "res://assets/audio/raid/offer_reroll.wav",
-		"volume_db": -6,
-		"max_voices": 1,
-		"min_interval": 0.2
-	},
 	"upgrade_buy": {
 		"stream": "res://assets/audio/raid/upgrade_buy.wav",
 		"volume_db": -5,
@@ -846,5 +840,80 @@
 		"volume_db": -5,
 		"max_voices": 1,
 		"min_interval": 0.1
+	},
+	"part_drop": {
+		"stream": "res://assets/audio/raid/part_drop.wav",
+		"volume_db": -1,
+		"max_voices": 1,
+		"min_interval": 0.3
+	},
+	"altar_open": {
+		"stream": "res://assets/audio/raid/altar_open.wav",
+		"volume_db": -6,
+		"max_voices": 1,
+		"min_interval": 0.2
+	},
+	"altar_place": {
+		"stream": "res://assets/audio/raid/altar_place.wav",
+		"volume_db": -8,
+		"max_voices": 2,
+		"min_interval": 0.04
+	},
+	"altar_charge": {
+		"stream": "res://assets/audio/raid/altar_charge.wav",
+		"volume_db": -6,
+		"max_voices": 1,
+		"min_interval": 0
+	},
+	"altar_release": {
+		"stream": "res://assets/audio/raid/altar_release.wav",
+		"volume_db": -8,
+		"max_voices": 1,
+		"min_interval": 0.05,
+		"stops": "altar_charge"
+	},
+	"ritual_minor": {
+		"stream": "res://assets/audio/raid/ritual_minor.wav",
+		"volume_db": -4,
+		"max_voices": 1,
+		"min_interval": 0.3
+	},
+	"ritual_major": {
+		"stream": "res://assets/audio/raid/ritual_major.wav",
+		"volume_db": -1,
+		"max_voices": 1,
+		"min_interval": 0.5,
+		"stops": "altar_charge"
+	},
+	"ritual_deepen": {
+		"stream": "res://assets/audio/raid/ritual_deepen.wav",
+		"volume_db": 0,
+		"max_voices": 1,
+		"min_interval": 0.5,
+		"stops": "altar_charge"
+	},
+	"nest_answered": {
+		"stream": "res://assets/audio/raid/nest_answered.wav",
+		"volume_db": -2,
+		"max_voices": 1,
+		"min_interval": 0.5
+	},
+	"follower_arrive": {
+		"stream": "res://assets/audio/raid/follower_arrive.wav",
+		"volume_db": 0,
+		"max_voices": 1,
+		"min_interval": 1
+	},
+	"follower_mark": {
+		"stream": "res://assets/audio/raid/follower_mark.wav",
+		"volume_db": -2,
+		"max_voices": 1,
+		"min_interval": 0.3
+	},
+	"follower_blink": {
+		"stream": "res://assets/audio/raid/follower_blink.wav",
+		"volume_db": -1,
+		"max_voices": 1,
+		"min_interval": 0.2
 	}
 }

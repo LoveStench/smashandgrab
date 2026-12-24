@@ -1,0 +1,15 @@
+{
+	"id": "glass_god",
+	"name": "Glass god's eye",
+	"flavour": "It has seen you already. It was not impressed.",
+	"kind": "monster_part",
+	"strain": "glass",
+	"rarity": "prismatic",
+	"stack": 50,
+	"recycle_bits": 250,
+	"uses": [
+		"ritual",
+		"recycle"
+	],
+	"icon": "part_glass"
+}

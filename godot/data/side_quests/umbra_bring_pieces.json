@@ -1,0 +1,16 @@
+{
+	"id": "umbra_bring_pieces",
+	"npc": "mother_umbra",
+	"order": 1,
+	"name": "Bring me pieces",
+	"text": "Bring back 4 monster parts",
+	"objective": {
+		"kind": "bring",
+		"count": 4,
+		"item_kind": "monster_part"
+	},
+	"opens": "Opens the altar and Minor rituals",
+	"line_open": "They leave pieces of themselves behind, dear. The nests most of all. Bring me four. You may keep them; I only want to see that you can.",
+	"line_ready": "There. That wasn't so bad. The altar is on the launch deck, and it is open to you now.",
+	"line_done": "Four little pieces. You carried them so carefully."
+}

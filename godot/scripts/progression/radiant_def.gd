@@ -23,6 +23,7 @@ const TEMPLATE_SCHEMA := {
 	"bits": { "type": TYPE_ARRAY, "min_items": 1 },
 	"parts": { "type": TYPE_DICTIONARY },
 	"vary": { "type": TYPE_DICTIONARY, "optional": true },
+	"min_ritual_level": { "type": TYPE_INT, "min": 1.0, "max": 20.0, "optional": true },
 }
 
 var id: String = ""
@@ -49,10 +50,12 @@ static func quest_id(npc_id: String, number: int) -> String:
 
 
 ## Radiant quest `number` (from 0) for this seed. `names` turns the varied
-## value into words (a Callable taking the field and the value).
-func roll(seed_value: int, number: int, names: Callable) -> SideQuestDef:
-	var first: int = absi(hash([seed_value, npc])) % templates.size()
-	var template: Dictionary = templates[(first + number) % templates.size()]
+## value into words (a Callable taking the field and the value). Templates that
+## wait for a higher ritual level are left out.
+func roll(seed_value: int, number: int, names: Callable, ritual_level: int = 0) -> SideQuestDef:
+	var open: Array[Dictionary] = open_templates(ritual_level)
+	var first: int = absi(hash([seed_value, npc])) % open.size()
+	var template: Dictionary = open[(first + number) % open.size()]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([seed_value, npc, number])
 	var counts: Array = template["counts"]
@@ -78,6 +81,13 @@ func roll(seed_value: int, number: int, names: Callable) -> SideQuestDef:
 	return quest
 
 
+func open_templates(ritual_level: int) -> Array[Dictionary]:
+	return templates.filter(
+		func(template: Dictionary) -> bool:
+			return int(template.get("min_ritual_level", 0)) <= ritual_level,
+	)
+
+
 ## Every objective a template can roll, for the lint.
 static func objectives_of(template: Dictionary) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
@@ -94,6 +104,8 @@ static func objectives_of(template: Dictionary) -> Array[Dictionary]:
 
 static func cross_check(data: Dictionary) -> PackedStringArray:
 	var problems := PackedStringArray()
+	if from_dict(data).open_templates(0).size() < 2:
+		problems.append("needs two templates open at ritual level 0")
 	for template: Variant in data.get("templates", []):
 		if not template is Dictionary:
 			problems.append("a template is not an object")

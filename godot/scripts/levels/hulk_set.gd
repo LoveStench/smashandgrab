@@ -4,8 +4,8 @@ extends RefCounted
 ## small procgen hulks, each blending 2-3 biomes, that together cover every
 ## implemented biome (and so every active quest's biome, which must be
 ## implemented). Sizes come from the generator numbers; difficulties are
-## rolled by weight. HulkOffer adds the big event hulk and the low and high
-## difficulty guarantee across all four (Draft 44). Pure and seeded.
+## rolled by the ritual level's odds (Draft 59). HulkOffer adds the big event
+## hulk and the hulks rituals called. Pure and seeded.
 
 const COUNT := 3
 const MIN_BIOMES := 2
@@ -14,8 +14,8 @@ const MAX_BIOMES := 3
 
 ## Three hulks from `offer_seed`. Biomes are dealt round the hulks in a
 ## shuffled order (so all are covered), then each hulk is topped up to two
-## or three distinct biomes.
-static func offer(content: LevelContent, offer_seed: int) -> Array[HulkDef]:
+## or three distinct biomes. No `odds`: every difficulty is as likely.
+static func offer(content: LevelContent, offer_seed: int, odds: Dictionary = { }) -> Array[HulkDef]:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = offer_seed
 	var all: PackedStringArray = content.implemented_biomes()
@@ -23,11 +23,28 @@ static func offer(content: LevelContent, offer_seed: int) -> Array[HulkDef]:
 	var names: PackedStringArray = _names(rng, content.gen.hulk_names)
 	var hulks: Array[HulkDef] = []
 	for k: int in COUNT:
-		var difficulty: DifficultyDef = DifficultyDef.pick(content.difficulties, rng)
+		var difficulty: DifficultyDef = DifficultyDef.pick(content.difficulties, rng, odds)
 		var hulk: HulkDef = _hulk(rng, content.gen, names[k], dealt[k], difficulty)
 		hulk.picture_angle = rng.randf() * TAU
 		hulks.append(hulk)
 	return hulks
+
+
+## The hulk a ritual called; the ritual already settled its difficulty and
+## biomes.
+static func summoned(content: LevelContent, summon: HulkSummon) -> HulkDef:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = summon.seed_value
+	var hulk: HulkDef = _hulk(
+		rng,
+		content.gen,
+		_names(rng, content.gen.hulk_names)[0],
+		summon.biomes,
+		DifficultyDef.find(content.difficulties, summon.difficulty),
+	)
+	hulk.picture_angle = rng.randf() * TAU
+	hulk.called_by = summon.by
+	return hulk
 
 
 static func _deal(rng: RandomNumberGenerator, all: PackedStringArray) -> Array[PackedStringArray]:

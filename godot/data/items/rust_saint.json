@@ -1,0 +1,15 @@
+{
+	"id": "rust_saint",
+	"name": "Rust saint's hand",
+	"flavour": "The oil on it is warm. It is not oil.",
+	"kind": "monster_part",
+	"strain": "rust",
+	"rarity": "epic",
+	"stack": 50,
+	"recycle_bits": 80,
+	"uses": [
+		"ritual",
+		"recycle"
+	],
+	"icon": "part_rust"
+}

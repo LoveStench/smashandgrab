@@ -1,0 +1,15 @@
+{
+	"id": "glass_prophet",
+	"name": "Glass prophet's eye",
+	"flavour": "Shows you the room, a little later.",
+	"kind": "monster_part",
+	"strain": "glass",
+	"rarity": "epic",
+	"stack": 50,
+	"recycle_bits": 80,
+	"uses": [
+		"ritual",
+		"recycle"
+	],
+	"icon": "part_glass"
+}

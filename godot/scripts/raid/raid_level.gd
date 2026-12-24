@@ -53,9 +53,15 @@ const CREATURES: Array[String] = [
 	"lasso",
 	"howler",
 	"nest",
+	"follower",
 ]
-## Creatures with an elite version (Draft 41; Good Luck! hulks).
+## Creatures with an elite version (Draft 41; Good Luck! hulks). Brutes join
+## them at the Fifth Deepening (Draft 59).
 const ELITE_KINDS: Array[String] = ["swarmer", "spitter", "drifter", "lasso"]
+const ELITE_BRUTE := "brute"
+## The follower's mark on the floor.
+const MARK := Color("ff3fb0")
+const MARK_RADIUS := 30.0
 const DEBUG_MIX: Array[String] = [
 	"swarmer",
 	"swarmer",
@@ -176,6 +182,10 @@ var containers: Containers
 var run: RaidRun
 ## Sends sleepers at the player after a quiet spell (Draft 29).
 var hunters: HunterCall
+## The hulk's stalker, once a raid (Draft 59).
+var stalker: StalkerCall
+## Which kills leave a monster part (Draft 59).
+var parts: PartDrops
 var feel: FeelDef
 var gore: GoreSim
 var loot: RaidLoot
@@ -407,6 +417,7 @@ func _physics_process(delta: float) -> void:
 	_blast_containers()
 	_hurt(run.tick(delta, player.position), "oxygen")
 	_spawn_arrivals(delta)
+	_call_stalker()
 	_top_up_debug()
 	profiler.lap("sim_rules_spawns")
 	_emit_combat_cues()
@@ -487,8 +498,9 @@ func _build_sims() -> void:
 		_type_of[id] = swarm.add_type(GameData.enemy(id))
 		textures.append(_creature_texture(id))
 	var difficulty: DifficultyDef = _difficulty()
-	if difficulty.elite_share > 0.0:
-		_add_elites(textures)
+	swarm.health_scale = difficulty.toughness
+	if difficulty.elite_share > 0.0 or difficulty.nest_pack > 0:
+		_add_elites(textures, difficulty.elite_brutes)
 	_swarm_view.setup(swarm, textures, MAX_ENEMIES)
 	projectiles = ProjectileSim.new(MAX_PROJECTILES)
 	rig = GunRig.new(projectiles, rng_seed)
@@ -513,6 +525,7 @@ func _build_sims() -> void:
 		level.hulk.air_seconds if level != null else 0.0,
 	)
 	hunters = HunterCall.new(raid_def)
+	stalker = StalkerCall.new(difficulty.stalker, raid_def.stalker_after_seconds)
 	fields = FieldPair.new(grid, raid_def.field_box())
 	fields.build_now(RoomGrid.world_to_cell(layout.player_start))
 
@@ -526,8 +539,8 @@ func _difficulty() -> DifficultyDef:
 
 ## Elites are swarm types of their own (their own draw), so the per-enemy
 ## work does not change.
-func _add_elites(textures: Array[Texture2D]) -> void:
-	for id: String in ELITE_KINDS:
+func _add_elites(textures: Array[Texture2D], brutes: bool) -> void:
+	for id: String in ELITE_KINDS + ([ELITE_BRUTE] if brutes else []):
 		var def: EnemyDef = EnemyDef.elite_of(GameData.enemy(id), raid_def)
 		_type_of[def.id] = swarm.add_type(def)
 		textures.append(_creature_texture(id))
@@ -716,6 +729,14 @@ func _setup_loot() -> void:
 	if _tracker() != null:
 		loot.allow_wanted(_tracker())
 	loot.limit_to(run.difficulty)
+	parts = PartDrops.new(
+		Session.rituals(),
+		loot.catalog,
+		run.difficulty,
+		run_kit.ritual_level if run_kit != null else 0,
+		run_kit.part_misses if run_kit != null else 0,
+		rng_seed,
+	)
 	kit = RaidKit.new(GameData.kit(), player.state.def)
 	consumables = kit.consumables
 	_apply_run_kit()
@@ -811,19 +832,22 @@ func _tile_layer(layer_name: String, tile_set: TileSet, index: int) -> TileMapLa
 
 
 ## Each 'K' start gets a sleeping pack in formation, patrolling to its 'k'.
-## On harder hulks a big creature leads it and the rest stand clear of it.
+## On harder hulks a big creature leads it (two, after the Second Deepening)
+## and the rest stand clear of it.
 func _place_packs() -> void:
 	var type: int = _type_of.get(raid_def.pack_creature, 0)
 	var head: int = _type_of.get(run.difficulty.pack_leader, type)
 	var radius: float = maxf(swarm.def_of_type(type).radius, swarm.def_of_type(head).radius)
-	var apart: float = swarm.def_of_type(type).radius + swarm.def_of_type(head).radius
+	var heads: int = run.difficulty.pack_leaders
+	var next: int = head if heads > 1 else type
+	var apart: float = swarm.def_of_type(next).radius + swarm.def_of_type(head).radius
 	var spread: float = maxf(RoomGrid.TILE, apart / PACK_FORMATION[1].x)
 	for start: Vector2 in layout.pack_starts:
 		var ids := PackedInt32Array()
 		var offsets := PackedVector2Array()
 		for k: int in mini(raid_def.pack_size, PACK_FORMATION.size()):
 			var offset: Vector2 = PACK_FORMATION[k] * spread
-			var i: int = swarm.spawn(start + offset, head if k == 0 else type, false)
+			var i: int = swarm.spawn(start + offset, head if k < heads else type, false)
 			if i >= 0:
 				ids.append(swarm.ids[i])
 				offsets.append(offset)
@@ -1086,6 +1110,24 @@ func _spawn_arrivals(delta: float) -> void:
 	_spawn_off_screen(ids)
 
 
+## The stalker comes once, from off screen like the rest.
+func _call_stalker() -> void:
+	if not arrivals or not stalker.is_due(run.seconds):
+		return
+	var at: Vector2 = run.spawner.pick_cell(
+		grid,
+		fields.ground,
+		_screen_cells(),
+		run.pods.positions,
+	)
+	if at == Vector2.INF or swarm.spawn(at, _type_of[stalker.creature], true) < 0:
+		return
+	stalker.came = true
+	swarm.reindex()
+	_hud.show_message("SOMETHING IS FOLLOWING YOU", 2.5)
+	CueBus.play(&"follower_arrive", player.position)
+
+
 func _top_up_debug() -> void:
 	var awake_now: int = swarm.count
 	var ids := PackedStringArray()
@@ -1120,7 +1162,10 @@ func _emit_combat_cues() -> void:
 		CueBus.play(&"enemy_death", at, direction)
 		CueBus.play(&"gore_splat", at, direction)
 		gore.burst(at, direction, def.gibs, swarm.death_types[k], droplets)
-		loot.drop_from(def.loot, at, run.loot_quality(), run.threat.amount())
+		loot.drop_from(def.loot, at, run.loot_quality(), run.loot_amount())
+		_drop_part(def, at)
+		if def.is_anchored():
+			_wake_a_pack(at)
 		buff_pickups.on_kill(def, at)
 		_pay_for_kill(def, at, swarm.death_sources[k])
 		_count_kill(def, swarm.death_sources[k])
@@ -1132,6 +1177,29 @@ func _emit_combat_cues() -> void:
 	swarm.death_directions.clear()
 	swarm.death_types.clear()
 	swarm.death_sources.clear()
+
+
+## Now and then a kill leaves a monster part (Draft 59).
+func _drop_part(def: EnemyDef, at: Vector2) -> void:
+	var id: String = parts.roll(def, _biome_of_cell(RoomGrid.world_to_cell(at)))
+	if not id.is_empty():
+		loot.drop_part(id, at)
+
+
+## After the Fourth Deepening a broken nest is answered (NestWrath).
+func _wake_a_pack(at: Vector2) -> void:
+	if run.difficulty.nest_pack <= 0:
+		return
+	var from: Vector2 = NestWrath.answer(
+		swarm,
+		director.packs,
+		_type_of,
+		at,
+		run.difficulty.nest_pack,
+	)
+	if from != Vector2.INF:
+		_hud.show_message("THE NEST IS ANSWERED", 2.0)
+		CueBus.play(&"nest_answered", from)
 
 
 ## What the gun that made the kill adds: a meal, bits or threat (Draft 53).
@@ -1281,7 +1349,7 @@ func _open_containers() -> void:
 		var i: int = containers.broken[k]
 		var def: ContainerDef = containers.def_of(i)
 		var at: Vector2 = containers.centre(i)
-		loot.drop_from(def.loot, at, run.loot_quality(), run.threat.amount())
+		loot.drop_from(def.loot, at, run.loot_quality(), run.loot_amount())
 		run.on_container_broken()
 		gore.debris(at, containers.broken_directions[k], def.debris, _debris_source(i))
 	containers.clear_events()
@@ -1300,6 +1368,9 @@ func _emit_creature_cues(delta: float) -> void:
 	hunters.called_from.clear()
 	for at: Vector2 in shots.wall_hits:
 		CueBus.play(&"enemy_shot_wall", at)
+	var windup: float = swarm.def_of_type(_type_of["follower"]).blink_windup
+	for at: Vector2 in director.stalker.marks:
+		rig.fx.ring(at, MARK_RADIUS, MARK, windup)
 	director.emit_cues(delta, _screen_rect())
 	swarm.woke.clear()
 	shots.wall_hits.clear()
@@ -1480,6 +1551,8 @@ func _log_row() -> Dictionary:
 		loot.bits_spent,
 		0 if extracted else value,
 	)
+	row["ritual_level"] = run_kit.ritual_level if run_kit != null else 0
+	row["parts"] = _haul_at_end.count_of_kind("monster_part", loot.catalog)
 	if level != null:
 		row["level"] = level.hulk.name
 		row["level_seed"] = level.hulk.level_seed
