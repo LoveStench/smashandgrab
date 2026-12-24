@@ -18,6 +18,7 @@ const BUDGET_CPU_P95_MS := 8.0
 
 var _level: RaidLevel
 var _gun_storm: bool = false
+var _answer_nests: bool = false
 
 
 func test_raid_level_300_mixed_enemies_within_frame_budget() -> void:
@@ -39,6 +40,26 @@ func test_raid_level_good_luck_horde_within_frame_budget() -> void:
 	_level.run.start_pod(0)
 	await _warm_up(runner, HORDE_WARMUP_TICKS)
 	await _measure("raid_level_good_luck_horde")
+
+
+## Draft 59: the same horde after every Deepening: tougher creatures, elite
+## brutes, the follower blinking, and a nest answered every couple of seconds.
+func test_raid_level_deepened_horde_within_frame_budget() -> void:
+	var game: Node = _make_game(0)
+	_level.difficulty_override = RitualRules.deepened(
+		GameData.rituals(),
+		DifficultyDef.find(GameData.level_content().difficulties, "good_luck"),
+		GameData.rituals().max_level(),
+	)
+	var runner: GdUnitSceneRunner = scene_runner(game)
+	await get_tree().physics_frame
+	_level.run.threat.value = 100.0
+	_level.run.seconds = _level.raid_def.stalker_after_seconds
+	_level.run.start_pod(0)
+	await _warm_up(runner, HORDE_WARMUP_TICKS)
+	_answer_nests = true
+	await _measure("raid_level_deepened_horde")
+	_answer_nests = false
 
 
 ## Draft 53: the new guns' worst case. The minigun held down in a crowd that is
@@ -84,6 +105,8 @@ func _measure(probe: String) -> void:
 		_steer(frame)
 		if _gun_storm:
 			_storm(frame)
+		if _answer_nests and frame % 120 == 60:
+			_level._wake_a_pack(_level.player.position)
 		await get_tree().process_frame
 		budget.record(_level.frame_tick_usecs, _level.view_usec)
 		enemies += _level.swarm.count

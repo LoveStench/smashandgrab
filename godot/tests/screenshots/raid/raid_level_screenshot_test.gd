@@ -508,6 +508,34 @@ const ROSTER_PUT := {
 }
 
 
+## Draft 59: the follower beside a brute, the mark it is about to step to, and
+## monster parts of each kind on the floor.
+func test_raid_level_follower_and_parts_screenshot_saved() -> void:
+	var path: String = _out("raid_level_follower_1080p.png")
+	var level: RaidLevel = _level(_place_follower)
+	level.difficulty_override = RitualRules.deepened(
+		GameData.rituals(),
+		DifficultyDef.find(GameData.level_content().difficulties, "good_luck"),
+		GameData.rituals().max_level(),
+	)
+	await _capture(SIZES["1080p"], level, path)
+	assert_bool(FileAccess.file_exists(path)).is_true()
+
+
+func _place_follower(level: RaidLevel) -> void:
+	var cell := Vector2i(28, 26)
+	level.player.position = RoomGrid.cell_center(cell)
+	var parts: Array[String] = ["rust_finger", "glass_twins", "meat_throat", "black_heart"]
+	for k: int in parts.size():
+		var at: Vector2 = RoomGrid.cell_center(cell + Vector2i(k * 2 - 3, 4))
+		level.loot.ground.add_piece(at, parts[k], 1, true)
+	level.spawn_enemy(RoomGrid.cell_center(cell + Vector2i(-6, -3)), "brute", false)
+	var far: Vector2 = RoomGrid.cell_center(cell + Vector2i(8, -2))
+	var i: int = level.spawn_enemy(far, "follower", true)
+	level.swarm.ability_timer[i] = level.swarm.def_of(i).blink_interval
+	_play_ahead(level, 12)
+
+
 func _level(prepare: Callable) -> RaidLevel:
 	var level: RaidLevel = LEVEL.instantiate()
 	level.invulnerable = true
