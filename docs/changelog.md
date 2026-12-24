@@ -2,6 +2,16 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
+## Stage 11: rituals (2026-12-24; `stage/11-rituals`, Draft 59; not merged, not yet playtested)
+- The altar (AltarScreen, AltarView, OddsBar) opens from RITUAL on LAUNCH. RitualDef reads `data/rituals.json`; RitualRules does the odds, payment and results; AltarState holds what lies on the altar. HulkSummon is one called hulk, saved until its clock runs out.
+- HulkOffer rolls small hulks from the ritual level's odds and the event hulk from its two hardest. The paid reroll and the low-and-high guarantee are gone; both clocks are 2 hours.
+- Monster parts: 15 parts in three kinds and five rarities, plus the black heart. PartDrops decides drops, capped by difficulty, with a rising chance after extractions without one.
+- The Deepening changes a copy of the difficulty for that raid: elites on Extreme, two pack leaders, toughness, NestWrath, elite brutes, and the follower (StalkBehaviour, StalkerCall). Six new mods with blueprints come only from it.
+- Mother Umbra and five quests; objectives can ask for a called hulk or a ritual level. *Close work* asks for spitters; repeat quests that need Hard hulks or brutes wait for rituals.
+- The save is version 5: start a new game. The run log gained `ritual_level` and `parts`. F9 has a RITUALS profile, a level step and 3 OF EACH PART.
+- Twelve placeholder cues: `part_drop`, `altar_open`, `altar_place`, `altar_charge`, `altar_release`, `ritual_minor`, `ritual_major`, `ritual_deepen`, `nest_answered`, `follower_arrive`, `follower_mark`, `follower_blink`. `offer_reroll` is gone.
+- Checked 2026-12-24: lint, unit (1,927), e2e (340, headless), screenshots (39, every image looked at) and perf (16) pass, and `build/windows/Game.exe` is exported and starts.
+
 ## Stage 10: loadout and mods (2026-12-22; `stage/10-loadout-mods`, Draft 58; merged 2026-12-22, not yet playtested or signed off)
 - LOADOUT is a picture of your character (BodyPanel) with two GunPanels and a list of what fits (FitPanel), by click, keys or drag. LoadoutPlace and LoadoutEdit hold the rules, FitText the words. The gear panel and the choosers are gone, and the tabs lost their numbers.
 - 27 weapon mods (`data/mods/`, ModDef): 12 metal, 6 flesh, 9 signature. WeaponMods works them into one copy of the gun at launch, so they cost nothing per frame beyond what they do. ModRules fits, moves and strips them; ModKills pays for kills.

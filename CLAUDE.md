@@ -104,4 +104,4 @@ A pre-commit hook (`.githooks/pre-commit`) runs GDScript Formatter on staged `.g
 - After finishing, summarise what changed, which files were touched, and the tests added.
 
 ## Status
-Design draft 58. Stages 0 to 9 merged, tagged (`stage-00` to `stage-09`) and signed off. Stage 10 (loadout screen, mods, dual wielding) is built and merged, tests pass, waiting for playtest and sign-off (then tag `stage-10`). Handover `docs/NEXT.md`; plans in `docs/plans/`. Keep this section to a few lines; milestone history goes in `docs/changelog.md`.
+Design draft 59. Stages 0 to 9 merged, tagged (`stage-00` to `stage-09`) and signed off. Stage 10 (loadout screen, mods, dual wielding) is built and merged, tests pass, waiting for playtest and sign-off (then tag `stage-10`). Stage 11 (rituals) is built on `stage/11-rituals`, waiting for playtest; the balance pass follows it. Handover `docs/NEXT.md`; plans in `docs/plans/`. Keep this section to a few lines; milestone history goes in `docs/changelog.md`.

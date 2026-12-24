@@ -71,3 +71,6 @@ Built in one go (Draft 53, owner's answers on `docs/plans/stage-09-weapons.html`
 
 ## 10. Loadout and mods
 Built in one go (Draft 58, owner's answers on `docs/plans/stage-10-plan.html`): the character screen on LOADOUT, 27 weapon mods in four slots, and dual wielding matching pairs. Exit: a playtest where fitting a mod is quick and changes how a gun feels, and pairs feel worth Mabel's last upgrade; the full test run and perf probes pass (they do, 2026-12-22). Not in it: found guns with mods already on, and signature mods for the other guns.
+
+## 11. Rituals
+Built in one go (Draft 59, owner's answers on `docs/plans/stage-11-rituals.html`): monster parts, the altar with Minor and Major rituals, ritual levels that set the hulks on offer, the Deepening and its six mods, the follower, and Mother Umbra's five quests. Exit: a playtest where a Major feels like an event, a Minor is worth its parts, and the Deepening is nastier without being a chore; every ritual rule, effect and cue has a test, and the deepened-horde perf probe is within budget. Next: the balance pass across everything.

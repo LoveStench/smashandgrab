@@ -1,5 +1,22 @@
 # This is what you need to do next
 
+**Stage 11, rituals, is built on `stage/11-rituals` (2026-12-24) and waits for your playtest.** It is not merged. Rollback point: `main`. Stage 10 is still waiting for its sign-off too. The balance pass comes after you have played this.
+
+## Stage 11: what to look at as you play
+
+**Start a new game**: the save format changed. To try rituals at once, press F9 on the mothership and load "Rituals"; the RITUALS row there steps the ritual level and gives 3 of each part.
+
+1. **The first hour.** Mother Umbra on COMMS asks for 4 monster parts; nests are the best place to look. Does the first Major come at about an hour?
+2. **Minor.** Is trading one hulk worth 4 parts? Is Calmer, Any, Nastier clear without explaining?
+3. **Major.** Does it feel like more than a reroll?
+4. **The Deepening.** Level 5 and up. Which of the six changes do you notice in a raid, and which feels cheap?
+5. **The follower** (level 10, on Extreme and Good Luck!). It marks the floor for 0.8 s before it steps out. Fair?
+6. **The six new mods.** Is each worth a Deepening?
+
+**Checked (2026-12-24):** lint, unit (1,927), e2e (340, headless), screenshots (39, every image looked at) and perf (16) pass, and `build/windows/Game.exe` is exported and starts.
+
+**My calls, easy to change:** the drop chances, odds and costs (`godot/data/rituals.json`), the six mods, Umbra's lines and the part names. The pacing (1.0 h to the first Major, 11.1 h to the fourth) comes from a model that assumes 14 raids an hour, 7 in 10 survived and 2 or 3 nests broken in each.
+
 **Stage 10, the loadout screen, weapon mods and dual wielding, is built and merged to `main` (2026-12-22), and waits for your playtest.** It gets the tag `stage-10` when you sign off. Rollback point: tag `stage-09`.
 
 ## Stage 10: what to look at as you play
