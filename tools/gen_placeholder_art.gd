@@ -60,6 +60,9 @@ const HOWLER := Color("8f8a80")
 const HOWLER_LIGHT := Color("b9b3a6")
 const HOWLER_DARK := Color("2d2a26")
 const MOUTH := Color("1a0a0a")
+const FOLLOWER := Color("b9b3c4")
+const FOLLOWER_LIGHT := Color("e6e1ee")
+const FOLLOWER_DARK := Color("37303f")
 const TOOTH := Color("e8e2d0")
 const NEST := Color("5e2440")
 const NEST_LIGHT := Color("844068")
@@ -79,6 +82,7 @@ func _init() -> void:
 	_save(_atlas(_lasso()), "lasso.png")
 	_save(_atlas(_howler()), "howler.png")
 	_save(_atlas(_nest()), "nest.png")
+	_save(_atlas(_follower()), "follower.png")
 	_save(_enemy_shot(), "enemy_shot.png")
 	_save(_bullet(8, 4, SHOT_RIFLE), "bullet_rifle.png")
 	_save(_bullet(14, 8, SHOT_REVOLVER), "bullet_revolver.png")
@@ -389,6 +393,27 @@ func _nest() -> Image:
 	for sac: Vector2 in [Vector2(31, 31), Vector2(28, 34), Vector2(34, 33)]:
 		_disc(image, sac, 2.5, BLISTER)
 		image.set_pixelv(Vector2i(sac) - Vector2i(1, 1), BLISTER_LIGHT)
+	return image
+
+
+## The follower (Draft 59), 64x64, facing +x: a long pale body with no eyes,
+## arms that reach too far, and a seam of light down the middle.
+func _follower() -> Image:
+	var image := _blank(64, 64)
+	for side: int in [-1, 1]:
+		for k: int in 9:
+			var arm := Vector2(26.0 + k * 3.6, 31.5 + side * (15.0 - absf(k - 3.0) * 1.1))
+			_disc(image, arm, 4.2 - k * 0.22, FOLLOWER_DARK)
+			_disc(image, arm, 3.2 - k * 0.22, FOLLOWER)
+	_disc(image, Vector2(24.5, 31.5), 17.0, FOLLOWER_DARK)
+	_disc(image, Vector2(24.5, 31.5), 15.5, FOLLOWER)
+	_disc(image, Vector2(20.5, 31.5), 9.0, FOLLOWER_LIGHT)
+	_disc(image, Vector2(39.5, 31.5), 8.0, FOLLOWER_DARK)
+	_disc(image, Vector2(39.5, 31.5), 6.8, FOLLOWER_LIGHT)
+	for k: int in 4:
+		image.fill_rect(Rect2i(13 + k * 5, 24, 1, 16), FOLLOWER_DARK)
+	image.fill_rect(Rect2i(12, 31, 32, 2), ENEMY_FIRE)
+	image.fill_rect(Rect2i(16, 31, 24, 1), ENEMY_FIRE_CORE)
 	return image
 
 
