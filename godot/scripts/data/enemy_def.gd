@@ -5,7 +5,15 @@ extends RefCounted
 ## the schema and required by cross_check (the lint) when it is used.
 
 const FIELDS: Array[String] = ["ground", "air"]
-const BEHAVIOURS: Array[String] = ["chase", "hold_at_range", "burst", "lasso", "howl", "nest"]
+const BEHAVIOURS: Array[String] = [
+	"chase",
+	"hold_at_range",
+	"burst",
+	"lasso",
+	"howl",
+	"nest",
+	"stalk",
+]
 const SCHEMA := {
 	"id": { "type": TYPE_STRING },
 	"max_health": { "type": TYPE_FLOAT, "min": 1.0 },
@@ -39,6 +47,9 @@ const SCHEMA := {
 	"scream_summon_count": { "type": TYPE_INT, "min": 0.0, "max": 32.0, "optional": true },
 	"bite_recoil": { "type": TYPE_FLOAT, "min": 0.0, "max": 128.0, "optional": true },
 	"stops_pierce": { "type": TYPE_INT, "min": 0.0, "max": 1.0, "optional": true },
+	"blink_interval": { "type": TYPE_FLOAT, "min": 0.0, "max": 60.0, "optional": true },
+	"blink_windup": { "type": TYPE_FLOAT, "min": 0.0, "max": 5.0, "optional": true },
+	"blink_reach": { "type": TYPE_FLOAT, "min": 0.0, "max": 480.0, "optional": true },
 	"nest_spawn": { "type": TYPE_STRING, "optional": true },
 	"nest_spawn_interval": { "type": TYPE_FLOAT, "min": 0.0, "max": 60.0, "optional": true },
 	"nest_spawn_budget": { "type": TYPE_INT, "min": 0.0, "max": 255.0, "optional": true },
@@ -54,6 +65,7 @@ const REQUIRED_BY_BEHAVIOUR := {
 	"lasso": ["attack_range", "shot_speed", "fire_interval", "lasso_pull", "lasso_break_damage"],
 	"howl": ["scream_charge", "scream_radius"],
 	"nest": ["nest_spawn_interval", "nest_spawn_budget"],
+	"stalk": ["blink_interval", "blink_windup", "blink_reach"],
 }
 
 var id: String = ""
@@ -110,6 +122,11 @@ var scream_threat: float = 0.0
 var scream_radius: float = 0.0
 var scream_summon: String = ""
 var scream_summon_count: int = 0
+## Follower ("stalk"): every blink_interval, marks a spot blink_reach from the
+## player and is there blink_windup seconds later.
+var blink_interval: float = 0.0
+var blink_windup: float = 0.0
+var blink_reach: float = 0.0
 ## Nest: never moves; while active spits nest_spawn creatures every
 ## nest_spawn_interval (more as threat rises), nest_spawn_budget in all.
 var nest_spawn: String = ""
@@ -139,7 +156,7 @@ static func elite_of(base: EnemyDef, raid: RaidDef) -> EnemyDef:
 	def.elite = true
 	def.base_id = base.id
 	def.draw_scale = raid.elite_size
-	def.radius *= raid.elite_size
+	def.radius = minf(def.radius * raid.elite_size, SCHEMA["radius"]["max"])
 	def.max_health *= raid.elite_health
 	def.move_speed *= raid.elite_speed
 	def.contact_damage *= raid.elite_damage

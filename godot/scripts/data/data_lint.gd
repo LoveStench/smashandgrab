@@ -37,6 +37,9 @@ static func lint(root: String) -> PackedStringArray:
 	if DirAccess.dir_exists_absolute(root.path_join("trees")):
 		var content: ProgressionContent = ProgressionContent.load_from(root, errors)
 		_add(errors, root, content.check(root, ItemCatalog.load_from(root, errors)))
+	if FileAccess.file_exists(root.path_join("rituals.json")):
+		var rites := RitualDef.from_dict(GameData.read_json(root.path_join("rituals.json"), errors))
+		_add(errors, root, rites.check(ItemCatalog.load_from(root, errors)))
 	return errors
 
 
@@ -76,7 +79,9 @@ static func _lint_file(root: String, path: String, errors: PackedStringArray) ->
 		_add(errors, path, TileRecolour.cross_check(data, _ids(root, "biomes")))
 	elif relative == "offer.json":
 		_add(errors, path, DataSchema.validate(data, OfferDef.SCHEMA))
-		_add(errors, path, OfferDef.cross_check(data, _ids(root, "difficulties")))
+	elif relative == "rituals.json":
+		_add(errors, path, DataSchema.validate(data, RitualDef.SCHEMA))
+		_add(errors, path, RitualDef.cross_check(data, _difficulty_ids(root), _ids(root, "biomes")))
 	elif relative == "pod.json":
 		_add(errors, path, DataSchema.validate(data, PodDef.SCHEMA))
 	elif relative == "mothership.json":
@@ -342,6 +347,14 @@ static func _ids(root: String, folder: String) -> PackedStringArray:
 	for file: String in DirAccess.get_files_at(root.path_join(folder)):
 		if file.get_extension() == "json":
 			ids.append(file.get_basename())
+	return ids
+
+
+## Difficulty ids, easiest first.
+static func _difficulty_ids(root: String) -> PackedStringArray:
+	var ids := PackedStringArray()
+	for def: DifficultyDef in LevelContent.load_from(root, PackedStringArray()).difficulties:
+		ids.append(def.id)
 	return ids
 
 

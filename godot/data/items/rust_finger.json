@@ -1,0 +1,15 @@
+{
+	"id": "rust_finger",
+	"name": "Rust finger",
+	"flavour": "It points at things when you look away.",
+	"kind": "monster_part",
+	"strain": "rust",
+	"rarity": "common",
+	"stack": 50,
+	"recycle_bits": 3,
+	"uses": [
+		"ritual",
+		"recycle"
+	],
+	"icon": "part_rust"
+}

@@ -121,6 +121,8 @@ func expand_groups(items: Dictionary[String, ItemDef], never_found: String = "")
 
 ## The group an item belongs to, or "". Found-only guns are listed by hand.
 static func group_of(item: ItemDef, items: Dictionary[String, ItemDef]) -> String:
+	if item.ritual_only:
+		return ""
 	if item.is_craftable_kind():
 		if item.is_found_only():
 			return ""

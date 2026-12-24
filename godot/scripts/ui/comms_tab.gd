@@ -188,7 +188,7 @@ func _can_hand_in(id: String) -> bool:
 
 func _can_buy(id: String) -> bool:
 	var tree: TreeDef = screen.progression.tree_of(id)
-	return UpgradeRules.can_buy_next(screen.profile, screen.progression, tree)
+	return tree != null and UpgradeRules.can_buy_next(screen.profile, screen.progression, tree)
 
 
 func _story_news() -> bool:

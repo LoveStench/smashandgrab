@@ -119,6 +119,16 @@ const NAMES: Array[String] = [
 	"second_stomach",
 	"thick_nerve",
 	"leech_cord",
+	"part_rust",
+	"part_glass",
+	"part_meat",
+	"black_heart",
+	"quiet_heart",
+	"burning_psalm",
+	"grave_needle",
+	"long_hunger",
+	"third_bell",
+	"crown_of_teeth",
 ]
 
 

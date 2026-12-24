@@ -67,6 +67,7 @@ func _screen(profile: Profile, prepare: Callable) -> Control:
 	screen.pod_def = GameData.pod()
 	screen.offer_def = Session.offer_def()
 	screen.progression = Session.progression()
+	screen.ritual_def = Session.rituals()
 	screen.cannon_def = GameData.cannon()
 	screen.offer_source = Session.offer
 	screen.now_source = Session.now
@@ -232,6 +233,8 @@ func _progress_profile() -> Profile:
 	var profile: Profile = _profile(24, false)
 	var progression: ProgressionContent = Session.progression()
 	for npc: String in progression.npcs():
+		if progression.tree_of(npc) == null:
+			continue
 		var line: Array[SideQuestDef] = progression.line_of(npc)
 		profile.quests[line[0].id] = QuestRules.DONE
 		profile.quests[line[1].id] = QuestRules.ACTIVE
@@ -242,6 +245,54 @@ func _progress_profile() -> Profile:
 	profile.unlocks[BenchRules.PREFIX + "shotgun_blueprint"] = 1
 	ProfileDebug.add_item(profile, "rpg_blueprint", 1, GameData.catalog())
 	return profile
+
+
+## Draft 59: the altar and Mother Umbra. `level` is the ritual level.
+func test_altar_screenshots_saved() -> void:
+	var minor := AltarState.Mode.MINOR
+	var major := AltarState.Mode.MAJOR
+	var shots: Dictionary = {
+		"minor": [_ritual_profile(2), _altar_state.bind(minor)],
+		"major": [_ritual_profile(1), _altar_state.bind(major)],
+		"deepening": [_ritual_profile(4), _altar_state.bind(major)],
+		"deepest": [_ritual_profile(9), _altar_state.bind(major)],
+		"finished": [_ritual_profile(10), _altar_state.bind(major)],
+		"launch": [
+			_ritual_profile(7),
+			func(s: MothershipScreen) -> void:
+				s.show_tab(MothershipScreen.Tab.LAUNCH, false),
+		],
+		"umbra": [
+			_profile(6, false),
+			func(s: MothershipScreen) -> void:
+				_comms_state(s, RitualDef.KEEPER, CommsTab.Sub.QUESTS),
+		],
+		"stash": [
+			_ritual_profile(2),
+			func(s: MothershipScreen) -> void:
+				s.show_tab(MothershipScreen.Tab.STASH, false),
+		],
+	}
+	for state: String in shots:
+		var path: String = _out("altar_%s_1080p.png" % state)
+		await _capture(SIZES["1080p"], _screen(shots[state][0], shots[state][1]), path)
+		assert_bool(FileAccess.file_exists(path)).is_true()
+
+
+func _ritual_profile(level: int) -> Profile:
+	var profile: Profile = _profile(4, false)
+	for quest: SideQuestDef in Session.progression().line_of(RitualDef.KEEPER):
+		profile.quests[quest.id] = QuestRules.DONE
+	ProfileDebug.set_ritual_level(profile, level)
+	ProfileDebug.add_kind(profile, "monster_part", 7, GameData.catalog())
+	return profile
+
+
+func _altar_state(s: MothershipScreen, mode: AltarState.Mode) -> void:
+	s.show_tab(MothershipScreen.Tab.LAUNCH, false)
+	s.open_altar()
+	s.altar().show_mode(mode)
+	s.altar().fill()
 
 
 ## Everything owned (the F9 profile).

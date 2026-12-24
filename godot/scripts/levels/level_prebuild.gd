@@ -1,19 +1,29 @@
 class_name LevelPrebuild
 extends RefCounted
 ## Builds a hulk's level on a worker thread (Stage 7a plan): started at
-## LAUNCH, so the entry's 20 seconds hide the build (the event hulk is the
-## biggest there is). The generator only reads its content, so this is safe.
-## take() waits for the build if it has not finished.
+## LAUNCH, so the ~3 s launch hides the build (the event hulk is the biggest
+## there is). Besides the level it parses the layout and plans the floor, so
+## the raid has next to nothing left to work out when the ship hits. The
+## generator only reads its content, so this is safe. take() waits for the
+## build if it has not finished.
 
 var hulk: HulkDef
+## Ready after take(); null if the level could not be built.
+var layout: LevelLayout
+var floor_plan: FloorPlan
+
 var _level: GeneratedLevel
 var _task: int = -1
 
 
-func start(content: LevelContent, for_hulk: HulkDef) -> void:
+func start(content: LevelContent, for_hulk: HulkDef, tiles_def: HulkTilesDef) -> void:
 	hulk = for_hulk
 	_level = null
-	_task = WorkerThreadPool.add_task(_build.bind(content, for_hulk), false, "level prebuild")
+	_task = WorkerThreadPool.add_task(
+		_build.bind(content, for_hulk, tiles_def),
+		true,
+		"level prebuild",
+	)
 
 
 func is_done() -> bool:
@@ -28,5 +38,9 @@ func take() -> GeneratedLevel:
 	return _level
 
 
-func _build(content: LevelContent, for_hulk: HulkDef) -> void:
+func _build(content: LevelContent, for_hulk: HulkDef, tiles_def: HulkTilesDef) -> void:
 	_level = LevelGenerator.generate(content, for_hulk)
+	if not _level.problems.is_empty():
+		return
+	layout = LevelLayout.parse(_level.rows())
+	floor_plan = FloorPlan.build(layout.grid, _level, tiles_def, for_hulk.level_seed)

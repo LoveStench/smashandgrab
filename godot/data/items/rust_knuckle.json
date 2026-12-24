@@ -1,0 +1,15 @@
+{
+	"id": "rust_knuckle",
+	"name": "Rust knuckle",
+	"flavour": "Cracks itself, twice a day.",
+	"kind": "monster_part",
+	"strain": "rust",
+	"rarity": "uncommon",
+	"stack": 50,
+	"recycle_bits": 8,
+	"uses": [
+		"ritual",
+		"recycle"
+	],
+	"icon": "part_rust"
+}

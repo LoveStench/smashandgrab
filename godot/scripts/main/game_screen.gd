@@ -27,10 +27,19 @@ func _ready() -> void:
 ## the pause menu could never be closed); the content pauses as usual.
 func show_content(content: Node) -> void:
 	for child: Node in _viewport.get_children():
-		child.queue_free()
+		if child != content:
+			child.queue_free()
 	if content.process_mode == Node.PROCESS_MODE_INHERIT:
 		content.process_mode = Node.PROCESS_MODE_PAUSABLE
+	if content.get_parent() != _viewport:
+		_viewport.add_child(content)
+
+
+## Adds `content` under what is showing, ready for show_content to swap to
+## without building anything.
+func stage_content(content: Node) -> void:
 	_viewport.add_child(content)
+	_viewport.move_child(content, 0)
 
 
 ## Recomputes scale and position from the parent viewport size.

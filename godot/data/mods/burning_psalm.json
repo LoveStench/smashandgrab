@@ -1,0 +1,13 @@
+{
+	"id": "burning_psalm",
+	"slot": "muzzle",
+	"fits": "metal",
+	"text": "Hits set creatures alight, hotter and for longer",
+	"without": [
+		"burn_seconds"
+	],
+	"set": {
+		"burn_dps": 16,
+		"burn_seconds": 4
+	}
+}

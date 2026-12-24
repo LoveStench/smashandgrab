@@ -1,0 +1,15 @@
+{
+	"id": "meat_mother",
+	"name": "Meat mother's tongue",
+	"flavour": "It knows your name. It says it kindly.",
+	"kind": "monster_part",
+	"strain": "meat",
+	"rarity": "prismatic",
+	"stack": 50,
+	"recycle_bits": 250,
+	"uses": [
+		"ritual",
+		"recycle"
+	],
+	"icon": "part_meat"
+}

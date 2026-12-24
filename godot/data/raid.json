@@ -33,6 +33,7 @@
 	"elite_speed": 1.1,
 	"elite_size": 1.3,
 	"elite_threat": 2,
+	"stalker_after_seconds": 45,
 	"hunter_quiet_seconds": 6,
 	"hunter_check_radius": 640,
 	"hunter_max_distance": 900,

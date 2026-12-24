@@ -42,7 +42,8 @@
 			],
 			"parts": {
 				"gyro_core": 1
-			}
+			},
+			"min_ritual_level": 1
 		},
 		{
 			"name": "Full hold",

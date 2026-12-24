@@ -23,8 +23,18 @@ func _full() -> Profile:
 	profile.next_uid = 212
 	profile.launches = 13
 	profile.offer_window = 990001
-	profile.offer_rerolls = 2
 	profile.event_window = 247500
+	profile.event_level = 2
+	profile.ritual_level = 3
+	profile.rituals_done = 8
+	profile.part_misses = 4
+	profile.radiant_level["mabel_brasswell"] = 1
+	profile.summons[1] = HulkSummon.make(
+		77,
+		"hard",
+		PackedStringArray(["flesh", "science"]),
+		HulkSummon.MAJOR,
+	)
 	profile.run_in_progress = true
 	return profile
 
@@ -46,10 +56,36 @@ func test_codec_round_trip_keeps_everything() -> void:
 	assert_str(back.quests["recover_flight_recorder"]).is_equal("available")
 	assert_array([back.runs, back.extracted, back.died, back.lost_at_close]).is_equal([12, 9, 3, 1])
 	assert_array([back.next_uid, back.offer_seed, back.launches]).is_equal([212, 48211, 13])
-	assert_array([back.offer_window, back.offer_rerolls, back.event_window]).is_equal(
-		[990001, 2, 247500]
-	)
+	assert_array([back.offer_window, back.event_window]).is_equal([990001, 247500])
 	assert_bool(back.run_in_progress).is_true()
+
+
+func test_codec_round_trip_keeps_the_rituals() -> void:
+	var back: Profile = _codec().decode(
+		JSON.parse_string(JSON.stringify(SaveCodec.encode(_full())))
+	)
+	assert_array([back.ritual_level, back.rituals_done, back.part_misses]).is_equal([3, 8, 4])
+	assert_array([back.event_level, back.radiant_level["mabel_brasswell"]]).is_equal([2, 1])
+	assert_object(back.summons[0]).is_null()
+	assert_dict(back.summons[1].to_dict()).is_equal(_full().summons[1].to_dict())
+
+
+func test_codec_ritual_level_is_its_own_section_not_an_item_or_unlock() -> void:
+	var data: Dictionary = SaveCodec.encode(_full())
+	assert_int(data["rituals"]["level"]).is_equal(3)
+	assert_bool((data["unlocks"] as Dictionary).has("ritual_level")).is_false()
+
+
+func test_codec_save_from_before_rituals_starts_at_level_zero() -> void:
+	var data: Dictionary = SaveCodec.encode(_full())
+	data["version"] = 4
+	data.erase("rituals")
+	data.erase("radiant_level")
+	data["offer"] = { "small_window": 990001, "rerolls": 2, "event_window": 247500 }
+	var back: Profile = _codec().decode(data)
+	assert_object(back).is_not_null()
+	assert_array([back.ritual_level, back.event_level]).is_equal([0, 0])
+	assert_array(back.summons).is_equal([null, null, null])
 
 
 func test_codec_round_trip_survives_json_text() -> void:

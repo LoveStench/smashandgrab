@@ -8,10 +8,12 @@ extends RefCounted
 const SCHEMA := {
 	"id": { "type": TYPE_STRING },
 	"npc": { "type": TYPE_STRING },
-	"order": { "type": TYPE_INT, "min": 1.0, "max": UpgradeNode.TIERS - 1 },
+	"order": { "type": TYPE_INT, "min": 1.0, "max": UpgradeNode.TIERS },
 	"name": { "type": TYPE_STRING },
 	"text": { "type": TYPE_STRING },
 	"objective": { "type": TYPE_DICTIONARY },
+	"opens": { "type": TYPE_STRING, "optional": true },
+	"note": { "type": TYPE_STRING, "optional": true },
 	"line_open": { "type": TYPE_STRING },
 	"line_ready": { "type": TYPE_STRING },
 	"line_done": { "type": TYPE_STRING },
@@ -25,6 +27,10 @@ var name: String = ""
 ## The objective in words, for the card.
 var text: String = ""
 var objective := ObjectiveDef.new()
+## What it opens, for an NPC with no tree ("" says the next tier), and a hint
+## under the objective.
+var opens: String = ""
+var note: String = ""
 ## The NPC's lines: the pitch and while it is open, once it is met, and after.
 var line_open: String = ""
 var line_ready: String = ""

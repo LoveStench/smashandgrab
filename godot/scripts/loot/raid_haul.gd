@@ -51,6 +51,16 @@ func item_count() -> int:
 	return total
 
 
+## How many carried items are of `kind`.
+func count_of_kind(kind: String, catalog: ItemCatalog) -> int:
+	var total: int = 0
+	for item_id: String in items:
+		var def: ItemDef = catalog.item(item_id)
+		if def != null and def.kind == kind:
+			total += items[item_id]
+	return total
+
+
 func is_empty() -> bool:
 	return bits == 0 and items.is_empty()
 

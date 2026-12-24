@@ -1,7 +1,7 @@
 class_name LaunchTab
 extends Control
 ## The LAUNCH tab (Stage 7a, Draft 44): ENTER SHIP takes you into the cannon
-## (Enter does too), REROLL buys new small hulks for a flat price, and two
+## (Enter does too), RITUAL opens the altar (Draft 59), and two
 ## countdowns say when the small hulks change and when the event hulk
 ## leaves. The line below says what you are taking. Placeholder look; the
 ## owner settles it later.
@@ -10,7 +10,7 @@ var screen: MothershipScreen
 var _shown_second: int = -1
 
 @onready var _enter: Button = $Panel/Enter
-@onready var _reroll: Button = $Panel/Reroll
+@onready var _ritual: Button = $Panel/Ritual
 @onready var _small_clock: Label = $Panel/SmallClock
 @onready var _event_clock: Label = $Panel/EventClock
 @onready var _summary: Label = $Bottom/Summary
@@ -20,8 +20,8 @@ var _shown_second: int = -1
 func setup(owner_screen: MothershipScreen) -> void:
 	screen = owner_screen
 	_enter.pressed.connect(screen.enter_cannon)
-	_reroll.pressed.connect(screen.request_reroll)
-	for button: Button in [_enter, _reroll]:
+	_ritual.pressed.connect(screen.open_altar)
+	for button: Button in [_enter, _ritual]:
 		button.focus_mode = Control.FOCUS_NONE
 
 
@@ -43,8 +43,8 @@ func enter_button() -> Button:
 	return _enter
 
 
-func reroll_button() -> Button:
-	return _reroll
+func ritual_button() -> Button:
+	return _ritual
 
 
 func clock_texts() -> PackedStringArray:
@@ -53,9 +53,10 @@ func clock_texts() -> PackedStringArray:
 
 func refresh() -> void:
 	_summary.text = summary(screen.loadout, screen)
-	_reroll.text = "REROLL HULKS · %d b" % screen.offer_def.reroll_bits
+	var open: bool = RitualRules.can_do_minor(screen.profile, screen.ritual_def, screen.progression)
+	_ritual.text = ritual_text(screen.ritual_def, screen.profile.ritual_level, open)
 	_note.text = note(screen.offer_def)
-	_reroll.disabled = not OfferRules.can_reroll(screen.profile, screen.offer_def)
+	_ritual.disabled = not open
 	_update_clocks(true)
 
 
@@ -78,10 +79,18 @@ func _update_clocks(force: bool) -> void:
 	_event_clock.text = "Event hulk leaves in %s" % HulkReadout.clock(event)
 
 
+## "RITUAL · LEVEL 2", "RITUAL · THE THIRD DEEPENING", or who to see first.
+static func ritual_text(def: RitualDef, level: int, open: bool) -> String:
+	if not open:
+		return "RITUAL · see Mother Umbra on COMMS"
+	return "RITUAL · " + def.title(level).trim_prefix("RITUAL ")
+
+
 ## How the offer works, with its periods from data/offer.json.
 static func note(def: OfferDef) -> String:
 	return (
-		"Small hulks change every %s; each launch finds a new part of a hulk. "
+		"Small hulks change every %s, or when a ritual replaces them; each launch "
+		+ "finds a new part of a hulk. "
 		+ "The event hulk stays for %s. A death loses your guns, gear, supplies "
 		+ "and everything you carried."
 	) % [period(def.small_window_seconds), period(def.event_window_seconds)]

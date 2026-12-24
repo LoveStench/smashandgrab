@@ -2,7 +2,6 @@
 	"id": "extreme",
 	"name": "Extreme",
 	"danger": 70,
-	"weight": 14,
 	"spawn_scale": 1.5,
 	"tough": 0.15,
 	"loot_bonus": 15,
@@ -31,5 +30,6 @@
 		"brute"
 	],
 	"pack_leader": "brute",
-	"color": "ff8a1e"
+	"color": "ff8a1e",
+	"part_rarity": "prismatic"
 }

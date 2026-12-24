@@ -18,6 +18,8 @@ var danger: int:
 var level_seed: int = 1
 ## The big event hulk (Draft 44): lasts its window, never rerolled.
 var is_event: bool = false
+## The kind of ritual that called it (HulkSummon), or "".
+var called_by: String = ""
 ## Seconds of air on this hulk; 0 means the raid's oxygen_seconds.
 var air_seconds: float = 0.0
 ## Picture angle in the cannon (radians), fixed per hulk so repeats vary.
@@ -52,6 +54,7 @@ func for_launch(launch: int) -> HulkDef:
 	if copy.level_seed == 0:
 		copy.level_seed = 1
 	copy.is_event = is_event
+	copy.called_by = called_by
 	copy.air_seconds = air_seconds
 	copy.picture_angle = picture_angle
 	return copy

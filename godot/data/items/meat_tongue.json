@@ -1,0 +1,15 @@
+{
+	"id": "meat_tongue",
+	"name": "Meat tongue",
+	"flavour": "Tastes the air, then you.",
+	"kind": "monster_part",
+	"strain": "meat",
+	"rarity": "common",
+	"stack": 50,
+	"recycle_bits": 3,
+	"uses": [
+		"ritual",
+		"recycle"
+	],
+	"icon": "part_meat"
+}

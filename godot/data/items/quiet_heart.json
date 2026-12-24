@@ -1,0 +1,21 @@
+{
+	"id": "quiet_heart",
+	"name": "Quiet heart",
+	"flavour": "It beats when something else stops.",
+	"kind": "mod",
+	"rarity": "prismatic",
+	"stack": 1,
+	"recycle_bits": 300,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "quiet_heart",
+	"ritual_only": true,
+	"blueprint": "quiet_heart_blueprint",
+	"recipe": {
+		"star_pearl": 2,
+		"neural_cluster": 3,
+		"gold_filament": 2
+	}
+}

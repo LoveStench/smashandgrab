@@ -1,0 +1,22 @@
+{
+	"id": "follower",
+	"max_health": 1600,
+	"radius": 18,
+	"move_speed": 84,
+	"contact_damage": 35,
+	"attack_cooldown": 1.4,
+	"bite_recoil": 48,
+	"stops_pierce": 1,
+	"knockback_resist": 1.0,
+	"field": "ground",
+	"behaviour": "stalk",
+	"variants": 1,
+	"threat": 10,
+	"gibs": 8,
+	"bulkhead_bash": 4,
+	"container_bash": 4,
+	"loot": "nest",
+	"blink_interval": 5.0,
+	"blink_windup": 0.8,
+	"blink_reach": 110
+}

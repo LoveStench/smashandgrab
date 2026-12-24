@@ -52,16 +52,16 @@
 			"amount": 4
 		},
 		{
-			"id": "spacers_reroll_75",
+			"id": "spacers_minor_3",
 			"tier": 3,
-			"name": "Reroll 100 to 75 bits",
+			"name": "Minor rituals: 4 to 3 parts",
 			"bits": 200,
 			"parts": {
 				"catalyst_ampoule": 4,
 				"volatile_isotope": 2
 			},
-			"effect": "reroll_discount",
-			"amount": 25
+			"effect": "minor_discount",
+			"amount": 1
 		},
 		{
 			"id": "spacers_readout_elites",
@@ -113,16 +113,16 @@
 			"amount": 1
 		},
 		{
-			"id": "spacers_reroll_50",
+			"id": "spacers_minor_2",
 			"tier": 4,
-			"name": "Reroll 75 to 50 bits",
+			"name": "Minor rituals: 3 to 2 parts",
 			"bits": 400,
 			"parts": {
 				"volatile_isotope": 4,
 				"gyro_core": 2
 			},
-			"effect": "reroll_discount",
-			"amount": 25
+			"effect": "minor_discount",
+			"amount": 1
 		},
 		{
 			"id": "spacers_buff_slot_3",

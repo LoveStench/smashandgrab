@@ -17,6 +17,7 @@ const FILTERS := {
 	"Implants": "implant",
 	"Blueprints": "blueprint",
 	"Quest": "quest_story",
+	"Ritual": "monster_part",
 }
 const MESSAGE_SECONDS := 2.4
 

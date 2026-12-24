@@ -1,0 +1,17 @@
+{
+	"id": "umbra_mean_it",
+	"npc": "mother_umbra",
+	"order": 4,
+	"name": "Now mean it",
+	"text": "Do a Major ritual, then extract from a Hard hulk or harder",
+	"objective": {
+		"kind": "extract",
+		"count": 1,
+		"min_difficulty": "hard",
+		"min_ritual_level": 1
+	},
+	"opens": "One step closer to the Deepening",
+	"line_open": "Give it three, and mean it. The easy wrecks will thin out. You won't miss them. Then come home from a Hard one and tell me I was wrong.",
+	"line_ready": "You see? You were always going to be able to.",
+	"line_done": "You meant it. I could tell."
+}

@@ -18,6 +18,9 @@ const OLIVE_LIGHT := Color("707f42")
 const GLASS := Color("d8e4e8")
 const GREEN := Color("8fd14f")
 const AMBER := Color("c08040")
+const RUST := Color("9a4f2a")
+const RUST_LIGHT := Color("cf7a3e")
+const HEART := Color("3a2440")
 const FLESH := Color("b0607a")
 const FLESH_DARK := Color("5a2438")
 const SAC := Color("d8c060")
@@ -110,6 +113,10 @@ func _painters() -> Dictionary:
 		"blueprint": _paint_blueprint,
 		"flight_recorder": _paint_flight_recorder,
 		"rpg": _paint_rpg,
+		"part_rust": _paint_part_rust,
+		"part_glass": _paint_part_glass,
+		"part_meat": _paint_part_meat,
+		"black_heart": _paint_black_heart,
 	}
 
 
@@ -214,6 +221,45 @@ func _paint_star_pearl(i: Image) -> void:
 	_dot(i, 13, 3, Color.WHITE)
 
 
+## Monster parts (Draft 59): a rusted hand, a glass eye, a jaw.
+func _paint_part_rust(i: Image) -> void:
+	for k: int in 4:
+		_rect(i, 4 + k * 2, 3 + absi(k - 1), 1, 6, RUST_LIGHT)
+	_rect(i, 4, 8, 8, 5, RUST)
+	_rect(i, 12, 8, 1, 3, RUST_LIGHT)
+	_rect(i, 5, 13, 5, 1, STEEL_DARK)
+	_dot(i, 6, 10, RUST_LIGHT)
+	_dot(i, 9, 11, STEEL_DARK)
+
+
+func _paint_part_glass(i: Image) -> void:
+	_disc(i, Vector2(8, 8), 5.5, GLASS)
+	_disc(i, Vector2(9, 8), 3.0, Color("3f8fb8"))
+	_disc(i, Vector2(9, 8), 1.3, OUTLINE)
+	_dot(i, 6, 5, Color.WHITE)
+	_dot(i, 7, 5, Color.WHITE)
+
+
+func _paint_part_meat(i: Image) -> void:
+	_rect(i, 3, 5, 10, 3, FLESH)
+	_rect(i, 3, 10, 10, 3, FLESH)
+	_rect(i, 3, 5, 2, 8, FLESH_DARK)
+	for k: int in 4:
+		_dot(i, 6 + k * 2, 8, IVORY)
+		_dot(i, 5 + k * 2, 9, IVORY)
+	_rect(i, 6, 11, 6, 1, FLESH_DARK)
+
+
+func _paint_black_heart(i: Image) -> void:
+	_disc(i, Vector2(5.5, 6), 3.4, HEART)
+	_disc(i, Vector2(10.5, 6), 3.4, HEART)
+	for k: int in 6:
+		_rect(i, 2 + k, 7 + k, 12 - k * 2, 1, HEART)
+	_rect(i, 7, 2, 2, 2, FLESH_DARK)
+	_rect(i, 4, 5, 2, 1, Color("8a2f55"))
+	_dot(i, 8, 9, Color("c0203a"))
+
+
 func _paint_rifle(i: Image) -> void:
 	_rect(i, 1, 7, 14, 2, STEEL_DARK)
 	_rect(i, 3, 9, 3, 3, WOOD)
@@ -299,6 +345,8 @@ func _in_shape(k: int, x: int, y: int) -> bool:
 			return (
 				(dx <= 8.0 and dy <= 8.0) or (dx <= 9.5 and dy <= 3.0) or (dy <= 9.5 and dx <= 3.0)
 			)
+		ItemLook.Shape.RITUAL:
+			return dx <= minf(1.5 + y * 1.15, 9.5 - maxf(y - 7.0, 0.0) * 0.32)
 	return dx + dy <= 16.0
 
 

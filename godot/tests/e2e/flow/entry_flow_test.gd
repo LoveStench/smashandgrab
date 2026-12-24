@@ -130,19 +130,43 @@ func test_entry_flow_raid_starts_with_empty_buffs() -> void:
 	assert_float(raid.player.state.max_health()).is_equal(raid.player.state.def.max_health)
 
 
-## Owner, 2026-12-13: the raid music starts the moment the ship smashes into
-## the hull: on the same frame as the hull_impact cue, at full volume.
-func test_entry_flow_raid_music_starts_on_the_hull_impact_frame() -> void:
+## Owner, 2026-12-24 (it was the hull impact before): the raid music starts
+## as the ship crashes into the level, on the insertion_crash frame.
+func test_entry_flow_raid_music_starts_on_the_insertion_crash_frame() -> void:
 	await _start()
 	await _launch()
 	assert_str(_main.music.current).is_equal("entry")
 	var at_impact: Array[String] = []
+	var at_crash: Array[String] = []
 	var record := func(id: StringName, _at: Vector2, _dir: Vector2) -> void:
 		if id == &"hull_impact":
 			at_impact.append(_main.music.current)
+		elif id == &"insertion_crash":
+			at_crash.append(_main.music.current)
 	CueBus.cue.connect(record)
-	await _ticks(60)
+	await _ticks(90)
 	CueBus.cue.disconnect(record)
-	assert_array(at_impact).is_equal(["raid"])
+	assert_array(at_impact).is_equal(["entry"])
+	assert_array(at_crash).is_equal(["raid"])
 	assert_float(_main.music._player.volume_db).is_equal(GameData.music().volumes["raid"])
 	assert_str(_main.music.current).is_equal("raid")
+
+
+## Owner, 2026-12-24: play starts at once after the hit. The raid is built
+## under the launch during the impact, standing still, then only shown.
+func test_entry_flow_raid_is_ready_under_the_launch_before_the_cut() -> void:
+	await _start()
+	var entry: EntryLevel = await _launch()
+	entry.def.impact_seconds = 1.0
+	await entry.struck
+	var staged: RaidLevel = _main._staged_raid
+	assert_int(_main.flow.state).is_equal(GameFlow.State.ENTRY)
+	assert_bool(staged.is_node_ready()).is_true()
+	assert_bool(staged.player.camera.enabled).is_false()
+	await _ticks(5)
+	assert_float(staged.intro.time).is_equal(0.0)
+	await entry.finished
+	await _ticks(2)
+	assert_object(_main.raid()).is_same(staged)
+	assert_bool(staged.player.camera.is_current()).is_true()
+	assert_float(staged.intro.time).is_greater(0.0)

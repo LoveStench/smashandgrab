@@ -41,11 +41,15 @@ static func _read(root: String, folder: String, errors: PackedStringArray) -> Ar
 	return LevelContent._read_folder(root.path_join(folder), errors)
 
 
-## NPCs with a tree, in COMMS order.
+## NPCs with a tree, in COMMS order, then any with only a side line (Mother
+## Umbra, Draft 59).
 func npcs() -> PackedStringArray:
 	var ids := PackedStringArray()
 	for tree: TreeDef in trees:
 		ids.append(tree.npc)
+	for quest: SideQuestDef in side_quests:
+		if not ids.has(quest.npc):
+			ids.append(quest.npc)
 	return ids
 
 
@@ -96,6 +100,9 @@ func check(root: String, catalog: ItemCatalog) -> PackedStringArray:
 	for item: ItemDef in catalog.items.values():
 		if item.kind == "component" and not trees.is_empty() and not wanted.has(item.id):
 			problems.append("trees: no upgrade costs the component '%s'" % item.id)
+	for npc: String in npcs():
+		if tree_of(npc) == null:
+			_check_lone_line(npc, problems)
 	for quest: SideQuestDef in side_quests:
 		var where: String = "side_quests/%s.json" % quest.id
 		_check_npc(root, quest.npc, where, problems)
@@ -131,6 +138,17 @@ func _check_tree(
 	)
 	if orders != range(1, top):
 		problems.append("%s: tiers 2 to %d need side quests 1 to %d" % [where, top, top - 1])
+
+
+## A line with no tree runs from 1 with no gaps, and each quest says what it
+## opens.
+func _check_lone_line(npc: String, problems: PackedStringArray) -> void:
+	var line: Array[SideQuestDef] = line_of(npc)
+	for k: int in line.size():
+		if line[k].order != k + 1:
+			problems.append("side_quests: %s's line has a gap at %d" % [npc, k + 1])
+		if line[k].opens.is_empty():
+			problems.append("side_quests/%s.json: needs 'opens' (no tree)" % line[k].id)
 
 
 func _check_radiant(

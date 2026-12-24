@@ -13,6 +13,7 @@ const SCHEMA := {
 	"items": { "type": TYPE_DICTIONARY },
 	"quests": { "type": TYPE_DICTIONARY },
 	"all_upgrades": { "type": TYPE_BOOL, "optional": true },
+	"ritual_level": { "type": TYPE_INT, "min": 0.0, "max": 20.0, "optional": true },
 }
 
 var id: String = ""
@@ -28,6 +29,7 @@ var items: Dictionary = { }
 var quests: Dictionary = { }
 ## Every upgrade owned, every side quest done and every blueprint learned.
 var all_upgrades: bool = false
+var ritual_level: int = 0
 
 
 static func from_dict(data: Dictionary) -> DevProfileDef:

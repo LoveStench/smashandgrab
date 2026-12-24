@@ -1,0 +1,15 @@
+{
+	"id": "rust_hand",
+	"name": "Rust hand",
+	"flavour": "Still holding on to something. You can't see what.",
+	"kind": "monster_part",
+	"strain": "rust",
+	"rarity": "rare",
+	"stack": 50,
+	"recycle_bits": 25,
+	"uses": [
+		"ritual",
+		"recycle"
+	],
+	"icon": "part_rust"
+}

@@ -1,0 +1,44 @@
+{
+	"id": "rituals",
+	"name": "RITUALS",
+	"bits": 2000,
+	"gun": "rifle",
+	"second_gun": "shotgun",
+	"items": {
+		"rust_finger": 9,
+		"rust_knuckle": 9,
+		"rust_hand": 9,
+		"rust_saint": 9,
+		"rust_king": 9,
+		"glass_eye": 9,
+		"glass_twins": 9,
+		"glass_stare": 9,
+		"glass_prophet": 9,
+		"glass_god": 9,
+		"meat_tongue": 9,
+		"meat_jaw": 9,
+		"meat_throat": 9,
+		"meat_choir": 9,
+		"meat_mother": 9,
+		"black_heart": 30
+	},
+	"quests": {
+		"umbra_bring_pieces": "done",
+		"umbra_ask_nicely": "done",
+		"umbra_better_pieces": "done",
+		"umbra_mean_it": "done",
+		"umbra_underneath": "done",
+		"recover_flight_recorder": "done"
+	},
+	"ritual_level": 0,
+	"gear": [
+		"helmet_epic",
+		"armour_epic",
+		"gauntlets_epic",
+		"boots_epic",
+		"adrenal_epic",
+		"heart_epic",
+		"clot_epic",
+		"nerve_epic"
+	]
+}

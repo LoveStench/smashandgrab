@@ -1,0 +1,15 @@
+{
+	"id": "glass_stare",
+	"name": "Glass stare",
+	"flavour": "Cover it at night. It asks you to.",
+	"kind": "monster_part",
+	"strain": "glass",
+	"rarity": "rare",
+	"stack": 50,
+	"recycle_bits": 25,
+	"uses": [
+		"ritual",
+		"recycle"
+	],
+	"icon": "part_glass"
+}

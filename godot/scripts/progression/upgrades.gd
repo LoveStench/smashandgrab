@@ -1,8 +1,8 @@
 class_name Upgrades
 extends RefCounted
 ## What the owned upgrades add up to (Drafts 51 and 52): one total per effect.
-## The numbers elsewhere stay as they are in data: pod(), mothership(),
-## player() and offer() hand back changed *copies*, because F3 tuning writes
+## The numbers elsewhere stay as they are in data: pod(), mothership()
+## and player() hand back changed *copies*, because F3 tuning writes
 ## the originals back to disk. With nothing owned they hand back the original.
 
 var _totals: Dictionary[String, float] = { }
@@ -43,14 +43,6 @@ func pod(base: PodDef) -> PodDef:
 		return base
 	var def: PodDef = _copy(base, PodDef.new(), PodDef.SCHEMA)
 	def.pod_capacity += count("pod_slots")
-	return def
-
-
-func offer(base: OfferDef) -> OfferDef:
-	if not has("reroll_discount"):
-		return base
-	var def: OfferDef = _copy(base, OfferDef.new(), OfferDef.SCHEMA)
-	def.reroll_bits = maxi(def.reroll_bits - count("reroll_discount"), 0)
 	return def
 
 

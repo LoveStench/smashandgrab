@@ -6,7 +6,7 @@ extends RefCounted
 ## guessed at). Items and unlocks are separate sections: an item id among the
 ## unlocks, or an unknown id among the items, fails the decode. No file access.
 
-const VERSION := 4
+const VERSION := 5
 ## The two weapon slots in the loadout section.
 const LOADOUT_KEYS: Array[String] = ["primary", "secondary"]
 ## Worn gear, by GearRules place.
@@ -76,9 +76,16 @@ static func encode(profile: Profile) -> Dictionary:
 			"seed": profile.offer_seed,
 			"launches": profile.launches,
 			"window": profile.offer_window,
-			"rerolls": profile.offer_rerolls,
 			"event_window": profile.event_window,
+			"event_level": profile.event_level,
+			"summons": _summons_out(profile),
 		},
+		"rituals": {
+			"level": profile.ritual_level,
+			"done": profile.rituals_done,
+			"part_misses": profile.part_misses,
+		},
+		"radiant_level": profile.radiant_level.duplicate(),
 	}
 
 
@@ -104,7 +111,10 @@ func decode(data: Dictionary) -> Profile:
 		return null
 	if not _read_counts(upgraded.get("radiant_done", { }), profile.radiant_done, "radiant_done"):
 		return null
+	if not _read_counts(upgraded.get("radiant_level", { }), profile.radiant_level, "radiant_level"):
+		return null
 	_read_plain(upgraded, profile)
+	_read_rituals(upgraded, profile)
 	profile.separate_uids()
 	return profile
 
@@ -128,7 +138,8 @@ func upgrade(data: Dictionary) -> Dictionary:
 ## the chain's first fixture): bits and the stash at the top level. Version 1
 ## (to Stage 7d) only lacks the quest counts of version 2, which start empty.
 ## Version 2 (Stage 8) has no gear, which is simply none worn, and version 3
-## (Stage 9) no mods or pairs.
+## (Stage 9) no mods or pairs. Version 4 (Stage 10) has rerolls and no rituals:
+## it starts at ritual level 0.
 static func _upgrade_step(from_version: int, data: Dictionary) -> Dictionary:
 	if from_version == 0:
 		data["items"] = { "stash": data.get("stash", []), "loadout": { }, "claims": [] }
@@ -260,8 +271,26 @@ static func _read_plain(data: Dictionary, profile: Profile) -> void:
 	profile.offer_seed = int(offer.get("seed", 0))
 	profile.launches = maxi(int(offer.get("launches", 0)), 0)
 	profile.offer_window = maxi(int(offer.get("window", 0)), 0)
-	profile.offer_rerolls = maxi(int(offer.get("rerolls", 0)), 0)
 	profile.event_window = maxi(int(offer.get("event_window", 0)), 0)
+
+
+static func _summons_out(profile: Profile) -> Array:
+	return profile.summons.map(
+		func(summon: HulkSummon) -> Variant:
+			return summon.to_dict() if summon != null else null,
+	)
+
+
+static func _read_rituals(data: Dictionary, profile: Profile) -> void:
+	var rites: Dictionary = data.get("rituals", { }) if data.get("rituals") is Dictionary else { }
+	profile.ritual_level = maxi(int(rites.get("level", 0)), 0)
+	profile.rituals_done = maxi(int(rites.get("done", 0)), 0)
+	profile.part_misses = maxi(int(rites.get("part_misses", 0)), 0)
+	var offer: Dictionary = data.get("offer", { }) if data.get("offer") is Dictionary else { }
+	profile.event_level = maxi(int(offer.get("event_level", 0)), 0)
+	var held: Array = offer.get("summons", []) if offer.get("summons") is Array else []
+	for k: int in mini(held.size(), profile.summons.size()):
+		profile.summons[k] = HulkSummon.from_dict(held[k])
 
 
 static func _slot_out(slot: PodSlot) -> Dictionary:

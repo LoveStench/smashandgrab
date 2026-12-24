@@ -1,0 +1,22 @@
+{
+	"id": "crown_of_teeth",
+	"name": "Crown of teeth",
+	"flavour": "Worn by whoever is still standing.",
+	"kind": "mod",
+	"rarity": "prismatic",
+	"stack": 1,
+	"recycle_bits": 300,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "crown_of_teeth",
+	"ritual_only": true,
+	"blueprint": "crown_of_teeth_blueprint",
+	"recipe": {
+		"star_pearl": 3,
+		"reliquary_shard": 3,
+		"neural_cluster": 4,
+		"gold_filament": 4
+	}
+}

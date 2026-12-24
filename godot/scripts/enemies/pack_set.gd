@@ -54,6 +54,26 @@ func is_alerted(pack: int) -> bool:
 	return _alerted[pack] == 1
 
 
+## Living members (swarm indices) of the nearest pack not yet alerted.
+func nearest_quiet(swarm: SwarmSim, at: Vector2) -> PackedInt32Array:
+	var best := PackedInt32Array()
+	var best_distance: float = INF
+	for p: int in members.size():
+		if _alerted[p] == 1:
+			continue
+		var living := PackedInt32Array()
+		for i: int in _living(swarm, p):
+			if i >= 0:
+				living.append(i)
+		if living.is_empty():
+			continue
+		var distance: float = swarm.positions[living[0]].distance_squared_to(at)
+		if distance < best_distance:
+			best_distance = distance
+			best = living
+	return best
+
+
 func step(swarm: SwarmSim, grid: RoomGrid, delta: float, patrol_speed: float) -> void:
 	for p: int in members.size():
 		if _alerted[p] == 1:

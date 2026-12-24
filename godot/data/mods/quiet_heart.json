@@ -1,0 +1,9 @@
+{
+	"id": "quiet_heart",
+	"slot": "utility",
+	"fits": "metal",
+	"text": "Every third kill gives back 1 health",
+	"set": {
+		"heal_every": 3
+	}
+}

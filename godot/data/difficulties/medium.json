@@ -2,7 +2,6 @@
 	"id": "medium",
 	"name": "Medium",
 	"danger": 30,
-	"weight": 30,
 	"spawn_scale": 1.0,
 	"tough": 0.04,
 	"loot_bonus": 5,
@@ -25,5 +24,6 @@
 		"spitter",
 		"bloater"
 	],
-	"color": "7fe0ff"
+	"color": "7fe0ff",
+	"part_rarity": "rare"
 }

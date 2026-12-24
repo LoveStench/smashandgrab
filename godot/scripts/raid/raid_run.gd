@@ -67,6 +67,12 @@ func loot_quality() -> float:
 	return minf(threat.quality() + difficulty.loot_bonus, ThreatMeter.FULL)
 
 
+## How much more than a table's plain roll a drop holds: the rank's, times the
+## hulk's (Draft 59).
+func loot_amount() -> float:
+	return threat.amount() * difficulty.loot_amount
+
+
 ## Sets off life pod `i`: threat locks and the horde comes. False if it cannot.
 func start_pod(i: int) -> bool:
 	if is_over() or not pods.start(i):
@@ -166,4 +172,6 @@ func log_row(loot_value: int = 0, bits_spent: int = 0, loot_lost: int = 0) -> Di
 		"power": "",
 		"gear": "",
 		"mods": "",
+		"ritual_level": "",
+		"parts": "",
 	}

@@ -16,6 +16,8 @@ var _sources: Array[Dictionary] = []
 ## Last mouse position from input events (like the player's aim), so the
 ## check does not depend on how the viewport reports the OS cursor.
 var _mouse := Vector2.INF
+## Adds the tabs the first time they are needed (see fill_on_open).
+var _fill := Callable()
 
 @onready var _panel: PanelContainer = $Panel
 @onready var _tabs: TabContainer = $Panel/Box/Tabs
@@ -28,6 +30,19 @@ func _ready() -> void:
 	$Panel/Box/Buttons/Save.pressed.connect(save_all)
 	$Panel/Box/Buttons/Revert.pressed.connect(revert_all)
 	_freeze.toggled.connect(_on_freeze_toggled)
+
+
+## Leaves the tabs to `fill` (it calls add_source) until the panel is first
+## used: building them takes about a second, too long for a raid's start.
+func fill_on_open(fill: Callable) -> void:
+	_fill = fill
+
+
+func _fill_once() -> void:
+	if _fill.is_valid():
+		var fill: Callable = _fill
+		_fill = Callable()
+		fill.call()
 
 
 ## Adds a tab for a live def loaded from res://data/<relative_path>.
@@ -47,6 +62,7 @@ func add_source(title: String, relative_path: String, def: Object, schema: Dicti
 
 
 func toggle() -> void:
+	_fill_once()
 	visible = not visible
 	if not visible and _freeze.button_pressed:
 		_freeze.button_pressed = false
@@ -59,6 +75,7 @@ func wants_mouse() -> bool:
 
 ## Sets a field as if the user moved its control (also used by tests).
 func set_value(title: String, field: String, value: float) -> void:
+	_fill_once()
 	for source: Dictionary in _sources:
 		if source["title"] == title:
 			(source["controls"][field] as SpinBox).value = value

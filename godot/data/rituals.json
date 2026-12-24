@@ -1,0 +1,180 @@
+{
+	"levels": [
+		{
+			"odds": {
+				"easy": 60,
+				"medium": 35,
+				"hard": 5
+			}
+		},
+		{
+			"guarantee": "hard",
+			"rarity": "uncommon",
+			"cost": 3,
+			"odds": {
+				"easy": 35,
+				"medium": 40,
+				"hard": 22,
+				"extreme": 3
+			}
+		},
+		{
+			"guarantee": "extreme",
+			"rarity": "rare",
+			"cost": 3,
+			"odds": {
+				"medium": 40,
+				"hard": 38,
+				"extreme": 22
+			}
+		},
+		{
+			"guarantee": "good_luck",
+			"rarity": "epic",
+			"cost": 3,
+			"odds": {
+				"medium": 20,
+				"hard": 42,
+				"extreme": 30,
+				"good_luck": 8
+			}
+		},
+		{
+			"guarantee": "good_luck",
+			"rarity": "prismatic",
+			"cost": 3,
+			"odds": {
+				"hard": 50,
+				"extreme": 32,
+				"good_luck": 18
+			}
+		}
+	],
+	"deepenings": [
+		{
+			"name": "First Deepening",
+			"cost": 3,
+			"text": "Elites hunt on Extreme hulks, not just on Good Luck!",
+			"reward": "quiet_heart",
+			"changes": {
+				"extreme": {
+					"elite_share": 0.1,
+					"loot_amount": 1.1
+				},
+				"good_luck": {
+					"loot_amount": 1.1
+				}
+			}
+		},
+		{
+			"name": "Second Deepening",
+			"cost": 4,
+			"text": "Two brutes lead every roaming pack",
+			"reward": "burning_psalm",
+			"changes": {
+				"extreme": {
+					"pack_leaders": 2,
+					"loot_amount": 1.2
+				},
+				"good_luck": {
+					"pack_leaders": 2,
+					"loot_amount": 1.2
+				}
+			}
+		},
+		{
+			"name": "Third Deepening",
+			"cost": 4,
+			"text": "Every creature is 15% tougher",
+			"reward": "grave_needle",
+			"changes": {
+				"extreme": {
+					"toughness": 1.15,
+					"loot_amount": 1.3
+				},
+				"good_luck": {
+					"toughness": 1.15,
+					"loot_amount": 1.3
+				}
+			}
+		},
+		{
+			"name": "Fourth Deepening",
+			"cost": 5,
+			"text": "Breaking a nest turns the nearest pack elite and wakes it",
+			"reward": "long_hunger",
+			"changes": {
+				"extreme": {
+					"nest_pack": 6,
+					"loot_amount": 1.4
+				},
+				"good_luck": {
+					"nest_pack": 6,
+					"loot_amount": 1.4
+				}
+			}
+		},
+		{
+			"name": "Fifth Deepening",
+			"cost": 5,
+			"text": "Brutes can be elite",
+			"reward": "third_bell",
+			"changes": {
+				"extreme": {
+					"elite_brutes": true,
+					"loot_amount": 1.5
+				},
+				"good_luck": {
+					"elite_brutes": true,
+					"loot_amount": 1.5
+				}
+			}
+		},
+		{
+			"name": "Sixth Deepening",
+			"cost": 5,
+			"text": "Something new hunts you, once a raid",
+			"reward": "crown_of_teeth",
+			"changes": {
+				"extreme": {
+					"stalker": "follower",
+					"loot_amount": 1.6
+				},
+				"good_luck": {
+					"stalker": "follower",
+					"loot_amount": 1.6
+				}
+			}
+		}
+	],
+	"minor_cost": 4,
+	"minor_tilt": 2.0,
+	"quests_for_minor": 1,
+	"quests_for_major": 3,
+	"quests_for_deepening": 5,
+	"heart": "black_heart",
+	"strains": {
+		"rust": "industrial",
+		"glass": "science",
+		"meat": "flesh"
+	},
+	"steer_weight": 2.0,
+	"strain_home": 0.7,
+	"part_chance": {
+		"nest": 0.4,
+		"howler": 0.15,
+		"lasso": 0.03,
+		"brute": 0.05,
+		"elite": 0.04,
+		"follower": 1.0
+	},
+	"part_weights": {
+		"common": 60,
+		"uncommon": 22,
+		"rare": 9,
+		"epic": 2.5,
+		"prismatic": 0.6
+	},
+	"heart_chance": 0.2,
+	"pity": 0.35
+}

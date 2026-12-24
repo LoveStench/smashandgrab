@@ -1,0 +1,21 @@
+{
+	"id": "long_hunger",
+	"name": "Long hunger",
+	"flavour": "Full, and still asking.",
+	"kind": "mod",
+	"rarity": "prismatic",
+	"stack": 1,
+	"recycle_bits": 300,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "long_hunger",
+	"ritual_only": true,
+	"blueprint": "long_hunger_blueprint",
+	"recipe": {
+		"reliquary_shard": 2,
+		"glandular_sac": 5,
+		"neural_cluster": 4
+	}
+}

@@ -79,12 +79,15 @@ func test_hulks_size_within_the_generator_ranges() -> void:
 			assert_int(hulk.height_slots).is_between(gen.hulk_height_min, gen.hulk_height_max)
 
 
+## Draft 59: the ritual level's odds, not a weight of its own, make it rare. It
+## first comes up at level 3 (8% of small hulks).
 func test_hulks_good_luck_is_rare_but_comes_up() -> void:
+	var odds: Dictionary = GameData.rituals().odds_at(3)
 	var tally: Dictionary[String, int] = { }
 	for k: int in SWEEP:
-		for hulk: HulkDef in HulkSet.offer(_content, k):
+		for hulk: HulkDef in HulkSet.offer(_content, k, odds):
 			tally[hulk.difficulty.name] = tally.get(hulk.difficulty.name, 0) + 1
-	assert_int(tally["Good Luck!"]).is_between(1, SWEEP / 5)
+	assert_int(tally["Good Luck!"]).is_between(1, SWEEP * HulkSet.COUNT / 10)
 	for name: String in ["Medium", "Hard", "Extreme"]:
 		assert_int(tally[name]).override_failure_message(name).is_greater(tally["Good Luck!"])
 
@@ -246,8 +249,8 @@ func test_difficulty_cross_check_reports_empty_and_bad_mixes() -> void:
 	assert_str(problems).contains("tough_arrivals 'brute' weight must be a number above 0")
 
 
-## Draft 44: the low and high guarantee moved to HulkOffer (all four hulks);
-## the three small hulks alone are rolled freely.
+## With no odds given every difficulty comes up (the ritual level's odds are
+## HulkOffer's business, Draft 59).
 func test_hulks_small_offer_rolls_every_difficulty() -> void:
 	var seen: Dictionary[String, bool] = { }
 	for k: int in SWEEP:
@@ -293,26 +296,41 @@ func test_session_offer_changes_when_the_small_window_ends() -> void:
 	Session.reset()
 
 
-func test_session_reroll_in_the_profile_changes_the_small_hulks() -> void:
+## Draft 59: rituals replace the paid reroll.
+func test_session_minor_ritual_changes_only_the_hulk_it_names() -> void:
 	Session.reset()
 	Session.offer_seed = 321
 	Session.clock_override = 1_000_000
 	var before_offer: Array[HulkDef] = Session.offer()
-	Session.profile.bit_pool.bits = 500
-	OfferRules.reroll(Session.profile, Session.offer_def())
+	_do_minor()
 	var after_offer: Array[HulkDef] = Session.offer()
 	assert_int(after_offer[0].level_seed).is_equal(before_offer[0].level_seed)
 	assert_int(after_offer[1].level_seed).is_not_equal(before_offer[1].level_seed)
+	assert_int(after_offer[2].level_seed).is_equal(before_offer[2].level_seed)
 	Session.reset()
 
 
-## Draft 31, kept through Draft 44: the offer survives a reload.
+func _do_minor() -> void:
+	ProfileDebug.add_item(Session.profile, "rust_finger", 4, GameData.catalog())
+	var done: bool = RitualRules.minor(
+		Session.profile,
+		Session.rituals(),
+		GameData.catalog(),
+		Session.level_content().implemented_biomes(),
+		0,
+		RitualRules.ANY,
+		{ "rust_finger": 4 },
+		4,
+	)
+	assert_bool(done).is_true()
+
+
+## Draft 31, kept through Drafts 44 and 59: the offer survives a reload.
 func test_session_offer_survives_reload() -> void:
 	Session.reset()
 	Session.offer_seed = 321
 	Session.clock_override = 1_000_000
-	Session.profile.bit_pool.bits = 500
-	OfferRules.reroll(Session.profile, Session.offer_def())
+	_do_minor()
 	var seeds: Array[int] = []
 	for hulk: HulkDef in Session.offer():
 		seeds.append(hulk.level_seed)
@@ -367,4 +385,20 @@ func test_session_prebuild_for_another_hulk_is_not_used() -> void:
 	Session.prebuild_level()
 	Session.choose(2)
 	assert_str(Session.take_level().hulk.name).is_equal(Session.hulk.name)
+	Session.reset()
+
+
+## The raid gets its layout and floor ready made from the worker.
+func test_session_prebuild_brings_the_layout_and_floor() -> void:
+	Session.reset()
+	Session.offer_seed = 321
+	Session.clock_override = 1_000_000
+	Session.choose(1)
+	Session.prebuild_level()
+	var build: LevelPrebuild = Session.take_build()
+	var rows: PackedStringArray = build.take().rows()
+	var again: LevelLayout = LevelLayout.parse(rows)
+	assert_vector(build.layout.player_start).is_equal(again.player_start)
+	assert_int(build.layout.grid.width).is_equal(rows[0].length())
+	assert_bool(build.floor_plan.tiles.is_empty()).is_false()
 	Session.reset()

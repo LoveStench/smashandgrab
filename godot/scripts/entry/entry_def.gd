@@ -26,7 +26,7 @@ var flash_seconds: float = 0.12
 var flight_seconds: float = 1.4
 var warning_seconds: float = 0.7
 var rush_seconds: float = 0.35
-var impact_seconds: float = 0.55
+var impact_seconds: float = 0.35
 ## The first moment of the impact holds still in negative (a hit-stop).
 var freeze_seconds: float = 0.07
 ## Shake at the end of the flight (it builds from nothing).

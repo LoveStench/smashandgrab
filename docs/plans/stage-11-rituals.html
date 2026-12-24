@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage 11 design round: rituals</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f1ec,#141519);--panel:light-dark(#fff,#1c1e24);--ink:light-dark(#17181c,#ebe7de);--mute:light-dark(#585a62,#a29e95);--line:light-dark(#d8d6ce,#30333c);--rec:light-dark(#08775d,#35d6a9);--ask:light-dark(#b3124f,#ff6b9a)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:60px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Saira Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:8px}h3{font-size:23px;margin:26px 0 8px}
+p{margin:0 0 10px;max-width:72ch}li{margin-bottom:7px;max-width:72ch}
+.band{padding:clamp(26px,3.5vw,46px) max(4vw,16px);border-top:1px solid var(--line)}.wrap{max-width:1100px;margin:0 auto}
+.hero{background:#101116;color:#ebe7de;border:0}.hero p{color:#cfcac0;margin-top:12px;font-size:18px}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:8px max(4vw,16px);display:flex;gap:4px 18px;flex-wrap:wrap;font-size:15px}
+.nav a{color:var(--ink);text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}.nav a:hover{border-color:var(--rec)}
+@media(max-width:800px){.nav{position:static}}
+button{font:600 14px "IBM Plex Sans",system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer;min-height:36px}
+button:hover{border-color:var(--rec)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--rec);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.small{font-size:14px;color:var(--mute)}
+.scroll{overflow-x:auto}svg{display:block}
+.flow{max-width:none}.flow text{font:14px "IBM Plex Sans",system-ui,sans-serif;fill:var(--ink)}.flow .s{font-size:12.5px;fill:var(--mute)}.flow .h{font-weight:600}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin-top:14px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 18px}.box h3{margin-top:0}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--mute)}
+/* altar mockup: always dark, like the game */
+#altar{background:#0b0c10;color:#e8e4da;border:1px solid #30333c;border-radius:8px;padding:18px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;margin-top:14px}
+@media(max-width:760px){#altar{grid-template-columns:minmax(0,1fr)}}
+#altar h3{margin:0 0 8px;font-size:20px;letter-spacing:.03em}
+#altar .dim{color:#a29e95;font-size:14px}
+#altar button{background:#12151d;border:2px solid #3a3f4b;color:#e8e4da;border-radius:0}
+#altar button:hover:not(:disabled){border-color:#c23a5c}
+#altar #go{background:#5c1428;border-color:#c23a5c;font-size:16px;padding:10px 18px}
+#star{width:100%;max-width:430px;margin:0 auto}
+#star .slot{cursor:pointer}
+.parts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.parts button{display:flex;gap:8px;align-items:center;text-align:left;padding:6px 8px;line-height:1.25}
+.parts svg{flex:none}.parts small{display:block;color:#a29e95;font-weight:400;font-size:12.5px}
+.odds{display:grid;grid-template-columns:88px minmax(0,1fr) 42px;gap:5px 10px;align-items:center;font-size:14px;margin-top:6px}
+.odds i{display:block;height:14px;background:#1b1f29}.odds i b{display:block;height:100%;transition:width .25s}
+.odds span:nth-child(3n){text-align:right;font-variant-numeric:tabular-nums}
+.hulks{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:560px){.hulks{grid-template-columns:minmax(0,1fr)}}
+.hulk{border:2px solid var(--d,#3a3f4b);background:#12151d;padding:10px 12px;min-height:84px}.hulk b{display:block;color:var(--d)}
+/* deepening */
+#deep{width:100%;accent-color:var(--ask);margin:6px 0}
+.lv{font:700 26px "Saira Condensed","Arial Narrow",sans-serif}
+td.new{color:var(--ask);font-weight:600}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+fieldset{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:0 0 14px}legend{font-weight:600;padding:0 4px}
+fieldset label{display:block;padding:6px 0;cursor:pointer}input[type=radio]{accent-color:var(--rec);width:17px;height:17px;vertical-align:-3px;margin-right:8px}
+textarea{width:100%;min-height:84px;font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px}
+/* v2 */
+#altar{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+#altar.deep{background:#12060c;border-color:#7c1a35}
+@media(max-width:760px){#altar,#altar.deep{grid-template-columns:minmax(0,1fr)}}
+#altar .bar{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
+#altar .title{font:700 26px/1 "Saira Condensed","Arial Narrow",sans-serif}
+#altar button[aria-pressed=true]{border-color:#ff6b9a;background:#2a1019}
+#altar button.hulk{text-align:left;display:block;width:100%;border-color:var(--d);font-weight:400;line-height:1.45}
+#altar button.hulk[aria-pressed=true]{background:#2a1019;outline:3px solid #ff6b9a;outline-offset:2px}
+#altar button.hulk:disabled{opacity:1}
+#altar .step{margin:0 0 12px}#altar .step>b{display:block;margin-bottom:6px;font-size:14px}
+#altar .opts{display:flex;flex-wrap:wrap;gap:8px}
+#say2{border-left:4px solid #c23a5c;padding:8px 12px;background:#12151d;margin:0 0 12px;min-height:3.6em;max-width:none}
+.lad{display:grid;grid-template-columns:150px minmax(0,1fr) 210px;gap:8px 14px;align-items:center;font-size:15px;margin-top:14px}
+.lad .st{display:flex;height:30px;border-radius:4px;overflow:hidden}.lad .st span{color:#111;font-size:12.5px;font-weight:600;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-top:12px}.key i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+@media(max-width:760px){.lad{grid-template-columns:minmax(0,1fr)}.lad .need{margin-bottom:12px}}
+.dq{border-left:4px solid var(--rec);padding:2px 0 2px 16px;margin:14px 0}
+</style>
+</head>
+<body>
+<header class="hero band"><div class="wrap">
+<h1>Rituals: Minor ones nudge your next hulk, Major ones change your save for good</h1>
+<p>Rewritten on 24 December from your answers. You bring monster parts home and spend them at the altar with an occult space wizard.</p>
+<p>Try the altar, check the ladder, then answer the six questions left at the end. Nothing is built yet, and the names and numbers are sketches.</p>
+</div></header>
+<nav class="nav"><a href="#idea">The idea</a><a href="#try">Try the altar</a><a href="#ladder">The ladder</a><a href="#deepening">Deepening</a><a href="#parts">Parts</a><a href="#wizardq">Quests</a><a href="#big">Big hulk</a><a href="#breaks">What it breaks</a><a href="#ask">Questions</a><a href="#doc">Design doc change</a></nav>
+<main>
+<section class="band" id="idea"><div class="wrap"><h2>Two kinds of ritual</h2>
+<div class="two">
+<div class="box"><h3>Minor: change one hulk</h3><p>Pick a hulk and say <b>calmer</b>, <b>any</b> or <b>nastier</b>. That tilts a reroll inside your current ritual level. It never reaches past it.</p><p class="small">4 parts of any kind. Every few raids. This is your fine tuning.</p></div>
+<div class="box"><h3>Major: go up a level</h3><p>Replaces all three small hulks, calls one guaranteed nasty one, and makes your save roll harder hulks <b>for good</b>.</p><p class="small">3 rare parts, rarer each time. Ten in a whole save. The last six are the Deepening.</p></div>
+</div>
+<h3>What you've decided</h3>
+<ul>
+<li>A new save gets Easy and Medium hulks, with a small chance of Hard.</li>
+<li>Major rituals raise that for good, until Hard is the easiest thing on offer.</li>
+<li>A Minor ritual is a weighted reroll of what your level already offers, never more.</li>
+<li>The big event hulk follows the hardest difficulties you have open.</li>
+<li>The wizard gets five quests that teach rituals, listed below.</li>
+<li>Mabel's brute quest is swapped for spitters. Brutes come back later, once your hulks have them.</li>
+<li>Parts are rare, and a hulk's difficulty limits how rare its parts can be.</li>
+<li>The 100-bit reroll is gone. Small hulks stay for longer, on a real-time clock.</li>
+<li>Deepening sits on top, and is paid for by grinding Good Luck! hulks at high ritual levels.</li>
+</ul>
+</div></section>
+
+<section class="band" id="try"><div class="wrap"><h2>Try the altar</h2>
+<p>You have endless parts here. Do a few Minor rituals, then climb with Major ones and watch the easy hulks disappear.</p>
+<div id="altar">
+<div class="bar"><span class="title" id="lvl"></span><span class="opts"><button id="mMinor">MINOR</button><button id="mMajor">MAJOR</button><button id="reset">Start over</button></span></div>
+<div class="hulks" id="hulks" style="grid-column:1/-1"></div>
+<div><svg id="star" viewBox="0 0 400 380" role="group" aria-label="The altar"></svg></div>
+<div>
+<div class="step" id="askStep"><b>What do you want instead?</b><div class="opts" id="asks"></div><div id="mbar" style="margin-top:10px"></div></div>
+<div class="step"><b id="partsLabel"></b><div class="opts" id="kinds"></div></div>
+<p id="say2" role="status"></p>
+<button id="go">START RITUAL</button>
+</div>
+</div>
+<h3>How Minor stays simple</h3>
+<p>There is one choice and one bar. The bar shows exactly what you might get, and it moves when you pick calmer or nastier. The only secret is the parts: each kind pulls towards a biome, and the wizard hints at which.</p>
+<ul>
+<li><b>Calmer</b> halves the odds at each step up. <b>Nastier</b> doubles them.</li>
+<li><b>Neither leaves your level.</b> If your level has no Good Luck!, Nastier can't find one. If it has no Medium left, Calmer can't either.</li>
+</ul>
+</div></section>
+
+<section class="band" id="ladder"><div class="wrap"><h2>Rituals 1 to 4: harder hulks</h2>
+<p>Each bar shows what the three small hulks roll at that level.</p>
+<div class="lad" id="lad"></div><div class="key" id="key"></div>
+<h3>Pacing</h3>
+<p>The first Major ritual comes within about an hour, and the fourth at around 12 hours. That's roughly halfway through the upgrade trees.</p>
+</div></section>
+
+<section class="band" id="deepening"><div class="wrap"><h2>Rituals 5 to 10: the Deepening</h2>
+<p>By now the hulks can't get any harder, so the ritual works on what lives inside them. The pentagram opens into a pit, the wizard stops joking, and the levels are named instead of numbered.</p>
+<label for="deep" class="lv" id="lvname"></label>
+<input type="range" id="deep" min="1" max="6" step="1" value="1">
+<div class="two"><div class="box"><h3>What changes, for good</h3><p id="dwhat"></p></div><div class="box"><h3>What it costs</h3><p id="dcost"></p></div></div>
+<ul style="margin-top:18px">
+<li><b>It adds up.</b> Each Deepening keeps everything from the ones before.</li>
+<li><b>It leaves Hard alone</b> (my suggestion). Minor rituals can no longer call a Medium at the end, so Hard has to be the breather. You still can't dodge the Deepening, because the hearts that pay for it only drop on Good Luck!</li>
+<li><b>You see it first.</b> The altar says exactly what will change, and you hold the button to agree.</li>
+<li><b>It never adds more bodies.</b> Good Luck! already fills the 300-enemy budget, so the swarm gets nastier instead.</li>
+</ul>
+</div></section>
+
+<section class="band" id="parts"><div class="wrap"><h2>Parts</h2>
+<p>Three kinds, each in five rarities, plus one special part for the Deepening.</p>
+<div class="scroll"><table><thead><tr><th>Part</th><th>Best a hulk can drop</th><th>Used for</th></tr></thead><tbody>
+<tr><td><b>Common</b></td><td>Any hulk</td><td>Minor rituals</td></tr>
+<tr><td><b>Uncommon</b></td><td>Easy</td><td>Major 1</td></tr>
+<tr><td><b>Rare</b></td><td>Medium</td><td>Major 2</td></tr>
+<tr><td><b>Epic</b></td><td>Hard</td><td>Major 3</td></tr>
+<tr><td><b>Prismatic</b></td><td>Extreme and Good Luck!</td><td>Major 4</td></tr>
+<tr><td><b>Black heart</b></td><td>Good Luck! only, from ritual level 4</td><td>Every Deepening</td></tr>
+</tbody></table></div>
+<ul style="margin-top:16px">
+<li><b>They're loot.</b> A part takes a pod slot and is lost if you die.</li>
+<li><b>No endless bad luck.</b> Each time you extract without the rarity you need, the chance goes up a little.</li>
+<li><b>Leftovers still work.</b> A Minor ritual takes any part, common or better. The altar warns you before it eats a rare one.</li>
+</ul>
+</div></section>
+
+<section class="band" id="wizardq"><div class="wrap"><h2>The wizard's quests teach it</h2>
+<p>One new NPC on COMMS, with one quest per new idea. The altar stays shut until the first is done, so nobody meets it cold.</p>
+<div class="scroll"><table><thead><tr><th>Quest</th><th>What you do</th><th>What it teaches or opens</th></tr></thead><tbody>
+<tr><td><b>1. Bring me pieces</b></td><td>Bring back 4 monster parts</td><td>Parts exist. Opens the altar and Minor rituals.</td></tr>
+<tr><td><b>2. Ask nicely</b></td><td>Do a Minor ritual, then extract from the hulk it called</td><td>Calmer, any and nastier.</td></tr>
+<tr><td><b>3. Better pieces</b></td><td>Bring back 3 uncommon parts</td><td>Rarity matters. Opens Major rituals.</td></tr>
+<tr><td><b>4. Now mean it</b></td><td>Do a Major ritual, then extract from a Hard hulk</td><td>Majors are for good.</td></tr>
+<tr><td><b>5. What is underneath</b></td><td>At ritual level 4, bring back 1 black heart</td><td>Opens the Deepening.</td></tr>
+</tbody></table></div>
+<p class="small" style="margin-top:12px">You keep the parts you bring back, as with other quests, so quest 1 pays for the ritual in quest 2.</p>
+</div></section>
+
+<section class="band" id="big"><div class="wrap"><h2>The big hulk</h2>
+<p>It picks from the <b>two hardest</b> difficulties your ritual level offers, using the same odds as the small hulks.</p>
+<div class="lad" id="bigl"></div>
+<p style="margin-top:14px">I wouldn't count its size as extra difficulty. It has 6:00 of air against 4:00, but the same number of enemies come at you at once. It's a longer raid with more to carry, not a harder fight.</p>
+</div></section>
+
+<section class="band" id="breaks"><div class="wrap"><h2>What this breaks, and my fix</h2>
+<ul>
+<li><b>Mabel's second quest would get stuck (settled).</b> Close work asks for 30 brutes, and brutes only live on Extreme and Good Luck! hulks. It becomes 30 spitters with a shotgun. Her repeat brute hunt stays, for later.</li>
+<li><b>Two later quests wait for Major 1.</b> Deep salvage is Lee's 3rd and Thoroughbred is Mabel's 4th. Both need Hard or better, which suits that point in the game. They'd say so on the card.</li>
+<li><b>Two repeat quests have the same problem.</b> Mabel's brute hunt would only be offered from ritual level 2, and Lee's Hard extraction from level 1.</li>
+<li><b>The big event hulk can be any difficulty today.</b> Now it follows your ritual level, as above.</li>
+<li><b>Two Spacers upgrades make rerolls cheaper.</b> They'd cut Minor rituals from 4 parts to 3, then 2.</li>
+<li><b>The freebie kit has to survive on Hard.</b> Your one logged freebie run on Hard died in 57 seconds, before the upgrade trees existed. It becomes a target for the balance pass.</li>
+<li><b>Good Luck! farming is mostly solved.</b> At level 4, Nastier gives about a 39% chance of one, up from 18%. If hearts still come too fast, I'd raise the price of Nastier first.</li>
+<li><b>Hulk offers aren't saved today.</b> They're worked out from the clock. Rituals mean saving them, so you'd need a new game.</li>
+</ul>
+</div></section>
+
+<section class="band" id="ask"><div class="wrap"><h2>Six questions left</h2><div id="qs"></div>
+<label for="notes"><b>Anything else</b></label><textarea id="notes"></textarea>
+<div class="row"><button id="copy">Copy my answers</button><span id="copied" role="status"></span></div><textarea id="out" hidden readonly aria-label="Your answers"></textarea></div></section>
+
+<section class="band" id="doc"><div class="wrap"><h2>Design doc change</h2>
+<p><b>Approved and built on 2026-12-24.</b> The final wording is in <code>docs/DESIGN.md</code>, Draft 59. Your answers: each Deepening gives a prismatic item only it can give, plus better loot; my numbers stand as a first pass; both clocks are 2 hours; Hard stays the breather; parts stack in the stash like components; the wizard is Mother Umbra.</p>
+<div class="dq">
+<p><b>Rituals</b> [DECIDED, owner, Draft 59]. Replaces the ritual sketch in Draft 43 and the parked idea in §12.</p>
+<ul>
+<li>A new save's small hulks roll Easy and Medium, with a small chance of Hard. The rule that one low and one high hulk are always on offer is removed.</li>
+<li>A <b>Major ritual</b> replaces the small hulks, guarantees one of a set difficulty, and raises the save's ritual level for good. Levels 1 to 4 shift the rolls until Hard is the easiest.</li>
+<li>Levels 5 and up are the <b>Deepening</b>: permanent changes that make the creatures nastier, paid for with parts from Good Luck! hulks.</li>
+<li>A <b>Minor ritual</b> rerolls one small hulk inside the current ritual level, with the odds tilted calmer or nastier. It never offers a difficulty the level doesn't.</li>
+<li>The big event hulk's difficulty follows the ritual level.</li>
+<li>A new NPC, the wizard, has five quests that introduce rituals: bring back parts, do a Minor, bring back uncommon parts, do a Major, bring back a black heart. The altar opens after the first. Other quests may wait behind rituals, but not early ones, so Mabel's Close work asks for 30 spitters instead of 30 brutes.</li>
+<li>Monster parts are items. A hulk's difficulty limits the rarity of its parts.</li>
+<li>The paid reroll is removed. Small hulks stay on a real-time clock, longer than 30 minutes.</li>
+</ul>
+<p><b>Numbers and details</b> [PROPOSED]: the 2-hour clock, the odds, part counts, part kinds steering biomes, the rising drop chance, each Deepening's effect, whether Hard is left alone, the event hulk using the two hardest difficulties, and the Spacers upgrades making Minor rituals cheaper.</p>
+<p><b>Order</b> [DECIDED, owner]: rituals are Stage 11, and the balance pass comes after them.</p>
+</div>
+<h3>Build order</h3>
+<ol>
+<li><b>11a:</b> parts, the altar, Minor rituals, Major 1 to 4, the wizard and their quests, sounds and tests. Then you play it.</li>
+<li><b>11b:</b> the Deepening and its rewards. Then you play it.</li>
+<li><b>Balance pass</b> across everything, including a freebie kit that can survive on Hard.</li>
+</ol>
+</div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const DIFF=[['Easy','#8fe388'],['Medium','#7fe0ff'],['Hard','#ffcc33'],['Extreme','#ff8a1e'],['Good Luck!','#ff5a5a']];
+const BIOMES=['Industrial','Science','Flesh'];
+const ODDS=[[60,35,5,0,0],[35,40,22,3,0],[0,40,38,22,0],[0,20,42,30,8],[0,0,50,32,18]];
+const FLOOR=[0,0,1,1,2],CAP=[1,2,3,4,4];// easiest rolled; hardest guaranteed so far
+const RAR=['common','uncommon','rare','epic','prismatic'],RC=['#c9c9c4','#5ee05e','#7d8aff','#b98aff','#ff9bf0'];
+const ORD=['','First','Second','Third','Fourth','Fifth','Sixth'];
+const KIND=[['Rust','<path d="M12 28V10a4 4 0 0 1 8 0v18z" fill="#b5673f"/><path d="M12 14h8M12 20h8M12 26h8" stroke="#4d2614" stroke-width="2"/><path d="M13 9a3 4 0 0 1 6 0v3h-6z" fill="#d9d2c0"/>'],
+['Glass','<circle cx="16" cy="16" r="11" fill="#cfeff5"/><circle cx="16" cy="16" r="5.5" fill="#2f8fae"/><circle cx="16" cy="16" r="2.4" fill="#0b0c10"/>'],
+['Meat','<path d="M8 4h16v12q0 13-8 13T8 16z" fill="#c23a5c"/><path d="M16 6v17" stroke="#7c1a35" stroke-width="2"/><path d="M8 4h16v4H8z" fill="#7c1a35"/>']];
+const HEART='<path d="M16 28C2 17 5 6 11 6c3 0 5 3 5 5 0-2 2-5 5-5 6 0 9 11-5 22z" fill="#2b0f1a" stroke="#ff6b9a" stroke-width="2"/>';
+const NAMES=['Hollow Tithe','Gravewell Saint','Quiet Meridian','Ninth Lantern','Long Vigil','Ashen Cartographer','Iron Psalm','Pale Orchard'];
+const DEEP=[null,
+['Elites hunt on Extreme hulks, not just Good Luck!',3],
+['Two brutes lead every roaming pack.',4],
+['Every creature on Extreme and Good Luck! is 15% tougher.',4],
+['Breaking a nest wakes an elite pack.',5],
+['Brutes can be elite.',5],
+['A creature nobody has seen before starts hunting you, once a raid.',5]];
+let level=0,mode='minor',sel=0,want=1,on=[],hulks=[],msg='';
+const L=()=>Math.min(level,4),R=n=>Math.floor(Math.random()*n);
+function pick(w){let r=Math.random()*w.reduce((a,b)=>a+b);for(let i=0;i<w.length;i++){r-=w[i];if(r<0)return i}return w.length-1}
+function biomes(ks){const w=[1,1,1];ks.forEach(k=>w[k]+=2);const a=pick(w),v=w.map((x,i)=>i===a?0:x);return BIOMES[a]+' + '+BIOMES[pick(v)]}
+function make(d,ks){let n;do n=NAMES[R(NAMES.length)];while(hulks.some(h=>h&&h.n===n));return{d,n,b:biomes(ks||[])}}
+function fresh(){hulks=[];for(let i=0;i<3;i++)hulks[i]=make(pick(ODDS[L()]))}
+const next=()=>level+1,deepNext=()=>next()>4,need=()=>mode==='minor'?4:deepNext()?DEEP[next()-4][1]:3;
+const band=w=>{const o=ODDS[L()].map((v,i)=>v*Math.pow(2,i*(w-1))),t=o.reduce((a,b)=>a+b);return o.map(v=>v/t*100)};
+function seg(o){return '<div class="st">'+o.map((v,i)=>v?`<span style="width:${v}%;background:${DIFF[i][1]}" title="${DIFF[i][0]} ${Math.round(v)}%">${v>=8?Math.round(v)+'%':''}</span>`:'').join('')+'</div>'}
+function drawStar(){
+ const n=need(),dp=mode==='major'&&deepNext(),full=on.length===n;
+ const P=i=>{const a=-Math.PI/2+i*2*Math.PI/5;return[200+145*Math.cos(a),195+145*Math.sin(a)]};
+ const use={3:[0,3,2],4:[1,2,3,4],5:[0,1,2,3,4]}[n],o=.45+.5*on.length/n;
+ const path=[0,2,4,1,3].map(i=>P(i).map(v=>v.toFixed(1)).join(' ')).join('L');
+ $('#star').innerHTML=(dp?[120,95,70,45].map((r,i)=>`<circle cx="200" cy="195" r="${r}" fill="${['#2a0a16','#1d0710','#11040a','#000'][i]}" stroke="#7c1a35"/>`).join(''):'')+
+ `<circle cx="200" cy="195" r="145" fill="none" stroke="#c23a5c" stroke-width="2" opacity="${o}"/><path d="M${path}Z" fill="none" stroke="${full?'#ff6b9a':'#c23a5c'}" stroke-width="4" opacity="${dp?o*.45:o}"/>`+
+ use.map((p,i)=>{const [x,y]=P(p),f=i<on.length,c=dp?'#ff6b9a':RC[mode==='minor'?0:Math.min(next(),4)];return `<circle cx="${x}" cy="${y}" r="33" fill="#12151d" stroke="${f?c:'#3a3f4b'}" stroke-width="3" ${f?'':'stroke-dasharray="6 5"'}/>${f?`<g transform="translate(${x-22} ${y-22}) scale(1.375)">${dp?HEART:KIND[on[i]][1]}</g>`:''}`}).join('');
+}
+function draw(){
+ const mj=mode==='major',dp=mj&&deepNext(),done=mj&&level>=10;
+ $('#altar').classList.toggle('deep',dp||level>4);
+ $('#lvl').textContent=level<=4?'RITUAL LEVEL '+level:'THE '+ORD[level-4].toUpperCase()+' DEEPENING';
+ $('#mMinor').setAttribute('aria-pressed',!mj);$('#mMajor').setAttribute('aria-pressed',mj);
+ $('#hulks').innerHTML=hulks.map((h,i)=>`<button class="hulk" data-i="${i}" style="--d:${DIFF[h.d][1]}" aria-pressed="${!mj&&i===sel}" ${mj?'disabled':''}><b>${DIFF[h.d][0]}</b>${h.n}<br><span class="dim">${h.b}</span></button>`).join('');
+ document.querySelectorAll('#hulks button').forEach(b=>b.onclick=()=>{sel=+b.dataset.i;msg='';draw()});
+ $('#askStep').hidden=mj;
+ $('#asks').innerHTML=['Calmer','Any','Nastier'].map((t,i)=>`<button data-w="${i}" aria-pressed="${want===i}">${t}</button>`).join('');
+ document.querySelectorAll('#asks button').forEach(b=>b.onclick=()=>{want=+b.dataset.w;msg='';draw()});
+ $('#mbar').innerHTML='<div class="lad" style="display:block;margin:0">'+seg(band(want))+'</div><div class="dim" style="margin-top:5px">'+DIFF.map((d,i)=>ODDS[L()][i]?`<span style="color:${d[1]}">${d[0]}</span>`:'').filter(Boolean).join(' · ')+'</div>';
+ const n=need(),left=n-on.length;
+ $('#partsLabel').textContent=done?'Nothing left to give':`Place ${n} ${dp?'black hearts':mj?RAR[next()]+' parts, any kinds':'parts, any kinds'} (${on.length} of ${n})`;
+ $('#kinds').innerHTML=(dp?[['Black heart',HEART]]:KIND).map((k,i)=>`<button data-k="${i}" ${left&&!done?'':'disabled'} style="display:flex;gap:6px;align-items:center"><svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true">${k[1]}</svg>${k[0]}</button>`).join('')+`<button id="clr" ${on.length?'':'disabled'}>Clear</button>`;
+ document.querySelectorAll('#kinds [data-k]').forEach(b=>b.onclick=()=>{on.push(+b.dataset.k);msg='';draw()});$('#clr').onclick=()=>{on=[];draw()};
+ let t;
+ if(msg)t=msg;
+ else if(!mj)t=`${hulks[sel].n} goes. Another hulk comes, rolled from the bar above.`;
+ else if(done)t='You have reached the bottom. For now.';
+ else if(dp)t=`For good: ${DEEP[next()-4][0]} All three hulks are replaced, and one is Good Luck!`;
+ else{const g=['Hard becomes common, with a rare Extreme.','No more Easy hulks.','Good Luck! hulks start to appear.','No more Medium hulks. Hard is now the easiest.'][level];t=`For good: ${g} All three hulks are replaced, and one is ${DIFF[CAP[next()]][0]}.`}
+ $('#say2').textContent=t;
+ $('#go').disabled=left>0||done;$('#go').textContent=dp?'DEEPEN':mj?'START MAJOR RITUAL':'START MINOR RITUAL';
+ drawStar();
+}
+$('#mMinor').onclick=()=>{mode='minor';on=[];msg='';draw()};$('#mMajor').onclick=()=>{mode='major';on=[];msg='';draw()};
+$('#reset').onclick=()=>{level=0;mode='minor';sel=0;want=1;on=[];msg='';fresh();draw()};
+$('#go').onclick=()=>{
+ if(mode==='minor'){const d=pick(band(want)),h=make(d,on);hulks[sel]=h;msg=`Done. ${h.n} drifts in: ${DIFF[d][0]}, ${h.b}.`;want=1}
+ else{const dp=deepNext(),ks=dp?[]:on;level++;hulks=[];const g=R(3);for(let i=0;i<3;i++)hulks[i]=make(i===g?CAP[L()]:pick(ODDS[L()]),ks);msg=dp?`The ${ORD[level-4]} Deepening is done. It can't be undone.`:`You are now ritual level ${level}. ${hulks[g].n} came when you called.`}
+ on=[];draw()};
+fresh();draw();
+
+$('#lad').innerHTML=ODDS.map((o,i)=>`<b>${i?'After ritual '+i:'New save'}</b>${seg(o)}<span class="need small">${i?`Costs 3 ${RAR[i]} parts. Calls one ${DIFF[CAP[i]][0]}`.replace(/!?$/,m=>m||'.'):'Where everyone starts.'}</span>`).join('');
+$('#bigl').innerHTML=ODDS.map((o,i)=>{const t=o.map((v,k)=>v?k:-1).filter(k=>k>=0).slice(-2),u=o.map((v,k)=>t.includes(k)?v:0),m=u.reduce((a,b)=>a+b);return `<b>${i?'Ritual level '+i+(i===4?' and up':''):'New save'}</b>${seg(u.map(v=>v/m*100))}<span class="need small">${t.map(k=>DIFF[k][0]).join(' or ')}</span>`}).join('');
+$('#key').innerHTML=DIFF.map(d=>`<span><i style="background:${d[1]}"></i>${d[0]}</span>`).join('');
+function deep(){const l=+$('#deep').value;$('#lvname').textContent=`The ${ORD[l]} Deepening`;$('#dwhat').textContent=DEEP[l][0];$('#dcost').textContent=`${DEEP[l][1]} black hearts, which only Good Luck! hulks drop. This is Major ritual ${l+4}.`}
+$('#deep').oninput=deep;deep();
+const QS=[
+['What do you win for Deepening? Epic is the best loot today, and Medium already drops it.',['A prismatic item you can only get from each Deepening, plus better loot (my pick)','Just more and better versions of today\'s loot','Something else (tell me below)']],
+['Do the six Deepenings look right?',['Yes, as a first pass (my pick)','Yes, but leave out the new creature for now','No (tell me below)']],
+['How long do the small hulks stay?',['2 hours, the same as the big one (my pick)','1 hour','4 hours or more']],
+['Does the Deepening leave Hard hulks alone?',['Yes, Hard stays as the breather (my pick)','No, it touches Hard too']],
+['Where do parts live at home?',['In the stash, stacked like components (my pick)','In a jar on the altar, using no stash space']],
+['Who is the wizard?',['Osric the Unlicensed: cheerful about awful things','Mother Umbra: calm, kind and certain this is good for you (my pick, because she suits the Deepening)','Vantablack Steve: dressed for the apocalypse, called Steve','Someone else (tell me below)']]];
+const KEY='stage-11-rituals-v4';let S={q:{},n:''};try{S=JSON.parse(localStorage.getItem(KEY))||S}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+QS.forEach(([q,o],i)=>{const f=document.createElement('fieldset'),lg=document.createElement('legend');lg.textContent=(i+1)+'. '+q;f.append(lg);o.forEach((t,j)=>{const l=document.createElement('label'),r=document.createElement('input');r.type='radio';r.name='q'+i;r.checked=S.q[i]===j;r.onchange=()=>{S.q[i]=j;save()};l.append(r,t);f.append(l)});$('#qs').append(f)});
+$('#notes').value=S.n;$('#notes').oninput=e=>{S.n=e.target.value;save()};
+$('#copy').onclick=async()=>{const t='Stage 11 rituals answers\n'+QS.map(([q,o],i)=>`${i+1}. ${q} ${S.q[i]==null?'(no answer)':o[S.q[i]].replace(/ \(my pick.*\)/,'')}`).join('\n')+(S.n?'\nNotes: '+S.n:'');try{await navigator.clipboard.writeText(t);$('#copied').textContent='Copied. Paste it back to me.'}catch(e){const o=$('#out');o.hidden=false;o.value=t;o.select();$('#copied').textContent='Press Ctrl+C to copy the text below.'}};
+</script>
+</body>
+</html>

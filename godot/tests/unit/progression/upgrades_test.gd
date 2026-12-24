@@ -34,9 +34,11 @@ func test_upgrades_pod_is_a_changed_copy() -> void:
 	assert_int(base.pod_capacity).is_equal(before)
 
 
-func test_upgrades_reroll_price_never_below_zero() -> void:
-	var upgrades: Upgrades = _owning([TestProgress.node("x", 1, "reroll_discount", 9999.0)])
-	assert_int(upgrades.offer(OfferDef.new()).reroll_bits).is_equal(0)
+## Draft 59: the Spacers' reroll discount became cheaper Minor rituals.
+func test_upgrades_minor_ritual_cost_never_below_one() -> void:
+	var upgrades: Upgrades = _owning([TestProgress.node("x", 1, "minor_discount", 99.0)])
+	var cost: int = RitualRules.minor_cost(GameData.rituals(), upgrades.count("minor_discount"))
+	assert_int(cost).is_equal(1)
 
 
 func test_upgrades_freebie_adds_supplies_and_the_second_gun() -> void:

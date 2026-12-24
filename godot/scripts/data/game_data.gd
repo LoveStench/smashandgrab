@@ -92,6 +92,10 @@ static func offer() -> OfferDef:
 	return OfferDef.from_dict(load_checked("offer.json", OfferDef.SCHEMA))
 
 
+static func rituals() -> RitualDef:
+	return RitualDef.from_dict(load_checked("rituals.json", RitualDef.SCHEMA))
+
+
 static func pod() -> PodDef:
 	return PodDef.from_dict(load_checked("pod.json", PodDef.SCHEMA))
 

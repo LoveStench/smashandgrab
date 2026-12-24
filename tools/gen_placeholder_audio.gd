@@ -289,11 +289,48 @@ func _recipes() -> Dictionary:
 				_mix(_noise(0.9, 0.3, 0.9), _sweep(0.9, 90, 30, 0.5)),
 				_delay(_whoosh(0.8, 0.9, 0.1), 0.05),
 			),
-		"offer_reroll": func() -> PackedFloat32Array:
+		"part_drop": func() -> PackedFloat32Array:
+			return _mix(_sweep(0.45, 70, 48, 0.2), _delay(_square(0.3, 311, 0.16), 0.05)),
+		"altar_open": func() -> PackedFloat32Array:
 			return _mix(
-				_concat([_square(0.05, 1200, 0.03), _square(0.08, 1600, 0.05)]),
-				_delay(_noise(0.4, 0.15, 0.95), 0.1),
+				_mix(_noise(0.5, 0.2, 0.2), _sweep(1.2, 55, 41, 0.6)),
+				_delay(_square(0.7, 104, 0.35), 0.1),
 			),
+		"altar_place": func() -> PackedFloat32Array:
+			return _mix(_noise(0.06, 0.02, 0.3), _sweep(0.2, 160, 80, 0.08)),
+		"altar_charge": func() -> PackedFloat32Array:
+			return _mix(_sweep(1.6, 60, 420, 2.0), _whoosh(1.6, 0.03, 0.35)),
+		"altar_release": func() -> PackedFloat32Array:
+			return _sweep(0.3, 260, 60, 0.15),
+		"ritual_minor": func() -> PackedFloat32Array:
+			return _mix(
+				_mix(_sweep(0.7, 90, 260, 0.35), _whoosh(0.7, 0.4, 0.1)),
+				_delay(_square(0.3, 233, 0.15), 0.2),
+			),
+		"ritual_major": func() -> PackedFloat32Array:
+			return _mix(
+				_mix(_noise(1.2, 0.35, 0.7), _sweep(1.8, 110, 30, 0.8)),
+				_delay(_mix(_square(1.0, 147, 0.5), _square(1.0, 208, 0.5)), 0.2),
+			),
+		"ritual_deepen": func() -> PackedFloat32Array:
+			return _mix(
+				_mix(_noise(1.6, 0.5, 0.5), _sweep(2.6, 80, 18, 1.4)),
+				_delay(_mix(_square(1.6, 98, 0.8), _square(1.6, 104, 0.8)), 0.3),
+			),
+		"nest_answered": func() -> PackedFloat32Array:
+			return _mix(
+				_noise(0.4, 0.12, 0.3),
+				_delay(_mix(_sweep(0.9, 140, 360, 0.5), _square(0.6, 87, 0.4)), 0.1),
+			),
+		"follower_arrive": func() -> PackedFloat32Array:
+			return _mix(
+				_sweep(2.0, 48, 36, 1.2),
+				_delay(_mix(_square(0.9, 139, 0.5), _square(0.9, 147, 0.5)), 0.2),
+			),
+		"follower_mark": func() -> PackedFloat32Array:
+			return _mix(_sweep(0.8, 200, 620, 0.9), _whoosh(0.8, 0.05, 0.3)),
+		"follower_blink": func() -> PackedFloat32Array:
+			return _mix(_noise(0.25, 0.06, 0.8), _sweep(0.35, 520, 60, 0.12)),
 		"quest_accept": func() -> PackedFloat32Array:
 			return _concat([_square(0.07, 392, 0.04), _square(0.16, 523, 0.1)]),
 		"upgrade_buy": func() -> PackedFloat32Array:

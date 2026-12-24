@@ -100,6 +100,9 @@ var smash_damage := PackedFloat32Array()
 ## Takes a cell, true if it holds an intact container (the raid sets it;
 ## unset, nothing is smashed).
 var smashable: Callable
+## Every creature's health is this many times its def's (Draft 59). Kept here,
+## not on the defs, which F3 writes back to disk.
+var health_scale: float = 1.0
 ## Burning, plague, slow and nails (player guns, Draft 53).
 var status: SwarmStatus
 
@@ -235,7 +238,7 @@ func spawn(at: Vector2, type: int = 0, is_awake: bool = true) -> int:
 	ability_flags[i] = 0
 	positions[i] = at
 	facings[i] = 0.0
-	health[i] = def.max_health
+	health[i] = def.max_health * health_scale
 	flash[i] = 0.0
 	_knock[i] = Vector2.ZERO
 	_headings[i] = Vector2.ZERO
@@ -247,6 +250,21 @@ func spawn(at: Vector2, type: int = 0, is_awake: bool = true) -> int:
 	status.reset(i)
 	count += 1
 	return i
+
+
+## What enemy i's health is when whole.
+func full_health(i: int) -> float:
+	return _defs[types[i]].max_health * health_scale
+
+
+## Turns enemy i into another type of the same build (a creature into its
+## elite), keeping its share of health.
+func become(i: int, type: int) -> void:
+	var share: float = health[i] / full_health(i)
+	types[i] = type
+	_radius[i] = _defs[type].radius
+	health[i] = full_health(i) * share
+	_members.stale = true
 
 
 ## Looks-only variant for the enemy with stable id `id` (deterministic).

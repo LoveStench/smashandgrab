@@ -3,7 +3,7 @@
 	"flight_seconds": 1.4,
 	"warning_seconds": 0.7,
 	"rush_seconds": 0.35,
-	"impact_seconds": 0.55,
+	"impact_seconds": 0.35,
 	"freeze_seconds": 0.07,
 	"flight_shake": 3,
 	"rush_shake": 6,

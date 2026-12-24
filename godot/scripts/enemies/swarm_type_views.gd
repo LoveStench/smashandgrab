@@ -99,10 +99,11 @@ func sync(swarm: SwarmSim) -> void:
 ## Throb and (once damaged) a health bar for anchored enemy i.
 func _anchored_transform(swarm: SwarmSim, i: int, xf: Transform2D) -> Transform2D:
 	var def: EnemyDef = swarm.def_of(i)
-	throb.note(swarm.ids[i], swarm.health[i], def.max_health)
-	if swarm.health[i] < def.max_health:
+	var full: float = swarm.full_health(i)
+	throb.note(swarm.ids[i], swarm.health[i], full)
+	if swarm.health[i] < full:
 		_bar_at.append(swarm.positions[i] - Vector2(BAR_SIZE.x * 0.5, def.radius + 12.0))
-		_bar_fill.append(clampf(swarm.health[i] / def.max_health, 0.0, 1.0))
+		_bar_fill.append(clampf(swarm.health[i] / full, 0.0, 1.0))
 	var s: float = throb.scale_of(swarm.ids[i])
 	return Transform2D(xf.get_rotation(), Vector2(s, s), 0.0, xf.origin)
 

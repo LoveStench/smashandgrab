@@ -1,0 +1,21 @@
+{
+	"id": "grave_needle",
+	"name": "Grave needle",
+	"flavour": "It knows where they are. It always knew.",
+	"kind": "mod",
+	"rarity": "prismatic",
+	"stack": 1,
+	"recycle_bits": 300,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "grave_needle",
+	"ritual_only": true,
+	"blueprint": "grave_needle_blueprint",
+	"recipe": {
+		"reliquary_shard": 2,
+		"neural_cluster": 3,
+		"gyro_core": 3
+	}
+}

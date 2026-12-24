@@ -1,0 +1,14 @@
+{
+	"id": "black_heart",
+	"name": "Black heart",
+	"flavour": "Beats once an hour. The lights dip when it does.",
+	"kind": "monster_part",
+	"rarity": "prismatic",
+	"stack": 50,
+	"recycle_bits": 300,
+	"uses": [
+		"ritual",
+		"recycle"
+	],
+	"icon": "black_heart"
+}

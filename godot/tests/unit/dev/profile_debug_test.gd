@@ -21,7 +21,9 @@ func _profile() -> Profile:
 
 
 func test_debug_every_preset_names_real_items_guns_and_quest_states() -> void:
-	var quests: Dictionary[String, QuestDef] = GameData.level_content().quests
+	var quests: Array = GameData.level_content().quests.keys()
+	for quest: SideQuestDef in GameData.progression().side_quests:
+		quests.append(quest.id)
 	assert_int(GameData.dev_profiles().size()).is_greater(0)
 	for preset: DevProfileDef in GameData.dev_profiles():
 		for item_id: String in preset.items:

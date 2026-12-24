@@ -155,6 +155,15 @@ func test_mothership_esc_goes_to_the_title() -> void:
 	assert_int(_main.flow.state).is_equal(GameFlow.State.TITLE)
 
 
+## Every one of Mother Umbra's quests done, at this ritual level.
+func _ritual_profile(level: int) -> Profile:
+	var profile: Profile = _profile(250, false)
+	for quest: SideQuestDef in GameData.progression().line_of(RitualDef.KEEPER):
+		profile.quests[quest.id] = QuestRules.DONE
+	ProfileDebug.set_ritual_level(profile, level)
+	return profile
+
+
 func _offer() -> Array[HulkDef]:
 	return Session.offer()
 
@@ -167,42 +176,26 @@ func _enter(screen: MothershipScreen) -> CannonScreen:
 	return screen.cannon()
 
 
-func test_mothership_launch_bay_shows_enter_reroll_and_the_clocks() -> void:
-	var screen: MothershipScreen = await _start(_profile(250, false))
+func test_mothership_launch_bay_shows_enter_ritual_and_the_clocks() -> void:
+	var screen: MothershipScreen = await _start(_ritual_profile(2))
 	await _press("mothership_tab_4")
 	var tab: LaunchTab = screen.launch_tab()
 	assert_str(tab.enter_button().text).contains("ENTER SHIP")
-	assert_str(tab.reroll_button().text).contains("100 b")
-	assert_bool(tab.reroll_button().disabled).is_false()
+	assert_str(tab.ritual_button().text).is_equal("RITUAL · LEVEL 2")
+	assert_bool(tab.ritual_button().disabled).is_false()
 	assert_str(tab.clock_texts()[0]).starts_with("New hulks in ")
 	assert_str(tab.clock_texts()[1]).starts_with("Event hulk leaves in ")
 
 
-func test_mothership_launch_reroll_short_of_bits_is_greyed() -> void:
-	var screen: MothershipScreen = await _start(_profile(99, false))
-	await _press("mothership_tab_4")
-	assert_bool(screen.launch_tab().reroll_button().disabled).is_true()
-
-
-func test_mothership_launch_reroll_pays_changes_the_small_hulks_and_saves() -> void:
+## Draft 59: the paid reroll is gone; the altar is shut until Mother Umbra's
+## first quest.
+func test_mothership_launch_ritual_is_greyed_until_umbra_opens_it() -> void:
 	var screen: MothershipScreen = await _start(_profile(250, false))
-	var before_offer: Array[HulkDef] = _offer()
 	await _press("mothership_tab_4")
-	screen.launch_tab().reroll_button().pressed.emit()
-	await _ticks(1)
-	var after_offer: Array[HulkDef] = _offer()
-	assert_int(after_offer[0].level_seed).is_equal(before_offer[0].level_seed)
-	assert_int(after_offer[1].level_seed).is_not_equal(before_offer[1].level_seed)
-	assert_int(Session.profile.bit_pool.bits).is_equal(150)
-	assert_int(_disk().bit_pool.bits).is_equal(150)
-	assert_int(_disk().offer_rerolls).is_equal(1)
-	assert_array(_cues).contains([&"offer_reroll"])
-
-
-func test_mothership_launch_reroll_refused_when_short() -> void:
-	var screen: MothershipScreen = await _start(_profile(20, false))
-	screen.request_reroll()
-	assert_int(Session.profile.bit_pool.bits).is_equal(20)
+	assert_bool(screen.launch_tab().ritual_button().disabled).is_true()
+	assert_str(screen.launch_tab().ritual_button().text).contains("Mother Umbra")
+	screen.open_altar()
+	assert_object(screen.altar()).is_null()
 	assert_array(_cues).contains([&"kit_deny"])
 
 

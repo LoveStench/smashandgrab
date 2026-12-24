@@ -1,0 +1,10 @@
+{
+	"id": "third_bell",
+	"slot": "feed",
+	"fits": "metal",
+	"text": "Every fourth shot does triple damage",
+	"set": {
+		"crit_every": 4,
+		"crit_scale": 3.0
+	}
+}

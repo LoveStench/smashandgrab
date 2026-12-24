@@ -40,9 +40,6 @@ const FULL_RATE_MARGIN := 64.0
 const MAX_STAINS := 16384
 const POPULATION_STEP := 50
 const SPAWNS_PER_TICK := 8
-## Tiles for the test level and any biome without its own (Draft 47).
-const DEFAULT_TILE_BIOME := "industrial"
-const TILE_GAP := Vector2i(3, 0)
 ## Every creature this level can hold; type index = position here.
 const CREATURES: Array[String] = [
 	"swarmer",
@@ -53,9 +50,15 @@ const CREATURES: Array[String] = [
 	"lasso",
 	"howler",
 	"nest",
+	"follower",
 ]
-## Creatures with an elite version (Draft 41; Good Luck! hulks).
+## Creatures with an elite version (Draft 41; Good Luck! hulks). Brutes join
+## them at the Fifth Deepening (Draft 59).
 const ELITE_KINDS: Array[String] = ["swarmer", "spitter", "drifter", "lasso"]
+const ELITE_BRUTE := "brute"
+## The follower's mark on the floor.
+const MARK := Color("ff3fb0")
+const MARK_RADIUS := 30.0
 const DEBUG_MIX: Array[String] = [
 	"swarmer",
 	"swarmer",
@@ -176,6 +179,10 @@ var containers: Containers
 var run: RaidRun
 ## Sends sleepers at the player after a quiet spell (Draft 29).
 var hunters: HunterCall
+## The hulk's stalker, once a raid (Draft 59).
+var stalker: StalkerCall
+## Which kills leave a monster part (Draft 59).
+var parts: PartDrops
 var feel: FeelDef
 var gore: GoreSim
 var loot: RaidLoot
@@ -226,8 +233,7 @@ var _bit_door_view: BitDoorView
 ## The front-facing tiles and the Flesh growth over them (_paint_floor).
 var hulk_tiles: TileMapLayer
 var hulk_growth: TileMapLayer
-var _tile_ids := PackedStringArray()
-var _tile_blend: BiomeBlend
+var _floor_plan: FloorPlan
 
 @onready var player: RaidPlayer = $Player
 @onready var _floor: TileMapLayer = $Floor
@@ -253,9 +259,8 @@ var _vending_view: VendingView
 
 func _ready() -> void:
 	raid_def = GameData.raid()
-	var rows: PackedStringArray = _level_rows()
+	_load_level()
 	_rng.seed = rng_seed
-	layout = LevelLayout.parse(rows)
 	grid = layout.grid
 	_paint_floor()
 	_build_sims()
@@ -269,7 +274,7 @@ func _ready() -> void:
 	_setup_level_views()
 	_place_quest_items()
 	_setup_feel()
-	_add_tuning_sources()
+	tuning.fill_on_open(_add_tuning_sources)
 	_setup_space()
 	if place_sleepers:
 		_place_sleepers()
@@ -279,20 +284,41 @@ func _ready() -> void:
 		_start_insertion()
 
 
-## The rows to play: a test override, the session hulk's generated level
+## Call before adding to the tree: the raid is built but stands still, with
+## its camera off, under whatever is showing, until reveal().
+func stage() -> void:
+	process_mode = Node.PROCESS_MODE_DISABLED
+	($Player/Camera as Camera2D).enabled = false
+
+
+## Starts a staged raid.
+func reveal() -> void:
+	process_mode = Node.PROCESS_MODE_PAUSABLE
+	player.camera.enabled = true
+	player.camera.make_current()
+	player.camera.reset_smoothing()
+
+
+## The level to play: a test override, the session hulk's generated level
 ## (its seed drives the raid; its difficulty the enemies), or the test
 ## level. A hulk whose level cannot be built falls back to the test level.
-func _level_rows() -> PackedStringArray:
+## A generated level comes laid out and painted (LevelPrebuild).
+func _load_level() -> void:
+	var rows := PackedStringArray(TestLevel.ROWS)
 	if not rows_override.is_empty():
-		return rows_override
-	if generated:
-		var built: GeneratedLevel = Session.take_level()
+		rows = rows_override
+	elif generated:
+		var build: LevelPrebuild = Session.take_build()
+		var built: GeneratedLevel = build.take()
 		if built.problems.is_empty():
 			level = built
 			rng_seed = level.hulk.level_seed
-			return level.rows()
+			layout = build.layout
+			_floor_plan = build.floor_plan
+			return
 		push_error("level for %s failed: %s" % [built.hulk.name, built.problems])
-	return PackedStringArray(TestLevel.ROWS)
+	layout = LevelLayout.parse(rows)
+	_floor_plan = FloorPlan.build(layout.grid, null, GameData.hulk_tiles(), rng_seed)
 
 
 ## Vent grates (over the swarm) and bit doors (over the bulkheads).
@@ -338,7 +364,7 @@ func spawn_enemy(at: Vector2, creature: String = "swarmer", is_awake: bool = tru
 func cycle_weapon() -> String:
 	var held: Armament = player.armament
 	var next: int = (DEV_WEAPONS.find(held.current().id) + 1) % DEV_WEAPONS.size()
-	held.set_weapon(held.active, _dev_weapons[next])
+	held.set_weapon(held.active, _dev_guns()[next])
 	player.refresh_status()
 	CueBus.play(&"weapon_swap", player.position)
 	return DEV_WEAPONS[next]
@@ -407,6 +433,7 @@ func _physics_process(delta: float) -> void:
 	_blast_containers()
 	_hurt(run.tick(delta, player.position), "oxygen")
 	_spawn_arrivals(delta)
+	_call_stalker()
 	_top_up_debug()
 	profiler.lap("sim_rules_spawns")
 	_emit_combat_cues()
@@ -487,8 +514,9 @@ func _build_sims() -> void:
 		_type_of[id] = swarm.add_type(GameData.enemy(id))
 		textures.append(_creature_texture(id))
 	var difficulty: DifficultyDef = _difficulty()
-	if difficulty.elite_share > 0.0:
-		_add_elites(textures)
+	swarm.health_scale = difficulty.toughness
+	if difficulty.elite_share > 0.0 or difficulty.nest_pack > 0:
+		_add_elites(textures, difficulty.elite_brutes)
 	_swarm_view.setup(swarm, textures, MAX_ENEMIES)
 	projectiles = ProjectileSim.new(MAX_PROJECTILES)
 	rig = GunRig.new(projectiles, rng_seed)
@@ -513,6 +541,7 @@ func _build_sims() -> void:
 		level.hulk.air_seconds if level != null else 0.0,
 	)
 	hunters = HunterCall.new(raid_def)
+	stalker = StalkerCall.new(difficulty.stalker, raid_def.stalker_after_seconds)
 	fields = FieldPair.new(grid, raid_def.field_box())
 	fields.build_now(RoomGrid.world_to_cell(layout.player_start))
 
@@ -526,8 +555,8 @@ func _difficulty() -> DifficultyDef:
 
 ## Elites are swarm types of their own (their own draw), so the per-enemy
 ## work does not change.
-func _add_elites(textures: Array[Texture2D]) -> void:
-	for id: String in ELITE_KINDS:
+func _add_elites(textures: Array[Texture2D], brutes: bool) -> void:
+	for id: String in ELITE_KINDS + ([ELITE_BRUTE] if brutes else []):
 		var def: EnemyDef = EnemyDef.elite_of(GameData.enemy(id), raid_def)
 		_type_of[def.id] = swarm.add_type(def)
 		textures.append(_creature_texture(id))
@@ -705,17 +734,25 @@ func kit_left() -> PackedInt32Array:
 
 
 func _setup_loot() -> void:
-	loot = RaidLoot.new(GameData.catalog(), GameData.loot_rules(), rng_seed)
+	loot = RaidLoot.new(Session.catalog(), GameData.loot_rules(), rng_seed)
 	loot.exclude_owned(Session.stash)
 	loot.exclude_learned(BenchRules.learned_ids(Session.profile))
 	if run_kit == null or run_kit.upgrades == null or not run_kit.upgrades.has("flesh_blueprints"):
 		loot.exclude_flesh(
 			func(gun: String) -> bool:
-				return GameData.weapon(gun).flesh,
+				return loot.catalog.gun(gun).flesh,
 		)
 	if _tracker() != null:
 		loot.allow_wanted(_tracker())
 	loot.limit_to(run.difficulty)
+	parts = PartDrops.new(
+		Session.rituals(),
+		loot.catalog,
+		run.difficulty,
+		run_kit.ritual_level if run_kit != null else 0,
+		run_kit.part_misses if run_kit != null else 0,
+		rng_seed,
+	)
 	kit = RaidKit.new(GameData.kit(), player.state.def)
 	consumables = kit.consumables
 	_apply_run_kit()
@@ -740,65 +777,22 @@ static func _creature_texture(id: String) -> Texture2D:
 	return load("res://assets/art/raid/%s.png" % id)
 
 
-## Paints the tiles. Gaps keep the placeholder gap tile; every other cell
-## gets its biome's front-facing tile (HulkTilePainter, Draft 47), fading
-## into neighbouring biomes, with the Flesh growth on a layer above. A vent
-## is a wall tile (its grate is drawn over it).
+## Puts the planned floor (FloorPlan) on its layers: gaps keep the
+## placeholder gap tile, every other cell has its biome's front-facing tile
+## (Draft 47) with the Flesh growth on a layer above.
 func _paint_floor() -> void:
-	for y: int in grid.height:
-		for x: int in grid.width:
-			var cell := Vector2i(x, y)
-			if grid.is_gap(cell):
-				_floor.set_cell(cell, 0, TILE_GAP)
-				_gap_cover.set_cell(cell, 0, TILE_GAP)
-	var tiles_def: HulkTilesDef = GameData.hulk_tiles()
-	var ids: PackedStringArray = _tile_biomes()
-	var blend: BiomeBlend = BiomeBlend.build(
-		Vector2i(grid.width, grid.height),
-		_biome_indices(ids),
-		tiles_def.blend_radius,
-		tiles_def.blend_jitter,
-		rng_seed,
-	)
-	_tile_ids = ids
-	_tile_blend = blend
-	var painter := HulkTilePainter.new(tiles_def, ids, blend, rng_seed)
-	var tile_set: TileSet = painter.tile_set()
+	_floor.tile_map_data = _floor_plan.gaps
+	_gap_cover.tile_map_data = _floor_plan.gaps
+	var tile_set: TileSet = _floor_plan.painter.tile_set()
 	hulk_tiles = _tile_layer("HulkTiles", tile_set, _floor.get_index() + 1)
 	hulk_growth = _tile_layer("HulkGrowth", tile_set, hulk_tiles.get_index() + 1)
-	painter.paint(hulk_tiles, hulk_growth, grid)
+	hulk_tiles.tile_map_data = _floor_plan.tiles
+	hulk_growth.tile_map_data = _floor_plan.growth
 
 
 ## The biome id a cell's tiles come from (props take their sheet from it).
 func _biome_of_cell(cell: Vector2i) -> String:
-	if _tile_blend == null or _tile_ids.is_empty():
-		return DEFAULT_TILE_BIOME
-	return _tile_ids[maxi(_tile_blend.biome_at(cell), 0)]
-
-
-## The hulk's biomes that have tiles (the test level is Industrial).
-func _tile_biomes() -> PackedStringArray:
-	var ids := PackedStringArray()
-	if level != null:
-		for id: String in level.hulk.biomes:
-			if ResourceLoader.exists(TileRecolour.output_path(id, "tech_lab_1")):
-				ids.append(id)
-	if ids.is_empty():
-		ids.append(DEFAULT_TILE_BIOME)
-	return ids
-
-
-## Each cell's biome as an index into `ids` (-1 outside the rooms).
-func _biome_indices(ids: PackedStringArray) -> PackedInt32Array:
-	var out := PackedInt32Array()
-	out.resize(grid.width * grid.height)
-	out.fill(-1 if level != null else 0)
-	if level == null:
-		return out
-	for y: int in grid.height:
-		for x: int in grid.width:
-			out[y * grid.width + x] = ids.find(level.biome_at(Vector2i(x, y)))
-	return out
+	return _floor_plan.biome_id_at(cell)
 
 
 func _tile_layer(layer_name: String, tile_set: TileSet, index: int) -> TileMapLayer:
@@ -811,19 +805,22 @@ func _tile_layer(layer_name: String, tile_set: TileSet, index: int) -> TileMapLa
 
 
 ## Each 'K' start gets a sleeping pack in formation, patrolling to its 'k'.
-## On harder hulks a big creature leads it and the rest stand clear of it.
+## On harder hulks a big creature leads it (two, after the Second Deepening)
+## and the rest stand clear of it.
 func _place_packs() -> void:
 	var type: int = _type_of.get(raid_def.pack_creature, 0)
 	var head: int = _type_of.get(run.difficulty.pack_leader, type)
 	var radius: float = maxf(swarm.def_of_type(type).radius, swarm.def_of_type(head).radius)
-	var apart: float = swarm.def_of_type(type).radius + swarm.def_of_type(head).radius
+	var heads: int = run.difficulty.pack_leaders
+	var next: int = head if heads > 1 else type
+	var apart: float = swarm.def_of_type(next).radius + swarm.def_of_type(head).radius
 	var spread: float = maxf(RoomGrid.TILE, apart / PACK_FORMATION[1].x)
 	for start: Vector2 in layout.pack_starts:
 		var ids := PackedInt32Array()
 		var offsets := PackedVector2Array()
 		for k: int in mini(raid_def.pack_size, PACK_FORMATION.size()):
 			var offset: Vector2 = PACK_FORMATION[k] * spread
-			var i: int = swarm.spawn(start + offset, head if k == 0 else type, false)
+			var i: int = swarm.spawn(start + offset, head if k < heads else type, false)
 			if i >= 0:
 				ids.append(swarm.ids[i])
 				offsets.append(offset)
@@ -870,7 +867,7 @@ func _setup_feel() -> void:
 ## A container's debris texture: its sprite, or for a prop its intact
 ## region in the hulk's first biome's colours.
 func _gib_texture(def: ContainerDef) -> Texture2D:
-	var biome: String = _tile_ids[0] if not _tile_ids.is_empty() else DEFAULT_TILE_BIOME
+	var biome: String = _floor_plan.ids[0]
 	var texture: Texture2D = load(def.sprite_for(biome))
 	if def.sprite_region.is_empty():
 		return texture
@@ -891,9 +888,7 @@ func _add_tuning_sources() -> void:
 	for id: String in CREATURES:
 		var def: EnemyDef = swarm.def_of_type(_type_of[id])
 		tuning.add_source(id.capitalize(), "enemies/%s.json" % id, def, EnemyDef.SCHEMA)
-	for id: String in DEV_WEAPONS:
-		_dev_weapons.append(_carried_or_fresh(id))
-	for weapon: WeaponDef in _dev_weapons:
+	for weapon: WeaponDef in _dev_guns():
 		tuning.add_source(
 			weapon.display_name,
 			"weapons/%s.json" % weapon.id,
@@ -907,6 +902,14 @@ func _add_tuning_sources() -> void:
 		player.melee.def,
 		MeleeDef.SCHEMA,
 	)
+
+
+## The guns F3 tunes and F4 cycles, loaded the first time either is used.
+func _dev_guns() -> Array[WeaponDef]:
+	if _dev_weapons.is_empty():
+		for id: String in DEV_WEAPONS:
+			_dev_weapons.append(_carried_or_fresh(id))
+	return _dev_weapons
 
 
 ## A gun's feeding stages and splinters are copies: make them again.
@@ -1086,6 +1089,24 @@ func _spawn_arrivals(delta: float) -> void:
 	_spawn_off_screen(ids)
 
 
+## The stalker comes once, from off screen like the rest.
+func _call_stalker() -> void:
+	if not arrivals or not stalker.is_due(run.seconds):
+		return
+	var at: Vector2 = run.spawner.pick_cell(
+		grid,
+		fields.ground,
+		_screen_cells(),
+		run.pods.positions,
+	)
+	if at == Vector2.INF or swarm.spawn(at, _type_of[stalker.creature], true) < 0:
+		return
+	stalker.came = true
+	swarm.reindex()
+	_hud.show_message("SOMETHING IS FOLLOWING YOU", 2.5)
+	CueBus.play(&"follower_arrive", player.position)
+
+
 func _top_up_debug() -> void:
 	var awake_now: int = swarm.count
 	var ids := PackedStringArray()
@@ -1120,7 +1141,10 @@ func _emit_combat_cues() -> void:
 		CueBus.play(&"enemy_death", at, direction)
 		CueBus.play(&"gore_splat", at, direction)
 		gore.burst(at, direction, def.gibs, swarm.death_types[k], droplets)
-		loot.drop_from(def.loot, at, run.loot_quality(), run.threat.amount())
+		loot.drop_from(def.loot, at, run.loot_quality(), run.loot_amount())
+		_drop_part(def, at)
+		if def.is_anchored():
+			_wake_a_pack(at)
 		buff_pickups.on_kill(def, at)
 		_pay_for_kill(def, at, swarm.death_sources[k])
 		_count_kill(def, swarm.death_sources[k])
@@ -1132,6 +1156,29 @@ func _emit_combat_cues() -> void:
 	swarm.death_directions.clear()
 	swarm.death_types.clear()
 	swarm.death_sources.clear()
+
+
+## Now and then a kill leaves a monster part (Draft 59).
+func _drop_part(def: EnemyDef, at: Vector2) -> void:
+	var id: String = parts.roll(def, _biome_of_cell(RoomGrid.world_to_cell(at)))
+	if not id.is_empty():
+		loot.drop_part(id, at)
+
+
+## After the Fourth Deepening a broken nest is answered (NestWrath).
+func _wake_a_pack(at: Vector2) -> void:
+	if run.difficulty.nest_pack <= 0:
+		return
+	var from: Vector2 = NestWrath.answer(
+		swarm,
+		director.packs,
+		_type_of,
+		at,
+		run.difficulty.nest_pack,
+	)
+	if from != Vector2.INF:
+		_hud.show_message("THE NEST IS ANSWERED", 2.0)
+		CueBus.play(&"nest_answered", from)
 
 
 ## What the gun that made the kill adds: a meal, bits or threat (Draft 53).
@@ -1281,7 +1328,7 @@ func _open_containers() -> void:
 		var i: int = containers.broken[k]
 		var def: ContainerDef = containers.def_of(i)
 		var at: Vector2 = containers.centre(i)
-		loot.drop_from(def.loot, at, run.loot_quality(), run.threat.amount())
+		loot.drop_from(def.loot, at, run.loot_quality(), run.loot_amount())
 		run.on_container_broken()
 		gore.debris(at, containers.broken_directions[k], def.debris, _debris_source(i))
 	containers.clear_events()
@@ -1300,6 +1347,9 @@ func _emit_creature_cues(delta: float) -> void:
 	hunters.called_from.clear()
 	for at: Vector2 in shots.wall_hits:
 		CueBus.play(&"enemy_shot_wall", at)
+	var windup: float = swarm.def_of_type(_type_of["follower"]).blink_windup
+	for at: Vector2 in director.stalker.marks:
+		rig.fx.ring(at, MARK_RADIUS, MARK, windup)
 	director.emit_cues(delta, _screen_rect())
 	swarm.woke.clear()
 	shots.wall_hits.clear()
@@ -1480,6 +1530,8 @@ func _log_row() -> Dictionary:
 		loot.bits_spent,
 		0 if extracted else value,
 	)
+	row["ritual_level"] = run_kit.ritual_level if run_kit != null else 0
+	row["parts"] = _haul_at_end.count_of_kind("monster_part", loot.catalog)
 	if level != null:
 		row["level"] = level.hulk.name
 		row["level_seed"] = level.hulk.level_seed

@@ -9,6 +9,8 @@ const MUTE := Color("cfcac0")
 const FAINT := Color("6f6c66")
 const SCAN := Color("35d6a9")
 const SCANS := 4
+## Biomes, size, difficulty, who called it (rituals only), best loot.
+const ROWS := 5
 
 var _title: Label
 var _quest: Label
@@ -25,7 +27,7 @@ func _ready() -> void:
 	_title = _label(head, 20, INK)
 	_quest = _label(head, 16, Rarity.QUEST_COLOR)
 	_quest.text = "▲ QUEST"
-	for k: int in 4:
+	for k: int in ROWS:
 		_rows.append(_label(box, 13, MUTE))
 	for k: int in SCANS:
 		var line: Label = _label(box, 12, SCAN)
@@ -50,6 +52,7 @@ func show_hulk(
 	_quest.visible = has_quest
 	for k: int in _rows.size():
 		_rows[k].text = lines[k] if k < lines.size() else ""
+		_rows[k].visible = k < lines.size()
 	_rows[2].add_theme_color_override("font_color", Color(hulk.difficulty.color))
 	show()
 

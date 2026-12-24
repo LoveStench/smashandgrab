@@ -11,7 +11,8 @@ extends RefCounted
 ## slot, and the launch (Draft 50): played or none, and the buffs held at
 ## the end (with the ones bought at the cannon after START), and the upgrades
 ## owned with a rough power score (Upgrades.power, Draft 52: to read, never a
-## test), and the gear worn. Appends; writes the header when the file is new. A file with an older
+## test), and the gear worn, the ritual level and the monster
+## parts carried at the end (Draft 59). Appends; writes the header when the file is new. A file with an older
 ## header is renamed aside (run_log_old_*) and a new one started, so columns
 ## never misalign.
 
@@ -46,6 +47,8 @@ const COLUMNS: Array[String] = [
 	"power",
 	"gear",
 	"mods",
+	"ritual_level",
+	"parts",
 ]
 
 
