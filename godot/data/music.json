@@ -14,7 +14,7 @@
 			"intro": "res://assets/audio/music/raid_boss_battle_9_opening.wav",
 			"stream": "res://assets/audio/music/raid_boss_battle_9_loop.wav",
 			"volume_db": -8.0,
-			"start_cues": ["hull_impact", "insertion_crash"]
+			"start_cues": ["insertion_crash"]
 		}
 	},
 	"states": {

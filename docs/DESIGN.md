@@ -27,8 +27,8 @@ Draft 59. Single source of truth for the design. Tags: [DECIDED] (owner said so)
   2. **Flight** 1.4 s: a chase view behind the ship, its engine flame flickering; stars streak out from the vanishing point, speeding up; the **target hulk, as the cannon drew it** (same angle, biome plates), grows ahead from a speck to a looming hull. Shake builds to 3 px.
   3. **Overdrive** 0.7 s: "PREPARE FOR INSERTION" flashes (cue `insertion_warning`); the ship glows white-hot, its flame triples, the stars turn amber and double their speed, the edges pulse red, the hulk fills the view.
   4. **Rush** 0.35 s: the hull plating zooms up under speed lines as the ship drives into it (cue `entry_overdrive`); 6 px shake.
-  5. **Impact** 0.55 s: a frozen negative frame (0.07 s hit-stop), then a white flash over the breach (a jagged hole with a molten rim and glowing cracks), 90 sparks and 18 tumbling hull shards, "IMPACT", a 16 px shake fading (cue `hull_impact`; the raid music starts on this frame).
-  6. The raid opens on the crash at the dock (D8, Draft 35: the wreck in the wall, the character jumps out, 0.6 s).
+  5. **Impact** 0.35 s (0.55 s until 2026-12-24): a frozen negative frame (0.07 s hit-stop), then a white flash over the breach (a jagged hole with a molten rim and glowing cracks), 90 sparks and 18 tumbling hull shards, "IMPACT", a 16 px shake fading (cue `hull_impact`). The raid is built under the frozen frame, so the hit-stop hides it and the cut that follows is instant.
+  6. The raid opens on the crash at the dock (D8, Draft 35: the wreck in the wall, the character jumps out, 0.4 s, 0.6 s until 2026-12-24). **The raid music starts on this crash** (cue `insertion_crash`), cutting the entry track [DECIDED, owner, 2026-12-24; it was the hull impact]. From the hull impact to control is under a second [DECIDED, owner, 2026-12-24: "super snappy"].
 - **Parked (owner, Draft 50):** some control during the launch, as an interactive loading screen. Not built; no design yet.
 - **Buffs now come from the raid** (§4): the six whole-raid buffs (D3, below), their 3 slots and 3 stacks (D4) are unchanged.
 - The Spacers' ship tree no longer upgrades entry weapon strength or Defence Pulses; it sells **pod capacity and run-start buffs** (temporary or consumable buffs you begin a raid with) [DECIDED, owner, Draft 50; details for Stage 8]. [DECIDED, owner, Draft 51] The Spacers' tree and the run-start buffs are set out in §7.
@@ -254,7 +254,7 @@ Draft 59. Single source of truth for the design. Tags: [DECIDED] (owner said so)
 11. Rituals (Draft 59): monster parts, the altar, Minor and Major rituals, the Deepening and Mother Umbra. Then a balance pass across everything. Later: the market, the hand-built level, story, the credits screen, polish.
 
 ## 12. Open questions (current)
-- Launch music (Draft 50): the entry track (Boss Battle #2) now plays for about 3 s before the raid track cuts in on the impact. Keep it as a sting, start the raid track at the launch, or find a short launch sting. [OPEN]
+- Launch music (Draft 50): the entry track (Boss Battle #2) now plays for about 3 s before the raid track cuts in on the crash into the level. Keep it as a sting, start the raid track at the launch, or find a short launch sting. [OPEN]
 - Raid buff sources (Draft 50): elites only appear on Good Luck! hulks, so on easier hulks nests are almost the only source. Fine for the first playtest; revisit if buffs feel rare. [OPEN]
 - Whether guns found in a raid can come with a mod already on, and signature mods for the other guns (Draft 58). [OPEN]
 - Gear strength (Draft 53): does the best set feel too strong against the 1.6x aim? [OPEN]
@@ -269,6 +269,7 @@ Draft 59. Single source of truth for the design. Tags: [DECIDED] (owner said so)
 - Consumable caps; bulkhead HP and bash timings; tags for buff matching (the starter buff list is set in §3 D3, Draft 34); palette and lighting.
 
 ## Changelog
+- Playtest fix (2026-12-24): play starts under a second after the hull impact (impact 0.35 s, dock landing 0.4 s, no load between them), and the raid music starts on the crash into the level instead of the hull impact.
 - Draft 59 (2026-12-24): Stage 11, rituals, from the owner's answers on `docs/plans/stage-11-rituals.html`. Minor rituals trade one hulk inside your level; Major rituals raise the level for good; levels 5 to 10 are the Deepening. Monster parts in three kinds, black hearts, six prismatic mods only the Deepening gives, Mother Umbra and her five quests. Removed: the one-low-one-high rule and the 100-bit reroll. Small hulks last 2 hours. The event hulk follows the two hardest difficulties. Replaces the Draft 43 sketch and the parked idea in §12.
 - Draft 58 (2026-12-22): Stage 10, from the owner's answers on `docs/plans/stage-10-plan.html`. LOADOUT becomes a picture of your character with boxes over it; 27 mods (12 metal, 6 flesh, 9 signature) in four slots a gun, opened by Mabel; dual wielding matching pairs as her last upgrade. Flesh guns have their own mods.
 - Draft 57 (2026-12-22): a blueprint has the rarity of the item it builds instead of prismatic. Kept as they are: the stash sorts by rarity; gear strength is left for a later balance pass.

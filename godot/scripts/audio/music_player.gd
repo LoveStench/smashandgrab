@@ -3,8 +3,8 @@ extends Node
 ## Plays the background music (data/music.json). Changing flow state
 ## crossfades; asking for the track already playing changes nothing. A track
 ## with start cues waits in silence and cuts in at full volume, with the old
-## track cut off, on the frame its cue plays (the raid music on the hull
-## impact). A track with an intro plays it once, then its loop forever,
+## track cut off, on the frame its cue plays (the raid music as the ship
+## crashes into the level). A track with an intro plays it once, then its loop forever,
 ## seamlessly (AudioStreamInteractive).
 
 signal track_started(id: String)
@@ -13,6 +13,8 @@ var def: MusicDef
 var current: String = ""
 
 var _player: AudioStreamPlayer
+## The track fading out while the next waits for its cue.
+var _leaving: AudioStreamPlayer
 
 
 func setup(music_def: MusicDef) -> void:
@@ -37,6 +39,7 @@ func play_for_state(state_name: String) -> void:
 		return
 	if def.waits_for_cue(id):
 		_fade_out(_player)
+		_leaving = _player
 		_player = null
 		current = ""
 		return
@@ -61,12 +64,15 @@ func _on_cue(id: StringName, _at: Vector2, _direction: Vector2) -> void:
 
 
 ## Cuts straight to track `id` at full volume, the old track cut off (the
-## hull impact). Nothing if it is already playing or unknown.
+## crash into the level). Nothing if it is already playing or unknown.
 func cut_to(id: String) -> void:
 	if def == null or id == "" or id == current or not def.streams.has(id):
 		return
 	if _player != null:
 		_player.queue_free()
+	if is_instance_valid(_leaving):
+		_leaving.queue_free()
+	_leaving = null
 	_start(id, 0.0)
 
 

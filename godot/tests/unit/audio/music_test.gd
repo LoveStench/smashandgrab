@@ -54,13 +54,13 @@ func test_music_shipped_data_covers_every_flow_state() -> void:
 
 
 ## Owner, 2026-12-13: ambient at home, Boss Battle #2 in the entry, Boss
-## Battle #9 from the hull impact.
+## Battle #9 from the crash into the level (owner, 2026-12-24).
 func test_music_shipped_data_space_at_home_boss_battles_out() -> void:
 	var def: MusicDef = GameData.music()
 	assert_array([def.track_for("mothership"), def.track_for("entry"), def.track_for("raid")]).is_equal(
 		["space", "entry", "raid"]
 	)
-	assert_array(Array(def.start_cues["raid"])).contains_exactly(["hull_impact", "insertion_crash"])
+	assert_array(Array(def.start_cues["raid"])).contains_exactly(["insertion_crash"])
 
 
 func test_music_lint_reports_missing_state_unknown_track_and_stream() -> void:
@@ -191,3 +191,24 @@ func test_music_cut_to_unknown_track_changes_nothing() -> void:
 	player.play("space")
 	player.cut_to("nope")
 	assert_str(player.current).is_equal("space")
+
+
+## The entry track is still fading when the crash comes: it must not play on
+## under the raid music.
+func test_music_crash_cuts_off_the_track_fading_out() -> void:
+	var player: MusicPlayer = _player(_def(1.5))
+	player.play("entry")
+	var entry_player: AudioStreamPlayer = player._player
+	player.play_for_state("raid")
+	CueBus.play(&"insertion_crash", Vector2.ZERO)
+	assert_bool(entry_player.is_queued_for_deletion()).is_true()
+	assert_str(player.current).is_equal("raid")
+
+
+func test_music_crash_after_the_fade_has_finished_still_starts_the_raid() -> void:
+	var player: MusicPlayer = _player(_def(0.05))
+	player.play("entry")
+	player.play_for_state("raid")
+	await get_tree().create_timer(0.2).timeout
+	CueBus.play(&"insertion_crash", Vector2.ZERO)
+	assert_str(player.current).is_equal("raid")

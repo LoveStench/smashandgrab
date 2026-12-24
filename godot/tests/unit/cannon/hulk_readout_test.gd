@@ -130,3 +130,25 @@ func test_best_loot_never_promises_a_rarity_no_item_has() -> void:
 	var hulk: HulkDef = _hulk(["flesh"])
 	hulk.difficulty = DifficultyDef.from_dict({ "top_rarity": "prismatic" })
 	assert_str(HulkReadout.best_loot(hulk)).is_equal("Loot up to EPIC")
+
+
+## Bug 2026-12-24: every hover read all the item files again, a 140 ms hitch.
+func test_readout_uses_the_catalog_loaded_once() -> void:
+	var first: ItemCatalog = Session.catalog()
+	HulkReadout.best_loot(_hulk(["flesh"]))
+	assert_object(Session.catalog()).is_same(first)
+	var start: int = Time.get_ticks_usec()
+	for k: int in 10:
+		HulkReadout.best_loot(_hulk(["flesh"]))
+	assert_int(Time.get_ticks_usec() - start).is_less(100_000)
+
+
+## Bug 2026-12-24: a called hulk's extra line pushed its loot line off.
+func test_readout_called_hulk_still_shows_its_loot() -> void:
+	var hulk: HulkDef = _hulk(["flesh"])
+	hulk.called_by = HulkSummon.MINOR
+	var readout: CannonReadout = auto_free(CannonReadout.new())
+	add_child(readout)
+	var lines: PackedStringArray = HulkReadout.lines(hulk, Session.level_content(), 0)
+	readout.show_hulk(hulk, lines, false)
+	assert_array(Array(readout.row_texts())).contains([HulkReadout.best_loot(hulk)])

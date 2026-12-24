@@ -34,6 +34,7 @@ var clock_override: int = -1
 var hulk: HulkDef
 
 var _content: LevelContent
+var _catalog: ItemCatalog
 var _progression: ProgressionContent
 var _prebuild: LevelPrebuild
 var _offer_def: OfferDef
@@ -63,6 +64,14 @@ func level_content() -> LevelContent:
 	if _content == null:
 		_content = GameData.level_content()
 	return _content
+
+
+## Every item, mod and loot table, loaded once and shared: reading them all
+## takes about 140 ms, a visible hitch. Look only, never change it.
+func catalog() -> ItemCatalog:
+	if _catalog == null:
+		_catalog = GameData.catalog()
+	return _catalog
 
 
 ## Trees, side quests and progression numbers, loaded once.
@@ -123,18 +132,26 @@ func prebuild_level() -> void:
 	if hulk == null:
 		return
 	_prebuild = LevelPrebuild.new()
-	_prebuild.start(level_content(), hulk)
+	_prebuild.start(level_content(), hulk, GameData.hulk_tiles())
 
 
 ## The level for the current hulk: the prebuilt one if it is for this hulk,
 ## otherwise built now.
 func take_level() -> GeneratedLevel:
+	return take_build().take()
+
+
+## The same with its parsed layout and painted floor, finished.
+func take_build() -> LevelPrebuild:
 	var for_hulk: HulkDef = current_hulk()
-	if _prebuild != null and _prebuild.hulk == for_hulk:
-		var built: GeneratedLevel = _prebuild.take()
+	var built: LevelPrebuild = _prebuild
+	if built != null and built.hulk == for_hulk:
 		_prebuild = null
-		return built
-	return LevelGenerator.generate(level_content(), for_hulk)
+	else:
+		built = LevelPrebuild.new()
+		built.start(level_content(), for_hulk, GameData.hulk_tiles())
+	built.take()
+	return built
 
 
 ## Takes hulk `index` of the offer now.

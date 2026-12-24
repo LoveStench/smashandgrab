@@ -40,9 +40,6 @@ const FULL_RATE_MARGIN := 64.0
 const MAX_STAINS := 16384
 const POPULATION_STEP := 50
 const SPAWNS_PER_TICK := 8
-## Tiles for the test level and any biome without its own (Draft 47).
-const DEFAULT_TILE_BIOME := "industrial"
-const TILE_GAP := Vector2i(3, 0)
 ## Every creature this level can hold; type index = position here.
 const CREATURES: Array[String] = [
 	"swarmer",
@@ -236,8 +233,7 @@ var _bit_door_view: BitDoorView
 ## The front-facing tiles and the Flesh growth over them (_paint_floor).
 var hulk_tiles: TileMapLayer
 var hulk_growth: TileMapLayer
-var _tile_ids := PackedStringArray()
-var _tile_blend: BiomeBlend
+var _floor_plan: FloorPlan
 
 @onready var player: RaidPlayer = $Player
 @onready var _floor: TileMapLayer = $Floor
@@ -263,9 +259,8 @@ var _vending_view: VendingView
 
 func _ready() -> void:
 	raid_def = GameData.raid()
-	var rows: PackedStringArray = _level_rows()
+	_load_level()
 	_rng.seed = rng_seed
-	layout = LevelLayout.parse(rows)
 	grid = layout.grid
 	_paint_floor()
 	_build_sims()
@@ -279,7 +274,7 @@ func _ready() -> void:
 	_setup_level_views()
 	_place_quest_items()
 	_setup_feel()
-	_add_tuning_sources()
+	tuning.fill_on_open(_add_tuning_sources)
 	_setup_space()
 	if place_sleepers:
 		_place_sleepers()
@@ -289,20 +284,41 @@ func _ready() -> void:
 		_start_insertion()
 
 
-## The rows to play: a test override, the session hulk's generated level
+## Call before adding to the tree: the raid is built but stands still, with
+## its camera off, under whatever is showing, until reveal().
+func stage() -> void:
+	process_mode = Node.PROCESS_MODE_DISABLED
+	($Player/Camera as Camera2D).enabled = false
+
+
+## Starts a staged raid.
+func reveal() -> void:
+	process_mode = Node.PROCESS_MODE_PAUSABLE
+	player.camera.enabled = true
+	player.camera.make_current()
+	player.camera.reset_smoothing()
+
+
+## The level to play: a test override, the session hulk's generated level
 ## (its seed drives the raid; its difficulty the enemies), or the test
 ## level. A hulk whose level cannot be built falls back to the test level.
-func _level_rows() -> PackedStringArray:
+## A generated level comes laid out and painted (LevelPrebuild).
+func _load_level() -> void:
+	var rows := PackedStringArray(TestLevel.ROWS)
 	if not rows_override.is_empty():
-		return rows_override
-	if generated:
-		var built: GeneratedLevel = Session.take_level()
+		rows = rows_override
+	elif generated:
+		var build: LevelPrebuild = Session.take_build()
+		var built: GeneratedLevel = build.take()
 		if built.problems.is_empty():
 			level = built
 			rng_seed = level.hulk.level_seed
-			return level.rows()
+			layout = build.layout
+			_floor_plan = build.floor_plan
+			return
 		push_error("level for %s failed: %s" % [built.hulk.name, built.problems])
-	return PackedStringArray(TestLevel.ROWS)
+	layout = LevelLayout.parse(rows)
+	_floor_plan = FloorPlan.build(layout.grid, null, GameData.hulk_tiles(), rng_seed)
 
 
 ## Vent grates (over the swarm) and bit doors (over the bulkheads).
@@ -348,7 +364,7 @@ func spawn_enemy(at: Vector2, creature: String = "swarmer", is_awake: bool = tru
 func cycle_weapon() -> String:
 	var held: Armament = player.armament
 	var next: int = (DEV_WEAPONS.find(held.current().id) + 1) % DEV_WEAPONS.size()
-	held.set_weapon(held.active, _dev_weapons[next])
+	held.set_weapon(held.active, _dev_guns()[next])
 	player.refresh_status()
 	CueBus.play(&"weapon_swap", player.position)
 	return DEV_WEAPONS[next]
@@ -718,13 +734,13 @@ func kit_left() -> PackedInt32Array:
 
 
 func _setup_loot() -> void:
-	loot = RaidLoot.new(GameData.catalog(), GameData.loot_rules(), rng_seed)
+	loot = RaidLoot.new(Session.catalog(), GameData.loot_rules(), rng_seed)
 	loot.exclude_owned(Session.stash)
 	loot.exclude_learned(BenchRules.learned_ids(Session.profile))
 	if run_kit == null or run_kit.upgrades == null or not run_kit.upgrades.has("flesh_blueprints"):
 		loot.exclude_flesh(
 			func(gun: String) -> bool:
-				return GameData.weapon(gun).flesh,
+				return loot.catalog.gun(gun).flesh,
 		)
 	if _tracker() != null:
 		loot.allow_wanted(_tracker())
@@ -761,65 +777,22 @@ static func _creature_texture(id: String) -> Texture2D:
 	return load("res://assets/art/raid/%s.png" % id)
 
 
-## Paints the tiles. Gaps keep the placeholder gap tile; every other cell
-## gets its biome's front-facing tile (HulkTilePainter, Draft 47), fading
-## into neighbouring biomes, with the Flesh growth on a layer above. A vent
-## is a wall tile (its grate is drawn over it).
+## Puts the planned floor (FloorPlan) on its layers: gaps keep the
+## placeholder gap tile, every other cell has its biome's front-facing tile
+## (Draft 47) with the Flesh growth on a layer above.
 func _paint_floor() -> void:
-	for y: int in grid.height:
-		for x: int in grid.width:
-			var cell := Vector2i(x, y)
-			if grid.is_gap(cell):
-				_floor.set_cell(cell, 0, TILE_GAP)
-				_gap_cover.set_cell(cell, 0, TILE_GAP)
-	var tiles_def: HulkTilesDef = GameData.hulk_tiles()
-	var ids: PackedStringArray = _tile_biomes()
-	var blend: BiomeBlend = BiomeBlend.build(
-		Vector2i(grid.width, grid.height),
-		_biome_indices(ids),
-		tiles_def.blend_radius,
-		tiles_def.blend_jitter,
-		rng_seed,
-	)
-	_tile_ids = ids
-	_tile_blend = blend
-	var painter := HulkTilePainter.new(tiles_def, ids, blend, rng_seed)
-	var tile_set: TileSet = painter.tile_set()
+	_floor.tile_map_data = _floor_plan.gaps
+	_gap_cover.tile_map_data = _floor_plan.gaps
+	var tile_set: TileSet = _floor_plan.painter.tile_set()
 	hulk_tiles = _tile_layer("HulkTiles", tile_set, _floor.get_index() + 1)
 	hulk_growth = _tile_layer("HulkGrowth", tile_set, hulk_tiles.get_index() + 1)
-	painter.paint(hulk_tiles, hulk_growth, grid)
+	hulk_tiles.tile_map_data = _floor_plan.tiles
+	hulk_growth.tile_map_data = _floor_plan.growth
 
 
 ## The biome id a cell's tiles come from (props take their sheet from it).
 func _biome_of_cell(cell: Vector2i) -> String:
-	if _tile_blend == null or _tile_ids.is_empty():
-		return DEFAULT_TILE_BIOME
-	return _tile_ids[maxi(_tile_blend.biome_at(cell), 0)]
-
-
-## The hulk's biomes that have tiles (the test level is Industrial).
-func _tile_biomes() -> PackedStringArray:
-	var ids := PackedStringArray()
-	if level != null:
-		for id: String in level.hulk.biomes:
-			if ResourceLoader.exists(TileRecolour.output_path(id, "tech_lab_1")):
-				ids.append(id)
-	if ids.is_empty():
-		ids.append(DEFAULT_TILE_BIOME)
-	return ids
-
-
-## Each cell's biome as an index into `ids` (-1 outside the rooms).
-func _biome_indices(ids: PackedStringArray) -> PackedInt32Array:
-	var out := PackedInt32Array()
-	out.resize(grid.width * grid.height)
-	out.fill(-1 if level != null else 0)
-	if level == null:
-		return out
-	for y: int in grid.height:
-		for x: int in grid.width:
-			out[y * grid.width + x] = ids.find(level.biome_at(Vector2i(x, y)))
-	return out
+	return _floor_plan.biome_id_at(cell)
 
 
 func _tile_layer(layer_name: String, tile_set: TileSet, index: int) -> TileMapLayer:
@@ -894,7 +867,7 @@ func _setup_feel() -> void:
 ## A container's debris texture: its sprite, or for a prop its intact
 ## region in the hulk's first biome's colours.
 func _gib_texture(def: ContainerDef) -> Texture2D:
-	var biome: String = _tile_ids[0] if not _tile_ids.is_empty() else DEFAULT_TILE_BIOME
+	var biome: String = _floor_plan.ids[0]
 	var texture: Texture2D = load(def.sprite_for(biome))
 	if def.sprite_region.is_empty():
 		return texture
@@ -915,9 +888,7 @@ func _add_tuning_sources() -> void:
 	for id: String in CREATURES:
 		var def: EnemyDef = swarm.def_of_type(_type_of[id])
 		tuning.add_source(id.capitalize(), "enemies/%s.json" % id, def, EnemyDef.SCHEMA)
-	for id: String in DEV_WEAPONS:
-		_dev_weapons.append(_carried_or_fresh(id))
-	for weapon: WeaponDef in _dev_weapons:
+	for weapon: WeaponDef in _dev_guns():
 		tuning.add_source(
 			weapon.display_name,
 			"weapons/%s.json" % weapon.id,
@@ -931,6 +902,14 @@ func _add_tuning_sources() -> void:
 		player.melee.def,
 		MeleeDef.SCHEMA,
 	)
+
+
+## The guns F3 tunes and F4 cycles, loaded the first time either is used.
+func _dev_guns() -> Array[WeaponDef]:
+	if _dev_weapons.is_empty():
+		for id: String in DEV_WEAPONS:
+			_dev_weapons.append(_carried_or_fresh(id))
+	return _dev_weapons
 
 
 ## A gun's feeding stages and splinters are copies: make them again.

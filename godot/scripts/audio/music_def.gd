@@ -5,7 +5,7 @@ extends RefCounted
 ## a looping stream with an optional intro played once first. A track with
 ## `start_cues` waits in silence until one of those cues plays, then cuts in
 ## at full volume on that frame: the raid music starts the moment the ship
-## smashes into the hull (owner, 2026-12-13).
+## crashes into the level (owner, 2026-12-24).
 
 const SCHEMA := {
 	"fade_seconds": { "type": TYPE_FLOAT, "min": 0.0, "max": 10.0 },

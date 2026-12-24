@@ -386,3 +386,19 @@ func test_session_prebuild_for_another_hulk_is_not_used() -> void:
 	Session.choose(2)
 	assert_str(Session.take_level().hulk.name).is_equal(Session.hulk.name)
 	Session.reset()
+
+
+## The raid gets its layout and floor ready made from the worker.
+func test_session_prebuild_brings_the_layout_and_floor() -> void:
+	Session.reset()
+	Session.offer_seed = 321
+	Session.clock_override = 1_000_000
+	Session.choose(1)
+	Session.prebuild_level()
+	var build: LevelPrebuild = Session.take_build()
+	var rows: PackedStringArray = build.take().rows()
+	var again: LevelLayout = LevelLayout.parse(rows)
+	assert_vector(build.layout.player_start).is_equal(again.player_start)
+	assert_int(build.layout.grid.width).is_equal(rows[0].length())
+	assert_bool(build.floor_plan.tiles.is_empty()).is_false()
+	Session.reset()

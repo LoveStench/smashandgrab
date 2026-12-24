@@ -27,17 +27,21 @@ extends Node
 
 var flow := GameFlow.new()
 var mothership_def: MothershipDef = GameData.mothership()
-## Loaded once (GameData.catalog() reads every item file).
-var catalog: ItemCatalog = GameData.catalog()
+var catalog: ItemCatalog = Session.catalog()
 var player_def: PlayerDef = GameData.player()
 ## Where slotted profiles are saved (tests point it at a scratch folder).
-var store := SaveStore.new(SaveStore.DEFAULT_ROOT, GameData.catalog())
+var store := SaveStore.new(SaveStore.DEFAULT_ROOT, Session.catalog())
 ## The kit of the run in progress (null between runs).
 var run_kit: RunKit
 ## Builds the next raid (tests swap it). The raid is driven by Main.
 var make_raid: Callable = _default_raid
 
+## The launch is drawn over the raid that is being made ready under it.
+const ENTRY_LAYER := 100
+
 var _raid: RaidLevel
+## The next raid, built during the launch's impact and waiting to be shown.
+var _staged_raid: RaidLevel
 var _entry: EntryLevel
 ## Whether the last run came in through the launch, for the run log:
 ## played or none.
@@ -248,8 +252,25 @@ func _new_tracker(kit: RunKit) -> QuestTracker:
 func _show_entry() -> void:
 	_entry = load("res://scenes/entry/entry_level.tscn").instantiate()
 	_entry.hulk = Session.hulk
+	_entry.struck.connect(_stage_raid)
 	_entry.finished.connect(_on_entry_finished)
-	_game_screen.show_content(_menu_host(_entry))
+	var front := CanvasLayer.new()
+	front.layer = ENTRY_LAYER
+	var cover := ColorRect.new()
+	cover.color = Color.BLACK
+	cover.size = Vector2(GameScreen.SOURCE_SIZE)
+	front.add_child(cover)
+	front.add_child(_entry)
+	_game_screen.show_content(_menu_host(front))
+
+
+## Builds the raid under the launch while the impact's frozen frame shows, so
+## the cut to it is instant.
+func _stage_raid() -> void:
+	_insert_next = true
+	_staged_raid = _new_raid()
+	_staged_raid.stage()
+	_game_screen.stage_content(_staged_raid)
 
 
 ## The launch is over: the raid opens on the crash at the dock.
@@ -261,20 +282,32 @@ func _on_entry_finished() -> void:
 
 ## `source`: -1 as built, 0 the test level, 1 generated (F8).
 func _show_raid(source: int = -1) -> void:
-	_raid = make_raid.call()
-	_raid.run_kit = run_kit
-	_raid.mothership_def = mothership_def
-	_raid.insertion = _insert_next and source < 0
+	if _staged_raid != null:
+		_raid = _staged_raid
+		_staged_raid = null
+		_game_screen.show_content(_raid)
+		_raid.reveal()
+	else:
+		_raid = _new_raid(source)
+		_game_screen.show_content(_raid)
 	_insert_next = false
-	if source >= 0:
-		_raid.generated = source == 1
-	_raid.driven = true
-	_raid.finished.connect(_on_raid_finished)
-	_raid.switch_requested.connect(_on_switch_requested)
-	_game_screen.show_content(_raid)
 	if not _raid.insertion:
 		# No crash to wait for (entry off, or a debug switch): start now.
 		music.cut_to("raid")
+
+
+## The next raid with this run's kit, not in the tree yet.
+func _new_raid(source: int = -1) -> RaidLevel:
+	var fresh: RaidLevel = make_raid.call()
+	fresh.run_kit = run_kit
+	fresh.mothership_def = mothership_def
+	fresh.insertion = _insert_next and source < 0
+	if source >= 0:
+		fresh.generated = source == 1
+	fresh.driven = true
+	fresh.finished.connect(_on_raid_finished)
+	fresh.switch_requested.connect(_on_switch_requested)
+	return fresh
 
 
 func _default_raid() -> RaidLevel:

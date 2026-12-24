@@ -48,3 +48,17 @@ func test_game_screen_show_content_replaces_previous_content() -> void:
 	screen.show_content(Node2D.new())
 	await get_tree().process_frame
 	assert_int(viewport.get_child_count()).is_equal(1)
+
+
+func test_game_screen_staged_content_sits_under_and_is_kept_when_shown() -> void:
+	var screen: GameScreen = _make_screen(Vector2i(1920, 1080))
+	var viewport: SubViewport = screen.get_node("GameViewport")
+	var old := Node2D.new()
+	var next := Node2D.new()
+	screen.show_content(old)
+	screen.stage_content(next)
+	assert_int(next.get_index()).is_less(old.get_index())
+	screen.show_content(next)
+	await get_tree().process_frame
+	assert_bool(is_instance_valid(old)).is_false()
+	assert_int(viewport.get_child_count()).is_equal(1)

@@ -7,6 +7,9 @@ extends Node2D
 ## not possible and the launch costs nothing. Emits `finished` once.
 
 signal finished
+## The hull is hit and its frozen frame is on screen: whatever takes a moment
+## to build (the raid) goes here, where a held frame reads as the hit-stop.
+signal struck
 
 const SCREEN := Vector2(960, 540)
 ## Each cut lands zoomed in and snaps back (owner, Draft 36).
@@ -20,6 +23,8 @@ var sequence: EntrySequence
 var seed_value: int = 1
 
 var _sent: bool = false
+## Frames drawn since the impact; -1 before it and once `struck` is out.
+var _impact_frames: int = -1
 var _backdrop: EntryBackdrop
 var _overlay: EntryOverlay
 var _shake_rng := RandomNumberGenerator.new()
@@ -71,6 +76,17 @@ func _process(delta: float) -> void:
 	var zoom: float = punch_zoom()
 	scale = Vector2.ONE * (1.0 + zoom)
 	position = _shake() - SCREEN / 2.0 * zoom
+	_announce_strike()
+
+
+## Emits `struck` one frame after the impact, so its frozen frame shows.
+func _announce_strike() -> void:
+	if _impact_frames < 0 or _sent:
+		return
+	_impact_frames += 1
+	if _impact_frames > 1:
+		_impact_frames = -1
+		struck.emit()
 
 
 func _on_phase() -> void:
@@ -81,6 +97,7 @@ func _on_phase() -> void:
 		EntrySequence.Phase.RUSH:
 			CueBus.play(&"entry_overdrive", centre)
 		EntrySequence.Phase.IMPACT:
+			_impact_frames = 0
 			_overlay.burst()
 			CueBus.play(&"hull_impact", centre)
 		EntrySequence.Phase.DONE:
