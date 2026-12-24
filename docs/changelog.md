@@ -2,7 +2,7 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
-## Stage 11: rituals (2026-12-24; `stage/11-rituals`, Draft 59; not merged, not yet playtested)
+## Stage 11: rituals (2026-12-24; `stage/11-rituals`, Draft 59; merged 2026-12-24, not yet signed off)
 - The altar (AltarScreen, AltarView, OddsBar) opens from RITUAL on LAUNCH. RitualDef reads `data/rituals.json`; RitualRules does the odds, payment and results; AltarState holds what lies on the altar. HulkSummon is one called hulk, saved until its clock runs out.
 - HulkOffer rolls small hulks from the ritual level's odds and the event hulk from its two hardest. The paid reroll and the low-and-high guarantee are gone; both clocks are 2 hours.
 - Monster parts: 15 parts in three kinds and five rarities, plus the black heart. PartDrops decides drops, capped by difficulty, with a rising chance after extractions without one.
@@ -11,6 +11,7 @@ Milestone history. Design changes are in the DESIGN.md changelog.
 - The save is version 5: start a new game. The run log gained `ritual_level` and `parts`. F9 has a RITUALS profile, a level step and 3 OF EACH PART.
 - Twelve placeholder cues: `part_drop`, `altar_open`, `altar_place`, `altar_charge`, `altar_release`, `ritual_minor`, `ritual_major`, `ritual_deepen`, `nest_answered`, `follower_arrive`, `follower_mark`, `follower_blink`. `offer_reroll` is gone.
 - Playtest fixes (2026-12-24, after the check below): hovering a hulk no longer reads every item file (140 ms), the raid is built on a worker thread and under the impact's frozen frame, so play starts under a second after the hit (about 3.6 s before), the raid music starts on the crash into the level, and a called hulk's readout shows its loot line again. Checked again after them: lint, unit (1,940), e2e (341, headless), screenshots (39, every image looked at) and perf (16) pass; no new export.
+- Biome fade fixed (2026-12-24; a Stage 7b bug): tile_blend.gdshader multiplied the tile's colour in twice, so fading tiles were darker than either biome and the border was a hard edge. `tile_blend_test` reads the pixels back; it was added after the full run.
 - Checked 2026-12-24: lint, unit (1,927), e2e (340, headless), screenshots (39, every image looked at) and perf (16) pass, and `build/windows/Game.exe` is exported and starts.
 
 ## Stage 10: loadout and mods (2026-12-22; `stage/10-loadout-mods`, Draft 58; merged 2026-12-22, not yet playtested or signed off)

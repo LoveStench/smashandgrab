@@ -1,6 +1,6 @@
 # This is what you need to do next
 
-**Stage 11, rituals, is built on `stage/11-rituals` (2026-12-24) and waits for your playtest.** It is not merged. Rollback point: `main`. Stage 10 is still waiting for its sign-off too. The balance pass comes after you have played this.
+**Stage 11, rituals, is built and merged to `main` (2026-12-24), and waits for your playtest.** It gets the tag `stage-11` when you sign off. Rollback point: `main` before the merge, commit `5870f13`. Stage 10 is still waiting for its sign-off too. The balance pass comes after you have played this.
 
 ## Stage 11: what to look at as you play
 

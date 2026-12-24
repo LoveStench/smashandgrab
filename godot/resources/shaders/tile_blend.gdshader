@@ -5,8 +5,16 @@ shader_type canvas_item;
 uniform sampler2D other_atlas : filter_nearest;
 uniform float amount = 0.0;
 
+// COLOR in fragment() already holds the tile's own colour, so the layer's
+// tint is taken before that.
+varying vec4 tint;
+
+void vertex() {
+	tint = COLOR;
+}
+
 void fragment() {
 	vec4 base = texture(TEXTURE, UV);
 	vec4 other = texture(other_atlas, UV);
-	COLOR = vec4(mix(base.rgb, other.rgb, amount), base.a) * vec4(COLOR.rgb, 1.0);
+	COLOR = vec4(mix(base.rgb, other.rgb, amount), base.a) * tint;
 }
