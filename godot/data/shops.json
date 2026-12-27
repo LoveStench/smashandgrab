@@ -1,0 +1,91 @@
+{
+	"window_seconds": 1800,
+	"part_rates": {
+		"common": 5,
+		"uncommon": 5,
+		"rare": 10,
+		"epic": 15
+	},
+	"item_rates": {
+		"common": 8,
+		"uncommon": 8,
+		"rare": 12,
+		"epic": 18
+	},
+	"sell_rate": 1.0,
+	"epic_chance": 0.1,
+	"repeat_delay": 0.4,
+	"repeat_interval": 0.15,
+	"shops": [
+		{
+			"npc": "chief_engineer_lee",
+			"basics": [
+				"scrap_plating",
+				"servo_motor",
+				"catalyst_ampoule"
+			],
+			"sells": [
+				"gear"
+			],
+			"parts": [
+				"gyro_core",
+				"volatile_isotope",
+				"reliquary_shard",
+				"star_pearl"
+			]
+		},
+		{
+			"npc": "mabel_brasswell",
+			"basics": [
+				"scrap_plating",
+				"servo_motor",
+				"reagent_vial"
+			],
+			"sells": [
+				"metal_gun",
+				"metal_mod"
+			],
+			"parts": [
+				"gold_filament",
+				"volatile_isotope",
+				"reliquary_shard",
+				"star_pearl"
+			]
+		},
+		{
+			"npc": "the_good_doctor",
+			"basics": [
+				"tissue_sample",
+				"glandular_sac",
+				"catalyst_ampoule"
+			],
+			"sells": [
+				"implant"
+			],
+			"parts": [
+				"neural_cluster",
+				"star_pearl"
+			]
+		},
+		{
+			"npc": "mother_umbra",
+			"basics": [
+				"tissue_sample",
+				"glandular_sac",
+				"reagent_vial"
+			],
+			"sells": [
+				"flesh_gun",
+				"flesh_mod"
+			],
+			"parts": [
+				"neural_cluster",
+				"reliquary_shard"
+			],
+			"locked": {
+				"flesh_gun": "flesh_blueprints"
+			},
+			"quests_to_open": 1
+		}
+	]
+}

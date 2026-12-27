@@ -577,6 +577,30 @@
 		"max_voices": 1,
 		"min_interval": 0.2
 	},
+	"shop_buy": {
+		"stream": "res://assets/audio/raid/shop_buy.wav",
+		"volume_db": -6,
+		"max_voices": 2,
+		"min_interval": 0.06
+	},
+	"shop_sell": {
+		"stream": "res://assets/audio/raid/shop_sell.wav",
+		"volume_db": -5,
+		"max_voices": 1,
+		"min_interval": 0.15
+	},
+	"shop_refuse": {
+		"stream": "res://assets/audio/raid/shop_refuse.wav",
+		"volume_db": -8,
+		"max_voices": 1,
+		"min_interval": 0.15
+	},
+	"shop_restock": {
+		"stream": "res://assets/audio/raid/shop_restock.wav",
+		"volume_db": -6,
+		"max_voices": 1,
+		"min_interval": 1.0
+	},
 	"quest_progress": {
 		"stream": "res://assets/audio/raid/quest_progress.wav",
 		"volume_db": -5,

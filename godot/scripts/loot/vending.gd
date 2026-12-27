@@ -15,8 +15,7 @@ var _defs: Array[VendingDef] = []
 var _kind := PackedInt32Array()
 var _origin: Array[Vector2i] = []
 var _index_of_cell: Dictionary[Vector2i, int] = { }
-var _held: float = -1.0
-var _next_buy: float = 0.0
+var _repeat := HoldRepeat.new()
 
 
 ## `cell_ids`: machine id per cell, as LevelLayout reads them (one cell per
@@ -68,18 +67,7 @@ func in_reach(at: Vector2, reach: float) -> int:
 ## Steps the hold-to-repeat timer. True when a purchase should happen this
 ## tick: on the press, then after `delay` and every `interval` while held.
 func want_buy(held: bool, delta: float, delay: float, interval: float) -> bool:
-	if not held:
-		_held = -1.0
-		return false
-	if _held < 0.0:
-		_held = 0.0
-		_next_buy = delay
-		return true
-	_held += delta
-	if _held + 0.0001 < _next_buy:
-		return false
-	_next_buy += interval
-	return true
+	return _repeat.step(held, delta, delay, interval)
 
 
 func _place(

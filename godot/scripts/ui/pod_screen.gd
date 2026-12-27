@@ -322,7 +322,7 @@ func _describe(found: PodSlot, index: int) -> String:
 	]
 	# Gear's effects take the third line, so its worth goes up here.
 	if def.kind == "gear" or def.kind == "mod":
-		head += "  ·  recycles for %d" % def.recycle_bits
+		head += "  ·  recycles for %d, sells for %d" % [sort.value_of(found), def.recycle_bits]
 	if index >= 0 and sort.state_at(index) != PodRules.SlotState.OK:
 		head += "  " + _state_text(sort.state_at(index))
 	head += "\n" + ItemText.flavour_line(def) + _effects(found)
@@ -330,9 +330,9 @@ func _describe(found: PodSlot, index: int) -> String:
 		return head + "\nStory item: hand it in at the mothership. It always goes home."
 	if def.kind == "gear" or def.kind == "mod":
 		return head
-	return head + "\nRecycles for %d each (%d for this slot)" % [
-		def.recycle_bits,
+	return head + "\nRecycles for %d here. A shop at home pays %d." % [
 		sort.value_of(found),
+		def.recycle_bits * found.count,
 	]
 
 

@@ -39,6 +39,7 @@ var _progression: ProgressionContent
 var _prebuild: LevelPrebuild
 var _offer_def: OfferDef
 var _rituals: RitualDef
+var _shops: ShopDef
 var _offer_key: Array = []
 
 
@@ -96,6 +97,12 @@ func rituals() -> RitualDef:
 	if _rituals == null:
 		_rituals = GameData.rituals()
 	return _rituals
+
+
+func shops() -> ShopDef:
+	if _shops == null:
+		_shops = GameData.shops()
+	return _shops
 
 
 func now() -> int:

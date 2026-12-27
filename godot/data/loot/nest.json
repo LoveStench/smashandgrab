@@ -1,8 +1,8 @@
 {
 	"id": "nest",
 	"bits_chance": 1.0,
-	"bits_min": 15,
-	"bits_max": 30,
+	"bits_min": 11,
+	"bits_max": 21,
 	"rolls": 5,
 	"roll_chance": 1.0,
 	"guaranteed": "uncommon",

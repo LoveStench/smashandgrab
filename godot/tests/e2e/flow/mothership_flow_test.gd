@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## The mothership through Main (Stage 5 steps 5-6, Draft 32): the four tabs
 ## and their keys, the LOADOUT tab (kit switch, quartermaster, gun chooser),
-## the STASH tab (recycler, story items, claims), the COMMS tab (hand-in) and
+## the STASH tab, selling in a SHOP (story items, claims), the COMMS tab (hand-in) and
 ## the LAUNCH tab (Stage 7a: ENTER SHIP into the cannon, REROLL, the
 ## clocks; the cannon's hold to fire and Esc). Also the game flow it sits in: a
 ## death goes home to the mothership, an extraction through the pod screen.
@@ -518,59 +518,72 @@ func test_mothership_tabs_show_no_numbers() -> void:
 # --- STASH ---
 
 
-func test_mothership_stash_recycle_pays_and_autosaves() -> void:
-	var screen: MothershipScreen = await _start(_profile(10, false, ["smg", "scrap_plating"]))
+func test_mothership_stash_has_no_recycler() -> void:
+	var screen: MothershipScreen = await _start(_profile(10, false, ["smg"]))
 	await _press("mothership_tab_2")
-	var tab: StashTab = screen.stash_tab()
-	var smg: int = Session.profile.stash.slots[0].uid
-	tab.sort.send(smg)
 	await _press("pod_recycle")
-	assert_bool(tab.is_modal_open()).is_true()
-	await _press("pod_recycle")
+	assert_bool(screen.is_modal_open()).is_false()
+	assert_int(Session.profile.stash.used()).is_equal(1)
+	assert_int(Session.profile.bit_pool.bits).is_equal(10)
+
+# --- selling in an NPC's SHOP (Draft 60; the recycler was on STASH before) ---
+
+
+## Lee's shop, on the SELL side.
+func _sell_side(screen: MothershipScreen) -> ShopPanel:
+	screen.show_tab(MothershipScreen.Tab.COMMS)
+	screen.comms_tab().show_npc("chief_engineer_lee")
+	screen.comms_tab().show_sub(CommsTab.Sub.SHOP)
+	screen.comms_tab().shop.show_side(true)
+	return screen.comms_tab().shop
+
+
+func test_mothership_shop_sell_pays_full_value_and_autosaves() -> void:
+	var screen: MothershipScreen = await _start(_profile(10, false, ["smg", "scrap_plating"]))
+	var shop: ShopPanel = _sell_side(screen)
+	shop.grid().slot_clicked.emit(Session.profile.stash.slots[0].uid, false)
+	(shop.find_child("Sell", true, false) as Button).pressed.emit()
 	var paid: int = GameData.catalog().item("smg").recycle_bits
 	assert_int(Session.profile.bit_pool.bits).is_equal(10 + paid)
 	assert_int(Session.profile.stash.used()).is_equal(1)
-	assert_array(_cues).contains([&"pod_recycle"])
+	assert_array(_cues).contains([&"shop_sell"])
 	assert_int(_disk().bit_pool.bits).is_equal(10 + paid)
 	assert_int(_disk().stash.used()).is_equal(1)
 
 
-func test_mothership_stash_cancel_recycles_nothing() -> void:
+func test_mothership_shop_clear_sells_nothing() -> void:
 	var screen: MothershipScreen = await _start(_profile(10, false, ["smg"]))
-	await _press("mothership_tab_2")
-	var tab: StashTab = screen.stash_tab()
-	tab.sort.send(Session.profile.stash.slots[0].uid)
-	tab.ask_recycle()
-	await _press("ui_cancel")
-	assert_bool(tab.is_modal_open()).is_false()
+	var shop: ShopPanel = _sell_side(screen)
+	shop.grid().slot_clicked.emit(Session.profile.stash.slots[0].uid, false)
+	shop.clear_pick()
+	assert_bool((shop.find_child("Sell", true, false) as Button).disabled).is_true()
+	shop.sell_picked()
 	assert_int(Session.profile.stash.used()).is_equal(1)
-	assert_int(_main.flow.state).is_equal(GameFlow.State.MOTHERSHIP)
+	assert_int(Session.profile.bit_pool.bits).is_equal(10)
 
 
-func test_mothership_stash_story_item_refused_while_quest_open() -> void:
+func test_mothership_shop_story_item_refused_while_quest_open() -> void:
 	var screen: MothershipScreen = await _start(_profile(0, false, ["flight_recorder"]))
-	await _press("mothership_tab_2")
-	var tab: StashTab = screen.stash_tab()
-	tab.sort.toggle(Session.profile.stash.slots[0].uid)
-	tab.move_selected(PodSort.POD)
-	assert_array(tab.sort.in_place(PodSort.RECYCLER)).is_empty()
-	assert_str(tab.message_text()).contains("COMMS")
-	assert_array(_cues).contains([&"kit_deny"])
+	var shop: ShopPanel = _sell_side(screen)
+	shop.grid().slot_clicked.emit(Session.profile.stash.slots[0].uid, false)
+	shop.sell_picked()
+	assert_int(Session.profile.stash.count_of("flight_recorder")).is_equal(1)
+	assert_str(screen.comms_tab().news_text()).contains("Story items")
+	assert_array(_cues).contains([&"shop_refuse"])
 
 
-func test_mothership_stash_spare_story_item_recycles_after_the_quest() -> void:
+func test_mothership_shop_takes_a_spare_story_item_after_the_quest() -> void:
 	var profile: Profile = _profile(0, false, ["flight_recorder"])
 	profile.quests[QUEST_ID] = "done"
 	var screen: MothershipScreen = await _start(profile)
-	var tab: StashTab = screen.stash_tab()
-	tab.sort.send(Session.profile.stash.slots[0].uid)
-	tab.ask_recycle()
-	tab.confirm_yes()
+	var shop: ShopPanel = _sell_side(screen)
+	shop.grid().slot_clicked.emit(Session.profile.stash.slots[0].uid, false)
+	shop.sell_picked()
 	assert_int(Session.profile.stash.used()).is_equal(0)
 	assert_int(Session.profile.bit_pool.bits).is_equal(0)
 
 
-func test_mothership_stash_recycle_lets_claims_in() -> void:
+func test_mothership_shop_sale_lets_claims_in() -> void:
 	var ids: Array[String] = ["smg"]
 	while ids.size() < 60:
 		ids.append("scrap_plating")
@@ -578,14 +591,12 @@ func test_mothership_stash_recycle_lets_claims_in() -> void:
 	profile.claims.append(PodSlot.make(profile.take_uid(), "rifle", 1))
 	var screen: MothershipScreen = await _start(profile)
 	assert_int(Session.profile.claims.size()).is_equal(1)
-	var tab: StashTab = screen.stash_tab()
-	tab.sort.send(Session.profile.stash.slots[0].uid)
-	tab.ask_recycle()
-	tab.confirm_yes()
+	var shop: ShopPanel = _sell_side(screen)
+	shop.grid().slot_clicked.emit(Session.profile.stash.slots[0].uid, false)
+	shop.sell_picked()
 	assert_array(Session.profile.claims).is_empty()
 	assert_int(Session.profile.stash.count_of("rifle")).is_equal(1)
 	assert_array(_disk().claims).is_empty()
-	screen.show_tab(MothershipScreen.Tab.COMMS)
 	assert_str(screen.comms_tab().news_text()).contains("RIFLE")
 
 
@@ -749,7 +760,7 @@ func test_mothership_stash_hover_shows_a_parts_flavour_then_its_value() -> void:
 	tab.grid().cell_hovered.emit(0)
 	var lines: PackedStringArray = tab.info_text().split("\n")
 	assert_str(lines[1]).contains(GameData.catalog().item("scrap_plating").flavour)
-	assert_str(lines[2]).starts_with("Recycles for")
+	assert_str(lines[2]).starts_with("Sells for")
 
 
 func test_mothership_loadout_gun_title_names_only_the_gun() -> void:

@@ -96,6 +96,12 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _on_button(event: InputEventMouseButton) -> void:
+	# With every row in view the wheel is for whatever scrolls around the grid.
+	if (
+		_row_count() <= rows
+		and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]
+	):
+		return
 	if event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 		first_row = mini(first_row + 1, maxi(_row_count() - rows, 0))
 		queue_redraw()

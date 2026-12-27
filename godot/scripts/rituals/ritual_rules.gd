@@ -152,7 +152,8 @@ static func minor(
 
 ## Goes up a level for good: three new small hulks at the new odds, one of
 ## them the guaranteed one. A Deepening also gives its item and teaches its
-## blueprint. False, and no change, if the payment is wrong or short.
+## blueprint. The shops get new stock (ShopRules.advance sees it is gone).
+## False, and no change, if the payment is wrong or short.
 static func major(
 	profile: Profile,
 	def: RitualDef,
@@ -171,6 +172,8 @@ static func major(
 	var rng: RandomNumberGenerator = _begin(profile)
 	profile.ritual_level = next
 	profile.part_misses = 0
+	# The shops stock up again at once (Draft 60).
+	profile.shop_lots.clear()
 	var sure: int = rng.randi_range(0, HulkSet.COUNT - 1)
 	for k: int in HulkSet.COUNT:
 		var id: String = def.guarantee_at(next) if k == sure else roll(def.odds_at(next), rng)

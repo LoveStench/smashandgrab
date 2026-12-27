@@ -15,6 +15,6 @@
 			"move_speed_up"
 		]
 	],
-	"loot_per_room": 45,
+	"loot_per_room": 35,
 	"loot_spread": 0.3
 }

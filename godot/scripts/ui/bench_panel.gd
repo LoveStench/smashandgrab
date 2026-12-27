@@ -34,13 +34,13 @@ func show_bench(owner_screen: MothershipScreen) -> void:
 	var craftable: Array[ItemDef] = _shown(BenchRules.craftable(screen.profile, screen.catalog))
 	_add_filters()
 	if craftable.is_empty():
-		var why: String = "Nothing learned yet" if filter == "ALL" else "Nothing here"
+		var why: String = "No recipes yet" if filter == "ALL" else "Nothing here"
 		ScreenParts.label(self, why, MothershipScreen.FAINT)
 	for item: ItemDef in craftable:
 		var line: HBoxContainer = _row(item.id, item.recipe)
 		var make: Button = ScreenParts.button(line, "CRAFT", craft.bind(item.id))
 		make.custom_minimum_size = Vector2(80, 28)
-		make.disabled = not BenchRules.can_craft(screen.profile, item)
+		make.disabled = not BenchRules.can_craft(screen.profile, item, screen.catalog)
 
 
 func set_filter(to: String) -> void:
@@ -70,7 +70,7 @@ func _shown(all: Array[ItemDef]) -> Array[ItemDef]:
 				"GEAR":
 					return item.kind == "gear"
 				"READY":
-					return BenchRules.can_craft(screen.profile, item)
+					return BenchRules.can_craft(screen.profile, item, screen.catalog)
 			return true,
 	)
 	found.sort_custom(
@@ -102,22 +102,14 @@ func craft(item_id: String) -> void:
 
 func _row(item_id: String, recipe: Dictionary = { }) -> HBoxContainer:
 	var line: HBoxContainer = ScreenParts.row(self)
-	_add_picture(line, screen.catalog.item(item_id))
+	add_picture(line, screen.catalog.item(item_id), screen.catalog)
 	var words := VBoxContainer.new()
 	words.add_theme_constant_override("separation", 0)
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(words)
 	ScreenParts.label(words, screen.item_name(item_id), screen.rarity_color(item_id), 13)
-	var item: ItemDef = screen.catalog.item(item_id)
-	if item.kind == "gear":
-		var effect: String = GearRules.stat_text(item.stat, item.amount) + "  ·  %d random buffs" % screen \
-				.catalog \
-				.gear \
-				.buff_count
-		ScreenParts.label(words, effect, MothershipScreen.MUTE)
-	var mod: ModDef = screen.catalog.mod(item_id)
-	if mod != null:
-		var does: String = "%s  ·  %s" % [mod.text, ModText.where(mod, screen.catalog)]
+	var does: String = effect_text(screen.catalog.item(item_id), screen.catalog)
+	if not does.is_empty():
 		ScreenParts.label(words, does, MothershipScreen.MUTE, 11, true)
 	if not recipe.is_empty():
 		var cost := HFlowContainer.new()
@@ -128,13 +120,29 @@ func _row(item_id: String, recipe: Dictionary = { }) -> HBoxContainer:
 	return line
 
 
+## What a piece of gear or a mod does; "" for anything else.
+static func effect_text(item: ItemDef, catalog: ItemCatalog) -> String:
+	if item.kind == "gear":
+		return "%s  ·  %d random buffs" % [
+			GearRules.stat_text(item.stat, item.amount),
+			catalog.gear.buff_count,
+		]
+	var mod: ModDef = catalog.mod(item.id)
+	return "%s  ·  %s" % [mod.text, ModText.where(mod, catalog)] if mod != null else ""
+
+
 ## What the item (or what its blueprint makes) looks like.
-func _add_picture(line: HBoxContainer, item: ItemDef) -> void:
-	var made: ItemDef = screen.catalog.item(item.unlocks) if item.kind == "blueprint" else item
+static func add_picture(
+	line: Container,
+	item: ItemDef,
+	catalog: ItemCatalog,
+	width: float = GunLooks.SIZE.x,
+) -> void:
+	var made: ItemDef = catalog.item(item.unlocks) if item.kind == "blueprint" else item
 	var picture := TextureRect.new()
 	picture.texture = GunLooks.picture(made)
 	picture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	picture.custom_minimum_size = Vector2(GunLooks.SIZE.x, 32)
+	picture.custom_minimum_size = Vector2(width, 32)
 	line.add_child(picture)

@@ -69,6 +69,10 @@ var summons: Array[HulkSummon] = [null, null, null]
 var part_misses: int = 0
 ## NPC id -> the ritual level their radiant quest was accepted at.
 var radiant_level: Dictionary[String, int] = { }
+## The shops' stock (ShopRules, Draft 60): the latest window seen, and NPC id ->
+## the item id in each changing lot ("" once sold).
+var shop_window: int = 0
+var shop_lots: Dictionary[String, Array] = { }
 var saved_at: String = ""
 
 

@@ -238,3 +238,13 @@ func test_ritual_items_are_in_no_loot_table() -> void:
 			var item: ItemDef = _catalog.item(entry)
 			if item != null:
 				assert_bool(item.ritual_only or item.kind == "monster_part").is_false()
+
+
+## Draft 60: a Major gives the shops new stock at once, a Minor does not.
+func test_major_clears_the_shop_stock_and_a_minor_keeps_it() -> void:
+	var profile: Profile = _profile({ "rust_knuckle": 3, "rust_finger": 4 })
+	profile.shop_lots = { "mabel_brasswell": ["rifle", "", "rpg"] }
+	assert_bool(_minor(profile, { "rust_finger": 4 })).is_true()
+	assert_dict(profile.shop_lots).is_not_empty()
+	_major(profile, { "rust_knuckle": 3 })
+	assert_dict(profile.shop_lots).is_empty()

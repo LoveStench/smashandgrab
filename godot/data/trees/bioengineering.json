@@ -31,7 +31,7 @@
 			"id": "bio_magnet_1",
 			"tier": 2,
 			"name": "Magnet +12 px",
-			"bits": 150,
+			"bits": 300,
 			"parts": {
 				"glandular_sac": 4,
 				"reagent_vial": 4
@@ -43,7 +43,7 @@
 			"id": "bio_oxygen_1",
 			"tier": 2,
 			"name": "Oxygen +15 s",
-			"bits": 200,
+			"bits": 350,
 			"parts": {
 				"glandular_sac": 5,
 				"catalyst_ampoule": 2
@@ -55,7 +55,7 @@
 			"id": "bio_health_2",
 			"tier": 3,
 			"name": "Max health +10",
-			"bits": 250,
+			"bits": 600,
 			"parts": {
 				"neural_cluster": 3,
 				"glandular_sac": 4
@@ -67,7 +67,7 @@
 			"id": "bio_flesh_guns",
 			"tier": 3,
 			"name": "Flesh gun blueprints can be found",
-			"bits": 300,
+			"bits": 700,
 			"parts": {
 				"tissue_sample": 8,
 				"neural_cluster": 2
@@ -79,7 +79,7 @@
 			"id": "bio_stim_heal",
 			"tier": 3,
 			"name": "Stims heal +20%",
-			"bits": 250,
+			"bits": 600,
 			"parts": {
 				"neural_cluster": 3,
 				"catalyst_ampoule": 3
@@ -91,7 +91,7 @@
 			"id": "bio_implant_3",
 			"tier": 3,
 			"name": "Third implant socket",
-			"bits": 400,
+			"bits": 900,
 			"parts": {
 				"glandular_sac": 5,
 				"neural_cluster": 3
@@ -103,7 +103,7 @@
 			"id": "bio_dash_2",
 			"tier": 3,
 			"name": "Dash cooldown 0.55 to 0.5 s",
-			"bits": 300,
+			"bits": 700,
 			"parts": {
 				"neural_cluster": 4,
 				"volatile_isotope": 2
@@ -115,7 +115,7 @@
 			"id": "bio_oxygen_2",
 			"tier": 4,
 			"name": "Oxygen +15 s",
-			"bits": 350,
+			"bits": 1000,
 			"parts": {
 				"neural_cluster": 4,
 				"gold_filament": 2
@@ -127,7 +127,7 @@
 			"id": "bio_magnet_2",
 			"tier": 4,
 			"name": "Magnet +12 px",
-			"bits": 350,
+			"bits": 1000,
 			"parts": {
 				"neural_cluster": 3,
 				"glandular_sac": 3,
@@ -140,7 +140,7 @@
 			"id": "bio_health_3",
 			"tier": 4,
 			"name": "Max health +5",
-			"bits": 400,
+			"bits": 1200,
 			"parts": {
 				"neural_cluster": 5,
 				"reliquary_shard": 1
@@ -152,7 +152,7 @@
 			"id": "bio_stim_cap",
 			"tier": 5,
 			"name": "Stim cap +1",
-			"bits": 500,
+			"bits": 2500,
 			"parts": {
 				"star_pearl": 1,
 				"neural_cluster": 4
@@ -164,7 +164,7 @@
 			"id": "bio_dash_3",
 			"tier": 5,
 			"name": "Dash cooldown 0.5 to 0.45 s",
-			"bits": 500,
+			"bits": 2500,
 			"parts": {
 				"reliquary_shard": 1,
 				"neural_cluster": 4,
@@ -177,7 +177,7 @@
 			"id": "bio_second_dash",
 			"tier": 5,
 			"name": "Second dash charge",
-			"bits": 800,
+			"bits": 5000,
 			"parts": {
 				"star_pearl": 2,
 				"reliquary_shard": 2,
@@ -190,7 +190,7 @@
 			"id": "bio_implant_4",
 			"tier": 5,
 			"name": "Fourth implant socket",
-			"bits": 1000,
+			"bits": 6000,
 			"parts": {
 				"star_pearl": 2,
 				"reliquary_shard": 2,

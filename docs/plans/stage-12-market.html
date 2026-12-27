@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage 12 design round: NPC shops</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f1ec,#141519);--panel:light-dark(#fff,#1c1e24);--ink:light-dark(#17181c,#ebe7de);--mute:light-dark(#585a62,#a29e95);--line:light-dark(#d8d6ce,#30333c);--rec:light-dark(#08775d,#35d6a9);--ask:light-dark(#b3124f,#ff6b9a)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:60px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Saira Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:8px}h3{font-size:23px;margin:26px 0 8px}
+p{margin:0 0 10px;max-width:72ch}li{margin-bottom:7px;max-width:72ch}
+.band{padding:clamp(26px,3.5vw,46px) max(4vw,16px);border-top:1px solid var(--line)}.wrap{max-width:1100px;margin:0 auto}
+.hero{background:#101116;color:#ebe7de;border:0}.hero p{color:#cfcac0;margin-top:12px;font-size:18px}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:8px max(4vw,16px);display:flex;gap:4px 18px;flex-wrap:wrap;font-size:15px}
+.nav a{color:var(--ink);text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}.nav a:hover{border-color:var(--rec)}
+@media(max-width:800px){.nav{position:static}}
+button{font:600 14px "IBM Plex Sans",system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer;min-height:36px}
+button:hover{border-color:var(--rec)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--rec);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.small{font-size:14px;color:var(--mute)}
+.scroll{overflow-x:auto}svg{display:block}
+.flow{max-width:none}.flow text{font:14px "IBM Plex Sans",system-ui,sans-serif;fill:var(--ink)}.flow .s{font-size:12.5px;fill:var(--mute)}.flow .h{font-weight:600}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin-top:14px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 18px}.box h3{margin-top:0}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--mute)}
+
+fieldset{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:0 0 14px}legend{font-weight:600;padding:0 4px}
+fieldset label{display:block;padding:6px 0;cursor:pointer}input[type=radio]{accent-color:var(--rec);width:17px;height:17px;vertical-align:-3px;margin-right:8px}
+textarea{width:100%;min-height:84px;font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px}
+.bars{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:10px 14px;align-items:center;margin:16px 0;font-size:15px}
+.bars i{display:block;height:26px;border-radius:3px;background:var(--rec)}.bars i.a{background:var(--ask)}.bars small{color:var(--mute)}
+@media(max-width:600px){.bars{grid-template-columns:minmax(0,1fr);gap:4px}}
+/* market mockup: always dark, like the game */
+#mk{background:#0b0c10;color:#e8e4da;border:1px solid #30333c;border-radius:8px;padding:18px;margin-top:14px}
+#mk h3{margin:0 0 8px;font-size:20px;letter-spacing:.03em}#mk .dim{color:#a29e95;font-size:14px}
+#mk button,#mk select{background:#12151d;border:2px solid #3a3f4b;color:#e8e4da;border-radius:0;font:600 14px "IBM Plex Sans",system-ui,sans-serif;padding:6px 10px;min-height:36px}
+#mk button:hover:not(:disabled){border-color:#ffb04a}#mk button[aria-pressed=true]{border-color:#ffb04a;background:#2b2010}
+#mk .bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:12px}
+#mk .title{font:700 26px/1 "Saira Condensed","Arial Narrow",sans-serif}#mk .bits{font:700 22px/1 "Saira Condensed","Arial Narrow",sans-serif;color:#e8e2c8}
+#mk .cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px}
+@media(max-width:820px){#mk .cols{grid-template-columns:minmax(0,1fr)}}
+#mk .lots{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.lot{border:2px solid #30333c;background:#12151d;padding:10px;display:flex;flex-direction:column;gap:6px;line-height:1.3}
+.lot.list{border-color:#ffb04a}.lot.sold{opacity:.4}.lot .top{display:flex;gap:8px;align-items:center}.lot .top b{display:block}.lot .act{display:flex;gap:6px;margin-top:auto}.lot .act button:first-child{flex:1}
+.lot svg{flex:none}.lot .tag{font-size:12.5px;color:#ffb04a;min-height:1.3em}
+.swap{border:2px solid #30333c;background:#12151d;padding:10px;margin-bottom:10px;line-height:1.35}.swap.sold{opacity:.4}.swap button{margin-top:8px;width:100%}
+#say{border-left:4px solid #ffb04a;padding:8px 12px;background:#12151d;margin:12px 0;min-height:2.7em;max-width:none}
+.need{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin:8px 0 14px}
+#mk .tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}#mk .tabs small{color:#b98aff}
+#mk .lots{margin-bottom:16px}#mk .cols{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}
+@media(max-width:820px){#mk .cols{grid-template-columns:minmax(0,1fr)}}
+.sell{display:grid;gap:6px}.sell button{display:flex;justify-content:space-between;gap:10px;text-align:left;width:100%}
+</style>
+</head>
+<body>
+<header class="hero band"><div class="wrap">
+<h1>Four NPC shops sell the parts for a dependable kit</h1>
+<p>This page replaces the single market stall. It uses your decisions from 27 December.</p>
+<p>Try the shops, then answer the four questions at the end. Nothing is built.</p>
+</div></header>
+<nav class="nav"><a href="#agreed">Agreed</a><a href="#try">Try the shops</a><a href="#basics">Basic parts</a><a href="#stock">Changing stock</a><a href="#prices">Prices</a><a href="#breaks">What changes</a><a href="#ask">Questions</a><a href="#build">Build</a></nav>
+<main>
+<p style="margin:0;padding:10px 16px;background:#123a30;color:#d6fff2;text-align:center"><b>Approved 2026-12-27 and built (Draft 60).</b> The prices on this page are the first ones; the balance pass changed them: see docs/balance.md.</p>
+<section class="band" id="agreed"><div class="wrap"><h2>How it works</h2>
+<div class="scroll"><svg class="flow" viewBox="0 0 900 250" width="900" role="img" aria-label="On the pod screen, items that do not fit go to the recycler for few bits. Items that fit go home, and any NPC buys them for full value. Bits buy basic parts, which the bench makes into a kit. Bits also buy rare and epic stock.">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#ar)"><path d="M150 105H196"/><path d="M80 135V186"/><path d="M340 105H386"/><path d="M150 215H455V136"/><path d="M530 90H556V50H586"/><path d="M530 120H556V165H586"/><path d="M730 50H766"/></g>
+<g fill="var(--panel)" stroke="var(--line)" stroke-width="1.5"><rect x="10" y="78" width="140" height="56" rx="6"/><rect x="390" y="78" width="140" height="56" rx="6"/><rect x="770" y="22" width="120" height="56" rx="6"/></g>
+<g fill="var(--panel)" stroke="var(--rec)" stroke-width="2.5"><rect x="10" y="190" width="140" height="50" rx="6"/><rect x="200" y="78" width="140" height="56" rx="6"/><rect x="590" y="22" width="140" height="56" rx="6"/><rect x="590" y="137" width="140" height="56" rx="6"/></g>
+<g text-anchor="middle"><text class="h" x="80" y="111">Pod screen</text><text class="h" x="80" y="212">Recycler</text><text class="s" x="80" y="230">pays badly</text><text class="h" x="270" y="102">Sell to any NPC</text><text class="s" x="270" y="120">full value</text><text class="h" x="460" y="111">Bits</text><text class="h" x="660" y="46">Basic parts</text><text class="s" x="660" y="64">always there</text><text class="h" x="660" y="161">Rare and epic</text><text class="s" x="660" y="179">every 30 minutes</text><text class="h" x="830" y="46">Bench</text><text class="s" x="830" y="64">your kit</text></g>
+</svg></div>
+<p class="small">Green boxes are new or changed.</p>
+<h3>What you decided</h3>
+<ul>
+<li>Lee, Mabel, the Doctor and Umbra each have a shop. Gideon does not.</li>
+<li>You mostly buy parts, then craft. Complete items appear only in the changing slots.</li>
+<li>Every shop buys everything for the same price.</li>
+<li>The recycler is only on the pod screen, and it pays badly.</li>
+<li>One shop has a random epic. The others get an extra rare.</li>
+<li>Shops change every 30 minutes and hulks every 2 hours, in real time. You cannot reserve an item.</li>
+<li>The bench opens with these recipes: SMG, nailgun, and common and uncommon helmet, armour, gauntlets and boots.</li>
+</ul>
+</div></section>
+
+<section class="band" id="try"><div class="wrap"><h2>Try the shops</h2>
+<p>Buy, sell, and press NEXT STOCK to move 30 minutes forward. The violet dot shows who has the epic.</p>
+<div id="mk">
+<div class="bar"><span class="title" id="who"></span><span class="bits" id="bits"></span><button id="go">NEXT STOCK</button></div>
+<div class="tabs" id="tabs"></div>
+<div class="cols"><div><h3>BASIC PARTS</h3><div class="lots" id="basic"></div><h3>THIS HALF HOUR</h3><div class="lots" id="lots"></div></div><div><h3>SELL</h3><div class="sell" id="sell"></div></div></div>
+<p id="say" role="status"></p>
+<div class="dim" id="kit"></div>
+</div>
+</div></section>
+
+<section class="band" id="basics"><div class="wrap"><h2>Three basic slots, not two</h2>
+<p>The game has only six basic parts, so four slots would make Lee and Mabel sell the same things. With three slots, each shop has a clear job.</p>
+<div class="scroll"><table><thead><tr><th>Shop</th><th>Basic parts</th><th>What you can craft from this shop alone</th></tr></thead><tbody>
+<tr><td><b>Lee</b></td><td>Scrap plating, servo motor, catalyst ampoule</td><td>All 4 uncommon gear pieces, and the nailgun</td></tr>
+<tr><td><b>Mabel</b></td><td>Scrap plating, servo motor, reagent vial</td><td>11 of her 16 common and uncommon guns and mods</td></tr>
+<tr><td><b>The Doctor</b></td><td>Tissue sample, glandular sac, catalyst ampoule</td><td>All 6 uncommon implants</td></tr>
+<tr><td><b>Umbra</b></td><td>Tissue sample, glandular sac, reagent vial</td><td>All 5 common and uncommon flesh guns and flesh mods</td></tr>
+</tbody></table></div>
+<ul style="margin-top:16px">
+<li><b>Basic parts never sell out.</b> You buy them one at a time, and you hold the button to buy more.</li>
+<li><b>You still need the blueprint</b> for everything that is not a default recipe.</li>
+<li><b>Umbra and the Doctor stay different.</b> The Doctor has implants. Umbra has flesh guns and flesh mods, but never ritual parts.</li>
+</ul>
+</div></section>
+
+<section class="band" id="stock"><div class="wrap"><h2>The changing slots</h2>
+<div class="scroll"><table><thead><tr><th>Slot</th><th>Contents</th></tr></thead><tbody>
+<tr><td><b>Slot 4</b></td><td>A complete item: 90% rare, 10% epic</td></tr>
+<tr><td><b>Slot 5</b></td><td>A part or a complete item: 90% rare, 10% epic</td></tr>
+<tr><td><b>Slot 6</b></td><td>The epic in one shop. A rare in the other three</td></tr>
+</tbody></table></div>
+<ul style="margin-top:16px">
+<li><b>You see about two epics each half hour</b> in all four shops: one is certain, and the 10% chances add 0.8 on average.</li>
+<li><b>The stock follows the NPC.</b> Lee has gear, Mabel has guns and mods, the Doctor has implants, and Umbra has flesh.</li>
+<li><b>Flesh guns wait for the Doctor's upgrade.</b> Before you buy it, Umbra's changing slots show parts and flesh mods only.</li>
+<li><b>Never for sale:</b> monster parts, black hearts, prismatic items, story items, and rare or epic blueprints.</li>
+</ul>
+</div></section>
+
+<section class="band" id="prices"><div class="wrap"><h2>Prices</h2>
+<div class="scroll"><table><thead><tr><th>What</th><th>Rule</th><th>Bits</th></tr></thead><tbody>
+<tr><td><b>Common part</b></td><td>5x its value</td><td>10 each</td></tr>
+<tr><td><b>Uncommon part</b></td><td>5x</td><td>30 each</td></tr>
+<tr><td><b>Rare part</b></td><td>5x</td><td>100, or 150 for gold filament</td></tr>
+<tr><td><b>Epic part</b></td><td>5x</td><td>300 for a reliquary shard, 450 for a star pearl</td></tr>
+<tr><td><b>Complete rare</b></td><td>8x</td><td>280 for gear and mods, 320 for guns</td></tr>
+<tr><td><b>Complete epic</b></td><td>8x</td><td>640 for gear and mods, 720 for guns</td></tr>
+<tr><td><b>You sell</b></td><td>1x, to any NPC</td><td>Rare gun 40, epic gun 90</td></tr>
+<tr><td><b>Pod recycler</b></td><td>0.25x (proposed)</td><td>Rare gun 10, epic gun 23</td></tr>
+</tbody></table></div>
+<h3>The step up from the freebie kit costs 470 bits</h3>
+<p>A nailgun and four uncommon gear pieces need 17 scrap plating, 9 servo motors and 1 catalyst ampoule. Lee sells all of them. Your run log shows 400 to 1,800 loot value for each extraction, so this is about one raid. The log is older than the drop changes in Draft 56.</p>
+</div></section>
+
+<section class="band" id="breaks"><div class="wrap"><h2>What changes, and the risks</h2>
+<ul>
+<li><b>Pod slots have more value.</b> An item that you carry home pays four times more than one that you recycle. The Spacers' pod upgrades become stronger.</li>
+<li><b>Early raids pay less.</b> A 12-slot pod is small, and the items that do not fit now pay 0.25x. If new players feel poor, I would increase the recycler rate first.</li>
+<li><b>The STASH tab loses its recycler.</b> You go to an NPC to get stash space.</li>
+<li><b>Ten blueprints stop dropping,</b> because you know them from the start. The other 90 stay as raid finds.</li>
+<li><b>You will miss epics.</b> Without a reserve, an epic that you cannot pay for is gone in 30 minutes. This gives a reason for one more raid, but it can also annoy. A reserve is easy to add later.</li>
+<li><b>Waiting is possible.</b> A player can stand on the mothership until the stock changes. I would accept this, because the bits still come only from raids.</li>
+<li><b>The save format changes,</b> so you will need a new game.</li>
+</ul>
+</div></section>
+
+<section class="band" id="ask"><div class="wrap"><h2>Four questions</h2><div id="qs"></div>
+<label for="notes"><b>Other comments</b></label><textarea id="notes"></textarea>
+<div class="row"><button id="copy">Copy my answers</button><span id="copied" role="status"></span></div><textarea id="out" hidden readonly aria-label="Your answers"></textarea></div></section>
+
+<section class="band" id="build"><div class="wrap"><h2>Build order</h2>
+<ol>
+<li><b>Design doc.</b> Your answers become Draft 60 in <code>docs/DESIGN.md</code>.</li>
+<li><b>Rules and data.</b> Stock, prices and selling, as small scripts without scenes. All numbers go in <code>godot/data/shops.json</code>, with lint checks.</li>
+<li><b>Save.</b> The stock comes from a seed and the clock, so a reload shows the same items. The save remembers what you bought.</li>
+<li><b>The SHOP page</b> on each NPC's COMMS card, next to TALK, QUESTS and UPGRADES.</li>
+<li><b>Recycler and bench changes.</b> The new rate, no recycler in the STASH tab, and the default recipes.</li>
+<li><b>Lines, sounds and tests.</b> Shop lines for four NPCs, sounds for buy, sell, refuse and new stock, and a check on many seeds that no banned item is for sale.</li>
+</ol>
+<p><b>Not in this stage:</b> reserved items, a shop for Gideon, haggling and reputation.</p>
+</div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s),R=n=>Math.floor(Math.random()*n),any=a=>a[R(a.length)];
+const RC={common:'#c9c9c4',uncommon:'#5ee05e',rare:'#7d8aff',epic:'#b98aff'};
+const P={scrap:['Scrap plating','common',2],tissue:['Tissue sample','common',2],reagent:['Reagent vial','common',2],servo:['Servo motor','uncommon',6],sac:['Glandular sac','uncommon',6],ampoule:['Catalyst ampoule','uncommon',6],gyro:['Gyro core','rare',20],neural:['Neural cluster','rare',20],isotope:['Volatile isotope','rare',20],gold:['Gold filament','rare',30],shard:['Reliquary shard','epic',60],pearl:['Star pearl','epic',90]};
+const G=(v,...n)=>n.map(x=>({name:x,v}));
+const SH=[
+{n:'Lee',t:'CHIEF ENGINEER LEE',b:['scrap','servo','ampoule'],rp:['gyro','isotope'],ep:['shard','pearl'],ri:G(35,'Rare helmet','Rare armour','Rare gauntlets','Rare boots'),ei:G(80,'Epic helmet','Epic armour','Epic gauntlets','Epic boots'),s:"Stripped it myself. It'll hold."},
+{n:'Mabel',t:'MABEL BRASSWELL',b:['scrap','servo','reagent'],rp:['gold','isotope'],ep:['shard','pearl'],ri:[...G(40,'Arc gun','Shotgun','Rifle','Harpoon cannon'),...G(35,'Scorcher','Fifth round')],ei:[...G(90,'RPG','Rail lance','Minigun'),...G(80,'Splitter')],s:"Touch it if you're buying it."},
+{n:'The Doctor',t:'THE GOOD DOCTOR',b:['tissue','sac','ampoule'],rp:['neural'],ep:['pearl'],ri:G(35,'Rare adrenal gland','Rare clot weave','Rare spare heart','Rare lure organ'),ei:G(80,'Epic adrenal gland','Epic spare heart','Epic static nerve'),s:'So fresh. It was thinking only this morning.'},
+{n:'Umbra',t:'MOTHER UMBRA',b:['tissue','sac','reagent'],rp:['neural'],ep:['shard'],ri:[...G(40,'Spine thrower','Brood sac'),...G(35,'Leech cord','Rotting bite')],ei:[...G(90,'Heartstring','Optic nerve'),...G(80,'Second stomach')],s:'It wants to go with you, dear.'}];
+let bits=600,cur=0,epic=0,stock=[],say='',own={scrap:6,tissue:9,reagent:4,servo:2,sac:3},junk=[{name:'Tar gun',r:'common',v:15},{name:'Hand cannon',r:'uncommon',v:25},{name:'Shotgun',r:'rare',v:40},{name:'Common helmet',r:'common',v:10}];
+const part=(k)=>({k,name:P[k][0],r:P[k][1],p:P[k][2]*5}),whole=(o,r)=>({name:o.name,r,v:o.v,p:o.v*8,w:true});
+function roll(){epic=R(4);stock=SH.map((s,i)=>{const out=[],put=f=>{let l,n=0;do l=f();while(out.some(o=>o.name===l.name)&&n++<40);out.push(l)};
+ const item=e=>whole(any(e?s.ei:s.ri),e?'epic':'rare'),mix=e=>Math.random()<.5?part(any(e?s.ep:s.rp)):item(e);
+ put(()=>item(Math.random()<.1));put(()=>mix(Math.random()<.1));put(()=>mix(i===epic));out[2].star=i===epic;return out})}
+const gem=r=>`<svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2L30 16L16 30L2 16Z" fill="#0b0c10" stroke="${RC[r]}" stroke-width="3"/><path d="M16 9L23 16L16 23L9 16Z" fill="${RC[r]}"/></svg>`;
+const card=(l,a,tag)=>`<div class="lot ${l.star?'list':''} ${l.sold?'sold':''}"><div class="top">${gem(l.r)}<b style="color:${RC[l.r]}">${l.name}</b></div><span class="tag">${l.sold?'SOLD':tag}</span><div class="act"><button ${a} ${l.sold||l.p>bits?'disabled':''}>${l.p} bits</button></div></div>`;
+const gain=l=>{if(l.k)own[l.k]=(own[l.k]||0)+1;else junk.push({name:l.name,r:l.r,v:l.v})};
+function draw(){const s=SH[cur];
+ $('#who').textContent=s.t;$('#bits').textContent=bits.toLocaleString('en-GB')+' BITS';$('#say').textContent=say||s.s;
+ $('#tabs').innerHTML=SH.map((x,i)=>`<button data-t="${i}" aria-pressed="${i===cur}">${x.n}${i===epic?' <small>\u25cf epic</small>':''}</button>`).join('');
+ $('#basic').innerHTML=s.b.map(k=>card(part(k),`data-b="${k}"`,'You have '+(own[k]||0))).join('');
+ $('#lots').innerHTML=stock[cur].map((l,i)=>card(l,`data-l="${i}"`,l.star?'THE EPIC':l.w?'Complete item':'Part')).join('');
+ $('#sell').innerHTML=junk.map((j,i)=>`<button data-j="${i}"><span style="color:${RC[j.r]}">${j.name}</span><span>+${j.v}</span></button>`).join('')+Object.keys(own).filter(k=>own[k]).map(k=>`<button data-k="${k}"><span style="color:${RC[P[k][1]]}">${P[k][0]} x${own[k]}</span><span>+${P[k][2]} each</span></button>`).join('');
+ const n={scrap:17,servo:9,ampoule:1};$('#kit').textContent='Nailgun and uncommon gear: '+Object.entries(n).map(([k,v])=>`${P[k][0].toLowerCase()} ${Math.min(own[k]||0,v)}/${v}`).join(', ')+'.';
+ const on=(q,f)=>document.querySelectorAll(q).forEach(b=>b.onclick=()=>{f(b.dataset);draw()});
+ on('[data-t]',d=>{cur=+d.t;say=''});on('[data-b]',d=>{const l=part(d.b);bits-=l.p;gain(l)});
+ on('[data-l]',d=>{const l=stock[cur][d.l];bits-=l.p;l.sold=true;gain(l)});
+ on('[data-j]',d=>{bits+=junk.splice(d.j,1)[0].v});on('[data-k]',d=>{own[d.k]--;bits+=P[d.k][2]});}
+$('#go').onclick=()=>{roll();say='New stock in all four shops. '+SH[epic].n+' has the epic.';draw()};
+roll();draw();
+const QS=[
+['How much does the pod recycler pay?',['A quarter of the value (my pick)','Half','A tenth']],
+['Does a Major ritual give new shop stock at once?',['Yes, but a Minor does not (my pick)','Both do','Neither does. Only the clock changes shops']],
+['When do the shops open?',['Lee, Mabel and the Doctor from the start. Umbra after their first quest, when the altar opens (my pick)','All four from the start','Each one after that NPC\'s first quest']],
+['When do I build it?',['After your playtest of Stages 10 and 11 (my pick, because the prices need real income)','Now, on its own branch. Prices change later in the balance pass']]];
+const KEY='stage-12-shops-v1';let S={q:{},n:''};try{S=JSON.parse(localStorage.getItem(KEY))||S}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+QS.forEach(([q,o],i)=>{const f=document.createElement('fieldset'),lg=document.createElement('legend');lg.textContent=(i+1)+'. '+q;f.append(lg);o.forEach((t,j)=>{const l=document.createElement('label'),r=document.createElement('input');r.type='radio';r.name='q'+i;r.checked=S.q[i]===j;r.onchange=()=>{S.q[i]=j;save()};l.append(r,t);f.append(l)});$('#qs').append(f)});
+$('#notes').value=S.n;$('#notes').oninput=e=>{S.n=e.target.value;save()};
+$('#copy').onclick=async()=>{const t='Stage 12 shops answers\n'+QS.map(([q,o],i)=>`${i+1}. ${q} ${S.q[i]==null?'(no answer)':o[S.q[i]].replace(/ \(my pick.*\)/,'')}`).join('\n')+(S.n?'\nNotes: '+S.n:'');try{await navigator.clipboard.writeText(t);$('#copied').textContent='Copied. Paste it back to me.'}catch(e){const o=$('#out');o.hidden=false;o.value=t;o.select();$('#copied').textContent='Press Ctrl+C to copy the text below.'}};
+</script>
+</body>
+</html>

@@ -11,6 +11,7 @@ extends RefCounted
 const CRAFTING_SCHEMA := {
 	"min_components": { "type": TYPE_INT, "min": 1.0, "max": 16.0 },
 	"max_components": { "type": TYPE_INT, "min": 1.0, "max": 16.0 },
+	"known_blueprints": { "type": TYPE_ARRAY, "optional": true },
 }
 
 var items: Dictionary[String, ItemDef] = { }
@@ -21,6 +22,8 @@ var mods: Dictionary[String, ModDef] = { }
 var gear := GearRules.new()
 var min_components: int = 2
 var max_components: int = 4
+## Blueprints everyone knows from the start (Draft 60), so they never drop.
+var known := PackedStringArray()
 ## Guns the freebie kit hands out (mothership.json), which need not drop.
 var issued := PackedStringArray()
 var _root: String = ""
@@ -51,6 +54,7 @@ static func load_from(root: String, errors: PackedStringArray) -> ItemCatalog:
 		var crafting: Dictionary = GameData.read_json(crafting_path, errors)
 		catalog.min_components = int(crafting.get("min_components", 2))
 		catalog.max_components = int(crafting.get("max_components", 4))
+		catalog.known = PackedStringArray(crafting.get("known_blueprints", []))
 	var mothership_path: String = root.path_join("mothership.json")
 	if FileAccess.file_exists(mothership_path):
 		var kit: Dictionary = GameData.read_json(mothership_path, errors)
@@ -131,6 +135,9 @@ func check() -> PackedStringArray:
 				)
 		elif def.kind == "component" and not dropped.has(def.id):
 			problems.append("%s: component is in no loot table" % where)
+	for id: String in known:
+		if item(id) == null or item(id).kind != "blueprint":
+			problems.append("crafting.json: known blueprint '%s' is not one" % id)
 	for mod_id: String in mods:
 		if item(mod_id) == null or item(mod_id).kind != "mod":
 			problems.append("mods/%s.json: no mod item of that id" % mod_id)

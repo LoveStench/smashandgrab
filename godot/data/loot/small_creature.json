@@ -1,6 +1,6 @@
 {
 	"id": "small_creature",
-	"bits_chance": 0.4,
+	"bits_chance": 0.28,
 	"bits_min": 1,
 	"bits_max": 2,
 	"rolls": 1,

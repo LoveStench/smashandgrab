@@ -190,7 +190,7 @@ func _result(minor: bool, reward: String) -> String:
 		out += " It left you the %s, and showed you how to make another." % (
 			screen.catalog.item(reward).name
 		)
-	return out
+	return out + " The shops have new stock."
 
 
 func small_hulks() -> Array[HulkDef]:

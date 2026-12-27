@@ -5,7 +5,7 @@
 	"kind": "gear",
 	"rarity": "epic",
 	"stack": 1,
-	"recycle_bits": 80,
+	"recycle_bits": 120,
 	"uses": [
 		"equip",
 		"recycle"
@@ -14,7 +14,7 @@
 	"gear_slot": "armour",
 	"gear_type": "armour",
 	"stat": "armour",
-	"amount": 0.14,
+	"amount": 0.12,
 	"blueprint": "armour_epic_blueprint",
 	"recipe": {
 		"scrap_plating": 5,

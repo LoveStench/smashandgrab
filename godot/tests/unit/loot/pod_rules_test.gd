@@ -103,7 +103,7 @@ func test_pod_def_loads_first_pass_numbers() -> void:
 	var def: PodDef = GameData.pod()
 	assert_int(def.pod_capacity).is_equal(12)
 	assert_int(def.stash_capacity).is_equal(60)
-	assert_float(def.recycle_rate).is_equal(1.0)
+	assert_float(def.recycle_rate).is_equal(0.25)
 
 
 func test_quest_item_without_quest_use_fails_the_lint() -> void:

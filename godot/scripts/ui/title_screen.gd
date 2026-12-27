@@ -165,9 +165,11 @@ func dialog_pick(button: int) -> void:
 
 
 func _new_game(index: int, force: bool) -> void:
-	var seed_value: int = new_game_seed if new_game_seed != 0 else int(
-		Time.get_unix_time_from_system()
-	) % 1000000 + 1
+	var seed_value: int = (
+		new_game_seed
+		if new_game_seed != 0
+		else int(Time.get_unix_time_from_system()) % 1000000 + 1
+	)
 	var quests: PackedStringArray = SlotActions.starting_quests(content) if content != null else PackedStringArray()
 	var profile: Profile = SlotActions.new_game(store, index + 1, quests, seed_value, force)
 	if profile == null:

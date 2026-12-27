@@ -5,7 +5,7 @@ extends Control
 ## runs) and four tabs, LOADOUT, STASH, COMMS and LAUNCH, each its own scene.
 ## Keys (Draft 32, D1): 1-4 switch tabs, Esc goes to the title (everything is
 ## already saved). Opening it settles the claim queue (D6). Every change a tab
-## makes to the profile (equip, recycle, hand-in, claims) emits
+## makes to the profile (equip, buy, sell, hand-in, claims) emits
 ## profile_changed, and Main autosaves (S1). The supply cart is not part of
 ## the profile and resets every time the screen opens (D4). Placeholder UI.
 ## Stage 7a: LAUNCH's ENTER SHIP pushes in and opens the cannon over the
@@ -54,6 +54,7 @@ var pod_def: PodDef
 var offer_def := OfferDef.new()
 var cannon_def := CannonDef.new()
 var ritual_def := RitualDef.new()
+var shop_def := ShopDef.new()
 ## Trees and side quests (Stage 8). The defs above are the data's; the owned
 ## upgrades change them here, and again after each purchase.
 var progression := ProgressionContent.new()
@@ -111,8 +112,14 @@ func _ready() -> void:
 		pane.call("setup", self)
 	if not moved.is_empty():
 		comms_tab().note_claims(moved)
+	if _stock_shops() or not moved.is_empty():
 		profile_changed.emit()
 	show_tab(Tab.LOADOUT, false)
+
+
+## New shop stock if its time has come (Draft 60). True if so.
+func _stock_shops() -> bool:
+	return ShopRules.advance(profile, shop_def, catalog, progression, now())
 
 
 func _apply_upgrades() -> void:
@@ -159,6 +166,8 @@ func show_tab(index: int, cue: bool = true) -> void:
 
 ## Redraws the top bar, the COMMS dot and the open tab.
 func refresh() -> void:
+	if _stock_shops():
+		profile_changed.emit()
 	loadout.set_pool(profile.bit_pool.bits)
 	_slot.text = "SLOT %d" % profile.slot
 	_bits.text = "BIT POOL %s" % group(profile.bit_pool.bits)
@@ -177,12 +186,13 @@ func refresh() -> void:
 func changed(stash_moved: bool = false) -> void:
 	if stash_moved:
 		stash_tab().rebuild()
+	_stock_shops()
 	profile_changed.emit()
 	_apply_upgrades()
 	refresh()
 
 
-## After a recycle freed stash room: claims move in (D6).
+## After a sale freed stash room: claims move in (D6).
 func settle_claims() -> void:
 	var moved: Array[PodSlot] = ClaimRules.settle(profile)
 	if not moved.is_empty():

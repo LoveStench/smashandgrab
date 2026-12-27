@@ -1,4 +1,16 @@
 {
 	"min_components": 2,
-	"max_components": 4
+	"max_components": 4,
+	"known_blueprints": [
+		"smg_blueprint",
+		"nailgun_blueprint",
+		"helmet_common_blueprint",
+		"helmet_uncommon_blueprint",
+		"armour_common_blueprint",
+		"armour_uncommon_blueprint",
+		"gauntlets_common_blueprint",
+		"gauntlets_uncommon_blueprint",
+		"boots_common_blueprint",
+		"boots_uncommon_blueprint"
+	]
 }

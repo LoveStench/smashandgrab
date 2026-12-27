@@ -44,6 +44,16 @@ func has_all(wanted: Dictionary) -> bool:
 	return true
 
 
+## Puts one more on a stack that has room (`stack` is the most it holds), so it
+## takes no new slot. False, and no change, if there is none.
+func top_up(item_id: String, stack: int) -> bool:
+	for slot: PodSlot in slots:
+		if slot.item_id == item_id and slot.count < stack:
+			slot.count += 1
+			return true
+	return false
+
+
 ## Takes `amount` of an item out, smallest stacks first (so slots free up), and
 ## guns with no mods on them before ones with.
 ## False, and no change, if there is not enough.
