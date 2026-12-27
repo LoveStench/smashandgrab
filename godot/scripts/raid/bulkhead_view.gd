@@ -7,7 +7,6 @@ extends Node2D
 ## bulkhead the player can reach shows an F prompt.
 
 const HP_BACK := Color(0, 0, 0, 0.6)
-const PROMPT_FONT_SIZE := 10
 
 ## Seconds an open or shut animation takes (looks only; the state changes at once).
 @export var anim_seconds: float = 0.2
@@ -101,7 +100,10 @@ func _draw_hp(i: int) -> void:
 
 ## Drawn above the bulkhead (above its HP bar when closed).
 func _draw_prompt(bounds: Rect2) -> void:
-	var font: Font = ThemeDB.fallback_font
-	var spot := Vector2(bounds.get_center().x - 4, bounds.position.y - 14)
-	draw_rect(Rect2(spot + Vector2(-3, -10), Vector2(14, 14)), HP_BACK)
-	draw_string(font, spot, "F", HORIZONTAL_ALIGNMENT_LEFT, -1, PROMPT_FONT_SIZE, Color.WHITE)
+	WorldTag.draw(
+		self,
+		Vector2(bounds.get_center().x, bounds.position.y - 10),
+		"",
+		UiStyle.PAPER,
+		"F",
+	)

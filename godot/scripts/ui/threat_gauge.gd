@@ -148,23 +148,31 @@ func _draw_fill() -> void:
 
 ## A line where each rank starts, its letter beside it.
 func _draw_bands() -> void:
-	var font: Font = get_theme_default_font()
+	var font: Font = get_theme_font(&"font", &"Label")
 	for k: int in range(1, band_starts.size()):
 		var y: float = roundf(size.y - 2.0 - (size.y - 4.0) * band_starts[k])
 		var colour: Color = RaidPalette.RANKS[k]
 		draw_rect(Rect2(0, y, size.x, 1), colour)
-		var at := Vector2(-19, y + 4)
+		var at := Vector2(-20, y + 5)
 		draw_string_outline(
 			font,
 			at,
 			ThreatMeter.RANKS[k],
 			HORIZONTAL_ALIGNMENT_LEFT,
 			-1,
-			11,
-			3,
+			UiStyle.SMALL,
+			4,
 			Color.BLACK,
 		)
-		draw_string(font, at, ThreatMeter.RANKS[k], HORIZONTAL_ALIGNMENT_LEFT, -1, 11, colour)
+		draw_string(
+			font,
+			at,
+			ThreatMeter.RANKS[k],
+			HORIZONTAL_ALIGNMENT_LEFT,
+			-1,
+			UiStyle.SMALL,
+			colour,
+		)
 
 
 func _draw_bulbs() -> void:

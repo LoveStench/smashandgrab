@@ -1,13 +1,9 @@
 class_name CannonReadout
 extends PanelContainer
 ## The readout of the hulk under the cannon's reticle (DESIGN §2, Draft 43):
-## its name (with the quest marker), biomes, size, difficulty in its colour,
-## and best loot. Placeholder UI, top right of the cannon view.
+## a paper ticket with its name (and a QUEST mark), biomes, size, difficulty
+## on a block of its colour, and best loot. Top right of the cannon view.
 
-const INK := Color("ebe7de")
-const MUTE := Color("cfcac0")
-const FAINT := Color("6f6c66")
-const SCAN := Color("35d6a9")
 const SCANS := 4
 ## Biomes, size, difficulty, who called it (rituals only), best loot.
 const ROWS := 5
@@ -20,19 +16,16 @@ var _scans: Array[Label] = []
 
 func _ready() -> void:
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 2)
+	box.add_theme_constant_override("separation", 1)
 	add_child(box)
-	var head := HBoxContainer.new()
-	box.add_child(head)
-	_title = _label(head, 20, INK)
-	_quest = _label(head, 16, Rarity.QUEST_COLOR)
-	_quest.text = "▲ QUEST"
+	var head: HBoxContainer = ScreenParts.row(box)
+	_title = ScreenParts.styled(head, "", &"PaperTitleM")
+	_quest = ScreenParts.chip(head, "QUEST", UiStyle.QUEST)
 	for k: int in ROWS:
-		_rows.append(_label(box, 13, MUTE))
+		_rows.append(ScreenParts.styled(box, "", &"PaperText"))
 	for k: int in SCANS:
-		var line: Label = _label(box, 12, SCAN)
-		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		line.custom_minimum_size = Vector2(272, 0)
+		var line: Label = ScreenParts.styled(box, "", &"PaperText", true)
+		line.custom_minimum_size = Vector2(264, 0)
 		_scans.append(line)
 
 
@@ -47,13 +40,14 @@ func show_hulk(
 		_scans[k].visible = k < scans.size()
 		_scans[k].text = scans[k] if k < scans.size() else ""
 		var locked: bool = _scans[k].text.ends_with(HulkReadout.LOCKED)
-		_scans[k].add_theme_color_override("font_color", FAINT if locked else SCAN)
+		_scans[k].theme_type_variation = &"PaperMuteText" if locked else &"PaperText"
 	_title.text = hulk.name.to_upper()
 	_quest.visible = has_quest
 	for k: int in _rows.size():
 		_rows[k].text = lines[k] if k < lines.size() else ""
 		_rows[k].visible = k < lines.size()
-	_rows[2].add_theme_color_override("font_color", Color(hulk.difficulty.color))
+	ScreenParts.paint_chip(_rows[2], Color(hulk.difficulty.color))
+	_rows[2].size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	show()
 
 
@@ -78,11 +72,3 @@ func scan_texts() -> PackedStringArray:
 		if line.visible:
 			out.append(line.text)
 	return out
-
-
-func _label(parent: Node, font_size: int, colour: Color) -> Label:
-	var label := Label.new()
-	label.add_theme_font_size_override("font_size", font_size)
-	label.add_theme_color_override("font_color", colour)
-	parent.add_child(label)
-	return label

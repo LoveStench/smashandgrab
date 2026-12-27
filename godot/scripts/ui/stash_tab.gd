@@ -1,41 +1,29 @@
 class_name StashTab
 extends Control
 ## The STASH tab (Stage 5 step 6; DESIGN §9): everything you own in one grid,
-## best first, with the kind filters and what the hovered item is, does and
-## sells for. Nothing leaves from here since Draft 60: any NPC's SHOP on COMMS
+## best first, with the kind filters and a ticket for the hovered item. Nothing leaves from here since Draft 60: any NPC's SHOP on COMMS
 ## buys it at full value (the recycler is only on the pod screen).
 
-const FILTERS := {
-	"All": "",
-	"Components": "component",
-	"Weapons": "weapon",
-	"Gear": "gear",
-	"Mods": "mod",
-	"Implants": "implant",
-	"Blueprints": "blueprint",
-	"Quest": "quest_story",
-	"Ritual": "monster_part",
-}
+const HELP := "Point at an item to see what it is and what it sells for."
 
 var screen: MothershipScreen
 var sort: PodSort
 var _filter: String = ""
+var _info_text: String = ""
 
 @onready var _head: Label = $Left/Head
-@onready var _filters: Container = $Left/Filters
+@onready var _filters: KindFilter = $Left/Filters
 @onready var _grid: PodGridView = $Left/Grid
-@onready var _info: RichTextLabel = $Info
+@onready var _more: Label = $More
+@onready var _info: ItemTicket = $Info
 
 
 func setup(owner_screen: MothershipScreen) -> void:
 	screen = owner_screen
 	_grid.catalog = screen.catalog
 	_grid.cell_hovered.connect(_on_hovered)
-	for label: String in FILTERS:
-		var button := _filters.get_node(label) as Button
-		button.icon = ItemLook.badge(FILTERS[label])
-		button.focus_mode = Control.FOCUS_NONE
-		button.pressed.connect(set_filter.bind(FILTERS[label]))
+	_filters.picked.connect(set_filter)
+	_info.show_words(HELP)
 	rebuild()
 
 
@@ -68,14 +56,10 @@ func refresh() -> void:
 	var shown: Array[PodSlot] = sort.in_place(PodSort.POD)
 	var none: Array[int] = []
 	_grid.show_slots(shown, maxi(stash.capacity, shown.size()), none, sort.selected, _faded(shown))
-	_head.text = "STASH %d/%d  ·  sell on COMMS, to anyone with a shop" % [
-		shown.size(),
-		stash.capacity,
-	]
-	if shown.size() > _grid.columns * _grid.rows:
-		_head.text += "  ·  scroll for more"
-	for label: String in FILTERS:
-		(_filters.get_node(label) as Button).set_pressed_no_signal(FILTERS[label] == _filter)
+	var named: String = KindFilter.name_of(_filter).to_upper()
+	_head.text = named if not named.is_empty() else "STASH %d/%d" % [shown.size(), stash.capacity]
+	_more.visible = shown.size() > _grid.columns * _grid.rows
+	_filters.show_kind(_filter)
 
 
 func _faded(shown: Array[PodSlot]) -> Dictionary[int, bool]:
@@ -88,14 +72,30 @@ func _faded(shown: Array[PodSlot]) -> Dictionary[int, bool]:
 	return faded
 
 
-## The hover text (BBCode) under the grid.
+## What the hovered item is, does and sells for (BBCode).
 func info_text() -> String:
-	return _info.text
+	return _info_text
 
 
 func _on_hovered(index: int) -> void:
 	var uid: int = _grid.uid_at(index)
-	_info.text = _describe(sort.slot(uid)) if uid >= 0 else ""
+	if uid < 0:
+		_info_text = ""
+		_info.show_words(HELP)
+		return
+	var found: PodSlot = sort.slot(uid)
+	_info_text = _describe(found)
+	var worth: int = -1 if sort.is_quest(found) else sort.value_of(found)
+	_info.show_item(found, screen.catalog, worth, _rule(found))
+
+
+## What stops an item being sold, or makes it worth nothing.
+func _rule(found: PodSlot) -> String:
+	if sort.is_quest(found):
+		return "Hand it in on COMMS. It can't be sold while its quest is open."
+	if screen.catalog.item(found.item_id).kind == "quest_story":
+		return "Its quest is done, so it is worth nothing."
+	return ""
 
 
 func _describe(found: PodSlot) -> String:

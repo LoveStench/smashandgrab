@@ -248,7 +248,7 @@ func _refusal(cart: Quartermaster, kind: Quartermaster.Supply) -> String:
 
 func say(text: String) -> void:
 	_message.text = text
-	_message.add_theme_color_override("font_color", MothershipScreen.INK)
+	_message.theme_type_variation = &""
 	_message_left = MESSAGE_SECONDS
 
 
@@ -276,7 +276,7 @@ static func _plain(text: String) -> String:
 func _rest_message() -> void:
 	_message_left = 0.0
 	_message.text = FREE if screen.loadout.freebie else RISK
-	_message.add_theme_color_override("font_color", MothershipScreen.MUTE)
+	_message.theme_type_variation = &"MuteText" if screen.loadout.freebie else &"WarnText"
 
 
 func refresh() -> void:
@@ -327,12 +327,12 @@ func _refresh_supplies(freebie: bool) -> void:
 	for k: int in SUPPLIES.size():
 		var row: Control = _rows[k]
 		(row.get_node("Count") as Label).text = str(counts[k])
-		var price: String = "free" if freebie else "%d b" % cart.price(SUPPLIES[k])
+		var price: String = "free" if freebie else "%d bits" % cart.price(SUPPLIES[k])
 		(row.get_node("Cost") as Label).text = price
 		(row.get_node("Minus") as Button).disabled = freebie or cart.count(SUPPLIES[k]) == 0
 		(row.get_node("Plus") as Button).disabled = freebie or not cart.can_buy(SUPPLIES[k])
-	_total.text = "free" if freebie else "%d b" % cart.cost()
-	_refund.text = "" if freebie else "unused are\nrefunded"
+	_total.text = "FREE" if freebie else MothershipScreen.group(cart.cost())
+	_refund.text = "" if freebie else "unused are refunded"
 
 
 func _unhandled_input(event: InputEvent) -> void:

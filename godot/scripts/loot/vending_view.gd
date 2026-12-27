@@ -3,17 +3,15 @@ extends Node2D
 ## Vending machines (art bible art_vending_machine): the body sprite, the
 ## product's loot icon on its screen and the price on a tag above it,
 ## readable at a glance. A machine you cannot afford dims and its price
-## turns amber (red is reserved for the horde). The machine in reach shows
+## turns pale red. The machine in reach shows
 ## an F prompt beside the price.
 
 const BODY := "res://assets/art/loot/vending_machine.png"
 ## Top-left of the 16px icon on the machine's screen (the screen is 22x30 at 5,7).
 const ICON_AT := Vector2(8, 5)
-const FONT_SIZE := 10
-const TAG_BACK := Color(0, 0, 0, 0.7)
 const DIM := Color(0.45, 0.45, 0.5)
 ## Price you can pay: the bits ivory, as on the HUD.
-const PRICE := Color("e8e2c8")
+const PRICE := UiStyle.PAPER
 
 var _vending: Vending
 var _body: Texture2D
@@ -59,7 +57,6 @@ func prompt_shown() -> int:
 
 
 func _draw() -> void:
-	var font: Font = ThemeDB.fallback_font
 	for i: int in _vending.count():
 		var top: Vector2 = _vending.bounds(i).position
 		var tint: Color = Color.WHITE if is_affordable(i) else DIM
@@ -71,18 +68,11 @@ func _draw() -> void:
 			src,
 			tint,
 		)
-		_draw_tag(font, i, top)
+		_draw_tag(i, top)
 
 
-## Price tag centred above the machine; the F prompt sits to its left in reach.
-func _draw_tag(font: Font, i: int, top: Vector2) -> void:
-	var text: String = str(_vending.def_of(i).price)
-	var width: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
-	var spot := Vector2(top.x + 16.0 - width * 0.5, top.y - 4.0)
-	draw_rect(Rect2(spot + Vector2(-3, -10), Vector2(width + 6, 13)), TAG_BACK)
-	var colour: Color = PRICE if is_affordable(i) else RaidPalette.WARNING
-	draw_string(font, spot, text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, colour)
-	if i == _reach:
-		var e_spot := Vector2(spot.x - 18.0, spot.y)
-		draw_rect(Rect2(e_spot + Vector2(-3, -10), Vector2(14, 13)), TAG_BACK)
-		draw_string(font, e_spot, "F", HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Color.WHITE)
+## Price tag centred above the machine, with the F key in front in reach.
+func _draw_tag(i: int, top: Vector2) -> void:
+	var colour: Color = PRICE if is_affordable(i) else UiStyle.WARN_TEXT
+	var key: String = "F" if i == _reach else ""
+	WorldTag.draw(self, top + Vector2(16, -1), str(_vending.def_of(i).price), colour, key)

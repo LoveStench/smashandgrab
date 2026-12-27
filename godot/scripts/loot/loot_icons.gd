@@ -135,3 +135,11 @@ const NAMES: Array[String] = [
 ## Atlas frame for an icon id; 0 (bits) if unknown.
 static func frame(icon: String) -> int:
 	return maxi(NAMES.find(icon), 0)
+
+
+## One icon of the atlas, by its frame.
+static func texture(at: int) -> Texture2D:
+	var found := AtlasTexture.new()
+	found.atlas = load(ATLAS)
+	found.region = Rect2(at * FRAME, 0, FRAME, FRAME)
+	return found

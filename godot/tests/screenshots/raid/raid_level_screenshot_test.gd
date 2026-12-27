@@ -272,7 +272,9 @@ func test_raid_level_loot_screenshot_saved() -> void:
 					k += 1
 				level.loot.haul.add_bits(148)
 				level.loot.haul.add_item("gyro_core", 1)
-				level.hud().show_toast("Gyro core", Rarity.color(Rarity.RARE))
+				var catalog: ItemCatalog = GameData.catalog()
+				var core: ItemDef = catalog.item("gyro_core")
+				level.hud().show_toast(core.name, Rarity.color(core.tier), core, catalog)
 				level.set_physics_process(false)
 				for i: int in 20:
 					level._process(1.0 / 60.0)
@@ -703,4 +705,4 @@ func _hover_gear(screen: PodScreen) -> void:
 	var nerve: PodSlot = screen.sort.slots[screen.sort.slots.size() - 4]
 	nerve.buffs = ["melee", "grenade"]
 	screen.refresh()
-	screen._what.text = screen._describe(nerve, -1)
+	screen._ticket.show_item(nerve, screen.sort.catalog, screen.sort.value_of(nerve))

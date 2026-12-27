@@ -26,7 +26,7 @@ func show_odds(odds: Dictionary, difficulties: Array[DifficultyDef]) -> void:
 		part.size_flags_stretch_ratio = float(odds[id])
 		part.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_bar.add_child(part)
-		ScreenParts.label(_words, "%s %d%%" % [def.name, percents[id]], Color(def.color), 12)
+		ScreenParts.label(_words, "%s %d%%" % [def.name, percents[id]], Color(def.color))
 
 
 func text() -> String:

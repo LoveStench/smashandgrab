@@ -17,29 +17,27 @@ func show_bench(owner_screen: MothershipScreen) -> void:
 	screen = owner_screen
 	ScreenParts.clear(self)
 	if not screen.upgrades.has("bench"):
-		ScreenParts.label(self, "Buy the bench first (UPGRADES).", MothershipScreen.MUTE)
+		ScreenParts.label(self, "Buy the bench first (UPGRADES).", UiStyle.MUTE)
 		return
 	var to_learn: PackedStringArray = BenchRules.learnable(screen.profile, screen.catalog)
-	ScreenParts.label(
-		self,
-		"LEARN · uses the blueprint up, and it never drops again",
-		MothershipScreen.MUTE,
-	)
+	var learn_head: HBoxContainer = ScreenParts.row(self)
+	ScreenParts.styled(learn_head, "LEARN", &"TitleS")
+	ScreenParts.label(learn_head, "uses the blueprint up, and it never drops again", UiStyle.MUTE)
 	if to_learn.is_empty():
-		ScreenParts.label(self, "No new blueprints in your stash", MothershipScreen.FAINT)
+		ScreenParts.label(self, "No new blueprints in your stash", UiStyle.MUTE)
 	for id: String in to_learn:
 		var line: HBoxContainer = _row(id)
-		ScreenParts.button(line, "LEARN", learn.bind(id)).custom_minimum_size = Vector2(80, 28)
-	ScreenParts.label(self, "CRAFT", MothershipScreen.MUTE)
+		ScreenParts.button(line, "LEARN", learn.bind(id)).custom_minimum_size = Vector2(90, 34)
+	ScreenParts.styled(self, "CRAFT", &"TitleS")
 	var craftable: Array[ItemDef] = _shown(BenchRules.craftable(screen.profile, screen.catalog))
 	_add_filters()
 	if craftable.is_empty():
 		var why: String = "No recipes yet" if filter == "ALL" else "Nothing here"
-		ScreenParts.label(self, why, MothershipScreen.FAINT)
+		ScreenParts.label(self, why, UiStyle.MUTE)
 	for item: ItemDef in craftable:
 		var line: HBoxContainer = _row(item.id, item.recipe)
 		var make: Button = ScreenParts.button(line, "CRAFT", craft.bind(item.id))
-		make.custom_minimum_size = Vector2(80, 28)
+		make.custom_minimum_size = Vector2(90, 34)
 		make.disabled = not BenchRules.can_craft(screen.profile, item, screen.catalog)
 
 
@@ -52,10 +50,9 @@ func set_filter(to: String) -> void:
 func _add_filters() -> void:
 	var line: HBoxContainer = ScreenParts.row(self, 4)
 	for choice: String in FILTERS:
-		var button: Button = ScreenParts.button(line, choice, set_filter.bind(choice))
+		var button: Button = ScreenParts.button(line, choice, set_filter.bind(choice), &"TabButton")
 		button.toggle_mode = true
 		button.set_pressed_no_signal(choice == filter)
-		button.add_theme_font_size_override("font_size", 12)
 
 
 ## The craftables the filter lets through, best rarity first.
@@ -107,10 +104,13 @@ func _row(item_id: String, recipe: Dictionary = { }) -> HBoxContainer:
 	words.add_theme_constant_override("separation", 0)
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(words)
-	ScreenParts.label(words, screen.item_name(item_id), screen.rarity_color(item_id), 13)
-	var does: String = effect_text(screen.catalog.item(item_id), screen.catalog)
+	var item: ItemDef = screen.catalog.item(item_id)
+	var named: HBoxContainer = ScreenParts.row(words)
+	ScreenParts.label(named, screen.item_name(item_id))
+	ScreenParts.chip(named, item.rarity.to_upper(), Rarity.color(item.tier))
+	var does: String = effect_text(item, screen.catalog)
 	if not does.is_empty():
-		ScreenParts.label(words, does, MothershipScreen.MUTE, 11, true)
+		ScreenParts.label(words, does, UiStyle.MUTE, true)
 	if not recipe.is_empty():
 		var cost := HFlowContainer.new()
 		cost.add_theme_constant_override("h_separation", 12)

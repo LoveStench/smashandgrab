@@ -13,8 +13,8 @@ const DEALS := {
 	ShopRules.Deal.FULL: "No room in your stash.",
 	ShopRules.Deal.GONE: "That one is gone.",
 }
-const GRID_COLUMNS := 12
-const BUTTON := Vector2(92, 26)
+const GRID_COLUMNS := 15
+const BUTTON := Vector2(90, 34)
 const PART_PICTURE := 32.0
 
 var screen: MothershipScreen
@@ -61,7 +61,7 @@ func _rebuild() -> void:
 	_let_go()
 	_clock = null
 	if not is_open():
-		ScreenParts.label(self, "Not open yet: do a job first (QUESTS).", MothershipScreen.MUTE)
+		ScreenParts.label(self, "Not open yet: do a job first (QUESTS).", UiStyle.MUTE)
 		return
 	_add_top()
 	if selling:
@@ -77,19 +77,19 @@ func _add_top() -> void:
 			top,
 			"SELL" if sells else "BUY",
 			show_side.bind(sells),
+			&"TabButton",
 		)
 		button.name = "SellSide" if sells else "BuySide"
 		button.toggle_mode = true
 		button.set_pressed_no_signal(sells == selling)
-		button.custom_minimum_size = Vector2(64, 26)
+		button.custom_minimum_size = Vector2(64, 28)
 	if not selling:
-		ScreenParts.label(top, "Parts never sell out: hold to buy more", MothershipScreen.MUTE)
+		ScreenParts.label(top, "Parts never sell out: hold to buy more", UiStyle.MUTE)
 		_second = -1
 		return
 	_sell = ScreenParts.button(top, "", sell_picked)
 	_sell.name = "Sell"
-	var clear: Button = ScreenParts.button(top, "CLEAR", clear_pick)
-	clear.add_theme_font_size_override("font_size", 12)
+	ScreenParts.button(top, "CLEAR", clear_pick)
 
 
 func show_side(sells: bool) -> void:
@@ -104,7 +104,7 @@ func _add_buy() -> void:
 	var shelf: HBoxContainer = ScreenParts.row(self, 8)
 	for id: String in screen.shop_def.shop_of(npc).basics:
 		_add_basic(shelf, screen.catalog.item(id))
-	_clock = ScreenParts.label(self, "", MothershipScreen.MUTE)
+	_clock = ScreenParts.label(self, "", UiStyle.MUTE)
 	for k: int in ShopStock.LOTS:
 		var item: ItemDef = ShopRules.lot(screen.profile, npc, k, screen.catalog)
 		if item == null:
@@ -116,26 +116,24 @@ func _add_buy() -> void:
 ## A basic part: picture, name, how many you have, and BUY, side by side with
 ## the others so every lot stays in view under them.
 func _add_basic(shelf: HBoxContainer, item: ItemDef) -> void:
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 2)
-	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	shelf.add_child(box)
-	var line: HBoxContainer = ScreenParts.row(box, 4)
+	var line: HBoxContainer = ScreenParts.row(shelf, UiStyle.GAP_S)
 	BenchPanel.add_picture(line, item, screen.catalog, PART_PICTURE)
 	var words := VBoxContainer.new()
 	words.add_theme_constant_override("separation", 0)
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(words)
-	ScreenParts.label(words, item.name.to_upper(), screen.rarity_color(item.id), 11)
-	_counts[item.id] = ScreenParts.label(words, "", MothershipScreen.MUTE, 11)
-	var buy: Button = _buy_button(box, item)
+	ScreenParts.label(words, item.name.to_upper())
+	_counts[item.id] = ScreenParts.label(words, "", UiStyle.MUTE)
+	var buy: Button = _buy_button(line, item)
+	buy.custom_minimum_size.x = 64
 	buy.button_down.connect(_hold.bind(item.id))
 	buy.button_up.connect(_let_go)
 	_basic_buttons[item.id] = buy
 
 
 func _add_sold() -> void:
-	var gone: Label = ScreenParts.label(self, "SOLD", MothershipScreen.FAINT)
-	gone.custom_minimum_size.y = 34
+	var gone: Label = ScreenParts.label(self, "SOLD", UiStyle.MUTE)
+	gone.custom_minimum_size.y = 36
 	gone.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 
 
@@ -150,7 +148,7 @@ func _buy_button(line: Container, item: ItemDef) -> Button:
 	return made
 
 
-## Picture, name in its rarity, and what it is or does.
+## Picture, name, rarity, and what it is or does.
 func _row(item: ItemDef) -> HBoxContainer:
 	var line: HBoxContainer = ScreenParts.row(self)
 	BenchPanel.add_picture(line, item, screen.catalog)
@@ -158,23 +156,29 @@ func _row(item: ItemDef) -> HBoxContainer:
 	words.add_theme_constant_override("separation", 0)
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(words)
-	ScreenParts.label(words, item.name.to_upper(), screen.rarity_color(item.id), 13)
+	var named: HBoxContainer = ScreenParts.row(words)
+	ScreenParts.label(named, item.name.to_upper())
+	ScreenParts.chip(named, item.rarity.to_upper(), Rarity.color(item.tier))
 	var about: String = BenchPanel.effect_text(item, screen.catalog)
 	if about.is_empty():
-		about = "%s %s" % [item.rarity, ItemLook.word(item)]
+		about = ItemLook.word(item)
 	if item.kind == "component":
 		about += "  ·  you have %d" % screen.profile.stash.count_of(item.id)
-	ScreenParts.label(words, about, MothershipScreen.MUTE, 11, true)
+	ScreenParts.label(words, about, UiStyle.MUTE, true)
 	return line
 
 
-## Prices you can't meet are greyed, and the parts say how many you have.
+## Prices you can't meet are in the warning colour, and the parts say how many you have.
 func _refresh_prices() -> void:
 	for button: Button in _buys:
 		var short: bool = (
 			ShopRules.price(screen.shop_def, _buys[button]) > screen.profile.bit_pool.bits
 		)
-		button.modulate = Color(1, 1, 1, 0.45) if short else Color.WHITE
+		for state: String in ["font_color", "font_hover_color", "font_pressed_color"]:
+			if short:
+				button.add_theme_color_override(state, UiStyle.WARN_TEXT)
+			else:
+				button.remove_theme_color_override(state)
 	for id: String in _counts:
 		_counts[id].text = "you have %d" % screen.profile.stash.count_of(id)
 
@@ -279,7 +283,6 @@ func _add_sell() -> void:
 	_what.bbcode_enabled = true
 	_what.scroll_active = false
 	_what.custom_minimum_size = Vector2(0, 20)
-	_what.add_theme_font_size_override("normal_font_size", 12)
 	add_child(_what)
 	_grid = PodGridView.new()
 	_grid.catalog = screen.catalog
@@ -310,6 +313,7 @@ func _refresh_sell() -> void:
 	for slot: PodSlot in picked:
 		worth += sort.value_of(slot)
 	_sell.disabled = picked.is_empty()
+	_sell.theme_type_variation = &"" if picked.is_empty() else &"PrimarySmall"
 	_sell.text = (
 		"PICK WHAT TO SELL"
 		if picked.is_empty()

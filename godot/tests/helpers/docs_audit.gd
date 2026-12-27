@@ -18,6 +18,7 @@ const ALLOWED_LICENCES: Array[String] = [
 	"CC-BY 3.0",
 	"MIT",
 	"OFL",
+	"Apache-2.0",
 ]
 const IN_HOUSE := "in-house"
 

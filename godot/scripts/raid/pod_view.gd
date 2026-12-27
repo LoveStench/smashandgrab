@@ -17,7 +17,6 @@ const RING := Color(1, 1, 1, 0.35)
 const PROGRESS := Color(1, 1, 1, 0.95)
 const BEACON := Color("ff5a5a")
 const FRAME := Vector2(72, 30)
-const FONT_SIZE := 12
 const ARC_POINTS := 40
 
 var pods: PodSet
@@ -111,8 +110,4 @@ func _draw_label(i: int, is_dead: bool) -> void:
 
 
 func _label(at: Vector2, text: String, colour: Color) -> void:
-	var font: Font = ThemeDB.fallback_font
-	var wide: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
-	var spot := Vector2(at.x - wide * 0.5, at.y + 4.0).round()
-	draw_rect(Rect2(spot + Vector2(-4, -12), Vector2(wide + 8, 16)), Color(0, 0, 0, 0.7))
-	draw_string(font, spot, text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, colour)
+	WorldTag.draw(self, at + Vector2(0, 8), text, colour)

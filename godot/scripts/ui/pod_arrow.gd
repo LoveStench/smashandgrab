@@ -2,11 +2,11 @@ class_name PodArrow
 extends Control
 ## The HUD's pointer to the nearest life pod (Draft 40; the one set off, once
 ## there is one): an arrow inside the screen edge with the distance in metres
-## (one tile each). Hidden while the pod is on screen. Code-drawn placeholder
+## (one tile each). Hidden while the pod is on screen. Code-drawn
 ## (art bible hud_pod_arrow).
 
 ## Where the arrow may sit, clear of the HUD in the corners.
-const FRAME := Rect2(70, 110, 800, 350)
+const FRAME := Rect2(70, 130, 780, 300)
 const SCREEN := Rect2(0, 0, 960, 540)
 const CENTRE := Vector2(480, 270)
 
@@ -60,9 +60,9 @@ func _draw() -> void:
 	)
 	draw_colored_polygon(points, colour)
 	draw_polyline(points + PackedVector2Array([points[0]]), Color.BLACK, 1.5)
-	var font: Font = get_theme_default_font()
+	var font: Font = get_theme_font(&"font", &"Label")
 	var line: String = "POD %d m" % metres()
 	var text_at: Vector2 = label_spot() + Vector2(-40, 4)
 	var middle := HORIZONTAL_ALIGNMENT_CENTER
-	draw_string_outline(font, text_at, line, middle, 80, 12, 4, Color.BLACK)
-	draw_string(font, text_at, line, middle, 80, 12, colour)
+	draw_string_outline(font, text_at, line, middle, 80, UiStyle.SMALL, 4, UiStyle.INK)
+	draw_string(font, text_at, line, middle, 80, UiStyle.SMALL, colour)

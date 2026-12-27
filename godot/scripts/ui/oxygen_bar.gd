@@ -2,7 +2,7 @@ class_name OxygenBar
 extends Control
 ## HUD oxygen bar (Draft 37), under the health bar and the same size: the
 ## tank in cyan, red once low, with a notch at each callout (50%, 25%, 10%).
-## The time is the Oxygen label to its right. Code-drawn placeholder (art
+## The time is the Oxygen label to its right. Code-drawn (art
 ## bible hud_oxygen_bar).
 
 var fraction: float = 1.0
