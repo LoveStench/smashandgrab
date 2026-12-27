@@ -171,6 +171,7 @@ func _show_mothership() -> void:
 	_mothership.offer_def = Session.offer_def()
 	_mothership.progression = Session.progression()
 	_mothership.ritual_def = Session.rituals()
+	_mothership.shop_def = Session.shops()
 	_mothership.cannon_def = GameData.cannon()
 	_mothership.offer_source = Session.offer
 	_mothership.now_source = Session.now

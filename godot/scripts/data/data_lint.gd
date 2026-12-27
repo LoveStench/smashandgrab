@@ -40,6 +40,9 @@ static func lint(root: String) -> PackedStringArray:
 	if FileAccess.file_exists(root.path_join("rituals.json")):
 		var rites := RitualDef.from_dict(GameData.read_json(root.path_join("rituals.json"), errors))
 		_add(errors, root, rites.check(ItemCatalog.load_from(root, errors)))
+	if FileAccess.file_exists(root.path_join("shops.json")):
+		var shops := ShopDef.from_dict(GameData.read_json(root.path_join("shops.json"), errors))
+		_add(errors, root, shops.check(ItemCatalog.load_from(root, errors)))
 	return errors
 
 
@@ -82,6 +85,9 @@ static func _lint_file(root: String, path: String, errors: PackedStringArray) ->
 	elif relative == "rituals.json":
 		_add(errors, path, DataSchema.validate(data, RitualDef.SCHEMA))
 		_add(errors, path, RitualDef.cross_check(data, _difficulty_ids(root), _ids(root, "biomes")))
+	elif relative == "shops.json":
+		_add(errors, path, DataSchema.validate(data, ShopDef.SCHEMA))
+		_add(errors, path, ShopDef.cross_check(data, _ids(root, "npcs")))
 	elif relative == "pod.json":
 		_add(errors, path, DataSchema.validate(data, PodDef.SCHEMA))
 	elif relative == "mothership.json":

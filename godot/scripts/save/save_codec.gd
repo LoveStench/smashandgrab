@@ -6,7 +6,7 @@ extends RefCounted
 ## guessed at). Items and unlocks are separate sections: an item id among the
 ## unlocks, or an unknown id among the items, fails the decode. No file access.
 
-const VERSION := 5
+const VERSION := 6
 ## The two weapon slots in the loadout section.
 const LOADOUT_KEYS: Array[String] = ["primary", "secondary"]
 ## Worn gear, by GearRules place.
@@ -86,6 +86,7 @@ static func encode(profile: Profile) -> Dictionary:
 			"part_misses": profile.part_misses,
 		},
 		"radiant_level": profile.radiant_level.duplicate(),
+		"shops": { "window": profile.shop_window, "lots": profile.shop_lots.duplicate(true) },
 	}
 
 
@@ -115,6 +116,7 @@ func decode(data: Dictionary) -> Profile:
 		return null
 	_read_plain(upgraded, profile)
 	_read_rituals(upgraded, profile)
+	_read_shops(upgraded, profile)
 	profile.separate_uids()
 	return profile
 
@@ -139,7 +141,8 @@ func upgrade(data: Dictionary) -> Dictionary:
 ## (to Stage 7d) only lacks the quest counts of version 2, which start empty.
 ## Version 2 (Stage 8) has no gear, which is simply none worn, and version 3
 ## (Stage 9) no mods or pairs. Version 4 (Stage 10) has rerolls and no rituals:
-## it starts at ritual level 0.
+## it starts at ritual level 0. Version 5 (Stage 11) has no shops, which stock
+## themselves the first time they are looked at.
 static func _upgrade_step(from_version: int, data: Dictionary) -> Dictionary:
 	if from_version == 0:
 		data["items"] = { "stash": data.get("stash", []), "loadout": { }, "claims": [] }
@@ -291,6 +294,23 @@ static func _read_rituals(data: Dictionary, profile: Profile) -> void:
 	var held: Array = offer.get("summons", []) if offer.get("summons") is Array else []
 	for k: int in mini(held.size(), profile.summons.size()):
 		profile.summons[k] = HulkSummon.from_dict(held[k])
+
+
+## The shops' stock. Not the player's goods, so anything odd in it is dropped
+## and the shops stock up again, rather than the save being refused.
+func _read_shops(data: Dictionary, profile: Profile) -> void:
+	var shops: Dictionary = data.get("shops", { }) if data.get("shops") is Dictionary else { }
+	profile.shop_window = maxi(int(shops.get("window", 0)), 0)
+	var lots: Dictionary = shops.get("lots", { }) if shops.get("lots") is Dictionary else { }
+	for npc: Variant in lots:
+		if not lots[npc] is Array or (lots[npc] as Array).size() != ShopStock.LOTS:
+			continue
+		var ids: Array[String] = []
+		for id: Variant in lots[npc]:
+			if str(id).is_empty() or _catalog == null or _catalog.item(str(id)) != null:
+				ids.append(str(id))
+		if ids.size() == ShopStock.LOTS:
+			profile.shop_lots[str(npc)] = ids
 
 
 static func _slot_out(slot: PodSlot) -> Dictionary:

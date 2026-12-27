@@ -51,3 +51,36 @@ func test_craft_with_a_full_stash_goes_to_the_claim_queue() -> void:
 	assert_bool(BenchRules.craft(profile, gun, _catalog)).is_true()
 	assert_int(profile.claims.size()).is_equal(1)
 	assert_str(profile.claims[0].item_id).is_equal(gun.id)
+
+
+func test_known_recipe_crafts_with_nothing_learned() -> void:
+	var gun: ItemDef = _catalog.item("nailgun")
+	var profile: Profile = TestProgress.profile(0, gun.recipe)
+	assert_bool(BenchRules.craft(profile, gun, _catalog)).is_true()
+	assert_int(profile.stash.count_of("nailgun")).is_equal(1)
+	assert_dict(profile.unlocks).is_empty()
+
+
+func test_known_blueprint_is_not_offered_to_learn() -> void:
+	var profile: Profile = TestProgress.profile(0, { "nailgun_blueprint": 1, BLUEPRINT: 1 })
+	assert_array(Array(BenchRules.learnable(profile, _catalog))).is_equal([BLUEPRINT])
+	assert_bool(BenchRules.learn(profile, "nailgun_blueprint", _catalog)).is_false()
+
+
+## They are what the raid keeps out of the loot, each once.
+func test_known_ids_are_the_starting_recipes_and_the_learned_ones() -> void:
+	var profile: Profile = TestProgress.profile()
+	profile.unlocks[BenchRules.PREFIX + BLUEPRINT] = 1
+	profile.unlocks[BenchRules.PREFIX + "smg_blueprint"] = 1
+	var ids: PackedStringArray = BenchRules.known_ids(profile, _catalog)
+	assert_int(ids.size()).is_equal(_catalog.known.size() + 1)
+	assert_bool(ids.has(BLUEPRINT)).is_true()
+
+
+## Draft 60: the first bought kit is a nailgun and worn gear, up to uncommon.
+func test_known_recipes_are_plain_guns_and_worn_gear() -> void:
+	assert_int(_catalog.known.size()).is_equal(10)
+	for id: String in _catalog.known:
+		var made: ItemDef = _catalog.item(_catalog.item(id).unlocks)
+		assert_int(made.tier).is_less_equal(Rarity.UNCOMMON)
+		assert_bool(made.kind == "weapon" or made.gear_slot != GearRules.IMPLANT).is_true()

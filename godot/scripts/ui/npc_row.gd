@@ -1,12 +1,13 @@
 class_name NpcRow
 extends Button
 ## One NPC in the COMMS list: portrait, name and role, and a gold badge while
-## they have something for you.
+## they have something for you, with a mark while their shop has an epic.
 
 const HEIGHT := 48.0
 const PORTRAIT := 36.0
 
 var _badge: Label
+var _epic: Label
 
 
 func setup(npc: NpcDef) -> void:
@@ -25,6 +26,9 @@ func setup(npc: NpcDef) -> void:
 	_badge = ScreenParts.label(self, "■", MothershipScreen.GOLD, 12)
 	_badge.position = Vector2(180, 4)
 	_badge.hide()
+	_epic = ScreenParts.label(self, "◆ EPIC", Rarity.color(Rarity.EPIC), 10)
+	_epic.position = Vector2(150, 30)
+	_epic.hide()
 
 
 ## Dark with a grey edge; the one picked has a teal edge, so its small text
@@ -41,6 +45,15 @@ func _style() -> void:
 
 func set_badge(on: bool) -> void:
 	_badge.visible = on
+
+
+## Marks an NPC whose shop has an epic in it (Draft 60).
+func set_epic(on: bool) -> void:
+	_epic.visible = on
+
+
+func has_epic() -> bool:
+	return _epic.visible
 
 
 func has_badge() -> bool:

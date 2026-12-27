@@ -736,7 +736,7 @@ func kit_left() -> PackedInt32Array:
 func _setup_loot() -> void:
 	loot = RaidLoot.new(Session.catalog(), GameData.loot_rules(), rng_seed)
 	loot.exclude_owned(Session.stash)
-	loot.exclude_learned(BenchRules.learned_ids(Session.profile))
+	loot.exclude_learned(BenchRules.known_ids(Session.profile, Session.catalog()))
 	if run_kit == null or run_kit.upgrades == null or not run_kit.upgrades.has("flesh_blueprints"):
 		loot.exclude_flesh(
 			func(gun: String) -> bool:

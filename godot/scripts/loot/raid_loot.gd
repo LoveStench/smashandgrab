@@ -110,7 +110,7 @@ func exclude_owned(stash: Stash) -> void:
 			roller.excluded[id] = true
 
 
-## Learned blueprints never drop either (Draft 51).
+## Known blueprints never drop either (Draft 51).
 func exclude_learned(blueprint_ids: PackedStringArray) -> void:
 	for id: String in blueprint_ids:
 		roller.excluded[id] = true

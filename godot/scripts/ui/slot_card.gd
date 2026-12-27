@@ -87,14 +87,18 @@ func set_focus(on: bool, button: int) -> void:
 		summary != null
 		and (summary.state == SaveStore.State.DAMAGED or summary.state == SaveStore.State.TOO_NEW)
 	)
-	(get_theme_stylebox("panel") as StyleBoxFlat).border_color = FOCUS if on else (
-		BAD if bad else EDGE
+	(get_theme_stylebox("panel") as StyleBoxFlat).border_color = (
+		FOCUS
+		if on
+		else (BAD if bad else EDGE)
 	)
 	for k: int in _buttons.size():
 		var lit: bool = on and k == button
 		_buttons[k].add_theme_color_override("font_color", FOCUS if lit else PLAIN)
 		_buttons[k].add_theme_color_override("font_hover_color", FOCUS)
-		var label: String = ACTION_TEXT[summary.actions[k]] if (
-			summary != null and k < summary.actions.size()
-		) else ""
+		var label: String = (
+			ACTION_TEXT[summary.actions[k]]
+			if (summary != null and k < summary.actions.size())
+			else ""
+		)
 		_buttons[k].text = ("> " if lit else "") + label

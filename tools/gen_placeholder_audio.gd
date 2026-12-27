@@ -359,6 +359,39 @@ func _recipes() -> Dictionary:
 					_mix(_sweep(0.3, 220, 110, 0.12), _square(0.3, 660, 0.12)),
 				]
 			),
+		"shop_buy": func() -> PackedFloat32Array:
+			return _mix(_noise(0.03, 0.008, 0.9), _delay(_square(0.15, 2100, 0.04), 0.02)),
+		"shop_sell": func() -> PackedFloat32Array:
+			return _mix(
+				_whoosh(0.2, 0.2, 0.5),
+				_delay(
+					_concat(
+						[
+							_square(0.05, 1500, 0.025),
+							_square(0.05, 1700, 0.025),
+							_square(0.05, 1900, 0.025),
+							_square(0.12, 2300, 0.05),
+						]
+					),
+					0.13,
+				),
+			),
+		"shop_refuse": func() -> PackedFloat32Array:
+			return _concat(
+				[
+					_mix(_noise(0.05, 0.012, 0.4), _sweep(0.07, 260, 200, 0.03)),
+					_silence(0.03),
+					_mix(_noise(0.05, 0.012, 0.3), _sweep(0.12, 190, 130, 0.05)),
+				]
+			),
+		"shop_restock": func() -> PackedFloat32Array:
+			return _mix(
+				_patter(0.35, 14, 0.7),
+				_delay(
+					_concat([_sweep(0.14, 784, 780, 0.09), _sweep(0.28, 1175, 1170, 0.16)]),
+					0.33,
+				),
+			),
 		"quest_progress": func() -> PackedFloat32Array:
 			return _concat([_square(0.07, 659, 0.05), _silence(0.03), _square(0.2, 988, 0.12)]),
 		"start_buff_pick": func() -> PackedFloat32Array:

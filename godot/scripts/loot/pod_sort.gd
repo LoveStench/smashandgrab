@@ -21,6 +21,8 @@ var selected: Dictionary[int, bool] = { }
 ## Bits carried out (never a slot) and bits recycled on this screen.
 var bits_carried: int = 0
 var bits_recycled: int = 0
+## Bits paid per bit of an item's value; -1 is the pod recycler's poor rate.
+var rate: float = -1.0
 ## Story items whose quests are done (QuestRules.freed_items).
 var freed: Dictionary[String, bool] = { }
 
@@ -33,11 +35,18 @@ func _init(haul: RaidHaul, item_catalog: ItemCatalog, pod_def: PodDef, free_in_s
 	slots = PodRules.slots_for(haul.items, catalog)
 
 
-## The stash tab's sorter (Stage 5 step 6): the stash's slots (same uids) in
-## the grid, nothing carried, no pod limit. After a recycle,
-## remove_recycled() takes the recycled slots out of the stash.
-static func of_stash(stash: Stash, item_catalog: ItemCatalog, pod_def: PodDef) -> PodSort:
+## The stash's sorter (Stage 5 step 6), for the STASH tab and for selling
+## (Draft 60: `sell_rate` of an item's value): the stash's slots (same uids) in
+## the grid, nothing carried, no pod limit. After recycle(),
+## remove_recycled() takes the slots that went out of the stash.
+static func of_stash(
+	stash: Stash,
+	item_catalog: ItemCatalog,
+	pod_def: PodDef,
+	sell_rate: float = 1.0,
+) -> PodSort:
 	var sort := PodSort.new(RaidHaul.new(), item_catalog, pod_def, stash.capacity)
+	sort.rate = sell_rate
 	for kept: PodSlot in stash.slots:
 		sort.slots.append(kept.copy())
 	return sort
@@ -160,7 +169,8 @@ func recycle_value() -> int:
 
 
 func value_of(found: PodSlot) -> int:
-	return roundi(catalog.item(found.item_id).recycle_bits * found.count * def.recycle_rate)
+	var share: float = rate if rate >= 0.0 else def.recycle_rate
+	return roundi(catalog.item(found.item_id).recycle_bits * found.count * share)
 
 
 ## Recycles everything in the recycler. Returns the bits gained.

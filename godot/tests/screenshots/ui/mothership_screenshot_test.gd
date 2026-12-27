@@ -1,8 +1,8 @@
 extends GdUnitTestSuite
 ## Saves PNGs of the mothership (Stage 5 steps 5-6) to out/screenshots/: each
 ## tab at 1080p and 1440p (LOADOUT with bought supplies, STASH, COMMS with the
-## recorder ready, LAUNCH), plus the gun chooser, the freebie kit, the
-## recycle confirm, a full stash over capacity, and COMMS after the hand-in
+## recorder ready, LAUNCH), plus the gun chooser, the freebie kit,
+## the shops, a full stash over capacity, and COMMS after the hand-in
 ## with a claim waiting, at 1080p. Needs a real renderer.
 
 const MAIN := preload("res://scenes/main/main.tscn")
@@ -68,6 +68,7 @@ func _screen(profile: Profile, prepare: Callable) -> Control:
 	screen.offer_def = Session.offer_def()
 	screen.progression = Session.progression()
 	screen.ritual_def = Session.rituals()
+	screen.shop_def = Session.shops()
 	screen.cannon_def = GameData.cannon()
 	screen.offer_source = Session.offer
 	screen.now_source = Session.now
@@ -155,7 +156,9 @@ func _extras() -> Dictionary:
 			func(s: MothershipScreen) -> void:
 				s.loadout_tab().set_freebie(true),
 		],
-		"recycle": [_profile(30, true), _recycle_state],
+		"shop_buy": [_profile(30, true), _comms_state.bind("chief_engineer_lee", CommsTab.Sub.SHOP)],
+		"shop_sell": [_profile(30, true), _sell_state],
+		"shop_closed": [_profile(30, true), _comms_state.bind("mother_umbra", CommsTab.Sub.SHOP)],
 		"stash_full": [
 			_profile(58, true),
 			func(s: MothershipScreen) -> void:
@@ -205,7 +208,7 @@ func _extras() -> Dictionary:
 			_profile(30, true),
 			func(s: MothershipScreen) -> void:
 				s.show_tab(MothershipScreen.Tab.STASH, false)
-				s.stash_tab()._on_hovered(1, PodSort.POD),
+				s.stash_tab()._on_hovered(1),
 		],
 	}
 
@@ -334,13 +337,14 @@ func _cannon_state(s: MothershipScreen, index: int, charge: float) -> void:
 	cannon.queue_redraw()
 
 
-func _recycle_state(s: MothershipScreen) -> void:
-	s.show_tab(MothershipScreen.Tab.STASH, false)
-	var tab: StashTab = s.stash_tab()
+## Three things picked to sell to Mabel, one hovered.
+func _sell_state(s: MothershipScreen) -> void:
+	_comms_state(s, "mabel_brasswell", CommsTab.Sub.SHOP)
+	var shop: ShopPanel = (s.find_children("*", "CommsTab", true, false)[0] as CommsTab).shop
+	shop.show_side(true)
 	for k: int in 3:
-		tab.sort.send(s.profile.stash.slots[3 + k].uid)
-	tab.ask_recycle()
-	tab.refresh()
+		shop.grid().slot_clicked.emit(s.profile.stash.slots[3 + k].uid, false)
+	shop.grid().cell_hovered.emit(3)
 
 
 ## A new game's quest, available and not yet accepted (ACCEPT on the card).

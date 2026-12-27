@@ -2,8 +2,8 @@ class_name CommsTab
 extends Control
 ## The COMMS tab. Stage 8 (Draft 51): the NPCs down the left, each with a badge
 ## while they have something for you; the one picked on the right with TALK,
-## QUESTS, UPGRADES and (Mabel) BENCH. Opens on Gideon's story quest; the
-## others' lists are SideQuestPanel, UpgradePanel and BenchPanel.
+## QUESTS, UPGRADES (Mabel) BENCH and SHOP (Draft 60). Opens on Gideon's story quest; the
+## others' lists are SideQuestPanel, UpgradePanel, BenchPanel and ShopPanel.
 ## Gideon's side (Stage 5 step 6, Draft 32 D6-D9): Bay Boss Gideon (name,
 ## portrait and lines from data/npcs and the quest file), his line, and the
 ## quest card: status, where to look, whether the story item is in your
@@ -22,6 +22,7 @@ enum Sub {
 	QUESTS,
 	UPGRADES,
 	BENCH,
+	SHOP,
 }
 
 var screen: MothershipScreen
@@ -32,6 +33,7 @@ var sub: Sub = Sub.QUESTS
 var side_quests := SideQuestPanel.new()
 var upgrades := UpgradePanel.new()
 var bench := BenchPanel.new()
+var shop := ShopPanel.new()
 ## The quest on the card (null when Gideon has none).
 var quest: QuestDef
 var _news: String = ""
@@ -62,7 +64,7 @@ func setup(owner_screen: MothershipScreen) -> void:
 	quest = _quest_of(NPC_ID)
 	_make_npcs()
 	_make_sub_tabs()
-	for panel: VBoxContainer in [side_quests, upgrades, bench]:
+	for panel: VBoxContainer in [side_quests, upgrades, bench, shop]:
 		panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		panel.connect(&"said", _say)
 		_body.add_child(panel)
@@ -92,6 +94,7 @@ func _make_sub_tabs() -> void:
 
 func _say(news: String) -> void:
 	_news = news
+	_news_label.text = news
 
 
 ## Shows an NPC, on the same sub-tab if they have it.
@@ -135,6 +138,8 @@ func has_sub(index: Sub) -> bool:
 					func(node: UpgradeNode) -> bool:
 						return node.effect == "bench",
 				)
+		Sub.SHOP:
+			return screen.shop_def.shop_of(npc_id) != null
 	return true
 
 
@@ -253,6 +258,7 @@ func refresh() -> void:
 	for id: String in _rows:
 		_rows[id].set_pressed_no_signal(id == npc_id)
 		_rows[id].set_badge(has_badge(id))
+		_rows[id].set_epic(has_epic(id))
 	_refresh_sub_tabs()
 	_refresh_quest()
 	_refresh_body()
@@ -261,8 +267,8 @@ func refresh() -> void:
 
 
 func _refresh_sub_tabs() -> void:
-	var names: Array[String] = ["TALK", "QUESTS", "UPGRADES", "BENCH"]
-	var badge: Array[bool] = [false, false, false, false]
+	var names: Array[String] = ["TALK", "QUESTS", "UPGRADES", "BENCH", "SHOP"]
+	var badge: Array[bool] = [false, false, false, false, false]
 	if npc_id != NPC_ID:
 		badge[Sub.QUESTS] = has_badge(npc_id) and not _can_buy(npc_id) or _can_hand_in(npc_id)
 		badge[Sub.UPGRADES] = _can_buy(npc_id)
@@ -270,6 +276,17 @@ func _refresh_sub_tabs() -> void:
 		_sub_buttons[k].visible = has_sub(k as Sub)
 		_sub_buttons[k].set_pressed_no_signal(k == sub)
 		_sub_buttons[k].text = names[k] + (" ■" if badge[k] else "")
+	if has_epic(npc_id):
+		_sub_buttons[Sub.SHOP].text += " ◆"
+
+
+## The NPC's shop is open with an epic still in it (Draft 60).
+func has_epic(id: String) -> bool:
+	var keeper: ShopKeeper = screen.shop_def.shop_of(id)
+	return (
+		keeper != null and ShopRules.is_open(screen.profile, keeper, screen.progression)
+		and ShopRules.has_epic(screen.profile, id, screen.catalog)
+	)
 
 
 ## The list under the sub-tabs, for everyone but Gideon (his is the card).
@@ -279,6 +296,7 @@ func _refresh_body() -> void:
 	side_quests.visible = sub == Sub.QUESTS
 	upgrades.visible = sub == Sub.UPGRADES
 	bench.visible = sub == Sub.BENCH
+	shop.visible = sub == Sub.SHOP
 	if not mine:
 		return
 	match sub:
@@ -288,10 +306,14 @@ func _refresh_body() -> void:
 			upgrades.show_tree(screen, screen.progression.tree_of(npc_id))
 		Sub.BENCH:
 			bench.show_bench(screen)
+		Sub.SHOP:
+			shop.show_shop(screen, npc_id)
 
 
 ## What the NPC shown says.
 func _current_line() -> String:
+	if sub == Sub.SHOP:
+		return npc.shop()
 	if sub != Sub.QUESTS:
 		return npc.talk()
 	if npc_id == NPC_ID:

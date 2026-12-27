@@ -48,6 +48,7 @@ static func _clear_progress(profile: Profile, progression: ProgressionContent) -
 	profile.quest_progress.clear()
 	profile.radiant_done.clear()
 	profile.radiant_level.clear()
+	profile.shop_lots.clear()
 
 
 ## The ritual level, as if the rituals had been done long ago.

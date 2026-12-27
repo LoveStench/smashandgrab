@@ -145,12 +145,13 @@ func test_pod_screen_extract_sort_recycle_launch() -> void:
 	await _press("pod_recycle")
 	assert_bool(screen.is_confirm_open()).is_true()
 	await _press("pod_launch")
-	assert_int(screen.sort.bits_recycled).is_equal(2 * 120)
+	# 120 scrap at 2 bits, and the recycler pays a quarter (Draft 60).
+	assert_int(screen.sort.bits_recycled).is_equal(60)
 	await _press("pod_launch")
 	assert_int(_home).is_equal(1)
 	assert_int(Session.stash.used()).is_equal(3)
 	assert_int(Session.stash.count_of("flight_recorder")).is_equal(1)
-	assert_int(Session.bit_pool.bits).is_equal(30 + 240)
+	assert_int(Session.bit_pool.bits).is_equal(30 + 60)
 	assert_array(_cues).contains([&"pod_move", &"pod_recycle", &"pod_launch"])
 
 
@@ -192,7 +193,7 @@ func test_pod_screen_launch_with_recycler_full_asks_first() -> void:
 	assert_int(_home).is_equal(0)
 	await _press("pod_launch")
 	assert_int(_home).is_equal(1)
-	assert_int(Session.bit_pool.bits).is_equal(30 + 240)
+	assert_int(Session.bit_pool.bits).is_equal(30 + 60)
 
 
 func test_pod_screen_cancel_keeps_the_recycler() -> void:

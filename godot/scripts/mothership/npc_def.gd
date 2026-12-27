@@ -12,6 +12,7 @@ const SCHEMA := {
 	"line_idle": { "type": TYPE_STRING },
 	"line_claims": { "type": TYPE_STRING },
 	"line_talk": { "type": TYPE_STRING, "optional": true },
+	"line_shop": { "type": TYPE_STRING, "optional": true },
 }
 
 var id: String = ""
@@ -25,10 +26,16 @@ var line_idle: String = ""
 var line_claims: String = ""
 ## Small talk, on TALK and UPGRADES ("" uses line_idle).
 var line_talk: String = ""
+## On SHOP (Draft 60; "" uses line_talk).
+var line_shop: String = ""
 
 
 func talk() -> String:
 	return line_talk if not line_talk.is_empty() else line_idle
+
+
+func shop() -> String:
+	return line_shop if not line_shop.is_empty() else talk()
 
 
 static func from_dict(data: Dictionary) -> NpcDef:

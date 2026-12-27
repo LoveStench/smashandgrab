@@ -70,6 +70,36 @@ func test_codec_round_trip_keeps_the_rituals() -> void:
 	assert_dict(back.summons[1].to_dict()).is_equal(_full().summons[1].to_dict())
 
 
+func test_codec_round_trip_keeps_the_shop_stock() -> void:
+	var profile: Profile = _full()
+	profile.shop_window = 991000
+	profile.shop_lots = { "mabel_brasswell": ["rifle", "", "rpg"] }
+	var back: Profile = _codec().decode(
+		JSON.parse_string(JSON.stringify(SaveCodec.encode(profile)))
+	)
+	assert_int(back.shop_window).is_equal(991000)
+	assert_dict(back.shop_lots).is_equal(profile.shop_lots)
+
+
+## Stock is not the player's goods: an unknown item in it never refuses a save.
+func test_codec_odd_shop_stock_is_dropped_not_refused() -> void:
+	var data: Dictionary = SaveCodec.encode(_full())
+	data["shops"] = {
+		"window": 5,
+		"lots": { "a": ["no_such_item", "", ""], "b": ["rifle"], "c": 3, "d": ["", "", ""] },
+	}
+	var back: Profile = SaveCodec.new(GameData.catalog()).decode(data)
+	assert_object(back).is_not_null()
+	assert_array(back.shop_lots.keys()).is_equal(["d"])
+
+
+func test_codec_save_from_before_the_shops_has_no_stock() -> void:
+	var data: Dictionary = SaveCodec.encode(_full())
+	data["version"] = 5
+	data.erase("shops")
+	assert_dict(_codec().decode(data).shop_lots).is_empty()
+
+
 func test_codec_ritual_level_is_its_own_section_not_an_item_or_unlock() -> void:
 	var data: Dictionary = SaveCodec.encode(_full())
 	assert_int(data["rituals"]["level"]).is_equal(3)

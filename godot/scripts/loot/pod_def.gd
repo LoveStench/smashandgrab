@@ -14,8 +14,9 @@ const SCHEMA := {
 var pod_capacity: int = 12
 ## Slots in the stash at home.
 var stash_capacity: int = 60
-## Bits paid per recycled unit, as a share of the item's recycle_bits.
-var recycle_rate: float = 1.0
+## Bits paid per recycled unit, as a share of the item's value
+## (recycle_bits). Shops pay the full value (Draft 60).
+var recycle_rate: float = 0.25
 
 
 static func from_dict(data: Dictionary) -> PodDef:

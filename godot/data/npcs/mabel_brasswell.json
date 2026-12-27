@@ -5,5 +5,6 @@
 	"portrait": "ui_portrait_mabel",
 	"line_idle": "No jobs. Go shoot something, then bring me the gun to clean.",
 	"line_claims": "I've got your things under the bench. Clear some stash space.",
-	"line_talk": "Look at the state of that barrel. Did you fire it or chew it? Give it here. And don't touch anything on the bench."
+	"line_talk": "Look at the state of that barrel. Did you fire it or chew it? Give it here. And don't touch anything on the bench.",
+	"line_shop": "Touch it if you're buying it. Got junk? Put it on the counter, not on my bench."
 }

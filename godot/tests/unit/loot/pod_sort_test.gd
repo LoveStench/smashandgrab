@@ -127,6 +127,15 @@ func test_pod_recycle_pays_recycle_value_times_rate() -> void:
 	assert_int(sort.bits_recycled).is_equal(expected)
 
 
+func test_pod_recycler_pays_a_quarter_and_a_shop_pays_it_all() -> void:
+	var stash := Stash.new()
+	stash.store(_sort({ "gyro_core": 3 }).slots)
+	var pod: PodSort = _sort({ "gyro_core": 3 })
+	var home: PodSort = PodSort.of_stash(stash, _catalog, PodDef.new())
+	assert_int(pod.value_of(pod.slots[0])).is_equal(15)
+	assert_int(home.value_of(home.slots[0])).is_equal(60)
+
+
 func test_pod_recycle_empty_recycler_pays_nothing() -> void:
 	assert_int(_sort({ "smg": 1 }).recycle()).is_equal(0)
 
