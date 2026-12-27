@@ -8,9 +8,11 @@ description: Design, restyle, critique or build any player-facing UI in this gam
 Status: first draft. The tags mean the same as in `docs/DESIGN.md`. If this file disagrees with
 `docs/DESIGN.md` or `docs/art-bible.md`, those win; fix this file.
 
-**The overall visual style is [OPEN]** (DESIGN §12, "UI look and feel"). The current screens are
-placeholders. Do not treat their look as the target, and do not restyle the game as a side effect of
-another task. Once the owner approves a style, record it in the art bible and put its values here.
+**The direction is decided; the exact values are not.** DESIGN §12 "UI look and feel" (Draft 60) has the
+owner's decisions: Bargain Brethren, a discount supermarket brand on old machines the crew keeps alive.
+`docs/plans/style-board-1.html` shows it, but its colours, fonts and layouts are [PROPOSED] until the
+owner approves them. New mockups follow the board. Game screens keep the current look, and the colour
+and type tables below, until then. Once it is approved, move its values here and into the art bible.
 
 ## Procedure
 
