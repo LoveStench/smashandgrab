@@ -43,14 +43,7 @@ Values live in `UiStyle` (`godot/scripts/ui/style/ui_style.gd`). Use the constan
 - **Never colour alone** [DECIDED]: add a shape, word, mark or pattern.
 - Text needs 4.5:1 contrast. The unit test holds the pairs to it.
 
-**Colours that move when the screens are restyled** (the game still uses the old ones):
-
-| Now | Becomes | Why |
-|---|---|---|
-| Quest gold `ffd23f` | `QUEST` | Too close to the brand. Hexagon and tall beam stay |
-| Teal buttons, picked states, reticle, scan and buff rack | `BRAND` | Teal then means only quests |
-| Teal bulkhead lights, stripes, HP bar and minimap doors | `PAPER` [PROPOSED] | Teal in the raid would point at doors as if they were quests. Yellow would look like a shot |
-| Amber `ffb04a` for a price you cannot pay | `WARN_TEXT` [PROPOSED] | Reads as brand yellow at a glance |
+- **Teal means a quest, nowhere else.** In the raid, bulkheads and minimap doors are cream so they never look like one [PROPOSED]. A price you cannot pay is `WARN_TEXT`.
 
 ## 3. Type
 
@@ -90,6 +83,14 @@ Pixels only: no smoothing. The two Jersey fonts have one true size each; any oth
 | `TapeNote` | The crew | §1 |
 | `TicketPanel` | The item you point at: icon, name, rarity as a word, flavour, comparison, price | One fixed place on each screen; it never follows the mouse |
 | `ReceiptPanel` | A sum the player is about to agree to | Rows, a line, then the total in `TitleL` |
+| `Receipt` | The receipt with its heading, rows and total drawn for you | `show_sum` puts it up, `print_sum` prints it. The paper is as long as its lines |
+| `ItemTicket` | The item ticket, from a `PodSlot` | `show_item`, or `show_words` for help on a dark plate |
+| `KindFilter` | ALL and one button for each item shape | The screen shows the name of the one picked |
+| `ConfirmBox` | "Are you sure?" | The screen that opens it owns the keys |
+| `HullBackdrop` | Behind every menu | Department patterns stay under 15% |
+| `WorldTag` | A price or a key to press, on something in the raid | The key is ink on a cream block |
+| `StoneButton` / `StoneTab` / `StonePanel` | The altar only | |
+| `ScreenParts` | Labels, chips, cards and buttons for lists built in code | `paint_choice` marks the button the keys are on: yellow and a ">" |
 | `PanelContainer` / `HullPanel` / `WellPanel` | Groups / dialogs / grids | Use space before you use another panel |
 
 **Item slots** (40 px) show the icon, the rarity shape and the count, nothing else. States: empty is a dark well; picked is a yellow edge with a tick; over the limit is a red dashed edge with a "!"; blocked is red stripes. Item shapes stay as `ItemLook` has them.
@@ -105,7 +106,7 @@ Each character runs one department. Only the sign, the accent, the background te
 | Chief Engineer Lee | Aisle 1, HARDWARE | `7fa3b5` | Tread plate | "Lee. knock first." |
 | Mabel Brasswell | Aisle 2, HOME & GARDEN | `b9804f` | Pegboard | "guns" |
 | The Good Doctor | Aisle 3, MEAT COUNTER | `e2a59b` | Tiles | "the Doctor is IN" |
-| Bay Boss Gideon | Aisle 4, TROLLEY RETURN | `97a562` | Chevrons | "launch bay. mind the trolley" |
+| Bay Boss Gideon | Aisle 4, TROLLEY RETURN | `97a562` | Chevrons | "mind the trolley" |
 
 **Mother Umbra and the altar** have no aisle, accent, yellow, burst, price tag, tape or joke. Stone, wax and dried blood; Jacquard for her words; slow light. Costs are still plain numbers in `Label`, because the player must read them. The company never went in there.
 
@@ -147,7 +148,8 @@ The machines are old shop equipment: a till bell for a sale, a label gun for pic
 
 ## 11. Building with it
 
-1. Set `brethren_theme.tres` on the scene's root and use the theme types above. No colour, font or size overrides in a scene; if two screens need something new, it goes in the system.
+1. `brethren_theme.tres` is the project's theme, so every Control has it; use the theme types above. No colour, font or size overrides in a scene; if two screens need something new, it goes in the system. A Node2D has no theme: use `WorldTag` or `UiStyle.font()`.
 2. The theme and fonts are generated. Change `UiStyle` or `tools/gen_ui_theme.gd`, then run `& $env:GODOT_BIN --headless --path godot -s ..\tools\gen_ui_theme.gd`.
 3. Add any new part to the gallery and to §5.
-4. Screens move over one at a time, each after an approved mockup. `mothership_theme.tres` goes when the last one has moved.
+4. Every screen uses this look since Draft 62. A new screen, or a new layout for an old one, starts with a mockup. In a raid, `RaidCallouts` does all the shouting, and it is a node of the level under `EnemyShots`, not of the HUD.
+5. Hold a texture in a variable, never `load` it inside `_draw`: it is freed before it is shown.

@@ -10,8 +10,8 @@ Status: first draft. The tags mean the same as in `docs/DESIGN.md`. If this file
 
 **`docs/ui-style.md` is the approved design system.** Read it first: it has the voices, colours, type,
 spacing, parts, states, departments, HUD and movement. This file is how to work with it. New mockups
-follow it. Screens that have not moved over yet keep `mothership_theme.tres` and their old colours;
-do not mix the two looks on one screen, and move a screen only after its mockup is approved.
+follow it. Every screen uses it (Draft 62): build with the parts in §5 before
+making a new one.
 Drawing scripts for mockups in true pixels are in `tools/style_board/`.
 
 ## Procedure

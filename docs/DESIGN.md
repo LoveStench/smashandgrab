@@ -1,6 +1,6 @@
 # DESIGN.md (working title: TBD)
 
-Draft 61. Single source of truth for the design. Tags: [DECIDED] (owner said so), [PROPOSED] (Claude's lean, not yet approved), [OPEN] (unanswered; do not build on it).
+Draft 62. Single source of truth for the design. Tags: [DECIDED] (owner said so), [PROPOSED] (Claude's lean, not yet approved), [OPEN] (unanswered; do not build on it).
 
 ## 1. Pillars
 1. **Smash and grab.** Everything is quick. [DECIDED]
@@ -269,6 +269,7 @@ Draft 61. Single source of truth for the design. Tags: [DECIDED] (owner said so)
 - Consumable caps; bulkhead HP and bash timings; tags for buff matching (the starter buff list is set in §3 D3, Draft 34); palette and lighting.
 
 ## Changelog
+- Draft 62 (2026-12-27): the owner asked for every screen at once, so all of them now use the design system: title, mothership tabs, altar, cannon, entry, raid HUD, pause, run end and pod screen. The mothership tabs run along the top. Quests are teal on every screen. The HUD shouts rank ups, rare loot and the life pod under enemy fire. LAUNCH and ENTER SHIP say on the button why they are blocked. Not yet playtested.
 - Draft 61 (2026-12-27): the owner approved style board 1. The UI design system is `docs/ui-style.md`, with fonts, a Godot theme, parts and a gallery scene; no game screen uses them yet. Proposed: bulkhead markers go from teal to cream.
 - Draft 60 (2026-12-27): the owner's answers on the look of the UI (§12): Bargain Brethren, a discount supermarket brand kept alive by the crew. Style board 1 is proposed; no game screens changed.
 - Playtest fix (2026-12-24): play starts under a second after the hull impact (impact 0.35 s, dock landing 0.4 s, no load between them), and the raid music starts on the crash into the level instead of the hull impact.

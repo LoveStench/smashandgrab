@@ -1,5 +1,15 @@
 # This is what you need to do next
 
+**Every screen has the new UI look (2026-12-27, Draft 62), on the branch `claude/practical-lamport-xwhec2`, not merged.** It waits for your playtest. Rollback point: commit `03931df`.
+
+1. **The raid.** Do the yellow burst (rank up, life pod) and the loot ticket help, or are they in the way?
+2. **The HUD.** Are health and oxygen quick to read? Guns are now bottom left.
+3. **Pod and STASH.** Is the smaller recycler with its receipt quick to use?
+4. **COMMS.** Is each department clearly its own place?
+5. **Doors.** Bulkhead lights are cream now, because teal means a quest. Do doors still stand out?
+
+**Not run yet:** unit, e2e, screenshot and perf suites. Lint is clean, every script and test loads, and every screen was drawn and looked at.
+
 **Stage 11, rituals, is built and merged to `main` (2026-12-24), and waits for your playtest.** It gets the tag `stage-11` when you sign off. Rollback point: `main` before the merge, commit `5870f13`. Stage 10 is still waiting for its sign-off too. The balance pass comes after you have played this.
 
 ## Stage 11: what to look at as you play

@@ -2,6 +2,12 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
+## Every screen in the new look (2026-12-27; Draft 62; not merged)
+- Title, slot cards, licences, mothership (LOADOUT, STASH, COMMS, LAUNCH), altar, cannon, entry banner, raid HUD, raid prompts, pause, run end and pod screen use the design system. `brethren_theme.tres` is the project theme; `mothership_theme.tres` is gone.
+- New parts: Receipt, ItemTicket, KindFilter, ConfirmBox, HullBackdrop, WorldTag, GunSlot, NodeMark and RaidCallouts (rank ups, rare loot and the life pod, drawn under enemy fire). SaleLines writes the receipt.
+- Quests are teal; bulkhead markers are cream (sheet regenerated). STASH and the pod screen share one layout.
+- Rollback point: commit `03931df`.
+
 ## UI design system (2026-12-27; Draft 61; not merged)
 - `docs/ui-style.md`, UiStyle, five fonts, `brethren_theme.tres` (from `tools/gen_ui_theme.gd`) and the parts CompanySign, PriceBurst, TapeNote, ActionButton and UiMotion, all on show in `scenes/dev/ui_gallery.tscn`. No game screen uses them yet.
 
