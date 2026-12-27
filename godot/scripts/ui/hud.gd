@@ -1,17 +1,19 @@
 extends CanvasLayer
-## Raid HUD: health, the two weapons, a centre message (down) and a debug line; in a raid also the threat meter and rank,
-## oxygen, the arrow to the nearest life pod, the life pod banner, countdown
-## and vignette, and the run end panel (those stay hidden in the sandbox). Damage feedback
-## (Draft 29): a health bar whose lost chunk lingers, a red hit flash and a
-## low-health heartbeat and grey pulse (HurtFeedback). Placeholder text;
-## final HUD art is made in-house later (see art bible).
+## Raid HUD (look: docs/ui-style.md §7): health, oxygen and supplies on a plate
+## top left, bits and haul top right, the two guns bottom left, the threat meter
+## and rank down the right edge, a centre message and a debug line; and the
+## arrow to the nearest life pod, the life pod banner, countdown and vignette,
+## and the run end receipt. Damage feedback (Draft 29): a health bar whose lost
+## chunk lingers, a red hit flash and a low-health heartbeat and grey pulse
+## (HurtFeedback). It is plain on purpose; only RaidCallouts shouts.
 
+const RUN_END_FONT := "res://assets/fonts/bungee.res"
+const SCREEN_HEIGHT := 540.0
 const OXYGEN_BLINK_HZ := 2.0
-const TOAST_SECONDS := 2.0
-const BUFF_COLOUR := Color("c9a7ff")
+const BUFF_COLOUR := UiStyle.BITS
 ## The weapon not in hand is this faint.
 const IDLE_WEAPON_ALPHA := 0.45
-const START_BUFF_COLOUR := Color("35d6a9")
+const START_BUFF_COLOUR := UiStyle.PAPER
 ## A weapon just taken in hand is lit this long.
 const SWAP_FLASH_SECONDS := 0.3
 const SWAP_FLASH_COLOUR := Color(1.6, 1.4, 0.6)
@@ -19,11 +21,18 @@ const SWAP_FLASH_COLOUR := Color(1.6, 1.4, 0.6)
 ## A low-health heartbeat is due (the level plays the cue at the player).
 signal heartbeat
 
+## What the burst last said about the life pod.
+enum PodSaid {
+	NOTHING,
+	ACTIVE,
+	READY,
+}
+
 @onready var _health: HealthBar = $Health
 @onready var _hit_flash: ColorRect = $HitFlash
 @onready var _low_health: ColorRect = $LowHealth
-@onready var _weapon: Label = $Weapon
-@onready var _second_weapon: Label = $SecondWeapon
+@onready var _weapon: GunSlot = $Weapon
+@onready var _second_weapon: GunSlot = $SecondWeapon
 @onready var _message: Label = $Message
 @onready var _debug: Label = $Debug
 @onready var _gauge: ThreatGauge = $ThreatGauge
@@ -33,11 +42,11 @@ signal heartbeat
 @onready var _banner: Label = $Banner
 @onready var _vignette: AngeredVignette = $Vignette
 @onready var _run_end: PanelContainer = $RunEnd
-@onready var _run_end_text: RichTextLabel = $RunEnd/Text
-@onready var _bits: Label = $Bits
-@onready var _haul: Label = $Haul
-@onready var _toast: Label = $Toast
-@onready var _kit: Label = $Kit
+@onready var _run_end_text: RichTextLabel = $RunEnd/Box/Text
+@onready var _loot_plate: Panel = $LootPlate
+@onready var _bits: Label = $LootPlate/Bits
+@onready var _haul: Label = $LootPlate/Haul
+@onready var _kit: HBoxContainer = $Kit
 @onready var _oxygen_bar: OxygenBar = $OxygenBar
 @onready var _oxygen_count: Label = $OxygenCount
 @onready var _rank: RankBadge = $Rank
@@ -46,7 +55,12 @@ signal heartbeat
 var _message_time: float = 0.0
 var _oxygen_low: bool = false
 var _time: float = 0.0
-var _toast_time: float = 0.0
+var _toast: String = ""
+## Where rank ups, rare loot and the life pod are shouted; null in the sandbox.
+var _callouts: RaidCallouts
+var _last_rank: int = -1
+var _pod_told: int = PodSaid.NOTHING
+var _kit_text: String = ""
 var _hurt := HurtFeedback.new(GameData.feel())
 ## Raid buffs from the entry (Stage 6), under the kit line; made in code.
 var _buffs: Label
@@ -58,19 +72,28 @@ var _swap_flash: float = 0.0
 
 func _ready() -> void:
 	_health.feedback = _hurt
-	_buffs = _buff_line("Buffs", 86.0, BUFF_COLOUR)
-	_start_buffs = _buff_line("StartBuffs", 106.0, START_BUFF_COLOUR)
+	_run_end_text.minimum_size_changed.connect(_fit_run_end)
+	_buffs = _buff_line("Buffs", 74.0, BUFF_COLOUR)
+	_start_buffs = _buff_line("StartBuffs", 92.0, START_BUFF_COLOUR)
+	var catalog: ItemCatalog = GameData.catalog()
+	($Kit/StimsIcon as TextureRect).texture = GunLooks.picture(catalog.item("stim"))
+	($Kit/GrenadesIcon as TextureRect).texture = GunLooks.picture(catalog.item("grenade"))
 
 
 func _buff_line(line_name: String, top: float, colour: Color) -> Label:
 	var line := Label.new()
 	line.name = line_name
-	line.position = Vector2(8, top)
+	line.theme_type_variation = &"HudText"
+	line.position = Vector2(12, top)
 	line.size = Vector2(420, 22)
-	line.label_settings = _kit.label_settings.duplicate()
-	line.label_settings.font_color = colour
+	line.add_theme_color_override("font_color", colour)
 	add_child(line)
 	return line
+
+
+## The level's callouts (RaidCallouts).
+func set_callouts(callouts: RaidCallouts) -> void:
+	_callouts = callouts
 
 
 ## Shares the level's FeelDef so F3 edits reach the damage feedback.
@@ -114,26 +137,30 @@ func threat_colour() -> Color:
 	return _gauge.fill_colour()
 
 
-## "1  SMG" and "2  SHOTGUN", the one in hand bright; an empty slot shows
-## nothing.
-func set_weapon(names: PackedStringArray, active: int) -> void:
-	var labels: Array[Label] = [_weapon, _second_weapon]
+## "1  SMG" and "2  SHOTGUN" under their pictures, the one in hand bright; an
+## empty slot shows nothing. `ids` are the weapons' own ids, for the pictures.
+func set_weapon(
+	names: PackedStringArray,
+	active: int,
+	ids: PackedStringArray = PackedStringArray(),
+) -> void:
+	var slots: Array[GunSlot] = [_weapon, _second_weapon]
 	if active != _in_hand:
 		_swap_flash = SWAP_FLASH_SECONDS
 	for slot: int in names.size():
-		labels[slot].visible = not names[slot].is_empty()
-		labels[slot].text = "%d  %s" % [slot + 1, names[slot].to_upper()]
-		labels[slot].modulate = Color(1, 1, 1, 1.0 if slot == active else IDLE_WEAPON_ALPHA)
+		slots[slot].visible = not names[slot].is_empty()
+		slots[slot].text = "%d  %s" % [slot + 1, names[slot].to_upper()]
+		slots[slot].picture = GunLooks.gun(ids[slot]) if slot < ids.size() else null
+		slots[slot].modulate = Color(1, 1, 1, 1.0 if slot == active else IDLE_WEAPON_ALPHA)
 	_in_hand = active
 
 
 ## Carried bits (spendable now) and the recycle value of carried items
 ## (HAUL leaves bits out, kit playtest).
 func set_haul(bits: int, value: int) -> void:
-	_bits.visible = true
-	_haul.visible = true
-	_bits.text = "BITS %d" % bits
-	_haul.text = "HAUL %d" % value
+	_loot_plate.visible = true
+	_bits.text = str(bits)
+	_haul.text = str(value)
 
 
 ## Stims and grenades carried (Q and G), and the dashes ready if the player
@@ -147,22 +174,35 @@ func set_kit(
 	grenades_full: bool = false,
 ) -> void:
 	_kit.visible = true
-	_kit.text = "STIM %d%s   GRENADE %d%s" % [
-		stims,
-		" FULL" if stims_full else "",
-		grenades,
-		" FULL" if grenades_full else "",
-	]
-	if max_dashes > 1:
-		_kit.text += "   DASH %d/%d" % [dashes, max_dashes]
+	var stim_words: String = "%d%s" % [stims, " FULL" if stims_full else ""]
+	var grenade_words: String = "%d%s" % [grenades, " FULL" if grenades_full else ""]
+	($Kit/Stims as Label).text = stim_words
+	($Kit/Grenades as Label).text = grenade_words
+	_kit_text = "STIM %s   GRENADE %s" % [stim_words, grenade_words]
+	var dash: Label = $Kit/Dashes
+	dash.visible = max_dashes > 1
+	if dash.visible:
+		dash.text = "DASH %d/%d" % [dashes, max_dashes]
+		_kit_text += "   " + dash.text
 
 
-## A short pickup notice ("+ GYRO CORE") in the item's rarity colour.
-func show_toast(item_name: String, colour: Color) -> void:
-	_toast.text = "+ %s" % item_name.to_upper()
-	_toast.modulate = colour
-	_toast.visible = true
-	_toast_time = TOAST_SECONDS
+## Rare or better loot was picked up: a ticket with its name in `colour`'s
+## frame, and what it is when `def` is given.
+func show_toast(
+	item_name: String,
+	colour: Color,
+	def: ItemDef = null,
+	catalog: ItemCatalog = null,
+) -> void:
+	_toast = "+ %s" % item_name.to_upper()
+	if _callouts == null:
+		return
+	var words: String = ""
+	var picture: Texture2D = null
+	if def != null:
+		words = "%s %s" % [def.rarity.capitalize(), ItemLook.word(def)]
+		picture = LootIcons.texture(ItemLook.icon_frame(def, catalog))
+	_callouts.show_loot(item_name.to_upper(), words, colour, picture)
 
 
 ## The raid buffs line ("BUFFS  DMG +10%  MAGNET +25%"), empty with none.
@@ -183,8 +223,9 @@ func buffs_text() -> String:
 	return _buffs.text
 
 
+## The last pickup shouted about.
 func toast_text() -> String:
-	return _toast.text if _toast.visible else ""
+	return _toast
 
 
 ## The weapon in hand, as shown.
@@ -193,11 +234,11 @@ func weapon_text() -> String:
 
 
 func kit_text() -> String:
-	return _kit.text if _kit.visible else ""
+	return _kit_text if _kit.visible else ""
 
 
 func haul_text() -> String:
-	return "%s  %s" % [_bits.text, _haul.text] if _haul.visible else ""
+	return "BITS %s  HAUL %s" % [_bits.text, _haul.text] if _loot_plate.visible else ""
 
 
 func set_debug(text: String) -> void:
@@ -216,6 +257,12 @@ func set_threat(meter: ThreatMeter) -> void:
 	_threat_label.visible = true
 	_gauge.show_threat(meter)
 	_rank.show_rank(meter)
+	if _callouts != null and _last_rank >= 0 and meter.rank() > _last_rank:
+		_callouts.shout(
+			"RANK %s" % ThreatMeter.RANKS[meter.rank()],
+			"ALL LOOT X%s" % _rank.amount_text(),
+		)
+	_last_rank = meter.rank()
 
 
 ## "S x3", with LOCKED once a life pod is set off.
@@ -243,7 +290,7 @@ func set_oxygen(seconds_left: float, low: bool, fraction: float) -> void:
 	_oxygen_bar.set_oxygen(fraction, low)
 	_oxygen_low = low
 	var whole: int = ceili(seconds_left)
-	_oxygen.text = "O2 %d:%02d" % [whole / 60, whole % 60]
+	_oxygen.text = "%d:%02d" % [whole / 60, whole % 60]
 	_oxygen_count.visible = whole > 0 and whole <= OxygenTank.COUNT_FROM and not _run_end.visible
 	_oxygen_count.text = str(whole)
 
@@ -261,7 +308,9 @@ func set_life_pod(pods: PodSet) -> void:
 	_pod.visible = on
 	_vignette.set_active(on)
 	if not on:
+		_pod_told = PodSaid.NOTHING
 		return
+	_shout_pod(pods)
 	_banner.text = "LIFE POD READY" if pods.ready else "EMERGENCY LIFE POD ACTIVE"
 	if not pods.ready:
 		_pod.text = "READY IN %d" % ceili(pods.seconds_left())
@@ -269,10 +318,36 @@ func set_life_pod(pods: PodSet) -> void:
 		_pod.text = "BOARDING" if pods.is_boarding() else "GET TO THE POD TO LEAVE"
 
 
-## `text` may carry BBCode (the LOST line is red).
+func _shout_pod(pods: PodSet) -> void:
+	var now: PodSaid = PodSaid.READY if pods.ready else PodSaid.ACTIVE
+	if now == _pod_told or _callouts == null:
+		return
+	_pod_told = now
+	var words: String = "READY IN %d" % ceili(pods.seconds_left())
+	_callouts.shout("LIFE POD", "READY. GET IN." if pods.ready else words)
+
+
+## `text` may carry BBCode (the LOST line is red); its first line is the title.
 func show_run_end(text: String) -> void:
-	_run_end_text.text = text
+	var end: int = text.find("\n")
+	var title: String = text if end < 0 else text.left(end)
+	var rest: String = "" if end < 0 else text.substr(end)
+	_run_end_text.text = "[font=%s][font_size=%d]%s[/font_size][/font]%s" % [
+		RUN_END_FONT,
+		UiStyle.TITLE_M,
+		title,
+		rest,
+	]
 	_run_end.visible = true
+	if _callouts != null:
+		_callouts.clear()
+	_fit_run_end()
+
+
+## The receipt is as long as its words, in the middle of the screen.
+func _fit_run_end() -> void:
+	_run_end.size.y = 0.0
+	_run_end.position.y = roundf((SCREEN_HEIGHT - _run_end.size.y) * 0.5)
 
 
 func hide_run_end() -> void:
@@ -292,7 +367,7 @@ func vignette_active() -> bool:
 
 
 func oxygen_text() -> String:
-	return _oxygen.text if _oxygen.visible else ""
+	return "O2 " + _oxygen.text if _oxygen.visible else ""
 
 
 func pod_text() -> String:
@@ -312,9 +387,6 @@ func _process(delta: float) -> void:
 	_blink_oxygen()
 	_show_hurt(delta)
 	_show_swap(delta)
-	if _toast_time > 0.0:
-		_toast_time -= delta
-		_toast.visible = _toast_time > 0.0
 	if _message_time > 0.0:
 		_message_time -= delta
 		if _message_time <= 0.0:
@@ -326,8 +398,8 @@ func _show_swap(delta: float) -> void:
 	if _swap_flash <= 0.0:
 		return
 	_swap_flash = maxf(_swap_flash - delta, 0.0)
-	var label: Label = _weapon if _in_hand == 0 else _second_weapon
-	label.modulate = Color.WHITE.lerp(SWAP_FLASH_COLOUR, _swap_flash / SWAP_FLASH_SECONDS)
+	var slot: GunSlot = _weapon if _in_hand == 0 else _second_weapon
+	slot.modulate = Color.WHITE.lerp(SWAP_FLASH_COLOUR, _swap_flash / SWAP_FLASH_SECONDS)
 
 
 func _show_hurt(delta: float) -> void:
@@ -350,4 +422,4 @@ func _show_hurt(delta: float) -> void:
 func _blink_oxygen() -> void:
 	var dim: bool = _oxygen_low and fmod(_time * OXYGEN_BLINK_HZ, 1.0) < 0.5
 	_oxygen.modulate = Color(1, 1, 1, 0.35) if dim else Color.WHITE
-	_banner.modulate.a = 0.6 + 0.4 * sin(_time * TAU * AngeredVignette.PULSE_HZ)
+	_banner.modulate.a = 0.85 + 0.15 * sin(_time * TAU * AngeredVignette.PULSE_HZ)

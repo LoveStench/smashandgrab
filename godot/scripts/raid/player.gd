@@ -7,7 +7,7 @@ extends Node2D
 
 signal health_changed(health: float, max_health: float)
 ## The name in each slot ("" for an empty one) and the slot in hand.
-signal weapon_changed(names: PackedStringArray, active: int)
+signal weapon_changed(names: PackedStringArray, active: int, ids: PackedStringArray)
 signal died
 ## Each melee swing (hit or miss): containers in the arc take the punch.
 signal meleed(origin: Vector2, facing: Vector2)
@@ -294,8 +294,10 @@ func _emit_status() -> void:
 
 func _emit_weapon() -> void:
 	var names := PackedStringArray()
+	var ids := PackedStringArray()
 	for slot: int in Armament.SLOTS:
 		var weapon: WeaponDef = armament.weapon_in(slot)
 		var pair: String = " x2" if armament.off_hand_in(slot) != null else ""
 		names.append(weapon.display_name + pair if weapon != null else "")
-	weapon_changed.emit(names, armament.active)
+		ids.append(weapon.id if weapon != null else "")
+	weapon_changed.emit(names, armament.active, ids)

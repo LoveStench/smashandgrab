@@ -3,7 +3,7 @@ extends Control
 ## The Licences screen (CLAUDE.md, Draft 31): every third-party credit and
 ## licence text from data/licences.json (built from the asset manifest), the
 ## in-house count, and the Godot engine's licence and components. Up/Down
-## and Page Up/Down scroll; Esc or BACK closes. Placeholder UI.
+## and Page Up/Down scroll; Esc or BACK closes.
 
 signal closed
 

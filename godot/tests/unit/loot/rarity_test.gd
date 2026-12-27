@@ -51,9 +51,9 @@ func test_rarity_colour_out_of_range_is_clamped() -> void:
 	assert_bool(Rarity.color(99) == Rarity.COLORS[Rarity.PRISMATIC]).is_true()
 
 
-func test_rarity_quest_colour_is_its_own_gold() -> void:
+func test_rarity_quest_colour_is_the_quest_teal() -> void:
 	assert_bool(Rarity.color(Rarity.QUEST) == Rarity.QUEST_COLOR).is_true()
-	assert_str(Rarity.QUEST_COLOR.to_html(false)).is_equal("ffd23f")
+	assert_str(Rarity.QUEST_COLOR.to_html(false)).is_equal("35d6a9")
 
 
 func test_rarity_quest_is_never_a_rollable_rarity() -> void:

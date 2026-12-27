@@ -13,12 +13,12 @@ signal closed
 
 const SPACE := Color("05060a")
 const MASK := Color(0.0, 0.0, 0.0, 0.86)
-const KEYHOLE_RIM := Color("30333c")
-const FIELD_EDGE := Color(0.208, 0.839, 0.663, 0.25)
-const RETICLE := Color("ebe7de")
-const RETICLE_ON := Color("35d6a9")
-const RING := Color("ffd23f")
-const EVENT_ARROW := Color("35d6a9")
+const KEYHOLE_RIM := UiStyle.SEAM
+const FIELD_EDGE := Color(UiStyle.PAPER, 0.18)
+const RETICLE := UiStyle.PAPER
+const RETICLE_ON := UiStyle.BRAND
+const RING := UiStyle.BRAND
+const EVENT_ARROW := UiStyle.BRAND
 const QUEST := Rarity.QUEST_COLOR
 
 var def: CannonDef

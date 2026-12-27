@@ -2,7 +2,7 @@ class_name BulkheadArt
 extends RefCounted
 ## Draws the in-house bulkhead sheet (Draft 49, art bible art_bulkheads) in
 ## the layout BulkheadFrames reads: front-facing doors in the Tech Lab 1
-## style, steel with the teal bulkhead marker (RaidPalette.BULKHEAD) so a
+## style, steel with the cream bulkhead marker (RaidPalette.BULKHEAD) so a
 ## bulkhead reads the same in every biome. tools/gen_bulkhead_art.gd writes
 ## it; a test fails while the file on disk is out of date. Deterministic.
 
@@ -14,8 +14,8 @@ const STEEL_LIGHT := Color("8a92a0")
 const SHADOW := Color("3e434e")
 const DEEP := Color("121418")
 const TORN := Color("1c1e24")
-const TEAL := Color("35d6a9")
-const TEAL_DARK := Color("1f7d63")
+const MARK := UiStyle.PAPER
+const MARK_DARK := Color("8c8371")
 ## Shutter height (rows below the housing) for frames 0 to 3.
 const SHUTTER_ROWS: Array[int] = [3, 11, 19, 26]
 ## Blade width for frames 0 to 3.
@@ -54,7 +54,7 @@ static func _horizontal(image: Image, at: Vector2i, piece: int, frame: int) -> v
 	_rect(image, at, Rect2i(0, 0, T, HOUSING), FRAME)
 	_rect(image, at, Rect2i(0, 1, T, 1), SHADOW)
 	_rect(image, at, Rect2i(0, HOUSING - 1, T, 1), STEEL)
-	_rect(image, at, Rect2i(13, 2, 6, 2), TEAL)
+	_rect(image, at, Rect2i(13, 2, 6, 2), MARK)
 	if frame == BulkheadFrames.BROKEN:
 		_torn_shutter(image, at)
 	else:
@@ -70,7 +70,7 @@ static func _shutter(image: Image, at: Vector2i, rows: int) -> void:
 		_rect(image, at, Rect2i(0, y, T, 1), colour)
 	for y: int in range(HOUSING + rows - 3, HOUSING + rows):
 		for x: int in T:
-			_dot(image, at, Vector2i(x, y), TEAL if (x + y) % 8 < 4 else FRAME)
+			_dot(image, at, Vector2i(x, y), MARK if (x + y) % 8 < 4 else FRAME)
 
 
 static func _torn_shutter(image: Image, at: Vector2i) -> void:
@@ -95,7 +95,7 @@ static func _post(image: Image, at: Vector2i, x: int) -> void:
 	_rect(image, at, Rect2i(x, 0, 4, T), FRAME)
 	_rect(image, at, Rect2i(x + 1, 0, 2, T), STEEL)
 	_rect(image, at, Rect2i(x + 1, 0, 1, T), STEEL_LIGHT)
-	_rect(image, at, Rect2i(x + 1, T - 6, 2, 2), TEAL_DARK)
+	_rect(image, at, Rect2i(x + 1, T - 6, 2, 2), MARK_DARK)
 
 # --- doors in a vertical wall: a blade rising from a floor slot -----------
 
@@ -115,7 +115,7 @@ static func _slot(image: Image, at: Vector2i) -> void:
 	_rect(image, at, Rect2i(11, 0, 10, T), FRAME)
 	_rect(image, at, Rect2i(12, 0, 8, T), DEEP)
 	for y: int in range(4, T, 8):
-		_rect(image, at, Rect2i(15, y, 2, 2), TEAL_DARK)
+		_rect(image, at, Rect2i(15, y, 2, 2), MARK_DARK)
 
 
 static func _blade(image: Image, at: Vector2i, width: int) -> void:
@@ -124,7 +124,7 @@ static func _blade(image: Image, at: Vector2i, width: int) -> void:
 	var left: int = 16 - width / 2
 	for y: int in T:
 		for x: int in range(left, left + width):
-			_dot(image, at, Vector2i(x, y), TEAL if posmod(y - x, 8) < 2 else STEEL)
+			_dot(image, at, Vector2i(x, y), MARK if posmod(y - x, 8) < 2 else STEEL)
 		_dot(image, at, Vector2i(left, y), STEEL_LIGHT)
 		_dot(image, at, Vector2i(left + width - 1, y), SHADOW)
 
@@ -147,7 +147,7 @@ static func _caps(image: Image, at: Vector2i, piece: int) -> void:
 		_rect(image, at, Rect2i(8, T - 6, 16, 6), FRAME)
 		_rect(image, at, Rect2i(9, T - 5, 14, 4), STEEL)
 		_rect(image, at, Rect2i(9, T - 5, 14, 1), STEEL_LIGHT)
-		_rect(image, at, Rect2i(14, T - 3, 4, 1), TEAL)
+		_rect(image, at, Rect2i(14, T - 3, 4, 1), MARK)
 
 
 static func _dents(image: Image, at: Vector2i) -> void:

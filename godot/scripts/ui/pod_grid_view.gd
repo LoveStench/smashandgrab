@@ -2,9 +2,9 @@ class_name PodGridView
 extends Control
 ## One grid of the pod screen (take-home or recycler), drawn in one _draw:
 ## slot cells with the item icon at 2x, a frame whose shape says what the item
-## is and whose colour is its rarity (ItemLook), the count, a white
-## outline when selected, and the red "Stash full" (striped) and "Pod full"
-## (dashed) states past the limit. Click toggles a slot, Shift+click sends it
+## is and whose colour is its rarity (ItemLook), the count, a yellow edge with a
+## tick when selected, and past the limit the red "Stash full" (striped) and
+## "Pod full" (dashed, with a "!") states. Click toggles a slot, Shift+click sends it
 ## across, a drag picks every slot it touches, the wheel scrolls rows. The
 ## screen owns the rules (PodSort); this only shows them and reports input.
 
@@ -16,14 +16,16 @@ const CELL := 40
 const GAP := 4
 const ICON_SCALE := 2
 const DRAG_START := 4.0
-const EMPTY_FILL := Color("18191f")
-const SLOT_FILL := Color("1f2129")
-const SLOT_EDGE := Color("2c2f38")
-const RED := RaidPalette.VIGNETTE
+## Where a slot could be, once you own a bigger pod.
+const EMPTY_FILL := Color(UiStyle.WELL, 0.35)
+const SLOT_FILL := UiStyle.WELL
+const SLOT_EDGE := UiStyle.PLATE_HOVER
+const RED := UiStyle.DANGER
 const RED_FILL := Color("2a0a0e")
-const SELECTED := Color.WHITE
+const SELECTED := UiStyle.BRAND
+const HOVERED := UiStyle.PAPER
 const DIM := Color(1, 1, 1, 0.3)
-const COUNT_SIZE := 10
+const COUNT_SIZE := UiStyle.SMALL
 
 @export var columns: int = 11
 @export var rows: int = 6
@@ -39,6 +41,11 @@ var _atlas: Texture2D = load(LootIcons.ATLAS)
 var _shapes: Texture2D = load(ItemLook.ATLAS)
 var _press_at := Vector2(-1, -1)
 var _drag_to := Vector2(-1, -1)
+var _hovered: int = -1
+
+
+func _ready() -> void:
+	mouse_exited.connect(_set_hovered.bind(-1))
 
 
 ## Shows `shown` in order in `total` cells; `cell_states` holds a
@@ -89,10 +96,17 @@ func _gui_input(event: InputEvent) -> void:
 		return
 	var motion := event as InputEventMouseMotion
 	if motion != null:
-		cell_hovered.emit(cell_at(motion.position))
+		_set_hovered(cell_at(motion.position))
+		cell_hovered.emit(_hovered)
 		if _press_at.x >= 0.0:
 			_drag_to = motion.position
 			queue_redraw()
+
+
+func _set_hovered(index: int) -> void:
+	if index != _hovered:
+		_hovered = index
+		queue_redraw()
 
 
 func _on_button(event: InputEventMouseButton) -> void:
@@ -149,7 +163,7 @@ func _draw() -> void:
 			_draw_cell((first_row + row) * columns + column)
 	if _press_at.x >= 0.0 and _press_at.distance_to(_drag_to) >= DRAG_START:
 		var area: Rect2 = Rect2(_press_at, Vector2.ZERO).expand(_drag_to)
-		draw_rect(area, Color(1, 1, 1, 0.08))
+		draw_rect(area, Color(SELECTED, 0.1))
 		draw_rect(area, SELECTED, false, 1.0)
 
 
@@ -160,20 +174,52 @@ func _draw_cell(index: int) -> void:
 	if index >= cells:
 		draw_rect(rect, EMPTY_FILL)
 		return
-	draw_rect(rect, SLOT_FILL if has_slot else EMPTY_FILL)
+	draw_rect(rect, SLOT_FILL)
 	if state == PodRules.SlotState.STASH_FULL:
 		_draw_stripes(rect)
 	if has_slot:
 		_draw_item(rect, slots[index])
+	_draw_state(rect, state, has_slot)
+	if index == _hovered and has_slot:
+		draw_rect(rect.grow(-0.5), HOVERED, false, 1.0)
+
+
+func _draw_state(rect: Rect2, state: int, has_slot: bool) -> void:
 	if state == PodRules.SlotState.POD_FULL:
-		draw_dashed_line(rect.position, Vector2(rect.end.x, rect.position.y), RED, 1.0, 3.0)
-		draw_dashed_line(Vector2(rect.position.x, rect.end.y), rect.end, RED, 1.0, 3.0)
-		draw_dashed_line(rect.position, Vector2(rect.position.x, rect.end.y), RED, 1.0, 3.0)
-		draw_dashed_line(Vector2(rect.end.x, rect.position.y), rect.end, RED, 1.0, 3.0)
+		var corners: Array[Vector2] = [
+			rect.position,
+			Vector2(rect.end.x, rect.position.y),
+			rect.end,
+			Vector2(rect.position.x, rect.end.y),
+		]
+		for k: int in 4:
+			draw_dashed_line(corners[k], corners[(k + 1) % 4], RED, 2.0, 4.0)
+		if has_slot:
+			_draw_flag(rect, RED)
 	elif state == PodRules.SlotState.STASH_FULL:
 		draw_rect(rect, RED, false, 1.0)
 	elif not has_slot:
 		draw_rect(rect, SLOT_EDGE, false, 1.0)
+
+
+## The mark in a slot's top right corner: "!" for over the limit.
+func _draw_flag(rect: Rect2, fill: Color) -> void:
+	var tab := Rect2(rect.end.x - 11.0, rect.position.y, 11.0, 13.0)
+	draw_rect(tab, fill)
+	draw_rect(Rect2(tab.position + Vector2(5, 2), Vector2(2, 6)), Color.WHITE)
+	draw_rect(Rect2(tab.position + Vector2(5, 9), Vector2(2, 2)), Color.WHITE)
+
+
+func _draw_tick(rect: Rect2) -> void:
+	draw_rect(rect.grow(-1.0), SELECTED, false, 2.0)
+	var tab := Rect2(rect.end.x - 13.0, rect.position.y, 13.0, 12.0)
+	draw_rect(tab, SELECTED)
+	var at: Vector2 = tab.position
+	draw_polyline(
+		PackedVector2Array([at + Vector2(3, 6), at + Vector2(5.5, 8.5), at + Vector2(10, 3)]),
+		UiStyle.INK,
+		2.0,
+	)
 
 
 func _draw_stripes(rect: Rect2) -> void:
@@ -203,10 +249,10 @@ func _draw_item(rect: Rect2, slot: PodSlot) -> void:
 		tint,
 	)
 	if slot.count > 1:
-		var font: Font = ThemeDB.fallback_font
+		var font: Font = get_theme_font(&"font", &"Label")
 		var text := str(slot.count)
 		var width: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, COUNT_SIZE).x
-		var spot := Vector2(rect.end.x - width - 2.0, rect.end.y - 3.0)
+		var spot := Vector2(rect.end.x - width - 1.0, rect.end.y - 2.0)
 		draw_string_outline(
 			font,
 			spot,
@@ -227,4 +273,4 @@ func _draw_item(rect: Rect2, slot: PodSlot) -> void:
 			Color(1, 1, 1, tint.a),
 		)
 	if selected.has(slot.uid):
-		draw_rect(rect.grow(1.0), SELECTED, false, 2.0)
+		_draw_tick(rect)

@@ -1,8 +1,22 @@
 # This is what you need to do next
 
+**Every screen has the new UI look (Draft 63); it is built and merged to `main` (2026-12-27, from `merge/ui-restyle`).** It waits for your playtest. Rollback point: `main` before the merge, commit `41fe5c9`.
+
+1. **The raid.** Do the yellow burst (rank up, life pod) and the loot ticket help, or are they in the way?
+2. **The HUD.** Are health and oxygen quick to read? Guns are now bottom left.
+3. **Pod.** Is the smaller recycler with its receipt quick to use? (STASH has no recycler: sell in a shop.)
+4. **COMMS.** Is each department clearly its own place? The shops were put into the new look during the merge, without a mockup: do they fit?
+5. **Doors.** Bulkhead lights are cream now, because teal means a quest. Do doors still stand out?
+
+**Tests after the merge (2026-12-27):** unit (2,009), e2e (357, headless) and screenshots (42) pass. 14 of 16 perf probes pass; two sit on their limit and fail in some runs: one flow field rebuild (1.39 to 1.55 ms of 1.5) and building an 8x6 level (99 to 112 ms of 100). This branch does not change that code (`docs/performance.md`).
+
+**Fixed after your first look (2026-12-27):** the LOADOUT list on the right stopped scrolling after any change, its top row was yellow with nothing on, and the EPIC mark covered Mother Umbra's role on COMMS.
+
+**Checked on its own branch, before the merge (2026-12-27):** lint, e2e (341) and screenshots (42, every image looked at) pass. Unit (1,965) passes; the owner allowed the Apache-2.0 licence for the tape font (Permanent Marker). Perf is not run: it needs a real PC.
+
 **Stage 12, shops and a first balance pass, is built and merged to `main` (2026-12-27), and waits for your playtest.** It gets the tag `stage-12` when you sign off. Rollback point: `main` before the merge, commit `ad63fab`. Stages 10 and 11 still wait for their sign-off.
 
-**Tests (2026-12-27):** every unit (1,984) and e2e (341) test passes, counting reruns: four e2e tests failed in the full run and passed when their files were rerun headless, two of them after updating tests that Stage 12 had made out of date. Screenshots and perf have not been run.
+**Tests (2026-12-27):** every unit (1,984) and e2e (341) test passes, counting reruns: four e2e tests failed in the full run and passed when their files were rerun headless, two of them after updating tests that Stage 12 had made out of date. Screenshots and perf were first run after the new UI look was merged on top (above).
 
 ## Stage 12: what to look at as you play
 

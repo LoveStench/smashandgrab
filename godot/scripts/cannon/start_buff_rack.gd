@@ -5,7 +5,6 @@ extends PanelContainer
 ## 1 to 6 pick. Hidden where there is no loadout to pick into (tests).
 
 const KEYS := 6
-const PICKED := Color("35d6a9")
 
 var _picks: StartBuffs
 var _loadout: Loadout
@@ -47,9 +46,9 @@ func head_text() -> String:
 
 func _redraw() -> void:
 	ScreenParts.clear(_box)
-	var head: String = "RUN-START BUFFS"
+	var head: String = "BUFFS"
 	head += " · %d bits each" % _picks.price if _picks.cost() == 0 else " · -%d bits at launch" % _picks.cost()
-	ScreenParts.label(_box, head, MothershipScreen.INK, 13)
+	ScreenParts.styled(_box, head, &"TitleS")
 	var slots := PackedStringArray()
 	for k: int in _numbers.start_buffs.size():
 		if k < _picks.picked.size():
@@ -59,8 +58,7 @@ func _redraw() -> void:
 	ScreenParts.label(
 		_box,
 		" ".join(slots),
-		PICKED if not _picks.picked.is_empty() else MothershipScreen.MUTE,
-		11,
+		UiStyle.PAPER if not _picks.picked.is_empty() else UiStyle.MUTE,
 	)
 	var grid := GridContainer.new()
 	grid.columns = 2
@@ -68,12 +66,16 @@ func _redraw() -> void:
 	_box.add_child(grid)
 	var ids: PackedStringArray = _numbers.all_buffs()
 	for k: int in ids.size():
-		ScreenParts.label(grid, "%d  %s" % [k + 1, _defs[ids[k]].label(1)], _colour(ids[k]), 12)
+		_row(grid, k, ids[k])
 	if _picks.slots == 0:
-		ScreenParts.label(_box, "The Spacers sell the slots", MothershipScreen.FAINT, 11)
+		ScreenParts.label(_box, "The Spacers sell the slots", UiStyle.MUTE)
 
 
-func _colour(id: String) -> Color:
+## A key and its buff. One you have picked is on yellow, like a picked item.
+func _row(grid: GridContainer, k: int, id: String) -> void:
+	var words: String = "%d  %s" % [k + 1, _defs[id].label(1)]
 	if _picks.picked.has(id):
-		return PICKED
-	return MothershipScreen.INK if _picks.stock.has(id) else MothershipScreen.FAINT
+		ScreenParts.chip(grid, words, UiStyle.BRAND)
+		return
+	var stocked: bool = _picks.stock.has(id)
+	ScreenParts.label(grid, words, UiStyle.PAPER if stocked else UiStyle.BLOCKED_TEXT)

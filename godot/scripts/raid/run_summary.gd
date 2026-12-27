@@ -17,8 +17,8 @@ const CAUSES := {
 ## Most item stacks listed in the haul, two to a line (the rest are summed up).
 const MAX_ITEMS := 4
 const ITEMS_PER_LINE := 2
-## The LOST line on death: the angered vignette's red ("leave now").
-const LOST_COLOR := RaidPalette.VIGNETTE
+## The LOST line on death: a red dark enough to read on the receipt.
+const LOST_COLOR := UiStyle.PAPER_WARN
 
 
 ## `haul` (what was carried when the run ended, kept before a death empties

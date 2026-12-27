@@ -1,11 +1,11 @@
 class_name HealthBar
 extends Control
 ## HUD health bar (Draft 29): the fill, the chunk just lost lingering in white
-## above it (HurtFeedback.trail), and the numbers to its right. Code-drawn
-## placeholder (art bible hud_health_bar).
+## above it (HurtFeedback.trail), and the health left to its right. Code-drawn
+## (art bible hud_health_bar).
 
-const BAR := Vector2(96, 10)
-const TEXT_GAP := 6.0
+const BAR := Vector2(132, 12)
+const TEXT_GAP := 8.0
 
 var feedback: HurtFeedback
 var health: int = 100
@@ -26,11 +26,9 @@ func _draw() -> void:
 	if trail > fill:
 		draw_rect(Rect2(box.position, Vector2(BAR.x * trail, BAR.y)), RaidPalette.HEALTH_LAG)
 	draw_rect(Rect2(box.position, Vector2(BAR.x * fill, BAR.y)), RaidPalette.HEALTH)
-	var font: Font = get_theme_default_font()
-	var text: String = "%d / %d" % [health, max_health]
+	var font: Font = get_theme_font(&"font", &"Label")
 	var at := Vector2(BAR.x + TEXT_GAP, top + BAR.y * 0.5 + 6)
-	draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 4, Color.BLACK)
-	draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.WHITE)
+	draw_string(font, at, str(health), 0, -1, UiStyle.SMALL, UiStyle.PAPER)
 
 
 func text() -> String:

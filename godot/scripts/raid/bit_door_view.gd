@@ -8,7 +8,6 @@ extends Node2D
 const COLOR := Color("a66bff")
 const SLAB := Color("2a1f3c")
 const SLAB_EDGE := Color("4a3570")
-const FONT_SIZE := 10
 
 var doors: BitDoors
 ## Door in the player's reach (shows the prompt), or -1.
@@ -32,9 +31,9 @@ func _draw() -> void:
 			else:
 				_draw_shut(rect)
 		if not doors.is_open(i) and i != highlight:
-			_label(doors.bounds(i), "%d BITS" % doors.price, COLOR)
+			_label(doors.bounds(i), "%d BITS" % doors.price, UiStyle.BITS)
 	if highlight >= 0:
-		_label(doors.bounds(highlight).grow(12), "F  OPEN  %d BITS" % doors.price, Color.WHITE)
+		_label(doors.bounds(highlight).grow(12), "OPEN  %d BITS" % doors.price, UiStyle.PAPER, "F")
 
 
 func _draw_shut(rect: Rect2) -> void:
@@ -53,9 +52,5 @@ func _draw_open(rect: Rect2) -> void:
 	draw_rect(Rect2(rect.end - Vector2(4, 4), Vector2(4, 4)), c)
 
 
-func _label(box: Rect2, text: String, color: Color) -> void:
-	var font: Font = ThemeDB.fallback_font
-	var size: Vector2 = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE)
-	var at := Vector2(box.get_center().x - size.x * 0.5, box.position.y - 4)
-	draw_rect(Rect2(at + Vector2(-3, -size.y + 2), size + Vector2(6, 2)), Color(0, 0, 0, 0.7))
-	draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, color)
+func _label(box: Rect2, text: String, color: Color, key: String = "") -> void:
+	WorldTag.draw(self, Vector2(box.get_center().x, box.position.y - 2), text, color, key)

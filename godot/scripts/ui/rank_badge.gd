@@ -3,12 +3,14 @@ extends Control
 ## HUD threat rank (Draft 40), under the threat meter: the rank letter, bigger
 ## with each rank and jumping when it goes up, and what it multiplies loot by.
 ## Once a life pod locks threat the letter is stamped down with LOCKED under
-## it. Code-drawn placeholder (art bible hud_rank).
+## it. Code-drawn (art bible hud_rank).
 
 const POP_SECONDS := 0.35
 const STAMP_SECONDS := 0.3
-const LETTER_SIZES: Array[int] = [28, 34, 42, 52]
-const STAMP_GROWTH := 90.0
+const LETTER_SIZES: Array[int] = [28, 28, 40, 40]
+const POP_GROWTH := 0.5
+const STAMP_GROWTH := 1.8
+const LETTER_AT := Vector2(82, 24)
 
 var rank: int = 0
 var amount: float = 1.0
@@ -32,7 +34,7 @@ func show_rank(meter: ThreatMeter) -> void:
 
 ## "S x3", or "S x3 LOCKED".
 func text() -> String:
-	var line: String = "%s x%s" % [ThreatMeter.RANKS[rank], _amount_text()]
+	var line: String = "%s x%s" % [ThreatMeter.RANKS[rank], amount_text()]
 	return line + (" LOCKED" if locked else "")
 
 
@@ -41,24 +43,30 @@ func _process(delta: float) -> void:
 	_stamp = maxf(_stamp - delta, 0.0)
 
 
+## The letter keeps its own font size and is only scaled while it jumps, so it
+## rests on whole pixels.
 func _draw() -> void:
 	var colour: Color = RaidPalette.RANKS[rank]
-	var big: float = LETTER_SIZES[rank] + 22.0 * _pop / POP_SECONDS
-	big += STAMP_GROWTH * _stamp / STAMP_SECONDS
-	_centred(ThreatMeter.RANKS[rank], 42.0, roundi(big), colour)
-	_centred("x%s LOOT" % _amount_text(), 60.0, 12, colour)
+	var grown: float = 1.0 + POP_GROWTH * _pop / POP_SECONDS + STAMP_GROWTH * _stamp / STAMP_SECONDS
+	draw_set_transform(LETTER_AT, 0.0, Vector2.ONE * grown)
+	var title: Font = get_theme_font(&"font", &"TitleM")
+	var letter: String = ThreatMeter.RANKS[rank]
+	var letter_size: int = LETTER_SIZES[rank]
+	var wide: float = title.get_string_size(letter, 0, -1, letter_size).x
+	_outlined(title, Vector2(roundf(-wide * 0.5), letter_size * 0.36), letter, letter_size, colour)
+	draw_set_transform(Vector2.ZERO)
+	var font: Font = get_theme_font(&"font", &"Label")
+	_outlined(font, Vector2(14, 20), "LOOT", UiStyle.SMALL, UiStyle.PAPER)
+	_outlined(font, Vector2(14, 38), "X%s" % amount_text(), UiStyle.SMALL, UiStyle.PAPER)
 	if locked:
-		_centred("LOCKED", 76.0, 12, Color.WHITE)
+		_outlined(font, Vector2(54, 62), "LOCKED", UiStyle.SMALL, UiStyle.PAPER)
 
 
-func _amount_text() -> String:
+## "1.5", or "2" for a whole number.
+func amount_text() -> String:
 	return String.num(amount, 1).trim_suffix(".0")
 
 
-func _centred(line: String, baseline: float, font_size: int, colour: Color) -> void:
-	var font: Font = get_theme_default_font()
-	var wide: float = size.x + 120.0
-	var at := Vector2(-60.0, baseline)
-	var middle := HORIZONTAL_ALIGNMENT_CENTER
-	draw_string_outline(font, at, line, middle, wide, font_size, 4, Color.BLACK)
-	draw_string(font, at, line, middle, wide, font_size, colour)
+func _outlined(font: Font, at: Vector2, line: String, font_size: int, colour: Color) -> void:
+	draw_string_outline(font, at, line, 0, -1, font_size, 6, UiStyle.INK)
+	draw_string(font, at, line, 0, -1, font_size, colour)

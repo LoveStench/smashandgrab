@@ -12,8 +12,8 @@ func _palette() -> Array[Color]:
 		BulkheadArt.SHADOW,
 		BulkheadArt.DEEP,
 		BulkheadArt.TORN,
-		BulkheadArt.TEAL,
-		BulkheadArt.TEAL_DARK,
+		BulkheadArt.MARK,
+		BulkheadArt.MARK_DARK,
 	]
 
 
@@ -54,12 +54,12 @@ func test_bulkhead_art_uses_only_its_palette() -> void:
 					.is_true()
 
 
-func test_bulkhead_art_teal_marker_in_every_unbroken_frame() -> void:
+func test_bulkhead_art_cream_marker_in_every_unbroken_frame() -> void:
 	var sheet: Image = BulkheadArt.build_sheet()
 	for row: int in BulkheadFrames.PIECES:
 		for column: int in BulkheadFrames.BROKEN:
-			assert_bool(_has_teal(sheet, Vector2i(column, row))) \
-					.override_failure_message("no teal in frame %d of piece %d" % [column, row]) \
+			assert_bool(_has_mark(sheet, Vector2i(column, row))) \
+					.override_failure_message("no marker in frame %d of piece %d" % [column, row]) \
 					.is_true()
 
 
@@ -76,12 +76,12 @@ func test_bulkhead_art_jag_stays_in_its_spread() -> void:
 		assert_int(BulkheadArt.jag(n, 7)).is_between(0, 6)
 
 
-func _has_teal(sheet: Image, cell: Vector2i) -> bool:
+func _has_mark(sheet: Image, cell: Vector2i) -> bool:
 	var at: Vector2i = cell * BulkheadFrames.TILE
 	for y: int in BulkheadFrames.TILE:
 		for x: int in BulkheadFrames.TILE:
 			var c: Color = sheet.get_pixel(at.x + x, at.y + y)
-			if c == BulkheadArt.TEAL or c == BulkheadArt.TEAL_DARK:
+			if c == BulkheadArt.MARK or c == BulkheadArt.MARK_DARK:
 				return true
 	return false
 

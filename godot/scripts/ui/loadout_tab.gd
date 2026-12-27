@@ -12,6 +12,7 @@ const SUPPLIES: Array[Quartermaster.Supply] = [
 	Quartermaster.Supply.GRENADE,
 ]
 const MESSAGE_SECONDS := 2.8
+const NO_ROW := -1
 const RISK := "Everything here is lost on death"
 const FREE := "Free, and nothing can be added. Extract and the guns are yours"
 
@@ -19,8 +20,9 @@ var screen: MothershipScreen
 ## The place picked, or null; and what could go there instead.
 var selected: LoadoutPlace
 var choices: Array[PodSlot] = []
-## The row the keys are on.
-var focus_row: int = 0
+## The row the keys are on, or NO_ROW until one is pressed (with something on,
+## they start there).
+var focus_row: int = NO_ROW
 var _message_left: float = 0.0
 
 @onready var _your_gear: Button = $Kit/YourGear
@@ -102,7 +104,7 @@ func pick(place: LoadoutPlace) -> void:
 		return
 	# A copy: a mod box changes hand when the pair's other gun is shown.
 	selected = place.copy()
-	focus_row = 0
+	focus_row = NO_ROW
 	screen.play(&"ui_select")
 	refresh()
 
@@ -138,6 +140,7 @@ func take_off(place: LoadoutPlace) -> void:
 		say("The stash is full")
 		screen.play(&"kit_deny")
 		return
+	focus_row = NO_ROW
 	_done(place)
 
 
@@ -248,7 +251,7 @@ func _refusal(cart: Quartermaster, kind: Quartermaster.Supply) -> String:
 
 func say(text: String) -> void:
 	_message.text = text
-	_message.add_theme_color_override("font_color", MothershipScreen.INK)
+	_message.theme_type_variation = &""
 	_message_left = MESSAGE_SECONDS
 
 
@@ -276,7 +279,7 @@ static func _plain(text: String) -> String:
 func _rest_message() -> void:
 	_message_left = 0.0
 	_message.text = FREE if screen.loadout.freebie else RISK
-	_message.add_theme_color_override("font_color", MothershipScreen.MUTE)
+	_message.theme_type_variation = &"MuteText" if screen.loadout.freebie else &"WarnText"
 
 
 func refresh() -> void:
@@ -300,7 +303,7 @@ func _refresh_fits() -> void:
 	choices = LoadoutEdit.choices(screen.profile, selected, screen.catalog)
 	var worn: PodSlot = LoadoutEdit.held(screen.profile, selected)
 	var last: int = choices.size() - (0 if worn != null else 1)
-	focus_row = clampi(focus_row, 0, maxi(last, 0))
+	focus_row = clampi(focus_row, NO_ROW if worn == null else 0, maxi(last, 0))
 	fits.show_choices(_title_of(selected), selected, worn, choices, focus_row)
 
 
@@ -327,12 +330,12 @@ func _refresh_supplies(freebie: bool) -> void:
 	for k: int in SUPPLIES.size():
 		var row: Control = _rows[k]
 		(row.get_node("Count") as Label).text = str(counts[k])
-		var price: String = "free" if freebie else "%d b" % cart.price(SUPPLIES[k])
+		var price: String = "free" if freebie else "%d bits" % cart.price(SUPPLIES[k])
 		(row.get_node("Cost") as Label).text = price
 		(row.get_node("Minus") as Button).disabled = freebie or cart.count(SUPPLIES[k]) == 0
 		(row.get_node("Plus") as Button).disabled = freebie or not cart.can_buy(SUPPLIES[k])
-	_total.text = "free" if freebie else "%d b" % cart.cost()
-	_refund.text = "" if freebie else "unused are\nrefunded"
+	_total.text = "FREE" if freebie else MothershipScreen.group(cart.cost())
+	_refund.text = "" if freebie else "unused are refunded"
 
 
 func _unhandled_input(event: InputEvent) -> void:

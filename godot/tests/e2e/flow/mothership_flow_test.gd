@@ -454,6 +454,80 @@ func test_mothership_loadout_list_keys_swap_and_autosave() -> void:
 	assert_int(disk.stash.count_of("rifle")).is_equal(1)
 
 
+func _yellow(row: LoadoutCell) -> bool:
+	return (row.get_theme_stylebox("normal") as StyleBoxFlat).border_color == UiStyle.BRAND
+
+
+func test_mothership_loadout_list_nothing_on_has_no_yellow_row() -> void:
+	var screen: MothershipScreen = await _start(_profile(0, true, ["shotgun", "smg"]))
+	var tab: LoadoutTab = screen.loadout_tab()
+	tab.pick(LoadoutPlace.gun(1))
+	assert_int(tab.fits.rows().size()).is_equal(2)
+	assert_bool(tab.fits.rows().any(_yellow)).is_false()
+
+
+func test_mothership_loadout_list_only_the_gun_on_is_yellow() -> void:
+	var screen: MothershipScreen = await _start(_profile(0, true, ["shotgun", "smg"]))
+	var tab: LoadoutTab = screen.loadout_tab()
+	tab.pick(LoadoutPlace.gun(0))
+	await _press("ui_down")
+	assert_int(tab.focus_row).is_equal(1)
+	assert_array(tab.fits.rows().map(_yellow)).is_equal([true, false, false])
+
+
+func test_mothership_loadout_list_taking_off_leaves_no_yellow_row() -> void:
+	var screen: MothershipScreen = await _start(_profile(0, true, ["shotgun", "smg"]))
+	var tab: LoadoutTab = screen.loadout_tab()
+	tab.pick(LoadoutPlace.gun(1))
+	tab.choose(0)
+	assert_bool(_yellow(tab.fits.rows()[0])).is_true()
+	tab.choose(0)
+	assert_bool(tab.fits.rows().any(_yellow)).is_false()
+
+
+func test_mothership_loadout_list_first_key_lands_on_the_top_row() -> void:
+	var screen: MothershipScreen = await _start(_profile(0, true, ["shotgun", "smg"]))
+	var tab: LoadoutTab = screen.loadout_tab()
+	tab.pick(LoadoutPlace.gun(1))
+	await _press("ui_down")
+	assert_int(tab.focus_row).is_equal(0)
+
+
+## Playtest bug: a list rebuilt at the same length lost its scroll range.
+func test_mothership_loadout_list_still_scrolls_after_a_change() -> void:
+	var ids: Array[String] = []
+	for k: int in 14:
+		ids.append("shotgun")
+	var screen: MothershipScreen = await _start(_profile(0, true, ids))
+	var tab: LoadoutTab = screen.loadout_tab()
+	tab.pick(LoadoutPlace.gun(0))
+	await _ticks(3)
+	tab.refresh()
+	await _ticks(3)
+	var scroll := tab.fits.get_node("Box/Scroll") as ScrollContainer
+	scroll.scroll_vertical = 100
+	await _ticks(3)
+	assert_int(scroll.scroll_vertical).is_equal(100)
+
+
+func test_mothership_loadout_list_keys_scroll_to_the_row() -> void:
+	var ids: Array[String] = []
+	for k: int in 14:
+		ids.append("shotgun")
+	var screen: MothershipScreen = await _start(_profile(0, true, ids))
+	var tab: LoadoutTab = screen.loadout_tab()
+	tab.pick(LoadoutPlace.gun(0))
+	for k: int in 10:
+		await _press("ui_down")
+	# The list scrolls once it is laid out, which takes drawn frames, not ticks.
+	for k: int in 4:
+		await get_tree().process_frame
+	var row: Rect2 = tab.fits.rows()[tab.focus_row].get_global_rect()
+	var view: Rect2 = (tab.fits.get_node("Box/Scroll") as Control).get_global_rect()
+	assert_int(tab.focus_row).is_equal(10)
+	assert_bool(view.grow(1.0).encloses(Rect2(view.position.x, row.position.y, 1, row.size.y))).is_true()
+
+
 ## Draft 40: the second slot takes a gun from the stash, and can be emptied.
 func test_mothership_loadout_second_slot_equips_then_empties() -> void:
 	var screen: MothershipScreen = await _start(_profile(0, true, ["shotgun"]))
