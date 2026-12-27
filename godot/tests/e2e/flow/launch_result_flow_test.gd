@@ -51,9 +51,11 @@ func _corridor(invulnerable: bool) -> RaidLevel:
 	return level
 
 
-## A slot 1 profile, with a rifle in the loadout slot if `armed`.
-func _start(armed: bool, invulnerable: bool = true) -> void:
+## A profile in `slot` (0 is a dev session), with a rifle in the loadout slot if
+## `armed`. The slot is set first: opening the mothership stocks the shops and saves.
+func _start(armed: bool, invulnerable: bool = true, slot: int = 1) -> void:
 	var profile: Profile = Profile.new_game(1, PackedStringArray(), 7)
+	profile.slot = slot
 	if armed:
 		profile.guns[0] = PodSlot.make(profile.take_uid(), "rifle", 1)
 	profile.bit_pool.bits = 200
@@ -163,8 +165,7 @@ func test_flow_full_loop_close_mid_run_reloads_as_a_loss() -> void:
 
 
 func test_flow_dev_session_writes_nothing() -> void:
-	await _start(true)
-	Session.profile.slot = 0
+	await _start(true, true, 0)
 	await _launch()
 	assert_int(_main.store.state(1)).is_equal(SaveStore.State.EMPTY)
 	assert_object(Session.profile.guns[0]).is_null()

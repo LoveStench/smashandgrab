@@ -1,6 +1,8 @@
 # This is what you need to do next
 
-**Stage 12, shops and a first balance pass, is built on `claude/busy-pascal-tcl8qt` (2026-12-27) and is not merged.** Tests are written but have not been run: say the word. Rollback point: `main`, commit `ad63fab`. Stages 10 and 11 still wait for their sign-off.
+**Stage 12, shops and a first balance pass, is built and merged to `main` (2026-12-27), and waits for your playtest.** It gets the tag `stage-12` when you sign off. Rollback point: `main` before the merge, commit `ad63fab`. Stages 10 and 11 still wait for their sign-off.
+
+**Tests (2026-12-27):** every unit (1,984) and e2e (341) test passes, counting reruns: four e2e tests failed in the full run and passed when their files were rerun headless, two of them after updating tests that Stage 12 had made out of date. Screenshots and perf have not been run.
 
 ## Stage 12: what to look at as you play
 

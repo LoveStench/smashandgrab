@@ -152,7 +152,7 @@ func test_gear_stats_reach_the_player() -> void:
 	var level: RaidLevel = _raid("smg", ["helmet_epic", "boots_epic", "gauntlets_epic"])
 	assert_float(level.run.oxygen.seconds_left).is_equal_approx(air + 30.0, 0.1)
 	assert_float(level.player.state.dash_scale).is_equal_approx(1.3, 0.0001)
-	assert_float(level.player.armament.fire_rate_scale).is_equal_approx(1.1, 0.0001)
+	assert_float(level.player.armament.fire_rate_scale).is_equal_approx(1.08, 0.0001)
 
 
 func test_spare_heart_saves_you_once_with_its_cue() -> void:

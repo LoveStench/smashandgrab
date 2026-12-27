@@ -2,7 +2,7 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
-## Stage 12: shops and a first balance pass (2026-12-27; `claude/busy-pascal-tcl8qt`, Draft 60; not merged)
+## Stage 12: shops and a first balance pass (2026-12-27; `claude/busy-pascal-tcl8qt`, Draft 60; merged 2026-12-27, not yet playtested or signed off)
 - Four NPC shops on COMMS (ShopPanel). ShopStock rolls the lots from the clock's window, ShopRules buys and sells, ShopDef reads and checks `data/shops.json`. HoldRepeat is the hold-to-buy timing, shared with vending machines.
 - The recycler is only on the pod screen, at a quarter of the value; STASH lost its recycler and shows the whole stash.
 - Ten recipes are known from the start (`known_blueprints` in `data/crafting.json`); their blueprints never drop.
@@ -11,7 +11,7 @@ Milestone history. Design changes are in the DESIGN.md changelog.
 - Four placeholder cues: `shop_buy`, `shop_sell`, `shop_refuse`, `shop_restock`.
 - Balance pass from a model (`tools/economy_model.gd`, `docs/balance.md`): raid bits, upgrade costs, shop prices, epic values, gear, two mods, monster part drops.
 - The commit hook is now marked executable, so it also runs on Linux.
-- Checked: import, data lint, every script compiles, and the shops tried by hand in the running game. **Unit, e2e, screenshot and perf runs have not been done.**
+- Checked 2026-12-27: import, every script compiles, the shops tried by hand in the running game, unit (1,984) and e2e (341) pass, counting reruns of four e2e tests: two were out of date after Stage 12 (epic gauntlets are 8% now; opening the mothership saves, because the shops stock up) and are updated. Run e2e headless: two gun tests failed in a window, probably because the real mouse moves the aim, and pass headless. **Screenshot and perf runs have not been done.**
 
 ## Stage 11: rituals (2026-12-24; `stage/11-rituals`, Draft 59; merged 2026-12-24, not yet signed off)
 - The altar (AltarScreen, AltarView, OddsBar) opens from RITUAL on LAUNCH. RitualDef reads `data/rituals.json`; RitualRules does the odds, payment and results; AltarState holds what lies on the altar. HulkSummon is one called hulk, saved until its clock runs out.
