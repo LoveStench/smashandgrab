@@ -121,6 +121,27 @@ func test_shop_epic_mark_is_on_whoever_has_one() -> void:
 	assert_bool(tab.npc_row(LEE).has_epic()).is_false()
 
 
+func test_shop_epic_mark_covers_no_words_on_any_row() -> void:
+	var tab: CommsTab = await _open(LEE, 0)
+	for npc: String in Session.profile.shop_lots:
+		var row: NpcRow = tab.npc_row(npc)
+		row.set_epic(true)
+		await _frames(2)
+		var labels: Array[Node] = row.find_children("*", "Label", false, false)
+		var chip: Label = labels.filter(
+			func(l: Label) -> bool:
+				return l.text == "EPIC",
+		)[0]
+		assert_bool(Rect2(Vector2.ZERO, row.size).encloses(chip.get_rect())).is_true()
+		for label: Label in labels:
+			if label != chip:
+				(
+					assert_bool(label.get_rect().intersects(chip.get_rect()))
+					.override_failure_message("EPIC covers '%s'" % label.text)
+					.is_false()
+				)
+
+
 func test_umbra_shop_is_shut_until_her_first_quest() -> void:
 	var tab: CommsTab = await _open(UMBRA, 0)
 	assert_bool(tab.shop.is_open()).is_false()

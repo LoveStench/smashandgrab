@@ -90,7 +90,7 @@ Pixels only: no smoothing. The two Jersey fonts have one true size each; any oth
 | `HullBackdrop` | Behind every menu | Department patterns stay under 15% |
 | `WorldTag` | A price or a key to press, on something in the raid | The key is ink on a cream block |
 | `StoneButton` / `StoneTab` / `StonePanel` | The altar only | |
-| `ScreenParts` | Labels, chips, cards and buttons for lists built in code | `paint_choice` marks the button the keys are on: yellow and a ">" |
+| `ScreenParts` | Labels, chips, cards and buttons for lists built in code | `paint_choice` marks the button the keys are on: yellow and a ">". In a list where yellow means "on now" (LOADOUT), the row the keys are on has a cream edge and a ">" instead |
 | `PanelContainer` / `HullPanel` / `WellPanel` | Groups / dialogs / grids | Use space before you use another panel |
 
 **Item slots** (40 px) show the icon, the rarity shape and the count, nothing else. States: empty is a dark well; picked is a yellow edge with a tick; over the limit is a red dashed edge with a "!"; blocked is red stripes. Item shapes stay as `ItemLook` has them.

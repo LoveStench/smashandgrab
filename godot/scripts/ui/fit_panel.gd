@@ -50,6 +50,9 @@ func _clear() -> void:
 	for child: Node in _list.get_children():
 		_list.remove_child(child)
 		child.queue_free()
+	# A list rebuilt at the same height leaves the scroll area with a stale size,
+	# and the next scroll would cut its range to nothing.
+	_scroll.update_minimum_size.call_deferred()
 
 
 func show_totals() -> void:
@@ -107,9 +110,13 @@ func show_choices(
 	_scroll.set_deferred("scroll_vertical", was)
 
 
+## Scrolls to `row`, once the rebuilt list has been laid out: until then every
+## row is still at the top.
 func follow(row: int) -> void:
+	await get_tree().process_frame
+	await get_tree().process_frame
 	if row >= 0 and row < _rows.size():
-		_scroll.ensure_control_visible.call_deferred(_rows[row])
+		_scroll.ensure_control_visible(_rows[row])
 
 
 func _nothing(place: LoadoutPlace) -> String:
@@ -149,7 +156,8 @@ func _add_row(
 	words.position = Vector2(60, 4)
 	words.size = Vector2(ROW_TEXT, 200)
 	row.add_child(words)
-	words.text = "%s  [color=#%s]%s[/color]\n%s" % [
+	words.text = "%s%s  [color=#%s]%s[/color]\n%s" % [
+		"> " if focused else "",
 		(item.name + (" x2" if thing.off_hand != null else "")).to_upper(),
 		UiStyle.MUTE.to_html(false),
 		item.rarity,
@@ -161,8 +169,9 @@ func _add_row(
 	words.size.y = row.custom_minimum_size.y - 4.0
 	var gun: bool = item.kind == "weapon"
 	var is_worn: bool = worn == null and note.begins_with("On now")
-	var edge: Color = Rarity.color(item.tier).lightened(0.4 if focused else 0.0)
-	row.show_thing(GunLooks.picture(item), 0.8 if gun else 2.0, edge, focused or is_worn)
+	# Yellow is only ever what is on; the row the keys are on is cream.
+	var edge: Color = UiStyle.PAPER if focused else Rarity.color(item.tier)
+	row.show_thing(GunLooks.picture(item), 0.8 if gun else 2.0, edge, is_worn)
 	row.place_picture(Vector2(30.0 - ROW_WIDTH * 0.5, 0))
 	_rows.append(row)
 

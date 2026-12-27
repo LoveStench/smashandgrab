@@ -2,11 +2,13 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
-## Every screen in the new look (2026-12-27; Draft 63; merged with Stage 12 on `merge/ui-restyle`, not yet in `main`)
+## Every screen in the new look (2026-12-27; Draft 63; merged to `main` 2026-12-27 from `merge/ui-restyle`, not yet playtested or signed off)
 - Title, slot cards, licences, mothership (LOADOUT, STASH, COMMS, LAUNCH), altar, cannon, entry banner, raid HUD, raid prompts, pause, run end and pod screen use the design system. `brethren_theme.tres` is the project theme; `mothership_theme.tres` is gone.
 - New parts: Receipt, ItemTicket, KindFilter, ConfirmBox, HullBackdrop, WorldTag, GunSlot, NodeMark and RaidCallouts (rank ups, rare loot and the life pod, drawn under enemy fire). SaleLines writes the receipt.
 - Quests are teal; bulkhead markers are cream (sheet regenerated). On merging with Stage 12: STASH has no recycler (one grid, 21 across, and the item ticket), and the shops, the bench and the EPIC mark use the design system.
 - Rollback point: commit `03931df`.
+- Playtest fixes (2026-12-27): the LOADOUT list keeps scrolling after it is rebuilt (FitPanel makes its scroll area measure again) and follows the arrow keys; yellow there is only what is on, and the row the keys are on has a cream edge and a ">"; the EPIC mark no longer covers an NPC's role on COMMS.
+- Checked after the merge and these fixes: unit (2,009), e2e (357, headless) and screenshots (42) pass; perf 14 of 16, with two probes on their limit (`docs/performance.md`).
 
 ## UI design system (2026-12-27; Draft 62)
 - `docs/ui-style.md`, UiStyle, five fonts, `brethren_theme.tres` (from `tools/gen_ui_theme.gd`) and the parts CompanySign, PriceBurst, TapeNote, ActionButton and UiMotion, all on show in `scenes/dev/ui_gallery.tscn`. No game screen uses them yet.
@@ -20,7 +22,7 @@ Milestone history. Design changes are in the DESIGN.md changelog.
 - Four placeholder cues: `shop_buy`, `shop_sell`, `shop_refuse`, `shop_restock`.
 - Balance pass from a model (`tools/economy_model.gd`, `docs/balance.md`): raid bits, upgrade costs, shop prices, epic values, gear, two mods, monster part drops.
 - The commit hook is now marked executable, so it also runs on Linux.
-- Checked 2026-12-27: import, every script compiles, the shops tried by hand in the running game, unit (1,984) and e2e (341) pass, counting reruns of four e2e tests: two were out of date after Stage 12 (epic gauntlets are 8% now; opening the mothership saves, because the shops stock up) and are updated. Run e2e headless: two gun tests failed in a window, probably because the real mouse moves the aim, and pass headless. **Screenshot and perf runs have not been done.**
+- Checked 2026-12-27: import, every script compiles, the shops tried by hand in the running game, unit (1,984) and e2e (341) pass, counting reruns of four e2e tests: two were out of date after Stage 12 (epic gauntlets are 8% now; opening the mothership saves, because the shops stock up) and are updated. Run e2e headless: two gun tests failed in a window, probably because the real mouse moves the aim, and pass headless. Screenshots and perf were first run after the new UI look was merged on top.
 
 ## Stage 11: rituals (2026-12-24; `stage/11-rituals`, Draft 59; merged 2026-12-24, not yet signed off)
 - The altar (AltarScreen, AltarView, OddsBar) opens from RITUAL on LAUNCH. RitualDef reads `data/rituals.json`; RitualRules does the odds, payment and results; AltarState holds what lies on the altar. HulkSummon is one called hulk, saved until its clock runs out.

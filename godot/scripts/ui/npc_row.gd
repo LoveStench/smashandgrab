@@ -34,7 +34,7 @@ func setup(npc: NpcDef, npc_id: String) -> void:
 	add_child(_badge)
 	_badge.hide()
 	_epic = ScreenParts.chip(self, "EPIC", Rarity.color(Rarity.EPIC))
-	_epic.position = Vector2(176, 26)
+	_epic.position = Vector2(180, 26)
 	_epic.hide()
 
 
@@ -70,4 +70,4 @@ func has_badge() -> bool:
 
 func _line(text_shown: String, colour: Color, top: float) -> void:
 	var label: Label = ScreenParts.label(self, text_shown, colour)
-	label.position = Vector2(PORTRAIT + 18.0, top)
+	label.position = Vector2(PORTRAIT + 14.0, top)
