@@ -52,18 +52,17 @@ func _buttons() -> void:
 
 
 func _paper() -> void:
-	var ticket := PanelContainer.new()
-	ticket.theme_type_variation = &"TicketPanel"
+	var ticket := ItemTicket.new()
 	_put(ticket, Rect2(12, 280, 400, 92))
-	var lines := VBoxContainer.new()
-	ticket.add_child(lines)
-	_label("THRUSTER BOOTS", &"TitleM", lines).add_theme_color_override("font_color", UiStyle.INK)
-	_label("Rare boots", &"PaperText", lines)
-	_label("Small rockets, big opinions.", &"PaperMuteText", lines)
-	var price := PriceBurst.new()
-	price.big = "35"
-	price.small = "BITS"
-	_put(price, Rect2(300, 284, 104, 84))
+	var catalog: ItemCatalog = GameData.catalog()
+	ticket.show_item(PodSlot.make(1, "gyro_core", 3), catalog, 90)
+	var receipt := Receipt.new()
+	_put(receipt, Rect2(716, 384, 232, 150))
+	var rows: Array[PackedStringArray] = [
+		PackedStringArray(["Parts x12", "24"]),
+		PackedStringArray(["Weapons x1", "15"]),
+	]
+	receipt.print_sum(rows, "+39", SaleLines.FOOT)
 	var rank := PriceBurst.new()
 	rank.big = "RANK A"
 	rank.small = "All loot x2"
@@ -84,7 +83,7 @@ func _type() -> void:
 	_at(_label("Cluster mortar +18 damage", &"LargeText", self), Vector2(12, 446))
 	var line: String = "One shell goes up. Seven come down. 34/60 slots. 0123456789"
 	_at(_label(line, &"Label", self), Vector2(12, 486))
-	_at(_label("Lay down what you miss.", &"AltarTitle", self), Vector2(480, 396))
+	_at(_label("Lay down", &"AltarTitle", self), Vector2(480, 396))
 	_tape("do not trust this scale", Vector2(490, 480), -2.0)
 
 

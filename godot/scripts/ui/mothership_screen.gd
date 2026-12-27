@@ -1,13 +1,15 @@
 class_name MothershipScreen
 extends Control
 ## The mothership (Stage 5 steps 5-6; DESIGN §6, §7, §9; mockup in
-## docs/plans/stage-05-steps5-7-plan.html): a top bar (slot, bit pool, stash,
-## runs) and four tabs, LOADOUT, STASH, COMMS and LAUNCH, each its own scene.
+## docs/plans/stage-05-steps5-7-plan.html; look: docs/ui-style.md): the sign,
+## four tabs (LOADOUT, STASH, COMMS and LAUNCH, each its own scene) and your
+## bits along the top; slot, stash and runs at the foot. On COMMS the sign and
+## the backdrop are those of the department shown.
 ## Keys (Draft 32, D1): 1-4 switch tabs, Esc goes to the title (everything is
 ## already saved). Opening it settles the claim queue (D6). Every change a tab
 ## makes to the profile (equip, recycle, hand-in, claims) emits
 ## profile_changed, and Main autosaves (S1). The supply cart is not part of
-## the profile and resets every time the screen opens (D4). Placeholder UI.
+## the profile and resets every time the screen opens (D4).
 ## Stage 7a: LAUNCH's ENTER SHIP pushes in and opens the cannon over the
 ## screen; the cannon firing at a hulk emits launch_requested with it, and
 ## Esc in the cannon comes back here. RITUAL opens the altar the same way
@@ -30,14 +32,6 @@ const TAB_ACTIONS: Array[StringName] = [
 	&"mothership_tab_3",
 	&"mothership_tab_4",
 ]
-const INK := Color("ebe7de")
-const MUTE := Color("a29e95")
-const FAINT := Color("6f6c66")
-const TEAL := Color("35d6a9")
-const VIOLET := Color("c9a7ff")
-const GOLD := Rarity.QUEST_COLOR
-const AMBER := Color("ffb04a")
-const DANGER := Color("ff8f8f")
 ## Loaded when opened: the cannon's scripts use this one, so a preload would loop.
 const CANNON_SCENE := "res://scenes/cannon/cannon_screen.tscn"
 const ALTAR_SCENE := "res://scenes/ui/altar_screen.tscn"
@@ -90,10 +84,13 @@ var _base_pod: PodDef
 	$Panes/CommsTab,
 	$Panes/LaunchTab,
 ]
-@onready var _slot: Label = $Top/Bar/Slot
-@onready var _bits: Label = $Top/Bar/Bits
-@onready var _stash: Label = $Top/Bar/Stash
-@onready var _runs: Label = $Top/Bar/Runs
+@onready var _slot: Label = $Foot/Slot
+@onready var _bits: Label = $Top/Bits
+@onready var _stash: Label = $Foot/Stash
+@onready var _runs: Label = $Foot/Runs
+@onready var _sign: CompanySign = $Top/Sign
+@onready var _altar_name: Label = $Top/Altar
+@onready var _backdrop: HullBackdrop = $Backdrop
 @onready var _comms_dot: Control = $Tabs/List/Comms/Dot
 
 
@@ -155,17 +152,34 @@ func show_tab(index: int, cue: bool = true) -> void:
 	if cue:
 		play(&"ui_select")
 	refresh()
+	show_sign(comms_tab().npc_id if tab == Tab.COMMS else "")
+
+
+## The sign and backdrop of an NPC's department, or the mothership's own ("").
+## Mother Umbra has no sign: the company never went in there.
+func show_sign(npc_id: String) -> void:
+	_backdrop.show_department(npc_id)
+	var about: Array = UiStyle.SIGNS.get(npc_id, [0, "MOTHERSHIP", ""])
+	var unsigned: bool = npc_id == RitualDef.KEEPER
+	_sign.visible = not unsigned
+	_altar_name.visible = unsigned
+	if unsigned or (_sign.title == about[1] and _sign.aisle == about[0]):
+		return
+	_sign.aisle = about[0]
+	_sign.title = about[1]
+	_sign.accent = UiStyle.BRAND if npc_id.is_empty() else UiStyle.department(npc_id)
+	_sign.size = _sign.get_combined_minimum_size()
+	UiMotion.slap(_sign, Vector2(-12, 0))
 
 
 ## Redraws the top bar, the COMMS dot and the open tab.
 func refresh() -> void:
 	loadout.set_pool(profile.bit_pool.bits)
 	_slot.text = "SLOT %d" % profile.slot
-	_bits.text = "BIT POOL %s" % group(profile.bit_pool.bits)
+	_bits.text = group(profile.bit_pool.bits)
 	_stash.text = "STASH %d/%d" % [profile.stash.used(), profile.stash.capacity]
-	_stash.add_theme_color_override(
-		"font_color",
-		DANGER if profile.stash.is_over_capacity() else MUTE,
+	_stash.theme_type_variation = (
+		&"WarnText" if profile.stash.is_over_capacity() else &"MuteText"
 	)
 	_runs.text = "RUNS %d · HOME %d" % [profile.runs, profile.extracted]
 	_comms_dot.visible = comms_tab().has_news()
@@ -249,7 +263,7 @@ func close_cannon() -> void:
 
 
 func _set_mothership_shown(shown: bool) -> void:
-	for path: String in ["Top", "TopEdge", "Tabs", "TabsEdge", "Panes"]:
+	for path: String in ["Top", "Tabs", "Panes", "Foot"]:
 		(get_node(path) as CanvasItem).visible = shown
 
 
@@ -306,7 +320,7 @@ func item_name(item_id: String) -> String:
 
 func rarity_color(item_id: String) -> Color:
 	var def: ItemDef = catalog.item(item_id)
-	return Rarity.color(def.tier) if def != null else MUTE
+	return Rarity.color(def.tier) if def != null else UiStyle.MUTE
 
 
 ## 1240 -> "1,240".

@@ -16,6 +16,9 @@ const TAPE := Color("cdbd92")
 const HULL := Color("1b1e21")
 const PLATE := Color("262a2e")
 const PLATE_HOVER := Color("3a4045")
+## A plain button, a step up from the plate it may stand on.
+const BUTTON := Color("343a3f")
+const BUTTON_HOVER := Color("4a5258")
 const WELL := Color("17191c")
 const SEAM := Color("3d4449")
 const SHADOW := Color("0c0d0f")
@@ -27,6 +30,16 @@ const WARN_TEXT := Color("ff8f8f")
 const DANGER := Color("e01e2b")
 const QUEST := Color("35d6a9")
 const BITS := Color("c9a7ff")
+## A loss written on paper, where WARN_TEXT is too pale.
+const PAPER_WARN := Color("a3121c")
+
+## The altar only: stone, wax and dried blood.
+const VAULT := Color("0f0d0e")
+const STONE := Color("221e1d")
+const STONE_EDGE := Color("4a413c")
+const WAX := Color("b9a58f")
+const BLOOD := Color("5a1218")
+const BLOOD_TEXT := Color("e0897f")
 
 ## Department accents, by NPC id. The altar has none on purpose.
 const DEPARTMENTS := {
@@ -58,6 +71,21 @@ const TICK := 0.08
 const SLAP := 0.12
 const RECEIPT_LINE := 0.05
 const CALLOUT := 0.9
+
+
+## What the sign and tape over each department say (docs/ui-style.md §6).
+const SIGNS := {
+	"chief_engineer_lee": [1, "HARDWARE", "Lee. knock first."],
+	"mabel_brasswell": [2, "HOME & GARDEN", "guns"],
+	"the_good_doctor": [3, "MEAT COUNTER", "the Doctor is IN"],
+	"bay_boss_gideon": [4, "TROLLEY RETURN", "mind the trolley"],
+}
+
+
+## The font of a theme type, for things drawn in the world, which have no theme
+## of their own.
+static func font(kind: StringName = &"Label") -> Font:
+	return ThemeDB.get_project_theme().get_font(&"font", kind)
 
 
 static func department(npc_id: String) -> Color:

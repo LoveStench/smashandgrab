@@ -33,8 +33,8 @@ func setup(profile: Profile, catalog: ItemCatalog, quests: Dictionary[String, Qu
 
 func _ready() -> void:
 	var panel := PanelContainer.new()
-	panel.position = Vector2(180, 10)
-	panel.custom_minimum_size = Vector2(600, 0)
+	panel.position = Vector2(100, 4)
+	panel.custom_minimum_size = Vector2(760, 0)
 	var back := StyleBoxFlat.new()
 	back.bg_color = Color(0.05, 0.055, 0.07, 0.97)
 	back.border_color = Color("ffb04a")

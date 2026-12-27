@@ -26,7 +26,7 @@ const SPLIT := 3.0
 
 var level: EntryLevel
 var debris: EntryDebris
-var _font: Font = ThemeDB.fallback_font
+var _font: Font = UiStyle.font(&"TitleL")
 var _cracks: Array[PackedVector2Array] = []
 
 
@@ -246,7 +246,7 @@ func _banner(text: String, y: float, colour: Color) -> void:
 		text,
 		HORIZONTAL_ALIGNMENT_CENTER,
 		960,
-		40,
+		UiStyle.TITLE_XL,
 		8,
 		Color.BLACK,
 	)
@@ -256,7 +256,7 @@ func _banner(text: String, y: float, colour: Color) -> void:
 		text,
 		HORIZONTAL_ALIGNMENT_CENTER,
 		960,
-		40,
+		UiStyle.TITLE_XL,
 		Color(1, 0.2, 0.2, 0.7),
 	)
 	draw_string(
@@ -265,7 +265,7 @@ func _banner(text: String, y: float, colour: Color) -> void:
 		text,
 		HORIZONTAL_ALIGNMENT_CENTER,
 		960,
-		40,
+		UiStyle.TITLE_XL,
 		Color(0.2, 0.9, 1, 0.7),
 	)
-	draw_string(_font, Vector2(0, y), text, HORIZONTAL_ALIGNMENT_CENTER, 960, 40, colour)
+	draw_string(_font, Vector2(0, y), text, HORIZONTAL_ALIGNMENT_CENTER, 960, UiStyle.TITLE_XL, colour)

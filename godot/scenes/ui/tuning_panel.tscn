@@ -36,7 +36,7 @@ content_margin_right = 5.0
 content_margin_bottom = 2.0
 
 [sub_resource type="Theme" id="Theme_tuning"]
-default_font_size = 10
+default_font_size = 16
 PanelContainer/styles/panel = SubResource("StyleBoxFlat_panel")
 TabContainer/styles/tab_selected = SubResource("StyleBoxFlat_tab_on")
 TabContainer/styles/tab_unselected = SubResource("StyleBoxFlat_tab_off")
@@ -52,7 +52,7 @@ anchors_preset = 11
 anchor_left = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -336.0
+offset_left = -420.0
 offset_top = 6.0
 offset_right = -6.0
 offset_bottom = -30.0

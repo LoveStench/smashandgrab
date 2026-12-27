@@ -23,7 +23,7 @@ func show_npc(owner_screen: MothershipScreen, npc_id: String) -> void:
 	var jobs: int = int(screen.profile.radiant_done.get(npc, 0))
 	if jobs > 0:
 		var words: String = "1 odd job done" if jobs == 1 else "%d odd jobs done" % jobs
-		ScreenParts.label(self, words, MothershipScreen.FAINT)
+		ScreenParts.label(self, words, UiStyle.MUTE)
 
 
 func current() -> SideQuestDef:
@@ -65,29 +65,30 @@ func reward_text(quest: SideQuestDef) -> String:
 func _card(quest: SideQuestDef) -> void:
 	var state: String = SideQuestRules.state_of(screen.profile, quest)
 	var ready_now: bool = SideQuestRules.is_ready(screen.profile, quest)
-	var box: VBoxContainer = ScreenParts.card(self, MothershipScreen.GOLD)
+	var box: VBoxContainer = ScreenParts.card(self, UiStyle.QUEST)
 	var top: HBoxContainer = ScreenParts.row(box)
-	var title: Label = ScreenParts.label(top, quest.name.to_upper(), MothershipScreen.GOLD, 15)
+	var title: Label = ScreenParts.styled(top, quest.name.to_upper(), &"QuestTitle")
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var words: String = "AVAILABLE"
 	if state == QuestRules.ACTIVE:
 		words = "READY" if ready_now else "IN PROGRESS"
-	ScreenParts.label(top, words, MothershipScreen.TEAL if ready_now else MothershipScreen.MUTE)
-	ScreenParts.label(box, quest.text, MothershipScreen.INK, 12, true)
+	ScreenParts.label(top, words, UiStyle.PAPER if ready_now else UiStyle.MUTE)
+	ScreenParts.label(box, quest.text, UiStyle.PAPER, true)
 	if not quest.note.is_empty():
-		ScreenParts.label(box, quest.note, MothershipScreen.MUTE)
+		ScreenParts.label(box, quest.note, UiStyle.MUTE)
 	if state == QuestRules.ACTIVE:
 		_progress(box, quest)
-	ScreenParts.label(box, reward_text(quest), MothershipScreen.VIOLET)
+	ScreenParts.label(box, reward_text(quest))
 	var action: Button = ScreenParts.button(
 		box,
 		"ACCEPT" if state == QuestRules.AVAILABLE else "HAND IN",
 		accept if state == QuestRules.AVAILABLE else hand_in,
 	)
 	action.name = "Action"
-	action.custom_minimum_size = Vector2(150, 30)
+	action.custom_minimum_size = Vector2(150, 36)
 	action.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	action.disabled = state == QuestRules.ACTIVE and not ready_now
+	action.theme_type_variation = &"" if action.disabled else &"PrimarySmall"
 
 
 func _progress(box: VBoxContainer, quest: SideQuestDef) -> void:
@@ -97,23 +98,15 @@ func _progress(box: VBoxContainer, quest: SideQuestDef) -> void:
 	bar.max_value = quest.objective.count
 	bar.value = held
 	bar.show_percentage = false
-	bar.custom_minimum_size = Vector2(300, 10)
+	bar.custom_minimum_size = Vector2(300, 12)
 	bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = MothershipScreen.TEAL
-	bar.add_theme_stylebox_override("fill", fill)
 	line.add_child(bar)
-	ScreenParts.label(line, "%d / %d" % [held, quest.objective.count], MothershipScreen.TEAL)
+	ScreenParts.label(line, "%d / %d" % [held, quest.objective.count])
 
 
 func _line(quest: SideQuestDef) -> void:
 	var done: bool = SideQuestRules.state_of(screen.profile, quest) == QuestRules.DONE
 	var line: HBoxContainer = ScreenParts.row(self)
-	var colour: Color = MothershipScreen.TEAL if done else MothershipScreen.FAINT
-	var shown: Label = ScreenParts.label(
-		line,
-		quest.name,
-		MothershipScreen.MUTE if done else colour,
-	)
+	var shown: Label = ScreenParts.label(line, quest.name, UiStyle.MUTE)
 	shown.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	ScreenParts.label(line, "DONE" if done else "LATER", colour)
+	ScreenParts.label(line, "DONE" if done else "LATER", UiStyle.PAPER if done else UiStyle.MUTE)

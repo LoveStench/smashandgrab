@@ -6,8 +6,8 @@ extends Control
 ## a newer build: no buttons. Continuing a slot whose run was lost at close
 ## shows "Last run lost" first. LICENCES and QUIT below. Keys: 1-3 or
 ## Left/Right pick a slot, Up/Down a button, Enter presses, Del deletes, Esc
-## backs out of a dialog. Placeholder UI (mockup in
-## docs/plans/stage-05-step4-plan.html).
+## backs out of a dialog. Look:
+## docs/ui-style.md.
 
 signal play(profile: Profile)
 signal licences_requested
@@ -22,9 +22,6 @@ enum Dialog {
 
 const FOOTER := 3
 const SLOT_KEYS: Array[String] = ["pick_slot_1", "pick_slot_2", "pick_slot_3"]
-const FOCUS := Color(0.208, 0.839, 0.663)
-const DANGER := Color(1, 0.42, 0.604)
-const PLAIN := Color(0.85, 0.83, 0.78)
 
 var store: SaveStore
 var catalog: ItemCatalog
@@ -315,17 +312,10 @@ func _paint() -> void:
 	var names: Array[String] = ["LICENCES", "QUIT"]
 	for k: int in _footer.size():
 		var lit: bool = slot_focus == FOOTER and button_focus == k and dialog == Dialog.NONE
-		_paint_button(_footer[k], names[k], lit, false)
+		ScreenParts.paint_choice(_footer[k], names[k], lit, false)
 	for k: int in _dialog_buttons.size():
 		var text: String = _dialog_buttons[k].text.trim_prefix("> ")
-		_paint_button(_dialog_buttons[k], text, k == dialog_focus, k == 0 and dialog != Dialog.LOST)
-
-
-static func _paint_button(button: Button, text: String, lit: bool, danger: bool) -> void:
-	var colour: Color = DANGER if danger else (FOCUS if lit else PLAIN)
-	button.add_theme_color_override("font_color", colour)
-	button.add_theme_color_override("font_hover_color", DANGER if danger else FOCUS)
-	button.text = ("> " if lit else "") + text
+		ScreenParts.paint_choice(_dialog_buttons[k], text, k == dialog_focus, k == 0 and dialog != Dialog.LOST)
 
 
 func _cue(id: StringName) -> void:

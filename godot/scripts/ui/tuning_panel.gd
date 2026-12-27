@@ -7,7 +7,7 @@ extends CanvasLayer
 
 signal value_changed(source: String, field: String, value: float)
 
-const LABEL_WIDTH := 118.0
+const LABEL_WIDTH := 190.0
 const SLIDER_WIDTH := 90.0
 const BOX_WIDTH := 64.0
 

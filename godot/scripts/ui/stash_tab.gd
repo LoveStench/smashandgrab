@@ -8,33 +8,27 @@ extends Control
 ## once its quest is done a spare recycles for 0 bits (D5). Each recycle
 ## autosaves and lets waiting claims in. Rules: PodSort over the stash.
 
-const FILTERS := {
-	"All": "",
-	"Components": "component",
-	"Weapons": "weapon",
-	"Gear": "gear",
-	"Mods": "mod",
-	"Implants": "implant",
-	"Blueprints": "blueprint",
-	"Quest": "quest_story",
-	"Ritual": "monster_part",
-}
 const MESSAGE_SECONDS := 2.4
+const HELP := "Point at an item to see what it is and what it is worth."
 
 var screen: MothershipScreen
 var sort: PodSort
 var _filter: String = ""
 var _message_left: float = 0.0
+var _info_text: String = ""
 
 @onready var _head: Label = $Left/Head
-@onready var _filters: Container = $Left/Filters
+@onready var _filters: KindFilter = $Left/Filters
 @onready var _grid: PodGridView = $Left/Grid
 @onready var _rec_grid: PodGridView = $Right/Grid
 @onready var _worth: Label = $Right/Worth
-@onready var _info: RichTextLabel = $Info
-@onready var _message: Label = $Right/Message
-@onready var _confirm: Control = $Confirm
-@onready var _confirm_text: Label = $Confirm/Panel/Box/Text
+@onready var _info: ItemTicket = $Info
+@onready var _receipt: Receipt = $Receipt
+@onready var _recycle: ActionButton = $Recycle
+@onready var _to_recycler: Button = $Buttons/ToRecycler
+@onready var _clear: Button = $Buttons/Clear
+@onready var _message: Label = $Message
+@onready var _confirm: ConfirmBox = $Confirm
 
 
 func setup(owner_screen: MothershipScreen) -> void:
@@ -46,19 +40,17 @@ func setup(owner_screen: MothershipScreen) -> void:
 		grid.slots_dragged.connect(_on_dragged)
 	_grid.cell_hovered.connect(_on_hovered.bind(PodSort.POD))
 	_rec_grid.cell_hovered.connect(_on_hovered.bind(PodSort.RECYCLER))
-	$Left/Buttons/ToRecycler.pressed.connect(move_selected.bind(PodSort.POD))
-	$Left/Buttons/Clear.pressed.connect(clear_selection)
-	$Right/Back.pressed.connect(move_selected.bind(PodSort.RECYCLER))
-	$Right/Recycle.pressed.connect(ask_recycle)
-	$Confirm/Panel/Box/Buttons/Yes.pressed.connect(confirm_yes)
-	$Confirm/Panel/Box/Buttons/No.pressed.connect(confirm_no)
-	for label: String in FILTERS:
-		var button := _filters.get_node(label) as Button
-		button.icon = ItemLook.badge(FILTERS[label])
-		button.pressed.connect(set_filter.bind(FILTERS[label]))
+	_to_recycler.pressed.connect(move_selected.bind(PodSort.POD))
+	_clear.pressed.connect(clear_selection)
+	$Back.pressed.connect(move_selected.bind(PodSort.RECYCLER))
+	_recycle.pressed.connect(ask_recycle)
+	_confirm.confirmed.connect(confirm_yes)
+	_confirm.refused.connect(confirm_no)
+	_filters.picked.connect(set_filter)
 	for button: Node in find_children("*", "Button", true, false):
 		(button as Button).focus_mode = Control.FOCUS_NONE
 	_confirm.visible = false
+	_info.show_words(HELP)
 	rebuild()
 
 
@@ -126,11 +118,11 @@ func ask_recycle() -> void:
 		say("The recycler is empty")
 		screen.play(&"kit_deny")
 		return
-	_confirm_text.text = (
+	_confirm.ask(
+		"RECYCLE?",
 		"Recycle %d slot%s for %d bits?\nThis can't be undone."
-		% [count, "" if count == 1 else "s", sort.recycle_value()]
+		% [count, "" if count == 1 else "s", sort.recycle_value()],
 	)
-	_confirm.visible = true
 
 
 ## Recycles: the slots leave the stash, the bits go to the pool, claims move
@@ -145,6 +137,8 @@ func confirm_yes() -> void:
 		say("No room for the mods on those guns: free some slots first")
 		screen.play(&"kit_deny")
 		return
+	var sold: Array[PackedStringArray] = SaleLines.rows(sort)
+	var total: String = SaleLines.total(sort)
 	var gained: int = sort.recycle()
 	sort.remove_recycled(screen.profile.stash)
 	screen.profile.bit_pool.add(gained)
@@ -153,6 +147,7 @@ func confirm_yes() -> void:
 	rebuild()
 	screen.settle_claims()
 	screen.changed()
+	_receipt.print_sum(sold, total, "Paid. " + SaleLines.FOOT)
 
 
 func confirm_no() -> void:
@@ -167,21 +162,19 @@ func refresh() -> void:
 	var recycler: Array[PodSlot] = sort.in_place(PodSort.RECYCLER)
 	var no_fade: Dictionary[int, bool] = { }
 	_rec_grid.show_slots(recycler, _rec_grid.columns * _rec_grid.rows, none, sort.selected, no_fade)
-	_head.text = "STASH %d/%d" % [shown.size(), stash.capacity]
-	if shown.size() > _grid.columns * _grid.rows:
-		_head.text += "  ·  scroll for more"
-	_worth.text = (
-		"%d slot%s · %d bits"
-		% [recycler.size(), "" if recycler.size() == 1 else "s", sort.recycle_value()]
-		if not recycler.is_empty()
-		else "empty"
-	)
+	var named: String = KindFilter.name_of(_filter).to_upper()
+	_head.text = named if not named.is_empty() else "STASH %d/%d" % [shown.size(), stash.capacity]
+	_worth.text = "%d in" % recycler.size() if not recycler.is_empty() else "empty"
+	_receipt.show_sum(SaleLines.rows(sort), SaleLines.total(sort), SaleLines.FOOT)
+	if recycler.is_empty():
+		_recycle.block("Nothing in it")
+	else:
+		_recycle.unblock()
 	var picked: int = sort.selected_in(PodSort.POD).size()
-	($Left/Buttons/ToRecycler as Button).text = (
-		"Recycle selected (%d) >" % picked if picked > 0 else "Recycle selected >"
-	)
-	for label: String in FILTERS:
-		(_filters.get_node(label) as Button).set_pressed_no_signal(FILTERS[label] == _filter)
+	_to_recycler.visible = picked > 0
+	_clear.visible = not sort.selected.is_empty()
+	_to_recycler.text = "SEND %d >" % picked
+	_filters.show_kind(_filter)
 
 
 func _faded(shown: Array[PodSlot]) -> Dictionary[int, bool]:
@@ -219,13 +212,29 @@ func _moved(tried: int, refused: int) -> void:
 
 ## The hover text (BBCode) under the grids.
 func info_text() -> String:
-	return _info.text
+	return _info_text
 
 
 func _on_hovered(index: int, place: PodSlot.Place) -> void:
 	var grid_view: PodGridView = _grid if place == PodSort.POD else _rec_grid
 	var uid: int = grid_view.uid_at(index)
-	_info.text = _describe(sort.slot(uid)) if uid >= 0 else ""
+	if uid < 0:
+		_info_text = ""
+		_info.show_words(HELP)
+		return
+	var found: PodSlot = sort.slot(uid)
+	_info_text = _describe(found)
+	var worth: int = -1 if sort.is_quest(found) else sort.value_of(found)
+	_info.show_item(found, screen.catalog, worth, _rule(found))
+
+
+## What stops an item being recycled, or makes it worth nothing.
+func _rule(found: PodSlot) -> String:
+	if sort.is_quest(found):
+		return "Hand it in on COMMS. It can't be recycled while its quest is open."
+	if screen.catalog.item(found.item_id).kind == "quest_story":
+		return "Its quest is done, so it is worth nothing."
+	return ""
 
 
 func _describe(found: PodSlot) -> String:

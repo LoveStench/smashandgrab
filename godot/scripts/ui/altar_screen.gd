@@ -5,6 +5,7 @@ extends Control
 ## and changes the save for good. Both show their exact odds first. Parts come
 ## from the stash: click one to lay it, click it in the pentagram to lift it.
 ## A Minor with a rare part in it asks for a second press; a Major is held.
+## Nothing of the company is in here: no yellow, no sign, no joke.
 ## Rules: AltarState and RitualRules. Esc closes.
 
 signal closed
@@ -22,6 +23,9 @@ var _asked: bool = false
 var _holding: bool = false
 var _charge: float = 0.0
 var _news: String = ""
+## The title as the rules write it; it is shown in small letters, because
+## blackletter capitals can't be read.
+var _title_words: String = ""
 
 @onready var _title: Label = $Title
 @onready var _view: AltarView = $View
@@ -212,7 +216,7 @@ func body_text() -> String:
 
 
 func title_text() -> String:
-	return _title.text
+	return _title_words
 
 
 func do_button() -> Button:
@@ -226,7 +230,8 @@ func mode_button(mode: AltarState.Mode) -> Button:
 func refresh() -> void:
 	var deep: bool = state.is_deep()
 	var minor: bool = state.mode == AltarState.Mode.MINOR
-	_title.text = state.def.title(state.profile.ritual_level)
+	_title_words = state.def.title(state.profile.ritual_level)
+	_title.text = _title_words.capitalize()
 	_minor.set_pressed_no_signal(minor)
 	_major.set_pressed_no_signal(not minor)
 	_major.text = "DEEPENING" if deep else "MAJOR"
@@ -267,8 +272,7 @@ func _minor_body() -> void:
 	ScreenParts.label(
 		_body,
 		"Trade one small hulk for another your ritual level can call. The clock does not restart.",
-		MothershipScreen.MUTE,
-		12,
+		UiStyle.WAX,
 		true,
 	)
 	var row: HBoxContainer = ScreenParts.row(_body)
@@ -277,7 +281,7 @@ func _minor_body() -> void:
 		_hulk_button(row, hulks[k], k)
 	var leans: HBoxContainer = ScreenParts.row(_body)
 	for word: String in LEANS:
-		var button: Button = ScreenParts.button(leans, word, pick_lean.bind(LEANS[word]))
+		var button: Button = ScreenParts.button(leans, word, pick_lean.bind(LEANS[word]), &"StoneTab")
 		button.toggle_mode = true
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.set_pressed_no_signal(state.lean == LEANS[word])
@@ -287,10 +291,9 @@ func _minor_body() -> void:
 func _hulk_button(row: HBoxContainer, hulk: HulkDef, index: int) -> void:
 	var biomes: PackedStringArray = HulkReadout.biome_names(hulk, screen.content)
 	var words: String = "%s\n%s\n%s" % [hulk.name, hulk.difficulty.name, " · ".join(biomes)]
-	var button: Button = ScreenParts.button(row, words, pick_hulk.bind(index))
+	var button: Button = ScreenParts.button(row, words, pick_hulk.bind(index), &"StoneTab")
 	button.toggle_mode = true
 	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	button.add_theme_font_size_override("font_size", 12)
 	button.custom_minimum_size = Vector2(0, 78)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.set_pressed_no_signal(state.hulk == index)
@@ -302,13 +305,12 @@ func _major_body() -> void:
 		ScreenParts.label(
 			_body,
 			"There is nothing under this. It has called everything it can call, and it is still hungry.",
-			MothershipScreen.MUTE,
-			14,
+			UiStyle.WAX,
 			true,
 		)
 		return
 	var next: int = state.next_level()
-	ScreenParts.label(_body, state.def.title(next), MothershipScreen.GOLD, 16)
+	ScreenParts.styled(_body, state.def.title(next).capitalize(), &"StoneLarge")
 	if state.is_deep():
 		_deepening_body(next)
 	else:
@@ -318,8 +320,7 @@ func _major_body() -> void:
 		_body,
 		"Three new small hulks, one of them at %s difficulty. This is for good: it never goes back down."
 		% _difficulty_name(state.def.guarantee_at(next)),
-		MothershipScreen.INK,
-		12,
+		UiStyle.PAPER,
 		true,
 	)
 
@@ -330,31 +331,31 @@ func _deepening_body(next: int) -> void:
 	for id: String in deepening["changes"]:
 		if (deepening["changes"][id] as Dictionary).size() > 1:
 			where.append(_difficulty_name(id))
-	ScreenParts.label(_body, str(deepening["text"]), MothershipScreen.DANGER, 14, true)
+	ScreenParts.label(_body, str(deepening["text"]), UiStyle.BLOOD_TEXT, true)
 	ScreenParts.label(
 		_body,
 		"On %s hulks. Hard and below stay as they are." % " and ".join(where),
-		MothershipScreen.MUTE,
+		UiStyle.WAX,
 	)
 	var loot: float = float(deepening["changes"]["good_luck"].get("loot_amount", 1.0))
 	ScreenParts.label(
 		_body,
 		"Loot on Extreme and Good Luck!: +%d%%" % roundi((loot - 1.0) * 100.0),
-		MothershipScreen.TEAL,
+		UiStyle.PAPER,
 	)
 	var reward: ItemDef = screen.catalog.item(str(deepening["reward"]))
-	var box: VBoxContainer = ScreenParts.card(_body, Rarity.color(reward.tier))
-	ScreenParts.label(box, reward.name.to_upper(), Rarity.color(reward.tier), 14)
-	ScreenParts.label(box, screen.catalog.mod(reward.id).text, MothershipScreen.INK, 12, true)
+	var box: VBoxContainer = ScreenParts.card(_body, Rarity.color(reward.tier), UiStyle.STONE)
+	ScreenParts.label(box, reward.name.to_upper())
+	ScreenParts.label(box, screen.catalog.mod(reward.id).text, UiStyle.PAPER, true)
 	ScreenParts.label(
 		box,
 		"Yours now, with its blueprint. Nothing else gives it.",
-		MothershipScreen.MUTE,
+		UiStyle.WAX,
 	)
 
 
 func _odds(title: String, odds: Dictionary) -> void:
-	ScreenParts.label(_body, title, MothershipScreen.MUTE, 11)
+	ScreenParts.label(_body, title, UiStyle.WAX)
 	var bar := OddsBar.new()
 	_body.add_child(bar)
 	bar.show_odds(odds, screen.content.difficulties)
@@ -374,7 +375,7 @@ func _refresh_parts() -> void:
 		ScreenParts.label(
 			_parts,
 			"No monster parts in your stash. Nests drop them, and now and then something big.",
-			MothershipScreen.FAINT,
+			UiStyle.WAX,
 		)
 	var ended: bool = state.mode == AltarState.Mode.MAJOR and state.is_finished()
 	_fill.disabled = ended or state.is_full() or not state.is_taught(state.mode)
@@ -397,6 +398,7 @@ func _part_button(item: ItemDef) -> void:
 		_parts,
 		"%d" % state.left_of(item.id),
 		lay.bind(item.id),
+		&"StoneTab",
 	)
 	button.name = item.id
 	var picture := AtlasTexture.new()
@@ -405,7 +407,6 @@ func _part_button(item: ItemDef) -> void:
 	button.icon = picture
 	button.tooltip_text = "%s (%s)" % [item.name, item.rarity]
 	button.add_theme_color_override("font_color", Rarity.color(item.tier))
-	button.add_theme_font_size_override("font_size", 13)
 	button.disabled = not state.fits(item) or state.left_of(item.id) <= 0
 
 

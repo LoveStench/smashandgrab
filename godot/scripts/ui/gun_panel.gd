@@ -4,12 +4,12 @@ extends Panel
 ## second gun of a pair. A pair's guns each keep their own mods: 1ST and 2ND
 ## pick whose are shown.
 
-const GUN_BOX := Rect2(6, 22, 240, 82)
-const MODS := Vector2(6, 109)
-const MOD_STEP := 46.0
-const MOD_SIZE := Vector2(40, 40)
-const OFF_BOX := Rect2(190, 109, 56, 40)
-const NAME_Y := 152.0
+const GUN_BOX := Rect2(6, 26, 292, 78)
+const MODS := Vector2(6, 108)
+const MOD_STEP := 56.0
+const MOD_SIZE := Vector2(44, 40)
+const OFF_BOX := Rect2(230, 108, 68, 40)
+const NAME_Y := 150.0
 
 ## Whose mods are shown: 0 the first gun, 1 the second.
 var hand: int = 0
@@ -26,10 +26,9 @@ var _hands: Array[Button] = []
 func setup(tab: LoadoutTab, index: int) -> void:
 	_tab = tab
 	_index = index
-	_title = ScreenParts.label(self, "", MothershipScreen.INK, 12)
-	_title.position = Vector2(8, 3)
+	_title = ScreenParts.styled(self, "", &"TitleS")
+	_title.position = Vector2(8, 5)
 	_gun = _add(LoadoutPlace.gun(index), GUN_BOX)
-	_gun.add_theme_font_size_override("font_size", 14)
 	for slot: int in ModDef.SLOTS.size():
 		var at: Vector2 = MODS + Vector2(MOD_STEP * slot, 0)
 		_mods.append(_add(LoadoutPlace.mod(index, slot), Rect2(at, MOD_SIZE)))
@@ -37,11 +36,16 @@ func setup(tab: LoadoutTab, index: int) -> void:
 	_off = _add(LoadoutPlace.off_hand(index), OFF_BOX)
 	_name("2ND GUN", Vector2(OFF_BOX.position.x, NAME_Y))
 	for k: int in 2:
-		var button: Button = ScreenParts.button(self, ["1ST", "2ND"][k], show_hand.bind(k))
+		var button: Button = ScreenParts.button(self, ["1ST", "2ND"][k], show_hand.bind(k), &"TabButton")
 		button.toggle_mode = true
-		button.add_theme_font_size_override("font_size", 9)
-		button.position = Vector2(170 + 39 * k, 2)
-		button.size = Vector2(37, 18)
+		button.add_theme_font_override("font", UiStyle.font())
+		button.add_theme_font_size_override("font_size", UiStyle.SMALL)
+		for state: String in ["normal", "hover", "pressed", "hover_pressed"]:
+			var face: StyleBoxFlat = get_theme_stylebox(state, &"TabButton").duplicate()
+			face.set_content_margin_all(0.0)
+			button.add_theme_stylebox_override(state, face)
+		button.position = Vector2(222 + 39 * k, 3)
+		button.size = Vector2(37, 20)
 		_hands.append(button)
 
 
@@ -157,6 +161,6 @@ func _add(place: LoadoutPlace, box: Rect2) -> LoadoutCell:
 
 
 func _name(text: String, at: Vector2) -> Label:
-	var made: Label = ScreenParts.label(self, text, MothershipScreen.MUTE, 9)
+	var made: Label = ScreenParts.label(self, text, UiStyle.MUTE)
 	made.position = at
 	return made

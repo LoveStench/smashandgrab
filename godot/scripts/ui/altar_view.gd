@@ -10,8 +10,8 @@ signal slot_clicked(index: int)
 const RADIUS := 134.0
 const SLOT := 27.0
 const ICON := 32.0
-const STONE := Color("191b23")
-const STONE_EDGE := Color("30333c")
+const STONE := UiStyle.STONE
+const STONE_EDGE := UiStyle.STONE_EDGE
 const BLOOD := Color("a8121e")
 const BLOOD_DIM := Color("4a1118")
 const HOT := Color("ff5a3c")

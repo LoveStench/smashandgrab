@@ -959,6 +959,7 @@ func _connect_player() -> void:
 	player.health_changed.connect(_hud.set_health)
 	_hud.connect("heartbeat", _on_heartbeat)
 	player.weapon_changed.connect(_hud.set_weapon)
+	_hud.set_callouts($Callouts)
 	player.died.connect(_on_player_died)
 	player.meleed.connect(_on_player_meleed)
 

@@ -6,9 +6,8 @@ extends RefCounted
 ## tier: it is the player's bullet colour. Prismatic shifts hue over time
 ## and is kept for unique components later.
 ## QUEST is not a rarity: it is the display tier of story quest items (owner,
-## Draft 28), in the gold first planned for a legendary tier. It sits in the
-## player-fire family on purpose (exempt from the hue gap): a quest item lies
-## still with the tallest beam, so it reads apart from moving shots. It is
+## Draft 28), in the teal that means "quest" on every screen (Draft 61; it was
+## gold until the company took yellow). It has the tallest beam. It is
 ## never rolled (loot tables only know NAMES).
 
 const NAMES: Array[String] = ["common", "uncommon", "rare", "epic", "prismatic"]
@@ -18,7 +17,7 @@ const RARE := 2
 const EPIC := 3
 const PRISMATIC := 4
 const QUEST := 5
-const QUEST_COLOR := Color("ffd23f")
+const QUEST_COLOR := UiStyle.QUEST
 ## Tiers from here up get a loot beam; its height grows with the tier.
 const BEAM_FROM := RARE
 const MIN_HUE_GAP := 25.0

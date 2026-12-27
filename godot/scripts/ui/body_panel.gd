@@ -4,21 +4,21 @@ extends Panel
 ## (Draft 58), and the implant sockets beside it. What is worn shows on the body
 ## in its rarity's colour. With the freebie kit your gear fades: it stays home.
 
-const BODY := Rect2(58, 10, 192, 336)
+const BODY := Rect2(62, 6, 192, 336)
 ## Where each piece's boxes sit, by GearRules place (the gauntlets have two).
 const BOXES: Array[Array] = [
-	[Rect2(114, 11, 80, 78)],
-	[Rect2(112, 91, 84, 72)],
-	[Rect2(86, 153, 44, 62), Rect2(176, 153, 44, 62)],
-	[Rect2(112, 270, 84, 60)],
+	[Rect2(118, 7, 80, 78)],
+	[Rect2(116, 87, 84, 72)],
+	[Rect2(90, 149, 44, 62), Rect2(180, 149, 44, 62)],
+	[Rect2(116, 266, 84, 60)],
 ]
 const LABELS: Array[Vector2] = [
-	Vector2(202, 14),
-	Vector2(224, 96),
-	Vector2(206, 218),
-	Vector2(202, 274),
+	Vector2(206, 6),
+	Vector2(232, 84),
+	Vector2(226, 212),
+	Vector2(206, 268),
 ]
-const SOCKET := Vector2(8, 22)
+const SOCKET := Vector2(8, 26)
 const SOCKET_SIZE := 44.0
 const SOCKET_STEP := 52.0
 
@@ -32,7 +32,7 @@ var _atlas: Texture2D = load(BodyLooks.ATLAS)
 func setup(tab: LoadoutTab) -> void:
 	_tab = tab
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_label("IMPLANTS", Vector2(8, 5))
+	_label("IMPLANTS", Vector2(8, 4))
 	for index: int in GearRules.PIECES.size():
 		_label(GearRules.place_name(index), LABELS[index])
 		for box: Rect2 in BOXES[index]:
@@ -84,7 +84,7 @@ func _add(index: int, box: Rect2) -> void:
 
 
 func _label(text: String, at: Vector2) -> void:
-	ScreenParts.label(self, text, MothershipScreen.MUTE, 10).position = at
+	ScreenParts.label(self, text, UiStyle.MUTE).position = at
 
 
 func _draw() -> void:

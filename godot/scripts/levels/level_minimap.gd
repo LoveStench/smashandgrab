@@ -8,7 +8,7 @@ extends RefCounted
 
 const COLORS := {
 	"~": Color("06070a"),
-	"D": Color("35d6a9"),
+	"D": UiStyle.PAPER,
 	"B": Color("a66bff"),
 	"v": Color("9aa0aa"),
 	"P": Color("ffffff"),

@@ -4,8 +4,8 @@ extends Control
 ## RESUME and QUIT TO MOTHERSHIP. Quitting asks first ("counts as a death"),
 ## then the raid ends as a death with cause "abandoned". Keys: Esc resumes
 ## (or backs out of the confirm), Up and Down move, Enter picks; or click.
-## Runs while the tree is paused. Placeholder UI (mockup in
-## docs/plans/stage-05-step3-plan.html); cues ui_select and run_lost.
+## Runs while the tree is paused. Cues ui_select and
+## run_lost.
 
 signal resumed
 signal quit_confirmed
@@ -14,12 +14,6 @@ enum Mode {
 	PAUSED,
 	CONFIRM,
 }
-
-const FOCUS := Color(0.208, 0.839, 0.663)
-const DANGER := Color(1, 0.42, 0.604)
-const PLAIN := Color(0.85, 0.83, 0.78)
-const NOTE := Color(0.635, 0.62, 0.584)
-const WARN := Color(1, 0.56, 0.56)
 
 var mode: Mode = Mode.PAUSED
 ## The highlighted button: 0 the top one, 1 the bottom one.
@@ -137,13 +131,13 @@ func _show() -> void:
 		return
 	if mode == Mode.PAUSED:
 		_title.text = "PAUSED"
-		_note.label_settings.font_color = NOTE
+		_note.theme_type_variation = &"MuteText"
 		_note.text = "Oxygen and the swarm are frozen."
 		_top.text = "RESUME  [Esc]"
 		_bottom.text = "QUIT TO MOTHERSHIP"
 	else:
 		_title.text = "QUIT THIS RUN?"
-		_note.label_settings.font_color = WARN
+		_note.theme_type_variation = &"WarnText"
 		var what: String = "your %s, your supplies and " % gun_name if not gun_name.is_empty() else ""
 		_note.text = "This counts as a death. You lose %severything you carry." % what
 		_top.text = "QUIT, IT'S LOST"
@@ -153,14 +147,7 @@ func _show() -> void:
 
 
 func _paint(button: Button, index: int, danger: bool) -> void:
-	var colour: Color = (
-		(DANGER if danger else FOCUS)
-		if index == focus
-		else (DANGER if danger else PLAIN)
-	)
-	button.add_theme_color_override("font_color", colour)
-	button.add_theme_color_override("font_hover_color", DANGER if danger else FOCUS)
-	button.text = ("> " if index == focus else "") + button.text
+	ScreenParts.paint_choice(button, button.text, index == focus, danger)
 
 
 func _cue(id: StringName) -> void:

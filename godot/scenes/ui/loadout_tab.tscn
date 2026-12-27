@@ -1,21 +1,9 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=5 format=3]
 
-[ext_resource type="Script" path="res://scripts/ui/loadout_tab.gd" id="1_script"]
-[ext_resource type="Script" path="res://scripts/ui/body_panel.gd" id="2_body"]
-[ext_resource type="Script" path="res://scripts/ui/gun_panel.gd" id="3_gun"]
-[ext_resource type="Script" path="res://scripts/ui/fit_panel.gd" id="4_fits"]
-
-[sub_resource type="StyleBoxFlat" id="panel"]
-content_margin_left = 10.0
-content_margin_top = 8.0
-content_margin_right = 6.0
-content_margin_bottom = 8.0
-bg_color = Color(0.059, 0.071, 0.094, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.149, 0.165, 0.2, 1)
+[ext_resource type="Script" path="res://scripts/ui/loadout_tab.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/ui/body_panel.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/ui/gun_panel.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/ui/fit_panel.gd" id="4"]
 
 [node name="LoadoutTab" type="Control"]
 layout_mode = 3
@@ -24,82 +12,74 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_script")
+script = ExtResource("1")
 
-[node name="Kit" type="Control" parent="."]
+[node name="Kit" type="HBoxContainer" parent="."]
 layout_mode = 0
-offset_top = -6.0
-offset_right = 276.0
-offset_bottom = 24.0
+offset_right = 300.0
+offset_bottom = 30.0
+theme_override_constants/separation = 4
 
 [node name="YourGear" type="Button" parent="Kit"]
-layout_mode = 0
-offset_right = 130.0
-offset_bottom = 30.0
+layout_mode = 2
+theme_type_variation = &"TabButton"
+size_flags_horizontal = 3
 toggle_mode = true
 text = "YOUR GEAR"
 
 [node name="Freebie" type="Button" parent="Kit"]
-layout_mode = 0
-offset_left = 138.0
-offset_right = 268.0
-offset_bottom = 30.0
+layout_mode = 2
+theme_type_variation = &"TabButton"
+size_flags_horizontal = 3
 toggle_mode = true
 text = "FREEBIE KIT"
 
 [node name="Message" type="Label" parent="."]
 layout_mode = 0
-offset_left = 282.0
-offset_top = -6.0
-offset_right = 776.0
-offset_bottom = 24.0
+offset_left = 312.0
+offset_right = 936.0
+offset_bottom = 30.0
 clip_text = true
 text_overrun_behavior = 3
 vertical_alignment = 1
-theme_override_colors/font_color = Color(0.635, 0.62, 0.584, 1)
-theme_override_font_sizes/font_size = 12
 
 [node name="Body" type="Panel" parent="."]
 layout_mode = 0
 offset_top = 36.0
-offset_right = 272.0
-offset_bottom = 386.0
-script = ExtResource("2_body")
-theme_override_styles/panel = SubResource("panel")
+offset_right = 300.0
+offset_bottom = 384.0
+script = ExtResource("2")
 
 [node name="First" type="Panel" parent="."]
 layout_mode = 0
-offset_left = 282.0
+offset_left = 308.0
 offset_top = 36.0
-offset_right = 534.0
-offset_bottom = 207.0
-script = ExtResource("3_gun")
-theme_override_styles/panel = SubResource("panel")
+offset_right = 612.0
+offset_bottom = 206.0
+script = ExtResource("3")
 
 [node name="Second" type="Panel" parent="."]
 layout_mode = 0
-offset_left = 282.0
-offset_top = 215.0
-offset_right = 534.0
-offset_bottom = 386.0
-script = ExtResource("3_gun")
-theme_override_styles/panel = SubResource("panel")
+offset_left = 308.0
+offset_top = 214.0
+offset_right = 612.0
+offset_bottom = 384.0
+script = ExtResource("3")
 
 [node name="Fits" type="PanelContainer" parent="."]
 layout_mode = 0
-offset_left = 544.0
+offset_left = 620.0
 offset_top = 36.0
-offset_right = 776.0
-offset_bottom = 386.0
-script = ExtResource("4_fits")
-theme_override_styles/panel = SubResource("panel")
+offset_right = 936.0
+offset_bottom = 384.0
+script = ExtResource("4")
 
 [node name="Box" type="VBoxContainer" parent="Fits"]
 layout_mode = 2
 
 [node name="Head" type="Label" parent="Fits/Box"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 13
+theme_type_variation = &"TitleS"
 text = "YOUR TOTALS"
 
 [node name="Scroll" type="ScrollContainer" parent="Fits/Box"]
@@ -114,23 +94,21 @@ theme_override_constants/separation = 4
 
 [node name="Supplies" type="Panel" parent="."]
 layout_mode = 0
-offset_top = 396.0
-offset_right = 534.0
-offset_bottom = 468.0
-theme_override_styles/panel = SubResource("panel")
+offset_top = 392.0
+offset_right = 612.0
+offset_bottom = 456.0
 
 [node name="Stims" type="Control" parent="Supplies"]
 layout_mode = 0
 offset_left = 8.0
-offset_right = 198.0
-offset_bottom = 72.0
+offset_right = 216.0
+offset_bottom = 64.0
 
 [node name="Icon" type="TextureRect" parent="Supplies/Stims"]
 layout_mode = 0
-offset_left = 2.0
-offset_top = 20.0
-offset_right = 34.0
-offset_bottom = 52.0
+offset_top = 16.0
+offset_right = 32.0
+offset_bottom = 48.0
 texture_filter = 1
 expand_mode = 1
 stretch_mode = 5
@@ -138,63 +116,59 @@ stretch_mode = 5
 [node name="Name" type="Label" parent="Supplies/Stims"]
 layout_mode = 0
 offset_left = 42.0
-offset_top = 8.0
-offset_right = 132.0
-offset_bottom = 24.0
+offset_top = 4.0
+offset_right = 140.0
+offset_bottom = 22.0
+theme_type_variation = &"MuteText"
 text = "STIMS"
-theme_override_colors/font_color = Color(0.635, 0.62, 0.584, 1)
-theme_override_font_sizes/font_size = 11
 
 [node name="Minus" type="Button" parent="Supplies/Stims"]
 layout_mode = 0
 offset_left = 42.0
-offset_top = 30.0
-offset_right = 70.0
-offset_bottom = 58.0
+offset_top = 26.0
+offset_right = 72.0
+offset_bottom = 56.0
 text = "-"
 
 [node name="Count" type="Label" parent="Supplies/Stims"]
 layout_mode = 0
-offset_left = 72.0
-offset_top = 30.0
-offset_right = 100.0
-offset_bottom = 58.0
+offset_left = 74.0
+offset_top = 26.0
+offset_right = 106.0
+offset_bottom = 54.0
+theme_type_variation = &"TitleS"
 text = "0"
 horizontal_alignment = 1
 vertical_alignment = 1
-theme_override_font_sizes/font_size = 16
 
 [node name="Plus" type="Button" parent="Supplies/Stims"]
 layout_mode = 0
-offset_left = 102.0
-offset_top = 30.0
-offset_right = 130.0
-offset_bottom = 58.0
+offset_left = 108.0
+offset_top = 26.0
+offset_right = 138.0
+offset_bottom = 56.0
 text = "+"
 
 [node name="Cost" type="Label" parent="Supplies/Stims"]
 layout_mode = 0
-offset_left = 136.0
-offset_top = 30.0
-offset_right = 190.0
-offset_bottom = 58.0
-text = "0 b"
+offset_left = 146.0
+offset_top = 26.0
+offset_right = 206.0
+offset_bottom = 54.0
+text = "0 bits"
 vertical_alignment = 1
-theme_override_colors/font_color = Color(0.788, 0.655, 1, 1)
-theme_override_font_sizes/font_size = 13
 
 [node name="Grenades" type="Control" parent="Supplies"]
 layout_mode = 0
-offset_left = 206.0
-offset_right = 396.0
-offset_bottom = 72.0
+offset_left = 224.0
+offset_right = 432.0
+offset_bottom = 64.0
 
 [node name="Icon" type="TextureRect" parent="Supplies/Grenades"]
 layout_mode = 0
-offset_left = 2.0
-offset_top = 20.0
-offset_right = 34.0
-offset_bottom = 52.0
+offset_top = 16.0
+offset_right = 32.0
+offset_bottom = 48.0
 texture_filter = 1
 expand_mode = 1
 stretch_mode = 5
@@ -202,89 +176,80 @@ stretch_mode = 5
 [node name="Name" type="Label" parent="Supplies/Grenades"]
 layout_mode = 0
 offset_left = 42.0
-offset_top = 8.0
-offset_right = 132.0
-offset_bottom = 24.0
+offset_top = 4.0
+offset_right = 140.0
+offset_bottom = 22.0
+theme_type_variation = &"MuteText"
 text = "GRENADES"
-theme_override_colors/font_color = Color(0.635, 0.62, 0.584, 1)
-theme_override_font_sizes/font_size = 11
 
 [node name="Minus" type="Button" parent="Supplies/Grenades"]
 layout_mode = 0
 offset_left = 42.0
-offset_top = 30.0
-offset_right = 70.0
-offset_bottom = 58.0
+offset_top = 26.0
+offset_right = 72.0
+offset_bottom = 56.0
 text = "-"
 
 [node name="Count" type="Label" parent="Supplies/Grenades"]
 layout_mode = 0
-offset_left = 72.0
-offset_top = 30.0
-offset_right = 100.0
-offset_bottom = 58.0
+offset_left = 74.0
+offset_top = 26.0
+offset_right = 106.0
+offset_bottom = 54.0
+theme_type_variation = &"TitleS"
 text = "0"
 horizontal_alignment = 1
 vertical_alignment = 1
-theme_override_font_sizes/font_size = 16
 
 [node name="Plus" type="Button" parent="Supplies/Grenades"]
 layout_mode = 0
-offset_left = 102.0
-offset_top = 30.0
-offset_right = 130.0
-offset_bottom = 58.0
+offset_left = 108.0
+offset_top = 26.0
+offset_right = 138.0
+offset_bottom = 56.0
 text = "+"
 
 [node name="Cost" type="Label" parent="Supplies/Grenades"]
 layout_mode = 0
-offset_left = 136.0
-offset_top = 30.0
-offset_right = 190.0
-offset_bottom = 58.0
-text = "0 b"
+offset_left = 146.0
+offset_top = 26.0
+offset_right = 206.0
+offset_bottom = 54.0
+text = "0 bits"
 vertical_alignment = 1
-theme_override_colors/font_color = Color(0.788, 0.655, 1, 1)
-theme_override_font_sizes/font_size = 13
 
 [node name="TotalHead" type="Label" parent="Supplies"]
 layout_mode = 0
-offset_left = 406.0
-offset_top = 8.0
-offset_right = 466.0
-offset_bottom = 24.0
+offset_left = 446.0
+offset_top = 4.0
+offset_right = 600.0
+offset_bottom = 22.0
+theme_type_variation = &"MuteText"
 text = "TOTAL"
-theme_override_colors/font_color = Color(0.635, 0.62, 0.584, 1)
-theme_override_font_sizes/font_size = 11
 
 [node name="Cost" type="Label" parent="Supplies"]
 layout_mode = 0
-offset_left = 406.0
-offset_top = 30.0
-offset_right = 470.0
-offset_bottom = 58.0
-text = "0 b"
-vertical_alignment = 1
-theme_override_colors/font_color = Color(0.788, 0.655, 1, 1)
-theme_override_font_sizes/font_size = 16
+offset_left = 446.0
+offset_top = 22.0
+offset_right = 600.0
+offset_bottom = 46.0
+theme_type_variation = &"BitsTitle"
+text = "0"
 
 [node name="Refund" type="Label" parent="Supplies"]
 layout_mode = 0
-offset_left = 468.0
-offset_top = 28.0
-offset_right = 530.0
-offset_bottom = 60.0
-text = "unused are
-refunded"
-vertical_alignment = 1
-theme_override_colors/font_color = Color(0.635, 0.62, 0.584, 1)
-theme_override_font_sizes/font_size = 10
+offset_left = 446.0
+offset_top = 43.0
+offset_right = 606.0
+offset_bottom = 62.0
+theme_type_variation = &"MuteText"
+text = "unused are refunded"
 
 [node name="Launch" type="Button" parent="."]
 layout_mode = 0
-offset_left = 544.0
-offset_top = 396.0
-offset_right = 776.0
-offset_bottom = 468.0
-theme_override_font_sizes/font_size = 20
-text = "LAUNCH >"
+offset_left = 620.0
+offset_top = 392.0
+offset_right = 936.0
+offset_bottom = 456.0
+theme_type_variation = &"PrimaryButton"
+text = "TO THE LAUNCH BAY"

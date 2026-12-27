@@ -40,6 +40,7 @@ var _rows: Dictionary[String, NpcRow] = { }
 var _sub_buttons: Array[Button] = []
 
 @onready var _portrait: NpcPortrait = $Portrait
+@onready var _tape: TapeNote = $Tape
 @onready var _name: Label = $Head/Name
 @onready var _title: Label = $Head/Title
 @onready var _line: Label = $Line/Text
@@ -60,6 +61,7 @@ var _sub_buttons: Array[Button] = []
 func setup(owner_screen: MothershipScreen) -> void:
 	screen = owner_screen
 	quest = _quest_of(NPC_ID)
+	_card.add_theme_stylebox_override("panel", ScreenParts.strip_box(UiStyle.QUEST))
 	_make_npcs()
 	_make_sub_tabs()
 	for panel: VBoxContainer in [side_quests, upgrades, bench]:
@@ -77,7 +79,7 @@ func _make_npcs() -> void:
 	for id: String in ids:
 		_npcs[id] = GameData.npc(id)
 		var row := NpcRow.new()
-		row.setup(_npcs[id])
+		row.setup(_npcs[id], id)
 		row.pressed.connect(show_npc.bind(id))
 		$Npcs.add_child(row)
 		_rows[id] = row
@@ -85,7 +87,7 @@ func _make_npcs() -> void:
 
 func _make_sub_tabs() -> void:
 	for k: int in Sub.size():
-		var button: Button = ScreenParts.button($SubTabs, "", show_sub.bind(k))
+		var button: Button = ScreenParts.button($SubTabs, "", show_sub.bind(k), &"TabButton")
 		button.toggle_mode = true
 		_sub_buttons.append(button)
 
@@ -105,6 +107,8 @@ func show_npc(id: String, cue: bool = true) -> void:
 	if cue:
 		screen.play(&"ui_select")
 	refresh()
+	if screen.tab == MothershipScreen.Tab.COMMS:
+		screen.show_sign(npc_id)
 
 
 func show_sub(index: int, cue: bool = true) -> void:
@@ -249,6 +253,9 @@ func refresh() -> void:
 	_name.text = npc.name.to_upper()
 	_title.text = npc.title
 	_portrait.initials = initials_of(npc.name)
+	_portrait.accent = UiStyle.WAX if npc_id == RitualDef.KEEPER else UiStyle.department(npc_id)
+	_tape.words = str(UiStyle.SIGNS.get(npc_id, [0, "", ""])[2])
+	_tape.visible = not _tape.words.is_empty()
 	_news_label.text = _news
 	for id: String in _rows:
 		_rows[id].set_pressed_no_signal(id == npc_id)
@@ -269,7 +276,7 @@ func _refresh_sub_tabs() -> void:
 	for k: int in _sub_buttons.size():
 		_sub_buttons[k].visible = has_sub(k as Sub)
 		_sub_buttons[k].set_pressed_no_signal(k == sub)
-		_sub_buttons[k].text = names[k] + (" ■" if badge[k] else "")
+		_sub_buttons[k].text = names[k] + (" !" if badge[k] else "")
 
 
 ## The list under the sub-tabs, for everyone but Gideon (his is the card).
@@ -323,10 +330,6 @@ func _refresh_quest() -> void:
 	var have: bool = screen.profile.stash.count_of(quest.item) > 0
 	_quest_name.text = quest.name.to_upper()
 	_quest_state.text = "AVAILABLE" if available else ("STORY" if open else "DONE")
-	_quest_state.add_theme_color_override(
-		"font_color",
-		MothershipScreen.TEAL if not (open or available) else MothershipScreen.GOLD,
-	)
 	_where.text = "%s hulks · %s" % [
 		_biome_name(quest.biome),
 		quest.room if not quest.room.is_empty() else "quest room",
@@ -337,14 +340,12 @@ func _refresh_quest() -> void:
 		if have
 		else "%s not in your stash yet" % screen.item_name(quest.item)
 	)
-	_have.add_theme_color_override(
-		"font_color",
-		MothershipScreen.TEAL if have else MothershipScreen.MUTE,
-	)
+	_have.theme_type_variation = &"" if have else &"MuteText"
 	_reward.text = ("Reward: " if open or available else "Paid: ") + _reward_text()
 	_hand_in.visible = open or available
 	_hand_in.text = "ACCEPT" if available else "HAND IN"
 	_hand_in.disabled = open and not have
+	_hand_in.theme_type_variation = &"" if _hand_in.disabled else &"PrimarySmall"
 
 
 func _refresh_claims() -> void:
