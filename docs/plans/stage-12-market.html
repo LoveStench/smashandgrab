@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage 12 design round: the market</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f1ec,#141519);--panel:light-dark(#fff,#1c1e24);--ink:light-dark(#17181c,#ebe7de);--mute:light-dark(#585a62,#a29e95);--line:light-dark(#d8d6ce,#30333c);--rec:light-dark(#08775d,#35d6a9);--ask:light-dark(#b3124f,#ff6b9a)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:60px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Saira Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:8px}h3{font-size:23px;margin:26px 0 8px}
+p{margin:0 0 10px;max-width:72ch}li{margin-bottom:7px;max-width:72ch}
+.band{padding:clamp(26px,3.5vw,46px) max(4vw,16px);border-top:1px solid var(--line)}.wrap{max-width:1100px;margin:0 auto}
+.hero{background:#101116;color:#ebe7de;border:0}.hero p{color:#cfcac0;margin-top:12px;font-size:18px}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:8px max(4vw,16px);display:flex;gap:4px 18px;flex-wrap:wrap;font-size:15px}
+.nav a{color:var(--ink);text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}.nav a:hover{border-color:var(--rec)}
+@media(max-width:800px){.nav{position:static}}
+button{font:600 14px "IBM Plex Sans",system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer;min-height:36px}
+button:hover{border-color:var(--rec)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--rec);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.small{font-size:14px;color:var(--mute)}
+.scroll{overflow-x:auto}svg{display:block}
+.flow{max-width:none}.flow text{font:14px "IBM Plex Sans",system-ui,sans-serif;fill:var(--ink)}.flow .s{font-size:12.5px;fill:var(--mute)}.flow .h{font-weight:600}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin-top:14px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 18px}.box h3{margin-top:0}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--mute)}
+
+fieldset{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:0 0 14px}legend{font-weight:600;padding:0 4px}
+fieldset label{display:block;padding:6px 0;cursor:pointer}input[type=radio]{accent-color:var(--rec);width:17px;height:17px;vertical-align:-3px;margin-right:8px}
+textarea{width:100%;min-height:84px;font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px}
+.bars{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:10px 14px;align-items:center;margin:16px 0;font-size:15px}
+.bars i{display:block;height:26px;border-radius:3px;background:var(--rec)}.bars i.a{background:var(--ask)}.bars small{color:var(--mute)}
+@media(max-width:600px){.bars{grid-template-columns:minmax(0,1fr);gap:4px}}
+/* market mockup: always dark, like the game */
+#mk{background:#0b0c10;color:#e8e4da;border:1px solid #30333c;border-radius:8px;padding:18px;margin-top:14px}
+#mk h3{margin:0 0 8px;font-size:20px;letter-spacing:.03em}#mk .dim{color:#a29e95;font-size:14px}
+#mk button,#mk select{background:#12151d;border:2px solid #3a3f4b;color:#e8e4da;border-radius:0;font:600 14px "IBM Plex Sans",system-ui,sans-serif;padding:6px 10px;min-height:36px}
+#mk button:hover:not(:disabled){border-color:#ffb04a}#mk button[aria-pressed=true]{border-color:#ffb04a;background:#2b2010}
+#mk .bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:12px}
+#mk .title{font:700 26px/1 "Saira Condensed","Arial Narrow",sans-serif}#mk .bits{font:700 22px/1 "Saira Condensed","Arial Narrow",sans-serif;color:#e8e2c8}
+#mk .cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px}
+@media(max-width:820px){#mk .cols{grid-template-columns:minmax(0,1fr)}}
+#mk .lots{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.lot{border:2px solid #30333c;background:#12151d;padding:10px;display:flex;flex-direction:column;gap:6px;line-height:1.3}
+.lot.list{border-color:#ffb04a}.lot.sold{opacity:.4}.lot .top{display:flex;gap:8px;align-items:center}.lot .top b{display:block}.lot .act{display:flex;gap:6px;margin-top:auto}.lot .act button:first-child{flex:1}
+.lot svg{flex:none}.lot .tag{font-size:12.5px;color:#ffb04a;min-height:1.3em}
+.swap{border:2px solid #30333c;background:#12151d;padding:10px;margin-bottom:10px;line-height:1.35}.swap.sold{opacity:.4}.swap button{margin-top:8px;width:100%}
+#say{border-left:4px solid #ffb04a;padding:8px 12px;background:#12151d;margin:12px 0;min-height:2.7em;max-width:none}
+.need{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin:8px 0 14px}
+</style>
+</head>
+<body>
+<header class="hero band"><div class="wrap">
+<h1>The market sells you the last part that you need</h1>
+<p>Raids give you random parts. The market changes spare bits and spare guns into the correct parts. It is a small stall with a few lots, not a shop that sells everything.</p>
+<p>Try the stall, read the numbers, then answer the seven questions. Nothing is built. All names and prices are proposals.</p>
+</div></header>
+<nav class="nav"><a href="#why">Why</a><a href="#try">Try the stall</a><a href="#rules">Rules</a><a href="#prices">Prices</a><a href="#who">Who runs it</a><a href="#risks">Risks</a><a href="#ask">Questions</a><a href="#build">Build</a></nav>
+<main>
+<section class="band" id="why"><div class="wrap"><h2>The problem: bits stop being useful</h2>
+<p>All 38 upgrades together cost 15,060 bits. Crafting costs parts only. After the upgrades, you can spend bits only on start buffs (60 each) and vending machines.</p>
+<div class="bars">
+<span>All upgrades<br><small>15,060 bits</small></span><i style="width:15.4%"></i>
+<span>Loot value in 25 hours<br><small>approximately 98,000</small></span><i class="a" style="width:100%"></i>
+</div>
+<p class="small">This is an estimate. It uses 400 loot value for each extraction, which is the low end of your run log (400 to 1,800). It also uses the Stage 11 model: 14 raids each hour, with 7 of 10 survived. Loot value includes items that you keep, so the real quantity of bits is lower. The log is older than the changes to drops in Draft 56.</p>
+<p>At the same time, the upgrades need 49 neural clusters, 34 gyro cores, 16 reliquary shards and 13 star pearls. You can have thousands of bits and not have the one pearl that you need.</p>
+<h3>What the market adds to the loop</h3>
+<div class="scroll"><svg class="flow" viewBox="0 0 860 250" width="860" role="img" aria-label="A raid gives bits, spare guns and random parts. The shelf changes bits into parts. Swaps change spare guns and parts into rarer parts. The parts go to upgrades and crafting, which make the next raid stronger.">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#ar)"><path d="M130 100H176V45H216"/><path d="M130 125H216"/><path d="M130 150H176V205H216"/><path d="M360 45H426"/><path d="M360 125H426"/><path d="M570 45H610V100H646"/><path d="M570 125H646"/><path d="M360 205H610V150H646"/></g>
+<g fill="var(--panel)" stroke="var(--line)" stroke-width="1.5"><rect x="10" y="85" width="120" height="80" rx="6"/><rect x="220" y="18" width="140" height="54" rx="6"/><rect x="220" y="98" width="140" height="54" rx="6"/><rect x="220" y="178" width="140" height="54" rx="6"/><rect x="650" y="85" width="190" height="80" rx="6"/></g>
+<g fill="var(--panel)" stroke="var(--rec)" stroke-width="2.5"><rect x="430" y="18" width="140" height="54" rx="6"/><rect x="430" y="98" width="140" height="54" rx="6"/></g>
+<g text-anchor="middle"><text class="h" x="70" y="130">Raid</text><text class="h" x="290" y="50">Bits</text><text class="h" x="290" y="123">Spare guns</text><text class="s" x="290" y="141">and spare parts</text><text class="h" x="290" y="210">Parts you need</text><text class="h" x="500" y="42">Shelf</text><text class="s" x="500" y="60">new: buy</text><text class="h" x="500" y="122">Swaps</text><text class="s" x="500" y="140">new: trade</text><text class="h" x="745" y="122">Upgrades, crafting</text><text class="s" x="745" y="142">then the next raid</text></g>
+</svg></div>
+</div></section>
+
+<section class="band" id="try"><div class="wrap"><h2>Try the stall</h2>
+<p>Select a goal. Buy, hold and swap. Then press EXTRACT to simulate a raid and get new stock.</p>
+<div id="mk">
+<div class="bar"><span class="title">MAGPIE'S STALL</span><span class="bits" id="bits"></span><button id="go">EXTRACT FROM A RAID</button></div>
+<div class="bar" style="margin-bottom:0;justify-content:flex-start"><label for="goal"><b>SHOPPING LIST</b></label><select id="goal"></select></div>
+<div class="need" id="need"></div>
+<div class="cols"><div><h3>SHELF</h3><div class="lots" id="lots"></div></div><div><h3>SWAPS</h3><div id="swaps"></div><div class="dim" id="own"></div></div></div>
+<p id="say" role="status"></p>
+</div>
+</div></section>
+
+<section class="band" id="rules"><div class="wrap"><h2>Four rules keep it small</h2>
+<div class="two">
+<div class="box"><h3>1. The shelf: bits for goods</h3><p>Six lots: four lots of parts, one gun or piece of gear, and one special. When a lot is sold, it is gone until the next stock.</p><p class="small">You see the random buffs on gear before you buy it. The special is a blueprint that you do not have, or a piece of epic gear.</p></div>
+<div class="box"><h3>2. The shopping list</h3><p>Put one upgrade or recipe on the list. One lot on the shelf is then always a part that it needs.</p><p class="small">This is the most important rule. It makes bits useful, and it puts a limit on bad luck.</p></div>
+<div class="box"><h3>3. Swaps: goods for goods</h3><p>Three trades, such as 3 rare guns for 1 reliquary shard. Swaps are cheaper than the shelf, but they ask for specific things.</p><p class="small">Spare guns get a use that is better than the recycler.</p></div>
+<div class="box"><h3>4. New stock when you extract</h3><p>There is no clock and no paid reroll. After a death the stock stays the same. You can hold one lot for as long as you want.</p><p class="small">If each launch gave new stock, you could launch and quit again and again to change it.</p></div>
+</div>
+<h3>Never for sale</h3>
+<ul>
+<li><b>Monster parts and black hearts.</b> If you could buy them, you could buy ritual levels.</li>
+<li><b>Prismatic items</b>, which include the rewards from the Deepening.</li>
+<li><b>Story items.</b></li>
+<li><b>The gear that you lost.</b> A buy-back makes death cheap, and the design says that death loses everything that you carry.</li>
+</ul>
+</div></section>
+
+<section class="band" id="prices"><div class="wrap"><h2>Prices</h2>
+<p>All prices are a multiple of the recycle value. Thus one number changes each group in the balance pass.</p>
+<div class="scroll"><table><thead><tr><th>Lot</th><th>Rule</th><th>Example</th><th>Price in bits</th></tr></thead><tbody>
+<tr><td><b>Common parts</b></td><td>5x, in tens</td><td>10 scrap plating</td><td>100</td></tr>
+<tr><td><b>Uncommon parts</b></td><td>5x, in fives</td><td>5 servo motors</td><td>150</td></tr>
+<tr><td><b>Rare parts</b></td><td>5x, in twos</td><td>2 gyro cores, or 2 gold filaments</td><td>200, or 300</td></tr>
+<tr><td><b>Epic parts</b></td><td>5x, one only</td><td>1 reliquary shard, or 1 star pearl</td><td>300, or 450</td></tr>
+<tr><td><b>Rare gun or gear</b></td><td>8x</td><td>Arc gun, or rare boots</td><td>320, or 280</td></tr>
+<tr><td><b>Special: epic gear</b></td><td>8x</td><td>Epic helmet</td><td>640</td></tr>
+<tr><td><b>Special: blueprint</b></td><td>By rarity</td><td>Rare, or epic</td><td>400, or 900</td></tr>
+<tr><td><b>Swaps</b></td><td>You give 2x the recycle value</td><td>3 rare guns (120) for 1 shard (60)</td><td>No bits</td></tr>
+</tbody></table></div>
+<ul style="margin-top:16px">
+<li><b>One extraction buys one or two good lots.</b> You must choose. You cannot empty the shelf after each raid.</li>
+<li><b>A gun costs more than its parts.</b> The parts of a typical rare gun cost about 205 bits at the stall, and the gun costs 320. Blueprints and the bench stay useful.</li>
+<li><b>No loop makes easy bits.</b> You buy at 5x and recycle at 1x. The best craft in the game recycles for only 2.1x the value of its parts. A test will check each item.</li>
+</ul>
+<h3>I disagree with one earlier decision</h3>
+<p>Draft 51 says that the recycler pays less than full value when the market exists. I recommend that you keep the recycler at full value.</p>
+<ul>
+<li>I think that the purpose of the cut was to make the market the better place to sell. In this plan the market does not buy for bits, so that purpose is gone.</li>
+<li>The pod screen makes you recycle when the pod is full. A cut there is a penalty for a good raid.</li>
+<li>The market removes extra bits in a more enjoyable way: you get something for them.</li>
+</ul>
+</div></section>
+
+<section class="band" id="who"><div class="wrap"><h2>Who runs it</h2>
+<p>My proposal is <b>Magpie</b>, a cheerful collector who follows your raids and picks through what you leave behind. That includes your own wrecked drop ships, which Magpie sells back to you. Bay Boss Gideon does not find this funny.</p>
+<div class="dq"><p>"Lovely bit of plating, this. One careful owner. Well. One owner."</p></div>
+<h3>Three quests open the stall</h3>
+<div class="scroll"><table><thead><tr><th>Quest</th><th>What you do</th><th>What it opens</th></tr></thead><tbody>
+<tr><td><b>1. Something shiny</b></td><td>Extract with 300 loot value in one run</td><td>The shelf and the shopping list</td></tr>
+<tr><td><b>2. Spares</b></td><td>Bring back 3 guns</td><td>Swaps</td></tr>
+<tr><td><b>3. The good stuff</b></td><td>Extract from a Hard hulk</td><td>The special lot, and the hold</td></tr>
+</tbody></table></div>
+<p class="small" style="margin-top:12px">Quest 3 waits for the first Major ritual, the same as other quests that need Hard hulks. Magpie has no upgrade tree. A MARKET button on the mothership opens the stall, as RITUAL opens the altar.</p>
+</div></section>
+
+<section class="band" id="risks"><div class="wrap"><h2>What can go wrong</h2>
+<ul>
+<li><b>The market can make raids less exciting.</b> If you can buy a pearl, a pearl drop is less special. The limits are one epic part in a lot, a high price, and a small shelf. If pearls still feel cheap, I would increase their price first.</li>
+<li><b>It can make biomes less important.</b> Today you go to a Flesh hulk for organic parts. The shelf sells small quantities only, so raids stay the main source.</li>
+<li><b>Upgrades will come faster.</b> The target is all upgrades in about 25 hours. The market will make that shorter, and I cannot say by how much before you play. The balance pass must measure it.</li>
+<li><b>The prices use old data.</b> You have not played Stages 10 and 11 yet. Your playtest can change the income numbers.</li>
+<li><b>The save format changes.</b> The save must keep the stock, the held lot and the shopping list. You will need a new game.</li>
+</ul>
+</div></section>
+
+<section class="band" id="ask"><div class="wrap"><h2>Seven questions</h2><div id="qs"></div>
+<label for="notes"><b>Other comments</b></label><textarea id="notes"></textarea>
+<div class="row"><button id="copy">Copy my answers</button><span id="copied" role="status"></span></div><textarea id="out" hidden readonly aria-label="Your answers"></textarea></div></section>
+
+<section class="band" id="build"><div class="wrap"><h2>Build order</h2>
+<ol>
+<li><b>Design doc.</b> Your answers become Draft 60 in <code>docs/DESIGN.md</code>.</li>
+<li><b>Rules and data.</b> Stock, prices, swaps, the hold and the shopping list, as small scripts without scenes. All numbers go in <code>godot/data/market.json</code>, with lint checks.</li>
+<li><b>Save.</b> A market section. The same save always shows the same stock after a reload.</li>
+<li><b>The stall screen</b>, the MARKET button, and a way to put an item on the list from the bench and the upgrade screens.</li>
+<li><b>Magpie:</b> portrait, lines and three quests.</li>
+<li><b>Sounds and tests.</b> Sounds for buy, swap, hold and refuse. Tests for each rule, and a check on many seeds that no banned item is for sale.</li>
+</ol>
+<p>The market is a menu, so it has no effect on speed in a raid.</p>
+<p><b>Not in this stage:</b> haggling, reputation, a paid reroll, a second trader, and stash upgrades.</p>
+</div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s),R=n=>Math.floor(Math.random()*n),any=a=>a[R(a.length)];
+const RC={common:'#c9c9c4',uncommon:'#5ee05e',rare:'#7d8aff',epic:'#b98aff'};
+const P={scrap:['Scrap plating','common',2,10],tissue:['Tissue sample','common',2,10],reagent:['Reagent vial','common',2,10],servo:['Servo motor','uncommon',6,5],sac:['Glandular sac','uncommon',6,5],ampoule:['Catalyst ampoule','uncommon',6,5],gyro:['Gyro core','rare',20,2],neural:['Neural cluster','rare',20,2],isotope:['Volatile isotope','rare',20,2],gold:['Gold filament','rare',30,2],shard:['Reliquary shard','epic',60,1],pearl:['Star pearl','epic',90,1]};
+const GOALS=[['Dual wielding (Mabel)',{pearl:3,shard:3,gyro:5}],['Second dash charge (the Doctor)',{pearl:2,shard:2,neural:6}],['Pod 24 slots (Spacers)',{gyro:4,isotope:2,gold:1}],['Arc gun (bench)',{servo:3,ampoule:2,gold:1}],['Nothing',{}]];
+const GUNS=[['Arc gun','rare',320],['Harpoon cannon','rare',320],['Rare boots: dash +, oxygen +','rare',280],['Rare helmet: magnet +, damage +','rare',280]];
+const SPEC=[['Epic helmet: damage +, health +','epic',640],['Epic gauntlets: magnet +, damage +','epic',640],['Blueprint: a rare gun','rare',400],['Blueprint: an epic gun','epic',900]];
+const SW=[[{guns:3},{shard:1}],[{tissue:30},{gold:1}],[{scrap:20},{gyro:1}],[{sac:10},{gold:1}],[{neural:3},{shard:1}],[{reagent:20},{isotope:1}],[{gyro:6,isotope:3},{pearl:1}]];
+let bits=700,own={scrap:24,tissue:32,reagent:12,servo:6,sac:11,ampoule:3,gyro:2,neural:3,isotope:1,gold:0,shard:1,pearl:1,guns:3},goal=0,lots=[],swaps=[],msg="Look with your eyes, love. Then with your bits.";
+const lack=()=>Object.entries(GOALS[goal][1]).filter(([k,n])=>own[k]<n).map(([k])=>k);
+const part=k=>({k,n:P[k][3],name:P[k][3]+' '+P[k][0]+(P[k][3]>1&&k!=='scrap'?'s':''),r:P[k][1],p:P[k][2]*5*P[k][3]});
+const item=a=>({name:a[0],r:a[1],p:a[2]});
+function listLot(){const l=lack();return l.length?part(any(l)):null}
+function stock(){
+ const held=lots.find(l=>l.held&&!l.sold),used=new Set(held&&held.k?[held.k]:[]),out=[];
+ const add=l=>{used.add(l.k);out.push(l)};
+ const f=lack().filter(k=>!used.has(k));if(f.length)add(part(any(f)));
+ while(out.length<4){const r=Math.random(),want=r<.35?'common':r<.7?'uncommon':r<.93?'rare':'epic',c=Object.keys(P).filter(k=>P[k][1]===want&&!used.has(k));if(c.length)add(part(any(c)))}
+ out.push(item(any(GUNS)),item(any(SPEC)));
+ if(held){const i=held.k?3:GUNS.some(g=>g[0]===held.name)?4:5;out[i]=held}
+ lots=out;swaps=[...SW].sort(()=>Math.random()-.5).slice(0,3).map(([g,t])=>({g,t}));
+}
+const gem=r=>`<svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2L30 16L16 30L2 16Z" fill="#0b0c10" stroke="${RC[r]}" stroke-width="3"/><path d="M16 9L23 16L16 23L9 16Z" fill="${RC[r]}"/></svg>`;
+const words=o=>Object.entries(o).map(([k,n])=>k==='guns'?n+' rare guns':`${n} ${P[k][0]}${n>1&&k!=='scrap'?'s':''}`).join(' and ');
+const has=o=>Object.entries(o).every(([k,n])=>own[k]>=n);
+function draw(){
+ const L=lack();$('#bits').textContent=bits.toLocaleString('en-GB')+' BITS';
+ const g=Object.entries(GOALS[goal][1]);
+ $('#need').innerHTML=g.length?g.map(([k,n])=>`<span style="color:${own[k]>=n?'#8fe388':RC[P[k][1]]}">${P[k][0]} ${Math.min(own[k],n)}/${n}</span>`).join('')+(L.length?'':'<b style="color:#8fe388">You have all the parts.</b>'):'<span class="dim">No goal. The shelf is fully random.</span>';
+ $('#lots').innerHTML=lots.map((l,i)=>{const on=l.k&&L.includes(l.k)&&!l.sold;return `<div class="lot ${on?'list':''} ${l.sold?'sold':''}"><div class="top">${gem(l.r)}<span><b style="color:${RC[l.r]}">${l.name}</b></span></div><span class="tag">${l.sold?'SOLD':on?'ON YOUR LIST':i===5?'SPECIAL':''}</span><div class="act"><button data-buy="${i}" ${l.sold||l.p>bits?'disabled':''}>${l.p} bits</button><button data-hold="${i}" aria-pressed="${!!l.held}" ${l.sold?'disabled':''}>HOLD</button></div></div>`}).join('');
+ $('#swaps').innerHTML=swaps.map((s,i)=>`<div class="swap ${s.sold?'sold':''}">Give <b>${words(s.g)}</b><br>Get <b style="color:#ffb04a">${words(s.t)}</b><button data-swap="${i}" ${s.sold||!has(s.g)?'disabled':''}>${s.sold?'DONE':has(s.g)?'SWAP':'NOT ENOUGH'}</button></div>`).join('');
+ $('#own').textContent='Your stash: '+own.guns+' rare guns, '+Object.keys(P).filter(k=>own[k]).map(k=>own[k]+' '+P[k][0].toLowerCase()).join(', ')+'.';
+ $('#say').textContent=msg;
+ document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const l=lots[b.dataset.buy];bits-=l.p;l.sold=true;l.held=false;if(l.k)own[l.k]+=l.n;msg='Sold. No refunds, no questions, no ghosts.';draw()});
+ document.querySelectorAll('[data-hold]').forEach(b=>b.onclick=()=>{const l=lots[b.dataset.hold],v=!l.held;lots.forEach(x=>x.held=false);l.held=v;msg=v?'Under the blanket it goes. It stays until you say so.':'Back on the shelf, then.';draw()});
+ document.querySelectorAll('[data-swap]').forEach(b=>b.onclick=()=>{const s=swaps[b.dataset.swap];for(const k in s.g)own[k]-=s.g[k];for(const k in s.t)own[k]+=s.t[k];s.sold=true;msg='Ooh. Yes. Fair is fair.';draw()});
+}
+$('#goal').innerHTML=GOALS.map((g,i)=>`<option value="${i}">${g[0]}</option>`).join('');
+$('#goal').onchange=e=>{goal=+e.target.value;const l=listLot();if(l&&!lots.some(x=>x.k&&!x.sold&&lack().includes(x.k))){let i=lots.findIndex((x,j)=>j<4&&!x.held);lots[i]=l}msg='I might have something for that.';draw()};
+$('#go').onclick=()=>{const b=300+R(500);bits+=b;own.scrap+=4+R(8);own.tissue+=4+R(8);own.reagent+=2+R(5);own.servo+=R(4);own.sac+=R(4);own.ampoule+=R(3);own.gyro+=R(2);own.neural+=R(2);own.isotope+=R(2);if(R(5)===0)own.gold++;if(R(8)===0)own.shard++;own.guns+=R(2);stock();msg=`You brought home ${b} bits and some parts. New stock!`;draw()};
+stock();draw();
+const QS=[
+['What must the market do?',['Sell parts for bits, and swap goods for goods (my pick)','Sell for bits only','Swap goods only','Something else (tell me below)']],
+['Does the shopping list guarantee one lot that you need?',['Yes, always one lot (my pick)','It only makes the lot more likely','No list. The shelf is fully random']],
+['Does the recycler still pay less when the market exists? (Draft 51 says yes.)',['No, keep full value (my pick, and it changes Draft 51)','Yes, it pays 80%','Yes, it pays 50%']],
+['When does new stock come?',['Each time you extract (my pick)','After each raid, also after a death','On the 2-hour clock, with the hulks']],
+['Does the stall sell finished guns and gear?',['Yes: one rare lot, and epic gear only as the special (my pick)','No: parts and blueprints only','Yes, and more of them']],
+['Who runs it?',['Magpie: a cheerful collector who sells your own wrecks back to you (my pick)','Tally: polite and exact, and counts people as stock','Vesper Quill: a sad auctioneer who sells the goods of dead crews','Someone else (tell me below)']],
+['When do I build it?',['After your playtest of Stages 10 and 11 (my pick, because the prices need real income)','Now, on its own branch. Prices change later in the balance pass']]];
+const KEY='stage-12-market-v1';let S={q:{},n:''};try{S=JSON.parse(localStorage.getItem(KEY))||S}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+QS.forEach(([q,o],i)=>{const f=document.createElement('fieldset'),lg=document.createElement('legend');lg.textContent=(i+1)+'. '+q;f.append(lg);o.forEach((t,j)=>{const l=document.createElement('label'),r=document.createElement('input');r.type='radio';r.name='q'+i;r.checked=S.q[i]===j;r.onchange=()=>{S.q[i]=j;save()};l.append(r,t);f.append(l)});$('#qs').append(f)});
+$('#notes').value=S.n;$('#notes').oninput=e=>{S.n=e.target.value;save()};
+$('#copy').onclick=async()=>{const t='Stage 12 market answers\n'+QS.map(([q,o],i)=>`${i+1}. ${q} ${S.q[i]==null?'(no answer)':o[S.q[i]].replace(/ \(my pick.*\)/,'')}`).join('\n')+(S.n?'\nNotes: '+S.n:'');try{await navigator.clipboard.writeText(t);$('#copied').textContent='Copied. Paste it back to me.'}catch(e){const o=$('#out');o.hidden=false;o.value=t;o.select();$('#copied').textContent='Press Ctrl+C to copy the text below.'}};
+</script>
+</body>
+</html>
