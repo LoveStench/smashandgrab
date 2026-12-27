@@ -61,10 +61,11 @@ func test_umbra_opens_after_her_first_quest() -> void:
 # --- buying ---
 
 
-func test_price_parts_five_times_and_complete_items_eight_times_their_value() -> void:
+func test_price_rises_with_rarity_and_differs_for_parts_and_complete_items() -> void:
 	assert_int(ShopRules.price(_def, _catalog.item("scrap_plating"))).is_equal(10)
-	assert_int(ShopRules.price(_def, _catalog.item("star_pearl"))).is_equal(450)
-	assert_int(ShopRules.price(_def, _catalog.item("rifle"))).is_equal(320)
+	assert_int(ShopRules.price(_def, _catalog.item("star_pearl"))).is_equal(1350)
+	assert_int(ShopRules.price(_def, _catalog.item("rifle"))).is_equal(480)
+	assert_int(ShopRules.price(_def, _catalog.item("minigun"))).is_equal(2340)
 
 
 func test_buy_basic_stacks_and_never_sells_out() -> void:

@@ -5,7 +5,7 @@
 	"kind": "mod",
 	"rarity": "epic",
 	"stack": 1,
-	"recycle_bits": 80,
+	"recycle_bits": 120,
 	"uses": [
 		"equip",
 		"recycle"

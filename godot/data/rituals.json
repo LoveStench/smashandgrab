@@ -161,7 +161,7 @@
 	"steer_weight": 2.0,
 	"strain_home": 0.7,
 	"part_chance": {
-		"nest": 0.4,
+		"nest": 0.5,
 		"howler": 0.15,
 		"lasso": 0.03,
 		"brute": 0.05,
@@ -176,5 +176,5 @@
 		"prismatic": 0.6
 	},
 	"heart_chance": 0.2,
-	"pity": 0.35
+	"pity": 0.45
 }

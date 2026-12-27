@@ -1,8 +1,8 @@
 {
 	"id": "crate",
 	"bits_chance": 1.0,
-	"bits_min": 3,
-	"bits_max": 8,
+	"bits_min": 2,
+	"bits_max": 6,
 	"rolls": 1,
 	"roll_chance": 1.0,
 	"rarity_low": {

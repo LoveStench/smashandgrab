@@ -14,7 +14,7 @@
 	"gear_slot": "armour",
 	"gear_type": "armour",
 	"stat": "armour",
-	"amount": 0.1,
+	"amount": 0.09,
 	"blueprint": "armour_rare_blueprint",
 	"recipe": {
 		"scrap_plating": 4,

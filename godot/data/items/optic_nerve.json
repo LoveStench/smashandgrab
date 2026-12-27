@@ -5,7 +5,7 @@
 	"kind": "weapon",
 	"rarity": "epic",
 	"stack": 1,
-	"recycle_bits": 90,
+	"recycle_bits": 130,
 	"uses": [
 		"equip",
 		"recycle"

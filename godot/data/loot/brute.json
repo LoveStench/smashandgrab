@@ -1,8 +1,8 @@
 {
 	"id": "brute",
 	"bits_chance": 1.0,
-	"bits_min": 6,
-	"bits_max": 10,
+	"bits_min": 5,
+	"bits_max": 8,
 	"rolls": 2,
 	"roll_chance": 1.0,
 	"rarity_low": {

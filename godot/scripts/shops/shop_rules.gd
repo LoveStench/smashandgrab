@@ -92,8 +92,7 @@ static func has_epic(profile: Profile, npc: String, catalog: ItemCatalog) -> boo
 
 
 static func price(def: ShopDef, item: ItemDef) -> int:
-	var rate: float = def.part_rate if item.kind == "component" else def.item_rate
-	return roundi(item.recycle_bits * rate)
+	return roundi(item.recycle_bits * def.rate_of(item))
 
 
 ## What any shop pays for `count` of an item.

@@ -1,8 +1,8 @@
 {
 	"id": "medium_creature",
 	"bits_chance": 1.0,
-	"bits_min": 2,
-	"bits_max": 4,
+	"bits_min": 1,
+	"bits_max": 3,
 	"rolls": 1,
 	"roll_chance": 0.15,
 	"rarity_low": {

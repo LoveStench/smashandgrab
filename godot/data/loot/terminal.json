@@ -1,8 +1,8 @@
 {
 	"id": "terminal",
 	"bits_chance": 1.0,
-	"bits_min": 4,
-	"bits_max": 10,
+	"bits_min": 3,
+	"bits_max": 7,
 	"rolls": 1,
 	"roll_chance": 1.0,
 	"rarity_low": {

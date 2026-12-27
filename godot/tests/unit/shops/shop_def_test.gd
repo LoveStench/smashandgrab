@@ -41,7 +41,23 @@ func test_shop_def_rare_basic_and_wrong_parts_are_reported() -> void:
 
 func test_shop_def_cheap_parts_that_make_bits_are_reported() -> void:
 	var cheap: Dictionary = _shop()
-	cheap["part_rate"] = 1.0
+	cheap["part_rates"] = { "common": 1.0 }
 	assert_str("\n".join(ShopDef.from_dict(cheap).check(_catalog))).contains(
 		"sells for more than its parts cost"
 	)
+
+
+func test_shop_def_wrong_rarity_and_rate_below_one_are_reported() -> void:
+	var bad: Dictionary = _shop()
+	bad["part_rates"] = { "shiny": 5.0, "rare": 0.5 }
+	bad["item_rates"] = { }
+	var text: String = "\n".join(ShopDef.cross_check(bad, _npcs))
+	assert_str(text).contains("'shiny' is not a rarity")
+	assert_str(text).contains("the rate for rare must be at least 1")
+	assert_str(text).contains("'item_rates' needs a rate for each rarity")
+
+
+func test_shop_def_rarity_without_a_rate_costs_the_dearest() -> void:
+	var def := ShopDef.new()
+	def.item_rates = { "common": 2.0, "rare": 9.0 }
+	assert_float(def.rate_of(_catalog.item("minigun"))).is_equal(9.0)

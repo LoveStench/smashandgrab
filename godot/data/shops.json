@@ -1,7 +1,17 @@
 {
 	"window_seconds": 1800,
-	"part_rate": 5,
-	"item_rate": 8,
+	"part_rates": {
+		"common": 5,
+		"uncommon": 5,
+		"rare": 10,
+		"epic": 15
+	},
+	"item_rates": {
+		"common": 8,
+		"uncommon": 8,
+		"rare": 12,
+		"epic": 18
+	},
 	"sell_rate": 1.0,
 	"epic_chance": 0.1,
 	"repeat_delay": 0.4,

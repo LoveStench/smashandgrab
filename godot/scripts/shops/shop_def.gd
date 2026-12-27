@@ -6,8 +6,8 @@ extends RefCounted
 
 const SCHEMA := {
 	"window_seconds": { "type": TYPE_INT, "min": 60.0, "max": 604800.0 },
-	"part_rate": { "type": TYPE_FLOAT, "min": 1.0, "max": 100.0 },
-	"item_rate": { "type": TYPE_FLOAT, "min": 1.0, "max": 100.0 },
+	"part_rates": { "type": TYPE_DICTIONARY },
+	"item_rates": { "type": TYPE_DICTIONARY },
 	"sell_rate": { "type": TYPE_FLOAT, "min": 0.0, "max": 1.0 },
 	"epic_chance": { "type": TYPE_FLOAT, "min": 0.0, "max": 1.0 },
 	"repeat_delay": { "type": TYPE_FLOAT, "min": 0.05, "max": 5.0 },
@@ -16,9 +16,10 @@ const SCHEMA := {
 }
 
 var window_seconds: int = 1800
-## A part, and a complete item, cost this many times their value.
-var part_rate: float = 5.0
-var item_rate: float = 8.0
+## A part, and a complete item, cost this many times their value: rarity ->
+## times.
+var part_rates: Dictionary = { "common": 5.0, "uncommon": 5.0, "rare": 10.0, "epic": 15.0 }
+var item_rates: Dictionary = { "common": 8.0, "uncommon": 8.0, "rare": 12.0, "epic": 18.0 }
 ## What a shop pays, as a share of the value.
 var sell_rate: float = 1.0
 ## Chance that a lot is epic instead of rare (the promised epic is on top).
@@ -48,9 +49,18 @@ func shop_of(npc: String) -> ShopKeeper:
 	return null
 
 
-## Problems inside each keeper's entry.
+## How many times its value an item costs. A rarity with no rate of its own
+## costs what the dearest one does.
+func rate_of(item: ItemDef) -> float:
+	var rates: Dictionary = part_rates if item.kind == "component" else item_rates
+	return float(rates.get(item.rarity, rates.values().max()))
+
+
+## Problems with the price lists and inside each keeper's entry.
 static func cross_check(data: Dictionary, npcs: PackedStringArray) -> PackedStringArray:
 	var problems := PackedStringArray()
+	for list: String in ["part_rates", "item_rates"]:
+		_check_rates(list, data.get(list, { "common": 1.0 }), problems)
 	for entry: Variant in data.get("shops", []):
 		if not entry is Dictionary:
 			problems.append("a shop must be an object")
@@ -61,6 +71,17 @@ static func cross_check(data: Dictionary, npcs: PackedStringArray) -> PackedStri
 		if not npcs.has(npc):
 			problems.append("shop '%s' has no npc file" % npc)
 	return problems
+
+
+static func _check_rates(list: String, rates: Variant, problems: PackedStringArray) -> void:
+	if not rates is Dictionary or (rates as Dictionary).is_empty():
+		problems.append("'%s' needs a rate for each rarity" % list)
+		return
+	for rarity: Variant in rates:
+		if Rarity.index(str(rarity)) < 0:
+			problems.append("'%s': '%s' is not a rarity" % [list, rarity])
+		elif not (rates[rarity] is float or rates[rarity] is int) or float(rates[rarity]) < 1.0:
+			problems.append("'%s': the rate for %s must be at least 1" % [list, rarity])
 
 
 ## Problems against the items (the lint): every shelf holds what it should,

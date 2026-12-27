@@ -14,7 +14,7 @@
 	"gear_slot": "gauntlets",
 	"gear_type": "gauntlets",
 	"stat": "fire_rate",
-	"amount": 0.03,
+	"amount": 0.02,
 	"blueprint": "gauntlets_common_blueprint",
 	"recipe": {
 		"scrap_plating": 2,
