@@ -1,5 +1,23 @@
 # This is what you need to do next
 
+**Stage 12, shops and a first balance pass, is built on `claude/busy-pascal-tcl8qt` (2026-12-27) and is not merged.** Tests are written but have not been run: say the word. Rollback point: `main`, commit `ad63fab`. Stages 10 and 11 still wait for their sign-off.
+
+## Stage 12: what to look at as you play
+
+**Start a new game**: the save format changed. To try the shops with money, press F9 on the mothership and load "Rich".
+
+1. **The shops** (COMMS, pick someone, SHOP). Is it clear what each one sells, and which one has the epic?
+2. **After a death.** Can you get back to a nailgun and uncommon gear in a run or two without it being a chore?
+3. **Selling.** Do you sell most of what you bring home, and does the price feel worth the click?
+4. **The recycler** pays a quarter now. Does a full pod make you choose, or just annoy you?
+5. **Epics.** An epic item is 2,160 or 2,340 bits, an epic part 900 or 1,350. Worth saving for?
+6. **Upgrades cost about four times as much** from tier 2 up, and raids leave about a quarter fewer bits. Too slow?
+7. **Best gear is weaker** (about 1.6x, was about 2x). Still worth chasing?
+
+**Afterwards, send me `run_log.csv`** (in the game's user folder). The balance pass is from a model with a guessed player (`docs/balance.md`); your log replaces the guesses.
+
+**My calls, easy to change:** all prices (`godot/data/shops.json`), the shopkeepers' lines, who sells what, the four sounds.
+
 **Stage 11, rituals, is built and merged to `main` (2026-12-24), and waits for your playtest.** It gets the tag `stage-11` when you sign off. Rollback point: `main` before the merge, commit `5870f13`. Stage 10 is still waiting for its sign-off too. The balance pass comes after you have played this.
 
 ## Stage 11: what to look at as you play

@@ -2,6 +2,17 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
+## Stage 12: shops and a first balance pass (2026-12-27; `claude/busy-pascal-tcl8qt`, Draft 60; not merged)
+- Four NPC shops on COMMS (ShopPanel). ShopStock rolls the lots from the clock's window, ShopRules buys and sells, ShopDef reads and checks `data/shops.json`. HoldRepeat is the hold-to-buy timing, shared with vending machines.
+- The recycler is only on the pod screen, at a quarter of the value; STASH lost its recycler and shows the whole stash.
+- Ten recipes are known from the start (`known_blueprints` in `data/crafting.json`); their blueprints never drop.
+- A Major ritual stocks the shops again. F9 profiles start with fresh stock.
+- The save is version 6: start a new game.
+- Four placeholder cues: `shop_buy`, `shop_sell`, `shop_refuse`, `shop_restock`.
+- Balance pass from a model (`tools/economy_model.gd`, `docs/balance.md`): raid bits, upgrade costs, shop prices, epic values, gear, two mods, monster part drops.
+- The commit hook is now marked executable, so it also runs on Linux.
+- Checked: import, data lint, every script compiles, and the shops tried by hand in the running game. **Unit, e2e, screenshot and perf runs have not been done.**
+
 ## Stage 11: rituals (2026-12-24; `stage/11-rituals`, Draft 59; merged 2026-12-24, not yet signed off)
 - The altar (AltarScreen, AltarView, OddsBar) opens from RITUAL on LAUNCH. RitualDef reads `data/rituals.json`; RitualRules does the odds, payment and results; AltarState holds what lies on the altar. HulkSummon is one called hulk, saved until its clock runs out.
 - HulkOffer rolls small hulks from the ritual level's odds and the event hulk from its two hardest. The paid reroll and the low-and-high guarantee are gone; both clocks are 2 hours.
