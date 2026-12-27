@@ -1,0 +1,153 @@
+# UI design system: Bargain Brethren
+
+How every player-facing screen looks and behaves. The direction is the owner's (DESIGN §12, "UI look and feel"); the look was approved on 2026-12-27 from `docs/plans/style-board-1.html`. Details here that the board does not show are Claude's calls and tagged [PROPOSED].
+
+**The idea.** A discount supermarket company made the ship's machines. Its design is loud, simple and badly out of place. The company is gone; the crew has kept the machines running for decades with tape and a marker pen. **The company's design is bold. The crew's repairs are rough. The information is always clean.**
+
+See it working: open `godot/scenes/dev/ui_gallery.tscn` and press F6.
+
+## 1. Three voices
+
+Everything on a screen is one of these. If it is none of them, it probably should not be there.
+
+| Voice | Looks like | Says | Never |
+|---|---|---|---|
+| Company | Yellow and black, slanted signs, price bursts, Bungee capitals | Names, prices, actions, big events. Always polite; it does not know it is funny | Apologises, swears or explains the lore |
+| Paper | Cream tickets and receipts, ink text | Facts: names, numbers, comparisons, totals | Jokes, except an item's own flavour line and one line at the foot of a receipt |
+| Crew | Tape and marker | Jokes and warnings, rude and short, no strong swearing | Anything the player needs in order to play |
+
+At most two pieces of tape on a screen, on edges, signs and empty space. Never over a list, a number or a button. No tape and no jokes in the raid HUD. There is no mascot.
+
+## 2. Colour
+
+Values live in `UiStyle` (`godot/scripts/ui/style/ui_style.gd`). Use the constant, never the hex.
+
+| Constant | Hex | Only for |
+|---|---|---|
+| `BRAND` | `ffd60a` | The company: the sign, the main button, the open tab, the picked item, prices, big events |
+| `INK` | `14120f` | Text on yellow, paper, tape and accents |
+| `PAPER` | `f1e8d2` | Tickets and receipts; main text on dark |
+| `TAPE` | `cdbd92` | Crew notes |
+| `HULL` / `PLATE` / `WELL` | `1b1e21` / `262a2e` / `17191c` | Screen, panels, item slots |
+| `SEAM` | `3d4449` | Edges |
+| `MUTE` | `a9a59b` | Second text on dark |
+| `PAPER_MUTE` | `4a453a` | Second text on paper |
+| `WARN_TEXT` | `ff8f8f` | A reason, a loss or a price you cannot pay, as text |
+| `DANGER` | `e01e2b` | Over the limit, the horde, low oxygen. Large shapes only: too dark for small text |
+| `QUEST` | `35d6a9` | Quests and quest items, and nothing else |
+| `BITS` | `c9a7ff` | The player's own bits |
+
+- **Yellow is scarce.** On a menu: one sign, one main button, one open tab, the picked items, one price burst. If a screen has more, something is shouting for no reason.
+- **In the raid, yellow belongs to the player's bullets.** The brand shows only on the events in §7.
+- Rarity comes only from `Rarity.color()`, and magenta is only enemy fire.
+- **Never colour alone** [DECIDED]: add a shape, word, mark or pattern.
+- Text needs 4.5:1 contrast. The unit test holds the pairs to it.
+
+**Colours that move when the screens are restyled** (the game still uses the old ones):
+
+| Now | Becomes | Why |
+|---|---|---|
+| Quest gold `ffd23f` | `QUEST` | Too close to the brand. Hexagon and tall beam stay |
+| Teal buttons, picked states, reticle, scan and buff rack | `BRAND` | Teal then means only quests |
+| Teal bulkhead lights, stripes, HP bar and minimap doors | `PAPER` [PROPOSED] | Teal in the raid would point at doors as if they were quests. Yellow would look like a shot |
+| Amber `ffb04a` for a price you cannot pay | `WARN_TEXT` [PROPOSED] | Reads as brand yellow at a glance |
+
+## 3. Type
+
+Pixels only: no smoothing. The two Jersey fonts have one true size each; any other size breaks their pixels.
+
+| Theme type | Font and size | For |
+|---|---|---|
+| `Label` | Jersey 10, 16 | All normal text. Nothing is smaller |
+| `LargeText` | Jersey 15, 27 | The one fact that matters in a panel |
+| `TitleS` / `TitleM` / `TitleL` / `TitleXL` | Bungee 14 / 20 / 28 / 40 | Panel titles and buttons / main button / signs / callouts and big totals |
+| `TapeText` | Permanent Marker 16 | Tape only |
+| `AltarTitle` | Jacquard 24, 43 | The altar only |
+
+- Bungee has capitals only. Never use it for a sentence.
+- At most three sizes on a screen, not counting tape.
+- Numbers align right, with the unit beside them.
+- The fonts have no symbols such as ticks, arrows or squares, and no system fallback. Draw marks; do not type them.
+
+## 4. Space and layout
+
+- The page is 960x540 with a 12 px edge. Gaps: 4 inside a group, 8 between items, 16 between groups.
+- Whole pixels only. Square corners; paper may have cut corners.
+- **Slant only the company's signs**, always the same way (10 px). Lists, grids and buttons are square and level. Only tape is rotated, by 4 degrees at most.
+- Reading order on every menu: the sign at the top left says where you are, the work is in the middle, the main button is at the lower or middle right.
+- The player's bits are always top right, in `BITS`.
+
+## 5. Parts
+
+| Part | Use | Rules |
+|---|---|---|
+| `CompanySign` | Names a screen, or a department with its aisle number and accent | One a screen |
+| `ActionButton` | The main action | One a screen. `block("Recycle 2 more")` greys it and prints the reason on it |
+| `Button` | Every other action | Plate grey |
+| `DangerButton` | Destroys something | Hazard stripes. Always asks first, names what is lost, and defaults to CANCEL |
+| `TabButton` | Tabs and filters | The open one is yellow |
+| `PriceBurst` | A price, or a big event | One on a menu |
+| `TapeNote` | The crew | §1 |
+| `TicketPanel` | The item you point at: icon, name, rarity as a word, flavour, comparison, price | One fixed place on each screen; it never follows the mouse |
+| `ReceiptPanel` | A sum the player is about to agree to | Rows, a line, then the total in `TitleL` |
+| `PanelContainer` / `HullPanel` / `WellPanel` | Groups / dialogs / grids | Use space before you use another panel |
+
+**Item slots** (40 px) show the icon, the rarity shape and the count, nothing else. States: empty is a dark well; picked is a yellow edge with a tick; over the limit is a red dashed edge with a "!"; blocked is red stripes. Item shapes stay as `ItemLook` has them.
+
+**Buttons** stand 4 px off the screen and drop 4 px when pressed.
+
+## 6. Departments
+
+Each character runs one department. Only the sign, the accent, the background texture and the tape change; layout and parts do not.
+
+| Character | Sign | Accent | Texture | Tape |
+|---|---|---|---|---|
+| Chief Engineer Lee | Aisle 1, HARDWARE | `7fa3b5` | Tread plate | "Lee. knock first." |
+| Mabel Brasswell | Aisle 2, HOME & GARDEN | `b9804f` | Pegboard | "guns" |
+| The Good Doctor | Aisle 3, MEAT COUNTER | `e2a59b` | Tiles | "the Doctor is IN" |
+| Bay Boss Gideon | Aisle 4, TROLLEY RETURN | `97a562` | Chevrons | "launch bay. mind the trolley" |
+
+**Mother Umbra and the altar** have no aisle, accent, yellow, burst, price tag, tape or joke. Stone, wax and dried blood; Jacquard for her words; slow light. Costs are still plain numbers in `Label`, because the player must read them. The company never went in there.
+
+## 7. Raid HUD
+
+Plain: bars, numbers and black outlines. Shape and fill first, digits second. Nothing covers the middle of the screen.
+
+The company shouts only for: a rank up, rare or better loot, and the life pod. A rank up is a burst at the top centre, at most 250x110; loot is a small ticket on the right. Each lasts under a second, never stops play and never takes input. Two events never show at once: the later one waits, and a loot ticket gives way to a rank up. **Enemy fire always draws on top** [PROPOSED].
+
+The horde's arrival stays red, and is not a joke.
+
+## 8. Movement
+
+Things slap on and stop dead. Nothing bounces, floats or fades slowly. `UiMotion` has both moves.
+
+| Moment | Move | Time |
+|---|---|---|
+| Open a screen or tab | The sign slaps in from the left; everything else is already there | 0.12 s |
+| Point at an item | The ticket swaps at once | 0 s |
+| Press a button | Drops 4 px | at once |
+| A total or a price burst appears | Stamps down from 1.4x | 0.12 s |
+| Recycle | The receipt prints line by line, then the total stamps; a click skips it | 0.05 s a line, 0.6 s at most |
+| Rank up, rare loot | Stamps, holds, goes | 0.9 s |
+| Altar | Light only | 1 s or more |
+
+Input always works during a movement. Something the player does often never makes them wait.
+
+## 9. Sound [PROPOSED]
+
+The machines are old shop equipment: a till bell for a sale, a label gun for picking, a rubber stamp for totals, a dull buzzer for "no", a fluorescent hum behind the menus. The altar has none of these. Each new cue follows the audio bible.
+
+## 10. Words
+
+- **Company:** cheerful, formal, exact. "Thank you for shopping with us." "No refunds. No survivors. Keep this receipt."
+- **Crew:** short, tired, lower case. "till sticks. hit it." "do NOT feed it"
+- Buttons are verbs that name the result: RECYCLE, LAUNCH. Never a joke on a button.
+- A blocked action says what to do, not only what is wrong: "Recycle 2 more".
+- One joke in view at a time, besides an item's flavour line. A joke seen on every run has to be very short.
+
+## 11. Building with it
+
+1. Set `brethren_theme.tres` on the scene's root and use the theme types above. No colour, font or size overrides in a scene; if two screens need something new, it goes in the system.
+2. The theme and fonts are generated. Change `UiStyle` or `tools/gen_ui_theme.gd`, then run `& $env:GODOT_BIN --headless --path godot -s ..\tools\gen_ui_theme.gd`.
+3. Add any new part to the gallery and to §5.
+4. Screens move over one at a time, each after an approved mockup. `mothership_theme.tres` goes when the last one has moved.

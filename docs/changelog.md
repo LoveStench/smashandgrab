@@ -2,6 +2,9 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
+## UI design system (2026-12-27; Draft 61; not merged)
+- `docs/ui-style.md`, UiStyle, five fonts, `brethren_theme.tres` (from `tools/gen_ui_theme.gd`) and the parts CompanySign, PriceBurst, TapeNote, ActionButton and UiMotion, all on show in `scenes/dev/ui_gallery.tscn`. No game screen uses them yet.
+
 ## Stage 11: rituals (2026-12-24; `stage/11-rituals`, Draft 59; merged 2026-12-24, not yet signed off)
 - The altar (AltarScreen, AltarView, OddsBar) opens from RITUAL on LAUNCH. RitualDef reads `data/rituals.json`; RitualRules does the odds, payment and results; AltarState holds what lies on the altar. HulkSummon is one called hulk, saved until its clock runs out.
 - HulkOffer rolls small hulks from the ritual level's odds and the event hulk from its two hardest. The paid reroll and the low-and-high guarantee are gone; both clocks are 2 hours.

@@ -16,6 +16,10 @@ Third-party assets used in the game. Each entry matches a row in `assets/manifes
 - "Boss Battle #9 [Metal]" by nene, https://opengameart.org/node/151361, CC0 (music in the raid, from the hull impact)
 
 ### Fonts
-- (none yet)
+- "Bungee" by David Jonathan Ross (The Bungee Project Authors), https://fonts.google.com/specimen/Bungee, OFL-1.1 (UI)
+- "Jersey 10" by Sarah Cadigan-Fried (The Soft Type Project Authors), https://fonts.google.com/specimen/Jersey+10, OFL-1.1 (UI)
+- "Jersey 15" by Sarah Cadigan-Fried (The Soft Type Project Authors), https://fonts.google.com/specimen/Jersey+15, OFL-1.1 (UI)
+- "Permanent Marker" by Font Diner, https://fonts.google.com/specimen/Permanent+Marker, Apache-2.0 (UI)
+- "Jacquard 24" by Sarah Cadigan-Fried (The Soft Type Project Authors), https://fonts.google.com/specimen/Jacquard+24, OFL-1.1 (UI)
 
-Entry format: Author, "Title" (link), licence.
+Entry format: "Title" by Author, link, licence.

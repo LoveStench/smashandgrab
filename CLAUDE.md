@@ -5,7 +5,7 @@ Working title TBD: a single-player 2D extraction game. Fire out of a launch cann
 
 Design doc: `docs/DESIGN.md` is the one source of truth. Before starting a feature, read the sections it touches, plus §1 (pillars) and §10 (technology and hard-to-change decisions). If a request conflicts with it, ask before building. When a design decision changes, update that file (and its changelog) in the same task. Tags: [DECIDED], [PROPOSED], [OPEN]. Do not build on an [OPEN] item without asking.
 
-Companion docs: `docs/build-order.md` (stages and exit criteria), `docs/art-bible.md`, `docs/audio-bible.md` (briefs for human artists and audio specialists), `docs/performance.md`, `docs/changelog.md` (milestone history).
+Companion docs: `docs/build-order.md` (stages and exit criteria), `docs/ui-style.md` (UI design system), `docs/art-bible.md`, `docs/audio-bible.md` (briefs for human artists and audio specialists), `docs/performance.md`, `docs/changelog.md` (milestone history).
 
 ## Tech
 - **Engine:** Godot 4.7, 2D, static-typed GDScript. Godot 4 syntax only; no Godot 3 APIs. Static typing on all variables, parameters and return types. [PROPOSED: no Rust; revisit only if the swarm perf probe fails]
@@ -104,4 +104,4 @@ A pre-commit hook (`.githooks/pre-commit`) runs GDScript Formatter on staged `.g
 - After finishing, summarise what changed, which files were touched, and the tests added.
 
 ## Status
-Design draft 60. Stages 0 to 9 merged, tagged (`stage-00` to `stage-09`) and signed off. Stage 10 (loadout screen, mods, dual wielding) is built and merged, tests pass, waiting for playtest and sign-off (then tag `stage-10`). Stage 11 (rituals) is built and merged, waiting for playtest and sign-off (then tag `stage-11`); the balance pass follows it. Handover `docs/NEXT.md`; plans in `docs/plans/`. Keep this section to a few lines; milestone history goes in `docs/changelog.md`.
+Design draft 61. Stages 0 to 9 merged, tagged (`stage-00` to `stage-09`) and signed off. Stage 10 (loadout screen, mods, dual wielding) is built and merged, tests pass, waiting for playtest and sign-off (then tag `stage-10`). Stage 11 (rituals) is built and merged, waiting for playtest and sign-off (then tag `stage-11`); the balance pass follows it. Handover `docs/NEXT.md`; plans in `docs/plans/`. Keep this section to a few lines; milestone history goes in `docs/changelog.md`.

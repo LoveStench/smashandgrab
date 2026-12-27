@@ -8,11 +8,11 @@ description: Design, restyle, critique or build any player-facing UI in this gam
 Status: first draft. The tags mean the same as in `docs/DESIGN.md`. If this file disagrees with
 `docs/DESIGN.md` or `docs/art-bible.md`, those win; fix this file.
 
-**The direction is decided; the exact values are not.** DESIGN §12 "UI look and feel" (Draft 60) has the
-owner's decisions: Bargain Brethren, a discount supermarket brand on old machines the crew keeps alive.
-`docs/plans/style-board-1.html` shows it, but its colours, fonts and layouts are [PROPOSED] until the
-owner approves them. New mockups follow the board. Game screens keep the current look, and the colour
-and type tables below, until then. Once it is approved, move its values here and into the art bible.
+**`docs/ui-style.md` is the approved design system.** Read it first: it has the voices, colours, type,
+spacing, parts, states, departments, HUD and movement. This file is how to work with it. New mockups
+follow it. Screens that have not moved over yet keep `mothership_theme.tres` and their old colours;
+do not mix the two looks on one screen, and move a screen only after its mockup is approved.
+Drawing scripts for mockups in true pixels are in `tools/style_board/`.
 
 ## Procedure
 
@@ -21,9 +21,8 @@ and type tables below, until then. Once it is approved, move its values here and
 2. **Frame.** Write down: what the player is deciding here, the one main action, what they must see
    first, and how long they should need. Ask the owner about anything that changes the design, and
    push back on weak ideas with a reason and an alternative.
-3. **Mock up.** One HTML file in `docs/plans/` with a fixed 960x540 stage per screen. For a new
-   screen or a restyle, show 2-3 directions that differ in layout or idea, not just colour, and
-   recommend one. For a small change, one before and after is enough. Use real item names, real
+3. **Mock up** in the approved style. One HTML file in `docs/plans/` with a fixed 960x540 stage per screen. For a new
+   screen or a restyle, show 2-3 layouts and recommend one. For a small change, one before and after is enough. Use real item names, real
    numbers and the longest realistic text. Include the states below.
 4. **Wait for approval** of the mockup. Contained fixes (alignment, a clipped label) skip steps 3-4.
 5. **Build** in Godot (see Building).
@@ -75,43 +74,13 @@ no inventory UI in the raid [DECIDED].
 - Keyboard and mouse only, through input-map actions. No gamepad or touch patterns. [DECIDED]
 - Whole-pixel positions and sizes. No blur, soft shadows, sub-pixel lines or rounded web cards.
 - UI icons, frames and rarity frames are made in-house by scripts in `tools/`. [DECIDED]
-- Fonts: Godot's default is a placeholder. Any replacement needs the owner's approval, an OFL or
-  similar licence, and a manifest row and credit.
+- Fonts: the five in `docs/ui-style.md` §3. Any other needs the owner's approval, a permissive licence,
+  and a manifest row and credit.
 
-## Colour
+## Colour, type and spacing
 
-Colours carry meaning. Reuse these; do not add a near-duplicate.
-
-| Role | Hex |
-|---|---|
-| Strong text / body text / secondary text | `ebe7de` / `d9d4c8` / `a29e95` |
-| Action, selected, on | `35d6a9` |
-| Panel fill / panel edge / disabled edge | `11141a` / `262a33` / `3a3f4a` |
-| Warning message | `ffb04a` |
-| Shortfall or loss, as text | `ff8f8f` |
-| Destructive button | `ff6b9a` |
-| Bits on the mothership | `c9a7ff` |
-| Oxygen, life pod pointer | `7fe0ff` |
-| Something is waiting for you, quest | `ffd23f` |
-
-- **Reserved:** `e01e2b` is the angered vignette, low oxygen and "over the limit". Magenta is enemy
-  fire. Neither is decoration.
-- **Rarity** comes only from `Rarity.color()` (`godot/scripts/loot/rarity.gd`) and only marks items.
-- Never signal with colour alone: add a word, icon, shape or pattern (the pod's blocked slots use
-  red plus stripes or dashes).
-- Contrast [PROPOSED]: at least 4.5:1 for text the player must read. On `11141a`, `a29e95` passes at
-  6.9; `6f6c66` (3.5) and `e01e2b` (3.9) do not, so keep them for large shapes and marks.
-
-## Type and spacing [PROPOSED]
-
-The scenes now use sixteen different font sizes from 9 to 56. Move to a short scale as screens are touched:
-
-- 12 secondary, 13 body, 16 panel title, 20 or 24 screen title, 44 and up for title and callouts.
-- Nothing below 12 in new player-facing UI. If text does not fit at 12, cut words or change layout.
-- At most three sizes and two weights of emphasis on one screen.
-- Spacing in steps of 4: 4 inside a group, 8 between items, 16 between groups.
-- Align numbers right so they compare; keep the unit or icon beside them.
-- Click targets at least 24 px high; main buttons 34 or more.
+In `docs/ui-style.md` §2 to §4; the values are in `UiStyle`. A small fix on a screen that has not moved
+over uses the colours already on that screen (teal `35d6a9` for actions, gold `ffd23f` for quests).
 
 ## States
 
@@ -126,9 +95,8 @@ exactly as DESIGN does: bits, haul, stash, pod, hulk, threat. One term per thing
 
 ## Building
 
-- Shared look goes in `godot/resources/ui/mothership_theme.tres`, using theme type variations
-  (`TabButton`, `ModalPanel` exist). Avoid per-node overrides; if two screens need one, it belongs
-  in the theme. The title and pod screens do not use the theme yet.
+- Restyled screens use `brethren_theme.tres` and the parts in `godot/scripts/ui/style/`. Avoid per-node
+  overrides; if two screens need one, it belongs in the system (`docs/ui-style.md` §11).
 - Reuse `ScreenParts`, `LoadoutCell`, `PodGridView` and `SlotCard` before writing a new part.
 - Lay out with containers and anchors so long text cannot overlap. Code-draw only gauges and grids.
 - UI scripts display and send signals. Rules and numbers stay in the logic classes and `godot/data/`.
@@ -146,7 +114,7 @@ Follow the owner's current instruction on when to run tests. If nothing was rend
 not claim the screen looks right.
 
 1. Squint: is the main action still the first thing you see?
-2. Is any text clipped, overlapping, below 12 or low in contrast?
+2. Is any text clipped, overlapping, too small or low in contrast?
 3. Does it hold with the longest text and a full grid?
 4. In greyscale, can you still tell the states apart?
 5. HUD: is it readable over a full swarm, and on the red Flesh biome?
