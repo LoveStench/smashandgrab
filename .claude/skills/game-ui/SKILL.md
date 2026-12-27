@@ -27,6 +27,28 @@ another task. Once the owner approves a style, record it in the art bible and pu
 5. **Build** in Godot (see Building).
 6. **Check** (see Final check), then report.
 
+## Other design skills
+
+This skill leads. The skills below are advice from web and app design; use them one at a time, for
+the job named, and drop anything that conflicts with this file, DESIGN.md or the art bible.
+
+| Job | Skill |
+|---|---|
+| Pick a visual direction | `frontend-design` if installed, then `ui-ux-pro-max` for style and palette ideas |
+| Layout and hierarchy of dense screens (stash, loadout, bench) | `interface-design` |
+| Critique, simplify or polish a screen | `impeccable` (`critique`, `distill`, `layout`, `typeset`, `polish`) |
+| Mock up several versions | `prototype`, as HTML in `docs/plans/` |
+| Decide whether and how something moves | `emil-design-eng`, `choreograph`, `improve-animations` |
+| Stress a screen with worst-case data | `break-ui` |
+
+- Translate, do not copy: CSS and React advice becomes theme styles, containers and `Tween`s. Skip
+  phone, touch, responsive, ARIA, web font and landing-page rules. Pixel art overrides advice on
+  soft shadows, rounded corners, blur and sub-pixel scaling.
+- They must not create their own source of truth: no root `DESIGN.md` or `PRODUCT.md`, no
+  `design-system/`, no `.interface-design/`. Decisions go in `docs/DESIGN.md`, the art bible and here.
+- `impeccable` is installed without its scripts on purpose. Do not download its engine; use its
+  "Launcher unavailable" path. Its `init`, `document`, `live` and `hooks` commands are not for this project.
+
 ## What good means here
 
 - **Quick.** Pillar 1 applies to menus too. Count the clicks for the common path and cut them. A
