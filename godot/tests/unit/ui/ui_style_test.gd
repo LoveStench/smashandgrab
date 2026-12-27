@@ -77,6 +77,7 @@ func test_tape_note_torn_stays_inside_its_box() -> void:
 
 func test_company_sign_aisle_makes_it_wider() -> void:
 	var sign_shown: CompanySign = auto_free(CompanySign.new())
+	add_child(sign_shown) # a Control only recounts its size inside the tree
 	sign_shown.title = "HARDWARE"
 	var plain: float = sign_shown.get_combined_minimum_size().x
 	sign_shown.aisle = 1

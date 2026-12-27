@@ -8,7 +8,7 @@
 4. **COMMS.** Is each department clearly its own place?
 5. **Doors.** Bulkhead lights are cream now, because teal means a quest. Do doors still stand out?
 
-**Not run yet:** unit, e2e, screenshot and perf suites. Lint is clean, every script and test loads, and every screen was drawn and looked at.
+**Checked (2026-12-27):** lint, e2e (341) and screenshots (42, every image looked at) pass. Unit: 1,964 of 1,965 pass; the last one waits for the owner to allow or refuse the Apache-2.0 licence (the tape font, Permanent Marker). Perf is not run: it needs a real PC.
 
 **Stage 11, rituals, is built and merged to `main` (2026-12-24), and waits for your playtest.** It gets the tag `stage-11` when you sign off. Rollback point: `main` before the merge, commit `5870f13`. Stage 10 is still waiting for its sign-off too. The balance pass comes after you have played this.
 

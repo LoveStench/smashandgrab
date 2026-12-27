@@ -122,7 +122,7 @@
 			"file": "res://assets/fonts/bungee.res",
 			"id": "font_bungee",
 			"kind": "font",
-			"licence": "OFL-1.1",
+			"licence": "OFL",
 			"source_url": "https://fonts.google.com/specimen/Bungee",
 			"status": "free"
 		},
@@ -131,7 +131,7 @@
 			"file": "res://assets/fonts/jersey_10.res",
 			"id": "font_jersey_10",
 			"kind": "font",
-			"licence": "OFL-1.1",
+			"licence": "OFL",
 			"source_url": "https://fonts.google.com/specimen/Jersey+10",
 			"status": "free"
 		},
@@ -140,7 +140,7 @@
 			"file": "res://assets/fonts/jersey_15.res",
 			"id": "font_jersey_15",
 			"kind": "font",
-			"licence": "OFL-1.1",
+			"licence": "OFL",
 			"source_url": "https://fonts.google.com/specimen/Jersey+15",
 			"status": "free"
 		},
@@ -158,7 +158,7 @@
 			"file": "res://assets/fonts/jacquard_24.res",
 			"id": "font_jacquard_24",
 			"kind": "font",
-			"licence": "OFL-1.1",
+			"licence": "OFL",
 			"source_url": "https://fonts.google.com/specimen/Jacquard+24",
 			"status": "free"
 		}
