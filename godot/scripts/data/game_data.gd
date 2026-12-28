@@ -68,6 +68,11 @@ static func waves() -> WaveDef:
 	return WaveDef.from_dict(load_checked("waves.json", WaveDef.SCHEMA))
 
 
+## The bullet patterns that end a wave from rank A (Draft 68).
+static func patterns() -> PatternDef:
+	return PatternDef.from_dict(load_checked("patterns.json", PatternDef.SCHEMA))
+
+
 static func vending(id: String) -> VendingDef:
 	return VendingDef.from_dict(load_checked("vending/%s.json" % id, VendingDef.SCHEMA))
 

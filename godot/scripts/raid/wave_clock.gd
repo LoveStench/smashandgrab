@@ -28,12 +28,13 @@ func _init(def: WaveDef) -> void:
 
 
 ## `ready_for_one` is whether a wave may be called; `standing` how many of
-## this wave are alive or still to come.
-func tick(delta: float, ready_for_one: bool, standing: int) -> void:
+## this wave are alive or still to come. `held` keeps the fight on: the shooters
+## at its end have not finished.
+func tick(delta: float, ready_for_one: bool, standing: int, held: bool = false) -> void:
 	began = Phase.IDLE
 	match phase:
 		Phase.IDLE:
-			if ready_for_one:
+			if ready_for_one and not held:
 				_begin(Phase.WARN, _def.warn_seconds)
 		Phase.WARN:
 			_left -= delta
@@ -43,7 +44,7 @@ func tick(delta: float, ready_for_one: bool, standing: int) -> void:
 		Phase.FIGHT:
 			_left -= delta
 			_fought += delta
-			if _left <= 0.0 or _is_won(standing):
+			if not held and (_left <= 0.0 or _is_won(standing)):
 				_begin(Phase.BREATH, _def.breath_seconds)
 		Phase.BREATH:
 			_left -= delta

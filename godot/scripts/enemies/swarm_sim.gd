@@ -50,6 +50,8 @@ var death_directions := PackedVector2Array()
 var death_types := PackedByteArray()
 ## What dealt the last hit of each entry in deaths (hit_source at the time).
 var death_sources := PackedByteArray()
+## The stable id each entry in deaths had.
+var death_ids := PackedInt32Array()
 ## Set by whoever deals damage, for the kill quests: the gun's number
 ## (ProjectileSim.guns), 0 for anything else.
 var hit_source: int = 0
@@ -291,10 +293,7 @@ func index_of_id(id: int) -> int:
 func clear() -> void:
 	count = 0
 	_members.stale = true
-	deaths.clear()
-	death_directions.clear()
-	death_types.clear()
-	death_sources.clear()
+	clear_deaths()
 	woke.clear()
 	bash_cells.clear()
 	bash_damage.clear()
@@ -302,6 +301,15 @@ func clear() -> void:
 	smash_damage.clear()
 	_chain_at.clear()
 	_chain_due.clear()
+
+
+## Empties this step's deaths (the caller does this after its cues).
+func clear_deaths() -> void:
+	deaths.clear()
+	death_directions.clear()
+	death_types.clear()
+	death_sources.clear()
+	death_ids.clear()
 
 
 ## Returns true if this hit killed the enemy. `direction` is the way the hit
@@ -690,6 +698,7 @@ func _remove_dead() -> void:
 		death_directions.append(_hit_dir[i])
 		death_types.append(types[i])
 		death_sources.append(_hit_by[i])
+		death_ids.append(ids[i])
 		_swap_remove(i)
 
 

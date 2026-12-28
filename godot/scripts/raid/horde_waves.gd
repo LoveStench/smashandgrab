@@ -11,6 +11,8 @@ extends RefCounted
 const WALK_SPEED := 125.0
 ## Counting who still stands is a pass over the swarm; this often is enough.
 const COUNT_EVERY := 0.25
+## Pixels between the shooters of a group as they come in.
+const TROOP_APART := 26.0
 
 var def: WaveDef
 var clock: WaveClock
@@ -22,6 +24,8 @@ var due := PackedVector2Array()
 var warned := PackedVector2Array()
 ## A breath began this tick.
 var breath_began: bool = false
+## The shooters that end a wave from rank A (null: none come).
+var troop: ShooterTroop
 
 var _rng := RandomNumberGenerator.new()
 var _pour: WavePour
@@ -61,7 +65,8 @@ func tick(
 	var hot: bool = wanted(run)
 	run.stream_share = def.straggler_share if hot else 1.0
 	var room: int = run.stream_room(swarm.awake_count()) if clock.phase == WaveClock.Phase.IDLE else 0
-	clock.tick(delta, hot and room >= def.smallest, _count_standing(delta, swarm))
+	var firing: bool = troop != null and troop.is_busy()
+	clock.tick(delta, hot and room >= def.smallest, _count_standing(delta, swarm), firing)
 	match clock.began:
 		WaveClock.Phase.WARN:
 			_warn(_ways_in(run, grid, field, view), field)
@@ -78,6 +83,8 @@ func tick(
 func stop(run: RaidRun) -> void:
 	clock.stop()
 	_pour.clear()
+	if troop != null:
+		troop.stop()
 	run.threat.held = false
 	run.stream_share = 1.0
 
@@ -147,7 +154,10 @@ func _release(run: RaidRun, swarm: SwarmSim, ways: Array[WaveWay]) -> void:
 	var size: int = roundi(
 		wave_size(run) * shape.size * _rng.randf_range(def.size_low, def.size_high)
 	)
-	size = mini(maxi(size, def.smallest), run.stream_room(swarm.awake_count()))
+	var room: int = run.stream_room(swarm.awake_count())
+	if troop != null:
+		room -= troop.call_up(run.threat.rank(), run.difficulty.danger, room - def.smallest)
+	size = mini(maxi(size, def.smallest), room)
 	var second: int = roundi(size * def.bite_share) if _rng.randf() < def.bite_chance else 0
 	var speed: float = WALK_SPEED * shape.rush
 	_pour.lay(shape, size - second, used, speed, 0.0)
@@ -156,6 +166,30 @@ func _release(run: RaidRun, swarm: SwarmSim, ways: Array[WaveWay]) -> void:
 		_pour.lay(shape, second, [used[_rng.randi_range(0, used.size() - 1)]], speed, later)
 	clock.wave_size = maxi(size, 0)
 	_standing = clock.wave_size
+
+
+## Where the shooters come in: together, off screen, down a way the wave uses.
+## Empty if there is no such place now.
+func troop_spots(
+	run: RaidRun,
+	grid: RoomGrid,
+	field: FlowField,
+	view: Rect2i,
+) -> PackedVector2Array:
+	var spots := PackedVector2Array()
+	var ways: Array[WaveWay] = _ways_in(run, grid, field, view)
+	var used: Array[WaveWay] = _same_ways(ways)
+	if used.is_empty():
+		used = ways
+	if used.is_empty():
+		return spots
+	var anchor: Vector2 = used[_rng.randi_range(0, used.size() - 1)].nearest()
+	for k: int in troop.pattern.group:
+		var at: Vector2 = anchor + Vector2.from_angle(k * 2.4) * TROOP_APART * sqrt(k)
+		var cell: Vector2i = RoomGrid.world_to_cell(at)
+		var fits: bool = grid.is_clear(cell) and not view.has_point(cell)
+		spots.append(at if fits and grid.line_clear(anchor, at) else anchor)
+	return spots
 
 
 ## Bodies in a plain wave now: what the stream would send in wave_seconds.

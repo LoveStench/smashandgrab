@@ -47,3 +47,13 @@ func test_wave_clock_stop_ends_a_breath() -> void:
 	_run(clock, 9.5, true, 20)
 	clock.stop()
 	assert_bool(clock.breathing()).is_false()
+
+
+func test_wave_clock_held_keeps_the_fight_on() -> void:
+	var clock: WaveClock = _clock()
+	_run(clock, 1.2, true, 20)
+	for k: int in 200:
+		clock.tick(0.1, true, 0, true)
+	assert_bool(clock.breathing()).is_false()
+	_run(clock, 0.2, true, 0)
+	assert_bool(clock.breathing()).is_true()

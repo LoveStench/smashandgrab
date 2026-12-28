@@ -7,6 +7,7 @@ const HEADS := {
 	"swarm": "TORN APART",
 	"spitter": "SPAT TO DEATH",
 	"oxygen": "SUFFOCATED",
+	"marked": "STOOD ON THE MARK",
 	"bloater": "BLOWN APART",
 	"grenade": "OWN GRENADE",
 	"rocket": "OWN ROCKET",

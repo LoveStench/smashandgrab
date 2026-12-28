@@ -178,6 +178,8 @@ var shots: EnemyShotSim
 var director: CreatureDirector
 ## The horde comes in waves from rank B (Draft 66).
 var waves: HordeWaves
+## The shooters that end a wave from rank A with a bullet pattern (Draft 68).
+var troop: ShooterTroop
 var bulkheads: Bulkheads
 var containers: Containers
 var run: RaidRun
@@ -335,6 +337,11 @@ func _setup_level_views() -> void:
 	_vent_view.setup(grid, layout.vent_cells)
 	_add_gun_view("GunFloor", _swarm_view.get_index(), true)
 	_add_gun_view("GunAir", _projectile_view.get_index() + 1, false)
+	var pattern_view := PatternView.new()
+	pattern_view.name = "Patterns"
+	pattern_view.troop = troop
+	add_child(pattern_view)
+	move_child(pattern_view, _enemy_shot_view.get_index())
 	_bit_door_view = BitDoorView.new()
 	_bit_door_view.name = "BitDoors"
 	add_child(_bit_door_view)
@@ -434,6 +441,7 @@ func _physics_process(delta: float) -> void:
 		buff_pickups.step(delta, player.position)
 	profiler.lap("sim_loot")
 	_hurt(director.on_deaths(player.position, player.state.def.radius), "bloater")
+	troop.on_deaths(swarm, shots)
 	_blast_containers()
 	_hurt(run.tick(delta, player.position), "oxygen")
 	_spawn_arrivals(delta)
@@ -546,6 +554,8 @@ func _build_sims() -> void:
 		level.hulk.air_seconds if level != null else 0.0,
 	)
 	waves = HordeWaves.new(GameData.waves(), rng_seed)
+	troop = ShooterTroop.new(GameData.patterns(), rng_seed + 3)
+	waves.troop = troop
 	hunters = HunterCall.new(raid_def)
 	stalker = StalkerCall.new(difficulty.stalker, raid_def.stalker_after_seconds)
 	fields = FieldPair.new(grid, raid_def.field_box())
@@ -858,8 +868,10 @@ func _setup_feel() -> void:
 	feel = GameData.feel()
 	player.set_feel(feel)
 	_hud.set_feel(feel)
-	_effects.melee_def = player.melee.def
 	_effects.feel = feel
+	var marked: ShotPattern = troop.def.pattern("marked_blast")
+	if marked != null:
+		_effects.marked_radius = marked.radius
 	_effects.set_lifetime(&"spitter_windup", swarm.def_of_type(_type_of["spitter"]).windup)
 	_effects.blast_radius = swarm.def_of_type(_type_of["bloater"]).burst_radius
 	gore = GoreSim.new(feel, MAX_DROPLETS, MAX_STAINS, rng_seed)
@@ -890,6 +902,7 @@ func _gib_texture(def: ContainerDef) -> Texture2D:
 func _add_tuning_sources() -> void:
 	tuning.add_source("Raid", "raid.json", raid_def, RaidDef.SCHEMA)
 	tuning.add_source("Waves", "waves.json", waves.def, WaveDef.SCHEMA)
+	tuning.add_source("Patterns", "patterns.json", troop.def, PatternDef.SCHEMA)
 	tuning.add_source("Feel", "feel.json", feel, FeelDef.SCHEMA)
 	tuning.add_source("Loot", "loot_rules.json", loot.rules, LootRulesDef.SCHEMA)
 	tuning.add_source("Pod", "pod.json", pod_def, PodDef.SCHEMA)
@@ -908,7 +921,7 @@ func _add_tuning_sources() -> void:
 		)
 	tuning.value_changed.connect(_on_tuned)
 	tuning.add_source(
-		"Punch",
+		"Slash",
 		"melee/%s.json" % player.melee.def.id,
 		player.melee.def,
 		MeleeDef.SCHEMA,
@@ -1007,6 +1020,7 @@ func _step_enemies(delta: float) -> void:
 	swarm.full_rate_rect = _screen_rect().grow(FULL_RATE_MARGIN)
 	var radius: float = player.state.def.radius
 	var dashing: bool = player.state.is_dashing()
+	director.ranged.drilled = troop.ids
 	var pull: Vector2 = director.think(
 		delta,
 		player.position,
@@ -1016,6 +1030,7 @@ func _step_enemies(delta: float) -> void:
 		_screen_rect(),
 		run.threat,
 	)
+	troop.tick(delta, swarm, grid, player.position, shots)
 	profiler.lap("sim_behaviours")
 	if pull != Vector2.ZERO and not player.state.is_dead():
 		player.position = GridMover.move_player(grid, player.position, pull, radius)
@@ -1024,7 +1039,10 @@ func _step_enemies(delta: float) -> void:
 	hunters.tick(delta, swarm, player.position, _screen_rect(), run.threat, fields.ground)
 	_apply_bashes()
 	profiler.lap("sim_swarm")
+	if player.cut_bullets(shots) > 0:
+		run.threat.stir()
 	_hurt(shots.step(delta, grid, player.position, radius), "spitter")
+	_hurt(troop.marks.step(delta, player.position), "marked")
 	profiler.lap("sim_enemy_shots")
 
 
@@ -1123,6 +1141,21 @@ func _spawn_wave(delta: float) -> void:
 	if not waves.due.is_empty():
 		swarm.reindex()
 	_emit_wave_cues()
+	if troop.due:
+		_place_troop(screen)
+
+
+## The shooters of a pattern come in together (DESIGN §5, Draft 68).
+func _place_troop(screen: Rect2i) -> void:
+	var ids := PackedInt32Array()
+	for at: Vector2 in waves.troop_spots(run, grid, fields.ground, screen):
+		var i: int = swarm.spawn(at, _roll_type(troop.pattern.creature), true)
+		if i >= 0:
+			ids.append(swarm.ids[i])
+			if troop.pattern.kind != "ring":
+				swarm.health[i] *= troop.def.toughness
+	swarm.reindex()
+	troop.placed(ids)
 
 
 ## Arrows and a growl from each side the next wave comes from; an outward
@@ -1201,10 +1234,7 @@ func _emit_combat_cues() -> void:
 		loot.ground.pull_near(mod_kills.pull_at, mod_kills.pull_reach)
 		mod_kills.pull_reach = 0.0
 	projectiles.clear_hits()
-	swarm.deaths.clear()
-	swarm.death_directions.clear()
-	swarm.death_types.clear()
-	swarm.death_sources.clear()
+	swarm.clear_deaths()
 
 
 ## Now and then a kill leaves a monster part (Draft 59).
@@ -1365,7 +1395,8 @@ func _blast_containers() -> void:
 
 func _on_player_meleed(origin: Vector2, facing: Vector2) -> void:
 	var def: MeleeDef = player.melee.def
-	containers.damage_arc(origin, facing, def.reach, def.arc_degrees, def.container_damage)
+	if containers.damage_arc(origin, facing, def.reach, def.arc_degrees, def.container_damage) > 0:
+		player.melee.landed()
 
 
 ## Container cues; each one broken bursts its loot table at the rank now, adds
@@ -1400,9 +1431,25 @@ func _emit_creature_cues(delta: float) -> void:
 	for at: Vector2 in director.stalker.marks:
 		rig.fx.ring(at, MARK_RADIUS, MARK, windup)
 	director.emit_cues(delta, _screen_rect())
+	_emit_pattern_cues()
 	swarm.woke.clear()
 	shots.wall_hits.clear()
 	shots.player_hits.clear()
+
+
+## The shooters' glow, each volley, and the circles marked and blown up.
+func _emit_pattern_cues() -> void:
+	var events: Dictionary[StringName, PackedVector2Array] = {
+		&"pattern_tell": troop.told,
+		&"pattern_volley": troop.volleys,
+		&"ring_burst": troop.rings,
+		&"blast_mark": troop.marks.marked,
+		&"blast_land": troop.marks.landed,
+	}
+	for cue: StringName in events:
+		for at: Vector2 in events[cue]:
+			CueBus.play(cue, at)
+	troop.clear_events()
 
 
 func _emit_raid_cues() -> void:

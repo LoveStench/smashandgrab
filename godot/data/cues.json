@@ -957,5 +957,41 @@
 		"volume_db": -1,
 		"max_voices": 1,
 		"min_interval": 0.2
+	},
+	"shot_cut": {
+		"stream": "res://assets/audio/raid/shot_cut.wav",
+		"volume_db": -3,
+		"max_voices": 4,
+		"min_interval": 0.02
+	},
+	"pattern_tell": {
+		"stream": "res://assets/audio/raid/pattern_tell.wav",
+		"volume_db": -3,
+		"max_voices": 2,
+		"min_interval": 0.1
+	},
+	"pattern_volley": {
+		"stream": "res://assets/audio/raid/pattern_volley.wav",
+		"volume_db": -5,
+		"max_voices": 3,
+		"min_interval": 0.05
+	},
+	"ring_burst": {
+		"stream": "res://assets/audio/raid/ring_burst.wav",
+		"volume_db": -4,
+		"max_voices": 3,
+		"min_interval": 0.05
+	},
+	"blast_mark": {
+		"stream": "res://assets/audio/raid/blast_mark.wav",
+		"volume_db": -5,
+		"max_voices": 3,
+		"min_interval": 0.05
+	},
+	"blast_land": {
+		"stream": "res://assets/audio/raid/blast_land.wav",
+		"volume_db": -3,
+		"max_voices": 3,
+		"min_interval": 0.05
 	}
 }

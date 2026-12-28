@@ -104,3 +104,22 @@ func test_wave_def_cross_check_finds_bad_shapes() -> void:
 	assert_str(problems).contains("size_high is below size_low")
 	assert_str(problems).contains("needs_ways must be at least 3")
 	assert_str(problems).contains("small_kind has no enemy file")
+
+
+func test_horde_waves_rank_a_calls_up_shooters_off_screen() -> void:
+	var waves: HordeWaves = _waves()
+	waves.troop = ShooterTroop.new(GameData.patterns(), 2)
+	var run: RaidRun = _run_at(80.0)
+	_play(waves, run, 2.0)
+	assert_bool(waves.troop.is_busy()).is_true()
+	var spots: PackedVector2Array = waves.troop_spots(run, _grid, _field, VIEW)
+	assert_int(spots.size()).is_equal(waves.troop.pattern.group)
+	for at: Vector2 in spots:
+		assert_bool(VIEW.has_point(RoomGrid.world_to_cell(at))).is_false()
+
+
+func test_horde_waves_no_breath_while_the_shooters_are_busy() -> void:
+	var waves: HordeWaves = _waves()
+	waves.troop = ShooterTroop.new(GameData.patterns(), 2)
+	_play(waves, _run_at(80.0), 30.0)
+	assert_bool(waves.clock.breathing()).is_false()

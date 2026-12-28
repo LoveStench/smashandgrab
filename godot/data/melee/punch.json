@@ -1,10 +1,14 @@
 {
 	"id": "punch",
-	"display_name": "Punch",
-	"damage": 8,
+	"display_name": "Slash",
+	"damage": 12,
 	"container_damage": 200,
-	"knockback": 260,
-	"reach": 40,
+	"knockback": 330,
+	"reach": 48,
 	"arc_degrees": 110,
-	"cooldown": 0.45
+	"cooldown": 0.45,
+	"miss_cooldown": 0.7,
+	"cut_cooldown": 0.2,
+	"cut_seconds": 0.12,
+	"most_cuts": 4
 }

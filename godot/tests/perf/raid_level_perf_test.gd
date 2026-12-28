@@ -56,6 +56,9 @@ func test_raid_level_waves_landing_within_frame_budget() -> void:
 	_level.waves.def.least_fight_seconds = 0.0
 	_level.waves.def.calm_share = 1.0
 	_level.waves.def.wave_seconds = 30.0
+	# Draft 68: a bullet pattern in the air nearly all the time.
+	_level.troop.def.after_seconds = 0.0
+	_level.troop.def.gather_seconds = 1.0
 	_level.run.threat.value = 100.0
 	_level.run.threat.lock()
 	await _warm_up(runner, HORDE_WARMUP_TICKS)

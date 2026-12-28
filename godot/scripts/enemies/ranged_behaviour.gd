@@ -16,6 +16,8 @@ const LOS_EVERY := 6
 const FLAG_LOS := 1
 const FLAG_CHECKED := 2
 
+## Swarm ids that a ShooterTroop commands (Draft 68): left alone here.
+var drilled := PackedInt32Array()
 var windups := PackedVector2Array()
 var shots := PackedVector2Array()
 var _tick: int = 0
@@ -30,7 +32,7 @@ func step(
 ) -> void:
 	_tick += 1
 	for i: int in swarm.members("hold_at_range"):
-		if swarm.awake[i] == 0:
+		if swarm.awake[i] == 0 or (not drilled.is_empty() and drilled.has(swarm.ids[i])):
 			continue
 		var def: EnemyDef = swarm.def_of(i)
 		var pos: Vector2 = swarm.positions[i]

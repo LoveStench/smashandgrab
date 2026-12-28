@@ -41,6 +41,12 @@ func add(points: float) -> void:
 		just_reached = rank()
 
 
+## You are still in the fight (a bullet cut, a prize opened): restarts the
+## grace without adding threat.
+func stir() -> void:
+	_quiet = 0.0
+
+
 ## Falls once the grace is over.
 func tick(delta: float) -> void:
 	if locked:

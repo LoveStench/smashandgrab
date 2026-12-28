@@ -13,7 +13,7 @@
 	"muzzle_flash_size": 7,
 	"hitstop_kill": 0.017,
 	"hitstop_min_interval": 0.25,
-	"hitstop_melee": 0.05,
+	"hitstop_melee": 0.034,
 	"hitstop_hurt": 0.03,
 	"hurt_flash_alpha": 0.35,
 	"hurt_flash_min": 0.4,
