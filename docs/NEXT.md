@@ -1,5 +1,7 @@
 # This is what you need to do next
 
+**Play and answer the horde plan:** open `docs/plans/the-horde.html` in a browser. Nothing in it is built; it waits for your approval.
+
 **Five menu fixes are built (Draft 64, 2026-12-28), on `claude/busy-pascal-tcl8qt`, and wait for your playtest.** Your save still works. The tests are written but not run.
 
 1. **REBUILD LAST KIT** (LOADOUT, top right, after you lose something). Does it save you the clicks after a death?
