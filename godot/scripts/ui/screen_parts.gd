@@ -1,6 +1,6 @@
 class_name ScreenParts
 extends RefCounted
-## Small labels, buttons and panels for the screens built in code (COMMS lists,
+## Small labels, buttons and panels for the screens built in code (CREW lists,
 ## the cannon's buff rack). Looks come from the theme (docs/ui-style.md).
 
 

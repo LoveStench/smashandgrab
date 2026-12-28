@@ -1,6 +1,6 @@
 class_name BodyLooks
 extends RefCounted
-## The character on LOADOUT (assets/art/loot/body_parts.png, 64x112 frames left
+## The character on LOAD UP (assets/art/loot/body_parts.png, 64x112 frames left
 ## to right, made by tools/gen_body_art.gd): the bare body, then each worn piece
 ## in GearRules.PIECES order at common, uncommon, rare and epic.
 

@@ -1,6 +1,6 @@
 class_name FitText
 extends RefCounted
-## The words on the LOADOUT screen (Draft 58): what a thing does, and how it
+## The words on LOAD UP (Draft 58): what a thing does, and how it
 ## compares with what is there now, as BBCode (green better, red worse).
 
 const BETTER := "5ee05e"

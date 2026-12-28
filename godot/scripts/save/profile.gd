@@ -87,7 +87,7 @@ var saved_at: String = ""
 
 ## A new game in `slot_number` (Draft 29 D10): an empty stash, 0 bits, no
 ## gun of its own (the freebie kit is always there), the data-active quests
-## available (accepted on COMMS, owner feedback 2026-12-11).
+## available (accepted on CREW, owner feedback 2026-12-11).
 static func new_game(slot_number: int, quest_ids: PackedStringArray, seed_value: int) -> Profile:
 	var profile := Profile.new()
 	profile.slot = slot_number

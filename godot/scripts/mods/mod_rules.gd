@@ -1,6 +1,6 @@
 class_name ModRules
 extends RefCounted
-## Fitting mods and pairing guns on LOADOUT (Draft 58). A gun carries its own
+## Fitting mods and pairing guns on LOAD UP (Draft 58). A gun carries its own
 ## mods, and a pair is a gun with a second one in its off hand, so both go
 ## wherever the gun goes: out, home, or lost. Each change here is one change to
 ## the profile, like Armory's; the caller autosaves after.

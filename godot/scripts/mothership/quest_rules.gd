@@ -7,7 +7,7 @@ extends RefCounted
 ## queue when it is full) and the quest is done. The caller autosaves after.
 
 ## Offered by its giver, not yet accepted (owner feedback 2026-12-11): its room
-## is not placed and it cannot be handed in until ACCEPT on COMMS.
+## is not placed and it cannot be handed in until ACCEPT on CREW.
 const AVAILABLE := "available"
 ## Accepted: its room is placed in hulk offers and it can be handed in.
 const ACTIVE := "active"

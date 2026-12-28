@@ -1,6 +1,6 @@
 class_name NpcDef
 extends RefCounted
-## An NPC on the COMMS tab, from data/npcs (Stage 5 step 6, Draft 32 D9):
+## An NPC on CREW, from data/npcs (Stage 5 step 6, Draft 32 D9):
 ## the name and title shown over the portrait, the portrait's placeholder
 ## initials, and the line used when they have nothing for you.
 

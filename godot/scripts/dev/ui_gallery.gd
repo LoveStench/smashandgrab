@@ -43,7 +43,7 @@ func _buttons() -> void:
 	_button("DELETE", &"DangerButton", Rect2(488, 196, 120, 36))
 	for k: int in 3:
 		var tab: Button = _button(
-			["LAUNCH", "STASH", "COMMS"][k],
+			["LOAD UP", "CREW", "BENCH"][k],
 			&"TabButton",
 			Rect2(620 + k * 100, 196, 96, 32),
 		)
@@ -83,6 +83,10 @@ func _type() -> void:
 	_at(_label("Cluster mortar +18 damage", &"LargeText", self), Vector2(12, 446))
 	var line: String = "One shell goes up. Seven come down. 34/60 slots. 0123456789"
 	_at(_label(line, &"Label", self), Vector2(12, 486))
+	var bar := LevelBar.new()
+	bar.position = Vector2(12, 508)
+	add_child(bar)
+	bar.show_value(60)
 	_at(_label("Lay down", &"AltarTitle", self), Vector2(480, 396))
 	_tape("do not trust this scale", Vector2(490, 480), -2.0)
 

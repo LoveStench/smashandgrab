@@ -1,5 +1,16 @@
 # This is what you need to do next
 
+**The menu rebuild is built (Draft 67, 2026-12-28), on `claude/busy-pascal-tcl8qt`, and waits for your playtest.** Rollback point: commit `f1f2f1c`. Your save still works. The tests are written but not run. Play from the editor.
+
+1. **HOME AGAIN.** From the pod screen to the next raid is two presses if you want it. Do you use the rows, or skip them?
+2. **LOAD UP.** Hulk, kit and stash on one screen. Is anything hard to find, or too small?
+3. **The number on CREW.** When it says 2, are there two things worth your time?
+4. **TRACK something**, then raid. Does it change what you pick up or how long you stay?
+5. **After a death.** Is it quick to be back in a raid with something decent?
+6. **SETTINGS** (title, or Esc in a raid). Is anything missing?
+
+The five menu fixes of Draft 64 are part of it: parts join stacks, the last kit, the remembered cart, selling from the stash, and what a part is for.
+
 **Horde step 1, waves, is built (Draft 66, 2026-12-28), on `claude/busy-pascal-tcl8qt`, and waits for your playtest.** Rollback point: commit `17a9de4`. The tests are written but not run. No new game needed.
 
 1. **Reach rank B.** Do the arrows and the growl tell you where to look in time?
@@ -9,16 +20,6 @@
 5. **Bodies.** Do they move like animals now? Is the pounce fair?
 
 All numbers are in `godot/data/waves.json`, or press F3 in a raid, tab Waves.
-
-**The menu rebuild is approved** (`docs/plans/menu-rebuild.html`, 2026-12-28), with the recommended answer to each of its six questions.
-
-**Five menu fixes are built (Draft 64, 2026-12-28), on `claude/busy-pascal-tcl8qt`, and wait for your playtest.** Your save still works. The tests are written but not run.
-
-1. **REBUILD LAST KIT** (LOADOUT, top right, after you lose something). Does it save you the clicks after a death?
-2. **The supply cart** starts as you last left it. Good, or do you spend bits you did not mean to?
-3. **STASH sells.** Click things, then SELL. Is SELL SPARE PARTS careful enough to trust?
-4. **Tickets** say what a part is for, in STASH and on the pod screen. Does it help you choose?
-5. **Parts join stacks.** Does the stash fill more slowly now?
 
 **Every screen has the new UI look (Draft 63); it is built and merged to `main` (2026-12-27, from `merge/ui-restyle`).** It waits for your playtest. Rollback point: `main` before the merge, commit `41fe5c9`.
 
@@ -30,7 +31,7 @@ All numbers are in `godot/data/waves.json`, or press F3 in a raid, tab Waves.
 
 **Tests after the merge (2026-12-27):** unit (2,009), e2e (357, headless) and screenshots (42) pass. 14 of 16 perf probes pass; two sit on their limit and fail in some runs: one flow field rebuild (1.39 to 1.55 ms of 1.5) and building an 8x6 level (99 to 112 ms of 100). This branch does not change that code (`docs/performance.md`).
 
-**Fixed after your first look (2026-12-27):** the LOADOUT list on the right stopped scrolling after any change, its top row was yellow with nothing on, and the EPIC mark covered Mother Umbra's role on COMMS.
+**Fixed after your first look (2026-12-27):** the old LOADOUT list on the right stopped scrolling after any change, its top row was yellow with nothing on, and the EPIC mark covered Mother Umbra's role on COMMS.
 
 **Checked on its own branch, before the merge (2026-12-27):** lint, e2e (341) and screenshots (42, every image looked at) pass. Unit (1,965) passes; the owner allowed the Apache-2.0 licence for the tape font (Permanent Marker). Perf is not run: it needs a real PC.
 

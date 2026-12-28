@@ -1,6 +1,6 @@
 class_name Wardrobe
 extends RefCounted
-## Wearing gear on the LOADOUT tab (Draft 53). Places are GearRules' worn
+## Wearing gear on LOAD UP (Draft 53). Places are GearRules' worn
 ## slots: helmet, armour, gauntlets, boots, then implants. Like Armory, each
 ## change is one change to the profile and the caller autosaves: a piece from
 ## the stash leaves it, and the one it replaces takes the freed stash slot.

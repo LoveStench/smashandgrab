@@ -40,7 +40,7 @@ func _init(haul: RaidHaul, item_catalog: ItemCatalog, pod_def: PodDef, free_in_s
 	slots = PodRules.slots_for(haul.items, catalog)
 
 
-## The stash's sorter (Stage 5 step 6), for the STASH tab and for selling
+## The stash's sorter (Stage 5 step 6), for the stash and for selling
 ## (Draft 60: `sell_rate` of an item's value): the stash's slots (same uids) in
 ## the grid, nothing carried, no pod limit. After recycle(),
 ## remove_recycled() takes the slots that went out of the stash.

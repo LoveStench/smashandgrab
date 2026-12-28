@@ -1,6 +1,6 @@
 class_name NpcPortrait
 extends Control
-## The NPC portrait placeholder on the COMMS tab (manifest-free, code-drawn;
+## The NPC portrait placeholder on CREW (manifest-free, code-drawn;
 ## art bible `ui_portrait_*`): a square frame (64 and 36 px) with scanlines and the
 ## NPC's initials, until the UI pass brings a real portrait.
 

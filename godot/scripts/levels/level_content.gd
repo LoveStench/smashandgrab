@@ -15,7 +15,7 @@ var difficulties: Array[DifficultyDef] = []
 ## placed. Set from the profile by the Session.
 var done_quests: Dictionary[String, bool] = { }
 ## Quests available but not accepted in the current save (owner feedback
-## 2026-12-11): not placed either, until accepted on COMMS. Set by the Session.
+## 2026-12-11): not placed either, until accepted on CREW. Set by the Session.
 var available_quests: Dictionary[String, bool] = { }
 
 

@@ -1,8 +1,8 @@
 class_name SideQuestRules
 extends RefCounted
 ## The NPCs' side lines and radiant quests in a save (Draft 51). One quest at
-## a time per NPC: accept it on COMMS, meet its objective in raids, hand it in
-## on COMMS. Nothing is taken at the hand-in: what you brought home is yours.
+## a time per NPC: accept it on CREW, meet its objective in raids, hand it in
+## on CREW. Nothing is taken at the hand-in: what you brought home is yours.
 ## States share Profile.quests with the story quests; progress is in
 ## Profile.quest_progress. The caller autosaves after each change.
 

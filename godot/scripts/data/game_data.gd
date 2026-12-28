@@ -116,7 +116,7 @@ static func feel() -> FeelDef:
 	return FeelDef.from_dict(load_checked("feel.json", FeelDef.SCHEMA))
 
 
-## An NPC on the COMMS tab (data/npcs, Stage 5 step 6).
+## An NPC on CREW (data/npcs, Stage 5 step 6).
 static func npc(id: String) -> NpcDef:
 	return NpcDef.from_dict(load_checked("npcs/%s.json" % id, NpcDef.SCHEMA))
 

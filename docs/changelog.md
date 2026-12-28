@@ -2,6 +2,15 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
+## The menu rebuild (2026-12-28; Draft 67; on `claude/busy-pascal-tcl8qt`, not yet playtested)
+- `MothershipScreen` holds two places, `LoadUp` and `Crew`, and `HomeAgain` after a run. The four tab scenes and their scripts are gone. Everything that changes a profile goes through `ShipDeeds`, so a deed is saved, cued and said the same from any screen.
+- `Tracking`, `CrewNews`, `HomeTodo`, `RunReport`, `PartSources` and `PauseNotes` are plain rules with no scene. `KeyFocus` replaces each list's own arrow keys.
+- `Settings` (autoload) keeps sound, window, shake, flashes and keys in `user://settings.cfg`, apart from the save slots.
+- Saves still load (`tracked` and `last_hulk` are extra, optional lines).
+- A story item whose quest is done can leave the stash again: THROW OUT. Without the old recycler there was no way.
+- Rollback point: commit `f1f2f1c`.
+- Checked: import, compile, data lint, every screen looked at, and a scripted run through launch, raid, pause, pod screen, HOME AGAIN and a death. The old tests were moved to the new screens and new ones written; none have been run.
+
 ## The horde, step 1: waves (2026-12-28; Draft 66; on `claude/busy-pascal-tcl8qt`, not yet playtested)
 - `HordeWaves` runs the beat (`WaveClock`), finds the ways into the fight from the flow field (`WaveRoutes`), and lays loose packs out so that every side lands together (`WavePour`). Shapes and numbers are in `data/waves.json` (F3, Waves).
 - `SwarmGait` makes bodies move like animals: own size and speed, surging, wandering, flanking, pouncing, flinching.
