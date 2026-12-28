@@ -64,7 +64,8 @@ func tick(
 		return
 	var hot: bool = wanted(run)
 	run.stream_share = def.straggler_share if hot else 1.0
-	var room: int = run.stream_room(swarm.awake_count()) if clock.phase == WaveClock.Phase.IDLE else 0
+	var idle: bool = clock.phase == WaveClock.Phase.IDLE
+	var room: int = run.stream_room(swarm.awake_count() + coming()) if idle else 0
 	var firing: bool = troop != null and troop.is_busy()
 	clock.tick(delta, hot and room >= def.smallest, _count_standing(delta, swarm), firing)
 	match clock.began:
@@ -77,6 +78,12 @@ func tick(
 	run.threat.held = clock.breathing()
 	if _pour.size() > 0:
 		due = _pour.tick(delta, grid, view)
+
+
+## Bodies let go that have not appeared yet. They count towards the awake cap,
+## or the stream and the next wave would fill the same room again.
+func coming() -> int:
+	return _pour.size() + (troop.coming() if troop != null else 0)
 
 
 ## A life pod was set off: no more waves, no more breaths.
@@ -154,7 +161,7 @@ func _release(run: RaidRun, swarm: SwarmSim, ways: Array[WaveWay]) -> void:
 	var size: int = roundi(
 		wave_size(run) * shape.size * _rng.randf_range(def.size_low, def.size_high)
 	)
-	var room: int = run.stream_room(swarm.awake_count())
+	var room: int = run.stream_room(swarm.awake_count() + coming())
 	if troop != null:
 		room -= troop.call_up(run.threat.rank(), run.difficulty.danger, room - def.smallest)
 	size = mini(maxi(size, def.smallest), room)

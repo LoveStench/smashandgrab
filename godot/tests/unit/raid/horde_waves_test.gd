@@ -123,3 +123,34 @@ func test_horde_waves_no_breath_while_the_shooters_are_busy() -> void:
 	waves.troop = ShooterTroop.new(GameData.patterns(), 2)
 	_play(waves, _run_at(80.0), 30.0)
 	assert_bool(waves.clock.breathing()).is_false()
+
+
+func test_horde_waves_bodies_on_the_way_count_towards_the_awake_cap() -> void:
+	var def: WaveDef = GameData.waves()
+	def.breath_seconds = 0.0
+	def.least_fight_seconds = 0.0
+	def.calm_share = 1.0
+	def.wave_seconds = 30.0
+	var waves := HordeWaves.new(def, 4)
+	var run: RaidRun = _run_at(100.0)
+	var cap: int = run.stream_room(0)
+	var most: int = 0
+	for k: int in 400:
+		_play(waves, run, 0.1)
+		var due: int = run.spawns_due(0.1, _swarm.awake_count() + waves.coming())
+		for each: int in due:
+			_swarm.spawn(Vector2(64, 64))
+		most = maxi(most, _swarm.awake_count() + waves.coming())
+	assert_int(most).is_greater(cap / 2)
+	assert_int(most).is_less_equal(cap)
+
+
+func test_horde_waves_coming_counts_the_shooters_until_they_are_placed() -> void:
+	var waves: HordeWaves = _waves()
+	assert_int(waves.coming()).is_equal(0)
+	waves.troop = ShooterTroop.new(GameData.patterns(), 2)
+	var group: int = waves.troop.call_up(3, 4, 100)
+	assert_int(group).is_greater(0)
+	assert_int(waves.coming()).is_equal(group)
+	waves.troop.placed(PackedInt32Array([1]))
+	assert_int(waves.coming()).is_equal(0)
