@@ -601,6 +601,25 @@ func test_raid_level_pod_screen_freebie_screenshot_saved() -> void:
 	assert_bool(FileAccess.file_exists(path)).is_true()
 
 
+## Things picked with no room at home: CLEAR and SEND, and the longest line of guns.
+func test_raid_level_pod_screen_picked_screenshot_saved() -> void:
+	var path: String = _out("pod_screen_picked_1080p.png")
+	await _capture(
+		SIZES["1080p"],
+		_pod_level(
+			0,
+			func(screen: PodScreen) -> void:
+				(screen.get_node("Homecoming") as Label).text = (
+					"RIFLE and DROP TURRET and your gear return to your loadout"
+				)
+				screen.sort.select_all(PodSort.POD)
+				screen.refresh(),
+		),
+		path,
+	)
+	assert_bool(FileAccess.file_exists(path)).is_true()
+
+
 ## Stage 5 step 3: the pause menu and its quit confirm (naming your rifle).
 func test_raid_level_pause_menu_screenshots_saved() -> void:
 	for label: String in SIZES:

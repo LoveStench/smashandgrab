@@ -261,6 +261,8 @@ func _refresh_labels(in_pod: int, in_recycler: int) -> void:
 	_over.text = "%d TOO MANY" % over if over > 0 else "IT ALL FITS"
 	_over.add_theme_color_override("font_color", UiStyle.WARN_TEXT if over > 0 else UiStyle.PAPER)
 	_limits.text = "Pod %d.  Stash %d free." % [sort.def.pod_capacity, sort.stash_free]
+	if sort.stash_free == 0:
+		_limits.text = "Your stash is full, %d/%d." % [stash.used(), stash.capacity]
 	var joining: int = sort.in_place(PodSort.POD).filter(sort.joins).size()
 	if joining > 0:
 		_limits.text += "  %d join stacks." % joining
@@ -290,6 +292,8 @@ func _refresh_buttons(in_recycler: int, over: int) -> void:
 	_send.visible = picked_pod > 0
 	_send.text = "SEND %d >" % picked_pod
 	_clear.visible = not sort.selected.is_empty()
+	# They stand where the key hints are.
+	($Hint as Label).visible = not _clear.visible
 	var picked_rec: int = sort.selected_in(PodSort.RECYCLER).size()
 	($RecPanel/BackToPod as Button).text = "BACK TO POD (%d)" % picked_rec if picked_rec > 0 else "BACK TO POD"
 
