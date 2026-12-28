@@ -74,5 +74,5 @@ func _draw() -> void:
 ## Price tag centred above the machine, with the F key in front in reach.
 func _draw_tag(i: int, top: Vector2) -> void:
 	var colour: Color = PRICE if is_affordable(i) else UiStyle.WARN_TEXT
-	var key: String = "F" if i == _reach else ""
+	var key: String = Settings.key("interact") if i == _reach else ""
 	WorldTag.draw(self, top + Vector2(16, -1), str(_vending.def_of(i).price), colour, key)

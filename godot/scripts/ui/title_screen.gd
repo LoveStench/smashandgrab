@@ -4,12 +4,13 @@ extends Control
 ## NEW GAME. Saved: CONTINUE, or DELETE behind a confirm naming what goes. A
 ## damaged slot: NEW GAME HERE or DELETE, each behind a confirm. A slot from
 ## a newer build: no buttons. Continuing a slot whose run was lost at close
-## shows "Last run lost" first. LICENCES and QUIT below. Keys: 1-3 or
+## shows "Last run lost" first. SETTINGS, LICENCES and QUIT below. Keys: 1-3 or
 ## Left/Right pick a slot, Up/Down a button, Enter presses, Del deletes, Esc
 ## backs out of a dialog. Look:
 ## docs/ui-style.md.
 
 signal play(profile: Profile)
+signal settings_requested
 signal licences_requested
 signal quit_requested
 
@@ -33,7 +34,7 @@ var now: String = ""
 var new_game_seed: int = 0
 var cue_at := Vector2.ZERO
 var summaries: Array[SlotSummary] = []
-## 0-2 a slot card, FOOTER the LICENCES and QUIT buttons.
+## 0-2 a slot card, FOOTER the SETTINGS, LICENCES and QUIT buttons.
 var slot_focus: int = 0
 var button_focus: int = 0
 var dialog: Dialog = Dialog.NONE
@@ -44,7 +45,7 @@ var _lost_profile: Profile
 var _last_card: int = 0
 
 @onready var _cards: Array[SlotCard] = [$Cards/Slot1, $Cards/Slot2, $Cards/Slot3]
-@onready var _footer: Array[Button] = [$Licences, $Quit]
+@onready var _footer: Array[Button] = [$Settings, $Licences, $Quit]
 @onready var _dialog_box: Control = $Dialog
 @onready var _dialog_title: Label = $Dialog/Box/Title
 @onready var _dialog_text: Label = $Dialog/Box/Text
@@ -121,10 +122,8 @@ func press(index: int, button: int) -> void:
 	_set_focus(index, button)
 	if index == FOOTER:
 		_cue(&"ui_select")
-		if button == 0:
-			licences_requested.emit()
-		else:
-			quit_requested.emit()
+		var asks: Array[Signal] = [settings_requested, licences_requested, quit_requested]
+		asks[button].emit()
 		return
 	if button >= _cards[index].button_count():
 		_cue(&"kit_deny")
@@ -262,7 +261,7 @@ func _slot_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right"):
 		var step: int = -1 if event.is_action_pressed("ui_left") else 1
 		if slot_focus == FOOTER:
-			_move_to(FOOTER, clampi(button_focus + step, 0, 1))
+			_move_to(FOOTER, clampi(button_focus + step, 0, _footer.size() - 1))
 		else:
 			_move_to(clampi(slot_focus + step, 0, 2), button_focus)
 	elif event.is_action_pressed("ui_up") or event.is_action_pressed("ui_down"):
@@ -311,7 +310,7 @@ func _paint() -> void:
 	for k: int in _cards.size():
 		if _cards[k].summary != null:
 			_cards[k].set_focus(k == slot_focus and dialog == Dialog.NONE, button_focus)
-	var names: Array[String] = ["LICENCES", "QUIT"]
+	var names: Array[String] = ["SETTINGS", "LICENCES", "QUIT"]
 	for k: int in _footer.size():
 		var lit: bool = slot_focus == FOOTER and button_focus == k and dialog == Dialog.NONE
 		ScreenParts.paint_choice(_footer[k], names[k], lit, false)

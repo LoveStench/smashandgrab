@@ -84,6 +84,7 @@ func _start(id: String, fade: float) -> void:
 	_player = AudioStreamPlayer.new()
 	_player.stream = build_stream(def, id)
 	_player.volume_db = -60.0 if fade > 0.0 else def.volumes[id]
+	_player.bus = Settings.MUSIC
 	add_child(_player)
 	_player.play()
 	if fade > 0.0:

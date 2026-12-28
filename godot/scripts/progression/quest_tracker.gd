@@ -38,6 +38,14 @@ func progress_of(quest: SideQuestDef) -> int:
 	return _progress.get(quest.id, 0)
 
 
+## This run's unmet quests: the ones this hulk can move on, or the others.
+func quests(here: bool) -> Array[SideQuestDef]:
+	return _quests.filter(
+		func(quest: SideQuestDef) -> bool:
+			return quest.objective.reachable(_run) == here,
+	)
+
+
 ## One enemy died. `gun` is the weapon (or weapon family) that killed it, ""
 ## for anything else.
 func on_kill(enemy_id: String, threat: float, gun: String, in_horde: bool) -> void:

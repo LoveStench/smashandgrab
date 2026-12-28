@@ -37,13 +37,11 @@ func setup(owner_desk: LoadUp) -> void:
 		var more: Button = _small("+", buy.bind(SUPPLIES[k]), MINUS[k] + 44)
 		more.name = "Plus%d" % k
 		_plus.append(more)
-	_buff = ScreenParts.button(self, "", desk.toggle_buffs, &"TabButton")
+	_buff = ScreenParts.button(self, "", desk.toggle_buffs, &"TabSmall")
 	_buff.name = "Buff"
 	_buff.toggle_mode = true
 	_buff.position = Vector2(268, 5)
 	_buff.size = Vector2(66, 34)
-	_buff.add_theme_font_override("font", UiStyle.font())
-	_buff.add_theme_font_size_override("font_size", UiStyle.SMALL)
 	_total = ScreenParts.label(self, "", UiStyle.BITS)
 	_total.position = Vector2(286, 12)
 	_total.size.x = 100
@@ -51,14 +49,7 @@ func setup(owner_desk: LoadUp) -> void:
 
 
 func _small(words: String, pressed: Callable, x: float) -> Button:
-	var made: Button = ScreenParts.button(self, words, pressed, &"TabButton")
-	made.add_theme_font_override("font", UiStyle.font())
-	made.add_theme_font_size_override("font_size", UiStyle.SMALL)
-	for state: String in ["normal", "hover", "pressed", "disabled"]:
-		var face: StyleBoxFlat = made.get_theme_stylebox(state, &"TabButton").duplicate()
-		face.set_content_margin_all(0.0)
-		face.border_width_bottom = 0
-		made.add_theme_stylebox_override(state, face)
+	var made: Button = ScreenParts.button(self, words, pressed, &"TabSmall")
 	made.position = Vector2(x, 11)
 	made.size = STEP
 	return made

@@ -98,7 +98,7 @@ offset_left = 448.0
 offset_top = 98.0
 offset_right = 936.0
 offset_bottom = 344.0
-theme_override_constants/separation = 8
+theme_override_constants/separation = 4
 
 [node name="PartsHead" type="HBoxContainer" parent="."]
 layout_mode = 0

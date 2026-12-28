@@ -215,7 +215,7 @@ func _draw() -> void:
 	var zoom: float = 1.0 + def.charge_zoom * k
 	if _open_left > 0.0 and def.open_seconds > 0.0:
 		zoom *= lerpf(1.0, 0.7, _open_left / def.open_seconds)
-	var shake: float = def.charge_shake * k * k
+	var shake: float = def.charge_shake * k * k * Settings.shake()
 	var view: Vector2 = aim.aim + Vector2(_rng.randf_range(-1, 1), _rng.randf_range(-1, 1)) * shake
 	var base := Transform2D(0.0, Vector2(zoom, zoom), 0.0, centre)
 	draw_set_transform_matrix(base)
@@ -286,4 +286,7 @@ func _draw_fades() -> void:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, _open_left / def.open_seconds))
 	if _fired_hulk != null and def.fire_flash_seconds > 0.0:
 		var light: float = clampf(_flash_left / def.fire_flash_seconds, 0.0, 1.0)
-		draw_rect(Rect2(Vector2.ZERO, size), Color(1.0, 0.98, 0.9, 1.0 - light))
+		draw_rect(
+			Rect2(Vector2.ZERO, size),
+			Color(1.0, 0.98, 0.9, (1.0 - light) * Settings.flash()),
+		)

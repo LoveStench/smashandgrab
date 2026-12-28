@@ -29,6 +29,8 @@ var homecoming_line: String = ""
 var refund_line: String = ""
 ## What parts are for (set by Main); null shows nothing about it.
 var needs: PartNeeds
+## What the player tracks (set by Main): its parts have a yellow corner.
+var tracked: Tracking
 
 @onready var _count: Label = $Count
 @onready var _over: Label = $Over
@@ -68,6 +70,9 @@ func _ready() -> void:
 	($Refund as Label).text = refund_line
 	_pod_grid.catalog = sort.catalog
 	_rec_grid.catalog = sort.catalog
+	if tracked != null:
+		_pod_grid.tracked = tracked.parts
+		_rec_grid.tracked = tracked.parts
 	_pod_grid.slot_clicked.connect(_on_slot_clicked)
 	_rec_grid.slot_clicked.connect(_on_slot_clicked)
 	_pod_grid.slots_dragged.connect(_on_dragged)

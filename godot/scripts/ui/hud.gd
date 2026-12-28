@@ -188,12 +188,14 @@ func set_kit(
 
 
 ## Rare or better loot was picked up: a ticket with its name in `colour`'s
-## frame, and what it is when `def` is given.
+## frame, and what it is when `def` is given; or its `purpose`, when it is a part
+## of what you track.
 func show_toast(
 	item_name: String,
 	colour: Color,
 	def: ItemDef = null,
 	catalog: ItemCatalog = null,
+	purpose: String = "",
 ) -> void:
 	_toast = "+ %s" % item_name.to_upper()
 	if _callouts == null:
@@ -202,6 +204,8 @@ func show_toast(
 	var picture: Texture2D = null
 	if def != null:
 		words = "%s %s" % [def.rarity.capitalize(), ItemLook.word(def)]
+		if not purpose.is_empty():
+			words = purpose
 		picture = LootIcons.texture(ItemLook.icon_frame(def, catalog))
 	_callouts.show_loot(item_name.to_upper(), words, colour, picture)
 
@@ -414,8 +418,8 @@ func _show_swap(delta: float) -> void:
 
 func _show_hurt(delta: float) -> void:
 	_hurt.tick(delta)
-	var alpha: float = _hurt.flash * _hurt.feel.hurt_flash_alpha
-	var stim: float = _hurt.stim_flash * _hurt.feel.stim_flash_alpha
+	var alpha: float = _hurt.flash * _hurt.feel.hurt_flash_alpha * Settings.flash()
+	var stim: float = _hurt.stim_flash * _hurt.feel.stim_flash_alpha * Settings.flash()
 	_hit_flash.visible = alpha > 0.0 or stim > 0.0
 	if alpha >= stim:
 		_hit_flash.color = Color(RaidPalette.HURT_FLASH, alpha)

@@ -37,14 +37,8 @@ func setup(tab: KitPanel, index: int) -> void:
 
 
 func _hand_button(k: int) -> Button:
-	var made: Button = ScreenParts.button(self, ["1ST", "2ND"][k], show_hand.bind(k), &"TabButton")
+	var made: Button = ScreenParts.button(self, ["1ST", "2ND"][k], show_hand.bind(k), &"TabSmall")
 	made.toggle_mode = true
-	made.add_theme_font_override("font", UiStyle.font())
-	made.add_theme_font_size_override("font_size", UiStyle.SMALL)
-	for state: String in ["normal", "hover", "pressed", "hover_pressed"]:
-		var face: StyleBoxFlat = get_theme_stylebox(state, &"TabButton").duplicate()
-		face.set_content_margin_all(0.0)
-		made.add_theme_stylebox_override(state, face)
 	made.position = Vector2(HAND_X[k], 3)
 	made.size = Vector2(36, 20)
 	return made

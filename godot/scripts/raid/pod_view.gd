@@ -102,12 +102,15 @@ func _draw_label(i: int, is_dead: bool) -> void:
 		_label(at, "OFFLINE", DEAD)
 	elif pods.active != i:
 		var near: bool = i == highlight
-		_label(at, "F  EMERGENCY LIFE POD" if near else "LIFE POD", Color.WHITE if near else HATCH)
+		if near:
+			_label(at, "EMERGENCY LIFE POD", Color.WHITE, Settings.key("interact"))
+		else:
+			_label(at, "LIFE POD", HATCH)
 	elif pods.ready:
 		_label(at, "BOARD HERE", READY)
 	else:
 		_label(at, "%d" % ceili(pods.seconds_left()), Color.WHITE)
 
 
-func _label(at: Vector2, text: String, colour: Color) -> void:
-	WorldTag.draw(self, at + Vector2(0, 8), text, colour)
+func _label(at: Vector2, text: String, colour: Color, key: String = "") -> void:
+	WorldTag.draw(self, at + Vector2(0, 8), text, colour, key)

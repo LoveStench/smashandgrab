@@ -133,16 +133,27 @@ func _noted(kind: StringName, size: int) -> void:
 	_faces(kind, faces[0], faces[1], faces[2])
 
 
-## A tab stays down while it is the open one: yellow, ink letters.
+## A tab stays down while it is the open one: yellow, ink letters. TabSmall is
+## the same in the body font with no room round the words, for steppers and rows.
 func _tabs() -> void:
-	_variation(&"TabButton", UiStyle.TITLE_S, UiStyle.PAPER)
-	var on: StyleBoxFlat = _flat(UiStyle.BRAND)
-	_faces(&"TabButton", _flat(UiStyle.BUTTON), _flat(UiStyle.BUTTON_HOVER), on)
-	_theme.set_stylebox(&"hover_pressed", &"TabButton", on)
-	for state: StringName in [&"font_pressed_color", &"font_hover_pressed_color"]:
-		_theme.set_color(state, &"TabButton", UiStyle.INK)
-	for state: StringName in [&"icon_pressed_color", &"icon_hover_pressed_color"]:
-		_theme.set_color(state, &"TabButton", UiStyle.INK)
+	_tab(&"TabButton", "bungee", UiStyle.TITLE_S, 12.0, 6.0)
+	_tab(&"TabSmall", "jersey_10", UiStyle.SMALL, 4.0, 0.0)
+	_theme.set_stylebox(&"disabled", &"TabSmall", _flat(UiStyle.BLOCKED, 4.0, 0.0))
+
+
+func _tab(kind: StringName, font: String, size: int, side: float, top: float) -> void:
+	_variation(kind, size, UiStyle.PAPER)
+	_theme.set_font(&"font", kind, _fonts[font])
+	var on: StyleBoxFlat = _flat(UiStyle.BRAND, side, top)
+	_faces(kind, _flat(UiStyle.BUTTON, side, top), _flat(UiStyle.BUTTON_HOVER, side, top), on)
+	_theme.set_stylebox(&"hover_pressed", kind, on)
+	for state: String in [
+		"font_pressed",
+		"font_hover_pressed",
+		"icon_pressed",
+		"icon_hover_pressed",
+	]:
+		_theme.set_color(StringName(state + "_color"), kind, UiStyle.INK)
 
 
 ## The altar's buttons: cut stone, and dried blood for the one picked. No

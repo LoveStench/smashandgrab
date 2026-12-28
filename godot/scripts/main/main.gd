@@ -56,6 +56,7 @@ var _mothership: MothershipScreen
 var _title: TitleScreen
 var _debug_panel: ProfileDebugPanel
 var _licences: LicencesScreen
+var _settings: SettingsScreen
 
 @onready var _game_screen: GameScreen = $GameScreen
 
@@ -101,6 +102,10 @@ func licences_screen() -> LicencesScreen:
 	return _licences
 
 
+func settings_screen() -> SettingsScreen:
+	return _settings
+
+
 func _show(state: GameFlow.State) -> void:
 	_raid = null
 	_entry = null
@@ -109,6 +114,7 @@ func _show(state: GameFlow.State) -> void:
 	_debug_panel = null
 	_title = null
 	_licences = null
+	_settings = null
 	music.play_for_state(GameFlow.State.keys()[state])
 	match state:
 		GameFlow.State.TITLE:
@@ -136,6 +142,7 @@ func _show_title() -> void:
 			get_tree().quit(),
 	)
 	_title.licences_requested.connect(_show_licences)
+	_title.settings_requested.connect(_show_settings)
 	_game_screen.show_content(_menu_host(_title))
 
 
@@ -152,6 +159,21 @@ func _show_licences() -> void:
 func _close_licences() -> void:
 	_licences.queue_free()
 	_licences = null
+	_title.visible = true
+
+
+## Over the title in the same way.
+func _show_settings() -> void:
+	_settings = load("res://scenes/ui/settings_screen.tscn").instantiate()
+	_settings.cue_at = _screen_centre()
+	_title.get_parent().add_child(_settings)
+	_title.visible = false
+	_settings.closed.connect(_close_settings)
+
+
+func _close_settings() -> void:
+	_settings.queue_free()
+	_settings = null
 	_title.visible = true
 
 
@@ -357,6 +379,7 @@ func _show_pod_screen(result: RaidResult) -> void:
 	)
 	_pod_screen.sort.freed = QuestRules.freed_items(Session.profile, Session.level_content().quests)
 	_pod_screen.needs = PartNeeds.of(Session.profile, catalog, Session.progression())
+	_pod_screen.tracked = Tracking.of(Session.profile, catalog, Session.progression())
 	_pod_screen.cue_at = _screen_centre()
 	_pod_screen.homecoming_line = Homecoming.gun_line(run_kit, Session.profile, catalog)
 	_pod_screen.refund_line = Homecoming.refund_line(run_kit, result.kit_left, mothership_def)

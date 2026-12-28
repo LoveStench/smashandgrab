@@ -33,7 +33,12 @@ func _draw() -> void:
 		if not doors.is_open(i) and i != highlight:
 			_label(doors.bounds(i), "%d BITS" % doors.price, UiStyle.BITS)
 	if highlight >= 0:
-		_label(doors.bounds(highlight).grow(12), "OPEN  %d BITS" % doors.price, UiStyle.PAPER, "F")
+		_label(
+			doors.bounds(highlight).grow(12),
+			"OPEN  %d BITS" % doors.price,
+			UiStyle.PAPER,
+			Settings.key("interact"),
+		)
 
 
 func _draw_shut(rect: Rect2) -> void:

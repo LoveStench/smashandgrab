@@ -742,6 +742,10 @@ func kit_left() -> PackedInt32Array:
 func _setup_loot() -> void:
 	loot = RaidLoot.new(Session.catalog(), GameData.loot_rules(), rng_seed)
 	loot.exclude_owned(Session.stash)
+	loot.track(
+		Tracking.of(Session.profile, Session.catalog(), Session.progression()),
+		Session.stash,
+	)
 	loot.exclude_learned(BenchRules.known_ids(Session.profile, Session.catalog()))
 	if run_kit == null or run_kit.upgrades == null or not run_kit.upgrades.has("flesh_blueprints"):
 		loot.exclude_flesh(
@@ -1602,9 +1606,26 @@ func open_pause_menu() -> PauseMenu:
 		_pause_menu.quit_confirmed.connect(abandon)
 		_hud.add_child(_pause_menu)
 	_pause_menu.gun_name = _gun_at_risk()
+	_pause_menu.notes = _pause_notes()
 	_pause_menu.cue_at = player.position
 	_pause_menu.open()
 	return _pause_menu
+
+
+func _pause_notes() -> PauseNotes:
+	var content: LevelContent = Session.level_content()
+	var wants: Array[QuestDef] = content.active_quests()
+	return PauseNotes.of(
+		Tracking.of(Session.profile, loot.catalog, Session.progression()),
+		Session.profile,
+		loot.haul,
+		loot.catalog,
+		wants.filter(
+			func(quest: QuestDef) -> bool:
+				return Session.hulk == null or Session.hulk.has_biome(quest.biome),
+		),
+		_tracker(),
+	)
 
 
 func pause_menu() -> PauseMenu:
@@ -1623,8 +1644,9 @@ func abandon() -> void:
 
 func _next_prompt() -> String:
 	if not driven:
-		return "F  raid again"
-	return "F  to the pod" if run.outcome == "extracted" else "F  to the mothership"
+		return Settings.key("interact") + "  raid again"
+	var where: String = "pod" if run.outcome == "extracted" else "mothership"
+	return "%s  to the %s" % [Settings.key("interact"), where]
 
 
 ## Leaves the end panel (F): driven, reports the result once; on its own,

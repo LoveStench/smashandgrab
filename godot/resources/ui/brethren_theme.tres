@@ -539,6 +539,40 @@ bg_color = Color(0.20392157, 0.22745098, 0.24705882, 1)
 anti_aliasing = false
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_yyry1"]
+content_margin_left = 4.0
+content_margin_top = 0.0
+content_margin_right = 4.0
+content_margin_bottom = 0.0
+bg_color = Color(0.18431373, 0.2, 0.21176471, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_0hqja"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6jd01"]
+content_margin_left = 4.0
+content_margin_top = 0.0
+content_margin_right = 4.0
+content_margin_bottom = 0.0
+bg_color = Color(0.2901961, 0.32156864, 0.34509805, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_x0qxc"]
+content_margin_left = 4.0
+content_margin_top = 0.0
+content_margin_right = 4.0
+content_margin_bottom = 0.0
+bg_color = Color(1, 0.8392157, 0.039215688, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tkyvh"]
+content_margin_left = 4.0
+content_margin_top = 0.0
+content_margin_right = 4.0
+content_margin_bottom = 0.0
+bg_color = Color(0.20392157, 0.22745098, 0.24705882, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_8axn4"]
 content_margin_left = 12.0
 content_margin_top = 12.0
 content_margin_right = 12.0
@@ -552,7 +586,7 @@ shadow_size = 1
 shadow_offset = Vector2(3, 3)
 anti_aliasing = false
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0hqja"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_yni3c"]
 content_margin_left = 8.0
 content_margin_top = 4.0
 content_margin_right = 8.0
@@ -560,7 +594,7 @@ content_margin_bottom = 4.0
 bg_color = Color(0.94509804, 0.9098039, 0.8235294, 1)
 anti_aliasing = false
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6jd01"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_b65ws"]
 content_margin_left = 4.0
 content_margin_top = 0.0
 content_margin_right = 4.0
@@ -568,7 +602,7 @@ content_margin_bottom = 0.0
 bg_color = Color(0.23921569, 0.26666668, 0.28627452, 1)
 anti_aliasing = false
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_x0qxc"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_e45df"]
 content_margin_left = 4.0
 content_margin_top = 0.0
 content_margin_right = 4.0
@@ -576,7 +610,7 @@ content_margin_bottom = 0.0
 bg_color = Color(0.6627451, 0.64705884, 0.60784316, 1)
 anti_aliasing = false
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tkyvh"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rlrbu"]
 content_margin_left = 4.0
 content_margin_top = 0.0
 content_margin_right = 4.0
@@ -584,7 +618,7 @@ content_margin_bottom = 0.0
 bg_color = Color(0.94509804, 0.9098039, 0.8235294, 1)
 anti_aliasing = false
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_8axn4"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_v4d4i"]
 content_margin_left = 4.0
 content_margin_top = 0.0
 content_margin_right = 4.0
@@ -592,7 +626,7 @@ content_margin_bottom = 0.0
 bg_color = Color(0.09019608, 0.09803922, 0.10980392, 1)
 anti_aliasing = false
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_yni3c"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4xp8j"]
 content_margin_left = 4.0
 content_margin_top = 4.0
 content_margin_right = 4.0
@@ -843,12 +877,29 @@ TabButton/styles/hover = SubResource("StyleBoxFlat_cd2ar")
 TabButton/styles/hover_pressed = SubResource("StyleBoxFlat_roru2")
 TabButton/styles/normal = SubResource("StyleBoxFlat_1xcjt")
 TabButton/styles/pressed = SubResource("StyleBoxFlat_roru2")
+TabSmall/base_type = &"Button"
+TabSmall/colors/font_color = Color(0.94509804, 0.9098039, 0.8235294, 1)
+TabSmall/colors/font_disabled_color = Color(0.56078434, 0.54509807, 0.50980395, 1)
+TabSmall/colors/font_focus_color = Color(0.94509804, 0.9098039, 0.8235294, 1)
+TabSmall/colors/font_hover_color = Color(0.94509804, 0.9098039, 0.8235294, 1)
+TabSmall/colors/font_hover_pressed_color = Color(0.078431375, 0.07058824, 0.05882353, 1)
+TabSmall/colors/font_pressed_color = Color(0.078431375, 0.07058824, 0.05882353, 1)
+TabSmall/colors/icon_hover_pressed_color = Color(0.078431375, 0.07058824, 0.05882353, 1)
+TabSmall/colors/icon_pressed_color = Color(0.078431375, 0.07058824, 0.05882353, 1)
+TabSmall/font_sizes/font_size = 16
+TabSmall/fonts/font = ExtResource("4_fy1wm")
+TabSmall/styles/disabled = SubResource("StyleBoxFlat_yyry1")
+TabSmall/styles/focus = SubResource("StyleBoxEmpty_0hqja")
+TabSmall/styles/hover = SubResource("StyleBoxFlat_6jd01")
+TabSmall/styles/hover_pressed = SubResource("StyleBoxFlat_x0qxc")
+TabSmall/styles/normal = SubResource("StyleBoxFlat_tkyvh")
+TabSmall/styles/pressed = SubResource("StyleBoxFlat_x0qxc")
 TapeText/base_type = &"Label"
 TapeText/colors/font_color = Color(0.078431375, 0.07058824, 0.05882353, 1)
 TapeText/font_sizes/font_size = 16
 TapeText/fonts/font = ExtResource("5_jj657")
 TicketPanel/base_type = &"PanelContainer"
-TicketPanel/styles/panel = SubResource("StyleBoxFlat_yyry1")
+TicketPanel/styles/panel = SubResource("StyleBoxFlat_8axn4")
 TitleL/base_type = &"Label"
 TitleL/colors/font_color = Color(0.94509804, 0.9098039, 0.8235294, 1)
 TitleL/font_sizes/font_size = 28
@@ -867,14 +918,14 @@ TitleXL/font_sizes/font_size = 40
 TitleXL/fonts/font = ExtResource("2_2nf3f")
 TooltipLabel/colors/font_color = Color(0.078431375, 0.07058824, 0.05882353, 1)
 TooltipLabel/colors/font_shadow_color = Color(1, 1, 1, 0)
-TooltipPanel/styles/panel = SubResource("StyleBoxFlat_0hqja")
-VScrollBar/styles/grabber = SubResource("StyleBoxFlat_6jd01")
-VScrollBar/styles/grabber_highlight = SubResource("StyleBoxFlat_x0qxc")
-VScrollBar/styles/grabber_pressed = SubResource("StyleBoxFlat_tkyvh")
-VScrollBar/styles/scroll = SubResource("StyleBoxFlat_8axn4")
+TooltipPanel/styles/panel = SubResource("StyleBoxFlat_yni3c")
+VScrollBar/styles/grabber = SubResource("StyleBoxFlat_b65ws")
+VScrollBar/styles/grabber_highlight = SubResource("StyleBoxFlat_e45df")
+VScrollBar/styles/grabber_pressed = SubResource("StyleBoxFlat_rlrbu")
+VScrollBar/styles/scroll = SubResource("StyleBoxFlat_v4d4i")
 WarnText/base_type = &"Label"
 WarnText/colors/font_color = Color(1, 0.56078434, 0.56078434, 1)
 WarnText/font_sizes/font_size = 16
 WarnText/fonts/font = ExtResource("4_fy1wm")
 WellPanel/base_type = &"PanelContainer"
-WellPanel/styles/panel = SubResource("StyleBoxFlat_yni3c")
+WellPanel/styles/panel = SubResource("StyleBoxFlat_4xp8j")
