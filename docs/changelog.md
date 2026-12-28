@@ -2,6 +2,13 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
+## The mothership as a ship (2026-12-28; Draft 69; on `fix/mothership-tabs`, not yet playtested)
+- `ShipHub` (was HomeAgain) is the default place: `ShipRoom`, `LaunchNose`, `ShipHull`; `RoomSwitcher` in the rooms. Actions `mothership_room_1` to `_5` replace `mothership_tab_1` and `_2`. The crew list, the place tabs and their count are gone.
+- `HulkBoard` replaces the pickable hulk cards; the hulk is picked in the cannon only, whose readout now says what the prize and the infestation do (`HulkReadout.tips`).
+- Main keeps the last run's report until the next launch.
+- Fixed: the LOAD UP and CREW tabs could not be clicked (a full-screen pane took the clicks).
+- Fixed from the owner's playtest: CLEAR and SEND on the pod screen covered the line that says where your guns go; long names could run under buttons on the launch bay's strip. A stash with no room for a full pod is said before a launch (`PodRules.room_warning`), and the pod screen says so in words.
+
 ## Full test run on Draft 68, and what it found (2026-12-28; on `claude/busy-pascal-tcl8qt`)
 - Unit, e2e, screenshot and perf suites run on the Linux build machine.
 - Fixed: the arrow to the prize was only updated while there was a life pod to point to, so it stayed on screen after a run ended.

@@ -1,5 +1,13 @@
 # This is what you need to do next
 
+**The mothership is now a ship you choose from (Draft 69, 2026-12-28), on `fix/mothership-tabs`, and waits for your playtest.** Rollback point: commit `553ff06`. Your save still works. Play from the editor. Where older entries here say LOAD UP, CREW or HOME AGAIN, they mean the LAUNCH BAY, the rooms and the ship.
+
+1. **The ship.** Can you tell at a glance what is worth doing before the next raid?
+2. **The rooms and the small switcher.** Do you go back to the ship each time, use the switcher, or use keys 1 to 5?
+3. **AVAILABLE HULKS and the cannon.** Is name and difficulty enough before the cannon? Is the cannon readout quick to read now that it also says what the prize does?
+4. **After a death.** Enter opens the LAUNCH BAY; the fast way back is the grey button at the lower right. Is it easy enough to find?
+5. **A full stash** is said on the launch buttons before you go. Is it loud enough? A pod that arrives at a full stash can still only recycle.
+
 **Four things that make raids differ are built (Draft 68, 2026-12-28), on `claude/busy-pascal-tcl8qt`, and wait for your playtest.** Rollback point: commit `e84efcd` (before all four; each is its own commit, so one can go alone). No new game needed. Play from the editor. The tests were run on 2026-12-28 (`docs/changelog.md`).
 
 **Next to build:** the hulk's machines, step 1 (hauler, fire pipe, arc coil, maw). Approved on 2026-12-28, nothing built. `docs/plans/stage-hazards-build.html` has everything a new session needs, with the words to paste at the top; `docs/plans/stage-hazards.html` is the sketch to play.
@@ -7,11 +15,11 @@
 1. **The slash cuts bullets.** Swing just before they land; a miss leaves you open. Is it hard enough, and is melee worth it now?
 2. **Bullet patterns** (from rank A, at the end of a wave). Do you see the magenta glow in time? Do you go for the shooters, or dodge?
 3. **Pick one of three** (every third wave). Which of the eight do you never take? Do they change how you play?
-4. **Prizes.** Read the yellow line on the LOAD UP cards. Did it change which hulk you went to? Was taking the prize worth what came after?
+4. **Prizes.** Read the cannon readout. Did it change which hulk you went to? Was taking the prize worth what came after?
    - Reactor core: is the dark fun, or only hard to see in?
    - Specimen vault: do you stop after one or two cells?
    - The Heart: is being shut in with it exciting or unfair?
-5. **Infested hulks** (red tag on the card). Can you feel which creature it is without reading? Is any of the six no fun?
+5. **Infested hulks** (red tag under AVAILABLE HULKS). Can you feel which creature it is without reading? Is any of the six no fun?
 
 Numbers: `godot/data/melee/punch.json`, `patterns.json`, `picks.json` (F3 has these three), `prizes.json`, `infestations.json`. The run log has new columns (`picks`, `prize`, `prize_taken`, `infestation`), so the old file is set aside by itself.
 
