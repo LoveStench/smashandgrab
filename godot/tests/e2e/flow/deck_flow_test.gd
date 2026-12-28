@@ -245,3 +245,19 @@ func test_deck_double_click_on_a_room_only_opens_it() -> void:
 	# A new click in the room counts, and so does a double-click on one place.
 	assert_bool(screen.is_stray_click(click)).is_false()
 	assert_bool(screen.is_stray_click(second)).is_false()
+
+
+## Owner, 2026-12-28: no launch button; the launch bay itself is the biggest thing
+## on the deck, and nothing else lies over a place but SAME AGAIN at its foot.
+func test_deck_launch_bay_is_the_biggest_place_and_none_overlap() -> void:
+	var page := Rect2(0, 0, 960, 540)
+	var bay: Rect2 = Deck.SPOTS["launch"]
+	for id: String in RoomList.IDS:
+		var spot: Rect2 = Deck.SPOTS[id]
+		assert_bool(page.encloses(spot)).override_failure_message(id).is_true()
+		for other: String in RoomList.IDS:
+			if other != id:
+				assert_bool(spot.intersects(Deck.SPOTS[other])).is_false()
+		if id != "launch":
+			assert_float(bay.get_area()).is_greater(spot.get_area() * 2.0)
+	assert_bool(bay.encloses(Deck.AGAIN)).is_true()
