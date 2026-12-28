@@ -269,17 +269,15 @@ func _hint() -> String:
 
 ## MINOR: which hulk, which way it leans, and the odds.
 func _minor_body() -> void:
-	ScreenParts.label(
-		_body,
-		"Trade one small hulk for another. The clock does not restart.",
-		UiStyle.WAX,
-		true,
-	)
-	ScreenParts.label(_body, "1. WHICH HULK GOES")
-	var row: HBoxContainer = ScreenParts.row(_body)
+	var head: HBoxContainer = ScreenParts.row(_body)
+	ScreenParts.label(head, "1. WHICH HULK GOES")
+	ScreenParts.label(head, "Its clock does not restart.", UiStyle.WAX)
+	var rows := VBoxContainer.new()
+	rows.add_theme_constant_override("separation", 2)
+	_body.add_child(rows)
 	var hulks: Array[HulkDef] = small_hulks()
 	for k: int in hulks.size():
-		_hulk_button(row, hulks[k], k)
+		_hulk_button(rows, hulks[k], k)
 	ScreenParts.label(_body, "2. WHAT YOU WANT INSTEAD")
 	var leans: HBoxContainer = ScreenParts.row(_body)
 	for word: String in LEANS:
@@ -295,14 +293,13 @@ func _minor_body() -> void:
 	_odds("WHAT MAY COME", state.odds())
 
 
-func _hulk_button(row: HBoxContainer, hulk: HulkDef, index: int) -> void:
+## One hulk to a line, so the longest names and three biomes fit.
+func _hulk_button(rows: VBoxContainer, hulk: HulkDef, index: int) -> void:
 	var biomes: PackedStringArray = HulkReadout.biome_names(hulk, screen.content)
-	var words: String = "%s, %s\n%s" % [hulk.name, hulk.difficulty.name, ", ".join(biomes)]
-	var button: Button = ScreenParts.button(row, words, pick_hulk.bind(index), &"StoneTab")
+	var words: String = "%s, %s: %s" % [hulk.name, hulk.difficulty.name, ", ".join(biomes)]
+	var button: Button = ScreenParts.button(rows, words, pick_hulk.bind(index), &"StoneTab")
 	button.toggle_mode = true
-	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	button.custom_minimum_size = Vector2(0, 62)
-	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.set_pressed_no_signal(state.hulk == index)
 
 

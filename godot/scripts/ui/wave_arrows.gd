@@ -10,6 +10,9 @@ const CENTRE := Vector2(480, 270)
 const BLINKS := 4.0
 const GAP := 26.0
 
+## A shout to stay clear of (screen), so neither hides the other.
+var keep_clear := Rect2()
+
 var _places := PackedVector2Array()
 var _left: float = 0.0
 
@@ -43,6 +46,14 @@ static func spot(offset: Vector2) -> Vector2:
 	return (FRAME.get_center() + offset * minf(across, down)).round()
 
 
+## The same spot, but under `area` if the chevrons would land on it.
+static func spot_clear_of(offset: Vector2, area: Rect2) -> Vector2:
+	var at: Vector2 = spot(offset)
+	if area.has_area() and area.grow_individual(GAP + 11.0, 9.0, GAP + 11.0, 9.0).has_point(at):
+		at.y = area.end.y + 14.0
+	return at
+
+
 func _draw() -> void:
 	if fmod(_left * BLINKS, 1.0) < 0.35:
 		return
@@ -53,7 +64,7 @@ func _draw() -> void:
 			continue
 		var inward: Vector2 = -_main_axis(offset)
 		for k: int in [-1, 0, 1]:
-			_chevron(spot(offset) + inward.orthogonal() * GAP * k, inward)
+			_chevron(spot_clear_of(offset, keep_clear) + inward.orthogonal() * GAP * k, inward)
 
 
 ## The edge of the screen it comes over: chevrons line up along that edge.

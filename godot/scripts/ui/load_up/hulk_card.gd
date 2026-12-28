@@ -59,8 +59,15 @@ func show_hulk(shown: HulkDef, where: String, why: String, colour: Color) -> voi
 	_why.position = Vector2(left, 54)
 	_why.size = Vector2(SIZE.x - left - 6.0, 20)
 	_where.text = where
-	_why.text = why
+	_why.text = _fitting(why)
 	_why.add_theme_color_override("font_color", colour)
+
+
+## A quest item's name matters more than the "here" after it.
+func _fitting(why: String) -> String:
+	var font: Font = _why.get_theme_font(&"font")
+	var wide: float = font.get_string_size(why, 0, -1, _why.get_theme_font_size(&"font_size")).x
+	return why if wide <= _why.size.x else why.trim_suffix(" here")
 
 
 func set_where(where: String) -> void:

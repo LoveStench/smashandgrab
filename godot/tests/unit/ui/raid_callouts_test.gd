@@ -48,6 +48,16 @@ func test_raid_callouts_second_ticket_waits_its_turn() -> void:
 	assert_str(callouts.words()).is_equal("TWO")
 
 
+func test_raid_callouts_burst_area_only_while_it_shows() -> void:
+	var callouts: RaidCallouts = _callouts()
+	assert_bool(callouts.burst_area().has_area()).is_false()
+	callouts.shout("RANK A", "")
+	callouts._process(0.01)
+	assert_vector(callouts.burst_area().position).is_equal(RaidCallouts.BURST.position)
+	callouts._process(UiStyle.CALLOUT)
+	assert_bool(callouts.burst_area().has_area()).is_false()
+
+
 func test_raid_callouts_clear_drops_everything() -> void:
 	var callouts: RaidCallouts = _callouts()
 	callouts.shout("RANK B", "")

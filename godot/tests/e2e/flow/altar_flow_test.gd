@@ -236,3 +236,22 @@ func test_raid_parts_come_home_and_count_for_umbra() -> void:
 	assert_int(Session.profile.stash.count_of("meat_tongue")).is_equal(2)
 	assert_int(Session.profile.quest_progress["umbra_bring_pieces"]).is_equal(2)
 	assert_int(Session.profile.part_misses).is_equal(1)
+
+
+## Three hulks with long names and three biomes used to push the odds under the
+## parts below them.
+func test_altar_every_mode_stays_above_the_parts() -> void:
+	for level: int in [0, 4]:
+		var screen: MothershipScreen = await _start({ "rust_finger": 9 }, 5, level)
+		screen.open_altar()
+		await _ticks(2)
+		var altar: AltarScreen = screen.altar()
+		for hulk: HulkDef in altar.small_hulks():
+			hulk.name = "The Drowned Cathedral"
+			hulk.biomes = PackedStringArray(["industrial", "science", "flesh"])
+		for mode: AltarState.Mode in [AltarState.Mode.MINOR, AltarState.Mode.MAJOR]:
+			altar.show_mode(mode)
+			await _ticks(2)
+			var body: Control = altar.get_node("Body")
+			var parts: Control = altar.get_node("PartsHead")
+			assert_float(body.get_global_rect().end.y).is_less_equal(parts.global_position.y)

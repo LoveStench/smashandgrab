@@ -1,6 +1,6 @@
 # This is what you need to do next
 
-**The menu rebuild is built (Draft 67, 2026-12-28), on `claude/busy-pascal-tcl8qt`, and waits for your playtest.** Rollback point: commit `f1f2f1c`. Your save still works. The tests are written but not run. Play from the editor.
+**The menu rebuild is built (Draft 67, 2026-12-28), on `claude/busy-pascal-tcl8qt`, and waits for your playtest.** Rollback point: commit `f1f2f1c`. Your save still works. Play from the editor.
 
 1. **HOME AGAIN.** From the pod screen to the next raid is two presses if you want it. Do you use the rows, or skip them?
 2. **LOAD UP.** Hulk, kit and stash on one screen. Is anything hard to find, or too small?
@@ -9,9 +9,11 @@
 5. **After a death.** Is it quick to be back in a raid with something decent?
 6. **SETTINGS** (title, or Esc in a raid). Is anything missing?
 
+**Tests for both builds (2026-12-28):** unit (2,121), e2e (385, headless), screenshots (42, every image looked at) and perf (17) pass on the Linux build machine. It has no graphics card, so the perf probes ran at a fixed 60 fps: they prove the game's own CPU cost, not the drawing. Run them once on a real PC.
+
 The five menu fixes of Draft 64 are part of it: parts join stacks, the last kit, the remembered cart, selling from the stash, and what a part is for.
 
-**Horde step 1, waves, is built (Draft 66, 2026-12-28), on `claude/busy-pascal-tcl8qt`, and waits for your playtest.** Rollback point: commit `17a9de4`. The tests are written but not run. No new game needed.
+**Horde step 1, waves, is built (Draft 66, 2026-12-28), on `claude/busy-pascal-tcl8qt`, and waits for your playtest.** Rollback point: commit `17a9de4`. No new game needed.
 
 1. **Reach rank B.** Do the arrows and the growl tell you where to look in time?
 2. **The five shapes.** Can you tell them apart in rooms and corridors? Which one is dull?

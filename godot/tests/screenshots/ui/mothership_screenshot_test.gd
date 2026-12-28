@@ -116,8 +116,9 @@ func _extras() -> Dictionary:
 	var states: Dictionary = _kit_extras()
 	states.merge(_crew_extras())
 	states.merge(_cannon_extras())
-	var as_is: Callable = func(_s: MothershipScreen) -> void:
-		pass
+	# At a few frames a second the receipt would still be printing.
+	var as_is: Callable = func(s: MothershipScreen) -> void:
+		s.home_again().receipt()._process(5.0)
 	states["home_again"] = [_profile(30, true), as_is, _report(true)]
 	states["home_dead"] = [_all_profile(), as_is, _report(false)]
 	states["home_nothing"] = [_new_profile(), as_is, _report(true)]

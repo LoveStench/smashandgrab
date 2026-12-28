@@ -6,6 +6,9 @@ extends Control
 ## here. This is the only place that sells. Parts of what you track have a
 ## yellow corner. Rules: PodSort, PartNeeds, ShopRules.
 
+## The right edge of the stash, which the button keeps to as its sum grows.
+const RIGHT := 948.0
+
 var desk: LoadUp
 var sort: PodSort
 
@@ -75,6 +78,8 @@ func refresh() -> void:
 	var worth: int = desk.screen.deeds.spares_worth()
 	_spares.visible = worth > 0
 	_spares.text = "SELL SPARES +%s" % MothershipScreen.group(worth)
+	_spares.size.x = _spares.get_minimum_size().x
+	_spares.position.x = RIGHT - _spares.size.x
 
 
 func picked() -> Array[PodSlot]:

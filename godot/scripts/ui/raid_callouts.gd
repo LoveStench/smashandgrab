@@ -67,6 +67,11 @@ func words() -> String:
 	return _ticket.title if _ticket.visible else ""
 
 
+## Where a burst covers the screen now, or an empty Rect2.
+func burst_area() -> Rect2:
+	return BURST if _burst.visible else Rect2()
+
+
 func _process(delta: float) -> void:
 	global_transform = get_canvas_transform().affine_inverse()
 	_left -= delta

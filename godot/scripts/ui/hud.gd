@@ -401,6 +401,8 @@ func _process(delta: float) -> void:
 	_blink_oxygen()
 	_show_hurt(delta)
 	_show_swap(delta)
+	if _callouts != null:
+		_wave_arrows.keep_clear = _callouts.burst_area()
 	if _message_time > 0.0:
 		_message_time -= delta
 		if _message_time <= 0.0:

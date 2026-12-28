@@ -38,7 +38,9 @@ func test_swarm_gait_close_body_crouches_then_leaps_at_the_player() -> void:
 		gait.begin(1.0 / 60.0, Vector2(60, 0))
 		gait.steer(0, Vector2.RIGHT, Vector2.ZERO, true)
 		paces.append(gait.pace[0])
-	assert_array(paces).contains([SwarmGait.CROUCH_SPEED, SwarmGait.LEAP_SPEED])
+	assert_float(paces.min()).is_equal_approx(SwarmGait.CROUCH_SPEED, 0.001)
+	assert_float(paces.max()).is_equal_approx(SwarmGait.LEAP_SPEED, 0.001)
+	assert_int(paces.find(paces.min())).is_less(paces.find(paces.max()))
 
 
 func test_swarm_gait_rushing_body_runs_on_past_the_player() -> void:

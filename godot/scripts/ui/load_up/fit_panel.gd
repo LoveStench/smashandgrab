@@ -6,7 +6,9 @@ extends Control
 ## Dropping something here takes it off.
 
 const ROW_WIDTH := 276.0
-const ROW_TEXT := 206.0
+## The words start here, clear of the 32 px picture.
+const ROW_LEFT := 56.0
+const ROW_TEXT := 214.0
 const ROW_LEAST := 52.0
 ## The most the paper shows before it rolls.
 const PAPER_ROLL := 342.0
@@ -191,7 +193,7 @@ func _add_row(
 	_list.add_child(row)
 	var pair: String = " x2" if thing.off_hand != null else ""
 	var title: Label = ScreenParts.styled(row, (item.name + pair).to_upper(), &"TitleS")
-	title.position = Vector2(66, 4)
+	title.position = Vector2(ROW_LEFT, 4)
 	title.size.x = ROW_TEXT
 	title.clip_text = true
 	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -200,7 +202,7 @@ func _add_row(
 	words.scroll_active = false
 	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	words.position = Vector2(66, 24)
+	words.position = Vector2(ROW_LEFT, 24)
 	words.size = Vector2(ROW_TEXT, 200)
 	words.add_theme_color_override("default_color", UiStyle.MUTE)
 	row.add_child(words)
@@ -211,7 +213,7 @@ func _add_row(
 	words.size.y = row.custom_minimum_size.y - 26.0
 	var zoom: float = 1.0 if item.kind == "weapon" else 2.0
 	row.show_thing(GunLooks.picture(item), zoom, Rarity.color(item.tier), is_on)
-	row.place_picture(Vector2(34.0 - ROW_WIDTH * 0.5, 0))
+	row.place_picture(Vector2(30.0 - ROW_WIDTH * 0.5, 0))
 	_rows.append(row)
 	return row
 

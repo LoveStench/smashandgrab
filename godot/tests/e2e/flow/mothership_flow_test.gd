@@ -299,13 +299,15 @@ func test_mothership_cannon_reticle_on_a_hulk_shows_its_readout() -> void:
 func test_mothership_cannon_real_mouse_motion_moves_the_aim() -> void:
 	var screen: MothershipScreen = await _start()
 	var cannon: CannonScreen = await _enter(screen)
+	# It opens facing the hulk picked on LOAD UP, not at zero.
+	var from: Vector2 = cannon.aim.aim
 	var motion := InputEventMouseMotion.new()
 	motion.relative = Vector2(40, -10)
 	motion.position = Vector2(480, 270)
 	Input.parse_input_event(motion)
 	await _frames(2)
 	var expected: Vector2 = Vector2(40, -10) * screen.cannon_def.sensitivity * cannon._window_to_game()
-	assert_vector(cannon.aim.aim).is_equal_approx(expected, Vector2(0.01, 0.01))
+	assert_vector(cannon.aim.aim - from).is_equal_approx(expected, Vector2(0.01, 0.01))
 
 
 func test_mothership_cannon_real_mouse_button_charges() -> void:
@@ -732,7 +734,7 @@ func test_mothership_loadout_rebuilds_the_last_kit() -> void:
 func test_mothership_sale_lets_claims_in() -> void:
 	var ids: Array[String] = ["smg"]
 	while ids.size() < 60:
-		ids.append("scrap_plating")
+		ids.append("smg")
 	var profile: Profile = _profile(0, false, ids)
 	profile.claims.append(PodSlot.make(profile.take_uid(), "rifle", 1))
 	var screen: MothershipScreen = await _start(profile)
