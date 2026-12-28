@@ -122,3 +122,18 @@ func test_quartermaster_refill_does_nothing_when_locked_or_with_no_kit() -> void
 	cart.locked = true
 	cart.refill(kit)
 	assert_int(cart.cost()).is_equal(0)
+
+
+## Draft 67: what REBUILD AND GO would not find, before it is pressed.
+func test_last_kit_missing_counts_pairs_and_mods() -> void:
+	var kit: LastKit = LastKit.from_dict(
+		{ "guns": [{ "id": "smg", "pair": true, "mods": ["scorcher"] }], "gear": ["boots_rare"] },
+		_catalog,
+	)
+	assert_array(Array(kit.missing(_profile))).is_equal(["smg", "boots_rare"])
+	assert_bool(kit.has_gun(_profile)).is_true()
+
+
+func test_last_kit_with_its_gun_gone_has_none() -> void:
+	var kit: LastKit = LastKit.from_dict({ "guns": [{ "id": "rifle" }] }, _catalog)
+	assert_bool(kit.has_gun(_profile)).is_false()

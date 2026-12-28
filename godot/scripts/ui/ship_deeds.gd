@@ -185,7 +185,7 @@ func sell_picked(sort: PodSort) -> bool:
 	var paid: int = ShopRules.sell(screen.profile, sort)
 	if paid < 0:
 		return _refused("No room for the mods on those guns. Free some stash first.")
-	return _sold("Sold for %s bits." % MothershipScreen.group(paid))
+	return _sold("Sold for %s bits." % MothershipScreen.group(paid) if paid > 0 else "Thrown out.")
 
 
 ## Every part nothing needs.

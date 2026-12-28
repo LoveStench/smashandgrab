@@ -12,6 +12,9 @@ signal put_on
 signal sell
 signal act
 
+## `sells` for something worth nothing that can still go.
+const TOSS := -1
+
 var _paper: bool = false
 var _edge: Color = UiStyle.BRAND
 var _title: Label
@@ -65,7 +68,8 @@ func text() -> String:
 	return "\n".join(shown)
 
 
-## An item on paper. `sells` is what SELL would pay, 0 for no button.
+## An item on paper. `sells` is what SELL would pay, 0 for no button, TOSS to
+## throw it out for nothing.
 func show_item(
 	title: String,
 	chip: String,
@@ -115,8 +119,8 @@ func _start(on_paper: bool, edge: Color) -> void:
 ## Places the lines and buttons, and gives the words the room that is left.
 func _say(lines: PackedStringArray, can_wear: bool, sells: int, does: String) -> void:
 	_put_on.visible = can_wear
-	_sell.visible = sells > 0
-	_sell.text = "SELL +%s" % MothershipScreen.group(sells)
+	_sell.visible = sells != 0
+	_sell.text = "THROW OUT" if sells < 0 else "SELL +%s" % MothershipScreen.group(sells)
 	_act.visible = not does.is_empty()
 	_act.text = does
 	var right: float = size.x - 10.0

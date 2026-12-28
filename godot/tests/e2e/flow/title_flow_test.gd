@@ -251,7 +251,7 @@ func test_title_licences_button_asks_for_licences() -> void:
 		func() -> void:
 			asked.append(true),
 	)
-	title.press(TitleScreen.FOOTER, 0)
+	title.press(TitleScreen.FOOTER, 1)
 	assert_array(asked).is_equal([true])
 
 
@@ -268,6 +268,8 @@ func test_flow_full_loop_persists_through_the_title() -> void:
 	await _press("interact")
 	_main.pod_screen().try_launch()
 	await _ticks(2)
+	# HOME AGAIN, then LOAD UP, then the title.
+	await _press("pause")
 	await _press("pause")
 	await _press("ui_accept")
 	assert_str(Session.profile.guns[0].item_id).is_equal("smg")
@@ -295,7 +297,7 @@ func test_flow_close_mid_run_reopens_as_lost() -> void:
 
 func test_title_licences_screen_opens_and_esc_returns() -> void:
 	var title: TitleScreen = await _open()
-	title.press(TitleScreen.FOOTER, 0)
+	title.press(TitleScreen.FOOTER, 1)
 	await _ticks(2)
 	var licences: LicencesScreen = _main.licences_screen()
 	assert_object(licences).is_not_null()
@@ -310,3 +312,17 @@ func test_title_licences_screen_opens_and_esc_returns() -> void:
 	assert_object(_main.licences_screen()).is_null()
 	assert_bool(title.visible).is_true()
 	assert_int(_main.flow.state).is_equal(GameFlow.State.TITLE)
+
+
+## Draft 67: SETTINGS opens over the title and Esc comes back to it.
+func test_title_settings_screen_opens_and_esc_returns() -> void:
+	var title: TitleScreen = await _open()
+	title.press(TitleScreen.FOOTER, 0)
+	await _ticks(2)
+	assert_object(_main.settings_screen()).is_not_null()
+	assert_bool(title.visible).is_false()
+	await _press("ui_cancel")
+	assert_object(_main.settings_screen()).is_null()
+	assert_bool(title.visible).is_true()
+	assert_int(_main.flow.state).is_equal(GameFlow.State.TITLE)
+	assert_array(_cues).contains([&"ui_select"])

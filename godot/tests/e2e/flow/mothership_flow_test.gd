@@ -1,11 +1,10 @@
 extends GdUnitTestSuite
-## The mothership through Main (Stage 5 steps 5-6, Draft 32): the four tabs
-## and their keys, the LOADOUT tab (kit switch, quartermaster, gun chooser),
-## the STASH tab, selling in a SHOP (story items, claims), the COMMS tab (hand-in) and
-## the LAUNCH tab (Stage 7a: ENTER SHIP into the cannon, REROLL, the
-## clocks; the cannon's hold to fire and Esc). Also the game flow it sits in: a
-## death goes home to the mothership, an extraction through the pod screen.
-## Generated levels; saves go to a scratch folder.
+## The mothership through Main (Stage 5 steps 5-6, Drafts 32 and 67): its two
+## places and their keys, LOAD UP (where to, the kit, supplies, the stash and
+## selling), CREW (hand-in, claims) and the cannon (hold to fire and Esc). Also
+## the game flow it sits in: a death or an extraction ends on HOME AGAIN, whose
+## own tests are in home_again_flow_test. Generated levels; saves go to a
+## scratch folder.
 
 const MAIN := preload("res://scenes/main/main.tscn")
 const LEVEL := preload("res://scenes/raid/raid_level.tscn")
@@ -106,12 +105,12 @@ func _extract() -> void:
 # --- the frame and the flow ---
 
 
-func test_flow_game_opens_at_the_mothership_on_loadout() -> void:
+func test_flow_game_opens_at_the_mothership_on_load_up() -> void:
 	var screen: MothershipScreen = await _start()
 	assert_int(_main.flow.state).is_equal(GameFlow.State.MOTHERSHIP)
 	assert_object(screen).is_not_null()
-	assert_int(screen.tab).is_equal(MothershipScreen.Tab.LOADOUT)
-	assert_bool(screen.loadout_tab().visible).is_true()
+	assert_int(screen.place).is_equal(MothershipScreen.Place.LOAD_UP)
+	assert_bool(screen.load_up().visible).is_true()
 	assert_object(_main.raid()).is_null()
 
 
@@ -120,33 +119,43 @@ func test_flow_mothership_fills_the_screen() -> void:
 	assert_vector(screen.size).is_equal(screen.get_viewport_rect().size)
 
 
-func test_mothership_tabs_switch_with_number_keys() -> void:
+func test_mothership_places_switch_with_number_keys() -> void:
 	var screen: MothershipScreen = await _start()
-	var expected: Array[MothershipScreen.Tab] = [
-		MothershipScreen.Tab.STASH,
-		MothershipScreen.Tab.COMMS,
-		MothershipScreen.Tab.LAUNCH,
-		MothershipScreen.Tab.LOADOUT,
+	var expected: Array[MothershipScreen.Place] = [
+		MothershipScreen.Place.CREW,
+		MothershipScreen.Place.LOAD_UP,
 	]
-	var keys: Array[String] = [
-		"mothership_tab_2",
-		"mothership_tab_3",
-		"mothership_tab_4",
-		"mothership_tab_1",
-	]
-	for k: int in keys.size():
-		await _press(keys[k])
-		assert_int(screen.tab).is_equal(expected[k])
-		assert_bool(screen.tab_button(expected[k]).button_pressed).is_true()
+	for k: int in expected.size():
+		await _press(["mothership_tab_2", "mothership_tab_1"][k])
+		assert_int(screen.place).is_equal(expected[k])
+		assert_bool(screen.place_button(expected[k]).button_pressed).is_true()
 	assert_array(_cues).contains([&"ui_select"])
 
 
-func test_mothership_tab_click_switches() -> void:
+func test_mothership_place_click_switches() -> void:
 	var screen: MothershipScreen = await _start()
-	screen.tab_button(MothershipScreen.Tab.COMMS).pressed.emit()
+	screen.place_button(MothershipScreen.Place.CREW).pressed.emit()
 	await _ticks(1)
-	assert_bool(screen.comms_tab().visible).is_true()
-	assert_bool(screen.loadout_tab().visible).is_false()
+	assert_bool(screen.crew().visible).is_true()
+	assert_bool(screen.load_up().visible).is_false()
+
+
+## Draft 67: an arrow brings up the frame, Esc puts it away, and only then does
+## Esc leave.
+func test_mothership_arrow_keys_bring_a_frame_and_esc_puts_it_away() -> void:
+	var screen: MothershipScreen = await _start()
+	await _press("ui_down")
+	assert_bool(screen.focus().is_on()).is_true()
+	await _press("ui_cancel")
+	assert_bool(screen.focus().is_on()).is_false()
+	assert_int(_main.flow.state).is_equal(GameFlow.State.MOTHERSHIP)
+
+
+func test_mothership_esc_on_crew_goes_back_to_load_up() -> void:
+	var screen: MothershipScreen = await _start()
+	await _press("mothership_tab_2")
+	await _press("ui_cancel")
+	assert_int(screen.place).is_equal(MothershipScreen.Place.LOAD_UP)
 
 
 func test_mothership_esc_goes_to_the_title() -> void:
@@ -169,31 +178,73 @@ func _offer() -> Array[HulkDef]:
 
 
 ## ENTER SHIP (Enter) on the LAUNCH tab, quick cannon numbers.
+## LAUNCH (Enter) on LOAD UP, quick cannon numbers.
 func _enter(screen: MothershipScreen) -> CannonScreen:
 	TestCannon.quick(screen)
-	await _press("mothership_tab_4")
 	await _press("ui_accept")
 	return screen.cannon()
 
 
-func test_mothership_launch_bay_shows_enter_ritual_and_the_clocks() -> void:
+## What the strip along the bottom says, in small letters.
+func _strip(screen: MothershipScreen) -> String:
+	return screen.load_up().strip.text().to_lower()
+
+
+## Clicks row `index` of what fits the box picked.
+func _choose(screen: MothershipScreen, index: int) -> void:
+	screen.load_up().fits.rows()[index].pressed.emit()
+
+
+## Clicks slot `index` of the stash.
+func _click_stash(screen: MothershipScreen, index: int) -> void:
+	screen.load_up().stash.grid().slot_clicked.emit(Session.profile.stash.slots[index].uid, false)
+
+
+func _sell_picked(screen: MothershipScreen) -> void:
+	screen.load_up().strip.sell_button().pressed.emit()
+
+
+func test_load_up_lists_four_hulks_with_the_clocks_and_the_ritual() -> void:
 	var screen: MothershipScreen = await _start(_ritual_profile(2))
-	await _press("mothership_tab_4")
-	var tab: LaunchTab = screen.launch_tab()
-	assert_str(tab.enter_button().text).contains("ENTER SHIP")
-	assert_str(tab.ritual_button().text).is_equal("RITUAL · LEVEL 2")
-	assert_bool(tab.ritual_button().disabled).is_false()
-	assert_str(tab.clock_texts()[0]).starts_with("New hulks in ")
-	assert_str(tab.clock_texts()[1]).starts_with("Event hulk leaves in ")
+	var hulks: HulkList = screen.load_up().hulks
+	assert_int(hulks.cards().size()).is_equal(4)
+	assert_bool(hulks.ritual_button().visible).is_true()
+	assert_str(hulks.clock_text()).starts_with("new in ")
+	assert_str(hulks.cards()[3].text_shown()).contains("leaves in ")
+	assert_str(screen.load_up().launch_button().note).contains(screen.hulk().name)
+
+
+## Draft 67: the hulk is picked here and the cannon opens facing it.
+func test_load_up_picked_hulk_is_where_the_cannon_faces() -> void:
+	var screen: MothershipScreen = await _start()
+	screen.load_up().hulks.cards()[2].pressed.emit()
+	var picked: HulkDef = screen.hulks()[2]
+	assert_object(screen.hulk()).is_same(picked)
+	assert_str(screen.load_up().launch_button().note).contains(picked.name)
+	var cannon: CannonScreen = await _enter(screen)
+	await _frames(2)
+	assert_str(cannon.hulks[cannon.hovered()].name).is_equal(picked.name)
+
+
+## The offer changes while you look: the list changes too, and says so.
+func test_load_up_hulks_change_while_you_look() -> void:
+	Session.clock_override = 1_000_000
+	var screen: MothershipScreen = await _start()
+	var was: int = screen.hulks()[0].level_seed
+	Session.clock_override += Session.offer_def().small_window_seconds
+	await _frames(3)
+	assert_int(screen.hulks()[0].level_seed).is_not_equal(was)
+	assert_str(_strip(screen)).contains("new hulks are in")
+	assert_array(_cues).contains([&"shop_restock"])
 
 
 ## Draft 59: the paid reroll is gone; the altar is shut until Mother Umbra's
 ## first quest.
-func test_mothership_launch_ritual_is_greyed_until_umbra_opens_it() -> void:
+## Draft 59: the paid reroll is gone; the altar is shut until Mother Umbra's
+## first quest.
+func test_load_up_has_no_ritual_until_umbra_opens_it() -> void:
 	var screen: MothershipScreen = await _start(_profile(250, false))
-	await _press("mothership_tab_4")
-	assert_bool(screen.launch_tab().ritual_button().disabled).is_true()
-	assert_str(screen.launch_tab().ritual_button().text).contains("Mother Umbra")
+	assert_bool(screen.load_up().hulks.ritual_button().visible).is_false()
 	screen.open_altar()
 	assert_object(screen.altar()).is_null()
 	assert_array(_cues).contains([&"kit_deny"])
@@ -205,7 +256,7 @@ func test_mothership_launch_enter_opens_the_cannon_with_the_offer() -> void:
 	assert_object(cannon).is_not_null()
 	assert_int(cannon.hulks.size()).is_equal(4)
 	assert_bool(cannon.hulks[0].is_event).is_true()
-	assert_bool(screen.get_node("Panes").visible).is_false()
+	assert_bool(screen.load_up().visible).is_false()
 	assert_int(_main.flow.state).is_equal(GameFlow.State.MOTHERSHIP)
 	assert_array(_cues).contains([&"cannon_enter"])
 
@@ -219,15 +270,15 @@ func test_mothership_launch_enter_refused_when_the_cart_is_over_the_pool() -> vo
 	assert_array(_cues).contains([&"kit_deny"])
 
 
-func test_mothership_cannon_esc_goes_back_to_the_launch_tab() -> void:
+func test_mothership_cannon_esc_goes_back_to_load_up() -> void:
 	var screen: MothershipScreen = await _start()
 	await _enter(screen)
 	await _press("ui_cancel")
 	await _ticks(1)
 	assert_object(screen.cannon()).is_null()
-	assert_bool(screen.get_node("Panes").visible).is_true()
+	assert_bool(screen.load_up().visible).is_true()
 	assert_int(_main.flow.state).is_equal(GameFlow.State.MOTHERSHIP)
-	assert_int(screen.tab).is_equal(MothershipScreen.Tab.LAUNCH)
+	assert_int(screen.place).is_equal(MothershipScreen.Place.LOAD_UP)
 	assert_array(_cues).contains([&"cannon_exit"])
 
 
@@ -305,11 +356,12 @@ func test_mothership_cannon_hold_fires_and_launches_a_new_part_of_that_hulk() ->
 	assert_int(_disk().launches).is_equal(1)
 
 
-func test_mothership_launch_button_on_loadout_opens_the_launch_tab() -> void:
+func test_load_up_launch_button_opens_the_cannon() -> void:
 	var screen: MothershipScreen = await _start()
-	(screen.loadout_tab().get_node("Launch") as Button).pressed.emit()
+	TestCannon.quick(screen)
+	screen.load_up().launch_button().pressed.emit()
 	await _ticks(1)
-	assert_int(screen.tab).is_equal(MothershipScreen.Tab.LAUNCH)
+	assert_object(screen.cannon()).is_not_null()
 	assert_int(_main.flow.state).is_equal(GameFlow.State.MOTHERSHIP)
 
 
@@ -344,13 +396,13 @@ func test_flow_f8_switches_the_raid_to_the_test_level() -> void:
 	assert_bool(_main.raid().generated).is_false()
 	assert_int(_main.flow.state).is_equal(GameFlow.State.RAID)
 
-# --- LOADOUT ---
+# --- LOAD UP: the kit ---
 
 
 func test_mothership_loadout_opens_on_your_gear_with_a_gun() -> void:
 	var screen: MothershipScreen = await _start(_profile(100, true))
 	assert_bool(screen.loadout.freebie).is_false()
-	assert_str(LaunchTab.summary(screen.loadout, screen)).contains("RIFLE")
+	assert_str(screen.load_up().kit.guns[0].title()).contains("RIFLE")
 
 
 func test_mothership_loadout_opens_on_the_freebie_without_a_gun() -> void:
@@ -361,32 +413,38 @@ func test_mothership_loadout_opens_on_the_freebie_without_a_gun() -> void:
 
 func test_mothership_loadout_freebie_toggle_locks_the_quartermaster() -> void:
 	var screen: MothershipScreen = await _start(_profile(500, true))
-	var tab: LoadoutTab = screen.loadout_tab()
-	tab.buy(Quartermaster.Supply.STIM)
-	tab.set_freebie(true)
+	var desk: LoadUp = screen.load_up()
+	desk.supplies.buy(Quartermaster.Supply.STIM)
+	desk.kit.set_freebie(true)
 	assert_bool(screen.loadout.cart.locked).is_true()
 	assert_int(screen.loadout.cart.cost()).is_equal(0)
-	tab.buy(Quartermaster.Supply.STIM)
-	assert_int(screen.loadout.cart.cost()).is_equal(0)
-	assert_str(tab.message_text()).contains("locked")
+	assert_str(desk.supplies.total_text()).is_equal("FREE")
+	assert_bool((desk.supplies.get_node("Plus0") as Button).visible).is_false()
+	desk.kit.pick(LoadoutPlace.gun(0))
+	assert_object(desk.kit.selected).is_null()
+	assert_str(_strip(screen)).contains("nothing extra")
 	assert_array(_cues).contains([&"kit_deny"])
 
 
-func test_mothership_loadout_your_gear_without_a_gun_is_refused() -> void:
+## Draft 67: you may look at your own gear with no gun; LAUNCH says why not.
+func test_mothership_loadout_your_gear_without_a_gun_blocks_launch() -> void:
 	var screen: MothershipScreen = await _start(_profile(500, false))
-	screen.loadout_tab().set_freebie(false)
-	assert_bool(screen.loadout.freebie).is_true()
+	var desk: LoadUp = screen.load_up()
+	desk.kit.set_freebie(false)
+	assert_bool(desk.launch_button().disabled).is_true()
+	assert_str(desk.launch_button().reason).is_equal(LoadUp.NO_GUN)
+	desk.launch()
+	assert_object(screen.cannon()).is_null()
 	assert_array(_cues).contains([&"kit_deny"])
 
 
 func test_mothership_loadout_buy_and_sell_move_the_total() -> void:
 	var screen: MothershipScreen = await _start(_profile(500, true))
-	var tab: LoadoutTab = screen.loadout_tab()
 	var def: MothershipDef = screen.mothership_def
-	tab.buy(Quartermaster.Supply.STIM)
-	tab.buy(Quartermaster.Supply.GRENADE)
+	screen.load_up().supplies.buy(Quartermaster.Supply.STIM)
+	screen.load_up().supplies.buy(Quartermaster.Supply.GRENADE)
 	assert_int(screen.loadout.cart.cost()).is_equal(def.stim_price + def.grenade_price)
-	tab.sell(Quartermaster.Supply.STIM)
+	screen.load_up().supplies.sell(Quartermaster.Supply.STIM)
 	assert_int(screen.loadout.cart.cost()).is_equal(def.grenade_price)
 	assert_array(_cues).contains([&"vend_buy"])
 	assert_int(Session.profile.bit_pool.bits).is_equal(500)
@@ -394,17 +452,16 @@ func test_mothership_loadout_buy_and_sell_move_the_total() -> void:
 
 func test_mothership_loadout_cart_cannot_pass_the_pool() -> void:
 	var screen: MothershipScreen = await _start(_profile(50, true))
-	var tab: LoadoutTab = screen.loadout_tab()
-	tab.buy(Quartermaster.Supply.STIM)
-	tab.buy(Quartermaster.Supply.STIM)
+	screen.load_up().supplies.buy(Quartermaster.Supply.STIM)
+	screen.load_up().supplies.buy(Quartermaster.Supply.STIM)
 	assert_int(screen.loadout.cart.stims).is_equal(1)
-	assert_str(tab.message_text()).contains("Not enough bits")
+	assert_str(_strip(screen)).contains("not enough bits")
 	assert_array(_cues).contains([&"kit_deny"])
 
 
 func test_mothership_loadout_launch_pays_and_takes_the_supplies() -> void:
 	var screen: MothershipScreen = await _start(_profile(200, true), true)
-	screen.loadout_tab().buy(Quartermaster.Supply.STIM)
+	screen.load_up().supplies.buy(Quartermaster.Supply.STIM)
 	var price: int = screen.mothership_def.stim_price
 	await TestCannon.fire(_runner, screen)
 	assert_int(_main.flow.state).is_equal(GameFlow.State.RAID)
@@ -416,7 +473,7 @@ func test_mothership_loadout_launch_pays_and_takes_the_supplies() -> void:
 
 func test_mothership_loadout_cart_resets_after_a_run() -> void:
 	var screen: MothershipScreen = await _start(_profile(500, true))
-	screen.loadout_tab().buy(Quartermaster.Supply.GRENADE)
+	screen.load_up().supplies.buy(Quartermaster.Supply.GRENADE)
 	await TestCannon.fire(_runner, screen)
 	_main.raid().player.take_hit(100000.0)
 	await _ticks(5)
@@ -430,22 +487,24 @@ func test_mothership_loadout_list_shows_the_gun_on_then_the_stash_guns() -> void
 	var screen: MothershipScreen = await _start(
 		_profile(0, true, ["shotgun", "scrap_plating", "smg"])
 	)
-	var tab: LoadoutTab = screen.loadout_tab()
-	tab.guns[0].gun_cell().pressed.emit()
+	screen.load_up().kit.guns[0].gun_cell().pressed.emit()
 	await _ticks(1)
 	assert_array(
-		tab.fits.rows().map(
+		screen
+		.load_up()
+		.fits
+		.rows()
+		.map(
 			func(row: LoadoutCell) -> String:
 				return row.choice.item_id,
 		)
 	).contains_exactly(["rifle", "shotgun", "smg"])
 
 
-func test_mothership_loadout_list_keys_swap_and_autosave() -> void:
+func test_mothership_loadout_list_swaps_and_autosaves() -> void:
 	var screen: MothershipScreen = await _start(_profile(0, true, ["shotgun"]))
-	screen.loadout_tab().pick(LoadoutPlace.gun(0))
-	await _press("ui_down")
-	await _press("ui_accept")
+	screen.load_up().kit.pick(LoadoutPlace.gun(0))
+	_choose(screen, 1)
 	assert_str(Session.profile.guns[0].item_id).is_equal("shotgun")
 	assert_int(Session.profile.stash.count_of("rifle")).is_equal(1)
 	assert_array(_cues).contains([&"equip"])
@@ -454,43 +513,32 @@ func test_mothership_loadout_list_keys_swap_and_autosave() -> void:
 	assert_int(disk.stash.count_of("rifle")).is_equal(1)
 
 
-func _yellow(row: LoadoutCell) -> bool:
-	return (row.get_theme_stylebox("normal") as StyleBoxFlat).border_color == UiStyle.BRAND
+## How many rows say they are what you have on.
+func _on_now(screen: MothershipScreen) -> int:
+	return screen.load_up().fits.text().count("ON NOW")
 
 
-func test_mothership_loadout_list_nothing_on_has_no_yellow_row() -> void:
+func test_mothership_loadout_list_nothing_on_marks_no_row() -> void:
+	var screen: MothershipScreen = await _start(_profile(0, true, ["shotgun"]))
+	screen.load_up().kit.pick(LoadoutPlace.gun(1))
+	assert_int(screen.load_up().fits.rows().size()).is_equal(1)
+	assert_int(_on_now(screen)).is_equal(0)
+
+
+func test_mothership_loadout_list_marks_only_the_gun_on() -> void:
 	var screen: MothershipScreen = await _start(_profile(0, true, ["shotgun", "smg"]))
-	var tab: LoadoutTab = screen.loadout_tab()
-	tab.pick(LoadoutPlace.gun(1))
-	assert_int(tab.fits.rows().size()).is_equal(2)
-	assert_bool(tab.fits.rows().any(_yellow)).is_false()
+	screen.load_up().kit.pick(LoadoutPlace.gun(0))
+	assert_int(screen.load_up().fits.rows().size()).is_equal(3)
+	assert_int(_on_now(screen)).is_equal(1)
 
 
-func test_mothership_loadout_list_only_the_gun_on_is_yellow() -> void:
-	var screen: MothershipScreen = await _start(_profile(0, true, ["shotgun", "smg"]))
-	var tab: LoadoutTab = screen.loadout_tab()
-	tab.pick(LoadoutPlace.gun(0))
-	await _press("ui_down")
-	assert_int(tab.focus_row).is_equal(1)
-	assert_array(tab.fits.rows().map(_yellow)).is_equal([true, false, false])
-
-
-func test_mothership_loadout_list_taking_off_leaves_no_yellow_row() -> void:
-	var screen: MothershipScreen = await _start(_profile(0, true, ["shotgun", "smg"]))
-	var tab: LoadoutTab = screen.loadout_tab()
-	tab.pick(LoadoutPlace.gun(1))
-	tab.choose(0)
-	assert_bool(_yellow(tab.fits.rows()[0])).is_true()
-	tab.choose(0)
-	assert_bool(tab.fits.rows().any(_yellow)).is_false()
-
-
-func test_mothership_loadout_list_first_key_lands_on_the_top_row() -> void:
-	var screen: MothershipScreen = await _start(_profile(0, true, ["shotgun", "smg"]))
-	var tab: LoadoutTab = screen.loadout_tab()
-	tab.pick(LoadoutPlace.gun(1))
-	await _press("ui_down")
-	assert_int(tab.focus_row).is_equal(0)
+func test_mothership_loadout_list_taking_off_leaves_no_row_marked() -> void:
+	var screen: MothershipScreen = await _start(_profile(0, true, ["shotgun"]))
+	screen.load_up().kit.pick(LoadoutPlace.gun(1))
+	_choose(screen, 0)
+	assert_int(_on_now(screen)).is_equal(1)
+	_choose(screen, 0)
+	assert_int(_on_now(screen)).is_equal(0)
 
 
 ## Playtest bug: a list rebuilt at the same length lost its scroll range.
@@ -499,102 +547,99 @@ func test_mothership_loadout_list_still_scrolls_after_a_change() -> void:
 	for k: int in 14:
 		ids.append("shotgun")
 	var screen: MothershipScreen = await _start(_profile(0, true, ids))
-	var tab: LoadoutTab = screen.loadout_tab()
+	var tab: KitPanel = screen.load_up().kit
 	tab.pick(LoadoutPlace.gun(0))
 	await _ticks(3)
-	tab.refresh()
+	screen.load_up().refresh()
 	await _ticks(3)
-	var scroll := tab.fits.get_node("Box/Scroll") as ScrollContainer
+	var scroll := screen.load_up().fits.get_node("Scroll") as ScrollContainer
 	scroll.scroll_vertical = 100
 	await _ticks(3)
 	assert_int(scroll.scroll_vertical).is_equal(100)
 
 
-func test_mothership_loadout_list_keys_scroll_to_the_row() -> void:
-	var ids: Array[String] = []
-	for k: int in 14:
-		ids.append("shotgun")
-	var screen: MothershipScreen = await _start(_profile(0, true, ids))
-	var tab: LoadoutTab = screen.loadout_tab()
-	tab.pick(LoadoutPlace.gun(0))
-	for k: int in 10:
-		await _press("ui_down")
-	# The list scrolls once it is laid out, which takes drawn frames, not ticks.
-	for k: int in 4:
-		await get_tree().process_frame
-	var row: Rect2 = tab.fits.rows()[tab.focus_row].get_global_rect()
-	var view: Rect2 = (tab.fits.get_node("Box/Scroll") as Control).get_global_rect()
-	assert_int(tab.focus_row).is_equal(10)
-	assert_bool(view.grow(1.0).encloses(Rect2(view.position.x, row.position.y, 1, row.size.y))).is_true()
-
-
+## Draft 40: the second slot takes a gun from the stash, and can be emptied.
 ## Draft 40: the second slot takes a gun from the stash, and can be emptied.
 func test_mothership_loadout_second_slot_equips_then_empties() -> void:
 	var screen: MothershipScreen = await _start(_profile(0, true, ["shotgun"]))
-	var tab: LoadoutTab = screen.loadout_tab()
-	assert_str(tab.guns[1].gun_cell().text).is_equal("EMPTY")
+	var tab: KitPanel = screen.load_up().kit
+	assert_str(tab.guns[1].gun_cell().text).contains("empty")
 	tab.pick(LoadoutPlace.gun(1))
-	tab.choose(0)
+	_choose(screen, 0)
 	assert_str(Session.profile.guns[1].item_id).is_equal("shotgun")
 	assert_str(tab.guns[1].title()).contains("SHOTGUN")
-	assert_str(LaunchTab.summary(screen.loadout, screen)).starts_with("RIFLE · SHOTGUN")
 	assert_str(_disk().guns[1].item_id).is_equal("shotgun")
-	tab.choose(0)
+	_choose(screen, 0)
 	assert_object(Session.profile.guns[1]).is_null()
 	assert_int(Session.profile.stash.count_of("shotgun")).is_equal(1)
 
 
 func test_mothership_loadout_esc_puts_the_box_down_without_change() -> void:
 	var screen: MothershipScreen = await _start(_profile(0, true, ["shotgun"]))
-	var tab: LoadoutTab = screen.loadout_tab()
+	var tab: KitPanel = screen.load_up().kit
 	tab.pick(LoadoutPlace.gun(0))
 	await _press("ui_cancel")
 	assert_object(tab.selected).is_null()
-	assert_str(tab.fits.heading()).is_equal("YOUR TOTALS")
+	assert_int(screen.load_up().side).is_equal(LoadUp.Column.STASH)
 	assert_str(Session.profile.guns[0].item_id).is_equal("rifle")
 	assert_int(_main.flow.state).is_equal(GameFlow.State.MOTHERSHIP)
 
 
 func test_mothership_loadout_list_with_no_guns_says_so() -> void:
 	var screen: MothershipScreen = await _start(_profile(0, false))
-	var tab: LoadoutTab = screen.loadout_tab()
-	tab.pick(LoadoutPlace.gun(0))
-	assert_array(tab.fits.rows()).is_empty()
-	assert_str(tab.fits.text()).contains("No other guns")
+	screen.load_up().kit.set_freebie(false)
+	screen.load_up().kit.pick(LoadoutPlace.gun(0))
+	assert_array(screen.load_up().fits.rows()).is_empty()
+	assert_str(screen.load_up().fits.text()).contains("Nothing in the stash fits")
 
 
+func test_load_up_totals_open_and_close() -> void:
+	var screen: MothershipScreen = await _start(_profile(0, true))
+	screen.load_up().toggle_totals()
+	assert_str(screen.load_up().fits.heading()).is_equal("YOUR TOTALS")
+	screen.load_up().toggle_totals()
+	assert_int(screen.load_up().side).is_equal(LoadUp.Column.STASH)
+
+
+## A double-click in the stash puts it on.
 func test_mothership_loadout_equip_from_the_freebie_switches_to_your_gear() -> void:
 	var screen: MothershipScreen = await _start(_profile(0, false, ["smg"]))
-	var tab: LoadoutTab = screen.loadout_tab()
-	tab.pick(LoadoutPlace.gun(0))
-	tab.choose(0)
+	screen.load_up().stash.grid().slot_opened.emit(Session.profile.stash.slots[0].uid)
 	assert_bool(screen.loadout.freebie).is_false()
 	assert_str(Session.profile.guns[0].item_id).is_equal("smg")
 	assert_int(Session.profile.stash.used()).is_equal(0)
 
 
+func test_load_up_put_on_button_wears_what_is_picked() -> void:
+	var screen: MothershipScreen = await _start(_profile(0, true, ["helmet_rare"]))
+	_click_stash(screen, 0)
+	assert_bool(screen.load_up().strip.put_on_button().visible).is_true()
+	screen.load_up().strip.put_on_button().pressed.emit()
+	assert_str(_disk().gear[0].item_id).is_equal("helmet_rare")
+	assert_array(_cues).contains([&"equip"])
+
+
 ## Draft 58: nothing covers the screen now, so the tab keys work with a box
 ## picked, though the tabs no longer show their numbers.
-func test_mothership_number_keys_change_tab_with_a_box_picked() -> void:
+## Draft 58: nothing covers the screen now, so the place keys work with a box
+## picked, though the buttons do not show their numbers.
+func test_mothership_number_keys_change_place_with_a_box_picked() -> void:
 	var screen: MothershipScreen = await _start(_profile(0, true, ["shotgun"]))
-	screen.loadout_tab().pick(LoadoutPlace.gun(0))
-	await _press("mothership_tab_3")
-	assert_int(screen.tab).is_equal(MothershipScreen.Tab.COMMS)
+	screen.load_up().kit.pick(LoadoutPlace.gun(0))
+	await _press("mothership_tab_2")
+	assert_int(screen.place).is_equal(MothershipScreen.Place.CREW)
 
 
-func test_mothership_tabs_show_no_numbers() -> void:
+func test_mothership_place_buttons_show_no_numbers() -> void:
 	var screen: MothershipScreen = await _start(_profile(0, true))
-	for button: Node in screen.find_children("*", "Button", true, false):
-		for label: String in ["LOADOUT", "STASH", "COMMS"]:
-			if (button as Button).text.ends_with(label):
-				assert_str((button as Button).text).is_equal(label)
+	assert_str(screen.place_button(MothershipScreen.Place.LOAD_UP).text).is_equal("LOAD UP")
+	assert_str(screen.place_button(MothershipScreen.Place.CREW).text).is_equal("CREW")
 
-# --- STASH ---
+# --- LOAD UP: the stash ---
 
 
 func test_mothership_stash_has_no_recycler() -> void:
 	var screen: MothershipScreen = await _start(_profile(10, false, ["smg"]))
-	await _press("mothership_tab_2")
 	await _press("pod_recycle")
 	assert_bool(screen.is_modal_open()).is_false()
 	assert_int(Session.profile.stash.used()).is_equal(1)
@@ -602,33 +647,57 @@ func test_mothership_stash_has_no_recycler() -> void:
 
 
 ## Draft 64: click, then SELL, without going to a shop.
+## Draft 64: click, then SELL, without going to a shop.
 func test_mothership_stash_sells_what_is_picked() -> void:
 	var screen: MothershipScreen = await _start(_profile(10, false, ["smg", "scrap_plating"]))
-	screen.show_tab(MothershipScreen.Tab.STASH)
-	var tab: StashTab = screen.stash_tab()
-	tab.grid().slot_clicked.emit(Session.profile.stash.slots[0].uid, false)
-	(tab.get_node("Sell") as Button).pressed.emit()
+	_click_stash(screen, 0)
+	_sell_picked(screen)
 	var paid: int = GameData.catalog().item("smg").recycle_bits
 	assert_int(Session.profile.bit_pool.bits).is_equal(10 + paid)
+	assert_int(_disk().bit_pool.bits).is_equal(10 + paid)
 	assert_int(_disk().stash.used()).is_equal(1)
 	assert_array(_cues).contains([&"shop_sell"])
 
 
-func test_mothership_stash_story_item_refused_while_quest_open() -> void:
+func test_mothership_stash_clear_sells_nothing() -> void:
+	var screen: MothershipScreen = await _start(_profile(10, false, ["smg"]))
+	_click_stash(screen, 0)
+	await _press("ui_cancel")
+	assert_array(screen.load_up().stash.picked()).is_empty()
+	_sell_picked(screen)
+	assert_int(Session.profile.stash.used()).is_equal(1)
+	assert_int(Session.profile.bit_pool.bits).is_equal(10)
+
+
+func test_mothership_stash_story_item_cannot_be_sold_while_quest_open() -> void:
 	var screen: MothershipScreen = await _start(_profile(0, false, ["flight_recorder"]))
-	screen.show_tab(MothershipScreen.Tab.STASH)
-	var tab: StashTab = screen.stash_tab()
-	tab.grid().slot_clicked.emit(Session.profile.stash.slots[0].uid, false)
-	assert_dict(tab.sort.selected).is_empty()
+	_click_stash(screen, 0)
+	assert_bool(screen.load_up().strip.sell_button().visible).is_false()
+	assert_str(_strip(screen)).contains("hand it in on crew")
+	_sell_picked(screen)
+	assert_int(Session.profile.stash.count_of("flight_recorder")).is_equal(1)
+	var uid: int = Session.profile.stash.slots[0].uid
+	screen.load_up().stash.grid().slot_clicked.emit(uid, true)
 	assert_array(_cues).contains([&"shop_refuse"])
+
+
+## A spare one is worth nothing once its quest is done, but it can go.
+func test_mothership_stash_throws_out_a_spare_story_item_after_the_quest() -> void:
+	var profile: Profile = _profile(0, false, ["flight_recorder"])
+	profile.quests[QUEST_ID] = "done"
+	var screen: MothershipScreen = await _start(profile)
+	_click_stash(screen, 0)
+	assert_str(screen.load_up().strip.sell_button().text).is_equal("THROW OUT")
+	_sell_picked(screen)
+	assert_int(Session.profile.stash.used()).is_equal(0)
+	assert_int(Session.profile.bit_pool.bits).is_equal(0)
 
 
 func test_mothership_stash_spares_ask_first_and_cancel_sells_nothing() -> void:
 	var profile: Profile = _profile(0, false)
 	ProfileDebug.add_item(profile, "scrap_plating", 500, GameData.catalog())
 	var screen: MothershipScreen = await _start(profile)
-	screen.show_tab(MothershipScreen.Tab.STASH)
-	var tab: StashTab = screen.stash_tab()
+	var tab: LoadUp = screen.load_up()
 	tab.ask_spares()
 	assert_bool(screen.is_modal_open()).is_true()
 	await _press("ui_cancel")
@@ -647,7 +716,7 @@ func test_mothership_loadout_rebuilds_the_last_kit() -> void:
 		GameData.catalog(),
 	)
 	var screen: MothershipScreen = await _start(profile)
-	var button: Button = screen.loadout_tab().get_node("LastKit")
+	var button: Button = screen.load_up().kit.get_node("LastKit")
 	assert_bool(button.visible).is_true()
 	button.pressed.emit()
 	assert_str(_disk().guns[0].item_id).is_equal("rifle")
@@ -656,64 +725,11 @@ func test_mothership_loadout_rebuilds_the_last_kit() -> void:
 	assert_bool(button.visible).is_false()
 	assert_array(_cues).contains([&"equip"])
 
-# --- selling in an NPC's SHOP (Draft 60; the recycler was on STASH before) ---
+# --- claims ---
 
 
 ## Lee's shop, on the SELL side.
-func _sell_side(screen: MothershipScreen) -> ShopPanel:
-	screen.show_tab(MothershipScreen.Tab.COMMS)
-	screen.comms_tab().show_npc("chief_engineer_lee")
-	screen.comms_tab().show_sub(CommsTab.Sub.SHOP)
-	screen.comms_tab().shop.show_side(true)
-	return screen.comms_tab().shop
-
-
-func test_mothership_shop_sell_pays_full_value_and_autosaves() -> void:
-	var screen: MothershipScreen = await _start(_profile(10, false, ["smg", "scrap_plating"]))
-	var shop: ShopPanel = _sell_side(screen)
-	shop.grid().slot_clicked.emit(Session.profile.stash.slots[0].uid, false)
-	(shop.find_child("Sell", true, false) as Button).pressed.emit()
-	var paid: int = GameData.catalog().item("smg").recycle_bits
-	assert_int(Session.profile.bit_pool.bits).is_equal(10 + paid)
-	assert_int(Session.profile.stash.used()).is_equal(1)
-	assert_array(_cues).contains([&"shop_sell"])
-	assert_int(_disk().bit_pool.bits).is_equal(10 + paid)
-	assert_int(_disk().stash.used()).is_equal(1)
-
-
-func test_mothership_shop_clear_sells_nothing() -> void:
-	var screen: MothershipScreen = await _start(_profile(10, false, ["smg"]))
-	var shop: ShopPanel = _sell_side(screen)
-	shop.grid().slot_clicked.emit(Session.profile.stash.slots[0].uid, false)
-	shop.clear_pick()
-	assert_bool((shop.find_child("Sell", true, false) as Button).disabled).is_true()
-	shop.sell_picked()
-	assert_int(Session.profile.stash.used()).is_equal(1)
-	assert_int(Session.profile.bit_pool.bits).is_equal(10)
-
-
-func test_mothership_shop_story_item_refused_while_quest_open() -> void:
-	var screen: MothershipScreen = await _start(_profile(0, false, ["flight_recorder"]))
-	var shop: ShopPanel = _sell_side(screen)
-	shop.grid().slot_clicked.emit(Session.profile.stash.slots[0].uid, false)
-	shop.sell_picked()
-	assert_int(Session.profile.stash.count_of("flight_recorder")).is_equal(1)
-	assert_str(screen.comms_tab().news_text()).contains("Story items")
-	assert_array(_cues).contains([&"shop_refuse"])
-
-
-func test_mothership_shop_takes_a_spare_story_item_after_the_quest() -> void:
-	var profile: Profile = _profile(0, false, ["flight_recorder"])
-	profile.quests[QUEST_ID] = "done"
-	var screen: MothershipScreen = await _start(profile)
-	var shop: ShopPanel = _sell_side(screen)
-	shop.grid().slot_clicked.emit(Session.profile.stash.slots[0].uid, false)
-	shop.sell_picked()
-	assert_int(Session.profile.stash.used()).is_equal(0)
-	assert_int(Session.profile.bit_pool.bits).is_equal(0)
-
-
-func test_mothership_shop_sale_lets_claims_in() -> void:
+func test_mothership_sale_lets_claims_in() -> void:
 	var ids: Array[String] = ["smg"]
 	while ids.size() < 60:
 		ids.append("scrap_plating")
@@ -721,13 +737,27 @@ func test_mothership_shop_sale_lets_claims_in() -> void:
 	profile.claims.append(PodSlot.make(profile.take_uid(), "rifle", 1))
 	var screen: MothershipScreen = await _start(profile)
 	assert_int(Session.profile.claims.size()).is_equal(1)
-	var shop: ShopPanel = _sell_side(screen)
-	shop.grid().slot_clicked.emit(Session.profile.stash.slots[0].uid, false)
-	shop.sell_picked()
+	_click_stash(screen, 0)
+	_sell_picked(screen)
 	assert_array(Session.profile.claims).is_empty()
 	assert_int(Session.profile.stash.count_of("rifle")).is_equal(1)
 	assert_array(_disk().claims).is_empty()
-	assert_str(screen.comms_tab().news_text()).contains("RIFLE")
+	screen.show_place(MothershipScreen.Place.CREW)
+	assert_str(screen.crew().line_text()).contains("Rifle")
+
+
+## Draft 67: CREW's shops only buy your spare parts, after asking.
+func test_mothership_crew_shop_sells_spares_after_asking() -> void:
+	var profile: Profile = _profile(0, false)
+	ProfileDebug.add_item(profile, "scrap_plating", 500, GameData.catalog())
+	var screen: MothershipScreen = await _start(profile)
+	screen.show_place(MothershipScreen.Place.CREW)
+	screen.crew().ask_spares()
+	assert_bool(screen.is_modal_open()).is_true()
+	await _press("ui_accept")
+	assert_bool(screen.is_modal_open()).is_false()
+	assert_int(Session.profile.bit_pool.bits).is_greater(0)
+	assert_array(_cues).contains([&"shop_sell"])
 
 
 func test_mothership_opening_settles_claims_and_saves() -> void:
@@ -738,55 +768,71 @@ func test_mothership_opening_settles_claims_and_saves() -> void:
 	assert_int(Session.profile.stash.count_of("rifle")).is_equal(1)
 	assert_int(_disk().stash.count_of("rifle")).is_equal(1)
 
-# --- COMMS ---
+# --- CREW ---
 
 
-func test_mothership_comms_shows_gideon_and_his_quest() -> void:
+## Bay Boss Gideon on CREW, at his work.
+func _gideon(screen: MothershipScreen) -> Crew:
+	screen.show_place(MothershipScreen.Place.CREW)
+	screen.crew().show_npc(CrewNews.GIDEON)
+	return screen.crew()
+
+
+func _quest(screen: MothershipScreen) -> QuestDef:
+	return screen.content.quests[QUEST_ID]
+
+
+func test_mothership_crew_shows_gideon_and_his_quest() -> void:
 	var screen: MothershipScreen = await _start()
-	await _press("mothership_tab_3")
-	var tab: CommsTab = screen.comms_tab()
+	var tab: Crew = _gideon(screen)
 	assert_str(tab.npc.name).is_equal("Bay Boss Gideon")
-	assert_str(tab.quest.id).is_equal(QUEST_ID)
-	assert_str(tab.line_text()).is_equal(tab.quest.line_open)
+	assert_str(tab.line_text()).is_equal(_quest(screen).line_open)
 
 
-func test_mothership_comms_dot_shows_when_a_hand_in_is_ready() -> void:
+## CREW opens on whoever has something you can finish.
+func test_mothership_crew_opens_on_whoever_can_be_finished_with() -> void:
+	var screen: MothershipScreen = await _start(_profile(0, false, ["flight_recorder"]))
+	assert_str(screen.crew().npc_id).is_equal(CrewNews.GIDEON)
+
+
+func test_mothership_crew_count_shows_when_a_hand_in_is_ready() -> void:
 	var empty: MothershipScreen = await _start()
-	assert_bool(empty.get_node("Tabs/List/Comms/Dot").visible).is_false()
+	assert_int(empty.crew_count()).is_equal(0)
 	_main.queue_free()
 	await _ticks(2)
 	var ready: MothershipScreen = await _start(_profile(0, false, ["flight_recorder"]))
-	assert_bool(ready.get_node("Tabs/List/Comms/Dot").visible).is_true()
+	assert_int(ready.crew_count()).is_equal(1)
 
 
-func test_mothership_comms_hand_in_pays_and_saves() -> void:
+func test_mothership_crew_hand_in_pays_and_saves() -> void:
 	var screen: MothershipScreen = await _start(_profile(40, false, ["flight_recorder"]))
-	await _press("mothership_tab_3")
-	var tab: CommsTab = screen.comms_tab()
-	assert_str(tab.line_text()).is_equal(tab.quest.line_ready)
-	tab.hand_in()
+	var tab: Crew = _gideon(screen)
+	assert_str(tab.line_text()).is_equal(_quest(screen).line_ready)
+	assert_str(tab.work.action().text).is_equal("HAND IN")
+	tab.work.action().pressed.emit()
 	assert_int(Session.profile.bit_pool.bits).is_equal(290)
 	assert_int(Session.profile.stash.count_of("rifle")).is_equal(1)
 	assert_int(Session.profile.stash.count_of("flight_recorder")).is_equal(0)
 	assert_array(_cues).contains([&"quest_complete"])
-	assert_str(tab.news_text()).contains("250 bits")
-	assert_str(tab.line_text()).is_equal(tab.quest.line_done)
+	assert_str(tab.line_text()).contains("250 bits")
+	tab.show_npc(CrewNews.GIDEON)
+	assert_str(tab.line_text()).is_equal(_quest(screen).line_done)
 	var disk: Profile = _disk()
 	assert_str(disk.quests[QUEST_ID]).is_equal("done")
 	assert_int(disk.bit_pool.bits).is_equal(290)
 
 
-func test_mothership_comms_hand_in_without_the_item_is_refused() -> void:
+func test_mothership_crew_hand_in_without_the_item_is_refused() -> void:
 	var screen: MothershipScreen = await _start(_profile(40, false))
-	screen.comms_tab().hand_in()
+	_gideon(screen).hand_in()
 	assert_int(Session.profile.bit_pool.bits).is_equal(40)
 	assert_str(Session.profile.quests[QUEST_ID]).is_equal("active")
 	assert_array(_cues).contains([&"kit_deny"])
 
 
-func test_mothership_comms_hand_in_removes_the_quest_room_from_the_offer() -> void:
+func test_mothership_crew_hand_in_removes_the_quest_room_from_the_offer() -> void:
 	var screen: MothershipScreen = await _start(_profile(0, false, ["flight_recorder"]))
-	screen.comms_tab().hand_in()
+	_gideon(screen).hand_in()
 	for hulk: HulkDef in _offer():
 		var level: GeneratedLevel = LevelGenerator.generate(screen.content, hulk)
 		assert_bool(level.quest_rooms.has(QUEST_ID)).is_false()
@@ -799,40 +845,39 @@ func _available_profile() -> Profile:
 	return profile
 
 
-func test_mothership_comms_available_quest_shows_accept_and_the_pitch() -> void:
+func test_mothership_crew_available_quest_shows_take_it_and_the_pitch() -> void:
 	var screen: MothershipScreen = await _start(_available_profile())
-	await _press("mothership_tab_3")
-	var tab: CommsTab = screen.comms_tab()
-	var button: Button = tab.get_node("Quest/Box/HandIn")
-	assert_str(button.text).is_equal("ACCEPT")
-	assert_bool(button.disabled).is_false()
-	assert_str(tab.line_text()).is_equal(tab.quest.line_available)
-	assert_bool(screen.get_node("Tabs/List/Comms/Dot").visible).is_true()
+	assert_str(_strip(screen)).contains("gideon has a job for you")
+	var tab: Crew = _gideon(screen)
+	assert_str(tab.work.action().text).is_equal("TAKE IT")
+	assert_bool(tab.work.action().disabled).is_false()
+	assert_str(tab.line_text()).is_equal(_quest(screen).line_available)
+	assert_str(tab.npc_row(CrewNews.GIDEON).status()).is_equal("Has work for you")
 
 
-func test_mothership_comms_available_quest_room_is_not_on_the_offer() -> void:
+func test_mothership_crew_available_quest_room_is_not_on_the_offer() -> void:
 	var screen: MothershipScreen = await _start(_available_profile())
 	for hulk: HulkDef in _offer():
 		var level: GeneratedLevel = LevelGenerator.generate(screen.content, hulk)
 		assert_bool(level.quest_rooms.has(QUEST_ID)).is_false()
 
 
-func test_mothership_comms_accept_plays_its_cue_and_saves() -> void:
+func test_mothership_crew_accept_plays_its_cue_and_saves() -> void:
 	var screen: MothershipScreen = await _start(_available_profile())
-	await _press("mothership_tab_3")
-	var tab: CommsTab = screen.comms_tab()
-	(tab.get_node("Quest/Box/HandIn") as Button).pressed.emit()
+	var tab: Crew = _gideon(screen)
+	tab.work.action().pressed.emit()
 	await _ticks(1)
 	assert_array(_cues).contains([&"quest_accept"])
 	assert_str(Session.profile.quests[QUEST_ID]).is_equal(QuestRules.ACTIVE)
 	assert_str(_disk().quests[QUEST_ID]).is_equal(QuestRules.ACTIVE)
-	assert_str((tab.get_node("Quest/Box/HandIn") as Button).text).is_equal("HAND IN")
-	assert_str(tab.line_text()).is_equal(tab.quest.line_open)
+	assert_object(tab.work.action()).is_null()
+	tab.show_npc(CrewNews.GIDEON)
+	assert_str(tab.line_text()).is_equal(_quest(screen).line_open)
 
 
-func test_mothership_comms_accept_puts_the_quest_room_on_the_offer() -> void:
+func test_mothership_crew_accept_puts_the_quest_room_on_the_offer() -> void:
 	var screen: MothershipScreen = await _start(_available_profile())
-	screen.comms_tab().accept()
+	_gideon(screen).take_work()
 	var placed: bool = false
 	for hulk: HulkDef in _offer():
 		var level: GeneratedLevel = LevelGenerator.generate(screen.content, hulk)
@@ -840,12 +885,12 @@ func test_mothership_comms_accept_puts_the_quest_room_on_the_offer() -> void:
 	assert_bool(placed).is_true()
 
 
-func test_mothership_comms_available_quest_cannot_be_handed_in() -> void:
+func test_mothership_crew_available_quest_cannot_be_handed_in() -> void:
 	var profile: Profile = _available_profile()
 	var kept: Array[PodSlot] = [PodSlot.make(profile.take_uid(), "flight_recorder", 1)]
 	profile.stash.store(kept)
 	var screen: MothershipScreen = await _start(profile)
-	screen.comms_tab().hand_in()
+	_gideon(screen).hand_in()
 	assert_int(Session.profile.stash.count_of("flight_recorder")).is_equal(1)
 	assert_array(_cues).contains([&"kit_deny"])
 
@@ -861,8 +906,7 @@ func test_flow_full_quest_hand_in_survives_a_reload() -> void:
 	await _ticks(2)
 	var screen: MothershipScreen = _main.mothership_screen()
 	assert_int(Session.profile.stash.count_of("flight_recorder")).is_equal(1)
-	await _press("mothership_tab_3")
-	screen.comms_tab().hand_in()
+	_gideon(screen).hand_in()
 	var disk: Profile = _disk()
 	assert_str(disk.quests[QUEST_ID]).is_equal("done")
 	assert_int(disk.stash.count_of("rifle")).is_equal(1)
@@ -873,48 +917,47 @@ func test_flow_full_quest_hand_in_survives_a_reload() -> void:
 
 ## Owner feedback 2026-12-11: hovering an item shows its flavour second, and a
 ## weapon's flavour replaces the old "Equip it on LOADOUT" line.
-func test_mothership_stash_hover_shows_the_weapons_flavour_second() -> void:
+## Owner feedback 2026-12-11: hovering a weapon shows its flavour.
+func test_mothership_stash_hover_shows_a_weapons_flavour() -> void:
 	var screen: MothershipScreen = await _start(_profile(0, false, ["shotgun"]))
-	await _press("mothership_tab_2")
-	var tab: StashTab = screen.stash_tab()
-	tab.grid().cell_hovered.emit(0)
-	var lines: PackedStringArray = tab.info_text().split("\n")
-	assert_str(lines[1]).contains(GameData.catalog().item("shotgun").flavour)
-	assert_str(tab.info_text()).not_contains("Equip it on LOADOUT")
+	screen.load_up().stash.grid().cell_hovered.emit(0)
+	var text: String = screen.load_up().strip.text()
+	assert_str(text).contains("SHOTGUN").contains(GameData.catalog().item("shotgun").flavour)
 
 
-func test_mothership_stash_hover_shows_a_parts_flavour_then_its_value() -> void:
+## Draft 67: a part says what needs it, then what it sells for.
+func test_mothership_stash_hover_shows_what_needs_a_part_then_its_value() -> void:
 	var screen: MothershipScreen = await _start(_profile(0, false, ["scrap_plating"]))
-	await _press("mothership_tab_2")
-	var tab: StashTab = screen.stash_tab()
-	tab.grid().cell_hovered.emit(0)
-	var lines: PackedStringArray = tab.info_text().split("\n")
-	assert_str(lines[1]).contains(GameData.catalog().item("scrap_plating").flavour)
-	assert_str(lines[2]).starts_with("Sells for")
+	screen.load_up().stash.grid().cell_hovered.emit(0)
+	var text: String = screen.load_up().strip.text()
+	assert_str(text).contains(screen.deeds.needs().line("scrap_plating"))
+	assert_str(text).contains("Sells for").contains("to spare")
 
 
 func test_mothership_loadout_gun_title_names_only_the_gun() -> void:
 	var screen: MothershipScreen = await _start(_profile(0, true))
-	assert_str(screen.loadout_tab().guns[0].title()).is_equal("WEAPON 1  ·  RIFLE")
+	assert_str(screen.load_up().kit.guns[0].title()).is_equal("1  RIFLE")
 
 
-func test_mothership_loadout_freebie_title_says_you_keep_the_smg() -> void:
+func test_mothership_loadout_freebie_says_you_keep_the_smg() -> void:
 	var screen: MothershipScreen = await _start(_profile(0, true))
-	screen.loadout_tab().set_freebie(true)
-	var title: String = screen.loadout_tab().guns[0].title()
-	assert_str(title).contains("SMG").contains("yours if you extract")
+	screen.load_up().kit.set_freebie(true)
+	assert_str(screen.load_up().kit.guns[0].title()).contains("SMG")
+	var free: Label = screen.load_up().kit.get_node("Free")
+	assert_bool(free.visible).is_true()
+	assert_str(free.text).contains("the guns are yours")
 
 
 ## F9 (dev): a ready-made profile is applied, saved and shown on the same tab.
 func test_mothership_debug_panel_sets_the_profile_and_saves_it() -> void:
 	var screen: MothershipScreen = await _start()
-	screen.show_tab(MothershipScreen.Tab.STASH)
+	screen.show_place(MothershipScreen.Place.CREW)
 	await _press("debug_profile")
 	assert_bool(_main.debug_panel().visible).is_true()
 	assert_bool(_main.debug_panel().press("RICH")).is_true()
 	await _ticks(2)
 	assert_int(_disk().bit_pool.bits).is_equal(10000)
-	assert_int(_main.mothership_screen().tab).is_equal(MothershipScreen.Tab.STASH)
+	assert_int(_main.mothership_screen().place).is_equal(MothershipScreen.Place.CREW)
 	assert_str(_main.debug_panel().status_text()).is_equal("Profile set to RICH")
 
 
@@ -952,42 +995,42 @@ func test_flow_music_space_at_home_hulk_in_the_raid() -> void:
 ## Draft 53: gear goes on from the stash, comes off, and is saved each time.
 func test_mothership_loadout_gear_is_worn_then_taken_off() -> void:
 	var screen: MothershipScreen = await _start(_profile(0, true, ["helmet_rare", "smg"]))
-	var tab: LoadoutTab = screen.loadout_tab()
+	var tab: KitPanel = screen.load_up().kit
 	tab.body.cell(0).pressed.emit()
-	assert_int(tab.fits.rows().size()).is_equal(1)
-	tab.choose(0)
+	assert_int(screen.load_up().fits.rows().size()).is_equal(1)
+	_choose(screen, 0)
 	assert_str(Session.profile.gear[0].item_id).is_equal("helmet_rare")
 	assert_str(_disk().gear[0].item_id).is_equal("helmet_rare")
 	assert_int(Session.profile.stash.count_of("helmet_rare")).is_equal(0)
 	assert_array(_cues).contains([&"equip"])
-	tab.describe(LoadoutPlace.gear(0))
-	assert_str(tab.message_text()).contains("oxygen")
-	tab.choose(0)
+	tab.body.cell(0).mouse_entered.emit()
+	assert_str(_strip(screen)).contains("oxygen")
+	_choose(screen, 0)
 	assert_object(_disk().gear[0]).is_null()
 	assert_int(Session.profile.stash.count_of("helmet_rare")).is_equal(1)
 
 
 func test_mothership_loadout_shut_socket_is_refused_and_an_open_one_lists() -> void:
 	var screen: MothershipScreen = await _start(_profile(0, true, ["heart_common"]))
-	var tab: LoadoutTab = screen.loadout_tab()
-	assert_str(tab.body.cell(6).text).is_equal("SHUT")
+	var tab: KitPanel = screen.load_up().kit
+	assert_bool(tab.body.cell(6).visible).is_false()
 	tab.pick(LoadoutPlace.gear(6))
 	assert_object(tab.selected).is_null()
-	assert_str(tab.message_text()).contains("Doctor")
+	assert_str(_strip(screen)).contains("doctor")
 	assert_array(_cues).contains([&"kit_deny"])
 	tab.pick(LoadoutPlace.gear(0))
-	assert_array(tab.fits.rows()).is_empty()
+	assert_array(screen.load_up().fits.rows()).is_empty()
 	tab.pick(LoadoutPlace.gear(4))
-	assert_int(tab.fits.rows().size()).is_equal(1)
+	assert_int(screen.load_up().fits.rows().size()).is_equal(1)
 
 
 ## Picking a gun box after a gear one lists guns.
 func test_mothership_loadout_gun_box_after_gear_picks_a_gun() -> void:
 	var screen: MothershipScreen = await _start(_profile(0, true, ["helmet_rare", "smg"]))
-	var tab: LoadoutTab = screen.loadout_tab()
+	var tab: KitPanel = screen.load_up().kit
 	tab.pick(LoadoutPlace.gear(0))
 	tab.pick(LoadoutPlace.gun(1))
-	tab.choose(0)
+	_choose(screen, 0)
 	assert_str(Session.profile.guns[1].item_id).is_equal("smg")
 	assert_object(Session.profile.gear[0]).is_null()
 
@@ -996,11 +1039,11 @@ func test_mothership_loadout_gun_box_after_gear_picks_a_gun() -> void:
 ## the list.
 func test_mothership_loadout_mod_is_fitted_dragged_and_taken_off() -> void:
 	var screen: MothershipScreen = await _start(_profile(0, true, ["smg", "scorcher"]))
-	var tab: LoadoutTab = screen.loadout_tab()
+	var tab: KitPanel = screen.load_up().kit
 	tab.pick(LoadoutPlace.gun(1))
-	tab.choose(0)
+	_choose(screen, 0)
 	tab.pick(LoadoutPlace.mod(0, 0))
-	tab.choose(0)
+	_choose(screen, 0)
 	assert_str(_disk().guns[0].mod_in(0)).is_equal("scorcher")
 	assert_array(_cues).contains([&"mod_fit"])
 	var from: LoadoutCell = tab.guns[0].mod_cell(0)
@@ -1016,8 +1059,8 @@ func test_mothership_loadout_mod_is_fitted_dragged_and_taken_off() -> void:
 
 func test_mothership_loadout_shut_mod_slot_names_who_opens_it() -> void:
 	var screen: MothershipScreen = await _start(_profile(0, true))
-	screen.loadout_tab().pick(LoadoutPlace.mod(0, 1))
-	assert_str(screen.loadout_tab().message_text()).contains("Mabel")
+	screen.load_up().kit.pick(LoadoutPlace.mod(0, 1))
+	assert_str(_strip(screen)).contains("mabel")
 	assert_array(_cues).contains([&"kit_deny"])
 
 
@@ -1026,11 +1069,12 @@ func test_mothership_loadout_pair_is_made_and_goes_on_the_raid() -> void:
 	var profile: Profile = _profile(0, false, ["smg", "smg"])
 	profile.unlocks["gun_dual_wield"] = 1
 	var screen: MothershipScreen = await _start(profile)
-	var tab: LoadoutTab = screen.loadout_tab()
+	var tab: KitPanel = screen.load_up().kit
+	tab.set_freebie(false)
 	tab.pick(LoadoutPlace.gun(0))
-	tab.choose(0)
+	_choose(screen, 0)
 	tab.pick(LoadoutPlace.off_hand(0))
-	tab.choose(0)
+	_choose(screen, 0)
 	assert_array(_cues).contains([&"gun_pair"])
 	assert_object(_disk().guns[0].off_hand).is_not_null()
 	await TestCannon.fire(_runner, screen)

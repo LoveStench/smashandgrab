@@ -255,7 +255,11 @@ func _show_picked(picked: Array[PodSlot]) -> void:
 	for thing: PodSlot in picked:
 		names.append(screen.catalog.item(thing.item_id).name)
 		worth += stash.sort.value_of(thing)
-	strip.show_many("%d things picked" % picked.size(), ", ".join(names), worth)
+	strip.show_many(
+		"%d things picked" % picked.size(),
+		", ".join(names),
+		worth if worth > 0 else TicketStrip.TOSS,
+	)
 
 
 func _show_item(thing: PodSlot, picked: Array[PodSlot]) -> void:
@@ -272,8 +276,17 @@ func _show_item(thing: PodSlot, picked: Array[PodSlot]) -> void:
 		"you have %d" % held if held > 1 else ItemLook.word(item),
 		StripWords.about(thing, screen, stash.sort, needs),
 		wearable,
-		stash.sort.value_of(thing) if mine and not stash.sort.is_quest(thing) else 0,
+		_sells_for(thing) if mine else 0,
 	)
+
+
+## What SELL pays for `thing`: 0 while its quest is open, TOSS once it is worth
+## nothing to anyone.
+func _sells_for(thing: PodSlot) -> int:
+	if stash.sort.is_quest(thing):
+		return 0
+	var pays: int = stash.sort.value_of(thing)
+	return pays if pays > 0 else TicketStrip.TOSS
 
 
 func _place_for(item_id: String) -> LoadoutPlace:

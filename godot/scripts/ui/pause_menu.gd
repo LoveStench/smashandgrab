@@ -47,6 +47,7 @@ func _ready() -> void:
 func open() -> void:
 	# Its parent (the HUD layer) is not a sized Control: fill the screen so
 	# the dim covers the game.
+	set_anchors_preset(Control.PRESET_TOP_LEFT)
 	position = Vector2.ZERO
 	size = get_viewport_rect().size
 	mode = Mode.PAUSED
@@ -193,9 +194,13 @@ func _show() -> void:
 func _show_notes() -> void:
 	ScreenParts.clear(_tracking)
 	ScreenParts.clear(_quests)
-	var title: String = "TRACKING" if notes.title.is_empty() else "TRACKING: " + notes \
-			.title \
-			.to_upper()
+	var title: String = (
+		"TRACKING"
+		if notes.title.is_empty()
+		else "TRACKING: " + notes \
+				.title \
+				.to_upper()
+	)
 	ScreenParts.styled(_tracking, title, &"PaperTitleS")
 	if notes.title.is_empty():
 		ScreenParts.styled(_tracking, PauseNotes.NOTHING_TRACKED, &"PaperText", true)

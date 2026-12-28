@@ -1,9 +1,7 @@
 extends GdUnitTestSuite
-## Saves PNGs of the mothership (Stage 5 steps 5-6) to out/screenshots/: each
-## tab at 1080p and 1440p (LOADOUT with bought supplies, STASH, COMMS with the
-## recorder ready, LAUNCH), plus the gun chooser, the freebie kit,
-## the shops, a full stash over capacity, and COMMS after the hand-in
-## with a claim waiting, at 1080p. Needs a real renderer.
+## Saves PNGs of the mothership (Drafts 32 and 67) to out/screenshots/: LOAD UP
+## and CREW at 1080p and 1440p, plus their harder states, HOME AGAIN, the cannon,
+## the altar and SETTINGS at 1080p. Needs a real renderer.
 
 const MAIN := preload("res://scenes/main/main.tscn")
 const SCREEN := preload("res://scenes/ui/mothership_screen.tscn")
@@ -53,13 +51,14 @@ func _profile(parts: int, recorder: bool) -> Profile:
 
 
 ## The screen over its own audio pool; `prepare` runs once it is ready.
-func _screen(profile: Profile, prepare: Callable) -> Control:
+func _screen(profile: Profile, prepare: Callable, report: RunReport = null) -> Control:
 	Session.reset()
 	Session.offer_seed = 4242
 	Session.clock_override = 1_000_000
 	Session.use_profile(profile)
 	var screen: MothershipScreen = SCREEN.instantiate()
 	screen.profile = profile
+	screen.report = report
 	screen.catalog = GameData.catalog()
 	screen.content = Session.level_content()
 	screen.mothership_def = GameData.mothership()
@@ -82,19 +81,15 @@ func _screen(profile: Profile, prepare: Callable) -> Control:
 
 func _states() -> Dictionary:
 	return {
-		"loadout": func(s: MothershipScreen) -> void:
-			s.loadout_tab().buy(Quartermaster.Supply.STIM)
-			s.loadout_tab().buy(Quartermaster.Supply.GRENADE),
-		"stash": func(s: MothershipScreen) -> void:
-			s.show_tab(MothershipScreen.Tab.STASH, false),
-		"comms": func(s: MothershipScreen) -> void:
-			s.show_tab(MothershipScreen.Tab.COMMS, false),
-		"launch": func(s: MothershipScreen) -> void:
-			s.show_tab(MothershipScreen.Tab.LAUNCH, false),
+		"load_up": func(s: MothershipScreen) -> void:
+			s.load_up().supplies.buy(Quartermaster.Supply.STIM)
+			s.load_up().supplies.buy(Quartermaster.Supply.GRENADE),
+		"crew": func(s: MothershipScreen) -> void:
+			s.show_place(MothershipScreen.Place.CREW, false),
 	}
 
 
-func test_mothership_tab_screenshots_saved() -> void:
+func test_mothership_place_screenshots_saved() -> void:
 	var states: Dictionary = _states()
 	for label: String in SIZES:
 		for state: String in states:
@@ -108,109 +103,133 @@ func test_mothership_extra_screenshots_saved() -> void:
 	for state: String in extras:
 		var path: String = _out("mothership_%s_1080p.png" % state)
 		var pair: Array = extras[state]
-		await _capture(SIZES["1080p"], _screen(pair[0], pair[1]), path)
+		await _capture(
+			SIZES["1080p"],
+			_screen(pair[0], pair[1], pair[2] if pair.size() > 2 else null),
+			path,
+		)
 		assert_bool(FileAccess.file_exists(path)).is_true()
 
 
 ## Extra 1080p states: name -> [profile, prepare].
 func _extras() -> Dictionary:
+	var states: Dictionary = _kit_extras()
+	states.merge(_crew_extras())
+	states.merge(_cannon_extras())
+	var as_is: Callable = func(_s: MothershipScreen) -> void:
+		pass
+	states["home_again"] = [_profile(30, true), as_is, _report(true)]
+	states["home_dead"] = [_all_profile(), as_is, _report(false)]
+	states["home_nothing"] = [_new_profile(), as_is, _report(true)]
+	states["settings"] = [
+		_profile(0, false),
+		func(s: MothershipScreen) -> void:
+			s.add_child(preload("res://scenes/ui/settings_screen.tscn").instantiate()),
+	]
+	return states
+
+
+func _kit_extras() -> Dictionary:
 	return {
-		"chooser": [
-			_profile(30, true),
-			func(s: MothershipScreen) -> void:
-				s.loadout_tab().pick(LoadoutPlace.gun(1)),
+		"new_game": [
+			_new_profile(),
+			func(_s: MothershipScreen) -> void:
+				pass,
 		],
-		"gear": [
-			_geared_profile(),
-			func(s: MothershipScreen) -> void:
-				s.loadout_tab().describe(LoadoutPlace.gear(4)),
-		],
-		"gear_chooser": [
-			_geared_profile(),
-			func(s: MothershipScreen) -> void:
-				s.loadout_tab().pick(LoadoutPlace.gear(4)),
-		],
-		"mods": [
+		"chooser": [_profile(30, true), _pick_state.bind(LoadoutPlace.gun(1))],
+		"gear_chooser": [_geared_profile(), _pick_state.bind(LoadoutPlace.gear(4))],
+		"mods": [_modded_profile(), _pick_state.bind(LoadoutPlace.mod(1, 0))],
+		"totals": [
 			_modded_profile(),
 			func(s: MothershipScreen) -> void:
-				s.loadout_tab().pick(LoadoutPlace.mod(1, 0)),
+				s.load_up().toggle_totals(),
 		],
-		"bench_mods": [
-			_modded_profile(),
-			func(s: MothershipScreen) -> void:
-				_comms_state(s, "mabel_brasswell", CommsTab.Sub.BENCH)
-				(s.find_children("*", "CommsTab", true, false)[0] as CommsTab).bench.set_filter(
-					"MODS"
-				),
-		],
-		"bench_gear": [
+		"buffs": [
 			_all_profile(),
 			func(s: MothershipScreen) -> void:
-				_comms_state(s, "mabel_brasswell", CommsTab.Sub.BENCH)
-				(s.find_children("*", "CommsTab", true, false)[0] as CommsTab).bench.set_filter(
-					"GEAR"
-				),
+				s.load_up().toggle_buffs(),
 		],
 		"freebie": [
+			_all_profile(),
+			func(s: MothershipScreen) -> void:
+				s.load_up().kit.set_freebie(true),
+		],
+		"stash_picked": [_profile(30, true), _picked_state.bind(1)],
+		"stash_many_picked": [_profile(58, true), _picked_state.bind(5)],
+		"spares": [
 			_profile(30, true),
 			func(s: MothershipScreen) -> void:
-				s.loadout_tab().set_freebie(true),
+				s.load_up().ask_spares(),
 		],
-		"shop_buy": [_profile(30, true), _comms_state.bind("chief_engineer_lee", CommsTab.Sub.SHOP)],
-		"shop_sell": [_profile(30, true), _sell_state],
-		"shop_closed": [_profile(30, true), _comms_state.bind("mother_umbra", CommsTab.Sub.SHOP)],
-		"stash_full": [
-			_profile(58, true),
+		"key_frame": [
+			_profile(30, true),
 			func(s: MothershipScreen) -> void:
-				s.show_tab(MothershipScreen.Tab.STASH, false),
+				for k: int in 3:
+					s.focus().step(Vector2.RIGHT),
 		],
-		"claims": [
-			_claims_profile(),
-			func(s: MothershipScreen) -> void:
-				s.show_tab(MothershipScreen.Tab.COMMS, false),
-		],
-		"comms_available": [
-			_available_profile(),
-			func(s: MothershipScreen) -> void:
-				s.show_tab(MothershipScreen.Tab.COMMS, false),
-		],
-		"comms_lee_upgrades": [
-			_progress_profile(),
-			_comms_state.bind("chief_engineer_lee", CommsTab.Sub.UPGRADES),
-		],
-		"comms_doctor_quests": [
-			_progress_profile(),
-			_comms_state.bind("the_good_doctor", CommsTab.Sub.QUESTS),
-		],
-		"comms_doctor_talk": [
-			_progress_profile(),
-			_comms_state.bind("the_good_doctor", CommsTab.Sub.TALK),
-		],
-		"comms_mabel_bench": [
-			_progress_profile(),
-			_comms_state.bind("mabel_brasswell", CommsTab.Sub.BENCH),
-		],
-		"comms_mabel_radiant": [
-			_all_profile(),
-			_comms_state.bind("mabel_brasswell", CommsTab.Sub.QUESTS),
-		],
-		"cannon_all_upgrades": [_all_profile(), _rack_state],
-		"freebie_second_gun": [
+	}
+
+
+func _crew_extras() -> Dictionary:
+	return {
+		"crew_shop": [_profile(30, true), _crew_state.bind("chief_engineer_lee", Crew.Page.SHOP)],
+		"crew_shop_closed": [_profile(30, true), _crew_state.bind("mother_umbra", Crew.Page.SHOP)],
+		"crew_claims": [_claims_profile(), _crew_state.bind(CrewNews.GIDEON, Crew.Page.WORK)],
+		"crew_new_work": [_available_profile(), _crew_state.bind(CrewNews.GIDEON, Crew.Page.WORK)],
+		"crew_lee": [_progress_profile(), _crew_state.bind("chief_engineer_lee", Crew.Page.WORK)],
+		"crew_doctor": [_progress_profile(), _crew_state.bind("the_good_doctor", Crew.Page.WORK)],
+		"crew_bench": [_progress_profile(), _crew_state.bind("mabel_brasswell", Crew.Page.BENCH)],
+		"crew_bench_all": [
 			_all_profile(),
 			func(s: MothershipScreen) -> void:
-				s.loadout_tab().set_freebie(true),
+				_crew_state(s, "mabel_brasswell", Crew.Page.BENCH)
+				s.crew().bench.set_filter("ALL"),
 		],
+		"crew_radiant": [_all_profile(), _crew_state.bind("mabel_brasswell", Crew.Page.WORK)],
+	}
+
+
+func _cannon_extras() -> Dictionary:
+	return {
 		"cannon": [_profile(30, true), _cannon_state.bind(1, 0.0)],
 		"cannon_event": [_profile(30, true), _cannon_state.bind(0, 0.0)],
 		"cannon_charging": [_profile(30, true), _cannon_state.bind(2, 0.6)],
 		"cannon_space": [_profile(30, true), _cannon_state.bind(-1, 0.0)],
-		"stash_hover": [
-			_profile(30, true),
-			func(s: MothershipScreen) -> void:
-				s.show_tab(MothershipScreen.Tab.STASH, false)
-				s.stash_tab()._on_hovered(1),
-		],
+		"cannon_all_upgrades": [_all_profile(), _cannon_state.bind(1, 0.0)],
 	}
+
+
+func _pick_state(s: MothershipScreen, place: LoadoutPlace) -> void:
+	s.load_up().kit.pick(place)
+
+
+## `count` things picked in the stash.
+func _picked_state(s: MothershipScreen, count: int) -> void:
+	for k: int in count:
+		s.load_up().stash.grid().slot_clicked.emit(s.profile.stash.slots[3 + k].uid, count > 1)
+
+
+## A good run, or a bad one.
+func _report(extracted: bool) -> RunReport:
+	var report := RunReport.new()
+	report.extracted = extracted
+	report.cause = "" if extracted else "spitter"
+	report.seconds = 503
+	report.kills = 412
+	report.rank = "S"
+	report.best_rank = "S"
+	report.bits = 1480
+	report.things = 14
+	if extracted:
+		report.quests = [PackedStringArray(["Close work", "+88"])]
+	else:
+		report.lost = PackedStringArray(["Shotgun x2", "Scorcher", "Rifle", "Sealed helm"])
+	return report
+
+
+## A new player's first look.
+func _new_profile() -> Profile:
+	return Profile.new_game(1, PackedStringArray(["recover_flight_recorder"]), 4242)
 
 
 ## Draft 58: a modded rifle and a pair of SMGs, every slot open.
@@ -260,21 +279,12 @@ func test_altar_screenshots_saved() -> void:
 		"deepening": [_ritual_profile(4), _altar_state.bind(major)],
 		"deepest": [_ritual_profile(9), _altar_state.bind(major)],
 		"finished": [_ritual_profile(10), _altar_state.bind(major)],
-		"launch": [
+		"load_up": [
 			_ritual_profile(7),
-			func(s: MothershipScreen) -> void:
-				s.show_tab(MothershipScreen.Tab.LAUNCH, false),
+			func(_s: MothershipScreen) -> void:
+				pass,
 		],
-		"umbra": [
-			_profile(6, false),
-			func(s: MothershipScreen) -> void:
-				_comms_state(s, RitualDef.KEEPER, CommsTab.Sub.QUESTS),
-		],
-		"stash": [
-			_ritual_profile(2),
-			func(s: MothershipScreen) -> void:
-				s.show_tab(MothershipScreen.Tab.STASH, false),
-		],
+		"umbra": [_profile(6, false), _crew_state.bind(RitualDef.KEEPER, Crew.Page.WORK)],
 	}
 	for state: String in shots:
 		var path: String = _out("altar_%s_1080p.png" % state)
@@ -292,7 +302,6 @@ func _ritual_profile(level: int) -> Profile:
 
 
 func _altar_state(s: MothershipScreen, mode: AltarState.Mode) -> void:
-	s.show_tab(MothershipScreen.Tab.LAUNCH, false)
 	s.open_altar()
 	s.altar().show_mode(mode)
 	s.altar().fill()
@@ -307,23 +316,16 @@ func _all_profile() -> Profile:
 	return profile
 
 
-func _comms_state(s: MothershipScreen, npc: String, sub: CommsTab.Sub) -> void:
-	s.show_tab(MothershipScreen.Tab.COMMS, false)
-	s.comms_tab().show_npc(npc, false)
-	s.comms_tab().show_sub(sub, false)
-
-
-func _rack_state(s: MothershipScreen) -> void:
-	_cannon_state(s, 1, 0.0)
-	for k: int in [0, 3]:
-		s.cannon().rack().press(k)
+func _crew_state(s: MothershipScreen, npc: String, page: Crew.Page) -> void:
+	s.show_place(MothershipScreen.Place.CREW, false)
+	s.crew().show_npc(npc, false)
+	s.crew().show_page(page, false)
 
 
 ## The cannon (Stage 7a) open with the reticle on hulk `index` (-1: empty
 ## space) and `charge` of the hold done.
 func _cannon_state(s: MothershipScreen, index: int, charge: float) -> void:
 	s.cannon_def.open_seconds = 0.0
-	s.show_tab(MothershipScreen.Tab.LAUNCH, false)
 	s._open_cannon()
 	var cannon: CannonScreen = s.cannon()
 	cannon.set_process(false)
@@ -335,16 +337,6 @@ func _cannon_state(s: MothershipScreen, index: int, charge: float) -> void:
 		cannon.aim.aim = cannon.aim.positions[index]
 	cannon._update_hover()
 	cannon.queue_redraw()
-
-
-## Three things picked to sell to Mabel, one hovered.
-func _sell_state(s: MothershipScreen) -> void:
-	_comms_state(s, "mabel_brasswell", CommsTab.Sub.SHOP)
-	var shop: ShopPanel = (s.find_children("*", "CommsTab", true, false)[0] as CommsTab).shop
-	shop.show_side(true)
-	for k: int in 3:
-		shop.grid().slot_clicked.emit(s.profile.stash.slots[3 + k].uid, false)
-	shop.grid().cell_hovered.emit(3)
 
 
 ## A new game's quest, available and not yet accepted (ACCEPT on the card).

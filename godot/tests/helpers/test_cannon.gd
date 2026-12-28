@@ -1,7 +1,7 @@
 class_name TestCannon
 extends RefCounted
 ## Drives the launch cannon in flow tests (Stage 7a): quick numbers (no fade,
-## a 0.05 s hold, no flash) and no mouse capture, then ENTER SHIP by Enter
+## a 0.05 s hold, no flash) and no mouse capture, then LAUNCH by Enter
 ## and a hold of the fire action over a hulk, as a player would.
 
 
@@ -12,10 +12,10 @@ static func quick(screen: MothershipScreen) -> void:
 	screen.cannon_def.fire_flash_seconds = 0.0
 
 
-## LAUNCH tab, Enter, aim at hulk `index` of the offer, hold fire until it goes.
+## LOAD UP, Enter, aim at hulk `index` of the offer, hold fire until it goes.
 static func fire(runner: GdUnitSceneRunner, screen: MothershipScreen, index: int = 1) -> void:
 	quick(screen)
-	screen.show_tab(MothershipScreen.Tab.LAUNCH, false)
+	screen.show_place(MothershipScreen.Place.LOAD_UP, false)
 	runner.simulate_action_pressed("ui_accept")
 	await _ticks(2)
 	var cannon: CannonScreen = screen.cannon()
