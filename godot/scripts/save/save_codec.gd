@@ -260,8 +260,9 @@ func _read_counts(raw: Variant, out: Dictionary[String, int], where: String) -> 
 
 static func _read_plain(data: Dictionary, profile: Profile) -> void:
 	profile.slot = int(data.get("slot", Profile.NO_SLOT))
-	# Only pointers: an id the game no longer has tracks nothing (Tracking.of).
-	profile.tracked = str(data.get("tracked", ""))
+	# Only pointers: an id the game no longer has tracks nothing (TrackList.of).
+	if data.get("tracked") is Array:
+		profile.tracked.assign(PackedStringArray(data["tracked"]))
 	profile.last_hulk = int(data.get("last_hulk", 0))
 	profile.saved_at = str(data.get("saved_at", ""))
 	profile.run_in_progress = bool(data.get("run_in_progress", false))

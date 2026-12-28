@@ -9,7 +9,7 @@
 		"count": 20,
 		"item": "scrap_plating"
 	},
-	"line_open": "We're short on plate. You're going in anyway. Bring some back.",
-	"line_ready": "That's the plate? That'll hold. Sign here.",
+	"line_open": "You're going in anyway. Bring some back.",
+	"line_ready": "That's the plate? That'll hold.",
 	"line_done": "Plate's already on a hull. Not yours."
 }

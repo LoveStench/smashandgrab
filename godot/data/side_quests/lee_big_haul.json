@@ -10,7 +10,7 @@
 		"min_loot": 1500,
 		"one_run": true
 	},
-	"line_open": "Fill the pod right up. I want to see what a full one looks like.",
+	"line_open": "I want to see what a full pod looks like.",
 	"line_ready": "Would you look at that. It barely shuts.",
 	"line_done": "Best haul on the board. For now."
 }

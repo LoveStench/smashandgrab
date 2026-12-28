@@ -1,7 +1,7 @@
 class_name TreeDef
 extends RefCounted
-## One NPC's upgrade tree from data/trees/<id>.json: a straight line of nodes,
-## bought in order. Tier 1 is open from the start; each quest of the NPC's side
+## One NPC's upgrade tree from data/trees/<id>.json: its nodes tier
+## by tier, bought in any order inside an open tier. Tier 1 is open from the start; each quest of the NPC's side
 ## line opens the next tier.
 
 const SCHEMA := {

@@ -28,6 +28,18 @@
 			"amount": 1
 		},
 		{
+			"id": "gun_mod_feed",
+			"tier": 2,
+			"name": "Second mod slot on every gun: feed",
+			"bits": 400,
+			"parts": {
+				"servo_motor": 5,
+				"gyro_core": 2
+			},
+			"effect": "mod_feed",
+			"amount": 1
+		},
+		{
 			"id": "gun_freebie_stim",
 			"tier": 3,
 			"name": "Freebie kit +1 stim",
@@ -37,6 +49,18 @@
 				"tissue_sample": 4
 			},
 			"effect": "freebie_stims",
+			"amount": 1
+		},
+		{
+			"id": "gun_mod_utility",
+			"tier": 3,
+			"name": "Third mod slot: utility",
+			"bits": 800,
+			"parts": {
+				"catalyst_ampoule": 5,
+				"gold_filament": 2
+			},
+			"effect": "mod_utility",
 			"amount": 1
 		},
 		{
@@ -52,6 +76,19 @@
 			"amount": 1
 		},
 		{
+			"id": "gun_mod_signature",
+			"tier": 4,
+			"name": "Fourth mod slot: signature",
+			"bits": 1400,
+			"parts": {
+				"gyro_core": 4,
+				"volatile_isotope": 3,
+				"reliquary_shard": 1
+			},
+			"effect": "mod_signature",
+			"amount": 1
+		},
+		{
 			"id": "gun_freebie_shotgun",
 			"tier": 5,
 			"name": "Freebie kit: a grey shotgun in slot 2",
@@ -62,43 +99,6 @@
 				"gold_filament": 3
 			},
 			"effect": "freebie_shotgun",
-			"amount": 1
-		},
-		{
-			"id": "gun_mod_feed",
-			"tier": 5,
-			"name": "Second mod slot on every gun: feed",
-			"bits": 2500,
-			"parts": {
-				"servo_motor": 5,
-				"gyro_core": 2
-			},
-			"effect": "mod_slots",
-			"amount": 1
-		},
-		{
-			"id": "gun_mod_utility",
-			"tier": 5,
-			"name": "Third mod slot: utility",
-			"bits": 3000,
-			"parts": {
-				"catalyst_ampoule": 5,
-				"gold_filament": 2
-			},
-			"effect": "mod_slots",
-			"amount": 1
-		},
-		{
-			"id": "gun_mod_signature",
-			"tier": 5,
-			"name": "Fourth mod slot: signature",
-			"bits": 3500,
-			"parts": {
-				"gyro_core": 4,
-				"volatile_isotope": 3,
-				"reliquary_shard": 1
-			},
-			"effect": "mod_slots",
 			"amount": 1
 		},
 		{

@@ -26,7 +26,7 @@
 		},
 		{
 			"name": "Rough water",
-			"text": "Extract from a Hard or harder hulk with threat at 60% or more, {count} times",
+			"text": "Extract from Hard hulks or worse at 60% threat, {count} times",
 			"objective": {
 				"kind": "extract",
 				"min_difficulty": "hard",

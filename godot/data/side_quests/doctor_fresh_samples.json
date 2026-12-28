@@ -9,7 +9,7 @@
 		"count": 10,
 		"item": "tissue_sample"
 	},
-	"line_open": "Ten samples, still glistening if you can manage it. Don't dawdle.",
+	"line_open": "Still glistening, if you can manage it.",
 	"line_ready": "Oh, they're still warm. Wonderful.",
 	"line_done": "The samples are settling in nicely. Two have names."
 }

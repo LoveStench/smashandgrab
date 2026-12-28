@@ -4,12 +4,13 @@ extends RefCounted
 ## how far this raid has got it, the quests this hulk can move on and the ones
 ## it can't, and what you carry. Words only; pure.
 
-const NOTHING_TRACKED := "Nothing. Press TRACK on a recipe or an upgrade at home."
+const NOTHING_TRACKED := "Nothing"
 const ENOUGH := "Get out alive and you can build it."
 
-## What is tracked, "" for nothing.
+## What is tracked: its name, how many things there are, or "" for nothing.
 var title: String = ""
-## [part, "38 at home, 6 on you", "needs 4"] for each part.
+## [part, "38 at home, 6 on you", "needs 4"] for each part of everything tracked
+## together, the ones still short first.
 var parts: Array[PackedStringArray] = []
 ## Every part is at home or on you.
 var enough: bool = false
@@ -21,7 +22,7 @@ var things: int = 0
 
 
 static func of(
-	tracked: Tracking,
+	tracked: TrackList,
 	profile: Profile,
 	haul: RaidHaul,
 	catalog: ItemCatalog,
@@ -31,15 +32,19 @@ static func of(
 	var made := PauseNotes.new()
 	made.bits = haul.bits
 	made.things = haul.item_count()
-	if tracked != null:
+	if not tracked.parts.is_empty():
 		made._add_parts(tracked, profile, haul, catalog)
 	for quest: QuestDef in story:
 		if profile.stash.count_of(quest.item) == 0:
 			var found: bool = haul.items.get(quest.item, 0) > 0
 			var way: String = "You have it. Get out alive." if found else "not found yet"
-			var where: String = quest.room.left(1).to_upper() + quest.room.substr(1) if not quest \
-					.room \
-					.is_empty() else "Quest room"
+			var where: String = (
+				quest.room.left(1).to_upper() + quest.room.substr(1)
+				if not quest \
+						.room \
+						.is_empty()
+				else "Quest room"
+			)
 			var line: String = way if found else "%s, %s." % [where, way]
 			made.here.append(PackedStringArray([quest.name, line]))
 	if tracker != null:
@@ -48,14 +53,22 @@ static func of(
 	return made
 
 
-func _add_parts(tracked: Tracking, profile: Profile, haul: RaidHaul, catalog: ItemCatalog) -> void:
-	title = tracked.title
-	enough = true
-	for part: String in tracked.parts:
+func _add_parts(tracked: TrackList, profile: Profile, haul: RaidHaul, catalog: ItemCatalog) -> void:
+	var one: bool = tracked.things.size() == 1
+	title = tracked.things[0].title if one else "%d things" % tracked.things.size()
+	var short: Dictionary[String, int] = tracked.short_of(profile.stash, haul.items)
+	enough = short.is_empty()
+	var order: Array = short.keys()
+	order.append_array(
+		tracked.parts.keys().filter(
+			func(part: String) -> bool:
+				return not short.has(part),
+		),
+	)
+	for part: String in order:
 		var home: int = profile.stash.count_of(part)
 		var on_you: int = haul.items.get(part, 0)
-		var wanted: int = int(tracked.parts[part])
-		enough = enough and home + on_you >= wanted
+		var wanted: int = tracked.parts[part]
 		var has := PackedStringArray()
 		if home > 0:
 			has.append("%d at home" % home)
