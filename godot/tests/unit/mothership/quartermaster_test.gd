@@ -98,3 +98,10 @@ func test_refund_nothing_bought_or_nothing_left_is_zero() -> void:
 	assert_int(Quartermaster.refund(_def, STIM, 0, 300)).is_equal(0)
 	assert_int(Quartermaster.refund(_def, STIM, 3, 0)).is_equal(0)
 	assert_int(Quartermaster.refund(_def, STIM, 3, -2)).is_equal(0)
+
+
+func test_quartermaster_most_follows_the_player_caps() -> void:
+	var player: PlayerDef = GameData.player()
+	var cart := Quartermaster.new(_def, player, 9999)
+	assert_int(cart.most(STIM)).is_equal(player.stim_cap)
+	assert_int(cart.most(GRENADE)).is_equal(player.grenade_cap)

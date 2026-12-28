@@ -724,4 +724,4 @@ func _hover_gear(screen: PodScreen) -> void:
 	var nerve: PodSlot = screen.sort.slots[screen.sort.slots.size() - 4]
 	nerve.buffs = ["melee", "grenade"]
 	screen.refresh()
-	screen._ticket.show_item(nerve, screen.sort.catalog, screen.sort.value_of(nerve))
+	screen._ticket.show_item(nerve, screen.sort.catalog, null, screen.sort.value_of(nerve))

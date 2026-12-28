@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## The altar through Main (Draft 59): Mother Umbra opens it, RITUAL shows it, a
+## The altar through Main (Draft 59): Mother Umbra opens it, a
 ## Minor changes one hulk and a Major all three, both saved; a Deepening pays in
 ## hearts and gives its item; a raid's parts come home and count for her quests.
 
@@ -72,8 +72,7 @@ func _start(items: Dictionary, taught: int = 5, level: int = 0) -> MothershipScr
 
 
 func _open(screen: MothershipScreen) -> AltarScreen:
-	screen.open_room(RitualDef.KEEPER)
-	screen.crew().altar_button().pressed.emit()
+	screen.go("altar")
 	await _ticks(1)
 	return screen.altar()
 
@@ -97,11 +96,12 @@ func test_altar_opens_over_the_mothership_and_esc_closes_only_it() -> void:
 	var altar: AltarScreen = await _open(screen)
 	assert_object(altar).is_not_null()
 	assert_bool(screen.is_modal_open()).is_true()
-	assert_bool(screen.crew().visible).is_false()
+	assert_bool(screen.deck().visible).is_false()
+	assert_bool(screen.header().visible).is_true()
 	assert_array(_cues).contains([&"altar_open"])
 	await _press("pause")
 	assert_object(screen.altar()).is_null()
-	assert_bool(screen.crew().visible).is_true()
+	assert_bool(screen.deck().visible).is_true()
 	assert_int(_main.flow.state).is_equal(GameFlow.State.MOTHERSHIP)
 
 
@@ -144,7 +144,7 @@ func test_altar_minor_short_of_parts_is_greyed() -> void:
 	var altar: AltarScreen = await _open(screen)
 	altar.fill()
 	assert_bool(altar.do_button().disabled).is_true()
-	assert_str(altar.message_text()).contains("1 more")
+	assert_int(altar.state.laid.size()).is_equal(3)
 
 
 func test_altar_major_is_held_and_raises_the_level_for_good() -> void:
@@ -159,7 +159,7 @@ func test_altar_major_is_held_and_raises_the_level_for_good() -> void:
 	assert_array(_cues).contains([&"altar_charge", &"altar_release"])
 	await _hold(altar)
 	assert_int(_store.load_profile(1).ritual_level).is_equal(1)
-	assert_str(altar.title_text()).is_equal("RITUAL LEVEL 1")
+	assert_str(altar.body_text()).starts_with("1 > 2")
 	var hard: bool = false
 	for hulk: HulkDef in altar.small_hulks():
 		hard = hard or hulk.difficulty.id == "hard"
@@ -180,12 +180,11 @@ func test_altar_deepening_pays_hearts_and_gives_its_item() -> void:
 	var screen: MothershipScreen = await _start({ "black_heart": 3 }, 5, 4)
 	var altar: AltarScreen = await _open(screen)
 	altar.show_mode(AltarState.Mode.MAJOR)
-	assert_str(altar.mode_button(AltarState.Mode.MAJOR).text).is_equal("DEEPENING")
-	assert_str(altar.body_text()).contains("QUIET HEART")
+	assert_str(altar.body_text()).starts_with("4 > 5")
 	assert_str(altar.body_text()).contains("Elites hunt on Extreme")
 	altar.fill()
 	await _hold(altar)
-	assert_str(altar.title_text()).is_equal("THE FIRST DEEPENING")
+	assert_str(altar.message_text()).contains("Quiet heart")
 	assert_int(Session.profile.stash.count_of("quiet_heart")).is_equal(1)
 	assert_array(_cues).contains([&"ritual_deepen"])
 
@@ -196,35 +195,40 @@ func test_altar_after_the_last_deepening_has_nothing_more_to_take() -> void:
 	var altar: AltarScreen = await _open(screen)
 	altar.show_mode(AltarState.Mode.MAJOR)
 	altar.fill()
-	assert_bool(altar.do_button().disabled).is_true()
-	assert_bool((altar.get_node("PartsHead/Fill") as Button).disabled).is_true()
-	assert_str(altar.body_text()).contains("nothing under this")
+	assert_bool(altar.do_button().visible).is_false()
+	assert_array(altar.state.laid).is_empty()
 
 
-func test_umbra_first_quest_in_her_room_opens_the_altar() -> void:
+func test_umbra_first_quest_on_the_board_opens_the_altar() -> void:
 	var screen: MothershipScreen = await _start({ }, 0)
-	await _press("mothership_room_5")
-	var crew: Crew = screen.crew()
-	assert_str(crew.npc_id).is_equal(RitualDef.KEEPER)
-	assert_str(crew.line_text()).contains("Bring me four")
-	assert_object(crew.upgrades.buy_button()).is_null()
-	crew.altar_button().pressed.emit()
+	screen.go("quests")
+	assert_str(screen.quests().notice_of(RitualDef.KEEPER).line).contains("They leave pieces")
+	screen.go("altar")
 	assert_object(screen.altar()).is_null()
-	assert_str(crew.line_text()).contains("Not yet")
-	crew.take_work()
+	assert_str(screen.header().news_text()).contains("Mother Umbra")
+	screen.quests().button_of(RitualDef.KEEPER).pressed.emit()
 	screen.profile.quest_progress["umbra_bring_pieces"] = 4
-	crew.hand_in()
-	crew.altar_button().pressed.emit()
+	screen.quests().refresh()
+	screen.quests().button_of(RitualDef.KEEPER).pressed.emit()
+	screen.go("altar")
 	await _ticks(1)
 	assert_object(screen.altar()).is_not_null()
+
+
+## Draft 70: a number key leaves the altar for another room.
+func test_altar_number_key_goes_to_another_room() -> void:
+	var screen: MothershipScreen = await _start({ })
+	await _open(screen)
+	await _press("mothership_room_1")
+	assert_object(screen.altar()).is_null()
+	assert_str(screen.room).is_equal("shop")
 
 
 ## A part carried out lands in the stash and counts for the quest; an
 ## extraction without what the next Major needs raises the luck.
 func test_raid_parts_come_home_and_count_for_umbra() -> void:
 	var screen: MothershipScreen = await _start({ }, 0)
-	screen.crew().show_npc(RitualDef.KEEPER)
-	screen.crew().take_work()
+	screen.deeds.take_work(RitualDef.KEEPER)
 	screen.launch_requested.emit(screen.loadout, Session.offer()[1])
 	await _ticks(2)
 	var raid: RaidLevel = _main.raid()
@@ -239,20 +243,15 @@ func test_raid_parts_come_home_and_count_for_umbra() -> void:
 	assert_int(Session.profile.part_misses).is_equal(1)
 
 
-## Three hulks with long names and three biomes used to push the odds under the
-## parts below them.
-func test_altar_every_mode_stays_above_the_parts() -> void:
-	for level: int in [0, 4]:
-		var screen: MothershipScreen = await _start({ "rust_finger": 9 }, 5, level)
-		screen.open_altar()
-		await _ticks(2)
-		var altar: AltarScreen = screen.altar()
-		for hulk: HulkDef in altar.small_hulks():
-			hulk.name = "The Drowned Cathedral"
-			hulk.biomes = PackedStringArray(["industrial", "science", "flesh"])
-		for mode: AltarState.Mode in [AltarState.Mode.MINOR, AltarState.Mode.MAJOR]:
-			altar.show_mode(mode)
-			await _ticks(2)
-			var body: Control = altar.get_node("Body")
-			var parts: Control = altar.get_node("PartsHead")
-			assert_float(body.get_global_rect().end.y).is_less_equal(parts.global_position.y)
+## Every kind of monster part held at once stays on the screen, clear of the news.
+func test_altar_every_part_fits_the_tray() -> void:
+	var items: Dictionary = { }
+	for item: ItemDef in GameData.catalog().items.values():
+		if item.kind == "monster_part":
+			items[item.id] = 1
+	var altar: AltarScreen = await _open(await _start(items))
+	var screen_box := Rect2(Vector2.ZERO, altar.size)
+	for id: String in items:
+		var cell: FaceButton = altar.part_button(id)
+		assert_object(cell).override_failure_message(id).is_not_null()
+		assert_bool(screen_box.encloses(cell.get_rect())).override_failure_message(id).is_true()

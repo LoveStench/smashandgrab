@@ -1,40 +1,41 @@
 extends GdUnitTestSuite
-## A line of AVAILABLE HULKS (Draft 69): the name, the difficulty and two marks.
+## AVAILABLE HULKS on the launch bay (Draft 70): pips for the difficulty and a mark
+## for a creature that has the run of it. The board on the screen is in the
+## mothership flow test.
 
-var _line: HulkBoard.Line
-var _content: LevelContent
+var _board: HulkBoard
+var _screen: MothershipScreen
+var _desk: LoadUp
 
 
 func before_test() -> void:
-	_content = GameData.level_content()
-	_line = auto_free(HulkBoard.Line.new())
-	_line.size = Vector2(404, HulkBoard.STEP)
-	add_child(_line)
+	_screen = auto_free(MothershipScreen.new())
+	_screen.content = GameData.level_content()
+	_desk = auto_free(LoadUp.new())
+	_desk.screen = _screen
+	_board = auto_free(HulkBoard.new())
+	_board.desk = _desk
 
 
-func _hulk(called: String, difficulty: DifficultyDef) -> HulkDef:
+func _hulk(difficulty: DifficultyDef) -> HulkDef:
 	var hulk := HulkDef.new()
-	hulk.name = called
+	hulk.name = "Long Vigil"
 	hulk.difficulty = difficulty
 	return hulk
 
 
-func test_hulk_line_shows_its_marks() -> void:
-	var easy: DifficultyDef = _content.difficulties[0]
-	_line.show_hulk(_hulk("Long Vigil", easy), true, "Spitters")
-	for words: String in ["Long Vigil", easy.name, "Quest", "Spitters"]:
-		assert_str(_line.text_shown()).contains(words)
+func test_hulk_board_harder_hulks_have_more_pips() -> void:
+	var order: Array[DifficultyDef] = _screen.content.difficulties.duplicate()
+	order.sort_custom(
+		func(a: DifficultyDef, b: DifficultyDef) -> bool:
+			return a.danger < b.danger,
+	)
+	assert_int(_board.pips(_hulk(order[0]))).is_equal(1)
+	assert_int(_board.pips(_hulk(order[-1]))).is_equal(HulkBoard.PIPS)
 
 
-func test_hulk_line_with_no_marks_says_nothing_of_them() -> void:
-	_line.show_hulk(_hulk("Long Vigil", _content.difficulties[0]), true, "Spitters")
-	_line.show_hulk(_hulk("Long Vigil", _content.difficulties[0]), false, "")
-	assert_str(_line.text_shown()).not_contains("Quest")
-	assert_str(_line.text_shown()).not_contains("Spitters")
-
-
-func test_hulk_line_longest_words_do_not_touch() -> void:
-	for difficulty: DifficultyDef in _content.difficulties:
-		for kind: InfestationDef in _content.infestations.kinds.values():
-			_line.show_hulk(_hulk("Ashen Cartographer", difficulty), true, kind.name)
-			assert_bool(_line.words_apart()).is_true()
+func test_hulk_board_marks_an_infested_hulk() -> void:
+	var hulk: HulkDef = _hulk(_screen.content.difficulties[0])
+	assert_bool(_board.is_full(hulk)).is_false()
+	hulk.infestation = _screen.content.infestations.kinds.keys()[0]
+	assert_bool(_board.is_full(hulk)).is_true()

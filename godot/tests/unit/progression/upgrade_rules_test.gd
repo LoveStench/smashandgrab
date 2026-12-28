@@ -37,29 +37,27 @@ func test_verdict_short_of_bits_says_so() -> void:
 	)
 
 
-func test_verdict_second_node_waits_for_the_first() -> void:
+## Draft 70: any order inside an open tier.
+func test_verdict_any_node_of_an_open_tier_can_be_first() -> void:
 	var profile: Profile = TestProgress.profile(99, { "scrap_plating": 9 })
-	assert_int(_verdict(profile, 1)).is_equal(UpgradeRules.Verdict.NOT_NEXT)
-	profile.unlocks["a"] = 1
-	assert_int(_verdict(profile, 0)).is_equal(UpgradeRules.Verdict.OWNED)
 	assert_int(_verdict(profile, 1)).is_equal(UpgradeRules.Verdict.OK)
+	profile.unlocks["b"] = 1
+	assert_int(_verdict(profile, 1)).is_equal(UpgradeRules.Verdict.OWNED)
+	assert_int(_verdict(profile, 0)).is_equal(UpgradeRules.Verdict.OK)
 
 
 func test_verdict_tier_two_opens_with_the_side_quest() -> void:
 	var profile: Profile = TestProgress.profile(99, { "scrap_plating": 9 })
-	profile.unlocks["a"] = 1
-	profile.unlocks["b"] = 1
 	assert_int(_verdict(profile, 2)).is_equal(UpgradeRules.Verdict.TIER_LOCKED)
-	assert_bool(UpgradeRules.can_buy_next(profile, _content, _tree)).is_false()
+	assert_int(UpgradeRules.buyable(profile, _content, _tree)).is_equal(2)
 	profile.quests["first"] = QuestRules.DONE
 	assert_int(_verdict(profile, 2)).is_equal(UpgradeRules.Verdict.OK)
-	assert_bool(UpgradeRules.can_buy_next(profile, _content, _tree)).is_true()
+	assert_int(UpgradeRules.buyable(profile, _content, _tree)).is_equal(3)
 
 
-func test_next_node_all_owned_is_null() -> void:
-	var profile: Profile = TestProgress.profile()
+func test_buyable_all_owned_is_none() -> void:
+	var profile: Profile = TestProgress.profile(99, { "scrap_plating": 9 })
 	for node: UpgradeNode in _tree.nodes:
 		profile.unlocks[node.id] = 1
-	assert_object(UpgradeRules.next_node(profile, _tree)).is_null()
 	assert_int(UpgradeRules.owned_in(profile, _tree)).is_equal(3)
-	assert_bool(UpgradeRules.can_buy_next(profile, _content, _tree)).is_false()
+	assert_int(UpgradeRules.buyable(profile, _content, _tree)).is_equal(0)

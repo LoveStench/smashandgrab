@@ -405,6 +405,9 @@ func open_altar() -> void:
 		return
 	if not altar_is_open():
 		play(&"kit_deny")
+		# The deck has no header to say it in, and the board is where her quest is.
+		if room == DECK:
+			show_room("quests")
 		say("Mother Umbra has a quest for you first")
 		return
 	play(&"altar_open")

@@ -3,7 +3,7 @@
 	"npc": "mabel_brasswell",
 	"order": 4,
 	"name": "Thoroughbred",
-	"text": "Extract from a Hard hulk or worse with an epic gun or better",
+	"text": "Extract from Hard or worse with an epic gun or better",
 	"objective": {
 		"kind": "extract",
 		"count": 1,

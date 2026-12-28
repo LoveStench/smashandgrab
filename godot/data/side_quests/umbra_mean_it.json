@@ -3,7 +3,7 @@
 	"npc": "mother_umbra",
 	"order": 4,
 	"name": "Now mean it",
-	"text": "Do a Major ritual, then extract from a Hard hulk or harder",
+	"text": "Do a Major ritual, then extract from Hard or worse",
 	"objective": {
 		"kind": "extract",
 		"count": 1,

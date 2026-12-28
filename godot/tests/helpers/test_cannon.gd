@@ -15,7 +15,7 @@ static func quick(screen: MothershipScreen) -> void:
 ## The LAUNCH BAY, Enter, aim at hulk `index` of the offer, hold fire until it goes.
 static func fire(runner: GdUnitSceneRunner, screen: MothershipScreen, index: int = 1) -> void:
 	quick(screen)
-	screen.show_place(MothershipScreen.Place.LOAD_UP, false)
+	screen.show_room("launch")
 	runner.simulate_action_pressed("ui_accept")
 	await _ticks(2)
 	var cannon: CannonScreen = screen.cannon()

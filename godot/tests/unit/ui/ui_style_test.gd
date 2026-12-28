@@ -32,9 +32,11 @@ func test_ui_style_text_pairs_are_readable() -> void:
 				.is_greater_equal(READABLE)
 
 
-func test_ui_style_department_altar_has_no_accent() -> void:
-	assert_bool(UiStyle.DEPARTMENTS.has("mother_umbra")).is_false()
-	assert_bool(UiStyle.department("mother_umbra") == UiStyle.PLATE_HOVER).is_true()
+## Draft 70: the altar's quests hang on the board with the others, so it has one too.
+func test_ui_style_every_giver_has_an_accent() -> void:
+	for npc: String in DeckNews.ORDER:
+		assert_bool(UiStyle.DEPARTMENTS.has(npc)).override_failure_message(npc).is_true()
+	assert_bool(UiStyle.department("nobody") == UiStyle.PLATE_HOVER).is_true()
 
 
 func test_ui_theme_matches_ui_style() -> void:
