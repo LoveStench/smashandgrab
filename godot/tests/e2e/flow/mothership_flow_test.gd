@@ -132,6 +132,14 @@ func test_mothership_places_switch_with_number_keys() -> void:
 	assert_array(_cues).contains([&"ui_select"])
 
 
+## The places fill the screen and are drawn over the top bar: one that stops the
+## mouse leaves the tabs dead to clicks (pressed.emit() cannot see that).
+func test_mothership_places_let_clicks_through_to_the_top_bar() -> void:
+	var screen: MothershipScreen = await _start()
+	for pane: Control in [screen.load_up(), screen.crew(), screen.home_again()]:
+		assert_int(pane.mouse_filter).is_equal(Control.MOUSE_FILTER_IGNORE)
+
+
 func test_mothership_place_click_switches() -> void:
 	var screen: MothershipScreen = await _start()
 	screen.place_button(MothershipScreen.Place.CREW).pressed.emit()
