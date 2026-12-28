@@ -1,5 +1,18 @@
 # This is what you need to do next
 
+**Four things that make raids differ are built (Draft 68, 2026-12-28), on `claude/busy-pascal-tcl8qt`, and wait for your playtest.** Rollback point: commit `e84efcd` (before all four; each is its own commit, so one can go alone). No new game needed. Play from the editor. **The tests are written but not run**: say when to run them.
+
+1. **The slash cuts bullets.** Swing just before they land; a miss leaves you open. Is it hard enough, and is melee worth it now?
+2. **Bullet patterns** (from rank A, at the end of a wave). Do you see the magenta glow in time? Do you go for the shooters, or dodge?
+3. **Pick one of three** (every third wave). Which of the eight do you never take? Do they change how you play?
+4. **Prizes.** Read the yellow line on the LOAD UP cards. Did it change which hulk you went to? Was taking the prize worth what came after?
+   - Reactor core: is the dark fun, or only hard to see in?
+   - Specimen vault: do you stop after one or two cells?
+   - The Heart: is being shut in with it exciting or unfair?
+5. **Infested hulks** (red tag on the card). Can you feel which creature it is without reading? Is any of the six no fun?
+
+Numbers: `godot/data/melee/punch.json`, `patterns.json`, `picks.json` (F3 has these three), `prizes.json`, `infestations.json`. The run log has new columns (`picks`, `prize`, `prize_taken`, `infestation`), so the old file is set aside by itself.
+
 **The menu rebuild is built (Draft 67, 2026-12-28), on `claude/busy-pascal-tcl8qt`, and waits for your playtest.** Rollback point: commit `f1f2f1c`. Your save still works. Play from the editor.
 
 1. **HOME AGAIN.** From the pod screen to the next raid is two presses if you want it. Do you use the rows, or skip them?
