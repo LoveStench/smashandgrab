@@ -4,7 +4,7 @@ extends Control
 ## two guns with their mods, and what fits whichever box is picked. Click a box
 ## then a row, or drag; both swap with the stash and autosave. Along the bottom,
 ## the quartermaster's stims and grenades (paid at launch) and LAUNCH, which goes
-## to the LAUNCH tab. The freebie kit takes none of your things. Rules:
+## to the LAUNCH tab. LAST KIT puts on what you last launched with. The freebie kit takes none of your things. Rules:
 ## Loadout, Quartermaster, LoadoutEdit.
 
 const SUPPLIES: Array[Quartermaster.Supply] = [
@@ -27,6 +27,7 @@ var _message_left: float = 0.0
 
 @onready var _your_gear: Button = $Kit/YourGear
 @onready var _freebie: Button = $Kit/Freebie
+@onready var _last_kit: Button = $LastKit
 @onready var _message: Label = $Message
 @onready var body: BodyPanel = $Body
 @onready var guns: Array[GunPanel] = [$First, $Second]
@@ -40,6 +41,7 @@ func setup(owner_screen: MothershipScreen) -> void:
 	screen = owner_screen
 	_your_gear.pressed.connect(set_freebie.bind(false))
 	_freebie.pressed.connect(set_freebie.bind(true))
+	_last_kit.pressed.connect(rebuild_last)
 	$Launch.pressed.connect(screen.show_tab.bind(MothershipScreen.Tab.LAUNCH))
 	for k: int in SUPPLIES.size():
 		_rows[k].get_node("Minus").pressed.connect(sell.bind(SUPPLIES[k]))
@@ -151,7 +153,10 @@ func _done(place: LoadoutPlace) -> void:
 		LoadoutPlace.Kind.OFF_HAND: &"gun_pair",
 	}
 	screen.play(cues.get(place.kind, &"equip"))
+	var was_freebie: bool = screen.loadout.freebie
 	screen.loadout.set_freebie(screen.profile.guns[0] == null)
+	if was_freebie:
+		screen.loadout.cart.refill(screen.profile.last_kit)
 	if selected != null and not why_shut(selected).is_empty():
 		selected = null
 	screen.changed(true)
@@ -222,8 +227,36 @@ func set_freebie(on: bool) -> void:
 		refresh()
 		return
 	screen.loadout.set_freebie(on)
+	if not on:
+		screen.loadout.cart.refill(screen.profile.last_kit)
 	screen.play(&"ui_select")
 	clear_selection()
+
+
+## Puts on what you last launched with, from the stash, and fills the cart as it
+## was. What is not there is named, and the rest still goes on.
+func rebuild_last() -> void:
+	var kit: LastKit = screen.profile.last_kit
+	var missing: PackedStringArray = kit.rebuild(screen.profile, screen.catalog, screen.upgrades)
+	var armed: bool = screen.profile.guns[0] != null
+	screen.loadout.set_freebie(not armed)
+	screen.loadout.cart.refill(kit)
+	screen.play(&"equip" if armed else &"kit_deny")
+	say(_rebuilt_text(missing, armed))
+	selected = null
+	screen.changed(true)
+
+
+func _rebuilt_text(missing: PackedStringArray, armed: bool) -> String:
+	if missing.is_empty():
+		return "Your last kit is back on"
+	var names := PackedStringArray()
+	for id: String in missing:
+		names.append(screen.item_name(id))
+	return (
+		("Not in your stash: %s" if armed else "No gun in your stash. Missing: %s")
+		% ", ".join(names)
+	)
 
 
 func buy(kind: Quartermaster.Supply) -> void:
@@ -286,6 +319,9 @@ func refresh() -> void:
 	var freebie: bool = screen.loadout.freebie
 	_your_gear.set_pressed_no_signal(not freebie)
 	_freebie.set_pressed_no_signal(freebie)
+	var last: LastKit = screen.profile.last_kit
+	_last_kit.visible = last != null and last.differs(screen.profile)
+	_message.size.x = (_last_kit.position.x if _last_kit.visible else size.x) - _message.position.x - 8.0
 	if _message_left <= 0.0:
 		_rest_message()
 	body.refresh()

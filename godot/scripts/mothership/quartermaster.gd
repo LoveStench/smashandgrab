@@ -66,6 +66,16 @@ func sell(kind: Supply) -> bool:
 	return true
 
 
+## Fills the cart again with what `kit` had, up to the caps and the bits.
+func refill(kit: LastKit) -> void:
+	if locked or kit == null:
+		return
+	while stims < kit.stims and buy(Supply.STIM):
+		pass
+	while grenades < kit.grenades and buy(Supply.GRENADE):
+		pass
+
+
 func count(kind: Supply) -> int:
 	match kind:
 		Supply.STIM:

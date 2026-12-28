@@ -27,6 +27,8 @@ var _shown_bits: float = 0.0
 ## The gun and refund lines (set by Main before the screen opens).
 var homecoming_line: String = ""
 var refund_line: String = ""
+## What parts are for (set by Main); null shows nothing about it.
+var needs: PartNeeds
 
 @onready var _count: Label = $Count
 @onready var _over: Label = $Over
@@ -57,6 +59,7 @@ func open(
 	stash = home_stash
 	pool = home_pool
 	sort = PodSort.new(haul, catalog, def, stash.free_slots())
+	sort.join_to(stash)
 	_shown_bits = sort.bits_home()
 
 
@@ -253,6 +256,9 @@ func _refresh_labels(in_pod: int, in_recycler: int) -> void:
 	_over.text = "%d TOO MANY" % over if over > 0 else "IT ALL FITS"
 	_over.add_theme_color_override("font_color", UiStyle.WARN_TEXT if over > 0 else UiStyle.PAPER)
 	_limits.text = "Pod %d.  Stash %d free." % [sort.def.pod_capacity, sort.stash_free]
+	var joining: int = sort.in_place(PodSort.POD).filter(sort.joins).size()
+	if joining > 0:
+		_limits.text += "  %d join stacks." % joining
 	_bits.text = MothershipScreen.group(int(_shown_bits))
 	_worth.text = "%d in" % in_recycler if in_recycler > 0 else "empty"
 	_receipt.show_sum(SaleLines.rows(sort), SaleLines.total(sort), SaleLines.FOOT)
@@ -333,9 +339,30 @@ func _on_hovered(index: int, place: PodSlot.Place) -> void:
 		worth = -1
 		note = "Hand it in at the mothership. It always goes home."
 	else:
-		var sells: int = sort.catalog.item(found.item_id).recycle_bits * found.count
-		note = (note + "  A shop at home pays %d." % sells).strip_edges()
+		note = _notes(found, note)
 	_ticket.show_item(found, sort.catalog, worth, note)
+
+
+## What a thing is worth at home: where it goes, what needs it, what it sells for.
+func _notes(found: PodSlot, state: String) -> String:
+	var lines := PackedStringArray([state])
+	if sort.joins(found):
+		lines.append("Joins a stack at home.")
+	if needs != null:
+		lines.append(needs.quest_line(found.item_id))
+		lines.append(needs.line(found.item_id, 1))
+	var held: int = stash.count_of(found.item_id)
+	if held > 0:
+		lines.append("%d at home." % held)
+	lines.append(
+		"Sells for %d at home." % (sort.catalog.item(found.item_id).recycle_bits * found.count)
+	)
+	return " ".join(
+		Array(lines).filter(
+			func(line: String) -> bool:
+				return not line.is_empty(),
+		)
+	)
 
 
 func _state_text(state: PodRules.SlotState) -> String:

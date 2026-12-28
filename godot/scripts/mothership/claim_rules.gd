@@ -8,11 +8,13 @@ extends RefCounted
 
 ## Moves as many claims as fit into the stash, oldest first. Returns the
 ## claims that moved (empty when none did).
-static func settle(profile: Profile) -> Array[PodSlot]:
+static func settle(profile: Profile, catalog: ItemCatalog) -> Array[PodSlot]:
 	var moved: Array[PodSlot] = []
-	while not profile.claims.is_empty() and profile.stash.free_slots() > 0:
+	while not profile.claims.is_empty():
+		if not profile.stash.has_room_for(profile.claims[0], catalog):
+			break
 		var claim: PodSlot = profile.claims.pop_front()
 		var kept: Array[PodSlot] = [claim]
-		profile.stash.store(kept)
+		profile.stash.store_joined(kept, catalog)
 		moved.append(claim)
 	return moved

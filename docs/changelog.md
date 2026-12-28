@@ -2,6 +2,13 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
+## Five menu fixes (2026-12-28; Draft 64; on `claude/busy-pascal-tcl8qt`, not yet playtested)
+- Parts join stacks at home (`Stash.store_joined`; old part stacks are joined when the mothership opens). `PodSort.join_to` counts joining slots as room.
+- `LastKit` remembers the kit at each launch with your own gear; REBUILD LAST KIT on LOADOUT; the cart is refilled from it.
+- STASH sells: click or drag then SELL, or SELL SPARE PARTS with a confirm. `PartNeeds` works out what parts are for and which are spare; the tickets show it.
+- Saves still load (`last_kit` is an extra, optional section).
+- Checked: import, compile, data lint, and a scripted run through each fix with its screens looked at. The new unit and e2e tests are written but no test suite has been run.
+
 ## Every screen in the new look (2026-12-27; Draft 63; merged to `main` 2026-12-27 from `merge/ui-restyle`, not yet playtested or signed off)
 - Title, slot cards, licences, mothership (LOADOUT, STASH, COMMS, LAUNCH), altar, cannon, entry banner, raid HUD, raid prompts, pause, run end and pod screen use the design system. `brethren_theme.tres` is the project theme; `mothership_theme.tres` is gone.
 - New parts: Receipt, ItemTicket, KindFilter, ConfirmBox, HullBackdrop, WorldTag, GunSlot, NodeMark and RaidCallouts (rank ups, rare loot and the life pod, drawn under enemy fire). SaleLines writes the receipt.

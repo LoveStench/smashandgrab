@@ -1,5 +1,13 @@
 # This is what you need to do next
 
+**Five menu fixes are built (Draft 64, 2026-12-28), on `claude/busy-pascal-tcl8qt`, and wait for your playtest.** Your save still works. The tests are written but not run.
+
+1. **REBUILD LAST KIT** (LOADOUT, top right, after you lose something). Does it save you the clicks after a death?
+2. **The supply cart** starts as you last left it. Good, or do you spend bits you did not mean to?
+3. **STASH sells.** Click things, then SELL. Is SELL SPARE PARTS careful enough to trust?
+4. **Tickets** say what a part is for, in STASH and on the pod screen. Does it help you choose?
+5. **Parts join stacks.** Does the stash fill more slowly now?
+
 **Every screen has the new UI look (Draft 63); it is built and merged to `main` (2026-12-27, from `merge/ui-restyle`).** It waits for your playtest. Rollback point: `main` before the merge, commit `41fe5c9`.
 
 1. **The raid.** Do the yellow burst (rank up, life pod) and the loot ticket help, or are they in the way?

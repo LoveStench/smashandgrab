@@ -348,6 +348,7 @@ func _show_pod_screen(result: RaidResult) -> void:
 		hash("%d|%d" % [Session.profile.offer_seed, Session.profile.runs]),
 	)
 	_pod_screen.sort.freed = QuestRules.freed_items(Session.profile, Session.level_content().quests)
+	_pod_screen.needs = PartNeeds.of(Session.profile, catalog, Session.progression())
 	_pod_screen.cue_at = _screen_centre()
 	_pod_screen.homecoming_line = Homecoming.gun_line(run_kit, Session.profile, catalog)
 	_pod_screen.refund_line = Homecoming.refund_line(run_kit, result.kit_left, mothership_def)

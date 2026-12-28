@@ -46,6 +46,9 @@ var run_guns := PackedStringArray()
 var run_freebie: bool = false
 ## How many pieces of gear went out with it.
 var run_gear: int = 0
+## What you last launched with in your own gear, or null (LastKit). A memory of
+## item ids, not items.
+var last_kit: LastKit
 var runs: int = 0
 var extracted: int = 0
 var died: int = 0

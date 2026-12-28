@@ -600,6 +600,62 @@ func test_mothership_stash_has_no_recycler() -> void:
 	assert_int(Session.profile.stash.used()).is_equal(1)
 	assert_int(Session.profile.bit_pool.bits).is_equal(10)
 
+
+## Draft 64: click, then SELL, without going to a shop.
+func test_mothership_stash_sells_what_is_picked() -> void:
+	var screen: MothershipScreen = await _start(_profile(10, false, ["smg", "scrap_plating"]))
+	screen.show_tab(MothershipScreen.Tab.STASH)
+	var tab: StashTab = screen.stash_tab()
+	tab.grid().slot_clicked.emit(Session.profile.stash.slots[0].uid, false)
+	(tab.get_node("Sell") as Button).pressed.emit()
+	var paid: int = GameData.catalog().item("smg").recycle_bits
+	assert_int(Session.profile.bit_pool.bits).is_equal(10 + paid)
+	assert_int(_disk().stash.used()).is_equal(1)
+	assert_array(_cues).contains([&"shop_sell"])
+
+
+func test_mothership_stash_story_item_refused_while_quest_open() -> void:
+	var screen: MothershipScreen = await _start(_profile(0, false, ["flight_recorder"]))
+	screen.show_tab(MothershipScreen.Tab.STASH)
+	var tab: StashTab = screen.stash_tab()
+	tab.grid().slot_clicked.emit(Session.profile.stash.slots[0].uid, false)
+	assert_dict(tab.sort.selected).is_empty()
+	assert_array(_cues).contains([&"shop_refuse"])
+
+
+func test_mothership_stash_spares_ask_first_and_cancel_sells_nothing() -> void:
+	var profile: Profile = _profile(0, false)
+	ProfileDebug.add_item(profile, "scrap_plating", 500, GameData.catalog())
+	var screen: MothershipScreen = await _start(profile)
+	screen.show_tab(MothershipScreen.Tab.STASH)
+	var tab: StashTab = screen.stash_tab()
+	tab.ask_spares()
+	assert_bool(screen.is_modal_open()).is_true()
+	await _press("ui_cancel")
+	assert_bool(screen.is_modal_open()).is_false()
+	assert_int(Session.profile.stash.count_of("scrap_plating")).is_equal(500)
+	tab.ask_spares()
+	await _press("ui_accept")
+	assert_int(Session.profile.stash.count_of("scrap_plating")).is_less(500)
+	assert_int(Session.profile.bit_pool.bits).is_greater(0)
+
+
+func test_mothership_loadout_rebuilds_the_last_kit() -> void:
+	var profile: Profile = _profile(500, false, ["rifle"])
+	profile.last_kit = LastKit.from_dict(
+		{ "guns": [{ "id": "rifle" }], "stims": 1 },
+		GameData.catalog(),
+	)
+	var screen: MothershipScreen = await _start(profile)
+	var button: Button = screen.loadout_tab().get_node("LastKit")
+	assert_bool(button.visible).is_true()
+	button.pressed.emit()
+	assert_str(_disk().guns[0].item_id).is_equal("rifle")
+	assert_bool(screen.loadout.freebie).is_false()
+	assert_int(screen.loadout.cart.stims).is_equal(1)
+	assert_bool(button.visible).is_false()
+	assert_array(_cues).contains([&"equip"])
+
 # --- selling in an NPC's SHOP (Draft 60; the recycler was on STASH before) ---
 
 

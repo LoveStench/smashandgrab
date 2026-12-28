@@ -60,6 +60,7 @@ static func encode(profile: Profile) -> Dictionary:
 			"gear": profile.run_gear,
 		},
 		"items": { "stash": stash, "loadout": loadout, "claims": claims },
+		"last_kit": profile.last_kit.to_dict() if profile.last_kit != null else null,
 		"bit_pool": profile.bit_pool.bits,
 		"unlocks": profile.unlocks.duplicate(),
 		"quests": profile.quests.duplicate(),
@@ -117,6 +118,7 @@ func decode(data: Dictionary) -> Profile:
 	_read_plain(upgraded, profile)
 	_read_rituals(upgraded, profile)
 	_read_shops(upgraded, profile)
+	profile.last_kit = LastKit.from_dict(upgraded.get("last_kit"), _catalog)
 	profile.separate_uids()
 	return profile
 

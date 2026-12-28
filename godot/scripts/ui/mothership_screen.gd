@@ -104,12 +104,14 @@ func _ready() -> void:
 	for k: int in _tab_buttons.size():
 		_tab_buttons[k].pressed.connect(show_tab.bind(k))
 		_tab_buttons[k].focus_mode = Control.FOCUS_NONE
-	var moved: Array[PodSlot] = ClaimRules.settle(profile)
+	loadout.cart.refill(profile.last_kit)
+	var tidied: bool = profile.stash.tidy(catalog)
+	var moved: Array[PodSlot] = ClaimRules.settle(profile, catalog)
 	for pane: Control in _panes:
 		pane.call("setup", self)
 	if not moved.is_empty():
 		comms_tab().note_claims(moved)
-	if _stock_shops() or not moved.is_empty():
+	if _stock_shops() or tidied or not moved.is_empty():
 		profile_changed.emit()
 	show_tab(Tab.LOADOUT, false)
 
@@ -206,7 +208,7 @@ func changed(stash_moved: bool = false) -> void:
 
 ## After a sale freed stash room: claims move in (D6).
 func settle_claims() -> void:
-	var moved: Array[PodSlot] = ClaimRules.settle(profile)
+	var moved: Array[PodSlot] = ClaimRules.settle(profile, catalog)
 	if not moved.is_empty():
 		comms_tab().note_claims(moved)
 		stash_tab().rebuild()

@@ -1,9 +1,10 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/stash_tab.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/ui/kind_filter.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/ui/pod_grid_view.gd" id="3"]
 [ext_resource type="Script" path="res://scripts/ui/style/item_ticket.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/ui/confirm_box.gd" id="5"]
 
 [node name="StashTab" type="Control"]
 layout_mode = 3
@@ -59,7 +60,41 @@ offset_top = 432.0
 offset_right = 600.0
 offset_bottom = 452.0
 theme_type_variation = &"MuteText"
-text = "Sell on COMMS, to anyone with a shop."
+text = "Click or drag to pick. You get the shops' price."
+
+[node name="Message" type="Label" parent="."]
+layout_mode = 0
+offset_left = 620.0
+offset_top = 432.0
+offset_right = 936.0
+offset_bottom = 456.0
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="Sell" type="Button" parent="."]
+layout_mode = 0
+offset_left = 620.0
+offset_top = 340.0
+offset_right = 936.0
+offset_bottom = 384.0
+text = "CLICK ITEMS TO SELL THEM"
+
+[node name="SellSpares" type="Button" parent="."]
+layout_mode = 0
+offset_left = 620.0
+offset_top = 392.0
+offset_right = 850.0
+offset_bottom = 424.0
+text = "NO SPARE PARTS"
+
+[node name="Clear" type="Button" parent="."]
+visible = false
+layout_mode = 0
+offset_left = 858.0
+offset_top = 392.0
+offset_right = 936.0
+offset_bottom = 424.0
+text = "CLEAR"
 
 [node name="More" type="Label" parent="."]
 visible = false
@@ -71,3 +106,10 @@ offset_bottom = 336.0
 theme_type_variation = &"MuteText"
 text = "Scroll for more"
 horizontal_alignment = 2
+
+[node name="Confirm" type="Control" parent="."]
+visible = false
+layout_mode = 0
+offset_right = 960.0
+offset_bottom = 540.0
+script = ExtResource("5")

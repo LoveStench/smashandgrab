@@ -148,7 +148,7 @@ func test_claims_settle_moves_oldest_first_as_many_as_fit() -> void:
 	var profile: Profile = _filled(58, false)
 	for id: String in ["rifle", "smg", "shotgun"]:
 		profile.claims.append(PodSlot.make(profile.take_uid(), id, 1))
-	var moved: Array[PodSlot] = ClaimRules.settle(profile)
+	var moved: Array[PodSlot] = ClaimRules.settle(profile, GameData.catalog())
 	assert_array(
 		moved.map(
 			func(s: PodSlot) -> String:
@@ -163,12 +163,12 @@ func test_claims_settle_moves_oldest_first_as_many_as_fit() -> void:
 func test_claims_settle_with_a_full_stash_moves_nothing() -> void:
 	var profile: Profile = _filled(60, false)
 	profile.claims.append(PodSlot.make(profile.take_uid(), "rifle", 1))
-	assert_array(ClaimRules.settle(profile)).is_empty()
+	assert_array(ClaimRules.settle(profile, GameData.catalog())).is_empty()
 	assert_int(profile.claims.size()).is_equal(1)
 
 
 func test_claims_settle_with_no_claims_moves_nothing() -> void:
-	assert_array(ClaimRules.settle(_profile([]))).is_empty()
+	assert_array(ClaimRules.settle(_profile([]), GameData.catalog())).is_empty()
 
 
 func test_pod_sort_of_stash_keeps_uids_and_removes_recycled() -> void:

@@ -54,13 +54,13 @@ static func hand_in(profile: Profile, quest: QuestDef, catalog: ItemCatalog) -> 
 	return true
 
 
-## Puts items (item id -> count) in the stash, or in the claim queue when it
+## Puts items (item id -> count) in the stash, onto stacks there first, or in the claim queue when it
 ## is full.
 static func give_items(profile: Profile, items: Dictionary, catalog: ItemCatalog) -> void:
 	for slot: PodSlot in slots_of(profile, items, catalog):
-		if profile.stash.free_slots() > 0:
+		if profile.stash.has_room_for(slot, catalog):
 			var kept: Array[PodSlot] = [slot]
-			profile.stash.store(kept)
+			profile.stash.store_joined(kept, catalog)
 		else:
 			profile.claims.append(slot)
 

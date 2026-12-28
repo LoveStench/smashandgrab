@@ -143,6 +143,29 @@ static func _buy(profile: Profile, def: ShopDef, catalog: ItemCatalog, item: Ite
 	return Deal.DONE
 
 
+## What selling `items` (item id -> count) would pay.
+static func worth(def: ShopDef, catalog: ItemCatalog, items: Dictionary[String, int]) -> int:
+	var total: int = 0
+	for id: String in items:
+		total += sale_value(def, catalog.item(id), items[id])
+	return total
+
+
+## Sells exactly `items` out of the stash (SELL SPARES). Returns the bits paid,
+## or 0 (and no change) if any is short.
+static func sell_items(
+	profile: Profile,
+	def: ShopDef,
+	catalog: ItemCatalog,
+	items: Dictionary[String, int],
+) -> int:
+	if items.is_empty() or not profile.stash.take_all(items):
+		return 0
+	var paid: int = worth(def, catalog, items)
+	profile.bit_pool.add(paid)
+	return paid
+
+
 ## Sells the slots picked in `sort` (PodSort.of_stash). Mods on a gun come off
 ## into the stash first. Returns the bits paid, or -1 (and no change) with no
 ## room for those mods.
