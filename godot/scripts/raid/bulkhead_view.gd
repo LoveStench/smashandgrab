@@ -105,5 +105,5 @@ func _draw_prompt(bounds: Rect2) -> void:
 		Vector2(bounds.get_center().x, bounds.position.y - 10),
 		"",
 		UiStyle.PAPER,
-		"F",
+		Settings.key("interact"),
 	)

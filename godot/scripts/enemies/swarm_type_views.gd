@@ -72,11 +72,16 @@ func sync(swarm: SwarmSim) -> void:
 	_counts.fill(0)
 	_bar_at.clear()
 	_bar_fill.clear()
+	var gait: SwarmGait = swarm.gait
 	for i: int in swarm.count:
 		var t: int = swarm.types[i]
 		var k: int = _counts[t]
 		_counts[t] = k + 1
-		var xf := Transform2D(swarm.facings[i], swarm.positions[i])
+		var xf: Transform2D
+		if gait == null:
+			xf = Transform2D(swarm.facings[i], swarm.positions[i])
+		else:
+			xf = gait.shape_of(i, swarm.facings[i], swarm.positions[i], swarm.awake[i] == 1)
 		if _anchored[t] == 1:
 			xf = _anchored_transform(swarm, i, xf)
 		_views[t].multimesh.set_instance_transform_2d(k, xf)

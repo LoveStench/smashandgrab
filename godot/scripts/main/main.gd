@@ -11,7 +11,8 @@ extends Node
 ## Title (Stage 5 step 4): the game opens on the three save slots; continuing
 ## or starting a slot puts its profile in the Session. Flow tests start at
 ## the mothership with a profile they made (`start_at_title` off).
-## Mothership (Stage 5 steps 5-6): the four-tab screen; each change it makes
+## Mothership (Draft 67): LOAD UP and CREW, or HOME AGAIN first after a run
+## (`report`); each change it makes
 ## to the profile is saved (S1), Esc goes back to the title.
 ## Entry (Stage 6): after the launch write, the bullet-hell entry plays; its
 ## buffs ride in the run kit and the raid opens on the insertion.
@@ -31,6 +32,8 @@ var catalog: ItemCatalog = Session.catalog()
 var player_def: PlayerDef = GameData.player()
 ## Where slotted profiles are saved (tests point it at a scratch folder).
 var store := SaveStore.new(SaveStore.DEFAULT_ROOT, Session.catalog())
+## What the last run brought, for HOME AGAIN; shown once.
+var report: RunReport
 ## The kit of the run in progress (null between runs).
 var run_kit: RunKit
 ## Builds the next raid (tests swap it). The raid is driven by Main.
@@ -53,6 +56,7 @@ var _mothership: MothershipScreen
 var _title: TitleScreen
 var _debug_panel: ProfileDebugPanel
 var _licences: LicencesScreen
+var _settings: SettingsScreen
 
 @onready var _game_screen: GameScreen = $GameScreen
 
@@ -98,6 +102,10 @@ func licences_screen() -> LicencesScreen:
 	return _licences
 
 
+func settings_screen() -> SettingsScreen:
+	return _settings
+
+
 func _show(state: GameFlow.State) -> void:
 	_raid = null
 	_entry = null
@@ -106,6 +114,7 @@ func _show(state: GameFlow.State) -> void:
 	_debug_panel = null
 	_title = null
 	_licences = null
+	_settings = null
 	music.play_for_state(GameFlow.State.keys()[state])
 	match state:
 		GameFlow.State.TITLE:
@@ -133,6 +142,7 @@ func _show_title() -> void:
 			get_tree().quit(),
 	)
 	_title.licences_requested.connect(_show_licences)
+	_title.settings_requested.connect(_show_settings)
 	_game_screen.show_content(_menu_host(_title))
 
 
@@ -152,13 +162,28 @@ func _close_licences() -> void:
 	_title.visible = true
 
 
+## Over the title in the same way.
+func _show_settings() -> void:
+	_settings = load("res://scenes/ui/settings_screen.tscn").instantiate()
+	_settings.cue_at = _screen_centre()
+	_title.get_parent().add_child(_settings)
+	_title.visible = false
+	_settings.closed.connect(_close_settings)
+
+
+func _close_settings() -> void:
+	_settings.queue_free()
+	_settings = null
+	_title.visible = true
+
+
 ## A slot continued or a new game made: its profile is the session's.
 func _on_play(profile: Profile) -> void:
 	Session.use_profile(profile)
 	flow.enter_mothership()
 
 
-## The mothership screen (Stage 5 steps 5-6): its tabs change the profile
+## The mothership screen (Draft 67): its places change the profile
 ## and each change is saved (S1); LAUNCH takes the chosen hulk and loadout.
 func _show_mothership() -> void:
 	_mothership = load("res://scenes/ui/mothership_screen.tscn").instantiate()
@@ -176,6 +201,8 @@ func _show_mothership() -> void:
 	_mothership.offer_source = Session.offer
 	_mothership.now_source = Session.now
 	_mothership.cue_at = _screen_centre()
+	_mothership.report = report
+	report = null
 	Session.stash.capacity = _mothership.pod_def.stash_capacity
 	_mothership.profile_changed.connect(_save)
 	_mothership.launch_requested.connect(_on_launch_requested)
@@ -191,14 +218,15 @@ func _show_mothership() -> void:
 	_game_screen.show_content(host)
 
 
-## F9 changed the profile: the mothership is shown again on the same tab, with
+## F9 changed the profile: the mothership is shown again in the same place, with
 ## new hulks (quest rooms may have changed) and the panel still open.
 func _on_debug_profile(changed: Profile, note: String) -> void:
-	var tab: int = _mothership.tab
+	var place: int = _mothership.place
 	Session.use_profile(changed)
 	_save()
 	_show_mothership()
-	_mothership.show_tab(tab)
+	if place != MothershipScreen.Place.HOME:
+		_mothership.show_place(place, false)
 	_debug_panel.open(note)
 
 
@@ -324,6 +352,8 @@ func _on_raid_finished(result: RaidResult) -> void:
 		if run_kit != null and run_kit.tracker != null:
 			run_kit.tracker.finish(Session.profile, false)
 		var row: Dictionary = _row(result.log_row, 0)
+		_report(result)
+		report.lost = RunReport.names_of(run_kit, catalog)
 		run_kit = null
 		_save()
 		_log(row)
@@ -348,6 +378,8 @@ func _show_pod_screen(result: RaidResult) -> void:
 		hash("%d|%d" % [Session.profile.offer_seed, Session.profile.runs]),
 	)
 	_pod_screen.sort.freed = QuestRules.freed_items(Session.profile, Session.level_content().quests)
+	_pod_screen.needs = PartNeeds.of(Session.profile, catalog, Session.progression())
+	_pod_screen.tracked = Tracking.of(Session.profile, catalog, Session.progression())
 	_pod_screen.cue_at = _screen_centre()
 	_pod_screen.homecoming_line = Homecoming.gun_line(run_kit, Session.profile, catalog)
 	_pod_screen.refund_line = Homecoming.refund_line(run_kit, result.kit_left, mothership_def)
@@ -373,12 +405,23 @@ func _on_pod_launched(kept_slots: int, recycled_bits: int, result: RaidResult) -
 	else:
 		Session.profile.separate_uids()
 	var row: Dictionary = _row(result.log_row, refund)
+	_report(result)
+	report.refund = refund
+	report.recycled = recycled_bits
+	report.things = kept_slots
 	run_kit = null
 	_save()
 	row["kept_slots"] = kept_slots
 	row["recycled_bits"] = recycled_bits
 	_log(row)
 	flow.pod_launched()
+
+
+## Starts the receipt HOME AGAIN shows, before the kit is let go.
+func _report(result: RaidResult) -> void:
+	report = RunReport.of(result, GameData.raid())
+	if run_kit != null and run_kit.tracker != null:
+		report.quests = run_kit.tracker.moved(result.extracted())
 
 
 ## Writes a slotted profile (S2 and S3); a dev session (slot 0) is never saved.

@@ -12,7 +12,7 @@ const SCHEMA := {
 }
 
 var id: String = ""
-## The NPC's place in the COMMS list.
+## The NPC's place in the CREW list.
 var order: int = 1
 var npc: String = ""
 var nodes: Array[UpgradeNode] = []

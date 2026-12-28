@@ -7,7 +7,7 @@ extends RefCounted
 ## queue when it is full) and the quest is done. The caller autosaves after.
 
 ## Offered by its giver, not yet accepted (owner feedback 2026-12-11): its room
-## is not placed and it cannot be handed in until ACCEPT on COMMS.
+## is not placed and it cannot be handed in until ACCEPT on CREW.
 const AVAILABLE := "available"
 ## Accepted: its room is placed in hulk offers and it can be handed in.
 const ACTIVE := "active"
@@ -54,13 +54,13 @@ static func hand_in(profile: Profile, quest: QuestDef, catalog: ItemCatalog) -> 
 	return true
 
 
-## Puts items (item id -> count) in the stash, or in the claim queue when it
+## Puts items (item id -> count) in the stash, onto stacks there first, or in the claim queue when it
 ## is full.
 static func give_items(profile: Profile, items: Dictionary, catalog: ItemCatalog) -> void:
 	for slot: PodSlot in slots_of(profile, items, catalog):
-		if profile.stash.free_slots() > 0:
+		if profile.stash.has_room_for(slot, catalog):
 			var kept: Array[PodSlot] = [slot]
-			profile.stash.store(kept)
+			profile.stash.store_joined(kept, catalog)
 		else:
 			profile.claims.append(slot)
 
@@ -121,3 +121,19 @@ static func freed_items(
 	for item_id: String in locked:
 		freed.erase(item_id)
 	return freed
+
+
+## "250 bits + Rifle": what handing it in pays.
+static func reward_words(quest: QuestDef, catalog: ItemCatalog) -> String:
+	return pay_words(quest.reward_bits, quest.reward_items, catalog)
+
+
+static func pay_words(bits: int, items: Dictionary, catalog: ItemCatalog) -> String:
+	var parts := PackedStringArray()
+	if bits > 0:
+		parts.append("%d bits" % bits)
+	for item_id: String in items:
+		var count: int = int(items[item_id])
+		var name: String = catalog.item(item_id).name
+		parts.append(name if count == 1 else "%d %s" % [count, name])
+	return " + ".join(parts) if not parts.is_empty() else "nothing"

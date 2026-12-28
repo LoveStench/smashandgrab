@@ -28,6 +28,59 @@ func store(kept: Array[PodSlot]) -> void:
 		slots.append(slot.copy())
 
 
+## Stores the slots like store(), but parts join the stacks already here first,
+## so a slot is only used once the last stack is full. `catalog` gives the stack
+## sizes. Guns, gear and mods stack to 1, so they never join.
+func store_joined(kept: Array[PodSlot], catalog: ItemCatalog) -> void:
+	for slot: PodSlot in kept:
+		var left: PodSlot = slot.copy()
+		left.count = _pour(slot.item_id, slot.count, _stack_of(slot.item_id, catalog))
+		if left.count > 0:
+			slots.append(left)
+
+
+## How many more of an item fit on the stacks already here.
+func room_on_stacks(item_id: String, catalog: ItemCatalog) -> int:
+	var stack: int = _stack_of(item_id, catalog)
+	var room: int = 0
+	for slot: PodSlot in slots:
+		if slot.item_id == item_id:
+			room += maxi(stack - slot.count, 0)
+	return room
+
+
+## True if `slot` can be stored without going over: a free slot, or it all joins.
+func has_room_for(slot: PodSlot, catalog: ItemCatalog) -> bool:
+	return free_slots() > 0 or slot.count <= room_on_stacks(slot.item_id, catalog)
+
+
+## Joins every part-full stack (saves from before stacks joined). True if any did.
+func tidy(catalog: ItemCatalog) -> bool:
+	var before: int = slots.size()
+	var held: Array[PodSlot] = slots
+	slots = []
+	store_joined(held, catalog)
+	return slots.size() < before
+
+
+## Adds `amount` to the stacks here; returns what is left over.
+func _pour(item_id: String, amount: int, stack: int) -> int:
+	var left: int = amount
+	for slot: PodSlot in slots:
+		if left <= 0:
+			break
+		if slot.item_id == item_id and slot.count < stack:
+			var moved: int = mini(stack - slot.count, left)
+			slot.count += moved
+			left -= moved
+	return left
+
+
+static func _stack_of(item_id: String, catalog: ItemCatalog) -> int:
+	var def: ItemDef = catalog.item(item_id)
+	return def.stack if def != null else 1
+
+
 func count_of(item_id: String) -> int:
 	var total: int = 0
 	for slot: PodSlot in slots:

@@ -46,6 +46,9 @@ var run_guns := PackedStringArray()
 var run_freebie: bool = false
 ## How many pieces of gear went out with it.
 var run_gear: int = 0
+## What you last launched with in your own gear, or null (LastKit). A memory of
+## item ids, not items.
+var last_kit: LastKit
 var runs: int = 0
 var extracted: int = 0
 var died: int = 0
@@ -73,12 +76,18 @@ var radiant_level: Dictionary[String, int] = { }
 ## the item id in each changing lot ("" once sold).
 var shop_window: int = 0
 var shop_lots: Dictionary[String, Array] = { }
+## What the player is saving up for (Tracking): a craftable item's id or an
+## upgrade node's, "" for nothing.
+var tracked: String = ""
+## The hulk launched at last, by its own seed (HulkDef.level_seed on offer), so
+## the mothership can point at it again. 0 for none.
+var last_hulk: int = 0
 var saved_at: String = ""
 
 
 ## A new game in `slot_number` (Draft 29 D10): an empty stash, 0 bits, no
 ## gun of its own (the freebie kit is always there), the data-active quests
-## available (accepted on COMMS, owner feedback 2026-12-11).
+## available (accepted on CREW, owner feedback 2026-12-11).
 static func new_game(slot_number: int, quest_ids: PackedStringArray, seed_value: int) -> Profile:
 	var profile := Profile.new()
 	profile.slot = slot_number

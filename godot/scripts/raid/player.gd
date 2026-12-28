@@ -44,6 +44,7 @@ var _wheel := WeaponWheel.new()
 
 @onready var _sprite: Sprite2D = $Sprite
 @onready var camera: RaidCamera = $Camera
+@onready var slash: SlashView = $Slash
 
 
 func setup(def: PlayerDef, spawn_at: Vector2, rng_seed: int) -> void:
@@ -55,6 +56,7 @@ func setup(def: PlayerDef, spawn_at: Vector2, rng_seed: int) -> void:
 	)
 	armament.pair_rate = def.pair_rate
 	melee = MeleeAttack.new(GameData.melee(def.melee))
+	slash.def = melee.def
 	_rng.seed = rng_seed
 	respawn(spawn_at)
 
@@ -277,9 +279,18 @@ func _melee(swarm: SwarmSim) -> void:
 	if hits < 0:
 		return
 	meleed.emit(position, aim)
+	slash.swing(aim)
 	CueBus.play(&"melee_swing", position, aim)
 	if hits > 0:
 		CueBus.play(&"melee_hit", position + aim * melee.def.reach * 0.5, aim)
+
+
+## The slash meets enemy bullets: each one cut bursts. Returns where they were.
+func cut_bullets(shots: EnemyShotSim) -> PackedVector2Array:
+	var gone: PackedVector2Array = melee.cut(shots, position)
+	for at: Vector2 in gone:
+		CueBus.play(&"shot_cut", at, position.direction_to(at))
+	return gone
 
 
 ## Re-sends health and weapon status (after the weapon is swapped).

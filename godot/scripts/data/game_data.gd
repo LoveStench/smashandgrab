@@ -64,6 +64,20 @@ static func raid() -> RaidDef:
 	return RaidDef.from_dict(load_checked("raid.json", RaidDef.SCHEMA))
 
 
+static func waves() -> WaveDef:
+	return WaveDef.from_dict(load_checked("waves.json", WaveDef.SCHEMA))
+
+
+## The power-ups of pick one of three (Draft 68).
+static func picks() -> PickRules:
+	return PickRules.from_dict(load_checked("picks.json", PickRules.SCHEMA))
+
+
+## The bullet patterns that end a wave from rank A (Draft 68).
+static func patterns() -> PatternDef:
+	return PatternDef.from_dict(load_checked("patterns.json", PatternDef.SCHEMA))
+
+
 static func vending(id: String) -> VendingDef:
 	return VendingDef.from_dict(load_checked("vending/%s.json" % id, VendingDef.SCHEMA))
 
@@ -112,7 +126,7 @@ static func feel() -> FeelDef:
 	return FeelDef.from_dict(load_checked("feel.json", FeelDef.SCHEMA))
 
 
-## An NPC on the COMMS tab (data/npcs, Stage 5 step 6).
+## An NPC on CREW (data/npcs, Stage 5 step 6).
 static func npc(id: String) -> NpcDef:
 	return NpcDef.from_dict(load_checked("npcs/%s.json" % id, NpcDef.SCHEMA))
 

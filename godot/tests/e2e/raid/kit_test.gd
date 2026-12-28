@@ -174,6 +174,8 @@ func test_kit_full_stims_leave_a_stim_on_the_ground_until_one_is_used() -> void:
 func test_kit_stim_pulses_the_screen_blue() -> void:
 	await _start()
 	_level.feel.stim_flash_time = 5.0
+	# Losing the health flashes red, and at a fast frame rate it is not over yet.
+	_level.feel.hurt_flash_time = 0.0
 	_level.player.state.health = 50.0
 	await _press("stim")
 	await get_tree().process_frame

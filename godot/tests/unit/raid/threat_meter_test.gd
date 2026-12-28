@@ -135,3 +135,41 @@ func test_threat_peak_keeps_the_highest() -> void:
 	_wait(meter, 20.0)
 	assert_float(meter.peak).is_equal(70.0)
 	assert_float(meter.value).is_less(70.0)
+
+
+func test_threat_held_does_not_fall_and_the_grace_starts_again() -> void:
+	var meter := ThreatMeter.new(RaidDef.new())
+	meter.add(50.0)
+	meter.held = true
+	meter.tick(30.0)
+	assert_float(meter.value).is_equal(50.0)
+	meter.held = false
+	meter.tick(1.0)
+	assert_float(meter.value).is_equal(50.0)
+	assert_bool(meter.is_falling()).is_false()
+
+
+func test_threat_meter_stir_delays_the_fall_without_adding() -> void:
+	var stirred := ThreatMeter.new(RaidDef.new())
+	var left := ThreatMeter.new(RaidDef.new())
+	for meter: ThreatMeter in [stirred, left]:
+		meter.add(50.0)
+	var start: float = stirred.value
+	for k: int in 100:
+		stirred.stir()
+		stirred.tick(0.2)
+		left.tick(0.2)
+	assert_float(stirred.value).is_equal(start)
+	assert_float(left.value).is_less(start)
+
+
+func test_threat_steady_never_falls_but_still_climbs() -> void:
+	var meter := ThreatMeter.new(RaidDef.new())
+	meter.add(50.0)
+	meter.steady = true
+	for k: int in 200:
+		meter.tick(0.2)
+	assert_float(meter.value).is_equal(50.0)
+	assert_bool(meter.is_falling()).is_false()
+	meter.add(10.0)
+	assert_float(meter.value).is_equal(60.0)

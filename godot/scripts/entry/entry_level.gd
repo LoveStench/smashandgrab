@@ -120,7 +120,7 @@ func punch_zoom() -> float:
 
 
 func _shake() -> Vector2:
-	var strength: float = sequence.shake()
+	var strength: float = sequence.shake() * Settings.shake()
 	if strength <= 0.0:
 		return Vector2.ZERO
 	return Vector2(

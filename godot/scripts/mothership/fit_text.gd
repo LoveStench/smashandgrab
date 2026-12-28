@@ -1,6 +1,6 @@
 class_name FitText
 extends RefCounted
-## The words on the LOADOUT screen (Draft 58): what a thing does, and how it
+## The words on LOAD UP (Draft 58): what a thing does, and how it
 ## compares with what is there now, as BBCode (green better, red worse).
 
 const BETTER := "5ee05e"
@@ -41,7 +41,7 @@ static func _gun(gun: PodSlot, worn: PodSlot, catalog: ItemCatalog) -> String:
 	var old: WeaponDef = ModRules.built(worn, catalog)
 	var parts := PackedStringArray()
 	parts.append(_number("%s damage", _damage(new), _damage(old) if old != null else -1.0))
-	parts.append(_number("%s a second", rate(new), rate(old) if old != null else -1.0))
+	parts.append(_number("%s/s", rate(new), rate(old) if old != null else -1.0))
 	parts.append(_number("%s range", new.max_range, old.max_range if old != null else -1.0))
 	var text: String = "  ".join(parts)
 	if new.one_handed:

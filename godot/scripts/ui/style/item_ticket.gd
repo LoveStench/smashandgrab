@@ -7,6 +7,7 @@ extends Control
 const ICON := Rect2(12, 14, 64, 64)
 const TEXT_X := 88.0
 const BURST := Vector2(82, 76)
+const LINE := 20.0
 const CUT := 10.0
 
 static var _colour_tags := RegEx.create_from_string("\\[/?color[^\\]]*\\]")
@@ -73,7 +74,8 @@ func show_item(found: PodSlot, catalog: ItemCatalog, worth: int, note: String = 
 	_words.theme_type_variation = &"PaperRich"
 	_words.text = "\n".join(lines)
 	_words.position.y = 50.0
-	_words.size = Vector2(_room(), size.y - 54.0)
+	# Whole lines only, so none is cut in half.
+	_words.size = Vector2(_room(), floorf((size.y - 54.0) / LINE) * LINE)
 	queue_redraw()
 
 

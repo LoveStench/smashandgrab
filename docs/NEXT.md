@@ -1,5 +1,43 @@
 # This is what you need to do next
 
+**Four things that make raids differ are built (Draft 68, 2026-12-28), on `claude/busy-pascal-tcl8qt`, and wait for your playtest.** Rollback point: commit `e84efcd` (before all four; each is its own commit, so one can go alone). No new game needed. Play from the editor. The tests were run on 2026-12-28 (`docs/changelog.md`).
+
+**Also waiting for you:** the stage hazards plan, second version (machines that run by themselves), `docs/plans/stage-hazards.html`. Open it in a browser, play the sketch, and send the answers from the bottom of the page. Nothing of it is built.
+
+1. **The slash cuts bullets.** Swing just before they land; a miss leaves you open. Is it hard enough, and is melee worth it now?
+2. **Bullet patterns** (from rank A, at the end of a wave). Do you see the magenta glow in time? Do you go for the shooters, or dodge?
+3. **Pick one of three** (every third wave). Which of the eight do you never take? Do they change how you play?
+4. **Prizes.** Read the yellow line on the LOAD UP cards. Did it change which hulk you went to? Was taking the prize worth what came after?
+   - Reactor core: is the dark fun, or only hard to see in?
+   - Specimen vault: do you stop after one or two cells?
+   - The Heart: is being shut in with it exciting or unfair?
+5. **Infested hulks** (red tag on the card). Can you feel which creature it is without reading? Is any of the six no fun?
+
+Numbers: `godot/data/melee/punch.json`, `patterns.json`, `picks.json` (F3 has these three), `prizes.json`, `infestations.json`. The run log has new columns (`picks`, `prize`, `prize_taken`, `infestation`), so the old file is set aside by itself.
+
+**The menu rebuild is built (Draft 67, 2026-12-28), on `claude/busy-pascal-tcl8qt`, and waits for your playtest.** Rollback point: commit `f1f2f1c`. Your save still works. Play from the editor.
+
+1. **HOME AGAIN.** From the pod screen to the next raid is two presses if you want it. Do you use the rows, or skip them?
+2. **LOAD UP.** Hulk, kit and stash on one screen. Is anything hard to find, or too small?
+3. **The number on CREW.** When it says 2, are there two things worth your time?
+4. **TRACK something**, then raid. Does it change what you pick up or how long you stay?
+5. **After a death.** Is it quick to be back in a raid with something decent?
+6. **SETTINGS** (title, or Esc in a raid). Is anything missing?
+
+**Tests for both builds (2026-12-28):** unit (2,121), e2e (385, headless), screenshots (42, every image looked at) and perf (17) pass on the Linux build machine. It has no graphics card, so the perf probes ran at a fixed 60 fps: they prove the game's own CPU cost, not the drawing. Run them once on a real PC.
+
+The five menu fixes of Draft 64 are part of it: parts join stacks, the last kit, the remembered cart, selling from the stash, and what a part is for.
+
+**Horde step 1, waves, is built (Draft 66, 2026-12-28), on `claude/busy-pascal-tcl8qt`, and waits for your playtest.** Rollback point: commit `17a9de4`. No new game needed.
+
+1. **Reach rank B.** Do the arrows and the growl tell you where to look in time?
+2. **The five shapes.** Can you tell them apart in rooms and corridors? Which one is dull?
+3. **Density.** Does the crowd feel thick enough, on Easy too?
+4. **The breath** (3 s, HELD under the rank). Long enough to loot, short enough to keep the pace?
+5. **Bodies.** Do they move like animals now? Is the pounce fair?
+
+All numbers are in `godot/data/waves.json`, or press F3 in a raid, tab Waves.
+
 **Every screen has the new UI look (Draft 63); it is built and merged to `main` (2026-12-27, from `merge/ui-restyle`).** It waits for your playtest. Rollback point: `main` before the merge, commit `41fe5c9`.
 
 1. **The raid.** Do the yellow burst (rank up, life pod) and the loot ticket help, or are they in the way?
@@ -10,7 +48,7 @@
 
 **Tests after the merge (2026-12-27):** unit (2,009), e2e (357, headless) and screenshots (42) pass. 14 of 16 perf probes pass; two sit on their limit and fail in some runs: one flow field rebuild (1.39 to 1.55 ms of 1.5) and building an 8x6 level (99 to 112 ms of 100). This branch does not change that code (`docs/performance.md`).
 
-**Fixed after your first look (2026-12-27):** the LOADOUT list on the right stopped scrolling after any change, its top row was yellow with nothing on, and the EPIC mark covered Mother Umbra's role on COMMS.
+**Fixed after your first look (2026-12-27):** the old LOADOUT list on the right stopped scrolling after any change, its top row was yellow with nothing on, and the EPIC mark covered Mother Umbra's role on COMMS.
 
 **Checked on its own branch, before the merge (2026-12-27):** lint, e2e (341) and screenshots (42, every image looked at) pass. Unit (1,965) passes; the owner allowed the Apache-2.0 licence for the tape font (Permanent Marker). Perf is not run: it needs a real PC.
 

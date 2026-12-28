@@ -201,7 +201,9 @@ func test_extract_twice_leaves_every_item_its_own_uid() -> void:
 	for slot: PodSlot in profile.stash.slots:
 		assert_bool(seen.has(slot.uid)).override_failure_message(slot.item_id).is_false()
 		seen[slot.uid] = true
-	assert_int(seen.size()).is_equal(6)
+	# The gun in hand, an SMG, two shotguns, and the scrap in one stack: parts
+	# join stacks at home (Draft 64).
+	assert_int(seen.size()).is_equal(5)
 	assert_bool(seen.has(profile.take_uid())).is_false()
 
 

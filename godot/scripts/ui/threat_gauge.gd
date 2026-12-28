@@ -34,6 +34,8 @@ const SPARK_GRAVITY := 260.0
 var fraction: float = 0.0
 var rank: int = 0
 var locked: bool = false
+## The breath between two waves: the edge turns cream and the bulbs wait.
+var held: bool = false
 var band_starts := PackedFloat32Array([0.0, 0.3, 0.6, 0.85])
 
 var _time: float = 0.0
@@ -59,6 +61,7 @@ func show_threat(meter: ThreatMeter) -> void:
 	fraction = clampf(now, 0.0, 1.0)
 	rank = meter.rank()
 	locked = meter.locked
+	held = meter.held
 	band_starts = meter.band_starts()
 
 
@@ -116,7 +119,12 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), TUBE)
 	_draw_fill()
 	_draw_bands()
-	draw_rect(Rect2(Vector2.ZERO, size), TUBE_EDGE, false, 1.0)
+	draw_rect(
+		Rect2(Vector2.ZERO, size),
+		UiStyle.PAPER if held else TUBE_EDGE,
+		false,
+		2.0 if held else 1.0,
+	)
 	_draw_bulbs()
 	_draw_burst()
 	for k: int in _spark_at.size():

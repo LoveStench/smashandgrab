@@ -32,6 +32,8 @@ const FRESH_HEADING_RANGE := RoomGrid.TILE * 2.0
 const BASH_PROBE := 6.0
 ## Wake chain entries handled per step (perf: one bucket query each).
 const CHAIN_PER_STEP := 24
+## Deaths a step whose neighbours flinch (perf: one bucket query each).
+const FLINCHES_PER_STEP := 6
 ## A bite recoil (EnemyDef.bite_recoil) takes this long.
 const BITE_RECOIL_TIME := 0.18
 
@@ -48,6 +50,8 @@ var death_directions := PackedVector2Array()
 var death_types := PackedByteArray()
 ## What dealt the last hit of each entry in deaths (hit_source at the time).
 var death_sources := PackedByteArray()
+## The stable id each entry in deaths had.
+var death_ids := PackedInt32Array()
 ## Set by whoever deals damage, for the kill quests: the gun's number
 ## (ProjectileSim.guns), 0 for anything else.
 var hit_source: int = 0
@@ -105,6 +109,8 @@ var smashable: Callable
 var health_scale: float = 1.0
 ## Burning, plague, slow and nails (player guns, Draft 53).
 var status: SwarmStatus
+## What makes them move like animals; null (tests, the sandbox) for plain walking.
+var gait: SwarmGait
 
 var _chain_at := PackedVector2Array()
 var _chain_due := PackedFloat32Array()
@@ -248,6 +254,8 @@ func spawn(at: Vector2, type: int = 0, is_awake: bool = true) -> int:
 	_recoil[i] = 0.0
 	_crowd[i] = 0
 	status.reset(i)
+	if gait != null:
+		gait.reset(i, def)
 	count += 1
 	return i
 
@@ -285,10 +293,7 @@ func index_of_id(id: int) -> int:
 func clear() -> void:
 	count = 0
 	_members.stale = true
-	deaths.clear()
-	death_directions.clear()
-	death_types.clear()
-	death_sources.clear()
+	clear_deaths()
 	woke.clear()
 	bash_cells.clear()
 	bash_damage.clear()
@@ -296,6 +301,15 @@ func clear() -> void:
 	smash_damage.clear()
 	_chain_at.clear()
 	_chain_due.clear()
+
+
+## Empties this step's deaths (the caller does this after its cues).
+func clear_deaths() -> void:
+	deaths.clear()
+	death_directions.clear()
+	death_types.clear()
+	death_sources.clear()
+	death_ids.clear()
 
 
 ## Returns true if this hit killed the enemy. `direction` is the way the hit
@@ -341,6 +355,8 @@ func step(
 	reindex()
 	_tick += 1
 	_hold_grid(grid)
+	if gait != null:
+		gait.begin(delta, player_pos)
 	var dealt: float = 0.0
 	_spread_wakes(delta, grid)
 	var wake_radius: float = maxf(agro_radius, noise_radius)
@@ -500,6 +516,8 @@ func _move_one(
 		speed = def.bite_recoil / BITE_RECOIL_TIME
 	elif holding[i] == 0:
 		heading = _field_heading(i, pos, field, player_pos, half_rate)
+		if gait != null:
+			speed *= gait.pace[i]
 	var knock: Vector2 = _knock[i]
 	var walker: bool = _air[i] == 0
 	pos = _walk(grid, pos, (heading * speed + knock) * delta + push, def.radius, walker)
@@ -541,6 +559,9 @@ func _field_heading(
 	var near: bool = pos.distance_squared_to(player_pos) < FRESH_HEADING_RANGE * FRESH_HEADING_RANGE
 	if always or near or (i + _tick) & 1 == 1 or kept == Vector2.ZERO:
 		kept = field.heading(pos, player_pos, DIRECT_CHASE_CELLS)
+		if gait != null:
+			var cell: int = _cell_index(pos)
+			kept = gait.steer(i, kept, pos, cell >= 0 and _clear_ground[cell] == 1)
 		_headings[i] = kept
 	return kept
 
@@ -644,7 +665,29 @@ func _smash_target(pos: Vector2, reach: float, grid: RoomGrid) -> Vector2i:
 	return Vector2i(-1, -1)
 
 
+## The small creatures round this step's dead flinch away from them. Before
+## anyone is removed, while the buckets still match the indices.
+func _flinch_from_dead() -> void:
+	var handled: int = 0
+	for i: int in count:
+		if health[i] > 0.0:
+			continue
+		handled += 1
+		if handled > FLINCHES_PER_STEP:
+			return
+		_near.clear()
+		buckets.query(positions[i], SwarmGait.FLINCH_REACH, _near)
+		for j: int in _near:
+			if awake[j] == 0 or health[j] <= 0.0:
+				continue
+			var away: Vector2 = positions[j] - positions[i]
+			if away.length() < SwarmGait.FLINCH_REACH and gait.flinch(j):
+				_knock[j] += away.normalized() * SwarmGait.FLINCH_KNOCK
+
+
 func _remove_dead() -> void:
+	if gait != null:
+		_flinch_from_dead()
 	var i: int = 0
 	while i < count:
 		if health[i] > 0.0:
@@ -655,6 +698,7 @@ func _remove_dead() -> void:
 		death_directions.append(_hit_dir[i])
 		death_types.append(types[i])
 		death_sources.append(_hit_by[i])
+		death_ids.append(ids[i])
 		_swap_remove(i)
 
 
@@ -689,4 +733,6 @@ func _swap_remove(i: int) -> void:
 	_recoil[i] = _recoil[last]
 	_crowd[i] = _crowd[last]
 	status.swap(i, last)
+	if gait != null:
+		gait.swap(i, last)
 	count -= 1

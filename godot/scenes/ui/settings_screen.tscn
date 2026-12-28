@@ -1,0 +1,70 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/settings_screen.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/ui/style/hull_backdrop.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/ui/style/company_sign.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/ui/style/key_focus.gd" id="4"]
+
+[node name="SettingsScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+process_mode = 3
+script = ExtResource("1")
+
+[node name="Background" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("2")
+
+[node name="Sign" type="Control" parent="."]
+layout_mode = 0
+offset_left = -12.0
+offset_right = 240.0
+offset_bottom = 48.0
+script = ExtResource("3")
+title = "SETTINGS"
+
+[node name="Help" type="Label" parent="."]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 372.0
+offset_right = 464.0
+offset_bottom = 392.0
+theme_type_variation = &"MuteText"
+
+[node name="Back" type="Button" parent="."]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 474.0
+offset_right = 224.0
+offset_bottom = 522.0
+theme_type_variation = &"PrimaryButton"
+focus_mode = 0
+text = "BACK"
+
+[node name="Reset" type="Button" parent="."]
+layout_mode = 0
+offset_left = 766.0
+offset_top = 474.0
+offset_right = 936.0
+offset_bottom = 522.0
+focus_mode = 0
+text = "RESET ALL"
+
+[node name="Focus" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("4")
+mouse_filter = 2

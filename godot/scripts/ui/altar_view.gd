@@ -63,7 +63,7 @@ func _draw() -> void:
 	for k: int in slots:
 		_draw_slot(k)
 	if flash > 0.0:
-		draw_circle(centre, RADIUS + 46.0, Color(1.0, 0.85, 0.75, flash * 0.8))
+		draw_circle(centre, RADIUS + 46.0, Color(1.0, 0.85, 0.75, flash * 0.8 * Settings.flash()))
 
 
 ## How lit the lines are: more with each part laid, breathing slowly.

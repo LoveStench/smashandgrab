@@ -7,7 +7,7 @@ extends RefCounted
 ## includes that biome. `status` is the quest's state in a new game; a save
 ## keeps each quest's own state (Profile.quests). Stage 5 (Draft 32, D8):
 ## the reward (bits, and items that go to the stash or the claim queue), the
-## NPC who gives it and the NPC's lines on the COMMS tab.
+## NPC who gives it and the NPC's lines on CREW.
 
 const STATUSES: Array[String] = ["active", "inactive"]
 const SCHEMA := {

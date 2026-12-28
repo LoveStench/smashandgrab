@@ -394,6 +394,8 @@ func _recipes() -> Dictionary:
 			),
 		"quest_progress": func() -> PackedFloat32Array:
 			return _concat([_square(0.07, 659, 0.05), _silence(0.03), _square(0.2, 988, 0.12)]),
+		"track_on": func() -> PackedFloat32Array:
+			return _concat([_square(0.05, 988, 0.03), _silence(0.02), _square(0.16, 1319, 0.1)]),
 		"start_buff_pick": func() -> PackedFloat32Array:
 			return _mix(_sweep(0.12, 500, 1100, 0.08), _delay(_square(0.06, 1400, 0.04), 0.08)),
 		"vend_buy": func() -> PackedFloat32Array:
@@ -446,9 +448,12 @@ func _recipes() -> Dictionary:
 		"insertion_land": func() -> PackedFloat32Array:
 			return _mix(_sweep(0.18, 110, 50, 0.07), _noise(0.06, 0.02, 0.6)),
 		"melee_swing": func() -> PackedFloat32Array:
-			return _whoosh(0.18, 0.15, 0.6),
+			return _mix(_whoosh(0.2, 0.12, 0.85), _delay(_sweep(0.12, 900, 260, 0.03), 0.03)),
 		"melee_hit": func() -> PackedFloat32Array:
-			return _mix(_sweep(0.14, 95, 45, 0.06), _noise(0.03, 0.008, 0.7)),
+			return _mix(
+				_mix(_sweep(0.2, 130, 38, 0.08), _noise(0.05, 0.012, 0.9)),
+				_delay(_squelch(0.16, 0.05, 0.5, 34.0), 0.015),
+			),
 		"dash": func() -> PackedFloat32Array:
 			return _whoosh(0.22, 0.3, 0.9),
 		"enemy_hit": func() -> PackedFloat32Array:
@@ -516,6 +521,76 @@ func _recipes() -> Dictionary:
 			),
 		"hunters_called": func() -> PackedFloat32Array:
 			return _mix(_sweep(0.9, 380, 900, 0.5), _squelch(0.9, 0.5, 0.4, 14.0)),
+		"wave_warning": func() -> PackedFloat32Array:
+			return _mix(
+				_mix(_squelch(0.95, 0.6, 0.25, 9.0), _sweep(0.95, 62, 118, 0.6)),
+				_delay(_patter(0.6, 26, 0.6), 0.3),
+			),
+		"shot_cut": func() -> PackedFloat32Array:
+			return _mix(
+				_mix(_sweep(0.22, 2100, 3100, 0.05), _sweep(0.22, 1400, 1380, 0.08)),
+				_noise(0.05, 0.01, 0.95),
+			),
+		"pattern_tell": func() -> PackedFloat32Array:
+			return _mix(_sweep(0.5, 220, 660, 0.6), _squelch(0.5, 0.5, 0.35, 12.0)),
+		"pattern_volley": func() -> PackedFloat32Array:
+			return _mix(_squelch(0.26, 0.08, 0.7, 26.0), _sweep(0.26, 420, 130, 0.09)),
+		"ring_burst": func() -> PackedFloat32Array:
+			return _mix(
+				_mix(_noise(0.3, 0.07, 0.4), _sweep(0.3, 240, 60, 0.1)),
+				_sweep(0.3, 700, 1200, 0.08),
+			),
+		"blast_mark": func() -> PackedFloat32Array:
+			return _concat([_square(0.05, 520, 0.04), _silence(0.03), _square(0.07, 780, 0.05)]),
+		"blast_land": func() -> PackedFloat32Array:
+			return _mix(
+				_mix(_noise(0.4, 0.1, 0.45), _sweep(0.4, 150, 36, 0.14)),
+				_noise(0.04, 0.01, 0.95),
+			),
+		"pick_offer": func() -> PackedFloat32Array:
+			return _concat(
+				[_square(0.09, 520, 0.08), _square(0.09, 660, 0.08), _square(0.22, 880, 0.14)]
+			),
+		"pick_take": func() -> PackedFloat32Array:
+			return _mix(
+				_concat(
+					[_square(0.07, 660, 0.06), _square(0.07, 990, 0.06), _square(0.26, 1320, 0.16)]
+				),
+				_sweep(0.4, 120, 60, 0.12),
+			),
+		"pick_fire": func() -> PackedFloat32Array:
+			return _mix(_whoosh(0.4, 0.25, 0.35), _noise(0.4, 0.14, 0.25)),
+		"pick_ram": func() -> PackedFloat32Array:
+			return _mix(_sweep(0.2, 170, 50, 0.07), _noise(0.06, 0.015, 0.8)),
+		"pick_arc": func() -> PackedFloat32Array:
+			return _mix(_noise(0.16, 0.05, 0.98), _square(0.16, 1900, 0.04)),
+		"shot_return": func() -> PackedFloat32Array:
+			return _mix(_sweep(0.24, 700, 2200, 0.12), _whoosh(0.24, 0.12, 0.8)),
+		"pick_rage": func() -> PackedFloat32Array:
+			return _mix(_sweep(0.7, 90, 220, 0.5), _squelch(0.7, 0.4, 0.5, 9.0)),
+		"prize_core": func() -> PackedFloat32Array:
+			return _mix(
+				_sweep(1.3, 420, 34, 0.7),
+				_mix(_noise(0.25, 0.06, 0.7), _delay(_whoosh(0.9, 0.5, 0.2), 0.3)),
+			),
+		"prize_cell": func() -> PackedFloat32Array:
+			return _mix(
+				_noise(0.3, 0.05, 0.98),
+				_mix(_patter(0.6, 12, 0.95), _delay(_squelch(0.5, 0.2, 0.5, 14.0), 0.1)),
+			),
+		"prize_heart": func() -> PackedFloat32Array:
+			return _mix(
+				_squelch(0.9, 0.35, 0.4, 7.0),
+				_concat([_sweep(0.22, 90, 36, 0.3), _silence(0.1), _sweep(0.4, 80, 30, 0.5)]),
+			),
+		"prize_heart_dead": func() -> PackedFloat32Array:
+			return _mix(_squelch(1.0, 0.3, 0.6, 18.0), _sweep(0.9, 150, 30, 0.4)),
+		"prize_gates_open": func() -> PackedFloat32Array:
+			return _mix(_squelch(0.5, 0.2, 0.6, 20.0), _whoosh(0.5, 0.2, 0.6)),
+		"infested": func() -> PackedFloat32Array:
+			return _mix(_patter(1.2, 40, 0.8), _squelch(1.2, 0.6, 0.35, 11.0)),
+		"wave_breath": func() -> PackedFloat32Array:
+			return _whoosh(1.1, 0.25, 0.12),
 		"low_health_heartbeat": func() -> PackedFloat32Array:
 			return _concat(
 				[

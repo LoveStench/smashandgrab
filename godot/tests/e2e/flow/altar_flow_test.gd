@@ -72,8 +72,7 @@ func _start(items: Dictionary, taught: int = 5, level: int = 0) -> MothershipScr
 
 
 func _open(screen: MothershipScreen) -> AltarScreen:
-	await _press("mothership_tab_4")
-	screen.launch_tab().ritual_button().pressed.emit()
+	screen.load_up().hulks.ritual_button().pressed.emit()
 	await _ticks(1)
 	return screen.altar()
 
@@ -97,11 +96,11 @@ func test_altar_opens_over_the_mothership_and_esc_closes_only_it() -> void:
 	var altar: AltarScreen = await _open(screen)
 	assert_object(altar).is_not_null()
 	assert_bool(screen.is_modal_open()).is_true()
-	assert_bool(screen.get_node("Panes").visible).is_false()
+	assert_bool(screen.load_up().visible).is_false()
 	assert_array(_cues).contains([&"altar_open"])
 	await _press("pause")
 	assert_object(screen.altar()).is_null()
-	assert_bool(screen.get_node("Panes").visible).is_true()
+	assert_bool(screen.load_up().visible).is_true()
 	assert_int(_main.flow.state).is_equal(GameFlow.State.MOTHERSHIP)
 
 
@@ -201,25 +200,30 @@ func test_altar_after_the_last_deepening_has_nothing_more_to_take() -> void:
 	assert_str(altar.body_text()).contains("nothing under this")
 
 
-func test_umbra_first_quest_from_comms_opens_the_altar() -> void:
+func test_umbra_first_quest_on_crew_opens_the_altar() -> void:
 	var screen: MothershipScreen = await _start({ }, 0)
-	await _press("mothership_tab_3")
-	var comms: CommsTab = screen.comms_tab()
-	comms.show_npc(RitualDef.KEEPER)
-	assert_str(comms.line_text()).contains("Bring me four")
-	assert_bool(comms.sub_button(CommsTab.Sub.UPGRADES).visible).is_false()
-	comms.side_quests.accept()
+	await _press("mothership_tab_2")
+	var crew: Crew = screen.crew()
+	crew.show_npc(RitualDef.KEEPER)
+	assert_str(crew.line_text()).contains("Bring me four")
+	assert_object(crew.upgrades.buy_button()).is_null()
+	crew.altar_button().pressed.emit()
+	assert_object(screen.altar()).is_null()
+	assert_str(crew.line_text()).contains("Not yet")
+	crew.take_work()
 	screen.profile.quest_progress["umbra_bring_pieces"] = 4
-	comms.side_quests.hand_in()
-	assert_bool(screen.launch_tab().ritual_button().disabled).is_false()
+	crew.hand_in()
+	crew.altar_button().pressed.emit()
+	await _ticks(1)
+	assert_object(screen.altar()).is_not_null()
 
 
 ## A part carried out lands in the stash and counts for the quest; an
 ## extraction without what the next Major needs raises the luck.
 func test_raid_parts_come_home_and_count_for_umbra() -> void:
 	var screen: MothershipScreen = await _start({ }, 0)
-	screen.comms_tab().show_npc(RitualDef.KEEPER)
-	screen.comms_tab().side_quests.accept()
+	screen.crew().show_npc(RitualDef.KEEPER)
+	screen.crew().take_work()
 	screen.launch_requested.emit(screen.loadout, Session.offer()[1])
 	await _ticks(2)
 	var raid: RaidLevel = _main.raid()
@@ -232,3 +236,22 @@ func test_raid_parts_come_home_and_count_for_umbra() -> void:
 	assert_int(Session.profile.stash.count_of("meat_tongue")).is_equal(2)
 	assert_int(Session.profile.quest_progress["umbra_bring_pieces"]).is_equal(2)
 	assert_int(Session.profile.part_misses).is_equal(1)
+
+
+## Three hulks with long names and three biomes used to push the odds under the
+## parts below them.
+func test_altar_every_mode_stays_above_the_parts() -> void:
+	for level: int in [0, 4]:
+		var screen: MothershipScreen = await _start({ "rust_finger": 9 }, 5, level)
+		screen.open_altar()
+		await _ticks(2)
+		var altar: AltarScreen = screen.altar()
+		for hulk: HulkDef in altar.small_hulks():
+			hulk.name = "The Drowned Cathedral"
+			hulk.biomes = PackedStringArray(["industrial", "science", "flesh"])
+		for mode: AltarState.Mode in [AltarState.Mode.MINOR, AltarState.Mode.MAJOR]:
+			altar.show_mode(mode)
+			await _ticks(2)
+			var body: Control = altar.get_node("Body")
+			var parts: Control = altar.get_node("PartsHead")
+			assert_float(body.get_global_rect().end.y).is_less_equal(parts.global_position.y)

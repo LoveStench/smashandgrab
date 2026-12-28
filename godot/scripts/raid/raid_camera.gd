@@ -29,7 +29,7 @@ func _process(delta: float) -> void:
 	shake.tick(delta, feel.shake_decay)
 	_lead = _lead.lerp(aim * feel.camera_lead, minf(feel.camera_lead_speed * delta, 1.0))
 	_kick = _kick.lerp(Vector2.ZERO, minf(feel.camera_kick_return * delta, 1.0))
-	offset = (_lead + _kick).round() + shake.offset(feel.shake_max_offset)
+	offset = (_lead + _kick).round() + shake.offset(feel.shake_max_offset * Settings.shake())
 
 
 ## A shot fired along `direction`; punch scales the shake and kick.

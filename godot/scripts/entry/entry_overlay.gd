@@ -96,14 +96,14 @@ func _draw_rush(t: float) -> void:
 
 func _draw_impact(seq: EntrySequence) -> void:
 	if seq.frozen():
-		_fill(Color.WHITE, 1.0)
+		_fill(Color.WHITE.darkened(0.8 * (1.0 - Settings.flash())), 1.0)
 		_draw_breach(Color.BLACK, Color.BLACK, 1.0)
 		return
 	_draw_plates(7.0)
 	var t: float = seq.progress()
 	_draw_breach(BREACH, MOLTEN, 1.0 - t * 0.6)
 	_draw_debris()
-	_fill(Color.WHITE, 0.85 * (1.0 - t) * (1.0 - t))
+	_fill(Color.WHITE, 0.85 * (1.0 - t) * (1.0 - t) * Settings.flash())
 	_banner(banner(), 90.0, Color.WHITE)
 
 

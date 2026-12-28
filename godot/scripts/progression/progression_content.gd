@@ -41,7 +41,7 @@ static func _read(root: String, folder: String, errors: PackedStringArray) -> Ar
 	return LevelContent._read_folder(root.path_join(folder), errors)
 
 
-## NPCs with a tree, in COMMS order, then any with only a side line (Mother
+## NPCs with a tree, in CREW order, then any with only a side line (Mother
 ## Umbra, Draft 59).
 func npcs() -> PackedStringArray:
 	var ids := PackedStringArray()

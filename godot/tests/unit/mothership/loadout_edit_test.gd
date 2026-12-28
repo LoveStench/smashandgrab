@@ -85,3 +85,12 @@ func test_body_looks_every_piece_and_rarity_is_inside_the_atlas() -> void:
 	for piece: int in BodyLooks.LAYERS:
 		for tier: int in GearRules.TIERS:
 			assert_bool(whole.encloses(BodyLooks.region(piece, tier))).is_true()
+
+
+## Draft 67: where a double-click puts a thing.
+func test_place_for_takes_the_empty_place_then_the_first() -> void:
+	var upgrades := Upgrades.new()
+	assert_int(LoadoutEdit.place_for(_profile, "shotgun", _catalog, upgrades).index).is_equal(0)
+	_profile.guns[1] = null
+	assert_int(LoadoutEdit.place_for(_profile, "shotgun", _catalog, upgrades).index).is_equal(1)
+	assert_object(LoadoutEdit.place_for(_profile, "scrap_plating", _catalog, upgrades)).is_null()

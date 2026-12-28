@@ -163,3 +163,24 @@ func test_run_facts_of_kit_and_hulk() -> void:
 	assert_bool(facts.difficulties.has("easy") and facts.difficulties.has("hard")).is_true()
 	assert_bool(facts.difficulties.has("extreme")).is_false()
 	assert_int(facts.gun_tier).is_equal(_catalog.item("smg").tier)
+
+
+## Draft 67: the receipt's lines.
+func test_tracker_moved_names_only_what_this_run_moved() -> void:
+	var quest: SideQuestDef = TestProgress.quest({ "kind": "kill", "count": 9 })
+	var profile: Profile = TestProgress.profile()
+	profile.quest_progress[quest.id] = 3
+	var tracker: QuestTracker = _tracker(profile, quest)
+	assert_array(tracker.moved(true)).is_empty()
+	_kills(tracker, 4)
+	assert_array(tracker.moved(true)).is_equal([PackedStringArray([quest.name, "+4"])])
+
+
+func test_tracker_moved_leaves_out_what_a_death_undoes() -> void:
+	var quest: SideQuestDef = TestProgress.quest(
+		{ "kind": "kill", "count": 9, "without_dying": true }
+	)
+	var tracker: QuestTracker = _tracker(TestProgress.profile(), quest)
+	_kills(tracker, 4)
+	assert_array(tracker.moved(false)).is_empty()
+	assert_int(tracker.moved(true).size()).is_equal(1)

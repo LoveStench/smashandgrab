@@ -149,12 +149,8 @@ var base_id: String = ""
 ## The elite of `base` (DESIGN §4, Draft 41): the same creature, bigger,
 ## tougher and worth more threat, by the raid's elite numbers.
 static func elite_of(base: EnemyDef, raid: RaidDef) -> EnemyDef:
-	var def := EnemyDef.new()
-	for field_name: String in SCHEMA:
-		def.set(field_name, base.get(field_name))
-	def.id = elite_id(base.id)
+	var def: EnemyDef = base.copy_as(elite_id(base.id))
 	def.elite = true
-	def.base_id = base.id
 	def.draw_scale = raid.elite_size
 	def.radius = minf(def.radius * raid.elite_size, SCHEMA["radius"]["max"])
 	def.max_health *= raid.elite_health
@@ -162,6 +158,16 @@ static func elite_of(base: EnemyDef, raid: RaidDef) -> EnemyDef:
 	def.contact_damage *= raid.elite_damage
 	def.shot_damage *= raid.elite_damage
 	def.threat *= raid.elite_threat
+	return def
+
+
+## The same creature under another id, to change.
+func copy_as(new_id: String) -> EnemyDef:
+	var def := EnemyDef.new()
+	for field_name: String in SCHEMA:
+		def.set(field_name, get(field_name))
+	def.id = new_id
+	def.base_id = id
 	return def
 
 

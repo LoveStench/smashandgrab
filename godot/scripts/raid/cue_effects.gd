@@ -1,6 +1,6 @@
 extends Node2D
-## Code-drawn placeholder effects for cues on CueBus: muzzle flashes, melee
-## arc, hit sparks, wall sparks and dash streaks. Capped so a swarm wipe
+## Code-drawn placeholder effects for cues on CueBus: muzzle flashes,
+## cut bullets, hit sparks, wall sparks and dash streaks. Capped so a swarm wipe
 ## cannot flood it. Deaths are drawn by the gore views. See art bible (fx_*
 ## entries).
 
@@ -20,7 +20,9 @@ const LIFETIMES := {
 	&"cluster_mortar_shot": 0.12,
 	&"prospector_shot": 0.05,
 	&"turret_fire": 0.04,
-	&"melee_swing": 0.12,
+	&"shot_cut": 0.3,
+	&"blast_land": 0.35,
+	&"ring_burst": 0.3,
 	&"enemy_hit": 0.06,
 	&"bullet_wall": 0.08,
 	&"dash": 0.15,
@@ -81,14 +83,12 @@ const FLASH_SCALE := {
 	&"turret_fire": 0.7,
 }
 const SPARK := Color("ffe9b0")
-const SWING := Color(1, 1, 1, 0.8)
 const STREAK := Color("86a6c0")
 ## Bits and loot burst effects: the bits chip colour.
 const LOOT_IVORY := Color("e8e2c8")
 
-## Melee arc and muzzle flash size come from these (shared, tuned live);
-## set by the raid scene.
-var melee_def: MeleeDef
+## Muzzle flash size comes from this (shared, tuned live); set by the raid
+## scene.
 var feel: FeelDef
 
 var blast_radius: float = DEFAULT_BLAST_RADIUS
@@ -96,6 +96,8 @@ var blast_radius: float = DEFAULT_BLAST_RADIUS
 var grenade_radius: float = DEFAULT_BLAST_RADIUS
 ## Reach of the last RPG blast ring; the raid sets it before each blast cue.
 var rocket_radius: float = DEFAULT_BLAST_RADIUS
+## Reach of a marked blast; set from data by the raid scene.
+var marked_radius: float = 42.0
 var _lifetimes: Dictionary = LIFETIMES.duplicate()
 var _ids: Array[StringName] = []
 var _positions := PackedVector2Array()
@@ -163,8 +165,8 @@ func _draw() -> void:
 			_draw_flash(_positions[i], _directions[i], t, FLASH_SCALE[_ids[i]])
 			continue
 		match _ids[i]:
-			&"melee_swing":
-				_draw_swing(_positions[i], _directions[i], t)
+			&"shot_cut":
+				_draw_cut(_positions[i], _directions[i], t)
 			&"enemy_hit", &"bullet_wall":
 				draw_rect(Rect2(_positions[i] - Vector2(1, 1), Vector2(2, 2)), SPARK)
 			&"dash":
@@ -185,12 +187,14 @@ func _draw_flash(at: Vector2, facing: Vector2, t: float, scale: float) -> void:
 		draw_line(at, at + facing * size * 1.5 * (1.0 - t), FLASH, maxf(radius * 0.8, 1.0))
 
 
-func _draw_swing(at: Vector2, facing: Vector2, t: float) -> void:
-	var reach: float = melee_def.reach if melee_def != null else 40.0
-	var arc: float = melee_def.arc_degrees if melee_def != null else 110.0
-	var half: float = deg_to_rad(arc) * 0.5
-	var angle: float = facing.angle()
-	draw_arc(at, reach, angle - half, angle + half, 12, SWING * Color(1, 1, 1, 1.0 - t), 2.0)
+## A bullet cut by the slash (Draft 68): cream squares thrown on along the
+## swing and a yellow ring. Never magenta: it is not enemy fire any more.
+func _draw_cut(at: Vector2, facing: Vector2, t: float) -> void:
+	for k: int in 8:
+		var way: Vector2 = Vector2.from_angle(facing.angle() + (k - 3.5) * 0.4)
+		var spot: Vector2 = at + way * (8.0 + 42.0 * t)
+		draw_rect(Rect2(spot - Vector2(2, 2), Vector2(5, 5)), Color(UiStyle.PAPER, 1.0 - t))
+	draw_arc(at, 4.0 + 18.0 * t, 0.0, TAU, 20, Color(UiStyle.BRAND, 1.0 - t), 3.0)
 
 
 ## Stage 2a effects; returns false if `id` is not one of them.
@@ -222,6 +226,12 @@ func _draw_raid(id: StringName, at: Vector2, t: float) -> bool:
 			draw_arc(at, 10.0 + 18.0 * t, 0.0, TAU, 16, DUST * fade, 2.0)
 		&"pod_alarm_start", &"pod_alarm_tick":
 			draw_arc(at, 16.0 + 56.0 * t, 0.0, TAU, 32, RING * fade, 2.0)
+		&"blast_land":
+			var reach: float = marked_radius * (0.7 + 0.3 * t)
+			draw_circle(at, reach, Color(RaidPalette.ENEMY_FIRE, 0.75 * (1.0 - t)))
+			draw_circle(at, reach * 0.5 * (1.0 - t), Color(1, 1, 1, 1.0 - t))
+		&"ring_burst":
+			draw_arc(at, 12.0 + 26.0 * t, 0.0, TAU, 24, RaidPalette.ENEMY_FIRE * fade, 4.0)
 		&"extraction":
 			draw_arc(at, 16.0 + 200.0 * t, 0.0, TAU, 48, RING * fade, 4.0)
 		_:

@@ -185,6 +185,18 @@
 		"max_voices": 1,
 		"min_interval": 2.0
 	},
+	"wave_warning": {
+		"stream": "res://assets/audio/raid/wave_warning.wav",
+		"volume_db": -3,
+		"max_voices": 4,
+		"min_interval": 0
+	},
+	"wave_breath": {
+		"stream": "res://assets/audio/raid/wave_breath.wav",
+		"volume_db": -7,
+		"max_voices": 1,
+		"min_interval": 1
+	},
 	"low_health_heartbeat": {
 		"stream": "res://assets/audio/raid/low_health_heartbeat.wav",
 		"volume_db": -3,
@@ -607,6 +619,12 @@
 		"max_voices": 1,
 		"min_interval": 0.3
 	},
+	"track_on": {
+		"stream": "res://assets/audio/raid/track_on.wav",
+		"volume_db": -6,
+		"max_voices": 1,
+		"min_interval": 0.1
+	},
 	"start_buff_pick": {
 		"stream": "res://assets/audio/raid/start_buff_pick.wav",
 		"volume_db": -7,
@@ -939,5 +957,119 @@
 		"volume_db": -1,
 		"max_voices": 1,
 		"min_interval": 0.2
+	},
+	"shot_cut": {
+		"stream": "res://assets/audio/raid/shot_cut.wav",
+		"volume_db": -3,
+		"max_voices": 4,
+		"min_interval": 0.02
+	},
+	"pattern_tell": {
+		"stream": "res://assets/audio/raid/pattern_tell.wav",
+		"volume_db": -3,
+		"max_voices": 2,
+		"min_interval": 0.1
+	},
+	"pattern_volley": {
+		"stream": "res://assets/audio/raid/pattern_volley.wav",
+		"volume_db": -5,
+		"max_voices": 3,
+		"min_interval": 0.05
+	},
+	"ring_burst": {
+		"stream": "res://assets/audio/raid/ring_burst.wav",
+		"volume_db": -4,
+		"max_voices": 3,
+		"min_interval": 0.05
+	},
+	"blast_mark": {
+		"stream": "res://assets/audio/raid/blast_mark.wav",
+		"volume_db": -5,
+		"max_voices": 3,
+		"min_interval": 0.05
+	},
+	"blast_land": {
+		"stream": "res://assets/audio/raid/blast_land.wav",
+		"volume_db": -3,
+		"max_voices": 3,
+		"min_interval": 0.05
+	},
+	"pick_offer": {
+		"stream": "res://assets/audio/raid/pick_offer.wav",
+		"volume_db": -3,
+		"max_voices": 1,
+		"min_interval": 0.5
+	},
+	"pick_take": {
+		"stream": "res://assets/audio/raid/pick_take.wav",
+		"volume_db": -2,
+		"max_voices": 1,
+		"min_interval": 0.2
+	},
+	"pick_fire": {
+		"stream": "res://assets/audio/raid/pick_fire.wav",
+		"volume_db": -7,
+		"max_voices": 2,
+		"min_interval": 0.2
+	},
+	"pick_ram": {
+		"stream": "res://assets/audio/raid/pick_ram.wav",
+		"volume_db": -4,
+		"max_voices": 3,
+		"min_interval": 0.05
+	},
+	"pick_arc": {
+		"stream": "res://assets/audio/raid/pick_arc.wav",
+		"volume_db": -9,
+		"max_voices": 2,
+		"min_interval": 0.06
+	},
+	"shot_return": {
+		"stream": "res://assets/audio/raid/shot_return.wav",
+		"volume_db": -4,
+		"max_voices": 4,
+		"min_interval": 0.02
+	},
+	"pick_rage": {
+		"stream": "res://assets/audio/raid/pick_rage.wav",
+		"volume_db": -3,
+		"max_voices": 1,
+		"min_interval": 1.0
+	},
+	"prize_core": {
+		"stream": "res://assets/audio/raid/prize_core.wav",
+		"volume_db": 0,
+		"max_voices": 1,
+		"min_interval": 0.5
+	},
+	"prize_cell": {
+		"stream": "res://assets/audio/raid/prize_cell.wav",
+		"volume_db": -1,
+		"max_voices": 2,
+		"min_interval": 0.1
+	},
+	"prize_heart": {
+		"stream": "res://assets/audio/raid/prize_heart.wav",
+		"volume_db": 0,
+		"max_voices": 1,
+		"min_interval": 0.5
+	},
+	"prize_heart_dead": {
+		"stream": "res://assets/audio/raid/prize_heart_dead.wav",
+		"volume_db": 1,
+		"max_voices": 1,
+		"min_interval": 0.5
+	},
+	"prize_gates_open": {
+		"stream": "res://assets/audio/raid/prize_gates_open.wav",
+		"volume_db": -3,
+		"max_voices": 1,
+		"min_interval": 0.5
+	},
+	"infested": {
+		"stream": "res://assets/audio/raid/infested.wav",
+		"volume_db": -3,
+		"max_voices": 1,
+		"min_interval": 1.0
 	}
 }

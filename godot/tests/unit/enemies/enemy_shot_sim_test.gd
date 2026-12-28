@@ -57,3 +57,22 @@ func test_bigger_shot_hits_player_from_further_away() -> void:
 	big.fire(Vector2(36, 48), Vector2.RIGHT, 300.0, 5.0, 6.0)
 	assert_float(_run(small, player, 20)).is_equal(0.0)
 	assert_float(_run(big, player, 20)).is_equal(5.0)
+
+
+func test_enemy_shot_sim_cut_arc_takes_the_nearest_in_the_arc() -> void:
+	var sim := EnemyShotSim.new(8)
+	sim.fire(Vector2(240, 200), Vector2.LEFT, 100.0, 5.0, 4.0)
+	sim.fire(Vector2(215, 200), Vector2.LEFT, 100.0, 5.0, 4.0)
+	sim.fire(Vector2(170, 200), Vector2.RIGHT, 100.0, 5.0, 4.0)
+	var gone: PackedVector2Array = sim.cut_arc(Vector2(200, 200), Vector2.RIGHT, 48.0, 0.9, 1)
+	assert_array(Array(gone)).is_equal([Vector2(215, 200)])
+	assert_int(sim.count).is_equal(2)
+
+
+func test_enemy_shot_sim_reach_ends_the_shot() -> void:
+	var sim := EnemyShotSim.new(8)
+	var grid: RoomGrid = TestDefs.open_grid(40, 12)
+	sim.fire(Vector2(100, 200), Vector2.RIGHT, 100.0, 5.0, 4.0, 50.0)
+	for k: int in 6:
+		sim.step(0.1, grid, Vector2(1000, 200), 9.0)
+	assert_int(sim.count).is_equal(0)

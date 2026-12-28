@@ -14,8 +14,8 @@ func _init(mothership: MothershipDef, player: PlayerDef, bit_pool: int, use_free
 	set_freebie(use_freebie)
 
 
-## How the LOADOUT tab opens (Draft 32; the cart starts empty every time):
-## your gear if you have a gun, else the freebie.
+## How LOAD UP opens (Draft 32): your gear if you have a gun, else
+## the freebie. The screen then refills the cart from the last kit (Draft 64).
 static func default_for(profile: Profile, mothership: MothershipDef, player: PlayerDef) -> Loadout:
 	return Loadout.new(mothership, player, profile.bit_pool.bits, profile.guns[0] == null)
 

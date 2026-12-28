@@ -1,0 +1,78 @@
+{
+	"every_waves": 3,
+	"choices": 3,
+	"grace_seconds": 0.8,
+	"take_radius": 22,
+	"picks": {
+		"hot_heels": {
+			"name": "HOT HEELS",
+			"text": "DASH LEAVES FIRE",
+			"icon": 0,
+			"amount": 22,
+			"more": 0.6,
+			"radius": 26,
+			"seconds": 3
+		},
+		"live_wire": {
+			"name": "LIVE WIRE",
+			"text": "EVERY 8TH HIT ARCS",
+			"icon": 1,
+			"amount": 14,
+			"more": 0.6,
+			"every": 8,
+			"count": 4,
+			"radius": 110
+		},
+		"return_to_sender": {
+			"name": "RETURN TO SENDER",
+			"text": "CUT BULLETS FLY BACK",
+			"icon": 2,
+			"amount": 30,
+			"more": 0.6,
+			"count": 3,
+			"seconds": 0.1
+		},
+		"chain_reaction": {
+			"name": "CHAIN REACTION",
+			"text": "EVERY 7TH KILL BLOWS UP",
+			"icon": 3,
+			"amount": 28,
+			"more": 0.5,
+			"every": 7,
+			"radius": 62
+		},
+		"bone_splinters": {
+			"name": "BONE SPLINTERS",
+			"text": "KILLS THROW SPLINTERS",
+			"icon": 4,
+			"amount": 5,
+			"more": 0.6,
+			"count": 3,
+			"radius": 130
+		},
+		"nothing_to_lose": {
+			"name": "NOTHING TO LOSE",
+			"text": "LOW HEALTH, BIG DAMAGE",
+			"icon": 5,
+			"amount": 0.5,
+			"more": 0.5,
+			"below": 0.4
+		},
+		"cash_back": {
+			"name": "CASH BACK",
+			"text": "BITS HEAL YOU",
+			"icon": 6,
+			"amount": 2,
+			"more": 0.5,
+			"every": 15
+		},
+		"shoulder_charge": {
+			"name": "SHOULDER CHARGE",
+			"text": "DASH HITS LIKE A TRUCK",
+			"icon": 7,
+			"amount": 30,
+			"more": 0.6,
+			"radius": 30
+		}
+	}
+}

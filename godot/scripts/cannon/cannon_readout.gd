@@ -6,7 +6,7 @@ extends PanelContainer
 
 const SCANS := 4
 ## Biomes, size, difficulty, who called it (rituals only), best loot.
-const ROWS := 5
+const ROWS := 6
 
 var _title: Label
 var _quest: Label

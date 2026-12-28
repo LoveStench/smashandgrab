@@ -90,9 +90,14 @@ static func lines(
 	if hulk.is_event:
 		size += " · EVENT, leaves in %s" % clock(event_seconds_left)
 	out.append(size)
-	out.append("Difficulty: " + hulk.difficulty.name)
+	var pest: InfestationDef = content.infestations.kinds.get(hulk.infestation)
+	var full: String = ", full of %s" % pest.name.to_lower() if pest != null else ""
+	out.append("Difficulty: " + hulk.difficulty.name + full)
 	if not hulk.called_by.is_empty():
 		out.append("Called by a %s ritual" % hulk.called_by.capitalize())
+	var prize: PrizeDef = content.prizes.prizes.get(hulk.prize)
+	if prize != null:
+		out.append("Prize: %s" % prize.name)
 	out.append(best_loot(hulk))
 	return out
 

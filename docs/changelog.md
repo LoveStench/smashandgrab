@@ -2,6 +2,57 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
+## Full test run on Draft 68, and what it found (2026-12-28; on `claude/busy-pascal-tcl8qt`)
+- Unit, e2e, screenshot and perf suites run on the Linux build machine.
+- Fixed: the arrow to the prize was only updated while there was a life pod to point to, so it stayed on screen after a run ended.
+- Two tests did not allow for the shooters that now end a wave: the e2e wave test waits for the breath instead of a fixed time, and the waves perf probe fills the room itself.
+- Plan for stage hazards, with a sketch to play: `docs/plans/stage-hazards.html`. Reworked after the owner's feedback: the hulk's own machines, still running, that consider nobody. Nothing of it is built.
+
+## Infested hulks (2026-12-28; Draft 68; on `claude/busy-pascal-tcl8qt`, not yet playtested)
+- `InfestationRules.settle` gives a small hulk its infestation from its seed and swaps its difficulty for a changed copy (`InfestationDef.applied`), so the stream, waves, horde and readouts follow without knowing of it. `SpotFiller` places the sleepers. Data and lint: `data/infestations.json`.
+- LOAD UP's strip can say two lines under a title (`LoadUp.say_lines`). The cannon readout names the prize and the infestation.
+- The run log has an `infestation` column. Cue: `infested` (placeholder).
+
+## One prize on each hulk (2026-12-28; Draft 68; on `claude/busy-pascal-tcl8qt`, not yet playtested)
+- `HulkDef.prize` comes from the hulk's seed (`PrizeRules.id_for`), so saves do not change. `PrizeSpot` places it after everything else in the level, from its own random stream; `LevelCheck` fails a level with no place for it. `RaidPrize` holds the rules, `PrizeView` and `PrizeGloom` draw it, `PodArrow` now has a second one for it. Data and lint: `data/prizes.json`, `PrizeDef`.
+- `RoomGrid.set_vent` can take a vent away again (the Heart's gates are vents for as long as it lives); `OxygenTank.rate`, `ThreatMeter.steady`, `EnemyDef.copy_as`.
+- The run log has `prize` and `prize_taken` columns. Cues: `prize_core`, `prize_cell`, `prize_heart`, `prize_heart_dead`, `prize_gates_open` (placeholders). Art: `tools/gen_prize_art.gd`.
+
+## Pick one of three (2026-12-28; Draft 68; on `claude/busy-pascal-tcl8qt`, not yet playtested)
+- `scripts/raid/picks/`: `RunPicks` (what is held and offered), `PickOffer` (the three on the floor), `PickEffects` (what they do, through the gun simulations), `PickView`, joined by `RaidPicks`. Data and lint: `data/picks.json`, `PickRules`, `PickDef` (F3, Picks).
+- The run log has a `picks` column, so the old file is set aside by itself. Cues: `pick_offer`, `pick_take`, `pick_fire`, `pick_ram`, `pick_arc`, `shot_return`, `pick_rage` (placeholders).
+
+## The horde, step 2: the slash and bullet patterns (2026-12-28; Draft 68; on `claude/busy-pascal-tcl8qt`, not yet playtested)
+- `MeleeAttack.cut` and `EnemyShotSim.cut_arc` take bullets out of the air; `SlashView` draws the crescent. New numbers in `data/melee/punch.json`: `miss_cooldown`, `cut_cooldown`, `cut_seconds`, `most_cuts`.
+- `ShooterTroop` commands the shooters by swarm id, `PatternShots` places the bullets, `MarkedBlasts` holds the circles, `PatternView` draws the warnings. `HordeWaves.troop` calls them up. Data and fairness checks: `data/patterns.json`, `ShotPattern`, `PatternDef` (F3, Patterns).
+- `SwarmSim.death_ids`; `ThreatMeter.stir`. Cues: `shot_cut`, `pattern_tell`, `pattern_volley`, `ring_burst`, `blast_mark`, `blast_land` (placeholders).
+
+## The menu rebuild (2026-12-28; Draft 67; on `claude/busy-pascal-tcl8qt`, not yet playtested)
+- `MothershipScreen` holds two places, `LoadUp` and `Crew`, and `HomeAgain` after a run. The four tab scenes and their scripts are gone. Everything that changes a profile goes through `ShipDeeds`, so a deed is saved, cued and said the same from any screen.
+- `Tracking`, `CrewNews`, `HomeTodo`, `RunReport`, `PartSources` and `PauseNotes` are plain rules with no scene. `KeyFocus` replaces each list's own arrow keys.
+- `Settings` (autoload) keeps sound, window, shake, flashes and keys in `user://settings.cfg`, apart from the save slots.
+- Saves still load (`tracked` and `last_hulk` are extra, optional lines).
+- A story item whose quest is done can leave the stash again: THROW OUT. Without the old recycler there was no way.
+- Rollback point: commit `f1f2f1c`.
+- Checked: import, compile, data lint, every screen looked at, and a scripted run through launch, raid, pause, pod screen, HOME AGAIN and a death. The old tests were moved to the new screens and new ones written.
+- First test run (2026-12-28): unit (2,121), e2e (385, headless), screenshots (42, every image looked at) and perf (17) pass on the Linux build machine. It has no graphics card, so the perf probes ran at a fixed 60 fps: they prove the game's own CPU cost, not the drawing. Run them once on a real PC.
+- Fixed from the images of that run: the Minor ritual's odds ran under its parts with long hulk names (hulks are now one to a line), Gideon's offer ran under WORK, wave arrows were drawn over a rank up, a long gear name and a large SELL SPARES sum were cut off.
+
+## The horde, step 1: waves (2026-12-28; Draft 66; on `claude/busy-pascal-tcl8qt`, not yet playtested)
+- `HordeWaves` runs the beat (`WaveClock`), finds the ways into the fight from the flow field (`WaveRoutes`), and lays loose packs out so that every side lands together (`WavePour`). Shapes and numbers are in `data/waves.json` (F3, Waves).
+- `SwarmGait` makes bodies move like animals: own size and speed, surging, wandering, flanking, pouncing, flinching.
+- `ThreatMeter.held` stops threat falling in the breath; the meter's edge turns cream and the rank says HELD.
+- `WaveArrows` on the HUD; cues `wave_warning` and `wave_breath` (placeholders).
+- Rollback point: commit `17a9de4`.
+- Checked: import, compile, data lint, and a bot that played 40 s on Easy, Medium, Hard and Extreme hulks. With waves the most enemies on screen at once was 21 against 11 without them on Easy, and 100 against 47 on Hard. `SwarmGait` adds about 0.26 ms to a swarm step with 300 enemies on the build machine (1.31 to 1.57). The new unit, e2e and perf tests were first run with the menu rebuild (above).
+
+## Five menu fixes (2026-12-28; Draft 64; on `claude/busy-pascal-tcl8qt`, not yet playtested)
+- Parts join stacks at home (`Stash.store_joined`; old part stacks are joined when the mothership opens). `PodSort.join_to` counts joining slots as room.
+- `LastKit` remembers the kit at each launch with your own gear; REBUILD LAST KIT on LOADOUT; the cart is refilled from it.
+- STASH sells: click or drag then SELL, or SELL SPARE PARTS with a confirm. `PartNeeds` works out what parts are for and which are spare; the tickets show it.
+- Saves still load (`last_kit` is an extra, optional section).
+- Checked: import, compile, data lint, and a scripted run through each fix with its screens looked at. The new unit and e2e tests are written but no test suite has been run.
+
 ## Every screen in the new look (2026-12-27; Draft 63; merged to `main` 2026-12-27 from `merge/ui-restyle`, not yet playtested or signed off)
 - Title, slot cards, licences, mothership (LOADOUT, STASH, COMMS, LAUNCH), altar, cannon, entry banner, raid HUD, raid prompts, pause, run end and pod screen use the design system. `brethren_theme.tres` is the project theme; `mothership_theme.tres` is gone.
 - New parts: Receipt, ItemTicket, KindFilter, ConfirmBox, HullBackdrop, WorldTag, GunSlot, NodeMark and RaidCallouts (rank ups, rare loot and the life pod, drawn under enemy fire). SaleLines writes the receipt.

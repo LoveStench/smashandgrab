@@ -38,6 +38,14 @@ func progress_of(quest: SideQuestDef) -> int:
 	return _progress.get(quest.id, 0)
 
 
+## This run's unmet quests: the ones this hulk can move on, or the others.
+func quests(here: bool) -> Array[SideQuestDef]:
+	return _quests.filter(
+		func(quest: SideQuestDef) -> bool:
+			return quest.objective.reachable(_run) == here,
+	)
+
+
 ## One enemy died. `gun` is the weapon (or weapon family) that killed it, ""
 ## for anything else.
 func on_kill(enemy_id: String, threat: float, gun: String, in_horde: bool) -> void:
@@ -84,6 +92,16 @@ func summary(extracted: bool) -> PackedStringArray:
 		if held > _at_launch[quest.id]:
 			lines.append("%s %d/%d" % [quest.name.to_upper(), held, quest.objective.count])
 	return lines
+
+
+## [quest name, "+4"] for each quest this run moved, for the receipt.
+func moved(extracted: bool) -> Array[PackedStringArray]:
+	var rows: Array[PackedStringArray] = []
+	for quest: SideQuestDef in _quests:
+		var gained: int = _kept(quest, extracted) - _at_launch[quest.id]
+		if gained > 0:
+			rows.append(PackedStringArray([quest.name, "+%d" % gained]))
+	return rows
 
 
 ## The progress that outlives the run.

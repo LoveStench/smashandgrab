@@ -101,6 +101,23 @@ func test_generated_level_starts_cold_with_the_hulks_difficulty() -> void:
 	assert_object(_level.run.difficulty).is_same(Session.hulk.difficulty)
 
 
+## Draft 68: an infested hulk says so as you step in, and the log keeps it.
+func test_generated_level_infested_hulk_says_so() -> void:
+	await _start()
+	_level.level.hulk.infestation = "spitters"
+	_cues.clear()
+	_level._greet()
+	assert_array(_cues).contains([&"infested"])
+	_level.run.died("swarm")
+	await _ticks(3)
+	assert_str(_level.log_row_now()["infestation"]).is_equal("spitters")
+
+
+func test_generated_level_plain_hulk_says_nothing() -> void:
+	await _start()
+	assert_array(_cues).not_contains([&"infested"])
+
+
 func test_generated_level_life_pods_are_set_into_walls() -> void:
 	await _start()
 	assert_int(_level.run.pods.positions.size()).is_greater_equal(2)

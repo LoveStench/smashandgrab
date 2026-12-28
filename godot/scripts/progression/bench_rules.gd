@@ -10,6 +10,11 @@ extends RefCounted
 const PREFIX := "learned:"
 
 
+## Nothing can be learned or crafted before Mabel's bench is bought.
+static func is_open(profile: Profile, content: ProgressionContent) -> bool:
+	return Upgrades.of(profile, content).has("bench")
+
+
 static func is_learned(profile: Profile, blueprint_id: String) -> bool:
 	return profile.unlocks.has(PREFIX + blueprint_id)
 

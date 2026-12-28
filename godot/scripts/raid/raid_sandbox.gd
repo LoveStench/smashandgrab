@@ -199,7 +199,6 @@ func _setup_feel() -> void:
 	feel = GameData.feel()
 	player.set_feel(feel)
 	_hud.set_feel(feel)
-	_effects.melee_def = player.melee.def
 	_effects.feel = feel
 	gore = GoreSim.new(feel, MAX_DROPLETS, MAX_STAINS, rng_seed)
 	_gore_stains.setup(grid.size_pixels())
@@ -284,10 +283,7 @@ func _emit_cues() -> void:
 		CueBus.play(&"gore_splat", at, direction)
 		gore.burst(at, direction, swarm.enemy_def().gibs, 0, droplets)
 	projectiles.clear_hits()
-	swarm.deaths.clear()
-	swarm.death_directions.clear()
-	swarm.death_types.clear()
-	swarm.death_sources.clear()
+	swarm.clear_deaths()
 
 
 func _top_up(max_spawns: int) -> void:

@@ -59,3 +59,59 @@ func test_swing_hits_every_enemy_in_arc() -> void:
 	_spawn(Vector2(220, 215))
 	_spawn(Vector2(220, 185))
 	assert_int(melee.swing(_swarm, Vector2(200, 200), Vector2.RIGHT)).is_equal(3)
+
+
+func test_melee_attack_miss_is_slower_than_a_hit() -> void:
+	var def: MeleeDef = TestDefs.melee({ "cooldown": 0.4, "miss_cooldown": 0.8 })
+	var missed := MeleeAttack.new(def)
+	missed.swing(_swarm, Vector2(200, 200), Vector2.RIGHT)
+	missed.tick(0.5)
+	assert_bool(missed.is_ready()).is_false()
+	_spawn(Vector2(230, 200))
+	var landed := MeleeAttack.new(def)
+	landed.swing(_swarm, Vector2(200, 200), Vector2.RIGHT)
+	landed.tick(0.5)
+	assert_bool(landed.is_ready()).is_true()
+
+
+func test_melee_attack_cut_removes_the_bullet_and_readies_sooner() -> void:
+	var melee := MeleeAttack.new(_cutter())
+	var shots := EnemyShotSim.new(8)
+	shots.fire(Vector2(230, 200), Vector2.LEFT, 100.0, 5.0, 4.0)
+	melee.swing(_swarm, Vector2(200, 200), Vector2.RIGHT)
+	assert_int(melee.cut(shots, Vector2(200, 200)).size()).is_equal(1)
+	assert_int(shots.count).is_equal(0)
+	melee.tick(0.25)
+	assert_bool(melee.is_ready()).is_true()
+
+
+func test_melee_attack_cut_only_just_after_the_swing() -> void:
+	var melee := MeleeAttack.new(_cutter())
+	var shots := EnemyShotSim.new(8)
+	melee.swing(_swarm, Vector2(200, 200), Vector2.RIGHT)
+	melee.tick(0.2)
+	shots.fire(Vector2(230, 200), Vector2.LEFT, 100.0, 5.0, 4.0)
+	assert_int(melee.cut(shots, Vector2(200, 200)).size()).is_equal(0)
+
+
+func test_melee_attack_cut_stops_at_its_most() -> void:
+	var melee := MeleeAttack.new(_cutter())
+	var shots := EnemyShotSim.new(16)
+	for k: int in 6:
+		shots.fire(Vector2(220 + k * 2, 200), Vector2.LEFT, 100.0, 5.0, 4.0)
+	melee.swing(_swarm, Vector2(200, 200), Vector2.RIGHT)
+	melee.cut(shots, Vector2(200, 200))
+	melee.cut(shots, Vector2(200, 200))
+	assert_int(shots.count).is_equal(3)
+
+
+func _cutter() -> MeleeDef:
+	return TestDefs.melee(
+		{
+			"cooldown": 0.5,
+			"miss_cooldown": 0.8,
+			"cut_cooldown": 0.2,
+			"cut_seconds": 0.12,
+			"most_cuts": 3,
+		}
+	)

@@ -27,6 +27,8 @@ static func problems(level: GeneratedLevel) -> PackedStringArray:
 	for cell: Vector2i in level.quest_items:
 		if not foot.has(cell):
 			found.append("quest item at %s is not reachable on foot" % cell)
+	if not level.hulk_prize().is_empty() and not foot.has(level.prize_cell):
+		found.append("has no room for its prize")
 	var all: Dictionary[Vector2i, bool] = reach(level, starts[0], SEALED)
 	for y: int in level.height:
 		for x: int in level.width:

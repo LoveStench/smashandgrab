@@ -214,3 +214,25 @@ func test_door_costs_match_door_cost_for_every_cell() -> void:
 		for x: int in grid.width:
 			assert_int(costs[y * grid.width + x]).is_equal(grid.door_cost(Vector2i(x, y)))
 	assert_int(costs[3 * 6 + 2]).is_equal(7)
+
+
+## The Heart's gates (Draft 68): shut for the player, then open again.
+func test_vent_taken_away_lets_the_player_through_again() -> void:
+	var grid: RoomGrid = _open(8, 8)
+	var cell := Vector2i(4, 4)
+	grid.set_vent(cell)
+	assert_int(grid.player_mask()[4 * 8 + 4]).is_equal(1)
+	assert_bool(grid.vent_near(Vector2i(5, 5))).is_true()
+	grid.set_vent(cell, false)
+	assert_int(grid.player_mask()[4 * 8 + 4]).is_equal(0)
+	assert_bool(grid.vent_near(Vector2i(5, 5))).is_false()
+	assert_bool(grid.has_vents()).is_false()
+
+
+func test_vent_taken_away_leaves_its_neighbour_near_the_other() -> void:
+	var grid: RoomGrid = _open(8, 8)
+	grid.set_vent(Vector2i(3, 4))
+	grid.set_vent(Vector2i(5, 4))
+	grid.set_vent(Vector2i(3, 4), false)
+	assert_bool(grid.vent_near(Vector2i(4, 4))).is_true()
+	assert_bool(grid.vent_near(Vector2i(2, 4))).is_false()

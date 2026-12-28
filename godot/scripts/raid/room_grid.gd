@@ -91,16 +91,24 @@ func set_gap(cell: Vector2i, gap: bool) -> void:
 		_cell_changed(cell)
 
 
-## Makes a cell a vent (vents are not removed yet: no sealing in Stage 4).
-func set_vent(cell: Vector2i) -> void:
-	if not in_bounds(cell) or is_vent(cell):
+## Makes a cell a vent, or an open cell again (the Heart's gates, Draft 68).
+func set_vent(cell: Vector2i, on: bool = true) -> void:
+	if not in_bounds(cell) or is_vent(cell) == on:
 		return
-	_vent[cell.y * width + cell.x] = 1
-	_vent_count += 1
+	_vent[cell.y * width + cell.x] = 1 if on else 0
+	_vent_count += 1 if on else -1
 	for y: int in range(maxi(cell.y - 1, 0), mini(cell.y + 2, height)):
 		for x: int in range(maxi(cell.x - 1, 0), mini(cell.x + 2, width)):
-			_vent_near[y * width + x] = 1
+			_vent_near[y * width + x] = 1 if on or _has_vent_near(x, y) else 0
 	_cell_changed(cell)
+
+
+func _has_vent_near(cx: int, cy: int) -> bool:
+	for y: int in range(cy - 1, cy + 2):
+		for x: int in range(cx - 1, cx + 2):
+			if is_vent(Vector2i(x, y)):
+				return true
+	return false
 
 
 func is_vent(cell: Vector2i) -> bool:

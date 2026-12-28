@@ -1,6 +1,6 @@
 class_name GunLooks
 extends RefCounted
-## Each gun's picture for LOADOUT and the BENCH (assets/art/loot/gun_looks.png,
+## Each gun's picture for LOAD UP and the BENCH (assets/art/loot/gun_looks.png,
 ## 56x24 frames left to right, made by tools/gen_gun_art.gd).
 
 const ATLAS := "res://assets/art/loot/gun_looks.png"

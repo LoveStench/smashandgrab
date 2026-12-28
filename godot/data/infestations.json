@@ -1,0 +1,71 @@
+{
+	"chance": 0.5,
+	"kinds": {
+		"swarmers": {
+			"name": "Swarmers",
+			"creature": "swarmer",
+			"tip": "nothing big, but far more of them.",
+			"share": 0.85,
+			"sleepers": 0.85,
+			"from_danger": 0,
+			"rate": 1.35,
+			"crowd": 1.3,
+			"pay": 1.2
+		},
+		"drifters": {
+			"name": "Drifters",
+			"creature": "drifter",
+			"tip": "they fly, so gaps will not save you.",
+			"share": 0.65,
+			"sleepers": 0.5,
+			"from_danger": 0,
+			"rate": 1.1,
+			"crowd": 1.1,
+			"pay": 1.2
+		},
+		"bloaters": {
+			"name": "Bloaters",
+			"creature": "bloater",
+			"tip": "one burst sets off the next.",
+			"share": 0.4,
+			"sleepers": 0.3,
+			"from_danger": 0,
+			"rate": 1.1,
+			"crowd": 1.0,
+			"pay": 1.2
+		},
+		"spitters": {
+			"name": "Spitters",
+			"creature": "spitter",
+			"tip": "bullets everywhere. Keep the slash ready.",
+			"share": 0.38,
+			"sleepers": 0.3,
+			"from_danger": 30,
+			"rate": 0.9,
+			"crowd": 1.0,
+			"pay": 1.3
+		},
+		"lassos": {
+			"name": "Lassos",
+			"creature": "lasso",
+			"tip": "they pull you in. Dash to break free.",
+			"share": 0.2,
+			"sleepers": 0.12,
+			"from_danger": 50,
+			"rate": 0.95,
+			"crowd": 1.0,
+			"pay": 1.3
+		},
+		"brutes": {
+			"name": "Brutes",
+			"creature": "brute",
+			"tip": "fewer, but every one is a wall.",
+			"share": 0.14,
+			"sleepers": 0.05,
+			"from_danger": 50,
+			"rate": 0.75,
+			"crowd": 0.9,
+			"pay": 1.4
+		}
+	}
+}

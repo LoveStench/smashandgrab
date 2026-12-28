@@ -55,7 +55,13 @@ func emit_cues() -> void:
 	_play(&"pickup_item", loot.picked_items)
 	_play(&"pickup_rare", loot.picked_rare)
 	for def: ItemDef in loot.toasts:
-		_hud.show_toast(def.name, Rarity.color(def.tier), def, loot.catalog)
+		_hud.show_toast(
+			def.name,
+			Rarity.color(def.tier),
+			def,
+			loot.catalog,
+			loot.tracked_words(def.id),
+		)
 	loot.clear_events()
 
 

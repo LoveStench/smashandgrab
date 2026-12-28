@@ -236,9 +236,18 @@ func _place_sleeper(spot: Vector2i, ring: int, biome: BiomeDef) -> void:
 		_level.set_char(cell, mark)
 
 
+## An infested hulk's creature, as often as its share says (no level cap), or
+## a pick from the biome's mix.
+func _roll_sleeper(biome: BiomeDef) -> String:
+	var kind: InfestationDef = _content.infestations.kinds.get(_level.hulk.infestation)
+	if kind != null and _rng.randf() < kind.sleepers:
+		return kind.creature
+	return _roll_native(biome)
+
+
 ## A weighted pick from the biome's mix; a kind this difficulty does not
 ## hold, or a pick past its level cap, becomes the biome's filler. Counts what it returns.
-func _roll_sleeper(biome: BiomeDef) -> String:
+func _roll_native(biome: BiomeDef) -> String:
 	var id: String = biome.roll_sleeper(_rng.randi_range(0, maxi(biome.sleeper_total() - 1, 0)))
 	if not _level.hulk.difficulty.may_sleep(id):
 		id = biome.filler()

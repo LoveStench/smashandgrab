@@ -60,6 +60,23 @@ static func _lint_file(root: String, path: String, errors: PackedStringArray) ->
 	elif relative == "raid.json":
 		_add(errors, path, DataSchema.validate(data, RaidDef.SCHEMA))
 		_check_enemy_ref(root, path, "pack_creature", data, errors)
+	elif relative == "waves.json":
+		_add(errors, path, DataSchema.validate(data, WaveDef.SCHEMA))
+		_add(errors, path, WaveDef.cross_check(data, _ids(root, "enemies")))
+	elif relative == "patterns.json":
+		_add(errors, path, DataSchema.validate(data, PatternDef.SCHEMA))
+		_add(errors, path, PatternDef.cross_check(data, _ids(root, "enemies")))
+	elif relative == "picks.json":
+		_add(errors, path, DataSchema.validate(data, PickRules.SCHEMA))
+		_add(errors, path, PickRules.cross_check(data))
+	elif relative == "prizes.json":
+		_add(errors, path, DataSchema.validate(data, PrizeRules.SCHEMA))
+		var tables: Array = _ids(root, "loot")
+		var enemies: Array = _ids(root, "enemies")
+		_add(errors, path, PrizeDef.check_all(data, tables, _ids(root, "biomes"), enemies))
+	elif relative == "infestations.json":
+		_add(errors, path, DataSchema.validate(data, InfestationRules.SCHEMA))
+		_add(errors, path, InfestationRules.check_all(data, _ids(root, "enemies")))
 	elif relative == "kit.json":
 		_add(errors, path, DataSchema.validate(data, KitDef.SCHEMA))
 		_add(errors, path, KitDef.cross_check(data))

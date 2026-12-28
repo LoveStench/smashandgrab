@@ -25,6 +25,11 @@ var bits_recycled: int = 0
 var rate: float = -1.0
 ## Story items whose quests are done (QuestRules.freed_items).
 var freed: Dictionary[String, bool] = { }
+## Slots that go onto stacks already at home, so they need no stash slot.
+var _joins: Dictionary[int, bool] = { }
+## True if the haul is too big for the stash: the joining slots then come first,
+## so the red ones are the ones that need room.
+var _joins_first: bool = false
 
 
 func _init(haul: RaidHaul, item_catalog: ItemCatalog, pod_def: PodDef, free_in_stash: int) -> void:
@@ -35,7 +40,7 @@ func _init(haul: RaidHaul, item_catalog: ItemCatalog, pod_def: PodDef, free_in_s
 	slots = PodRules.slots_for(haul.items, catalog)
 
 
-## The stash's sorter (Stage 5 step 6), for the STASH tab and for selling
+## The stash's sorter (Stage 5 step 6), for the stash and for selling
 ## (Draft 60: `sell_rate` of an item's value): the stash's slots (same uids) in
 ## the grid, nothing carried, no pod limit. After recycle(),
 ## remove_recycled() takes the slots that went out of the stash.
@@ -52,6 +57,23 @@ static func of_stash(
 	return sort
 
 
+## Works out which slots join stacks in `stash` (the pod screen).
+func join_to(stash: Stash) -> void:
+	_joins.clear()
+	var room: Dictionary[String, int] = { }
+	for found: PodSlot in slots:
+		if not room.has(found.item_id):
+			room[found.item_id] = stash.room_on_stacks(found.item_id, catalog)
+		if found.count <= room[found.item_id]:
+			room[found.item_id] -= found.count
+			_joins[found.uid] = true
+	_joins_first = slots.size() > stash_free
+
+
+func joins(found: PodSlot) -> bool:
+	return _joins.has(found.uid)
+
+
 ## Takes the slots recycled here out of `stash`.
 func remove_recycled(stash: Stash) -> void:
 	var gone: Dictionary[int, bool] = { }
@@ -65,7 +87,8 @@ func remove_recycled(stash: Stash) -> void:
 	stash.slots = kept
 
 
-## Slots in `place`, in display order: quest items first, then rarity, recycle
+## Slots in `place`, in display order: quest items first, then (in a haul too
+## big for the stash) what joins a stack at home, then rarity, recycle
 ## value and count, highest first.
 func in_place(place: PodSlot.Place) -> Array[PodSlot]:
 	var found: Array[PodSlot] = []
@@ -89,7 +112,8 @@ func quest_slots() -> int:
 
 
 func limit() -> int:
-	return PodRules.limit(def.pod_capacity, stash_free, quest_slots())
+	var joining: int = in_place(POD).filter(joins).size()
+	return PodRules.limit(def.pod_capacity, stash_free + joining, quest_slots())
 
 
 ## What the take-home grid shows at `index`.
@@ -192,7 +216,7 @@ func bits_home() -> int:
 func launch(stash: Stash, pool: BitPool) -> bool:
 	if not can_launch() or not in_place(RECYCLER).is_empty():
 		return false
-	stash.store(in_place(POD))
+	stash.store_joined(in_place(POD), catalog)
 	pool.add(bits_home())
 	return true
 
@@ -208,6 +232,8 @@ func _before(a: PodSlot, b: PodSlot) -> bool:
 	var quest_a: bool = is_quest(a)
 	if quest_a != is_quest(b):
 		return quest_a
+	if _joins_first and joins(a) != joins(b):
+		return joins(a)
 	var item_a: ItemDef = catalog.item(a.item_id)
 	var item_b: ItemDef = catalog.item(b.item_id)
 	if item_a.tier != item_b.tier:

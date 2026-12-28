@@ -42,6 +42,38 @@ func test_raid_level_good_luck_horde_within_frame_budget() -> void:
 	await _measure("raid_level_good_luck_horde")
 
 
+## Draft 66: rank S on the hardest hulk before any pod, waves landing one on
+## another (no breath and no wait), with every body moving like an animal.
+## A pattern holds the next wave back (Draft 68), so the room is kept nearly
+## full here and the waves land on top of that crowd.
+func test_raid_level_waves_landing_within_frame_budget() -> void:
+	var game: Node = _make_game(ENEMIES - 30)
+	_level.difficulty_override = DifficultyDef.find(
+		Session.level_content().difficulties,
+		"good_luck",
+	)
+	var runner: GdUnitSceneRunner = scene_runner(game)
+	await get_tree().physics_frame
+	_level.waves.def.breath_seconds = 0.0
+	_level.waves.def.least_fight_seconds = 0.0
+	_level.waves.def.calm_share = 1.0
+	_level.waves.def.wave_seconds = 30.0
+	# Draft 68: a bullet pattern in the air nearly all the time.
+	_level.troop.def.after_seconds = 0.0
+	_level.troop.def.gather_seconds = 1.0
+	_level.run.threat.value = 100.0
+	_level.run.threat.lock()
+	await _warm_up(runner, HORDE_WARMUP_TICKS)
+	var landed: Array[int] = [0]
+	var count_wave: Callable = func(id: StringName, _at: Vector2, _way: Vector2) -> void:
+		landed[0] += 1 if id == &"wave_warning" else 0
+	CueBus.cue.connect(count_wave)
+	await _measure("raid_level_waves_landing")
+	CueBus.cue.disconnect(count_wave)
+	print("PERF raid_level_waves_landing waves=%d" % landed[0])
+	assert_int(landed[0]).is_greater_equal(1)
+
+
 ## Draft 59: the same horde after every Deepening: tougher creatures, elite
 ## brutes, the follower blinking, and a nest answered every couple of seconds.
 func test_raid_level_deepened_horde_within_frame_budget() -> void:

@@ -82,6 +82,7 @@ func test_pause_quit_needs_a_confirm() -> void:
 	await _start()
 	await _press("pause")
 	await _press("ui_down")
+	await _press("ui_down")
 	await _press("ui_accept")
 	assert_str(_level.pause_menu().title_text()).is_equal("QUIT THIS RUN?")
 	assert_bool(_level.run.is_over()).is_false()
@@ -149,3 +150,27 @@ func test_pause_menu_dims_the_whole_screen() -> void:
 	var menu: PauseMenu = _level.pause_menu()
 	assert_vector(menu.size).is_equal(menu.get_viewport_rect().size)
 	assert_vector((menu.get_node("Dim") as Control).size).is_equal(menu.size)
+
+
+## Draft 67: what you carry is named beside the buttons.
+func test_pause_menu_counts_what_you_carry() -> void:
+	await _start()
+	_level.loot.haul.add_item("scrap_plating", 5)
+	_level.loot.haul.add_bits(1240)
+	await _press("pause")
+	var carry: Label = _level.pause_menu().get_node("Carry")
+	assert_str(carry.text).is_equal("You carry 1,240 bits and 5 things.")
+	assert_str(_level.pause_menu().notes_text()).contains(PauseNotes.NOTHING_TRACKED)
+
+
+func test_pause_settings_open_over_the_menu_still_paused() -> void:
+	await _start()
+	await _press("pause")
+	await _press("ui_down")
+	await _press("ui_accept")
+	assert_object(_level.pause_menu().settings()).is_not_null()
+	assert_bool(get_tree().paused).is_true()
+	await _press("ui_cancel")
+	assert_object(_level.pause_menu().settings()).is_null()
+	assert_bool(_level.pause_menu().is_open()).is_true()
+	assert_bool(get_tree().paused).is_true()

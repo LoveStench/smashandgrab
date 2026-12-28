@@ -11,6 +11,7 @@ const BOX := Vector2(420, 150)
 
 var _title: Label
 var _text: Label
+var _yes: Button
 
 
 func _ready() -> void:
@@ -37,12 +38,14 @@ func _ready() -> void:
 	_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var line: HBoxContainer = ScreenParts.row(box, UiStyle.GAP_L)
 	line.alignment = BoxContainer.ALIGNMENT_CENTER
-	ScreenParts.button(line, "RECYCLE  [R]", confirmed.emit, &"DangerButton").name = "Yes"
+	_yes = ScreenParts.button(line, "RECYCLE  [R]", confirmed.emit, &"DangerButton")
+	_yes.name = "Yes"
 	ScreenParts.button(line, "CANCEL  [ESC]", refused.emit).name = "No"
 	hide()
 
 
-func ask(title: String, text: String) -> void:
+func ask(title: String, text: String, yes: String = "RECYCLE  [R]") -> void:
+	_yes.text = yes
 	_title.text = title
 	_text.text = text
 	show()

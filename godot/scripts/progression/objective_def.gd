@@ -120,6 +120,20 @@ func counts_extract(run: RunFacts, threat: float, oxygen_left: float, loot: int)
 	)
 
 
+## Something on this run's hulk can move it on: the hulk is right, whatever the
+## player still has to do there.
+func reachable(run: RunFacts) -> bool:
+	if kind == "bring":
+		return true
+	return (
+		(biome.is_empty() or run.biomes.has(biome))
+		and (min_difficulty.is_empty() or run.difficulties.has(min_difficulty))
+		and (called_by.is_empty() or run.called_by == called_by)
+		and run.pod_slots >= min_pod_slots and run.ritual_level >= min_ritual_level
+		and (min_gun_rarity.is_empty() or run.gun_tier >= Rarity.index(min_gun_rarity))
+	)
+
+
 ## An item brought home counts.
 func counts_item(def: ItemDef) -> bool:
 	return (

@@ -47,7 +47,7 @@ static func verdict(
 	return Verdict.OK if profile.stash.has_all(node.parts) else Verdict.NO_PARTS
 
 
-## Something in `tree` can be bought now (the COMMS badge).
+## Something in `tree` can be bought now (the CREW number).
 static func can_buy_next(profile: Profile, content: ProgressionContent, tree: TreeDef) -> bool:
 	var node: UpgradeNode = next_node(profile, tree)
 	return node != null and verdict(profile, content, tree, node) == Verdict.OK

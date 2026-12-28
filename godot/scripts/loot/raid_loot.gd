@@ -43,6 +43,10 @@ var _bits_owed: float = 0.0
 var bits_spent: int = 0
 ## Rare-or-better take-home pickups this tick, for the HUD toast.
 var toasts: Array[ItemDef] = []
+## What the player is saving up for, and how many of its parts are at home
+## (Draft 67): a part still short gets a ticket, however common it is.
+var tracked: Tracking
+var parts_at_home: Dictionary[String, int] = { }
 
 ## Stim and grenade item ids, by kind.
 var _kit_ids: Dictionary[String, PackedStringArray] = {
@@ -247,12 +251,39 @@ func _apply(item_id: String, amount: int, at: Vector2) -> void:
 		_apply_power(def, amount)
 		picked_power.append(at)
 		return
+	var was_short: bool = _is_short(item_id)
 	haul.add_item(item_id, amount)
-	if def.tier >= Rarity.RARE or def.kind == "blueprint" or def.kind == "monster_part":
+	if was_short or def.tier >= Rarity.RARE or def.kind == "blueprint" or def.kind == "monster_part":
 		picked_rare.append(at)
 		toasts.append(def)
 	else:
 		picked_items.append(at)
+
+
+func track(wanted: Tracking, stash: Stash) -> void:
+	tracked = wanted
+	parts_at_home.clear()
+	if tracked != null:
+		for part: String in tracked.parts:
+			parts_at_home[part] = stash.count_of(part)
+
+
+## `item_id` is a part of what is tracked, and there are not enough of it yet.
+func _is_short(item_id: String) -> bool:
+	return (
+		tracked != null and tracked.parts.has(item_id)
+		and held_of(item_id) < int(tracked.parts[item_id])
+	)
+
+
+## At home and on you together.
+func held_of(item_id: String) -> int:
+	return parts_at_home.get(item_id, 0) + int(haul.items.get(item_id, 0))
+
+
+## "1 of 4 for Shotgun" for a part of what is tracked, else "".
+func tracked_words(item_id: String) -> String:
+	return tracked.pickup_words(item_id, held_of(item_id)) if tracked != null else ""
 
 
 func _apply_power(def: ItemDef, amount: int) -> void:

@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1"]
 [ext_resource type="Shader" path="res://resources/shaders/low_health.gdshader" id="2"]
@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://scripts/ui/threat_gauge.gd" id="7"]
 [ext_resource type="Script" path="res://scripts/ui/rank_badge.gd" id="8"]
 [ext_resource type="Script" path="res://scripts/ui/pod_arrow.gd" id="9"]
+[ext_resource type="Script" path="res://scripts/ui/wave_arrows.gd" id="wave_arrows"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_low_health"]
 shader = ExtResource("2")
@@ -282,6 +283,17 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("9")
+mouse_filter = 2
+
+[node name="WaveArrows" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("wave_arrows")
 mouse_filter = 2
 
 [node name="RunEnd" type="PanelContainer" parent="."]

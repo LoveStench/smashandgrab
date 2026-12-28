@@ -34,6 +34,7 @@ func fire(
 	speed: float,
 	damage: float,
 	radius: float = DEFAULT_RADIUS,
+	reach: float = MAX_RANGE,
 ) -> bool:
 	if count >= capacity or direction == Vector2.ZERO:
 		return false
@@ -41,7 +42,7 @@ func fire(
 	velocities[count] = direction.normalized() * speed
 	radii[count] = radius
 	_damage[count] = damage
-	_remaining[count] = MAX_RANGE
+	_remaining[count] = reach
 	count += 1
 	return true
 
@@ -73,6 +74,36 @@ func step(delta: float, grid: RoomGrid, player_pos: Vector2, player_radius: floa
 		else:
 			i += 1
 	return dealt
+
+
+## Removes up to `most` shots that touch the arc in front of `origin` (a slash),
+## nearest first. Returns where they were.
+func cut_arc(
+	origin: Vector2,
+	facing: Vector2,
+	reach: float,
+	half_arc: float,
+	most: int,
+) -> PackedVector2Array:
+	var found: Array[Vector2] = [] # x: distance, y: index.
+	for i: int in count:
+		var offset: Vector2 = positions[i] - origin
+		var gap: float = offset.length() - radii[i]
+		if gap <= reach and (gap < 1.0 or absf(facing.angle_to(offset)) <= half_arc):
+			found.append(Vector2(gap, i))
+	found.sort()
+	found.resize(mini(found.size(), maxi(most, 0)))
+	var gone := PackedVector2Array()
+	for entry: Vector2 in found:
+		gone.append(positions[int(entry.y)])
+	# From the last index down, so removing one never moves another.
+	found.sort_custom(
+		func(a: Vector2, b: Vector2) -> bool:
+			return a.y > b.y,
+	)
+	for entry: Vector2 in found:
+		_swap_remove(int(entry.y))
+	return gone
 
 
 func _swap_remove(i: int) -> void:

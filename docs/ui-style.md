@@ -37,6 +37,7 @@ Values live in `UiStyle` (`godot/scripts/ui/style/ui_style.gd`). Use the constan
 | `QUEST` | `35d6a9` | Quests and quest items, and nothing else |
 | `BITS` | `c9a7ff` | The player's own bits |
 
+- **The track corner.** A part the player is saving up for has a yellow corner on its slot (Draft 67), and nothing else has one.
 - **Yellow is scarce.** On a menu: one sign, one main button, one open tab, the picked items, one price burst. If a screen has more, something is shouting for no reason.
 - **In the raid, yellow belongs to the player's bullets.** The brand shows only on the events in §7.
 - Rarity comes only from `Rarity.color()`, and magenta is only enemy fire.
@@ -79,6 +80,7 @@ Pixels only: no smoothing. The two Jersey fonts have one true size each; any oth
 | `Button` | Every other action | Plate grey |
 | `DangerButton` | Destroys something | Hazard stripes. Always asks first, names what is lost, and defaults to CANCEL |
 | `TabButton` | Tabs and filters | The open one is yellow |
+| `TabSmall` | Small switches: page buttons, - and +, key buttons | `TabButton` in plain text with a low height |
 | `PriceBurst` | A price, or a big event | One on a menu |
 | `TapeNote` | The crew | §1 |
 | `TicketPanel` | The item you point at: icon, name, rarity as a word, flavour, comparison, price | One fixed place on each screen; it never follows the mouse |
@@ -87,10 +89,13 @@ Pixels only: no smoothing. The two Jersey fonts have one true size each; any oth
 | `ItemTicket` | The item ticket, from a `PodSlot` | `show_item`, or `show_words` for help on a dark plate |
 | `KindFilter` | ALL and one button for each item shape | The screen shows the name of the one picked |
 | `ConfirmBox` | "Are you sure?" | The screen that opens it owns the keys |
+| `SaleBox` | The list and total before a sale | CANCEL is the default |
+| `LevelBar` | A setting from 0 to 100 | Ten blocks, click or drag, or - and + |
+| `KeyFocus` | The arrow keys on any menu | A cream frame that goes to the nearest thing it can press that way and scrolls to it. Point it at a screen's root; do not write arrow keys for one list |
 | `HullBackdrop` | Behind every menu | Department patterns stay under 15% |
 | `WorldTag` | A price or a key to press, on something in the raid | The key is ink on a cream block |
 | `StoneButton` / `StoneTab` / `StonePanel` | The altar only | |
-| `ScreenParts` | Labels, chips, cards and buttons for lists built in code | `paint_choice` marks the button the keys are on: yellow and a ">". In a list where yellow means "on now" (LOADOUT), the row the keys are on has a cream edge and a ">" instead |
+| `ScreenParts` | Labels, chips, cards and buttons for lists built in code | `paint_choice` marks the button the keys are on: yellow and a ">". Mothership screens use `KeyFocus` instead |
 | `PanelContainer` / `HullPanel` / `WellPanel` | Groups / dialogs / grids | Use space before you use another panel |
 
 **Item slots** (40 px) show the icon, the rarity shape and the count, nothing else. States: empty is a dark well; picked is a yellow edge with a tick; over the limit is a red dashed edge with a "!"; blocked is red stripes. Item shapes stay as `ItemLook` has them.

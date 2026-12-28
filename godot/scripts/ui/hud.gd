@@ -51,6 +51,8 @@ enum PodSaid {
 @onready var _oxygen_count: Label = $OxygenCount
 @onready var _rank: RankBadge = $Rank
 @onready var _pod_arrow: PodArrow = $PodArrow
+@onready var _prize_arrow: PodArrow = _make_prize_arrow()
+@onready var _wave_arrows: WaveArrows = $WaveArrows
 
 var _message_time: float = 0.0
 var _oxygen_low: bool = false
@@ -66,6 +68,8 @@ var _hurt := HurtFeedback.new(GameData.feel())
 var _buffs: Label
 ## The run-start buffs bought at the cannon, on a line of their own.
 var _start_buffs: Label
+## The power-ups picked this raid (Draft 68), under both.
+var _picks: Label
 var _in_hand: int = 0
 var _swap_flash: float = 0.0
 
@@ -75,6 +79,7 @@ func _ready() -> void:
 	_run_end_text.minimum_size_changed.connect(_fit_run_end)
 	_buffs = _buff_line("Buffs", 74.0, BUFF_COLOUR)
 	_start_buffs = _buff_line("StartBuffs", 92.0, START_BUFF_COLOUR)
+	_picks = _buff_line("Picks", 110.0, UiStyle.BRAND)
 	var catalog: ItemCatalog = GameData.catalog()
 	($Kit/StimsIcon as TextureRect).texture = GunLooks.picture(catalog.item("stim"))
 	($Kit/GrenadesIcon as TextureRect).texture = GunLooks.picture(catalog.item("grenade"))
@@ -187,12 +192,14 @@ func set_kit(
 
 
 ## Rare or better loot was picked up: a ticket with its name in `colour`'s
-## frame, and what it is when `def` is given.
+## frame, and what it is when `def` is given; or its `purpose`, when it is a part
+## of what you track.
 func show_toast(
 	item_name: String,
 	colour: Color,
 	def: ItemDef = null,
 	catalog: ItemCatalog = null,
+	purpose: String = "",
 ) -> void:
 	_toast = "+ %s" % item_name.to_upper()
 	if _callouts == null:
@@ -201,6 +208,8 @@ func show_toast(
 	var picture: Texture2D = null
 	if def != null:
 		words = "%s %s" % [def.rarity.capitalize(), ItemLook.word(def)]
+		if not purpose.is_empty():
+			words = purpose
 		picture = LootIcons.texture(ItemLook.icon_frame(def, catalog))
 	_callouts.show_loot(item_name.to_upper(), words, colour, picture)
 
@@ -213,6 +222,15 @@ func set_buffs(labels: PackedStringArray) -> void:
 ## The run-start buffs line ("RUN START  DMG +10%"), empty with none.
 func set_start_buffs(labels: PackedStringArray) -> void:
 	_start_buffs.text = "" if labels.is_empty() else "RUN START  " + "  ".join(labels)
+
+
+## The picked power-ups ("HOT HEELS   LIVE WIRE +"), empty with none.
+func set_picks(labels: PackedStringArray) -> void:
+	_picks.text = "   ".join(labels)
+
+
+func picks_text() -> String:
+	return _picks.text
 
 
 func start_buffs_text() -> String:
@@ -277,6 +295,41 @@ func point_to_pod(offset: Vector2, urgent: bool) -> void:
 
 func hide_pod_arrow() -> void:
 	_pod_arrow.visible = false
+
+
+## The same to the hulk's prize (Draft 68), out of the pod arrow's way.
+func point_to_prize(offset: Vector2, title: String) -> void:
+	_prize_arrow.title = title.to_upper()
+	_prize_arrow.point(offset, false)
+	_prize_arrow.step_aside_for(_pod_arrow)
+
+
+func hide_prize_arrow() -> void:
+	_prize_arrow.visible = false
+
+
+func prize_arrow() -> PodArrow:
+	return _prize_arrow
+
+
+func _make_prize_arrow() -> PodArrow:
+	var arrow := PodArrow.new()
+	arrow.name = "PrizeArrow"
+	arrow.colour = UiStyle.BRAND
+	arrow.visible = false
+	arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(arrow)
+	move_child(arrow, _pod_arrow.get_index())
+	return arrow
+
+
+## A wave is about to come from these places (world) for `seconds`.
+func warn_of_wave(places: PackedVector2Array, seconds: float) -> void:
+	_wave_arrows.warn(places, seconds)
+
+
+func wave_arrows() -> WaveArrows:
+	return _wave_arrows
 
 
 func pod_arrow() -> PodArrow:
@@ -387,6 +440,8 @@ func _process(delta: float) -> void:
 	_blink_oxygen()
 	_show_hurt(delta)
 	_show_swap(delta)
+	if _callouts != null:
+		_wave_arrows.keep_clear = _callouts.burst_area()
 	if _message_time > 0.0:
 		_message_time -= delta
 		if _message_time <= 0.0:
@@ -404,8 +459,8 @@ func _show_swap(delta: float) -> void:
 
 func _show_hurt(delta: float) -> void:
 	_hurt.tick(delta)
-	var alpha: float = _hurt.flash * _hurt.feel.hurt_flash_alpha
-	var stim: float = _hurt.stim_flash * _hurt.feel.stim_flash_alpha
+	var alpha: float = _hurt.flash * _hurt.feel.hurt_flash_alpha * Settings.flash()
+	var stim: float = _hurt.stim_flash * _hurt.feel.stim_flash_alpha * Settings.flash()
 	_hit_flash.visible = alpha > 0.0 or stim > 0.0
 	if alpha >= stim:
 		_hit_flash.color = Color(RaidPalette.HURT_FLASH, alpha)

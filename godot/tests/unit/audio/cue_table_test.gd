@@ -57,6 +57,7 @@ func test_cue_table_covers_mothership_cues() -> void:
 		"craft_done",
 		"quest_progress",
 		"start_buff_pick",
+		"track_on",
 		"shop_buy",
 		"shop_sell",
 		"shop_refuse",

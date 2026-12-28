@@ -14,6 +14,11 @@ var value: float = 0.0
 ## The highest threat this raid (run log).
 var peak: float = 0.0
 var locked: bool = false
+## The breath between two waves (Draft 66): it cannot fall, and the grace
+## starts again when the breath is over.
+var held: bool = false
+## It never falls again this raid (the reactor core, Draft 68).
+var steady: bool = false
 ## The rank just climbed to, until the caller clears it.
 var just_reached: int = NONE
 ## True on the tick it locked (caller clears).
@@ -38,9 +43,18 @@ func add(points: float) -> void:
 		just_reached = rank()
 
 
+## You are still in the fight (a bullet cut, a prize opened): restarts the
+## grace without adding threat.
+func stir() -> void:
+	_quiet = 0.0
+
+
 ## Falls once the grace is over.
 func tick(delta: float) -> void:
 	if locked:
+		return
+	if held or steady:
+		_quiet = 0.0
 		return
 	_quiet += delta
 	if _quiet > def.threat_grace_seconds:
@@ -55,7 +69,9 @@ func lock() -> void:
 
 ## The grace has run out and the meter is dropping.
 func is_falling() -> bool:
-	return not locked and value > 0.0 and _quiet > def.threat_grace_seconds
+	return (
+		not locked and not held and not steady and value > 0.0 and _quiet > def.threat_grace_seconds
+	)
 
 
 func fraction() -> float:

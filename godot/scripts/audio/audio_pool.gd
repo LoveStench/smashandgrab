@@ -61,6 +61,7 @@ func _idle_voice(cue: CueDef) -> AudioStreamPlayer2D:
 	player.stream = _streams[cue.id]
 	player.volume_db = cue.volume_db
 	player.max_distance = MAX_DISTANCE
+	player.bus = Settings.EFFECTS
 	add_child(player)
 	_voices[cue.id].append(player)
 	return player

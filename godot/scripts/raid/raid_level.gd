@@ -37,6 +37,8 @@ const MAX_DROPLETS := 1024
 const MAX_SPATTER_CUES := 6
 ## Enemies this far past the screen edge still step every tick (SwarmSim half rate).
 const FULL_RATE_MARGIN := 64.0
+## A wave's growl is heard from this far to the side it comes from.
+const WARNING_DISTANCE := 260.0
 const MAX_STAINS := 16384
 const POPULATION_STEP := 50
 const SPAWNS_PER_TICK := 8
@@ -155,6 +157,9 @@ var intro: InsertionIntro
 @export var generated: bool = false
 ## Tests can give the test level a difficulty; null uses the hulk's.
 var difficulty_override: DifficultyDef
+## Tests can put a prize on the test level: which one, and on which tile.
+var prize_override: String = ""
+var prize_cell_override := Vector2i.ZERO
 
 var layout: LevelLayout
 ## The generated level (null on the test level or a rows override).
@@ -174,6 +179,10 @@ var mod_kills := ModKills.new()
 var gear: RaidGear
 var shots: EnemyShotSim
 var director: CreatureDirector
+## The horde comes in waves from rank B (Draft 66).
+var waves: HordeWaves
+## The shooters that end a wave from rank A with a bullet pattern (Draft 68).
+var troop: ShooterTroop
 var bulkheads: Bulkheads
 var containers: Containers
 var run: RaidRun
@@ -195,6 +204,10 @@ var bit_doors: BitDoors
 ## by the run kit. buff_pickups holds the power-ups on their way to you.
 var buffs: RunBuffs
 var buff_pickups: BuffPickups
+## Pick one of three after every third wave (Draft 68).
+var picks: RaidPicks
+## The hulk's one prize (Draft 68); null on a hulk with none.
+var prize: RaidPrize
 ## Off in the raid perf probes, which hold the player's load fixed (a
 ## dropped buff makes the bot fire faster and kill more mid-probe).
 var drop_buffs: bool = true
@@ -215,6 +228,7 @@ var _tick_usecs := PackedInt32Array()
 var _toggle_requested: bool = false
 var _last_hurt: String = "swarm"
 var _ended: bool = false
+var _greeted: bool = false
 var _dev_weapons: Array[WeaponDef] = []
 ## Buff bonuses already applied where the raid adds them to a running value.
 var _buff_magnet: float = 0.0
@@ -229,6 +243,7 @@ var _finished_sent: bool = false
 var _pause_menu: PauseMenu
 var _vent_view: VentView
 var _bit_door_view: BitDoorView
+var _gloom: PrizeGloom
 
 ## The front-facing tiles and the Flesh growth over them (_paint_floor).
 var hulk_tiles: TileMapLayer
@@ -331,10 +346,32 @@ func _setup_level_views() -> void:
 	_vent_view.setup(grid, layout.vent_cells)
 	_add_gun_view("GunFloor", _swarm_view.get_index(), true)
 	_add_gun_view("GunAir", _projectile_view.get_index() + 1, false)
+	var pattern_view := PatternView.new()
+	pattern_view.name = "Patterns"
+	pattern_view.troop = troop
+	add_child(pattern_view)
+	move_child(pattern_view, _enemy_shot_view.get_index())
 	_bit_door_view = BitDoorView.new()
 	_bit_door_view.name = "BitDoors"
 	add_child(_bit_door_view)
 	move_child(_bit_door_view, _bulkhead_view.get_index() + 1)
+	if prize != null:
+		_add_prize_views()
+
+
+## The prize on the floor, and the dark that pulling a core brings.
+func _add_prize_views() -> void:
+	var view := PrizeView.new()
+	view.name = "Prize"
+	view.prize = prize
+	view.player = player
+	add_child(view)
+	move_child(view, _container_view.get_index() + 1)
+	_gloom = PrizeGloom.new()
+	_gloom.name = "Gloom"
+	_gloom.player = player
+	add_child(_gloom)
+	move_child(_gloom, _projectile_view.get_index())
 
 
 func _add_gun_view(view_name: String, index: int, below: bool) -> void:
@@ -404,6 +441,8 @@ func _physics_process(delta: float) -> void:
 	if intro != null and intro.holding():
 		intro.advance(delta)
 		return
+	if not _greeted:
+		_greet()
 	var start: int = Time.get_ticks_usec()
 	profiler.begin()
 	player.mouse_blocked = tuning.wants_mouse()
@@ -420,6 +459,7 @@ func _physics_process(delta: float) -> void:
 	rig.step(delta, grid, swarm)
 	_step_gear(delta)
 	_step_kit(delta)
+	_step_picks(delta)
 	_rocket_blasts()
 	_tick_vending(delta)
 	profiler.lap("sim_projectiles")
@@ -430,6 +470,8 @@ func _physics_process(delta: float) -> void:
 		buff_pickups.step(delta, player.position)
 	profiler.lap("sim_loot")
 	_hurt(director.on_deaths(player.position, player.state.def.radius), "bloater")
+	troop.on_deaths(swarm, shots)
+	_step_prize(delta)
 	_blast_containers()
 	_hurt(run.tick(delta, player.position), "oxygen")
 	_spawn_arrivals(delta)
@@ -438,6 +480,7 @@ func _physics_process(delta: float) -> void:
 	profiler.lap("sim_rules_spawns")
 	_emit_combat_cues()
 	_emit_gun_cues()
+	picks.emit_cues()
 	_emit_creature_cues(delta)
 	_emit_raid_cues()
 	_loot_layer.emit_cues()
@@ -508,6 +551,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _build_sims() -> void:
 	swarm = SwarmSim.new(GameData.enemy(CREATURES[0]), MAX_ENEMIES, grid.size_pixels())
 	swarm.variant_seed = rng_seed
+	swarm.gait = SwarmGait.new(MAX_ENEMIES, rng_seed)
 	_type_of[CREATURES[0]] = 0
 	var textures: Array[Texture2D] = [_creature_texture(CREATURES[0])]
 	for id: String in CREATURES.slice(1):
@@ -517,6 +561,7 @@ func _build_sims() -> void:
 	swarm.health_scale = difficulty.toughness
 	if difficulty.elite_share > 0.0 or difficulty.nest_pack > 0:
 		_add_elites(textures, difficulty.elite_brutes)
+	_make_prize(textures)
 	_swarm_view.setup(swarm, textures, MAX_ENEMIES)
 	projectiles = ProjectileSim.new(MAX_PROJECTILES)
 	rig = GunRig.new(projectiles, rng_seed)
@@ -540,6 +585,9 @@ func _build_sims() -> void:
 		layout.pod_facings,
 		level.hulk.air_seconds if level != null else 0.0,
 	)
+	waves = HordeWaves.new(GameData.waves(), rng_seed)
+	troop = ShooterTroop.new(GameData.patterns(), rng_seed + 3)
+	waves.troop = troop
 	hunters = HunterCall.new(raid_def)
 	stalker = StalkerCall.new(difficulty.stalker, raid_def.stalker_after_seconds)
 	fields = FieldPair.new(grid, raid_def.field_box())
@@ -560,6 +608,23 @@ func _add_elites(textures: Array[Texture2D], brutes: bool) -> void:
 		var def: EnemyDef = EnemyDef.elite_of(GameData.enemy(id), raid_def)
 		_type_of[def.id] = swarm.add_type(def)
 		textures.append(_creature_texture(id))
+
+
+## The prize this hulk holds, and the creatures only it needs.
+func _make_prize(textures: Array[Texture2D]) -> void:
+	var id: String = level.hulk_prize() if level != null else prize_override
+	var rules: PrizeRules = Session.level_content().prizes
+	if not rules.prizes.has(id):
+		return
+	var gates: Array[Vector2i] = []
+	if level != null:
+		gates = level.prize_gates
+	var cell: Vector2i = level.prize_cell if level != null else prize_cell_override
+	prize = RaidPrize.new(rules.prizes[id], rules.reach, cell, gates)
+	prize.block(grid)
+	for def: EnemyDef in prize.extra_creatures(raid_def, _type_of.keys()):
+		_type_of[def.id] = swarm.add_type(def)
+		textures.append(_creature_texture("heart" if def.id == RaidPrize.HEART_ID else def.base_id))
 
 
 ## The swarm type for a new `creature`: now and then its elite.
@@ -651,7 +716,7 @@ func _step_gear(delta: float) -> void:
 
 
 func _damage_scale() -> float:
-	return 1.0 + _buffed("damage") + gear.damage_bonus()
+	return 1.0 + _buffed("damage") + gear.damage_bonus() + picks.effects.rage_bonus()
 
 
 ## Draft 50: the run's buffs (the kit's, if it brought any) and the power-ups
@@ -670,7 +735,42 @@ func _setup_buffs() -> void:
 	buff_pickups.setup(raid_def, buffs, rng_seed)
 	buff_pickups.dropping = drop_buffs
 	buff_pickups.taken.connect(_on_buff_taken)
+	_setup_picks()
 	refresh_buffs()
+
+
+func _setup_picks() -> void:
+	picks = RaidPicks.new(GameData.picks(), rng_seed + 5)
+	picks.offering = drop_buffs
+	picks.taken.connect(_on_pick_taken)
+	var view := PickView.new()
+	view.name = "Picks"
+	view.offer = picks.offer
+	view.player = player
+	add_child(view)
+	move_child(view, buff_pickups.get_index() + 1)
+
+
+func _on_pick_taken(pick: PickDef) -> void:
+	player.melee.cut_bonus = picks.effects.cut_bonus()
+	_hud.set_picks(picks.held.labels())
+	_hud.show_message(pick.name, 1.2)
+
+
+## The picked power-ups at work: after the guns, before their blasts land.
+func _step_picks(delta: float) -> void:
+	if player.state.is_dead():
+		return
+	picks.step(delta, player.position)
+	var fx: PickEffects = picks.effects
+	var health: float = player.state.health / player.state.max_health()
+	var dashing: bool = player.state.is_dashing()
+	fx.step(rig, swarm, grid, player.position, dashing, loot.haul.bits, health)
+	player.drink(fx.take_health())
+	if fx.changed:
+		refresh_buffs()
+		if fx.raging:
+			_hud.show_message("NOTHING TO LOSE", 1.2)
 
 
 func _on_buff_taken(id: String, _result: RunBuffs.Added) -> void:
@@ -684,7 +784,7 @@ func _on_buff_taken(id: String, _result: RunBuffs.Added) -> void:
 ## replaced one keeps the air it gave).
 func refresh_buffs() -> void:
 	projectiles.damage_scale = _damage_scale()
-	player.armament.fire_rate_scale = 1.0 + _buffed("fire_rate")
+	player.armament.fire_rate_scale = 1.0 + _buffed("fire_rate") + picks.effects.rage_bonus() * 0.5
 	player.state.speed_scale = 1.0 + _buffed("move_speed")
 	var magnet: float = loot.rules.magnet_radius * _buffed("magnet")
 	loot.magnet_bonus += magnet - _buff_magnet
@@ -736,6 +836,10 @@ func kit_left() -> PackedInt32Array:
 func _setup_loot() -> void:
 	loot = RaidLoot.new(Session.catalog(), GameData.loot_rules(), rng_seed)
 	loot.exclude_owned(Session.stash)
+	loot.track(
+		Tracking.of(Session.profile, Session.catalog(), Session.progression()),
+		Session.stash,
+	)
 	loot.exclude_learned(BenchRules.known_ids(Session.profile, Session.catalog()))
 	if run_kit == null or run_kit.upgrades == null or not run_kit.upgrades.has("flesh_blueprints"):
 		loot.exclude_flesh(
@@ -848,8 +952,10 @@ func _setup_feel() -> void:
 	feel = GameData.feel()
 	player.set_feel(feel)
 	_hud.set_feel(feel)
-	_effects.melee_def = player.melee.def
 	_effects.feel = feel
+	var marked: ShotPattern = troop.def.pattern("marked_blast")
+	if marked != null:
+		_effects.marked_radius = marked.radius
 	_effects.set_lifetime(&"spitter_windup", swarm.def_of_type(_type_of["spitter"]).windup)
 	_effects.blast_radius = swarm.def_of_type(_type_of["bloater"]).burst_radius
 	gore = GoreSim.new(feel, MAX_DROPLETS, MAX_STAINS, rng_seed)
@@ -879,6 +985,9 @@ func _gib_texture(def: ContainerDef) -> Texture2D:
 
 func _add_tuning_sources() -> void:
 	tuning.add_source("Raid", "raid.json", raid_def, RaidDef.SCHEMA)
+	tuning.add_source("Waves", "waves.json", waves.def, WaveDef.SCHEMA)
+	tuning.add_source("Patterns", "patterns.json", troop.def, PatternDef.SCHEMA)
+	tuning.add_source("Picks", "picks.json", picks.rules, PickRules.SCHEMA)
 	tuning.add_source("Feel", "feel.json", feel, FeelDef.SCHEMA)
 	tuning.add_source("Loot", "loot_rules.json", loot.rules, LootRulesDef.SCHEMA)
 	tuning.add_source("Pod", "pod.json", pod_def, PodDef.SCHEMA)
@@ -897,7 +1006,7 @@ func _add_tuning_sources() -> void:
 		)
 	tuning.value_changed.connect(_on_tuned)
 	tuning.add_source(
-		"Punch",
+		"Slash",
 		"melee/%s.json" % player.melee.def.id,
 		player.melee.def,
 		MeleeDef.SCHEMA,
@@ -928,9 +1037,49 @@ func _carried_or_fresh(id: String) -> WeaponDef:
 	return GameData.weapon(id)
 
 
+## Once you are in: what the hulk is infested with (Draft 68).
+func _greet() -> void:
+	_greeted = true
+	var id: String = level.hulk.infestation if level != null else ""
+	var kind: InfestationDef = Session.level_content().infestations.kinds.get(id)
+	if kind == null:
+		return
+	_hud.show_message("INFESTED: %s" % kind.name.to_upper(), 3.0)
+	CueBus.play(&"infested", player.position)
+
+
+## The Heart's fight, and the prize's cues.
+func _step_prize(delta: float) -> void:
+	if prize == null:
+		return
+	var was_shut: bool = prize.is_shut
+	prize.step(delta, run, swarm, grid, loot)
+	if was_shut and not prize.is_shut:
+		_hud.show_message("THE WAYS OUT OPEN", 2.0)
+	for k: int in prize.cues.size():
+		CueBus.play(prize.cues[k], prize.cue_at[k])
+	prize.clear_cues()
+
+
+func _prize_in_reach() -> bool:
+	if prize == null or _ended or player.state.is_dead():
+		return false
+	return prize.in_reach(player.position)
+
+
+## Takes the prize, or opens its next cell. False if nothing happened.
+func take_prize() -> bool:
+	if prize == null or not prize.take(run, swarm, _type_of, loot):
+		return false
+	_gloom.target = prize.def.dark
+	_hud.show_message(prize.def.warning, 2.5)
+	return true
+
+
 ## F (Draft 29: the one interact key): a machine in reach buys (held, in
 ## _tick_vending), else a shut bit door in reach opens, else a life pod in
-## reach is set off, else the nearest bulkhead in reach toggles.
+## reach is set off, else the prize is taken, else the nearest bulkhead in
+## reach toggles.
 func _interact() -> void:
 	if _vending_in_reach() >= 0:
 		return
@@ -938,6 +1087,8 @@ func _interact() -> void:
 		open_bit_door(_bit_door_in_reach())
 	elif _pod_in_reach() != PodSet.NONE:
 		run.start_pod(_pod_in_reach())
+	elif _prize_in_reach():
+		take_prize()
 	elif not _ended and not player.state.is_dead():
 		_toggle_requested = true
 
@@ -946,6 +1097,8 @@ func _interact() -> void:
 ## a bit door or a life pod takes F first.
 func _bulkhead_in_reach() -> int:
 	if _vending_in_reach() >= 0 or _bit_door_in_reach() >= 0 or _pod_in_reach() >= 0:
+		return -1
+	if _prize_in_reach():
 		return -1
 	return bulkheads.nearest(player.position, raid_def.bulkhead_reach)
 
@@ -996,6 +1149,7 @@ func _step_enemies(delta: float) -> void:
 	swarm.full_rate_rect = _screen_rect().grow(FULL_RATE_MARGIN)
 	var radius: float = player.state.def.radius
 	var dashing: bool = player.state.is_dashing()
+	director.ranged.drilled = troop.ids
 	var pull: Vector2 = director.think(
 		delta,
 		player.position,
@@ -1005,6 +1159,7 @@ func _step_enemies(delta: float) -> void:
 		_screen_rect(),
 		run.threat,
 	)
+	troop.tick(delta, swarm, grid, player.position, shots)
 	profiler.lap("sim_behaviours")
 	if pull != Vector2.ZERO and not player.state.is_dead():
 		player.position = GridMover.move_player(grid, player.position, pull, radius)
@@ -1013,7 +1168,12 @@ func _step_enemies(delta: float) -> void:
 	hunters.tick(delta, swarm, player.position, _screen_rect(), run.threat, fields.ground)
 	_apply_bashes()
 	profiler.lap("sim_swarm")
+	var cut: PackedVector2Array = player.cut_bullets(shots)
+	if not cut.is_empty():
+		run.threat.stir()
+		picks.effects.send_back(cut, player.aim, rig, swarm)
 	_hurt(shots.step(delta, grid, player.position, radius), "spitter")
+	_hurt(troop.marks.step(delta, player.position), "marked")
 	profiler.lap("sim_enemy_shots")
 
 
@@ -1079,15 +1239,69 @@ func _screen_rect() -> Rect2:
 func _spawn_arrivals(delta: float) -> void:
 	if not arrivals:
 		return
+	_spawn_wave(delta)
 	var due: int = run.spawns_due(delta, swarm.awake_count())
 	if due <= 0:
 		return
 	var ids := PackedStringArray()
 	for k: int in due:
-		var tough: bool = _rng.randf() < run.tough_share()
-		var mix: Dictionary = run.difficulty.tough_arrivals if tough else run.difficulty.arrivals
-		ids.append(DifficultyDef.roll_mix(mix, _rng))
+		ids.append(_roll_arrival())
 	_spawn_off_screen(ids)
+
+
+func _roll_arrival() -> String:
+	var tough: bool = _rng.randf() < run.tough_share()
+	var mix: Dictionary = run.difficulty.tough_arrivals if tough else run.difficulty.arrivals
+	return DifficultyDef.roll_mix(mix, _rng)
+
+
+## From rank B most of the stream comes as waves instead (Draft 66).
+func _spawn_wave(delta: float) -> void:
+	var screen: Rect2i = _screen_cells()
+	waves.tick(delta, run, swarm, grid, fields.ground, screen)
+	for place: Vector2 in waves.due:
+		var at: Vector2 = place
+		if at == Vector2.INF:
+			at = run.spawner.pick_cell(grid, fields.ground, screen, run.pods.positions)
+		if at == Vector2.INF:
+			continue
+		var kind: EnemyDef = swarm.def_of_type(_type_of[_roll_arrival()])
+		var i: int = swarm.spawn(at, _roll_type(waves.kind_for(kind)), true)
+		if i >= 0:
+			swarm.gait.enlist(i, waves.shape)
+	if not waves.due.is_empty():
+		swarm.reindex()
+	_emit_wave_cues()
+	if troop.due:
+		_place_troop(screen)
+
+
+## The shooters of a pattern come in together (DESIGN §5, Draft 68).
+func _place_troop(screen: Rect2i) -> void:
+	var ids := PackedInt32Array()
+	for at: Vector2 in waves.troop_spots(run, grid, fields.ground, screen):
+		var i: int = swarm.spawn(at, _roll_type(troop.pattern.creature), true)
+		if i >= 0:
+			ids.append(swarm.ids[i])
+			if troop.pattern.kind != "ring":
+				swarm.health[i] *= troop.def.toughness
+	swarm.reindex()
+	troop.placed(ids)
+
+
+## Arrows and a growl from each side the next wave comes from; an outward
+## breath when it is over.
+func _emit_wave_cues() -> void:
+	if not waves.warned.is_empty():
+		_hud.warn_of_wave(waves.warned, waves.def.warn_seconds)
+		for at: Vector2 in waves.warned:
+			var way: Vector2 = player.position.direction_to(at)
+			CueBus.play(&"wave_warning", player.position + way * WARNING_DISTANCE)
+		waves.warned.clear()
+	if waves.breath_began:
+		CueBus.play(&"wave_breath", player.position)
+		if picks.on_breath(player.position, grid):
+			_hud.show_message("PICK ONE", 1.5)
 
 
 ## The stalker comes once, from off screen like the rest.
@@ -1153,10 +1367,7 @@ func _emit_combat_cues() -> void:
 		loot.ground.pull_near(mod_kills.pull_at, mod_kills.pull_reach)
 		mod_kills.pull_reach = 0.0
 	projectiles.clear_hits()
-	swarm.deaths.clear()
-	swarm.death_directions.clear()
-	swarm.death_types.clear()
-	swarm.death_sources.clear()
+	swarm.clear_deaths()
 
 
 ## Now and then a kill leaves a monster part (Draft 59).
@@ -1317,7 +1528,8 @@ func _blast_containers() -> void:
 
 func _on_player_meleed(origin: Vector2, facing: Vector2) -> void:
 	var def: MeleeDef = player.melee.def
-	containers.damage_arc(origin, facing, def.reach, def.arc_degrees, def.container_damage)
+	if containers.damage_arc(origin, facing, def.reach, def.arc_degrees, def.container_damage) > 0:
+		player.melee.landed()
 
 
 ## Container cues; each one broken bursts its loot table at the rank now, adds
@@ -1352,9 +1564,25 @@ func _emit_creature_cues(delta: float) -> void:
 	for at: Vector2 in director.stalker.marks:
 		rig.fx.ring(at, MARK_RADIUS, MARK, windup)
 	director.emit_cues(delta, _screen_rect())
+	_emit_pattern_cues()
 	swarm.woke.clear()
 	shots.wall_hits.clear()
 	shots.player_hits.clear()
+
+
+## The shooters' glow, each volley, and the circles marked and blown up.
+func _emit_pattern_cues() -> void:
+	var events: Dictionary[StringName, PackedVector2Array] = {
+		&"pattern_tell": troop.told,
+		&"pattern_volley": troop.volleys,
+		&"ring_burst": troop.rings,
+		&"blast_mark": troop.marks.marked,
+		&"blast_land": troop.marks.landed,
+	}
+	for cue: StringName in events:
+		for at: Vector2 in events[cue]:
+			CueBus.play(cue, at)
+	troop.clear_events()
 
 
 func _emit_raid_cues() -> void:
@@ -1437,6 +1665,7 @@ func _update_hud() -> void:
 	)
 	_hud.set_threat(run.threat)
 	_point_to_pod()
+	_point_to_prize()
 	_hud.set_oxygen(run.oxygen.seconds_left, run.oxygen.is_low(), run.oxygen.fraction())
 	_hud.set_life_pod(null if _ended else run.pods)
 	_hud.set_debug(
@@ -1460,6 +1689,15 @@ func _point_to_pod() -> void:
 		return
 	var centre: Vector2 = player.camera.get_screen_center_position()
 	_hud.point_to_pod(run.pods.positions[i] - centre, run.pods.alarm_active())
+
+
+## And to the prize, until it is taken or a life pod is set off.
+func _point_to_prize() -> void:
+	if _ended or prize == null or prize.is_taken() or run.pods.alarm_active():
+		_hud.hide_prize_arrow()
+		return
+	var centre: Vector2 = player.camera.get_screen_center_position()
+	_hud.point_to_prize(prize.at - centre, prize.def.name)
 
 
 func _step_gore(delta: float) -> void:
@@ -1486,6 +1724,7 @@ func _check_end() -> void:
 		player.visible = false
 	_hud.set_life_pod(null)
 	_hud.hide_pod_arrow()
+	_hud.hide_prize_arrow()
 	if run.outcome == "extracted" or _haul_at_end == null:
 		_haul_at_end = loot.haul.snapshot()
 	var worth: int = _haul_at_end.item_value(loot.catalog)
@@ -1532,9 +1771,13 @@ func _log_row() -> Dictionary:
 		0 if extracted else value,
 	)
 	row["ritual_level"] = run_kit.ritual_level if run_kit != null else 0
+	row["picks"] = " ".join(picks.held.labels())
+	row["prize"] = prize.def.id if prize != null else ""
+	row["prize_taken"] = prize.used if prize != null else 0
 	row["parts"] = _haul_at_end.count_of_kind("monster_part", loot.catalog)
 	if level != null:
 		row["level"] = level.hulk.name
+		row["infestation"] = level.hulk.infestation
 		row["level_seed"] = level.hulk.level_seed
 	return row
 
@@ -1558,9 +1801,26 @@ func open_pause_menu() -> PauseMenu:
 		_pause_menu.quit_confirmed.connect(abandon)
 		_hud.add_child(_pause_menu)
 	_pause_menu.gun_name = _gun_at_risk()
+	_pause_menu.notes = _pause_notes()
 	_pause_menu.cue_at = player.position
 	_pause_menu.open()
 	return _pause_menu
+
+
+func _pause_notes() -> PauseNotes:
+	var content: LevelContent = Session.level_content()
+	var wants: Array[QuestDef] = content.active_quests()
+	return PauseNotes.of(
+		Tracking.of(Session.profile, loot.catalog, Session.progression()),
+		Session.profile,
+		loot.haul,
+		loot.catalog,
+		wants.filter(
+			func(quest: QuestDef) -> bool:
+				return Session.hulk == null or Session.hulk.has_biome(quest.biome),
+		),
+		_tracker(),
+	)
 
 
 func pause_menu() -> PauseMenu:
@@ -1579,8 +1839,9 @@ func abandon() -> void:
 
 func _next_prompt() -> String:
 	if not driven:
-		return "F  raid again"
-	return "F  to the pod" if run.outcome == "extracted" else "F  to the mothership"
+		return Settings.key("interact") + "  raid again"
+	var where: String = "pod" if run.outcome == "extracted" else "mothership"
+	return "%s  to the %s" % [Settings.key("interact"), where]
 
 
 ## Leaves the end panel (F): driven, reports the result once; on its own,

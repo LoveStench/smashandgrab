@@ -3,10 +3,10 @@
 [ext_resource type="Script" path="res://scripts/ui/mothership_screen.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/ui/style/hull_backdrop.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/ui/style/company_sign.gd" id="3"]
-[ext_resource type="PackedScene" path="res://scenes/ui/loadout_tab.tscn" id="4"]
-[ext_resource type="PackedScene" path="res://scenes/ui/stash_tab.tscn" id="5"]
-[ext_resource type="PackedScene" path="res://scenes/ui/comms_tab.tscn" id="6"]
-[ext_resource type="PackedScene" path="res://scenes/ui/launch_tab.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://scenes/ui/load_up.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/ui/crew.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/ui/home_again.tscn" id="6"]
+[ext_resource type="Script" path="res://scripts/ui/style/key_focus.gd" id="7"]
 
 [node name="MothershipScreen" type="Control"]
 layout_mode = 3
@@ -34,7 +34,7 @@ mouse_filter = 2
 
 [node name="Bits" type="Label" parent="Top"]
 layout_mode = 0
-offset_left = 800.0
+offset_left = 760.0
 offset_top = 4.0
 offset_right = 948.0
 offset_bottom = 28.0
@@ -68,109 +68,45 @@ offset_left = -12.0
 offset_right = 300.0
 offset_bottom = 48.0
 script = ExtResource("3")
-title = "MOTHERSHIP"
+title = "LOAD UP"
 
-[node name="Tabs" type="Control" parent="."]
+[node name="LoadUpButton" type="Button" parent="Top"]
 layout_mode = 0
 offset_left = 412.0
 offset_top = 8.0
-offset_right = 796.0
-offset_bottom = 40.0
+offset_right = 532.0
+offset_bottom = 38.0
+theme_type_variation = &"TabButton"
+toggle_mode = true
+text = "LOAD UP"
+
+[node name="CrewButton" type="Button" parent="Top"]
+layout_mode = 0
+offset_left = 538.0
+offset_top = 8.0
+offset_right = 658.0
+offset_bottom = 38.0
+theme_type_variation = &"TabButton"
+toggle_mode = true
+text = "CREW"
+
+[node name="LoadUp" parent="." instance=ExtResource("4")]
+layout_mode = 1
+
+[node name="Crew" parent="." instance=ExtResource("5")]
+visible = false
+layout_mode = 1
+
+[node name="HomeAgain" parent="." instance=ExtResource("6")]
+visible = false
+layout_mode = 1
+
+[node name="Focus" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("7")
 mouse_filter = 2
-
-[node name="List" type="HBoxContainer" parent="Tabs"]
-layout_mode = 0
-offset_right = 384.0
-offset_bottom = 32.0
-theme_override_constants/separation = 4
-
-[node name="Loadout" type="Button" parent="Tabs/List"]
-layout_mode = 2
-theme_type_variation = &"TabButton"
-size_flags_horizontal = 3
-toggle_mode = true
-text = "LOADOUT"
-
-[node name="Stash" type="Button" parent="Tabs/List"]
-layout_mode = 2
-theme_type_variation = &"TabButton"
-size_flags_horizontal = 3
-toggle_mode = true
-text = "STASH"
-
-[node name="Comms" type="Button" parent="Tabs/List"]
-layout_mode = 2
-theme_type_variation = &"TabButton"
-size_flags_horizontal = 3
-toggle_mode = true
-text = "COMMS"
-
-[node name="Dot" type="ColorRect" parent="Tabs/List/Comms"]
-visible = false
-layout_mode = 0
-offset_left = 78.0
-offset_top = 3.0
-offset_right = 86.0
-offset_bottom = 11.0
-mouse_filter = 2
-color = Color(0.208, 0.839, 0.663, 1)
-
-[node name="Launch" type="Button" parent="Tabs/List"]
-layout_mode = 2
-theme_type_variation = &"TabButton"
-size_flags_horizontal = 3
-toggle_mode = true
-text = "LAUNCH"
-
-[node name="Panes" type="Control" parent="."]
-layout_mode = 0
-offset_left = 12.0
-offset_top = 58.0
-offset_right = 948.0
-offset_bottom = 514.0
-mouse_filter = 2
-
-[node name="LoadoutTab" parent="Panes" instance=ExtResource("4")]
-layout_mode = 1
-
-[node name="StashTab" parent="Panes" instance=ExtResource("5")]
-visible = false
-layout_mode = 1
-
-[node name="CommsTab" parent="Panes" instance=ExtResource("6")]
-visible = false
-layout_mode = 1
-
-[node name="LaunchTab" parent="Panes" instance=ExtResource("7")]
-visible = false
-layout_mode = 1
-
-[node name="Foot" type="HBoxContainer" parent="."]
-layout_mode = 0
-offset_left = 12.0
-offset_top = 518.0
-offset_right = 948.0
-offset_bottom = 538.0
-theme_override_constants/separation = 16
-
-[node name="Slot" type="Label" parent="Foot"]
-layout_mode = 2
-theme_type_variation = &"MuteText"
-text = "SLOT 1"
-
-[node name="Stash" type="Label" parent="Foot"]
-layout_mode = 2
-theme_type_variation = &"MuteText"
-text = "STASH 0/60"
-
-[node name="Runs" type="Label" parent="Foot"]
-layout_mode = 2
-theme_type_variation = &"MuteText"
-text = "RUNS 0"
-
-[node name="Hint" type="Label" parent="Foot"]
-layout_mode = 2
-theme_type_variation = &"MuteText"
-size_flags_horizontal = 3
-text = "1-4 tabs   Esc title   Every change is saved"
-horizontal_alignment = 2
