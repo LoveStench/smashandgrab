@@ -145,6 +145,7 @@ func test_shop_umbra_lots_are_shut_until_her_first_quest() -> void:
 ## Draft 64: it asks first, and Esc sells nothing.
 func test_shop_spares_ask_first_and_esc_sells_nothing() -> void:
 	var shop: ShopRoom = await _open(0, { "scrap_plating": 500 })
+	shop.show_side(ShopRoom.Tab.SELL)
 	shop.sell_button().pressed.emit()
 	assert_bool(shop.screen.is_modal_open()).is_true()
 	_runner.simulate_action_pressed("ui_cancel")
@@ -175,4 +176,15 @@ func test_shop_spares_leave_what_is_tracked() -> void:
 
 func test_shop_with_nothing_spare_has_no_sell_button() -> void:
 	var shop: ShopRoom = await _open(0)
+	shop.show_side(ShopRoom.Tab.SELL)
 	assert_bool(shop.sell_button().visible).is_false()
+
+
+func test_shop_opens_on_buy_and_sell_has_its_own_tab() -> void:
+	var shop: ShopRoom = await _open(0, { "scrap_plating": 500 })
+	assert_bool(shop.selling().visible).is_false()
+	assert_bool(shop.sell_button().visible).is_false()
+	shop.tab(ShopRoom.Tab.SELL).pressed.emit()
+	assert_bool(shop.selling().visible).is_true()
+	assert_bool(shop.sell_button().visible).is_true()
+	assert_bool(shop.lot_button(LEE, 0).visible).is_false()

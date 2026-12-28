@@ -25,7 +25,17 @@ func news_of_deck() -> DeckNews:
 
 
 func tracked() -> TrackList:
-	return TrackList.of(screen.profile, screen.catalog, screen.progression, screen.content.quests)
+	return TrackList.of(screen.profile, screen.catalog, screen.progression)
+
+
+## What is tracked, and the quests you took.
+func followed() -> TrackList:
+	return TrackList.followed(
+		screen.profile,
+		screen.catalog,
+		screen.progression,
+		screen.content.quests,
+	)
 
 
 func needs() -> PartNeeds:
@@ -40,13 +50,11 @@ func spares() -> Dictionary[String, int]:
 func hand_in(npc: String) -> bool:
 	var story: QuestDef = news_of_deck().story_of(npc)
 	if story != null and QuestRules.hand_in(screen.profile, story, screen.catalog):
-		Tracking.done(screen.profile, story.id)
 		screen.content.done_quests[story.id] = true
 		return _did(&"quest_complete", "Handed in. %s" % _paid(story), true)
 	var side: SideQuestDef = news_of_deck().side_of(npc)
 	if side == null or not SideQuestRules.hand_in(screen.profile, side, screen.catalog):
 		return _refused("Nothing to hand in yet.")
-	Tracking.done(screen.profile, side.id)
 	var pays: String = SideQuestRules.reward_words(side, screen.catalog)
 	return _did(&"quest_complete", "%s done. %s." % [side.name, pays], true)
 
@@ -146,7 +154,7 @@ func _dealt(deal: ShopRules.Deal, item_id: String) -> bool:
 	return _did(&"shop_buy", "%s bought." % screen.catalog.item(item_id).name, true)
 
 
-## Tracks a recipe, an upgrade or a quest, or stops.
+## Tracks a recipe or an upgrade, or stops.
 func track(id: String) -> void:
 	var on: bool = Tracking.toggle(screen.profile, id)
 	screen.play(&"track_on" if on else &"ui_select")

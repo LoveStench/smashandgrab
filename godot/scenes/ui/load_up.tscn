@@ -95,16 +95,6 @@ offset_bottom = 92.0
 focus_mode = 0
 text = "PUT ON"
 
-[node name="Sell" type="Button" parent="Stash"]
-visible = false
-layout_mode = 0
-offset_left = 526.0
-offset_top = 58.0
-offset_right = 696.0
-offset_bottom = 92.0
-focus_mode = 0
-text = "SELL"
-
 [node name="Grid" type="Control" parent="Stash"]
 layout_mode = 0
 offset_left = 290.0

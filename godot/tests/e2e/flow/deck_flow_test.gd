@@ -207,16 +207,20 @@ func test_deck_back_from_the_title_offers_same_again() -> void:
 	assert_bool(screen.deck().again_button().visible).is_true()
 
 
-## With nothing tracked it shows the quests you took; tracking takes their place.
-func test_deck_shows_taken_quests_until_something_is_tracked() -> void:
+## Owner, 2026-12-28: a quest you took is always followed, next to what you track.
+func test_deck_always_shows_taken_quests() -> void:
 	var profile: Profile = Profile.new_game(1, PackedStringArray([QUEST_ID]), 4242)
-	profile.quests[QUEST_ID] = QuestRules.ACTIVE
 	profile.unlocks["learned:shotgun_blueprint"] = 1
 	var screen: MothershipScreen = await _open(profile)
-	assert_str(screen.deck().shown()[0].id).is_equal(QUEST_ID)
+	assert_array(screen.deck().shown()).is_empty()
+	screen.deeds.take_work(DeckNews.STORY_GIVER)
 	screen.deeds.track("shotgun")
-	assert_int(screen.deck().shown().size()).is_equal(1)
-	assert_str(screen.deck().shown()[0].id).is_equal("shotgun")
+	var ids: Array[String] = []
+	for thing: Tracking in screen.deck().shown():
+		ids.append(thing.id)
+	assert_array(ids).contains_exactly_in_any_order([QUEST_ID, "shotgun"])
+	screen.go("quests")
+	assert_bool(screen.quests().button_of(DeckNews.STORY_GIVER).visible).is_false()
 
 
 ## Bug 2026-12-28: Enter in a room took the quest on offer, though Enter on the
@@ -259,5 +263,5 @@ func test_deck_launch_bay_is_the_biggest_place_and_none_overlap() -> void:
 			if other != id:
 				assert_bool(spot.intersects(Deck.SPOTS[other])).is_false()
 		if id != "launch":
-			assert_float(bay.get_area()).is_greater(spot.get_area() * 2.0)
+			assert_float(bay.get_area()).is_greater(spot.get_area())
 	assert_bool(bay.encloses(Deck.AGAIN)).is_true()

@@ -15,7 +15,7 @@ enum Column {
 
 ## The cannon end of the deck picture, three times its size.
 const SHIP := Rect2(712, 214, 232, 182)
-const SHIP_FROM := Rect2(401, 97, 77.33, 60.67)
+const SHIP_FROM := Rect2(371.33, 97, 77.33, 60.67)
 const TAG := Rect2(712, 404, 232, 26)
 
 var screen: MothershipScreen
@@ -168,11 +168,6 @@ func put_on_picked() -> void:
 	var picked: Array[PodSlot] = stash.picked()
 	if picked.size() == 1:
 		put_on_uid(picked[0].uid)
-
-
-func sell_picked() -> void:
-	screen.deeds.sell_picked(stash.sort)
-	refresh()
 
 
 func card() -> ItemCard:

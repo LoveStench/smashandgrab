@@ -1,11 +1,10 @@
 class_name StashSide
 extends Control
 ## The stash on the LAUNCH BAY (Drafts 67 and 70): how full it is, and all of it in
-## view, best first. Click picks one, Ctrl or Shift adds more, a drag over empty
-## cells picks a block, and a double-click puts a thing on. Drag a thing on to its
-## box, or off a box to here. With something picked, the bar makes way for PUT ON
-## and SELL. Parts you are still short of have a yellow corner.
-## Rules: PodSort, ShopRules.
+## view, best first. Click picks one, and a double-click puts it on. Drag a thing on
+## to its box, or off a box to here. With something to wear picked, the bar makes
+## way for PUT ON. Parts you are still short of have a yellow corner. You sell in
+## the shop.
 
 const BAR := Rect2(288, 70, 330, 12)
 const BAR_TEXT := Rect2(622, 62, 74, 28)
@@ -15,7 +14,6 @@ var sort: PodSort
 
 @onready var _grid: PodGridView = $Grid
 @onready var _put_on: Button = $PutOn
-@onready var _sell: Button = $Sell
 
 
 func setup(owner_desk: LoadUp) -> void:
@@ -23,13 +21,11 @@ func setup(owner_desk: LoadUp) -> void:
 	_grid.catalog = desk.screen.catalog
 	_grid.carries = true
 	_grid.slot_clicked.connect(_on_clicked)
-	_grid.slots_dragged.connect(_on_dragged)
 	_grid.slot_opened.connect(desk.put_on_uid)
 	_grid.cell_hovered.connect(_on_hovered)
 	_grid.mouse_exited.connect(desk.point_at.bind(null))
 	_grid.set_drag_forwarding(_lift, _can_take, _take)
 	_put_on.pressed.connect(desk.put_on_picked)
-	_sell.pressed.connect(desk.sell_picked)
 	rebuild()
 
 
@@ -39,10 +35,6 @@ func grid() -> PodGridView:
 
 func put_on_button() -> Button:
 	return _put_on
-
-
-func sell_button() -> Button:
-	return _sell
 
 
 ## "27/60".
@@ -64,7 +56,6 @@ func rebuild() -> void:
 		screen.pod_def,
 		screen.shop_def.sell_rate,
 	)
-	sort.freed = QuestRules.freed_items(screen.profile, screen.content.quests)
 	for uid: int in was:
 		if sort.slot(uid) != null:
 			sort.selected[uid] = true
@@ -83,17 +74,11 @@ func refresh() -> void:
 
 func _refresh_buttons() -> void:
 	var chosen: Array[PodSlot] = picked()
-	var worth: int = 0
-	for thing: PodSlot in chosen:
-		worth += sort.value_of(thing)
-	var story: bool = chosen.size() == 1 and sort.is_quest(chosen[0])
 	_put_on.visible = chosen.size() == 1 and desk.place_for(chosen[0].item_id) != null
-	_sell.visible = not chosen.is_empty() and not story
-	_sell.text = "SELL +%s" % MothershipScreen.group(worth) if worth > 0 else "THROW OUT"
 
 
 func _draw() -> void:
-	if desk == null or _sell.visible or _put_on.visible:
+	if desk == null or _put_on.visible:
 		return
 	var stash: Stash = desk.screen.profile.stash
 	var over: bool = not desk.screen.stash_warning().is_empty()
@@ -110,25 +95,12 @@ func clear_pick() -> void:
 	sort.clear_selection()
 
 
-func _on_clicked(uid: int, more: bool) -> void:
+func _on_clicked(uid: int, _more: bool) -> void:
 	var was: bool = sort.selected.has(uid)
-	var alone: bool = picked().size() == 1
-	if more and sort.is_quest(sort.slot(uid)):
-		desk.say("That one is for a quest")
-		desk.screen.play(&"shop_refuse")
-		return
-	if not more:
-		sort.clear_selection()
-	if more or not was or not alone:
+	sort.clear_selection()
+	if not was:
 		sort.toggle(uid)
 	desk.screen.play(&"pod_move")
-	desk.refresh()
-
-
-func _on_dragged(uids: Array[int]) -> void:
-	for uid: int in uids:
-		if not sort.is_quest(sort.slot(uid)):
-			sort.selected[uid] = true
 	desk.refresh()
 
 

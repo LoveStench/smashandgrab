@@ -1,8 +1,8 @@
 class_name QuestRoom
 extends Room
 ## The quest board (Draft 70): one paper from each giver, with what to do, a line
-## in their hand, what it brings, and the one button it needs now: TAKE, TRACK or
-## HAND IN. Rules: QuestNotice, ShipDeeds.
+## in their hand, what it brings, and the one button it needs now: TAKE or HAND IN.
+## A quest that was taken is followed by itself. Rules: QuestNotice, ShipDeeds.
 
 const SPOTS: Array[Vector2] = [
 	Vector2(24, 64),
@@ -26,7 +26,8 @@ var _buttons: Array[FaceButton] = []
 
 func build() -> void:
 	for k: int in SPOTS.size():
-		var made: FaceButton = FaceButton.make(self, Rect2(), press.bind(k), _draw_button.bind(k))
+		var box := Rect2(SPOTS[k] + Vector2(16, 172), Vector2(WIDE, 34))
+		var made: FaceButton = FaceButton.make(self, box, press.bind(k), _draw_button.bind(k))
 		_buttons.append(made)
 
 
@@ -57,19 +58,8 @@ func refresh() -> void:
 		screen.content,
 	)
 	for k: int in _buttons.size():
-		var used: bool = k < _notices.size()
-		_buttons[k].visible = used
-		if used:
-			var box: Rect2 = _button_box(_notices[k])
-			_buttons[k].position = SPOTS[k] + box.position
-			_buttons[k].size = box.size
+		_buttons[k].visible = (k < _notices.size() and _notices[k].state != QuestNotice.State.OPEN)
 	redraw_faces()
-
-
-static func _button_box(notice: QuestNotice) -> Rect2:
-	if notice.state == QuestNotice.State.OPEN:
-		return Rect2(210, 173, 62, 28)
-	return Rect2(16, 172, WIDE, 34)
 
 
 ## What the paper's button does now.
@@ -78,8 +68,6 @@ func press(k: int) -> void:
 	match notice.state:
 		QuestNotice.State.OFFER:
 			screen.deeds.take_work(notice.npc)
-		QuestNotice.State.OPEN:
-			screen.deeds.track(notice.id)
 		QuestNotice.State.READY:
 			screen.deeds.hand_in(notice.npc)
 
@@ -170,9 +158,9 @@ func _draw_reward(at: Vector2, item: ItemDef, amount: int) -> float:
 func _draw_far(at: Vector2, notice: QuestNotice) -> void:
 	var words: String = "%d/%d" % [notice.have, notice.need]
 	var wide: float = Ink.wide(words, &"LargeText")
-	var rail := Rect2(at + Vector2(0, 8), Vector2(184.0 - wide - 10.0, 12))
+	var rail := Rect2(at + Vector2(0, 8), Vector2(WIDE - wide - 10.0, 12))
 	Ink.bar(self, rail, float(notice.have) / notice.need, UiStyle.INK, UiStyle.TAPE)
-	var box := Rect2(at + Vector2(184.0 - wide, 0), Vector2(wide, 28))
+	var box := Rect2(at + Vector2(WIDE - wide, 0), Vector2(wide, 28))
 	Ink.say(self, words, box, &"LargeText", UiStyle.INK)
 
 
@@ -180,16 +168,6 @@ func _draw_button(it: FaceButton, k: int) -> void:
 	if k >= _notices.size():
 		return
 	var notice: QuestNotice = _notices[k]
-	if notice.state == QuestNotice.State.OPEN:
-		var on: bool = screen.profile.tracked.has(notice.id)
-		var lit: Color = UiStyle.PAPER_MUTE if on else Color("b8a77a")
-		var plain: Color = UiStyle.INK if on else UiStyle.TAPE
-		it.draw_rect(it.area(), lit if it.is_hovered() else plain)
-		if on:
-			Ink.corner(it, Vector2.ZERO)
-		var ink: Color = UiStyle.PAPER if on else UiStyle.INK
-		Ink.say(it, "TRACK", it.area(), &"TitleS", ink, Ink.CENTRE, 12)
-		return
 	var offer: bool = notice.state == QuestNotice.State.OFFER
 	var fill: Color = UiStyle.BRAND if offer else UiStyle.QUEST
 	it.draw_rect(it.area(), UiStyle.BRAND_LEDGE if offer else TEAL_LEDGE)

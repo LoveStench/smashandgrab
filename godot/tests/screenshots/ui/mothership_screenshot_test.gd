@@ -170,6 +170,7 @@ func _kit_extras() -> Dictionary:
 			_profile(30, true),
 			func(s: MothershipScreen) -> void:
 				s.show_room("shop")
+				s.shop().show_side(ShopRoom.Tab.SELL)
 				s.shop().ask_spares(),
 		],
 		"key_frame": [

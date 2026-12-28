@@ -257,8 +257,17 @@ func _click_stash(screen: MothershipScreen, index: int) -> void:
 	screen.load_up().stash.grid().slot_clicked.emit(Session.profile.stash.slots[index].uid, false)
 
 
-func _sell_picked(screen: MothershipScreen) -> void:
-	screen.load_up().stash.sell_button().pressed.emit()
+## The SELL tab of the shop.
+func _to_sell(screen: MothershipScreen) -> SellSide:
+	screen.go("shop")
+	screen.shop().tab(ShopRoom.Tab.SELL).pressed.emit()
+	return screen.shop().selling()
+
+
+## Clicks the first `count` things on the SELL tab.
+func _pick_to_sell(side: SellSide, count: int = 1) -> void:
+	for k: int in count:
+		side.grid().slot_clicked.emit(side.grid().uid_at(k), false)
 
 
 ## Drafts 69 and 70: the board only tells; there is nothing on it to press.
@@ -728,11 +737,13 @@ func test_mothership_stash_has_no_recycler() -> void:
 	assert_int(Session.profile.bit_pool.bits).is_equal(10)
 
 
-## Draft 64: click, then SELL, without going to a shop.
-func test_mothership_stash_sells_what_is_picked() -> void:
-	var screen: MothershipScreen = await _start_bay(_profile(10, false, ["smg", "scrap_plating"]))
-	_click_stash(screen, 0)
-	_sell_picked(screen)
+## Owner, 2026-12-28: you sell in the shop, and only there.
+func test_shop_sells_what_is_picked() -> void:
+	var screen: MothershipScreen = await _start(_profile(10, false, ["smg", "scrap_plating"]))
+	var side: SellSide = _to_sell(screen)
+	assert_bool(side.sell_button().disabled).is_true()
+	_pick_to_sell(side)
+	side.sell_button().pressed.emit()
 	var paid: int = GameData.catalog().item("smg").recycle_bits
 	assert_int(Session.profile.bit_pool.bits).is_equal(10 + paid)
 	assert_int(_disk().bit_pool.bits).is_equal(10 + paid)
@@ -740,35 +751,46 @@ func test_mothership_stash_sells_what_is_picked() -> void:
 	assert_array(_cues).contains([&"shop_sell"])
 
 
-func test_mothership_stash_clear_sells_nothing() -> void:
-	var screen: MothershipScreen = await _start_bay(_profile(10, false, ["smg"]))
-	_click_stash(screen, 0)
+## Each click adds one, with no key to hold.
+func test_shop_sell_clicks_add_up() -> void:
+	var screen: MothershipScreen = await _start(_profile(0, false, ["smg", "rifle"]))
+	var side: SellSide = _to_sell(screen)
+	_pick_to_sell(side, 2)
+	assert_int(side.picked().size()).is_equal(2)
+	_pick_to_sell(side)
+	assert_int(side.picked().size()).is_equal(1)
+
+
+func test_shop_sell_esc_puts_down_and_sells_nothing() -> void:
+	var screen: MothershipScreen = await _start(_profile(10, false, ["smg"]))
+	var side: SellSide = _to_sell(screen)
+	_pick_to_sell(side)
 	await _press("ui_cancel")
-	assert_array(screen.load_up().stash.picked()).is_empty()
-	_sell_picked(screen)
+	assert_array(side.picked()).is_empty()
+	assert_str(screen.room).is_equal("shop")
+	side.sell()
 	assert_int(Session.profile.stash.used()).is_equal(1)
 	assert_int(Session.profile.bit_pool.bits).is_equal(10)
 
 
-func test_mothership_stash_story_item_cannot_be_sold_while_quest_open() -> void:
-	var screen: MothershipScreen = await _start_bay(_profile(0, false, ["flight_recorder"]))
-	_click_stash(screen, 0)
-	assert_bool(screen.load_up().stash.sell_button().visible).is_false()
-	_sell_picked(screen)
-	assert_int(Session.profile.stash.count_of("flight_recorder")).is_equal(1)
-	var uid: int = Session.profile.stash.slots[0].uid
-	screen.load_up().stash.grid().slot_clicked.emit(uid, true)
+func test_shop_story_item_cannot_be_sold_while_its_quest_is_open() -> void:
+	var screen: MothershipScreen = await _start(_profile(0, false, ["flight_recorder"]))
+	var side: SellSide = _to_sell(screen)
+	_pick_to_sell(side)
+	assert_array(side.picked()).is_empty()
 	assert_array(_cues).contains([&"shop_refuse"])
+	side.sell()
+	assert_int(Session.profile.stash.count_of("flight_recorder")).is_equal(1)
 
 
 ## A spare one is worth nothing once its quest is done, but it can go.
-func test_mothership_stash_throws_out_a_spare_story_item_after_the_quest() -> void:
+func test_shop_throws_out_a_spare_story_item_after_the_quest() -> void:
 	var profile: Profile = _profile(0, false, ["flight_recorder"])
 	profile.quests[QUEST_ID] = "done"
-	var screen: MothershipScreen = await _start_bay(profile)
-	_click_stash(screen, 0)
-	assert_str(screen.load_up().stash.sell_button().text).is_equal("THROW OUT")
-	_sell_picked(screen)
+	var side: SellSide = _to_sell(await _start(profile))
+	_pick_to_sell(side)
+	assert_str(side.sell_button().text).is_equal("THROW OUT")
+	side.sell_button().pressed.emit()
 	assert_int(Session.profile.stash.used()).is_equal(0)
 	assert_int(Session.profile.bit_pool.bits).is_equal(0)
 
@@ -798,10 +820,11 @@ func test_mothership_sale_lets_claims_in() -> void:
 		ids.append("smg")
 	var profile: Profile = _profile(0, false, ids)
 	profile.claims.append(PodSlot.make(profile.take_uid(), "rifle", 1))
-	var screen: MothershipScreen = await _start_bay(profile)
+	var screen: MothershipScreen = await _start(profile)
 	assert_int(Session.profile.claims.size()).is_equal(1)
-	_click_stash(screen, 0)
-	_sell_picked(screen)
+	var side: SellSide = _to_sell(screen)
+	_pick_to_sell(side)
+	side.sell_button().pressed.emit()
 	assert_array(Session.profile.claims).is_empty()
 	assert_int(Session.profile.stash.count_of("rifle")).is_equal(1)
 	assert_array(_disk().claims).is_empty()

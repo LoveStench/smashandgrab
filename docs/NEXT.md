@@ -5,7 +5,7 @@
 1. **The deck.** Do you know where to click without reading?
 2. **UPGRADES.** Does the console read as "pick any of these"? Can you tell what you can buy?
 3. **Mod slots come much sooner and cheaper** (tiers 2 to 4; 400, 800 and 1,400 bits). Too generous?
-4. **Tracking** as much as you like. Do the yellow corners help when the pod is full, or are there too many?
+4. **Tracking** as much as you like, and quests follow themselves. Do the yellow corners help when the pod is full, or are there too many?
 5. **Item tickets** say nothing about whether you need the thing. Do you miss it?
 6. **The "i".** Did you need it, and did it answer the question?
 

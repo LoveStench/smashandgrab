@@ -1,33 +1,33 @@
 class_name Deck
 extends Room
-## The deck, where you always start (Draft 70): each machine is a place, with how
-## many things can be finished there on its name. The launch bay is the biggest
-## thing on it, because that is how you play; SAME AGAIN is at its foot. On the
-## wall, the receipt of the run that just ended and the tracked things.
+## The deck, where you always start (Draft 70): the ship cut open, each machine a
+## place, with how many things can be finished there on its name. The launch bay is
+## the biggest, because that is how you play; SAME AGAIN is at its foot. Under the
+## ship, the receipt of the run that just ended, your quests and what you track.
 
 const PICTURE: Texture2D = preload("res://assets/art/ui/deck.png")
 ## Room -> its machine in the picture.
 const SPOTS: Dictionary[String, Rect2] = {
-	"shop": Rect2(26, 54, 144, 200),
-	"quests": Rect2(234, 54, 172, 176),
-	"bench": Rect2(466, 54, 144, 200),
-	"upgrades": Rect2(26, 304, 132, 222),
-	"altar": Rect2(174, 304, 96, 222),
-	"launch": Rect2(658, 40, 298, 486),
+	"shop": Rect2(54, 154, 132, 246),
+	"quests": Rect2(194, 158, 152, 242),
+	"bench": Rect2(354, 162, 132, 238),
+	"upgrades": Rect2(496, 138, 112, 262),
+	"altar": Rect2(618, 162, 96, 238),
+	"launch": Rect2(726, 100, 188, 300),
 }
-const SLIP := Rect2(304, 284, 340, 88)
-const UNDER_SLIP := Vector2(304, 380)
-const ROW := Vector2(340, 88)
-## Behind two rows of things, down to the arrows on the wall.
-const BOARD := Rect2(300, 280, 348, 202)
-const CARDS_IN_ROW := 4
+const FOOT := 446.0
+const TALL := 84.0
+const SLIP_WIDE := 372.0
+const GAP := 12.0
 const CARD := Vector2(68, 44)
 const CARD_STEP := 78.0
+const MORE_WIDE := 32.0
 const MOST_HAUL := 6
-const SIGN := Rect2(12, 4, 274, 42)
-const LAMPS := 13
+## The sign, from the top left of the launch bay.
+const SIGN := Rect2(4, 6, 180, 36)
+const LAMPS := 10
 const LAMP_SECONDS := 0.12
-const AGAIN := Rect2(680, 476, 254, 38)
+const AGAIN := Rect2(744, 348, 152, 40)
 
 var report: RunReport
 var _news: DeckNews
@@ -36,6 +36,8 @@ var _cards: Array[FaceButton] = []
 var _shown: Array[Tracking] = []
 var _more: int = 0
 var _again: FaceButton
+var _slip := Rect2()
+var _board := Rect2()
 var _lamp: int = 0
 var _lamp_left: float = 0.0
 
@@ -45,8 +47,9 @@ func build() -> void:
 	for id: String in RoomList.IDS:
 		_spots[id] = FaceButton.make(self, SPOTS[id], screen.go.bind(id), _draw_spot.bind(id))
 	for k: int in _most_cards():
-		var box := Rect2(_card_place(k) + Vector2(10, 9), CARD)
-		_cards.append(FaceButton.make(self, box, _open_card.bind(k), _draw_card.bind(k)))
+		_cards.append(
+			FaceButton.make(self, Rect2(Vector2.ZERO, CARD), _open_card.bind(k), _draw_card.bind(k))
+		)
 	_again = FaceButton.make(self, AGAIN, go_again, _draw_again)
 
 
@@ -61,15 +64,23 @@ func _process(delta: float) -> void:
 		_spots["launch"].queue_redraw()
 
 
-## Without a receipt the tracked things have its place too.
 func _most_cards() -> int:
-	return CARDS_IN_ROW if report != null else CARDS_IN_ROW * 2
+	return 6 if report != null else 11
 
 
-## The top left of the k-th tracked thing.
-func _card_place(k: int) -> Vector2:
-	var from: Vector2 = SLIP.position if report == null else UNDER_SLIP
-	return from + Vector2(CARD_STEP * (k % CARDS_IN_ROW), ROW.y * floorf(float(k) / CARDS_IN_ROW))
+## The receipt and the things followed stand side by side, in the middle.
+func _lay_out() -> void:
+	var wide: float = CARD_STEP * _shown.size() + 10.0 if not _shown.is_empty() else 0.0
+	if _more > 0:
+		wide += MORE_WIDE
+	var slip: float = SLIP_WIDE if report != null else 0.0
+	var gap: float = GAP if slip > 0.0 and wide > 0.0 else 0.0
+	var left: float = roundf((size.x - slip - gap - wide) * 0.5)
+	_slip = Rect2(left, FOOT, slip, TALL)
+	_board = Rect2(left + slip + gap, FOOT, wide, TALL)
+	for k: int in _cards.size():
+		_cards[k].visible = k < _shown.size()
+		_cards[k].position = _board.position + Vector2(10 + CARD_STEP * k, 9)
 
 
 func spot(id: String) -> FaceButton:
@@ -84,37 +95,19 @@ func again_button() -> Button:
 	return _again
 
 
-## The tracked things shown, closest to done first.
+## Your quests and the tracked things shown, closest to done first.
 func shown() -> Array[Tracking]:
 	return _shown
 
 
 func refresh() -> void:
 	_news = screen.deeds.news_of_deck()
-	var all: Array[Tracking] = _followed()
+	var all: Array[Tracking] = screen.deeds.followed().closest(screen.profile)
 	_shown = all.slice(0, _most_cards())
 	_more = all.size() - _shown.size()
-	for k: int in _cards.size():
-		_cards[k].visible = k < _shown.size()
+	_lay_out()
 	_again.visible = report != null or screen.profile.last_hulk != 0
 	redraw_faces()
-
-
-## What you track, or with nothing tracked the quests you have taken.
-func _followed() -> Array[Tracking]:
-	var list: TrackList = screen.deeds.tracked()
-	if list.is_empty():
-		for id: String in screen.profile.quests:
-			list.add(
-				Tracking.about(
-					id,
-					screen.profile,
-					screen.catalog,
-					screen.progression,
-					screen.content.quests,
-				)
-			)
-	return list.closest(screen.profile)
 
 
 ## To where the tracked thing is finished.
@@ -171,34 +164,30 @@ func _draw() -> void:
 	if screen == null:
 		return
 	draw_texture_rect(PICTURE, Rect2(0, 0, 960, 540), false)
-	draw_rect(Rect2(836, 2, 116, 32), UiStyle.WELL)
 	var bits: String = MothershipScreen.group(screen.profile.bit_pool.bits)
 	Ink.bits(self, bits, Rect2(840, 2, 104, 32), true, UiStyle.BITS, Ink.RIGHT)
-	if _shown.size() > (0 if report != null else CARDS_IN_ROW):
-		draw_rect(BOARD, UiStyle.SHADOW)
 	if report != null:
 		_draw_receipt()
 	_draw_tracked()
 
 
 func _draw_receipt() -> void:
-	draw_rect(Rect2(SLIP.position + Vector2(4, 4), SLIP.size), UiStyle.SHADOW)
-	draw_rect(SLIP, UiStyle.PAPER)
-	var head: Rect2 = Rect2(SLIP.position + Vector2(14, 5), Vector2(230, 32))
+	draw_rect(_slip, UiStyle.PAPER)
+	var head: Rect2 = Rect2(_slip.position + Vector2(14, 3), Vector2(230, 32))
 	var words: String = "EXTRACTED" if report.extracted else report.head()
 	Ink.say(self, words, head, &"LargeText", UiStyle.INK)
 	var sum: String = report.total_text()
-	var right: float = SLIP.end.x - 14.0
+	var right: float = _slip.end.x - 14.0
 	var wide: float = Ink.wide(sum, &"LargeText")
 	var ink: Color = UiStyle.INK if report.extracted else UiStyle.PAPER_WARN
-	var box := Rect2(right - wide, SLIP.position.y + 5, wide, 32)
+	var box := Rect2(right - wide, _slip.position.y + 3, wide, 32)
 	Ink.say(self, sum, box, &"LargeText", ink)
-	Ink.icon(self, "bits", Vector2(right - wide - 22, SLIP.position.y + 22), 2.0)
+	Ink.icon(self, "bits", Vector2(right - wide - 22, _slip.position.y + 20), 2.0)
 	var haul: Array[ItemDef] = report.best_items(screen.catalog)
 	if haul.is_empty():
 		return
 	var most: int = mini(haul.size(), MOST_HAUL)
-	var row := Rect2(SLIP.position + Vector2(14, 40), Vector2(most * 46.0 + 6.0, 48))
+	var row := Rect2(_slip.position + Vector2(14, 36), Vector2(most * 46.0 + 6.0, 48))
 	draw_rect(row, UiStyle.PLATE)
 	for k: int in most:
 		var at := row.position + Vector2(26 + 46.0 * k, 24)
@@ -211,14 +200,11 @@ func _draw_receipt() -> void:
 func _draw_tracked() -> void:
 	if _shown.is_empty():
 		return
-	var rows: float = ceilf(float(_shown.size()) / CARDS_IN_ROW)
-	var box := Rect2(_card_place(0), Vector2(ROW.x, ROW.y * rows))
-	draw_rect(box.grow(2.0), UiStyle.SHADOW)
-	draw_rect(box, UiStyle.PLATE)
+	draw_rect(_board, UiStyle.PLATE)
 	for k: int in _shown.size():
 		var far: Vector2i = _shown[k].so_far(screen.profile)
 		var ready: bool = _shown[k].is_ready(screen.profile, screen.catalog, screen.progression)
-		var under := Rect2(_card_place(k) + Vector2(0, 56), Vector2(CARD.x + 20, 28))
+		var under := Rect2(_board.position + Vector2(CARD_STEP * k, 54), Vector2(CARD.x + 20, 28))
 		if ready:
 			Ink.icon(self, "tick", under.get_center(), 2.0)
 			continue
@@ -227,7 +213,7 @@ func _draw_tracked() -> void:
 		var fits: bool = Ink.wide(words, &"LargeText") <= CARD.x
 		Ink.say(self, words, under, &"LargeText" if fits else &"Label", colour, Ink.CENTRE)
 	if _more > 0:
-		var last := Rect2(box.end.x - 28, box.end.y - 60, 28, 32)
+		var last := Rect2(_board.end.x - 32, _board.position.y + 16, 28, 32)
 		Ink.say(self, "+%d" % _more, last, &"LargeText", UiStyle.MUTE)
 
 
@@ -240,8 +226,6 @@ func _draw_card(it: FaceButton, k: int) -> void:
 	if k >= _shown.size():
 		return
 	it.draw_rect(it.area(), UiStyle.WELL if it.is_hovered() else UiStyle.SHADOW)
-	if screen.profile.tracked.has(_shown[k].id):
-		Ink.corner(it, Vector2.ZERO)
 	draw_thing(it, _shown[k], it.size * 0.5)
 
 
@@ -285,7 +269,7 @@ func _draw_spot(it: FaceButton, id: String) -> void:
 func _draw_sign(it: FaceButton) -> void:
 	it.draw_rect(SIGN.grow(6.0), UiStyle.SHADOW)
 	it.draw_rect(SIGN, UiStyle.BRAND)
-	Ink.say(it, RoomList.TITLES["launch"], SIGN, &"TitleL", UiStyle.INK, Ink.CENTRE)
+	Ink.say(it, RoomList.TITLES["launch"], SIGN, &"TitleM", UiStyle.INK, Ink.CENTRE, 24)
 	var step: float = SIGN.size.x / (LAMPS - 1)
 	for k: int in LAMPS:
 		var lit: bool = (k - _lamp + 4) % 4 == 0 or it.is_hovered()
@@ -298,10 +282,12 @@ func _draw_again(it: FaceButton) -> void:
 	it.draw_rect(it.area(), UiStyle.SHADOW)
 	var face := Rect2(Vector2.ZERO, it.size - Vector2(0, 3))
 	it.draw_rect(face, UiStyle.BUTTON_HOVER if it.is_hovered() else UiStyle.BUTTON)
-	Ink.say(it, _again_words(), face, &"TitleS", UiStyle.PAPER, Ink.CENTRE)
-	if not screen.stash_warning().is_empty():
+	var full: bool = not screen.stash_warning().is_empty()
+	var words := face.grow_side(SIDE_RIGHT, -52.0) if full else face
+	Ink.say(it, _again_words(), words, &"TitleS", UiStyle.PAPER, Ink.CENTRE)
+	if full:
 		var stash: Stash = screen.profile.stash
-		var tag := Rect2(face.end.x - 62, 0, 62, face.size.y)
+		var tag := Rect2(face.end.x - 52, 0, 52, face.size.y)
 		it.draw_rect(tag, UiStyle.DANGER)
-		var words: String = "%d/%d" % [stash.used(), stash.capacity]
-		Ink.say(it, words, tag, &"Label", Color.WHITE, Ink.CENTRE)
+		var used: String = "%d/%d" % [stash.used(), stash.capacity]
+		Ink.say(it, used, tag, &"Label", Color.WHITE, Ink.CENTRE)

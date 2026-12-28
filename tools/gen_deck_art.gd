@@ -11,10 +11,11 @@ const LOOT := "res://assets/art/loot/loot_icons.png"
 const SHIP := "res://assets/art/entry/ship.png"
 const WIDE := 480
 const TALL := 270
-## The two levels the machines stand on, and where the launch bay starts.
-const UPPER := 126
-const LOWER := 262
-const BAY := 326
+## The floor the machines stand on, and the room inside the hull.
+const FLOOR := 198
+const ROOM := Rect2i(24, 46, 434, 162)
+const HULL_TOP := 36
+const HULL_FOOT := 217
 const SHADOW := "0c0d0f"
 const CREAM := "f1e8d2"
 const YELLOW := "ffd60a"
@@ -218,6 +219,8 @@ func _init() -> void:
 	_dice.seed = 4
 	_save(_icons(), "ui_icons.png")
 	_deck = Image.create_empty(WIDE, TALL, false, Image.FORMAT_RGBA8)
+	_space()
+	_hull()
 	_room()
 	_shop()
 	_quest_board()
@@ -300,115 +303,111 @@ func _glow(cx: int, cy: int, reach: int, colour: String, strength: float) -> voi
 
 
 ## The dark a machine throws on the floor.
-func _shade(x: int, wide: int, on: int) -> void:
-	_fill(x, on + 1, wide, 3, "17191c")
+func _shade(x: int, wide: int) -> void:
+	_fill(x, FLOOR + 1, wide, 3, "17191c")
 
-# --- The room ---
+# --- The ship ---
+
+
+func _space() -> void:
+	_fill(0, 0, WIDE, TALL, "07090d")
+	var lights: Array[String] = [CREAM, "6fd3ff", STEEL, "4a5258", "4a5258"]
+	for k: int in 190:
+		var light: String = lights[_dice.randi_range(0, lights.size() - 1)]
+		_fill(_dice.randi_range(0, WIDE - 1), _dice.randi_range(0, TALL - 1), 1, 1, light)
+
+
+## The mothership cut open: engines on the left, the nose on the right.
+func _hull() -> void:
+	for y: int in [58, 114, 170]:
+		_glow(4, y + 13, 26, "ff9a3c", 0.7)
+		_block(3, y, 14, 26, "30363b", "4a5258", "17191c")
+		_fill(2, y + 3, 3, 20, "ff9a3c")
+		_fill(2, y + 8, 2, 10, YELLOW)
+	_block(150, HULL_TOP - 10, 150, 14, "3d4449", "5b646c")
+	for x: int in range(160, 290, 13):
+		_fill(x, HULL_TOP - 6, 8, 3, "6fd3ff" if x % 3 else "2b4a78")
+	_fill(318, HULL_TOP - 22, 2, 24, "5b646c")
+	_fill(312, HULL_TOP - 16, 14, 1, "5b646c")
+	_fill(318, HULL_TOP - 24, 2, 2, RED)
+	for y: int in range(HULL_TOP - 1, HULL_FOOT + 2):
+		var cut: int = maxi(0, 7 - mini(y - HULL_TOP, HULL_FOOT - y))
+		var nose: int = int(9.0 * (1.0 - absf(y - 126.5) / 90.5))
+		_fill(13 + cut, y, 453 + nose - cut * 2, 1, SHADOW)
+	for y: int in range(HULL_TOP, HULL_FOOT + 1):
+		var cut: int = maxi(0, 7 - mini(y - HULL_TOP, HULL_FOOT - y))
+		var nose: int = int(9.0 * (1.0 - absf(y - 126.5) / 90.5))
+		var plate: String = "5b646c" if y == HULL_TOP else ("30363b" if y > 211 else "4a5258")
+		_fill(14 + cut, y, 451 + nose - cut * 2, 1, plate)
+	for x: int in range(54, 450, 44):
+		for y: int in [HULL_TOP, ROOM.end.y]:
+			_fill(x, y + 1, 1, 8, "30363b")
+			_fill(x + 5, y + 4, 2, 2, STEEL)
 
 
 func _room() -> void:
-	for x: int in range(0, BAY, 40):
-		_fill(x, 0, 40, TALL, "23272b" if (x / 40) % 2 == 1 else "25292d")
-		_fill(x, 0, 1, TALL, "181b1e")
-		_fill(x + 1, 0, 1, TALL, "30363b")
-		for y: int in [20, 104, 146, 236]:
-			_fill(x + 4, y, 2, 2, "3d4449")
-			_fill(x + 34, y, 2, 2, "3d4449")
-	_fill(0, 0, WIDE, 8, "17191c")
-	_fill(0, 8, WIDE, 1, "3d4449")
-	_fill(0, 3, WIDE, 3, "2f3539")
-	for x: int in range(18, BAY, 60):
-		_fill(x, 2, 3, 7, "3d4449")
+	_fill(ROOM.position.x - 1, ROOM.position.y - 1, ROOM.size.x + 2, ROOM.size.y + 2, SHADOW)
+	for x: int in range(ROOM.position.x, ROOM.end.x, 40):
+		var wide: int = mini(40, ROOM.end.x - x)
+		_fill(x, ROOM.position.y, wide, ROOM.size.y, "23272b")
+		_fill(x, ROOM.position.y, 1, ROOM.size.y, "1c2023")
+	_fill(ROOM.position.x, ROOM.position.y, ROOM.size.x, 3, "17191c")
+	_fill(ROOM.position.x, FLOOR - 21, ROOM.size.x, 21, "1f2326")
+	_fill(ROOM.position.x, FLOOR, ROOM.size.x, 10, "2c3035")
+	_fill(ROOM.position.x, FLOOR, ROOM.size.x, 1, "4a5258")
 	var lamps: Array[Array] = [
-		[49, 70, YELLOW],
-		[160, 70, "e08a2b"],
-		[269, 70, CREAM],
-		[46, 206, "6fd3ff"],
-		[111, 200, RED],
+		[60, YELLOW],
+		[135, "e08a2b"],
+		[210, CREAM],
+		[276, "6fd3ff"],
+		[333, RED],
 	]
 	for lamp: Array in lamps:
-		_glow(lamp[0], lamp[1], 60, lamp[2], 0.3)
-	_level(UPPER)
-	_level(LOWER)
-	_crates()
-	_way()
-	_ladder(140)
+		_glow(lamp[0], 122, 50, lamp[1], 0.2)
 
-
-## The edge of a level: a lit lip over a beam.
-func _level(y: int) -> void:
-	_fill(0, y, WIDE, 8, "2c3035")
-	_fill(0, y, WIDE, 1, "5b646c")
-	_fill(0, y + 5, WIDE, 3, "17191c")
-	for x: int in range(10, WIDE, 24):
-		_fill(x, y + 2, 10, 1, "3d4449")
-
-
-func _ladder(x: int) -> void:
-	for y: int in range(UPPER + 11, LOWER, 7):
-		_fill(x, y, 10, 2, "5b646c")
-	_fill(x - 4, UPPER, 18, 8, "0a0d10")
-	_fill(x - 1, UPPER, 2, LOWER - UPPER, STEEL)
-	_fill(x + 9, UPPER, 2, LOWER - UPPER, STEEL)
-
-
-## Cargo on the lower level, seen when nothing hangs on the wall over it.
-func _crates() -> void:
-	for at: Vector2i in [Vector2i(170, 206), Vector2i(208, 206), Vector2i(262, 206)]:
-		_block(at.x, at.y, 34, 33, "6b4327", "8a5a34", "4a2c18")
-		_fill(at.x + 4, at.y + 4, 26, 25, "7a4e29")
-		_fill(at.x, at.y + 14, 34, 4, "4a2c18")
-		_fill(at.x + 13, at.y + 11, 8, 10, CREAM)
-
-
-## Painted arrows along the foot of the wall, pointing at the launch bay.
-func _way() -> void:
-	_fill(152, 241, BAY - 152, 20, INK)
-	for x: int in range(156, BAY - 14, 21):
-		for y: int in 14:
-			var lean: int = y if y < 7 else 13 - y
-			_fill(x + lean, 244 + y, 8, 1, YELLOW)
-
-# --- The machines: three on the upper level, two on the lower ---
+# --- The machines, left to right ---
 
 
 func _shop() -> void:
-	_shade(12, 74, UPPER)
-	_block(14, 28, 70, 99, "a3121c", RED, "5a1218")
-	_block(20, 36, 44, 66, "101418")
+	_shade(26, 68)
+	_block(28, 78, 64, 122, "a3121c", RED, "5a1218")
+	_block(33, 86, 42, 88, "101418")
 	var shelves: Array[Array] = [
 		["helmet_rare", "armour_rare"],
 		["scrap_plating", "reagent_vial"],
 		["stim", "grenade"],
+		["quick_feed", "adrenal_common"],
 	]
 	for k: int in shelves.size():
 		for n: int in 2:
-			_item(shelves[k][n], 24 + n * 20, 38 + k * 22)
-		_fill(20, 55 + k * 22, 44, 2, STEEL)
+			_item(shelves[k][n], 36 + n * 20, 88 + k * 22)
+		_fill(33, 105 + k * 22, 42, 2, STEEL)
 		for n: int in 2:
-			_fill(28 + n * 20, 55 + k * 22, 6, 2, YELLOW)
-	_block(68, 40, 12, 10, INK)
-	_fill(70, 43, 8, 2, "c9a7ff")
+			_fill(40 + n * 20, 105 + k * 22, 6, 2, YELLOW)
+	_block(78, 90, 11, 10, INK)
+	_fill(80, 93, 7, 2, "c9a7ff")
 	for row: int in 3:
 		for column: int in 2:
-			_fill(69 + column * 6, 56 + row * 6, 4, 4, CREAM)
-	_fill(72, 78, 2, 8, INK)
-	_block(22, 108, 40, 12, SHADOW)
-	_fill(22, 30, 40, 3, YELLOW)
+			_fill(79 + column * 5, 106 + row * 6, 4, 4, CREAM)
+	_fill(82, 128, 2, 8, INK)
+	_block(35, 180, 38, 12, SHADOW)
+	_fill(35, 80, 38, 3, YELLOW)
 
 
 func _quest_board() -> void:
-	_block(118, 28, 84, 86, "6b4327", "8a5a34", "4a2c18")
-	_fill(122, 32, 76, 78, "9a6b41")
-	for k: int in 160:
-		_fill(_dice.randi_range(122, 197), _dice.randi_range(32, 109), 1, 1, "86592f")
-	_note(125, 37, 22, 28)
-	_note(151, 35, 20, 24)
-	_note(174, 39, 21, 28)
-	_note(127, 70, 20, 34, "cdbd92")
-	_note(152, 65, 20, 28)
-	_fill(154, 85, 16, 5, "35d6a9")
-	_note(175, 73, 20, 30)
+	_block(98, 80, 74, 86, "6b4327", "8a5a34", "4a2c18")
+	_fill(102, 84, 66, 78, "9a6b41")
+	for k: int in 140:
+		_fill(_dice.randi_range(102, 167), _dice.randi_range(84, 161), 1, 1, "86592f")
+	_note(104, 89, 18, 28)
+	_note(126, 87, 18, 24)
+	_note(148, 91, 18, 28)
+	_note(105, 122, 18, 34, "cdbd92")
+	_note(127, 117, 18, 28)
+	_fill(129, 137, 14, 5, "35d6a9")
+	_note(148, 125, 18, 30)
+	_fill(108, 166, 4, 32, "3d4449")
+	_fill(158, 166, 4, 32, "3d4449")
 
 
 func _note(x: int, y: int, wide: int, tall: int, colour: String = CREAM) -> void:
@@ -420,105 +419,98 @@ func _note(x: int, y: int, wide: int, tall: int, colour: String = CREAM) -> void
 
 
 func _bench() -> void:
-	_shade(234, 70, UPPER)
-	_block(236, 28, 66, 40, "2a2f33", "3d4449")
-	for x: int in range(240, 300, 5):
-		for y: int in range(32, 66, 5):
+	_shade(178, 64)
+	_block(180, 82, 60, 50, "2a2f33", "3d4449")
+	for x: int in range(184, 238, 5):
+		for y: int in range(86, 130, 5):
 			_fill(x, y, 1, 1, INK)
-	_item("shotgun", 240, 30)
-	_item("rifle", 262, 34)
-	_stamp(_deck, "bench", Vector2i(286, 32))
-	_item("rail_lance", 244, 50)
-	_item("long_barrel", 280, 50)
-	_block(234, 88, 70, 6, "b87e46", "d79b5c", "7a4e29")
-	_block(238, 95, 8, 31, "5b646c")
-	_block(292, 95, 8, 31, "5b646c")
-	_block(248, 100, 42, 14, "3a4045", "4a5258")
-	_fill(266, 106, 6, 2, YELLOW)
-	_block(238, 80, 18, 7, STEEL, "c0c6cc")
-	_fill(243, 76, 8, 4, "5b646c")
-	_item("gyro_core", 262, 73)
-	_block(284, 78, 14, 9, "e08a2b", YELLOW)
+	_item("shotgun", 183, 86)
+	_item("rifle", 203, 94)
+	_stamp(_deck, "bench", Vector2i(225, 88))
+	_item("rail_lance", 186, 110)
+	_item("long_barrel", 219, 110)
+	_block(178, 154, 64, 6, "b87e46", "d79b5c", "7a4e29")
+	_block(182, 161, 8, 38, "5b646c")
+	_block(230, 161, 8, 38, "5b646c")
+	_block(192, 166, 36, 14, "3a4045", "4a5258")
+	_fill(207, 172, 6, 2, YELLOW)
+	_block(181, 146, 18, 7, STEEL, "c0c6cc")
+	_fill(186, 142, 8, 4, "5b646c")
+	_item("gyro_core", 203, 139)
+	_block(224, 144, 14, 9, "e08a2b", YELLOW)
 
 
 ## The upgrades: a console that takes cartridges, with one sticking out of it.
 func _console() -> void:
-	_shade(12, 68, LOWER)
-	_block(26, 153, 40, 26, STEEL, "c0c6cc", "5b646c")
-	for k: int in 5:
-		_fill(30 + k * 7, 155, 3, 5, "5b646c")
-	_block(31, 162, 30, 17, CREAM)
-	_item("heart_common", 38, 162)
-	_block(14, 177, 64, 86, "4a5258", STEEL, "2a2f33")
-	_fill(20, 177, 52, 4, "0a0d10")
-	_block(19, 185, 54, 14, INK)
-	_fill(22, 188, 26, 3, "35d6a9")
-	_fill(22, 193, 18, 2, "35d6a9")
-	_fill(66, 188, 4, 4, RED)
-	var labels: Array[String] = ["e2a59b", "6fd3ff", YELLOW]
+	_shade(247, 58)
+	_block(258, 70, 36, 26, STEEL, "c0c6cc", "5b646c")
+	for k: int in 4:
+		_fill(262 + k * 8, 72, 3, 5, "5b646c")
+	_block(262, 79, 28, 17, CREAM)
+	_item("heart_common", 268, 79)
+	_block(249, 94, 54, 105, "4a5258", STEEL, "2a2f33")
+	_fill(255, 94, 42, 4, "0a0d10")
+	_block(254, 102, 44, 14, INK)
+	_fill(257, 105, 22, 3, "35d6a9")
+	_fill(257, 110, 15, 2, "35d6a9")
+	_fill(291, 105, 4, 4, RED)
+	var labels: Array[String] = ["", "e2a59b", "6fd3ff", YELLOW]
 	for row: int in labels.size():
-		var y: int = 204 + row * 19
-		_fill(19, y + 12, 54, 4, "0a0d10")
-		for k: int in row + 2:
-			_block(21 + k * 13, y + 2, 10, 11, STEEL, "c0c6cc")
-			_fill(23 + k * 13, y + 5, 6, 6, labels[row])
-		_fill(19, y + 14, 54, 2, "5b646c")
+		var y: int = 121 + row * 19
+		_fill(254, y + 12, 44, 4, "0a0d10")
+		for k: int in row:
+			_block(257 + k * 14, y + 2, 10, 11, STEEL, "c0c6cc")
+			_fill(259 + k * 14, y + 5, 6, 6, labels[row])
+		_fill(254, y + 14, 44, 2, "5b646c")
 
 
 func _altar() -> void:
-	_shade(88, 46, LOWER)
-	_block(92, 233, 38, 30, "4a413c", "6b5e57", "221e1d")
-	_block(88, 227, 46, 6, "6b5e57", "8a7a70")
-	_fill(104, 239, 14, 14, "221e1d")
-	_fill(106, 241, 10, 10, "5a1218")
+	_shade(310, 46)
+	_block(314, 168, 38, 30, "4a413c", "6b5e57", "221e1d")
+	_block(310, 162, 46, 6, "6b5e57", "8a7a70")
+	_fill(326, 174, 14, 14, "221e1d")
+	_fill(328, 176, 10, 10, "5a1218")
 	var candles: Array[Vector2i] = [
-		Vector2i(91, 16),
-		Vector2i(99, 9),
-		Vector2i(119, 11),
-		Vector2i(127, 18),
+		Vector2i(313, 16),
+		Vector2i(321, 9),
+		Vector2i(341, 11),
+		Vector2i(349, 18),
 	]
 	for candle: Vector2i in candles:
-		_block(candle.x, 226 - candle.y, 4, candle.y, CREAM, "ffffff")
-		_fill(candle.x + 1, 221 - candle.y, 2, 4, YELLOW)
-		_glow(candle.x + 2, 221 - candle.y, 14, "ff9a3c", 0.45)
-	_item("black_heart", 103, 207)
-	_block(96, 153, 30, 42, "221e1d", "4a413c")
-	_fill(99, 156, 24, 36, "5a1218")
-	_item("part_rust", 103, 165)
+		_block(candle.x, 161 - candle.y, 4, candle.y, CREAM, "ffffff")
+		_fill(candle.x + 1, 156 - candle.y, 2, 4, YELLOW)
+		_glow(candle.x + 2, 156 - candle.y, 14, "ff9a3c", 0.4)
+	_item("black_heart", 325, 142)
+	_block(318, 82, 30, 42, "221e1d", "4a413c")
+	_fill(321, 85, 24, 36, "5a1218")
+	_item("part_rust", 325, 94)
 
 
-## The way out, as tall as the ship: this is where you play. The sign and its
-## lights are drawn by the screen (Deck).
+## The way out, the widest thing in the ship: this is where you play. The sign and
+## its lights are drawn by the screen (Deck).
 func _launch_bay() -> void:
-	_block(BAY + 2, 0, WIDE - BAY - 2, LOWER + 1, "3d4449", "5b646c")
-	for x: int in range(BAY + 2, WIDE):
-		for y: int in range(44, LOWER):
-			if x < BAY + 10 or x >= WIDE - 8 or y < 52:
-				_deck.set_pixel(x, y, Color(YELLOW if posmod(x + y, 16) < 8 else INK))
-	_block(BAY + 11, 53, WIDE - BAY - 20, LOWER - 53, "0a0d14")
-	_glow(403, 160, 110, "2b4a78", 0.5)
+	_block(364, 74, 92, FLOOR - 73, INK)
+	for x: int in range(364, 456):
+		for y: int in range(74, FLOOR + 1):
+			if (x < 370 or x >= 450 or y < 80) and posmod(x + y, 14) < 7:
+				_deck.set_pixel(x, y, Color(YELLOW))
+	_block(371, 81, 78, FLOOR - 81, "0a0d14")
+	var inside: Image = _deck.get_region(Rect2i(0, 0, WIDE, TALL))
+	_glow(410, 128, 60, "2b4a78", 0.6)
+	_glow(410, 160, 30, "ff9a3c", 0.6)
+	inside.blit_rect(_deck, Rect2i(371, 81, 78, FLOOR - 81), Vector2i(371, 81))
+	_deck = inside
 	var lights: Array[String] = [CREAM, "6fd3ff", STEEL]
-	for k: int in 110:
+	for k: int in 46:
 		var light: String = lights[_dice.randi_range(0, 2)]
-		_fill(_dice.randi_range(BAY + 12, WIDE - 11), _dice.randi_range(54, 232), 1, 1, light)
-	_wreck()
-	var ship: Image = _smooth(_smooth(_read(SHIP).get_region(Rect2i(0, 0, 32, 32))))
-	_glow(403, 214, 46, "ff9a3c", 0.6)
-	_deck.blend_rect(ship, Rect2i(0, 0, 128, 128), Vector2i(339, 96))
-	_block(BAY + 11, 232, WIDE - BAY - 20, LOWER - 232, "5b646c", STEEL)
-	for x: int in range(BAY + 15, WIDE - 16, 12):
-		_fill(x, 236, 6, 22, YELLOW)
-
-
-## A hulk far off, over the nose of the ship.
-func _wreck() -> void:
-	_block(348, 64, 58, 14, "30363b", "4a5258")
-	_block(360, 58, 20, 6, "30363b", "4a5258")
-	_block(400, 68, 34, 8, "2a2f33", "3d4449")
-	_block(424, 62, 10, 6, "2a2f33", "3d4449")
-	_fill(366, 78, 14, 5, "23272b")
-	for x: int in range(352, 402, 7):
-		_fill(x, 70, 2, 1, "ff9a3c")
+		_fill(_dice.randi_range(372, 447), _dice.randi_range(82, 168), 1, 1, light)
+	_block(380, 86, 26, 7, "30363b", "4a5258")
+	_block(402, 88, 12, 4, "30363b")
+	var ship: Image = _smooth(_read(SHIP).get_region(Rect2i(0, 0, 32, 32)))
+	_deck.blend_rect(ship, Rect2i(0, 0, 64, 64), Vector2i(378, 98))
+	_block(371, 171, 78, FLOOR - 171, "5b646c", STEEL)
+	for x: int in range(375, 446, 8):
+		_fill(x, 175, 4, 20, YELLOW)
 
 
 ## Twice the size with its corners rounded off (Scale2x), so that a big thing has

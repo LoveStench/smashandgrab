@@ -2,8 +2,8 @@ class_name Tracking
 extends RefCounted
 ## One thing the player follows (Drafts 67 and 70): a recipe, an upgrade or a
 ## quest, what it needs, what is still short, and whether it can be finished now.
-## The save holds only ids (Profile.tracked): a craftable item's, an upgrade
-## node's or a quest's, which are never the same. TrackList has them all. Pure.
+## The save holds only ids (Profile.tracked), a craftable item's or an upgrade
+## node's; quests come from Profile.quests. TrackList has them all. Pure.
 
 var id: String = ""
 var title: String = ""
@@ -91,7 +91,7 @@ static func toggle(profile: Profile, wanted: String) -> bool:
 	return true
 
 
-## Forgets `made_id` once it is crafted, bought or handed in. True if it was
+## Forgets `made_id` once it is crafted or bought. True if it was
 ## tracked.
 static func done(profile: Profile, made_id: String) -> bool:
 	var was: bool = profile.tracked.has(made_id)
