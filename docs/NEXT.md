@@ -1,6 +1,6 @@
 # This is what you need to do next
 
-**The mothership is now a ship you choose from (Draft 69, 2026-12-28), on `fix/mothership-tabs`, and waits for your playtest.** Rollback point: commit `553ff06`. Your save still works. Play from the editor. Where older entries here say LOAD UP, CREW or HOME AGAIN, they mean the LAUNCH BAY, the rooms and the ship.
+**The mothership is now a ship you choose from (Draft 69, 2026-12-28), merged to `main`. The owner wants to redesign the UI again.** Rollback point: commit `553ff06`. Your save still works. Play from the editor. Where older entries here say LOAD UP, CREW or HOME AGAIN, they mean the LAUNCH BAY, the rooms and the ship.
 
 1. **The ship.** Can you tell at a glance what is worth doing before the next raid?
 2. **The rooms and the small switcher.** Do you go back to the ship each time, use the switcher, or use keys 1 to 5?

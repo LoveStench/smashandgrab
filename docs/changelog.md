@@ -2,7 +2,7 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
-## The mothership as a ship (2026-12-28; Draft 69; on `fix/mothership-tabs`, not yet playtested)
+## The mothership as a ship (2026-12-28; Draft 69; merged to `main`, not yet signed off)
 - `ShipHub` (was HomeAgain) is the default place: `ShipRoom`, `LaunchNose`, `ShipHull`; `RoomSwitcher` in the rooms. Actions `mothership_room_1` to `_5` replace `mothership_tab_1` and `_2`. The crew list, the place tabs and their count are gone.
 - `HulkBoard` replaces the pickable hulk cards; the hulk is picked in the cannon only, whose readout now says what the prize and the infestation do (`HulkReadout.tips`).
 - Main keeps the last run's report until the next launch.
