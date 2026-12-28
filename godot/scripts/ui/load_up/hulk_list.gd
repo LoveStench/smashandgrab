@@ -64,13 +64,22 @@ func _add_card() -> void:
 
 func _pick(index: int) -> void:
 	desk.screen.play(&"ui_select")
-	desk.screen.pick_hulk(desk.screen.hulks()[index])
+	var hulk: HulkDef = desk.screen.hulks()[index]
+	desk.screen.pick_hulk(hulk)
 	desk.refresh()
+	var prize: PrizeDef = _prize_of(hulk)
+	if prize != null:
+		desk.say("%s: %s" % [prize.name, prize.tip])
+
+
+func _prize_of(hulk: HulkDef) -> PrizeDef:
+	return desk.screen.content.prizes.prizes.get(hulk.prize)
 
 
 func _refresh_card(card: HulkCard, hulk: HulkDef) -> void:
 	var screen: MothershipScreen = desk.screen
 	card.set_pressed_no_signal(hulk == screen.hulk())
+	card.show_prize(_prize_of(hulk))
 	var quest: QuestDef = _quest_here(hulk)
 	if quest != null:
 		var item: String = screen.catalog.item(quest.item).name

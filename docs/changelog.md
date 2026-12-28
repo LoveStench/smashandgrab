@@ -2,6 +2,11 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
+## One prize on each hulk (2026-12-28; Draft 68; on `claude/busy-pascal-tcl8qt`, not yet playtested)
+- `HulkDef.prize` comes from the hulk's seed (`PrizeRules.id_for`), so saves do not change. `PrizeSpot` places it after everything else in the level, from its own random stream; `LevelCheck` fails a level with no place for it. `RaidPrize` holds the rules, `PrizeView` and `PrizeGloom` draw it, `PodArrow` now has a second one for it. Data and lint: `data/prizes.json`, `PrizeDef`.
+- `RoomGrid.set_vent` can take a vent away again (the Heart's gates are vents for as long as it lives); `OxygenTank.rate`, `ThreatMeter.steady`, `EnemyDef.copy_as`.
+- The run log has `prize` and `prize_taken` columns. Cues: `prize_core`, `prize_cell`, `prize_heart`, `prize_heart_dead`, `prize_gates_open` (placeholders). Art: `tools/gen_prize_art.gd`.
+
 ## Pick one of three (2026-12-28; Draft 68; on `claude/busy-pascal-tcl8qt`, not yet playtested)
 - `scripts/raid/picks/`: `RunPicks` (what is held and offered), `PickOffer` (the three on the floor), `PickEffects` (what they do, through the gun simulations), `PickView`, joined by `RaidPicks`. Data and lint: `data/picks.json`, `PickRules`, `PickDef` (F3, Picks).
 - The run log has a `picks` column, so the old file is set aside by itself. Cues: `pick_offer`, `pick_take`, `pick_fire`, `pick_ram`, `pick_arc`, `shot_return`, `pick_rage` (placeholders).

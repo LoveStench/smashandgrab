@@ -14,6 +14,8 @@ var seconds_left: float = 0.0
 var capacity: float = 0.0
 var low_seconds: float = 60.0
 var damage_per_second: float = 4.0
+## How many seconds of air each second takes (a leak, Draft 68).
+var rate: float = 1.0
 ## True on the tick oxygen dropped below the low line / ran out (caller clears).
 var just_low: bool = false
 var just_out: bool = false
@@ -42,7 +44,7 @@ func tick(delta: float) -> float:
 		_out_time -= 1.0
 		return damage_per_second
 	var before: float = seconds_left
-	seconds_left = maxf(seconds_left - delta, 0.0)
+	seconds_left = maxf(seconds_left - delta * rate, 0.0)
 	if before > low_seconds and seconds_left <= low_seconds:
 		just_low = true
 	if seconds_left <= 0.0:

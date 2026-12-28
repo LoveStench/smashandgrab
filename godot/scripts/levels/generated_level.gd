@@ -27,6 +27,10 @@ var vault := Vector2i(-1, -1)
 var quest_rooms: Dictionary[String, Vector2i] = { }
 ## Tile -> quest item id lying there.
 var quest_items: Dictionary[Vector2i, String] = { }
+## Where the hulk's prize stands (PrizeSpot), or (-1, -1), and the floor tiles
+## on the edge of its room: the ways out.
+var prize_cell := Vector2i(-1, -1)
+var prize_gates: Array[Vector2i] = []
 ## Slot -> chunk id; and the top-left slot of the chunk covering it.
 var chunk_at: Dictionary[Vector2i, String] = { }
 var origin_of: Dictionary[Vector2i, Vector2i] = { }
@@ -87,6 +91,11 @@ static func tile_of(slot: Vector2i, local: Vector2i) -> Vector2i:
 ## The biome of the slot holding `cell`, or "" outside the rooms.
 func biome_at(cell: Vector2i) -> String:
 	return biome_of.get(slot_of(cell), "")
+
+
+## The id of the prize this level must hold, or "" (tiles alone have no hulk).
+func hulk_prize() -> String:
+	return hulk.prize if hulk != null else ""
 
 
 func room_count() -> int:

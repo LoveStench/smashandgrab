@@ -22,6 +22,8 @@ var is_event: bool = false
 var called_by: String = ""
 ## Seconds of air on this hulk; 0 means the raid's oxygen_seconds.
 var air_seconds: float = 0.0
+## The one prize it holds (PrizeDef id, Draft 68), or "".
+var prize: String = ""
 ## Picture angle in the cannon (radians), fixed per hulk so repeats vary.
 var picture_angle: float = 0.0
 
@@ -57,4 +59,5 @@ func for_launch(launch: int) -> HulkDef:
 	copy.called_by = called_by
 	copy.air_seconds = air_seconds
 	copy.picture_angle = picture_angle
+	copy.prize = prize
 	return copy

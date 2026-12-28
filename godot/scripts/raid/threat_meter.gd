@@ -17,6 +17,8 @@ var locked: bool = false
 ## The breath between two waves (Draft 66): it cannot fall, and the grace
 ## starts again when the breath is over.
 var held: bool = false
+## It never falls again this raid (the reactor core, Draft 68).
+var steady: bool = false
 ## The rank just climbed to, until the caller clears it.
 var just_reached: int = NONE
 ## True on the tick it locked (caller clears).
@@ -51,7 +53,7 @@ func stir() -> void:
 func tick(delta: float) -> void:
 	if locked:
 		return
-	if held:
+	if held or steady:
 		_quiet = 0.0
 		return
 	_quiet += delta
@@ -67,7 +69,9 @@ func lock() -> void:
 
 ## The grace has run out and the meter is dropping.
 func is_falling() -> bool:
-	return not locked and not held and value > 0.0 and _quiet > def.threat_grace_seconds
+	return (
+		not locked and not held and not steady and value > 0.0 and _quiet > def.threat_grace_seconds
+	)
 
 
 func fraction() -> float:

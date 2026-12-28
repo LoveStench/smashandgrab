@@ -1,0 +1,48 @@
+{
+	"reach": 44,
+	"prizes": {
+		"reactor_core": {
+			"name": "Reactor core",
+			"biome": "industrial",
+			"tip": "pull it and it goes dark, air runs out faster and threat never falls.",
+			"act": "PULL THE CORE",
+			"warning": "LIGHTS OUT. AIR LEAKING.",
+			"table": "nest",
+			"rolls": 3,
+			"quality": 35,
+			"threat": 20,
+			"uses": 1,
+			"holds_threat": true,
+			"air_rate": 1.6,
+			"dark": 0.82
+		},
+		"specimen_vault": {
+			"name": "Specimen vault",
+			"biome": "science",
+			"tip": "four cells. Each one pays, and each one lets out an elite.",
+			"act": "OPEN A CELL",
+			"warning": "IT IS AWAKE",
+			"table": "nest",
+			"rolls": 1,
+			"quality": 35,
+			"threat": 8,
+			"uses": 4,
+			"creatures": ["swarmer", "spitter", "lasso", "brute"]
+		},
+		"the_heart": {
+			"name": "The Heart",
+			"biome": "flesh",
+			"tip": "cut it and you cannot leave the room until it dies.",
+			"act": "CUT THE HEART",
+			"warning": "THE WAYS OUT CLOSE",
+			"table": "nest",
+			"rolls": 4,
+			"quality": 35,
+			"threat": 20,
+			"uses": 1,
+			"creatures": ["nest"],
+			"health": 4,
+			"shut_seconds": 45
+		}
+	}
+}

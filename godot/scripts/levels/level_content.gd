@@ -11,6 +11,8 @@ var quests: Dictionary[String, QuestDef] = { }
 var chunks: Array[ChunkDef] = []
 ## Hulk difficulties, easiest first (Draft 40).
 var difficulties: Array[DifficultyDef] = []
+## The prizes a hulk can hold (Draft 68).
+var prizes := PrizeRules.new()
 ## Quests done in the current save (Draft 32): their rooms are no longer
 ## placed. Set from the profile by the Session.
 var done_quests: Dictionary[String, bool] = { }
@@ -33,11 +35,17 @@ static func load_from(root: String, errors: PackedStringArray) -> LevelContent:
 		content.chunks.append(ChunkDef.from_dict(data))
 	for data: Dictionary in _read_folder(root.path_join("difficulties"), errors):
 		content.difficulties.append(DifficultyDef.from_dict(data))
+	content.prizes = PrizeRules.from_dict(_read_extra(root.path_join("prizes.json"), errors))
 	content.difficulties.sort_custom(
 		func(a: DifficultyDef, b: DifficultyDef) -> bool:
 			return a.danger < b.danger,
 	)
 	return content
+
+
+## A file a content root may leave out ({ } if it does).
+static func _read_extra(path: String, errors: PackedStringArray) -> Dictionary:
+	return GameData.read_json(path, errors) if FileAccess.file_exists(path) else { }
 
 
 ## Every JSON file in a folder, sorted by file name (stable order on every OS).

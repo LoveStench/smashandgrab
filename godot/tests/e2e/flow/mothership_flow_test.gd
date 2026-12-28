@@ -214,6 +214,18 @@ func test_load_up_lists_four_hulks_with_the_clocks_and_the_ritual() -> void:
 	assert_str(screen.load_up().launch_button().note).contains(screen.hulk().name)
 
 
+## Draft 68: each card names the prize, and picking one says what it does.
+func test_load_up_cards_show_the_prize_and_picking_says_what_it_does() -> void:
+	var screen: MothershipScreen = await _start()
+	var hulks: HulkList = screen.load_up().hulks
+	for card: HulkCard in hulks.cards():
+		var prize: PrizeDef = screen.content.prizes.prizes[card.hulk.prize]
+		assert_str(card.text_shown()).contains(prize.name)
+	hulks.cards()[1].pressed.emit()
+	var picked: PrizeDef = screen.content.prizes.prizes[screen.hulk().prize]
+	assert_str(screen.load_up().strip.text()).contains(picked.tip)
+
+
 ## Draft 67: the hulk is picked here and the cannon opens facing it.
 func test_load_up_picked_hulk_is_where_the_cannon_faces() -> void:
 	var screen: MothershipScreen = await _start()

@@ -568,6 +568,25 @@ func _recipes() -> Dictionary:
 			return _mix(_sweep(0.24, 700, 2200, 0.12), _whoosh(0.24, 0.12, 0.8)),
 		"pick_rage": func() -> PackedFloat32Array:
 			return _mix(_sweep(0.7, 90, 220, 0.5), _squelch(0.7, 0.4, 0.5, 9.0)),
+		"prize_core": func() -> PackedFloat32Array:
+			return _mix(
+				_sweep(1.3, 420, 34, 0.7),
+				_mix(_noise(0.25, 0.06, 0.7), _delay(_whoosh(0.9, 0.5, 0.2), 0.3)),
+			),
+		"prize_cell": func() -> PackedFloat32Array:
+			return _mix(
+				_noise(0.3, 0.05, 0.98),
+				_mix(_patter(0.6, 12, 0.95), _delay(_squelch(0.5, 0.2, 0.5, 14.0), 0.1)),
+			),
+		"prize_heart": func() -> PackedFloat32Array:
+			return _mix(
+				_squelch(0.9, 0.35, 0.4, 7.0),
+				_concat([_sweep(0.22, 90, 36, 0.3), _silence(0.1), _sweep(0.4, 80, 30, 0.5)]),
+			),
+		"prize_heart_dead": func() -> PackedFloat32Array:
+			return _mix(_squelch(1.0, 0.3, 0.6, 18.0), _sweep(0.9, 150, 30, 0.4)),
+		"prize_gates_open": func() -> PackedFloat32Array:
+			return _mix(_squelch(0.5, 0.2, 0.6, 20.0), _whoosh(0.5, 0.2, 0.6)),
 		"wave_breath": func() -> PackedFloat32Array:
 			return _whoosh(1.1, 0.25, 0.12),
 		"low_health_heartbeat": func() -> PackedFloat32Array:

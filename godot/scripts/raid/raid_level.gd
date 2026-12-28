@@ -157,6 +157,9 @@ var intro: InsertionIntro
 @export var generated: bool = false
 ## Tests can give the test level a difficulty; null uses the hulk's.
 var difficulty_override: DifficultyDef
+## Tests can put a prize on the test level: which one, and on which tile.
+var prize_override: String = ""
+var prize_cell_override := Vector2i.ZERO
 
 var layout: LevelLayout
 ## The generated level (null on the test level or a rows override).
@@ -203,6 +206,8 @@ var buffs: RunBuffs
 var buff_pickups: BuffPickups
 ## Pick one of three after every third wave (Draft 68).
 var picks: RaidPicks
+## The hulk's one prize (Draft 68); null on a hulk with none.
+var prize: RaidPrize
 ## Off in the raid perf probes, which hold the player's load fixed (a
 ## dropped buff makes the bot fire faster and kill more mid-probe).
 var drop_buffs: bool = true
@@ -237,6 +242,7 @@ var _finished_sent: bool = false
 var _pause_menu: PauseMenu
 var _vent_view: VentView
 var _bit_door_view: BitDoorView
+var _gloom: PrizeGloom
 
 ## The front-facing tiles and the Flesh growth over them (_paint_floor).
 var hulk_tiles: TileMapLayer
@@ -348,6 +354,23 @@ func _setup_level_views() -> void:
 	_bit_door_view.name = "BitDoors"
 	add_child(_bit_door_view)
 	move_child(_bit_door_view, _bulkhead_view.get_index() + 1)
+	if prize != null:
+		_add_prize_views()
+
+
+## The prize on the floor, and the dark that pulling a core brings.
+func _add_prize_views() -> void:
+	var view := PrizeView.new()
+	view.name = "Prize"
+	view.prize = prize
+	view.player = player
+	add_child(view)
+	move_child(view, _container_view.get_index() + 1)
+	_gloom = PrizeGloom.new()
+	_gloom.name = "Gloom"
+	_gloom.player = player
+	add_child(_gloom)
+	move_child(_gloom, _projectile_view.get_index())
 
 
 func _add_gun_view(view_name: String, index: int, below: bool) -> void:
@@ -445,6 +468,7 @@ func _physics_process(delta: float) -> void:
 	profiler.lap("sim_loot")
 	_hurt(director.on_deaths(player.position, player.state.def.radius), "bloater")
 	troop.on_deaths(swarm, shots)
+	_step_prize(delta)
 	_blast_containers()
 	_hurt(run.tick(delta, player.position), "oxygen")
 	_spawn_arrivals(delta)
@@ -534,6 +558,7 @@ func _build_sims() -> void:
 	swarm.health_scale = difficulty.toughness
 	if difficulty.elite_share > 0.0 or difficulty.nest_pack > 0:
 		_add_elites(textures, difficulty.elite_brutes)
+	_make_prize(textures)
 	_swarm_view.setup(swarm, textures, MAX_ENEMIES)
 	projectiles = ProjectileSim.new(MAX_PROJECTILES)
 	rig = GunRig.new(projectiles, rng_seed)
@@ -580,6 +605,23 @@ func _add_elites(textures: Array[Texture2D], brutes: bool) -> void:
 		var def: EnemyDef = EnemyDef.elite_of(GameData.enemy(id), raid_def)
 		_type_of[def.id] = swarm.add_type(def)
 		textures.append(_creature_texture(id))
+
+
+## The prize this hulk holds, and the creatures only it needs.
+func _make_prize(textures: Array[Texture2D]) -> void:
+	var id: String = level.hulk_prize() if level != null else prize_override
+	var rules: PrizeRules = Session.level_content().prizes
+	if not rules.prizes.has(id):
+		return
+	var gates: Array[Vector2i] = []
+	if level != null:
+		gates = level.prize_gates
+	var cell: Vector2i = level.prize_cell if level != null else prize_cell_override
+	prize = RaidPrize.new(rules.prizes[id], rules.reach, cell, gates)
+	prize.block(grid)
+	for def: EnemyDef in prize.extra_creatures(raid_def, _type_of.keys()):
+		_type_of[def.id] = swarm.add_type(def)
+		textures.append(_creature_texture("heart" if def.id == RaidPrize.HEART_ID else def.base_id))
 
 
 ## The swarm type for a new `creature`: now and then its elite.
@@ -992,9 +1034,38 @@ func _carried_or_fresh(id: String) -> WeaponDef:
 	return GameData.weapon(id)
 
 
+## The Heart's fight, and the prize's cues.
+func _step_prize(delta: float) -> void:
+	if prize == null:
+		return
+	var was_shut: bool = prize.is_shut
+	prize.step(delta, run, swarm, grid, loot)
+	if was_shut and not prize.is_shut:
+		_hud.show_message("THE WAYS OUT OPEN", 2.0)
+	for k: int in prize.cues.size():
+		CueBus.play(prize.cues[k], prize.cue_at[k])
+	prize.clear_cues()
+
+
+func _prize_in_reach() -> bool:
+	if prize == null or _ended or player.state.is_dead():
+		return false
+	return prize.in_reach(player.position)
+
+
+## Takes the prize, or opens its next cell. False if nothing happened.
+func take_prize() -> bool:
+	if prize == null or not prize.take(run, swarm, _type_of, loot):
+		return false
+	_gloom.target = prize.def.dark
+	_hud.show_message(prize.def.warning, 2.5)
+	return true
+
+
 ## F (Draft 29: the one interact key): a machine in reach buys (held, in
 ## _tick_vending), else a shut bit door in reach opens, else a life pod in
-## reach is set off, else the nearest bulkhead in reach toggles.
+## reach is set off, else the prize is taken, else the nearest bulkhead in
+## reach toggles.
 func _interact() -> void:
 	if _vending_in_reach() >= 0:
 		return
@@ -1002,6 +1073,8 @@ func _interact() -> void:
 		open_bit_door(_bit_door_in_reach())
 	elif _pod_in_reach() != PodSet.NONE:
 		run.start_pod(_pod_in_reach())
+	elif _prize_in_reach():
+		take_prize()
 	elif not _ended and not player.state.is_dead():
 		_toggle_requested = true
 
@@ -1010,6 +1083,8 @@ func _interact() -> void:
 ## a bit door or a life pod takes F first.
 func _bulkhead_in_reach() -> int:
 	if _vending_in_reach() >= 0 or _bit_door_in_reach() >= 0 or _pod_in_reach() >= 0:
+		return -1
+	if _prize_in_reach():
 		return -1
 	return bulkheads.nearest(player.position, raid_def.bulkhead_reach)
 
@@ -1599,6 +1674,15 @@ func _point_to_pod() -> void:
 		return
 	var centre: Vector2 = player.camera.get_screen_center_position()
 	_hud.point_to_pod(run.pods.positions[i] - centre, run.pods.alarm_active())
+	_point_to_prize(centre)
+
+
+## And to the prize, until it is taken or a life pod is set off.
+func _point_to_prize(centre: Vector2) -> void:
+	if prize == null or prize.is_taken() or run.pods.alarm_active():
+		_hud.hide_prize_arrow()
+		return
+	_hud.point_to_prize(prize.at - centre, prize.def.name)
 
 
 func _step_gore(delta: float) -> void:
@@ -1625,6 +1709,7 @@ func _check_end() -> void:
 		player.visible = false
 	_hud.set_life_pod(null)
 	_hud.hide_pod_arrow()
+	_hud.hide_prize_arrow()
 	if run.outcome == "extracted" or _haul_at_end == null:
 		_haul_at_end = loot.haul.snapshot()
 	var worth: int = _haul_at_end.item_value(loot.catalog)
@@ -1672,6 +1757,8 @@ func _log_row() -> Dictionary:
 	)
 	row["ritual_level"] = run_kit.ritual_level if run_kit != null else 0
 	row["picks"] = " ".join(picks.held.labels())
+	row["prize"] = prize.def.id if prize != null else ""
+	row["prize_taken"] = prize.used if prize != null else 0
 	row["parts"] = _haul_at_end.count_of_kind("monster_part", loot.catalog)
 	if level != null:
 		row["level"] = level.hulk.name

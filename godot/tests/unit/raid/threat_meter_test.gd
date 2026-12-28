@@ -161,3 +161,15 @@ func test_threat_meter_stir_delays_the_fall_without_adding() -> void:
 		left.tick(0.2)
 	assert_float(stirred.value).is_equal(start)
 	assert_float(left.value).is_less(start)
+
+
+func test_threat_steady_never_falls_but_still_climbs() -> void:
+	var meter := ThreatMeter.new(RaidDef.new())
+	meter.add(50.0)
+	meter.steady = true
+	for k: int in 200:
+		meter.tick(0.2)
+	assert_float(meter.value).is_equal(50.0)
+	assert_bool(meter.is_falling()).is_false()
+	meter.add(10.0)
+	assert_float(meter.value).is_equal(60.0)

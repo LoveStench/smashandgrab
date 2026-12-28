@@ -89,3 +89,14 @@ func test_oxygen_enlarge_keeps_the_tank_full_and_the_low_share() -> void:
 
 func test_oxygen_fraction_of_an_empty_tank_is_zero() -> void:
 	assert_float(OxygenTank.new(0.0, 0.0, 4.0).fraction()).is_equal(0.0)
+
+
+## The reactor core's leak (Draft 68): air goes faster, choking does not.
+func test_oxygen_rate_drains_faster_but_does_not_hurt_more() -> void:
+	var tank := OxygenTank.new(10.0, 3.0, 4.0)
+	tank.rate = 2.0
+	tank.tick(1.0)
+	assert_float(tank.seconds_left).is_equal(8.0)
+	tank.seconds_left = 0.0
+	assert_float(tank.tick(0.5)).is_equal(0.0)
+	assert_float(tank.tick(0.5)).is_equal(4.0)

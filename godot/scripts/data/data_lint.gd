@@ -69,6 +69,11 @@ static func _lint_file(root: String, path: String, errors: PackedStringArray) ->
 	elif relative == "picks.json":
 		_add(errors, path, DataSchema.validate(data, PickRules.SCHEMA))
 		_add(errors, path, PickRules.cross_check(data))
+	elif relative == "prizes.json":
+		_add(errors, path, DataSchema.validate(data, PrizeRules.SCHEMA))
+		var tables: Array = _ids(root, "loot")
+		var enemies: Array = _ids(root, "enemies")
+		_add(errors, path, PrizeDef.check_all(data, tables, _ids(root, "biomes"), enemies))
 	elif relative == "kit.json":
 		_add(errors, path, DataSchema.validate(data, KitDef.SCHEMA))
 		_add(errors, path, KitDef.cross_check(data))

@@ -1035,5 +1035,35 @@
 		"volume_db": -3,
 		"max_voices": 1,
 		"min_interval": 1.0
+	},
+	"prize_core": {
+		"stream": "res://assets/audio/raid/prize_core.wav",
+		"volume_db": 0,
+		"max_voices": 1,
+		"min_interval": 0.5
+	},
+	"prize_cell": {
+		"stream": "res://assets/audio/raid/prize_cell.wav",
+		"volume_db": -1,
+		"max_voices": 2,
+		"min_interval": 0.1
+	},
+	"prize_heart": {
+		"stream": "res://assets/audio/raid/prize_heart.wav",
+		"volume_db": 0,
+		"max_voices": 1,
+		"min_interval": 0.5
+	},
+	"prize_heart_dead": {
+		"stream": "res://assets/audio/raid/prize_heart_dead.wav",
+		"volume_db": 1,
+		"max_voices": 1,
+		"min_interval": 0.5
+	},
+	"prize_gates_open": {
+		"stream": "res://assets/audio/raid/prize_gates_open.wav",
+		"volume_db": -3,
+		"max_voices": 1,
+		"min_interval": 0.5
 	}
 }

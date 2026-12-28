@@ -50,6 +50,8 @@ const COLUMNS: Array[String] = [
 	"ritual_level",
 	"parts",
 	"picks",
+	"prize",
+	"prize_taken",
 ]
 
 

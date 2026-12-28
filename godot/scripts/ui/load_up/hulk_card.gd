@@ -1,7 +1,8 @@
 class_name HulkCard
 extends Button
 ## One hulk in WHERE TO: its name, its biomes and size (or when it leaves), how
-## hard it is on a chip, and the one thing worth knowing about it.
+## hard it is on a chip, the prize it holds (Draft 68), and the one thing worth
+## knowing about its loot.
 
 const SIZE := Vector2(232, 82)
 
@@ -10,6 +11,7 @@ var _name: Label
 var _chip: Label
 var _where: Label
 var _why: Label
+var _prize: Label
 
 
 func _init() -> void:
@@ -35,14 +37,16 @@ static func _face(state: String) -> StyleBoxFlat:
 
 func _ready() -> void:
 	_name = ScreenParts.styled(self, "", &"TitleS")
-	_name.position = Vector2(12, 8)
+	_name.position = Vector2(12, 4)
 	_chip = ScreenParts.chip(self, "", UiStyle.BRAND)
-	_chip.position = Vector2(12, 54)
+	_chip.position = Vector2(12, 58)
 	_where = ScreenParts.label(self, "", UiStyle.MUTE)
-	_where.position = Vector2(12, 29)
+	_where.position = Vector2(12, 22)
 	_where.size.x = SIZE.x - 20
 	_where.clip_text = true
 	_where.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_prize = ScreenParts.label(self, "", UiStyle.BRAND)
+	_prize.position = Vector2(12, 39)
 	_why = ScreenParts.label(self, "", UiStyle.MUTE)
 	_why.clip_text = true
 	_why.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -56,7 +60,7 @@ func show_hulk(shown: HulkDef, where: String, why: String, colour: Color) -> voi
 	ScreenParts.paint_chip(_chip, hulk.difficulty.tint())
 	_chip.reset_size()
 	var left: float = 12.0 + _chip.get_combined_minimum_size().x + 8.0
-	_why.position = Vector2(left, 54)
+	_why.position = Vector2(left, 58)
 	_why.size = Vector2(SIZE.x - left - 6.0, 20)
 	_where.text = where
 	_why.text = _fitting(why)
@@ -70,9 +74,14 @@ func _fitting(why: String) -> String:
 	return why if wide <= _why.size.x else why.trim_suffix(" here")
 
 
+## The prize's name, or nothing on a hulk with none.
+func show_prize(prize: PrizeDef) -> void:
+	_prize.text = "Prize: %s" % prize.name if prize != null else ""
+
+
 func set_where(where: String) -> void:
 	_where.text = where
 
 
 func text_shown() -> String:
-	return "\n".join([_name.text, _chip.text, _where.text, _why.text])
+	return "\n".join([_name.text, _chip.text, _where.text, _prize.text, _why.text])

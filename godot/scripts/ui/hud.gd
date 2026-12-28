@@ -51,6 +51,7 @@ enum PodSaid {
 @onready var _oxygen_count: Label = $OxygenCount
 @onready var _rank: RankBadge = $Rank
 @onready var _pod_arrow: PodArrow = $PodArrow
+@onready var _prize_arrow: PodArrow = _make_prize_arrow()
 @onready var _wave_arrows: WaveArrows = $WaveArrows
 
 var _message_time: float = 0.0
@@ -294,6 +295,32 @@ func point_to_pod(offset: Vector2, urgent: bool) -> void:
 
 func hide_pod_arrow() -> void:
 	_pod_arrow.visible = false
+
+
+## The same to the hulk's prize (Draft 68), out of the pod arrow's way.
+func point_to_prize(offset: Vector2, title: String) -> void:
+	_prize_arrow.title = title.to_upper()
+	_prize_arrow.point(offset, false)
+	_prize_arrow.step_aside_for(_pod_arrow)
+
+
+func hide_prize_arrow() -> void:
+	_prize_arrow.visible = false
+
+
+func prize_arrow() -> PodArrow:
+	return _prize_arrow
+
+
+func _make_prize_arrow() -> PodArrow:
+	var arrow := PodArrow.new()
+	arrow.name = "PrizeArrow"
+	arrow.colour = UiStyle.BRAND
+	arrow.visible = false
+	arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(arrow)
+	move_child(arrow, _pod_arrow.get_index())
+	return arrow
 
 
 ## A wave is about to come from these places (world) for `seconds`.
