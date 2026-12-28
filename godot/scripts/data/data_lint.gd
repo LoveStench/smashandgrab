@@ -74,6 +74,9 @@ static func _lint_file(root: String, path: String, errors: PackedStringArray) ->
 		var tables: Array = _ids(root, "loot")
 		var enemies: Array = _ids(root, "enemies")
 		_add(errors, path, PrizeDef.check_all(data, tables, _ids(root, "biomes"), enemies))
+	elif relative == "infestations.json":
+		_add(errors, path, DataSchema.validate(data, InfestationRules.SCHEMA))
+		_add(errors, path, InfestationRules.check_all(data, _ids(root, "enemies")))
 	elif relative == "kit.json":
 		_add(errors, path, DataSchema.validate(data, KitDef.SCHEMA))
 		_add(errors, path, KitDef.cross_check(data))

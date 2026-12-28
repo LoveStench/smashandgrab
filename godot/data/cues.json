@@ -1065,5 +1065,11 @@
 		"volume_db": -3,
 		"max_voices": 1,
 		"min_interval": 0.5
+	},
+	"infested": {
+		"stream": "res://assets/audio/raid/infested.wav",
+		"volume_db": -3,
+		"max_voices": 1,
+		"min_interval": 1.0
 	}
 }

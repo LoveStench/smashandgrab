@@ -20,6 +20,7 @@ var screen: MothershipScreen
 var side: Column = Column.STASH
 var _pointed: PodSlot
 var _news: String = ""
+var _news_lines := PackedStringArray()
 var _news_left: float = 0.0
 var _buffs: Dictionary[String, BuffDef] = { }
 var _short_part: String = ""
@@ -226,7 +227,15 @@ func point_at(thing: PodSlot) -> void:
 
 func say(text: String) -> void:
 	_news = text
+	_news_lines.clear()
 	_news_left = MESSAGE_SECONDS
+	_refresh_strip()
+
+
+## News of two lines under a title.
+func say_lines(title: String, lines: PackedStringArray) -> void:
+	say(title)
+	_news_lines = lines
 	_refresh_strip()
 
 
@@ -236,7 +245,9 @@ func quiet() -> void:
 
 func _refresh_strip() -> void:
 	var picked: Array[PodSlot] = stash.picked()
-	if _pointed == null and _news_left > 0.0:
+	if _pointed == null and _news_left > 0.0 and not _news_lines.is_empty():
+		strip.show_plain(_news, _news_lines, UiStyle.BRAND)
+	elif _pointed == null and _news_left > 0.0:
 		# Short news shouts; a long line of it is only words.
 		var loud: bool = _news.length() <= LOUD
 		var words := PackedStringArray() if loud else PackedStringArray([_news])

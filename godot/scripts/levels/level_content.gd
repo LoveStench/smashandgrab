@@ -13,6 +13,7 @@ var chunks: Array[ChunkDef] = []
 var difficulties: Array[DifficultyDef] = []
 ## The prizes a hulk can hold (Draft 68).
 var prizes := PrizeRules.new()
+var infestations := InfestationRules.new()
 ## Quests done in the current save (Draft 32): their rooms are no longer
 ## placed. Set from the profile by the Session.
 var done_quests: Dictionary[String, bool] = { }
@@ -36,6 +37,9 @@ static func load_from(root: String, errors: PackedStringArray) -> LevelContent:
 	for data: Dictionary in _read_folder(root.path_join("difficulties"), errors):
 		content.difficulties.append(DifficultyDef.from_dict(data))
 	content.prizes = PrizeRules.from_dict(_read_extra(root.path_join("prizes.json"), errors))
+	content.infestations = InfestationRules.from_dict(
+		_read_extra(root.path_join("infestations.json"), errors)
+	)
 	content.difficulties.sort_custom(
 		func(a: DifficultyDef, b: DifficultyDef) -> bool:
 			return a.danger < b.danger,

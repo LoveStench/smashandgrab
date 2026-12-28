@@ -12,6 +12,7 @@ var _chip: Label
 var _where: Label
 var _why: Label
 var _prize: Label
+var _pest: Label
 
 
 func _init() -> void:
@@ -47,6 +48,7 @@ func _ready() -> void:
 	_where.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_prize = ScreenParts.label(self, "", UiStyle.BRAND)
 	_prize.position = Vector2(12, 39)
+	_pest = ScreenParts.chip(self, "", UiStyle.DANGER)
 	_why = ScreenParts.label(self, "", UiStyle.MUTE)
 	_why.clip_text = true
 	_why.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -79,9 +81,31 @@ func show_prize(prize: PrizeDef) -> void:
 	_prize.text = "Prize: %s" % prize.name if prize != null else ""
 
 
+## The creature the hulk is full of, or nothing. Call it after show_prize,
+## whose words get shorter if the two would touch.
+func show_infestation(kind: InfestationDef) -> void:
+	_pest.visible = kind != null
+	if kind == null:
+		return
+	_pest.text = kind.name
+	ScreenParts.paint_chip(_pest, UiStyle.DANGER)
+	_pest.reset_size()
+	_pest.position = Vector2(SIZE.x - 6.0 - _pest.get_combined_minimum_size().x, 40)
+	if not words_apart():
+		_prize.text = _prize.text.trim_prefix("Prize: ")
+
+
+## The prize's name ends before the infestation's chip begins (tests).
+func words_apart() -> bool:
+	return _prize.position.x + _prize.get_combined_minimum_size().x <= _pest.position.x
+
+
 func set_where(where: String) -> void:
 	_where.text = where
 
 
 func text_shown() -> String:
-	return "\n".join([_name.text, _chip.text, _where.text, _prize.text, _why.text])
+	var lines: Array = [_name.text, _chip.text, _where.text, _prize.text, _why.text]
+	if _pest.visible:
+		lines.append(_pest.text)
+	return "\n".join(lines)

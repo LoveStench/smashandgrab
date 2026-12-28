@@ -67,9 +67,27 @@ func _pick(index: int) -> void:
 	var hulk: HulkDef = desk.screen.hulks()[index]
 	desk.screen.pick_hulk(hulk)
 	desk.refresh()
+	var news: PackedStringArray = _about(hulk)
+	if not news.is_empty():
+		desk.say_lines(hulk.name, news)
+
+
+## What its prize does, and what it is infested with.
+func _about(hulk: HulkDef) -> PackedStringArray:
+	var parts := PackedStringArray()
 	var prize: PrizeDef = _prize_of(hulk)
 	if prize != null:
-		desk.say("%s: %s" % [prize.name, prize.tip])
+		parts.append("%s: %s" % [prize.name, prize.tip])
+	var kind: InfestationDef = _infestation_of(hulk)
+	if kind != null:
+		parts.append(
+			"Full of %s: %s Loot x%s." % [kind.name.to_lower(), kind.tip, String.num(kind.pay)]
+		)
+	return parts
+
+
+func _infestation_of(hulk: HulkDef) -> InfestationDef:
+	return desk.screen.content.infestations.kinds.get(hulk.infestation)
 
 
 func _prize_of(hulk: HulkDef) -> PrizeDef:
@@ -80,6 +98,7 @@ func _refresh_card(card: HulkCard, hulk: HulkDef) -> void:
 	var screen: MothershipScreen = desk.screen
 	card.set_pressed_no_signal(hulk == screen.hulk())
 	card.show_prize(_prize_of(hulk))
+	card.show_infestation(_infestation_of(hulk))
 	var quest: QuestDef = _quest_here(hulk)
 	if quest != null:
 		var item: String = screen.catalog.item(quest.item).name

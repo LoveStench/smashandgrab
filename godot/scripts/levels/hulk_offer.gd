@@ -52,6 +52,7 @@ static func roll(
 	for hulk: HulkDef in hulks:
 		hulk.difficulty = RitualRules.deepened(rites, hulk.difficulty, profile.ritual_level)
 		hulk.prize = content.prizes.id_for(hulk)
+		content.infestations.settle(hulk)
 	return hulks
 
 

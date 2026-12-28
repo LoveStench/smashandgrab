@@ -228,6 +228,7 @@ var _tick_usecs := PackedInt32Array()
 var _toggle_requested: bool = false
 var _last_hurt: String = "swarm"
 var _ended: bool = false
+var _greeted: bool = false
 var _dev_weapons: Array[WeaponDef] = []
 ## Buff bonuses already applied where the raid adds them to a running value.
 var _buff_magnet: float = 0.0
@@ -440,6 +441,8 @@ func _physics_process(delta: float) -> void:
 	if intro != null and intro.holding():
 		intro.advance(delta)
 		return
+	if not _greeted:
+		_greet()
 	var start: int = Time.get_ticks_usec()
 	profiler.begin()
 	player.mouse_blocked = tuning.wants_mouse()
@@ -1032,6 +1035,17 @@ func _carried_or_fresh(id: String) -> WeaponDef:
 		if weapon != null and weapon.id == id and weapon.source_key.is_empty():
 			return weapon
 	return GameData.weapon(id)
+
+
+## Once you are in: what the hulk is infested with (Draft 68).
+func _greet() -> void:
+	_greeted = true
+	var id: String = level.hulk.infestation if level != null else ""
+	var kind: InfestationDef = Session.level_content().infestations.kinds.get(id)
+	if kind == null:
+		return
+	_hud.show_message("INFESTED: %s" % kind.name.to_upper(), 3.0)
+	CueBus.play(&"infested", player.position)
 
 
 ## The Heart's fight, and the prize's cues.
@@ -1762,6 +1776,7 @@ func _log_row() -> Dictionary:
 	row["parts"] = _haul_at_end.count_of_kind("monster_part", loot.catalog)
 	if level != null:
 		row["level"] = level.hulk.name
+		row["infestation"] = level.hulk.infestation
 		row["level_seed"] = level.hulk.level_seed
 	return row
 

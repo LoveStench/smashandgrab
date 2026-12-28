@@ -152,3 +152,20 @@ func test_readout_called_hulk_still_shows_its_loot() -> void:
 	var lines: PackedStringArray = HulkReadout.lines(hulk, Session.level_content(), 0)
 	readout.show_hulk(hulk, lines, false)
 	assert_array(Array(readout.row_texts())).contains([HulkReadout.best_loot(hulk)])
+
+
+## Draft 68: what a hulk holds and what it is full of, before you fire.
+func test_readout_names_the_prize_and_the_infestation() -> void:
+	var hulk: HulkDef = _hulk(["flesh"])
+	hulk.prize = PrizeDef.HEART
+	hulk.infestation = "drifters"
+	var lines: PackedStringArray = HulkReadout.lines(hulk, _content, 0)
+	assert_str(lines[2]).is_equal("Difficulty: Easy, full of drifters")
+	assert_str(lines[3]).is_equal("Prize: The Heart")
+
+
+func test_readout_longest_hulk_fits_the_rows() -> void:
+	var hulk: HulkDef = _hulk(["industrial", "flesh"])
+	hulk.prize = PrizeDef.VAULT
+	hulk.called_by = HulkSummon.MINOR
+	assert_int(HulkReadout.lines(hulk, _content, 0).size()).is_less_equal(CannonReadout.ROWS)

@@ -2,6 +2,11 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
+## Infested hulks (2026-12-28; Draft 68; on `claude/busy-pascal-tcl8qt`, not yet playtested)
+- `InfestationRules.settle` gives a small hulk its infestation from its seed and swaps its difficulty for a changed copy (`InfestationDef.applied`), so the stream, waves, horde and readouts follow without knowing of it. `SpotFiller` places the sleepers. Data and lint: `data/infestations.json`.
+- LOAD UP's strip can say two lines under a title (`LoadUp.say_lines`). The cannon readout names the prize and the infestation.
+- The run log has an `infestation` column. Cue: `infested` (placeholder).
+
 ## One prize on each hulk (2026-12-28; Draft 68; on `claude/busy-pascal-tcl8qt`, not yet playtested)
 - `HulkDef.prize` comes from the hulk's seed (`PrizeRules.id_for`), so saves do not change. `PrizeSpot` places it after everything else in the level, from its own random stream; `LevelCheck` fails a level with no place for it. `RaidPrize` holds the rules, `PrizeView` and `PrizeGloom` draw it, `PodArrow` now has a second one for it. Data and lint: `data/prizes.json`, `PrizeDef`.
 - `RoomGrid.set_vent` can take a vent away again (the Heart's gates are vents for as long as it lives); `OxygenTank.rate`, `ThreatMeter.steady`, `EnemyDef.copy_as`.

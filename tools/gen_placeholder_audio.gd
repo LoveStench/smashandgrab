@@ -587,6 +587,8 @@ func _recipes() -> Dictionary:
 			return _mix(_squelch(1.0, 0.3, 0.6, 18.0), _sweep(0.9, 150, 30, 0.4)),
 		"prize_gates_open": func() -> PackedFloat32Array:
 			return _mix(_squelch(0.5, 0.2, 0.6, 20.0), _whoosh(0.5, 0.2, 0.6)),
+		"infested": func() -> PackedFloat32Array:
+			return _mix(_patter(1.2, 40, 0.8), _squelch(1.2, 0.6, 0.35, 11.0)),
 		"wave_breath": func() -> PackedFloat32Array:
 			return _whoosh(1.1, 0.25, 0.12),
 		"low_health_heartbeat": func() -> PackedFloat32Array:
