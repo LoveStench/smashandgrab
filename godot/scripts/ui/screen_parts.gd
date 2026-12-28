@@ -67,30 +67,6 @@ static func button(parent: Node, text: String, pressed: Callable, kind: StringNa
 	return made
 
 
-## A plate with a coloured strip down its left edge, holding a VBoxContainer;
-## returns the container.
-static func card(parent: Node, edge: Color, fill: Color = UiStyle.PLATE) -> VBoxContainer:
-	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", strip_box(edge, fill))
-	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	parent.add_child(panel)
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", UiStyle.GAP_S)
-	panel.add_child(box)
-	return box
-
-
-static func strip_box(edge: Color, fill: Color = UiStyle.PLATE) -> StyleBoxFlat:
-	var back := StyleBoxFlat.new()
-	back.bg_color = fill
-	back.border_color = edge
-	back.border_width_left = 4
-	back.anti_aliasing = false
-	back.set_content_margin_all(UiStyle.GAP_M)
-	back.content_margin_left = 14.0
-	return back
-
-
 ## A keyboard-driven button: the one the keys are on is the bright one, with a
 ## ">" in front so it never rests on colour alone. `danger` gets the stripes.
 static func paint_choice(made: Button, text: String, lit: bool, danger: bool) -> void:

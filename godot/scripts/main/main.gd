@@ -222,14 +222,12 @@ func _show_mothership() -> void:
 ## F9 changed the profile: the mothership is shown again in the same place, with
 ## new hulks (quest rooms may have changed) and the panel still open.
 func _on_debug_profile(changed: Profile, note: String) -> void:
-	var place: int = _mothership.place
-	var room: String = _mothership.crew().npc_id
+	var room: String = _mothership.room
 	report = null
 	Session.use_profile(changed)
 	_save()
 	_show_mothership()
-	_mothership.crew().show_npc(room, false)
-	_mothership.show_place(place, false)
+	_mothership.show_room(room)
 	_debug_panel.open(note)
 
 
@@ -357,7 +355,9 @@ func _on_raid_finished(result: RaidResult) -> void:
 			run_kit.tracker.finish(Session.profile, false)
 		var row: Dictionary = _row(result.log_row, 0)
 		_report(result)
-		report.lost = RunReport.names_of(run_kit, catalog)
+		var taken: PackedStringArray = RunReport.ids_of(run_kit)
+		if not taken.is_empty():
+			report.item_ids = taken
 		run_kit = null
 		_save()
 		_log(row)
@@ -382,8 +382,7 @@ func _show_pod_screen(result: RaidResult) -> void:
 		hash("%d|%d" % [Session.profile.offer_seed, Session.profile.runs]),
 	)
 	_pod_screen.sort.freed = QuestRules.freed_items(Session.profile, Session.level_content().quests)
-	_pod_screen.needs = PartNeeds.of(Session.profile, catalog, Session.progression())
-	_pod_screen.tracked = Tracking.of(Session.profile, catalog, Session.progression())
+	_pod_screen.tracked = TrackList.of(Session.profile, catalog, Session.progression())
 	_pod_screen.cue_at = _screen_centre()
 	_pod_screen.homecoming_line = Homecoming.gun_line(run_kit, Session.profile, catalog)
 	_pod_screen.refund_line = Homecoming.refund_line(run_kit, result.kit_left, mothership_def)
@@ -413,6 +412,9 @@ func _on_pod_launched(kept_slots: int, recycled_bits: int, result: RaidResult) -
 	report.refund = refund
 	report.recycled = recycled_bits
 	report.things = kept_slots
+	report.item_ids.clear()
+	for kept: PodSlot in _pod_screen.sort.in_place(PodSort.POD):
+		report.item_ids.append(kept.item_id)
 	run_kit = null
 	_save()
 	row["kept_slots"] = kept_slots

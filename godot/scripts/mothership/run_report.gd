@@ -1,7 +1,8 @@
 class_name RunReport
 extends RefCounted
-## What the MOTHERSHIP's receipt says about the run that just ended (Draft 67): the facts and
-## the receipt's lines. Main fills it as the result is written. Pure.
+## What the deck's receipt says about the run that just ended (Draft 70): how it
+## ended, the bits, and what came home or was lost. Main fills it as the result is
+## written. Pure.
 
 const HEADS := {
 	"swarm": "TORN APART",
@@ -13,9 +14,6 @@ const HEADS := {
 	"rocket": "OWN ROCKET",
 	"abandoned": "WALKED OUT",
 }
-const THANKS := "Thank you for looting with us."
-const SORRY := "No refunds. No survivors. Keep this receipt."
-const MOST_LOST := 6
 
 var extracted: bool = false
 var cause: String = ""
@@ -30,8 +28,9 @@ var refund: int = 0
 var recycled: int = 0
 ## Things that came home in the pod, or were lost with you.
 var things: int = 0
-## Names of your own guns and gear a death took.
-var lost := PackedStringArray()
+## The ids of what came home, or of what a death took: your own kit, else what you
+## carried.
+var item_ids := PackedStringArray()
 ## [quest name, "+88"] for each quest the run moved.
 var quests: Array[PackedStringArray] = []
 
@@ -50,48 +49,39 @@ static func of(result: RaidResult, raid_def: RaidDef) -> RunReport:
 	var haul: RaidHaul = result.haul if made.extracted else result.lost
 	made.bits = haul.bits
 	made.things = haul.item_count()
+	made.item_ids = PackedStringArray(haul.items.keys())
 	return made
 
 
-## Your own guns, mods and gear in `kit`, by name (none with the freebie).
-static func names_of(kit: RunKit, catalog: ItemCatalog) -> PackedStringArray:
-	var names := PackedStringArray()
+## What it was, best first, each thing once, for the row of pictures.
+func best_items(catalog: ItemCatalog) -> Array[ItemDef]:
+	var found: Array[ItemDef] = []
+	for id: String in item_ids:
+		var item: ItemDef = catalog.item(id)
+		if item != null and not item.is_run_power() and not found.has(item):
+			found.append(item)
+	found.sort_custom(
+		func(a: ItemDef, b: ItemDef) -> bool:
+			return a.recycle_bits > b.recycle_bits if a.tier == b.tier else a.tier > b.tier,
+	)
+	return found
+
+
+## Ids of your own guns, mods and gear in `kit` (none with the freebie).
+static func ids_of(kit: RunKit) -> PackedStringArray:
+	var ids := PackedStringArray()
 	if kit == null or kit.freebie:
-		return names
-	for gun: PodSlot in kit.guns:
-		if gun != null:
-			names.append(catalog.item(gun.item_id).name + (" x2" if gun.off_hand != null else ""))
-			names.append_array(ModText.names(gun, catalog))
-	for piece: PodSlot in kit.gear:
-		if piece != null:
-			names.append(catalog.item(piece.item_id).name)
-	return names
+		return ids
+	for thing: PodSlot in kit.guns + kit.gear:
+		if thing != null:
+			ids.append(thing.item_id)
+			ids.append_array(thing.fitted())
+	return ids
 
 
 ## The big words on the receipt.
 func head() -> String:
 	return "RANK %s" % rank if extracted else str(HEADS.get(cause, "WRITTEN OFF"))
-
-
-## Each row is [what, how much].
-func rows() -> Array[PackedStringArray]:
-	var made: Array[PackedStringArray] = []
-	if extracted:
-		made.append(_row("Bits carried", bits))
-		if recycled > 0:
-			made.append(_row("Recycled", recycled))
-		if refund > 0:
-			made.append(_row("Supplies refunded", refund))
-		made.append(_row("Things kept", things))
-		made.append(_row("Kills", kills))
-		made.append_array(quests)
-		return made
-	made.append(PackedStringArray(["Time", HulkReadout.clock(seconds)]))
-	made.append(_row("Kills", kills))
-	made.append(PackedStringArray(["Best rank", best_rank]))
-	made.append(_row("Bits lost", bits))
-	made.append(_row("Things lost", things))
-	return made
 
 
 func total() -> int:
@@ -101,18 +91,3 @@ func total() -> int:
 func total_text() -> String:
 	var sum: int = total()
 	return ("+" if sum > 0 else "") + MothershipScreen.group(sum)
-
-
-func foot() -> String:
-	if extracted:
-		return THANKS
-	if lost.is_empty():
-		return "The kit was free. " + SORRY
-	var shown: String = ", ".join(lost.slice(0, MOST_LOST))
-	if lost.size() > MOST_LOST:
-		shown += " and %d more" % (lost.size() - MOST_LOST)
-	return "Lost: %s. %s" % [shown, SORRY]
-
-
-static func _row(what: String, value: int) -> PackedStringArray:
-	return PackedStringArray([what, MothershipScreen.group(value)])

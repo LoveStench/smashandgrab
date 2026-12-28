@@ -1,21 +1,21 @@
 class_name StashSide
 extends Control
-## The stash on the LAUNCH BAY (Draft 67): all 60 slots in view, best first. Click picks
-## one, Ctrl or Shift adds more, a drag over empty cells picks a block, and a
-## double-click puts a thing on. Drag a thing on to its box, or off a box to
-## here. This is the only place that sells. Parts of what you track have a
-## yellow corner. Rules: PodSort, PartNeeds, ShopRules.
+## The stash on the LAUNCH BAY (Drafts 67 and 70): how full it is, and all of it in
+## view, best first. Click picks one, Ctrl or Shift adds more, a drag over empty
+## cells picks a block, and a double-click puts a thing on. Drag a thing on to its
+## box, or off a box to here. With something picked, the bar makes way for PUT ON
+## and SELL. Parts you are still short of have a yellow corner.
+## Rules: PodSort, ShopRules.
 
-## The right edge of the stash, which the button keeps to as its sum grows.
-const RIGHT := 948.0
+const BAR := Rect2(288, 70, 330, 12)
+const BAR_TEXT := Rect2(622, 62, 74, 28)
 
 var desk: LoadUp
 var sort: PodSort
 
-@onready var _head: Label = $Head
-@onready var _grid: PodGridView = $Plate/Grid
-@onready var _empty: Label = $Empty
-@onready var _spares: Button = $Spares
+@onready var _grid: PodGridView = $Grid
+@onready var _put_on: Button = $PutOn
+@onready var _sell: Button = $Sell
 
 
 func setup(owner_desk: LoadUp) -> void:
@@ -28,7 +28,8 @@ func setup(owner_desk: LoadUp) -> void:
 	_grid.cell_hovered.connect(_on_hovered)
 	_grid.mouse_exited.connect(desk.point_at.bind(null))
 	_grid.set_drag_forwarding(_lift, _can_take, _take)
-	_spares.pressed.connect(desk.ask_spares)
+	_put_on.pressed.connect(desk.put_on_picked)
+	_sell.pressed.connect(desk.sell_picked)
 	rebuild()
 
 
@@ -36,12 +37,18 @@ func grid() -> PodGridView:
 	return _grid
 
 
-func spares_button() -> Button:
-	return _spares
+func put_on_button() -> Button:
+	return _put_on
 
 
+func sell_button() -> Button:
+	return _sell
+
+
+## "27/60".
 func head_text() -> String:
-	return _head.text
+	var stash: Stash = desk.screen.profile.stash
+	return "%d/%d" % [stash.used(), stash.capacity]
 
 
 ## A fresh sorter over the stash (after the stash changed). What was picked and
@@ -68,18 +75,31 @@ func refresh() -> void:
 	var shown: Array[PodSlot] = sort.in_place(PodSort.POD)
 	var none: Array[int] = []
 	var bright: Dictionary[int, bool] = { }
-	var tracked: Tracking = desk.screen.deeds.tracked()
-	_grid.tracked = tracked.parts if tracked != null else { }
+	_grid.tracked = desk.screen.deeds.tracked().short_of(stash)
 	_grid.show_slots(shown, maxi(stash.capacity, shown.size()), none, sort.selected, bright)
-	_head.text = "STASH %d/%d" % [shown.size(), stash.capacity]
+	_refresh_buttons()
+	queue_redraw()
+
+
+func _refresh_buttons() -> void:
+	var chosen: Array[PodSlot] = picked()
+	var worth: int = 0
+	for thing: PodSlot in chosen:
+		worth += sort.value_of(thing)
+	var story: bool = chosen.size() == 1 and sort.is_quest(chosen[0])
+	_put_on.visible = chosen.size() == 1 and desk.place_for(chosen[0].item_id) != null
+	_sell.visible = not chosen.is_empty() and not story
+	_sell.text = "SELL +%s" % MothershipScreen.group(worth) if worth > 0 else "THROW OUT"
+
+
+func _draw() -> void:
+	if desk == null or _sell.visible or _put_on.visible:
+		return
+	var stash: Stash = desk.screen.profile.stash
 	var over: bool = not desk.screen.stash_warning().is_empty()
-	_head.add_theme_color_override("font_color", UiStyle.WARN_TEXT if over else UiStyle.PAPER)
-	_empty.visible = shown.is_empty()
-	var worth: int = desk.screen.deeds.spares_worth()
-	_spares.visible = worth > 0
-	_spares.text = "SELL SPARES +%s" % MothershipScreen.group(worth)
-	_spares.size.x = _spares.get_minimum_size().x
-	_spares.position.x = RIGHT - _spares.size.x
+	var fill: Color = UiStyle.DANGER if over else UiStyle.PAPER
+	Ink.bar(self, BAR, float(stash.used()) / stash.capacity, fill)
+	Ink.say(self, head_text(), BAR_TEXT, &"LargeText", UiStyle.PAPER, Ink.RIGHT)
 
 
 func picked() -> Array[PodSlot]:
@@ -94,7 +114,7 @@ func _on_clicked(uid: int, more: bool) -> void:
 	var was: bool = sort.selected.has(uid)
 	var alone: bool = picked().size() == 1
 	if more and sort.is_quest(sort.slot(uid)):
-		desk.say("Story items are not for sale while their quest is open.")
+		desk.say("That one is for a quest")
 		desk.screen.play(&"shop_refuse")
 		return
 	if not more:
@@ -102,7 +122,6 @@ func _on_clicked(uid: int, more: bool) -> void:
 	if more or not was or not alone:
 		sort.toggle(uid)
 	desk.screen.play(&"pod_move")
-	desk.quiet()
 	desk.refresh()
 
 
@@ -110,7 +129,6 @@ func _on_dragged(uids: Array[int]) -> void:
 	for uid: int in uids:
 		if not sort.is_quest(sort.slot(uid)):
 			sort.selected[uid] = true
-	desk.quiet()
 	desk.refresh()
 
 
@@ -124,16 +142,7 @@ func _lift(at: Vector2) -> Variant:
 	if uid < 0:
 		return null
 	var thing: PodSlot = sort.slot(uid)
-	var ghost := TextureRect.new()
-	ghost.texture = GunLooks.picture(desk.screen.catalog.item(thing.item_id))
-	ghost.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	ghost.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	ghost.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	ghost.size = Vector2.ONE * LoadoutCell.PREVIEW
-	ghost.position = -ghost.size * 0.5
-	var holder := Control.new()
-	holder.add_child(ghost)
-	_grid.set_drag_preview(holder)
+	_grid.set_drag_preview(LoadoutCell.ghost(desk.screen.catalog.item(thing.item_id)))
 	return { "thing": thing }
 
 

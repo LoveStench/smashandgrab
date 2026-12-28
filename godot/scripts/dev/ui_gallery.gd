@@ -18,7 +18,7 @@ func _ready() -> void:
 func _signs() -> void:
 	var pod: CompanySign = _sign("POD", Vector2(12, 12))
 	UiMotion.slap(pod, pod.position)
-	var names: Array[String] = ["HARDWARE", "HOME & GARDEN", "MEAT COUNTER", "TROLLEY RETURN"]
+	var names: Array[String] = ["SHIP", "GUNS", "BODY", "STORY"]
 	var notes: Array[String] = ["Lee. knock first.", "guns", "the Doctor is IN", "mind the trolley"]
 	for k: int in names.size():
 		var at := Vector2(180 + (k % 2) * 384, 12 + int(k / 2.0) * 84)
@@ -43,7 +43,7 @@ func _buttons() -> void:
 	_button("DELETE", &"DangerButton", Rect2(488, 196, 120, 36))
 	for k: int in 3:
 		var tab: Button = _button(
-			["LOAD UP", "CREW", "BENCH"][k],
+			["SHIP", "GUNS", "BODY"][k],
 			&"TabButton",
 			Rect2(620 + k * 100, 196, 96, 32),
 		)
@@ -52,10 +52,11 @@ func _buttons() -> void:
 
 
 func _paper() -> void:
-	var ticket := ItemTicket.new()
-	_put(ticket, Rect2(12, 280, 400, 92))
+	var ticket := ItemCard.new()
+	ticket.lies_flat = true
+	_put(ticket, Rect2(12, 276, 420, 104))
 	var catalog: ItemCatalog = GameData.catalog()
-	ticket.show_item(PodSlot.make(1, "gyro_core", 3), catalog, 90)
+	ticket.show_item(PodSlot.make(1, "rail_lance", 1), catalog)
 	var receipt := Receipt.new()
 	_put(receipt, Rect2(716, 384, 232, 150))
 	var rows: Array[PackedStringArray] = [

@@ -12,7 +12,6 @@ signal launched(kept_slots: int, recycled_bits: int)
 
 const MESSAGE_SECONDS := 2.2
 const BITS_COUNT_SECONDS := 0.6
-const HELP := "Point at an item to see what it is and what it is worth."
 
 var sort: PodSort
 var stash: Stash
@@ -27,10 +26,9 @@ var _shown_bits: float = 0.0
 ## The gun and refund lines (set by Main before the screen opens).
 var homecoming_line: String = ""
 var refund_line: String = ""
-## What parts are for (set by Main); null shows nothing about it.
-var needs: PartNeeds
-## What the player tracks (set by Main): its parts have a yellow corner.
-var tracked: Tracking
+## What the player tracks (set by Main): parts the stash is still short of have a
+## yellow corner.
+var tracked: TrackList
 
 @onready var _count: Label = $Count
 @onready var _over: Label = $Over
@@ -45,7 +43,7 @@ var tracked: Tracking
 @onready var _worth: Label = $RecPanel/Worth
 @onready var _receipt: Receipt = $Receipt
 @onready var _recycle: ActionButton = $RecPanel/Recycle
-@onready var _ticket: ItemTicket = $Ticket
+@onready var _ticket: ItemCard = $Ticket
 @onready var _message: Label = $Message
 @onready var _launch: ActionButton = $Launch
 @onready var _confirm: ConfirmBox = $Confirm
@@ -71,17 +69,16 @@ func _ready() -> void:
 	_pod_grid.catalog = sort.catalog
 	_rec_grid.catalog = sort.catalog
 	if tracked != null:
-		_pod_grid.tracked = tracked.parts
-		_rec_grid.tracked = tracked.parts
+		_pod_grid.tracked = tracked.short_of(stash)
+		_rec_grid.tracked = _pod_grid.tracked
 	_pod_grid.slot_clicked.connect(_on_slot_clicked)
 	_rec_grid.slot_clicked.connect(_on_slot_clicked)
 	_pod_grid.slots_dragged.connect(_on_dragged)
 	_rec_grid.slots_dragged.connect(_on_dragged)
-	_pod_grid.cell_hovered.connect(_on_hovered.bind(PodSort.POD))
-	_rec_grid.cell_hovered.connect(_on_hovered.bind(PodSort.RECYCLER))
+	_pod_grid.cell_hovered.connect(_on_hovered.bind(_pod_grid))
+	_rec_grid.cell_hovered.connect(_on_hovered.bind(_rec_grid))
 	_connect_buttons()
 	_confirm.visible = false
-	_ticket.show_words(HELP)
 	refresh()
 
 
@@ -332,55 +329,10 @@ func _moved(tried: int, refused: int) -> void:
 	refresh()
 
 
-func _on_hovered(index: int, place: PodSlot.Place) -> void:
-	var grid: PodGridView = _pod_grid if place == PodSort.POD else _rec_grid
+func _on_hovered(index: int, grid: PodGridView) -> void:
 	var uid: int = grid.uid_at(index)
-	if uid < 0:
-		var empty_slot: bool = index >= 0 and place == PodSort.POD
-		_ticket.show_words(_state_text(sort.state_at(index)) if empty_slot else HELP)
-		return
-	var found: PodSlot = sort.slot(uid)
-	var note: String = ""
-	if place == PodSort.POD and sort.state_at(index) != PodRules.SlotState.OK:
-		note = _state_text(sort.state_at(index))
-	var worth: int = sort.value_of(found)
-	if sort.is_quest(found):
-		worth = -1
-		note = "Hand it in at the mothership. It always goes home."
-	else:
-		note = _notes(found, note)
-	_ticket.show_item(found, sort.catalog, worth, note)
-
-
-## What a thing is worth at home: where it goes, what needs it, what it sells for.
-func _notes(found: PodSlot, state: String) -> String:
-	var lines := PackedStringArray([state])
-	if sort.joins(found):
-		lines.append("Joins a stack at home.")
-	if needs != null:
-		lines.append(needs.quest_line(found.item_id))
-		lines.append(needs.line(found.item_id, 1))
-	var held: int = stash.count_of(found.item_id)
-	if held > 0:
-		lines.append("%d at home." % held)
-	lines.append(
-		"Sells for %d at home." % (sort.catalog.item(found.item_id).recycle_bits * found.count)
-	)
-	return " ".join(
-		Array(lines).filter(
-			func(line: String) -> bool:
-				return not line.is_empty(),
-		)
-	)
-
-
-func _state_text(state: PodRules.SlotState) -> String:
-	match state:
-		PodRules.SlotState.STASH_FULL:
-			return "Stash full: the stash has room for %d more." % sort.stash_free
-		PodRules.SlotState.POD_FULL:
-			return "Pod full: the pod holds %d." % sort.def.pod_capacity
-	return "Empty slot"
+	var found: PodSlot = sort.slot(uid) if uid >= 0 else null
+	_ticket.show_item(found, sort.catalog, null, sort.value_of(found) if found != null else 0)
 
 
 func _launch_now() -> void:

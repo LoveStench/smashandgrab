@@ -119,6 +119,7 @@ func _buttons() -> void:
 	)
 	_tabs()
 	_stone()
+	_face()
 
 
 ## The bright button with room under its words for a second line.
@@ -171,8 +172,20 @@ func _stone() -> void:
 		_theme.set_stylebox(&"disabled", kind, _cut(UiStyle.VAULT, UiStyle.STONE))
 		_theme.set_color(&"font_pressed_color", kind, UiStyle.PAPER)
 		_theme.set_color(&"font_hover_pressed_color", kind, UiStyle.PAPER)
+	# The one that does the ritual is the brightest thing in there.
+	var deed: StyleBoxFlat = _cut(UiStyle.BLOOD, UiStyle.WAX)
+	_faces(&"StoneButton", deed, _cut(UiStyle.BLOOD.lightened(0.12), UiStyle.PAPER), deed)
+	_theme.set_stylebox(&"disabled", &"StoneButton", _cut(UiStyle.VAULT, UiStyle.STONE))
+	_theme.set_color(&"font_color", &"StoneButton", UiStyle.PAPER)
 	_theme.set_font(&"font", &"StoneButton", _fonts["jersey_15"])
 	_theme.set_font_size(&"font_size", &"StoneButton", UiStyle.LARGE)
+
+
+## A button drawn by its owner (FaceButton): no box, no margins.
+func _face() -> void:
+	_variation(&"FaceButton", UiStyle.TITLE_S, UiStyle.PAPER)
+	for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+		_theme.set_stylebox(StringName(state), &"FaceButton", StyleBoxEmpty.new())
 
 
 func _cut(fill: Color, edge: Color) -> StyleBoxFlat:

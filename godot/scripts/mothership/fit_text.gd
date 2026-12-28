@@ -40,7 +40,7 @@ static func _gun(gun: PodSlot, worn: PodSlot, catalog: ItemCatalog) -> String:
 	var new: WeaponDef = ModRules.built(gun, catalog)
 	var old: WeaponDef = ModRules.built(worn, catalog)
 	var parts := PackedStringArray()
-	parts.append(_number("%s damage", _damage(new), _damage(old) if old != null else -1.0))
+	parts.append(_number("%s damage", damage(new), damage(old) if old != null else -1.0))
 	parts.append(_number("%s/s", rate(new), rate(old) if old != null else -1.0))
 	parts.append(_number("%s range", new.max_range, old.max_range if old != null else -1.0))
 	var text: String = "  ".join(parts)
@@ -57,7 +57,7 @@ static func rate(gun: WeaponDef) -> float:
 
 
 ## What one press does: a mine, a puddle or a turret by what it leaves.
-static func _damage(gun: WeaponDef) -> float:
+static func damage(gun: WeaponDef) -> float:
 	match gun.payload if gun.mode == "lob" else "":
 		"puddle":
 			return gun.puddle_dps
@@ -94,8 +94,3 @@ static func totals(profile: Profile, catalog: ItemCatalog) -> PackedStringArray:
 			on.append_array(ModText.names(hand, catalog))
 		lines.append("%s: %s" % [name, ", ".join(on) if not on.is_empty() else "no mods"])
 	return lines
-
-
-## "RIFLE", "SMG x2".
-static func gun_name(gun: PodSlot, catalog: ItemCatalog) -> String:
-	return catalog.item(gun.item_id).name.to_upper() + (" x2" if gun.off_hand != null else "")

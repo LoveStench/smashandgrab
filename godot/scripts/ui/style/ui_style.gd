@@ -41,12 +41,13 @@ const WAX := Color("b9a58f")
 const BLOOD := Color("5a1218")
 const BLOOD_TEXT := Color("e0897f")
 
-## Department accents, by NPC id. The altar has none on purpose.
+## The colour of each kind of work, by the NPC who gives its quests.
 const DEPARTMENTS := {
 	"chief_engineer_lee": Color("7fa3b5"),
-	"mabel_brasswell": Color("b9804f"),
+	"mabel_brasswell": Color("c98d5a"),
 	"the_good_doctor": Color("e2a59b"),
-	"bay_boss_gideon": Color("97a562"),
+	"bay_boss_gideon": Color("35d6a9"),
+	"mother_umbra": Color("e0897f"),
 }
 
 ## Text: SMALL and LARGE are the pixel fonts' own sizes, so use no others.
@@ -71,15 +72,6 @@ const TICK := 0.08
 const SLAP := 0.12
 const RECEIPT_LINE := 0.05
 const CALLOUT := 0.9
-
-
-## What the sign and tape over each department say (docs/ui-style.md §6).
-const SIGNS := {
-	"chief_engineer_lee": [1, "HARDWARE", "Lee. knock first."],
-	"mabel_brasswell": [2, "HOME & GARDEN", "guns"],
-	"the_good_doctor": [3, "MEAT COUNTER", "the Doctor is IN"],
-	"bay_boss_gideon": [4, "TROLLEY RETURN", "mind the trolley"],
-}
 
 
 ## The font of a theme type, for things drawn in the world, which have no theme

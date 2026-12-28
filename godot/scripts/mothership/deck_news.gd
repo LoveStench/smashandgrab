@@ -1,0 +1,103 @@
+class_name DeckNews
+extends RefCounted
+## What each place on the deck has for you (Draft 70): how many things can be
+## finished there right now, which is what the numbers count: a quest to hand in,
+## an upgrade you can pay for, a blueprint to learn or a tracked thing to craft.
+## Pure.
+
+## The giver of the story quests, who has no upgrades and no line of quests.
+const STORY_GIVER := "bay_boss_gideon"
+## The order of the board and of the upgrade tabs. Anyone new goes last.
+const ORDER: Array[String] = [
+	"chief_engineer_lee",
+	"mabel_brasswell",
+	"the_good_doctor",
+	STORY_GIVER,
+	RitualDef.KEEPER,
+]
+
+var _profile: Profile
+var _catalog: ItemCatalog
+var _content: ProgressionContent
+var _quests: Dictionary[String, QuestDef] = { }
+
+
+func _init(
+	profile: Profile,
+	catalog: ItemCatalog,
+	content: ProgressionContent,
+	quests: Dictionary[String, QuestDef],
+) -> void:
+	_profile = profile
+	_catalog = catalog
+	_content = content
+	_quests = quests
+
+
+## Everyone who gives quests, in the order of the board.
+func givers() -> Array[String]:
+	var ids: Array[String] = [STORY_GIVER]
+	ids.append_array(_content.npcs())
+	ids.sort_custom(comes_first)
+	return ids
+
+
+static func comes_first(a: String, b: String) -> bool:
+	var first: int = ORDER.find(a) if ORDER.has(a) else ORDER.size()
+	var second: int = ORDER.find(b) if ORDER.has(b) else ORDER.size()
+	return a < b if first == second else first < second
+
+
+## The giver's story quest: the first one open or on offer, else the first one
+## done, else null (sorted ids).
+func story_of(npc: String) -> QuestDef:
+	var done: QuestDef
+	var ids: Array[String] = _quests.keys()
+	ids.sort()
+	for id: String in ids:
+		var found: QuestDef = _quests[id]
+		if found.giver != npc:
+			continue
+		var state: String = QuestRules.state_of(_profile, found)
+		if state == QuestRules.ACTIVE or state == QuestRules.AVAILABLE:
+			return found
+		if state == QuestRules.DONE and done == null:
+			done = found
+	return done
+
+
+func side_of(npc: String) -> SideQuestDef:
+	return SideQuestRules.current(_profile, _content, npc) if npc != STORY_GIVER else null
+
+
+func can_hand_in(npc: String) -> bool:
+	var story: QuestDef = story_of(npc)
+	if story != null and QuestRules.can_hand_in(_profile, story):
+		return true
+	var side: SideQuestDef = side_of(npc)
+	return side != null and SideQuestRules.is_ready(_profile, side)
+
+
+## Blueprints to learn and tracked recipes with every part there.
+func at_bench() -> int:
+	if not BenchRules.is_open(_profile, _content):
+		return 0
+	var made: int = BenchRules.learnable(_profile, _catalog).size()
+	for id: String in _profile.tracked:
+		made += 1 if BenchRules.can_craft(_profile, _catalog.item(id), _catalog) else 0
+	return made
+
+
+## How many things can be finished in `room` (RoomList) now.
+func count(room: String) -> int:
+	var sum: int = 0
+	match room:
+		"quests":
+			for npc: String in givers():
+				sum += 1 if can_hand_in(npc) else 0
+		"bench":
+			sum = at_bench()
+		"upgrades":
+			for tree: TreeDef in _content.trees:
+				sum += UpgradeRules.buyable(_profile, _content, tree)
+	return sum

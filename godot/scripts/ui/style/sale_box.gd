@@ -1,7 +1,7 @@
 class_name SaleBox
 extends Control
 ## "Sell your spares?" on the company's paper (Draft 67): every part that would
-## go, what each brings, the total, and what stays. CANCEL is the safe one.
+## go, what each brings, and the total. CANCEL is the safe one.
 
 signal confirmed
 signal refused
@@ -9,7 +9,6 @@ signal refused
 const PAPER := Rect2(270, 90, 420, 360)
 const LINE := 18.0
 const MOST := 9
-const KEEPS := "Keeps enough for every recipe you know, every next upgrade and what you track."
 
 var _rows: Array[PackedStringArray] = []
 var _total: String = ""
@@ -68,9 +67,6 @@ func _draw() -> void:
 	y += 18.0
 	draw_string(title, Vector2(left, y), "TOTAL", 0, -1, UiStyle.TITLE_M, UiStyle.INK)
 	_right(title, _total, Vector2(right, y), UiStyle.TITLE_M)
-	var at := Vector2(left, y + 24.0)
-	var room: float = right - left
-	draw_multiline_string(words, at, KEEPS, 0, room, UiStyle.SMALL, 3, UiStyle.PAPER_MUTE)
 
 
 func _right(font: Font, shown: String, at: Vector2, px: int) -> void:
