@@ -1150,6 +1150,7 @@ func _step_enemies(delta: float) -> void:
 	var radius: float = player.state.def.radius
 	var dashing: bool = player.state.is_dashing()
 	director.ranged.drilled = troop.ids
+	director.coming = waves.coming()
 	var pull: Vector2 = director.think(
 		delta,
 		player.position,
@@ -1240,7 +1241,7 @@ func _spawn_arrivals(delta: float) -> void:
 	if not arrivals:
 		return
 	_spawn_wave(delta)
-	var due: int = run.spawns_due(delta, swarm.awake_count())
+	var due: int = run.spawns_due(delta, swarm.awake_count() + waves.coming())
 	if due <= 0:
 		return
 	var ids := PackedStringArray()

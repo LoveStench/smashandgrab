@@ -65,6 +65,11 @@ func is_busy() -> bool:
 	return phase != Phase.IDLE
 
 
+## Bodies called up that the raid has not placed yet.
+func coming() -> int:
+	return pattern.group if phase == Phase.COMING else 0
+
+
 ## A wave was let go: picks the pattern that ends it. Returns how many bodies
 ## will come (0 if the rank is too low, or fewer than that may still wake).
 func call_up(rank: int, danger: int, room: int) -> int:

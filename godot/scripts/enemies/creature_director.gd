@@ -21,6 +21,10 @@ var burst_damage := PackedFloat32Array()
 var nests_destroyed := PackedVector2Array()
 ## Where each scream's summons arrived (first spot), for the cue.
 var summons := PackedVector2Array()
+## A scream summons no one past this many awake (0: no cap).
+var awake_cap: int = 0
+## Bodies of a wave still on their way; they count towards the cap.
+var coming: int = 0
 
 var _swarm: SwarmSim
 var _grid: RoomGrid
@@ -40,6 +44,7 @@ func _init(
 	_grid = grid
 	_raid_def = raid_def
 	_type_of = type_of
+	awake_cap = raid_def.horde_max_awake
 	nests = NestBehaviour.new(rng_seed)
 	idle = IdleBehaviour.new(rng_seed)
 	stalker = StalkBehaviour.new(rng_seed)
@@ -81,17 +86,17 @@ func think(
 	return pull
 
 
-## Spawns a scream's summons, awake, out of sight round the howler.
+## Spawns a scream's summons, awake, out of sight round the howler: as many as
+## the awake cap has room for.
 func _summon(def: EnemyDef, at: Vector2, view: Rect2) -> void:
 	if def.scream_summon_count <= 0 or not _type_of.has(def.scream_summon):
 		return
-	var spots: PackedVector2Array = HowlerBehaviour.summon_spots(
-		_grid,
-		at,
-		def.scream_summon_count,
-		view,
-		_rng,
-	)
+	var amount: int = def.scream_summon_count
+	if awake_cap > 0:
+		amount = mini(amount, awake_cap - _swarm.awake_count() - coming)
+	if amount <= 0:
+		return
+	var spots: PackedVector2Array = HowlerBehaviour.summon_spots(_grid, at, amount, view, _rng)
 	for spot: Vector2 in spots:
 		_swarm.spawn(spot, _type_of[def.scream_summon], true)
 	if not spots.is_empty():

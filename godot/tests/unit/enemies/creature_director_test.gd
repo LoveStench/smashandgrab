@@ -185,6 +185,26 @@ func test_director_scream_summons_on_floor_only() -> void:
 		assert_bool(_grid.blocks(RoomGrid.world_to_cell(_swarm.positions[i]), true)).is_false()
 
 
+func test_director_scream_near_the_awake_cap_summons_only_what_fits() -> void:
+	_type_of["summoner"] = _summoner()
+	_swarm.spawn(Vector2(480, 270), _type_of["summoner"])
+	_director.awake_cap = _swarm.awake_count() + 5
+	_director.coming = 3
+	_think(35)
+	assert_int(_swarm.awake_count() + _director.coming).is_equal(_director.awake_cap)
+
+
+func test_director_scream_at_the_awake_cap_adds_threat_but_summons_nothing() -> void:
+	_type_of["summoner"] = _summoner()
+	_swarm.spawn(Vector2(480, 270), _type_of["summoner"])
+	_director.awake_cap = _swarm.awake_count()
+	var before: int = _swarm.count
+	var threat: float = _threat.value
+	_think(35)
+	assert_int(_swarm.count).is_equal(before)
+	assert_float(_threat.value).is_greater(threat)
+
+
 func test_director_scream_without_summon_spawns_nothing() -> void:
 	_swarm.spawn(Vector2(200, 200), _type_of["howler"])
 	_think(31)
