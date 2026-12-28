@@ -1,6 +1,8 @@
 # This is what you need to do next
 
-**Play and answer the horde plan:** open `docs/plans/the-horde.html` in a browser. Nothing in it is built; it waits for your approval. Its first answers are in; the open one is whether the **Alive** bodies feel organic.
+**Play and answer the menu plan:** open `docs/plans/menu-rebuild.html` in a browser. It is a working mock-up; nothing in it is built.
+
+**The horde plan is approved** (`docs/plans/the-horde.html`, 2026-12-28): bodies move as in "Alive", the pounce stays, and the crowd must still feel dense. Step 1, waves, is next.
 
 **Five menu fixes are built (Draft 64, 2026-12-28), on `claude/busy-pascal-tcl8qt`, and wait for your playtest.** Your save still works. The tests are written but not run.
 
