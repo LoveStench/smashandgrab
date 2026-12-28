@@ -2,6 +2,14 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
+## The mothership by function (2026-12-28; Draft 70; on `redesign/mothership-by-function`, not merged)
+- `Deck`, `ShopRoom`, `QuestRoom`, `BenchRoom`, `UpgradeRoom` and `HowTo` in `scripts/ui/rooms/`, under one `RoomHeader`; `RoomList` holds the places. They replace `ShipHub`, `Crew` and their parts. Actions `mothership_room_1` to `_6`.
+- `ItemCard` replaces `ItemTicket` and `TicketStrip`; `ItemStats` works out its lines. `Ink`, `UiIcons` and `FaceButton` draw text, icons and buttons.
+- `Profile.tracked` is a list (`TrackList`, `Tracking`). `UpgradeRules` lets any upgrade in an open tier be bought; `UpgradeLook` gives each its icon and amount.
+- Mabel's mod slots: tiers 2, 3 and 4 for 400, 800 and 1,400 bits (were tier 5 for 2,500, 3,000 and 3,500).
+- Quest goals and lines shortened to fit their papers.
+- Tests: `HomeTodo`, `CrewNews`, `TicketStrip` and `ItemText` tests went with their classes; new ones cover `DeckNews`, `QuestNotice`, `ItemStats`, `TrackList`, `UpgradeLook` and `ItemCard`, and the flow and screenshot tests are rewritten. **None of them has been run** (owner's request).
+
 ## The mothership as a ship (2026-12-28; Draft 69; merged to `main`, not yet signed off)
 - `ShipHub` (was HomeAgain) is the default place: `ShipRoom`, `LaunchNose`, `ShipHull`; `RoomSwitcher` in the rooms. Actions `mothership_room_1` to `_5` replace `mothership_tab_1` and `_2`. The crew list, the place tabs and their count are gone.
 - `HulkBoard` replaces the pickable hulk cards; the hulk is picked in the cannon only, whose readout now says what the prize and the infestation do (`HulkReadout.tips`).
