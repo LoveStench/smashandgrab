@@ -1,11 +1,12 @@
 class_name HomeTodo
 extends RefCounted
-## What can be finished right after a run (Draft 67), the best first: the work
-## that follows a hand-in, hand-ins, what is tracked, putting on what was just
+## What can be finished now, on the MOTHERSHIP (Drafts 67 and 69), the best first:
+## a new player's first job, the work that follows a hand-in, hand-ins, what is tracked, putting on what was just
 ## made, a gap a death left, upgrades you can pay for, and spare parts to sell.
-## Only offers; HOME AGAIN does them. Pure.
+## Only offers; ShipHub does them. Pure.
 
 enum Kind {
+	SEE,
 	TAKE,
 	TAKEN,
 	HAND_IN,
@@ -60,6 +61,7 @@ func _init(
 func rows() -> Array[Row]:
 	upgrades = Upgrades.of(profile, content)
 	var found: Array[Row] = []
+	_add_first_work(found)
 	_add_next_work(found)
 	_add_hand_ins(found)
 	_add_tracked(found)
@@ -74,6 +76,15 @@ func rows() -> Array[Row]:
 ## Part id -> how many nothing needs.
 func spares() -> Dictionary[String, int]:
 	return PartNeeds.of(profile, catalog, content).spares(profile.stash)
+
+
+## Before the first raid: where to begin.
+func _add_first_work(found: Array[Row]) -> void:
+	if profile.runs > 0 or not news.has_offer(CrewNews.GIDEON):
+		return
+	var story: QuestDef = news.story_of(CrewNews.GIDEON)
+	var why: String = "Gideon has a job for you"
+	_add(found, Kind.SEE, story.id, CrewNews.GIDEON, story.name, why, "SEE IT")
 
 
 func _add_next_work(found: Array[Row]) -> void:
@@ -112,7 +123,7 @@ func _add_tracked(found: Array[Row]) -> void:
 	var tracked: Tracking = Tracking.of(profile, catalog, content)
 	if tracked == null or not tracked.is_recipe() or not _can_craft(tracked.item):
 		return
-	var why: String = "You track this, and you have every part"
+	var why: String = "You track it and have every part"
 	_add(found, Kind.CRAFT, tracked.id, "", tracked.title, why, "CRAFT")
 
 
@@ -167,7 +178,7 @@ func _add_spares(found: Array[Row]) -> void:
 		count += spare[id]
 	var title: String = "%d spare part%s" % [count, "" if count == 1 else "s"]
 	var pays: int = ShopRules.worth(shop_def, catalog, spare)
-	var why: String = "Nothing you track or can build needs them"
+	var why: String = "Nothing needs them"
 	_add(found, Kind.SELL, "", "", title, why, "SELL +%s" % MothershipScreen.group(pays))
 
 

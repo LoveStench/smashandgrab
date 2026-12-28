@@ -1,10 +1,9 @@
 class_name Crew
 extends Control
-## CREW (Drafts 51 and 67): the five down the left with a count of what can be
-## finished with each, and the one picked on the right: what they say, then WORK
-## (their quest and what they sell for good), Mabel's BENCH and their SHOP.
-## Mother Umbra's THE ALTAR opens the ritual. What you track stays in the corner.
-## Opens on whoever has something for you.
+## A room of one of the crew (Drafts 51, 67 and 69), over the whole screen: what
+## they say, then WORK (their quest and what they sell for good), Mabel's BENCH and
+## their SHOP. Mother Umbra's THE ALTAR opens the ritual. What you track runs along
+## the foot. Which room is open is MothershipScreen.open_room's to say.
 
 enum Page {
 	WORK,
@@ -13,7 +12,6 @@ enum Page {
 }
 
 const NAMES: Array[String] = ["WORK", "BENCH", "SHOP"]
-const ROW_STEP := 62.0
 const PAGE_STEP := 136.0
 
 var screen: MothershipScreen
@@ -21,13 +19,13 @@ var npc_id: String = CrewNews.GIDEON
 var npc: NpcDef
 var page: Page = Page.WORK
 var _npcs: Dictionary[String, NpcDef] = { }
-var _rows: Dictionary[String, NpcRow] = { }
 var _pages: Array[Button] = []
 var _altar: Button
 ## What the last deed did, until another NPC is picked.
 var _news: String = ""
+## News from before any room was open, for the first one that is.
+var _waiting: String = ""
 
-@onready var _list: Control = $Npcs
 @onready var _tracking: TrackingBox = $Tracking
 @onready var _portrait: NpcPortrait = $Portrait
 @onready var _name: Label = $Name
@@ -46,12 +44,6 @@ func setup(owner_screen: MothershipScreen) -> void:
 	screen = owner_screen
 	for id: String in screen.deeds.crew_news().npcs():
 		_npcs[id] = GameData.npc(id)
-		var row := NpcRow.new()
-		row.setup(_npcs[id], id)
-		row.position.y = ROW_STEP * _rows.size()
-		row.pressed.connect(show_npc.bind(id))
-		_list.add_child(row)
-		_rows[id] = row
 	for k: int in NAMES.size():
 		_pages.append(_tab(NAMES[k], show_page.bind(k)))
 		_pages[k].toggle_mode = true
@@ -60,7 +52,6 @@ func setup(owner_screen: MothershipScreen) -> void:
 	_portrait.gui_input.connect(_on_portrait)
 	_sale.confirmed.connect(sell_spares)
 	_sale.refused.connect(_close_sale)
-	_pick_first()
 
 
 func _tab(words: String, does: Callable) -> Button:
@@ -68,18 +59,6 @@ func _tab(words: String, does: Callable) -> Button:
 	made.name = words.to_pascal_case()
 	made.size = Vector2(130, 28)
 	return made
-
-
-## Whoever something can be finished with, else whoever has work to offer.
-func _pick_first() -> void:
-	var news: CrewNews = screen.deeds.crew_news()
-	for id: String in _npcs:
-		if news.count(id) > 0:
-			npc_id = id
-			break
-		if news.has_offer(id) and not news.has_offer(npc_id):
-			npc_id = id
-	npc = _npcs[npc_id]
 
 
 func is_modal_open() -> bool:
@@ -90,7 +69,8 @@ func is_modal_open() -> bool:
 func show_npc(id: String, cue: bool = true) -> void:
 	npc_id = id
 	npc = _npcs[id]
-	_news = ""
+	_news = _waiting
+	_waiting = ""
 	if not has_page(page):
 		page = Page.WORK
 	if cue:
@@ -125,10 +105,6 @@ func has_page(index: Page) -> bool:
 	return true
 
 
-func npc_row(id: String) -> NpcRow:
-	return _rows.get(id)
-
-
 func page_button(index: Page) -> Button:
 	return _pages[index]
 
@@ -155,7 +131,6 @@ func refresh() -> void:
 	_name.text = npc.name.to_upper()
 	_portrait.initials = initials_of(npc.name)
 	_portrait.accent = UiStyle.WAX if npc_id == RitualDef.KEEPER else UiStyle.department(npc_id)
-	_refresh_rows()
 	_refresh_pages()
 	_line.text = _news if not _news.is_empty() else _current_line()
 	_line.theme_type_variation = &"" if not _news.is_empty() else &"MuteText"
@@ -171,30 +146,6 @@ func refresh() -> void:
 			bench.show_bench(self)
 		Page.SHOP:
 			shop.show_shop(self)
-
-
-func _refresh_rows() -> void:
-	var news: CrewNews = screen.deeds.crew_news()
-	for id: String in _rows:
-		_rows[id].set_pressed_no_signal(id == npc_id)
-		var words: String = _npcs[id].title.get_slice(" · ", 0)
-		var colour: Color = UiStyle.MUTE
-		if has_epic(id):
-			words = "Epic in stock"
-			colour = Rarity.color(Rarity.EPIC)
-		if news.has_offer(id):
-			words = "Has work for you"
-			colour = UiStyle.PAPER
-		if news.to_learn(id) > 0:
-			words = "Blueprint to learn"
-			colour = UiStyle.BRAND
-		if news.can_buy(id):
-			words = "Upgrade ready"
-			colour = UiStyle.BRAND
-		if news.can_hand_in(id):
-			words = "Hand in ready"
-			colour = UiStyle.QUEST
-		_rows[id].show_status(words, colour, news.count(id))
 
 
 func _refresh_pages() -> void:
@@ -263,7 +214,11 @@ func note_claims(moved: Array[PodSlot]) -> void:
 	var names := PackedStringArray()
 	for thing: PodSlot in moved:
 		names.append(screen.catalog.item(thing.item_id).name)
-	_news = "There was room for what was waiting: %s." % ", ".join(names)
+	var words: String = "There was room for what was waiting: %s." % ", ".join(names)
+	if is_visible_in_tree():
+		_news = words
+	else:
+		_waiting = words
 
 
 ## The altar refuses by itself until Umbra trusts you; here she says why.
@@ -339,12 +294,14 @@ func step_back() -> bool:
 	return true
 
 
-## Enter: the bright button of the page, if it has one.
+## Enter: the bright button of the page, if it has one. Never TAKE IT: Enter on
+## the ship means "to the LAUNCH BAY", so a slip here would take the work.
 func confirm() -> void:
 	if _sale.visible:
 		sell_spares()
 	elif page == Page.WORK and work.action() != null:
-		work.action().pressed.emit()
+		if screen.deeds.crew_news().can_hand_in(npc_id):
+			hand_in()
 	elif page == Page.WORK and upgrades.buy_button() != null:
 		upgrades.buy_button().pressed.emit()
 

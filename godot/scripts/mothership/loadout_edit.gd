@@ -1,6 +1,6 @@
 class_name LoadoutEdit
 extends RefCounted
-## What can go where on LOAD UP, and putting it there (Draft 58),
+## What can go where on the LAUNCH BAY, and putting it there (Draft 58),
 ## scene-free: one way in for gear (Wardrobe), guns (Armory), pairs and mods
 ## (ModRules). The caller autosaves after each change.
 

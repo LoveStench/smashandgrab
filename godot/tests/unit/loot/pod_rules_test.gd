@@ -117,3 +117,11 @@ func test_flight_recorder_is_a_quest_item_that_cannot_be_recycled() -> void:
 	var def: ItemDef = GameData.catalog().item("flight_recorder")
 	assert_str(def.kind).is_equal("quest_story")
 	assert_bool(def.recyclable()).is_false()
+
+
+## Draft 69: said before a launch, so a full stash is no surprise in the pod.
+func test_pod_room_warning_follows_the_free_space() -> void:
+	assert_str(PodRules.room_warning(48, 60, 12)).is_empty()
+	assert_str(PodRules.room_warning(49, 60, 12)).is_equal("Stash nearly full: room for 11")
+	assert_str(PodRules.room_warning(60, 60, 12)).is_equal("Stash full, 60/60: nothing new fits")
+	assert_str(PodRules.room_warning(104, 60, 12)).contains("104/60")

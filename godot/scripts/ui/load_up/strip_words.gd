@@ -1,11 +1,11 @@
 class_name StripWords
 extends RefCounted
-## What the strip on LOAD UP says about an item, about what you track and about
+## What the strip in the LAUNCH BAY says about an item, about what you track and about
 ## your quest. Pure words from the profile; the strip shows them.
 
-const NEW_WORK := "Gideon has a job for you. It is on CREW."
+const NEW_WORK := "Gideon has a job for you, back on the ship."
 const JUST_GO := "Or just launch. The kit is free and so is the ship."
-const NOT_TRACKING := "Track a recipe or an upgrade on CREW and it shows here."
+const NOT_TRACKING := "Press TRACK on a recipe or an upgrade and it shows here."
 
 
 ## What an item is for, and what it brings: the ticket's two lines.
@@ -19,7 +19,7 @@ static func about(
 	if item.kind == "quest_story":
 		if sort.freed.has(item.id):
 			return PackedStringArray(["Its quest is done, so it is worth nothing.", item.flavour])
-		return PackedStringArray(["Hand it in on CREW.", item.flavour])
+		return PackedStringArray(["Hand it in to whoever sent you for it.", item.flavour])
 	var each: int = ShopRules.sale_value(screen.shop_def, item, 1)
 	var pays: String = "Sells for %s." % MothershipScreen.group(each)
 	match item.kind:
@@ -90,4 +90,4 @@ static func quest(screen: MothershipScreen) -> String:
 	for side: SideQuestDef in SideQuestRules.accepted(screen.profile, screen.progression):
 		var held: int = SideQuestRules.progress(screen.profile, side)
 		return "%s, %d of %d. %s." % [side.name, held, side.objective.count, side.text]
-	return "No work taken. CREW has some."
+	return "No work taken. The crew have some."

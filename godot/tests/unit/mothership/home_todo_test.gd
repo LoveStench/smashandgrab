@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## What HOME AGAIN offers to finish (Draft 67).
+## What the MOTHERSHIP offers to finish (Drafts 67 and 69).
 
 const STORY := "recover_flight_recorder"
 
@@ -70,3 +70,13 @@ func test_todo_spares_come_last_and_the_list_is_short() -> void:
 	var rows: Array[HomeTodo.Row] = _todo(profile).rows()
 	assert_int(rows[-1].kind).is_equal(HomeTodo.Kind.SELL)
 	assert_int(rows.size()).is_less_equal(HomeTodo.MOST)
+
+
+## Draft 69: only a new player is told where to begin.
+func test_todo_first_job_shows_only_before_the_first_raid() -> void:
+	var profile: Profile = TestProgress.profile()
+	profile.quests[STORY] = QuestRules.AVAILABLE
+	profile.runs = 0
+	assert_array(_kinds(_todo(profile))).is_equal([HomeTodo.Kind.SEE])
+	profile.runs = 1
+	assert_array(_kinds(_todo(profile))).not_contains([HomeTodo.Kind.SEE])

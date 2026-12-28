@@ -1,8 +1,8 @@
 class_name ShipDeeds
 extends RefCounted
 ## Everything the mothership's screens can do to the profile bar the kit itself
-## (Draft 67): hand in, take work, craft, learn, buy, sell, track. LOAD UP, CREW
-## and HOME AGAIN all go through here, so a deed has one rule, one sound and one
+## (Draft 67): hand in, take work, craft, learn, buy, sell, track. The ship, the
+## rooms and the LAUNCH BAY all go through here, so a deed has one rule, one sound and one
 ## line of news wherever its button is. Each returns whether it happened.
 
 const DEALS := {

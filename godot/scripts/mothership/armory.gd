@@ -1,6 +1,6 @@
 class_name Armory
 extends RefCounted
-## Choosing your two guns on LOAD UP (Stage 5 step 5, Draft 32 D2;
+## Choosing your two guns on the LAUNCH BAY (Stage 5 step 5, Draft 32 D2;
 ## Draft 40: two slots): the guns in the stash, and the swaps that equip them.
 ## Each is one change to the profile: a gun from the stash leaves it and the
 ## gun it replaces takes the freed stash slot, so it always fits; a gun from

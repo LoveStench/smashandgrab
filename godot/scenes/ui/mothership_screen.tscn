@@ -1,12 +1,13 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/mothership_screen.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/ui/style/hull_backdrop.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/ui/style/company_sign.gd" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/ui/load_up.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://scenes/ui/crew.tscn" id="5"]
-[ext_resource type="PackedScene" path="res://scenes/ui/home_again.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/ui/ship_hub.tscn" id="6"]
 [ext_resource type="Script" path="res://scripts/ui/style/key_focus.gd" id="7"]
+[ext_resource type="Script" path="res://scripts/ui/ship/room_switcher.gd" id="8"]
 
 [node name="MothershipScreen" type="Control"]
 layout_mode = 3
@@ -68,36 +69,37 @@ offset_left = -12.0
 offset_right = 300.0
 offset_bottom = 48.0
 script = ExtResource("3")
-title = "LOAD UP"
+title = "MOTHERSHIP"
 
-[node name="LoadUpButton" type="Button" parent="Top"]
+[node name="Back" type="Button" parent="Top"]
+visible = false
 layout_mode = 0
 offset_left = 412.0
 offset_top = 8.0
-offset_right = 532.0
-offset_bottom = 38.0
+offset_right = 596.0
+offset_bottom = 36.0
+focus_mode = 0
 theme_type_variation = &"TabButton"
-toggle_mode = true
-text = "LOAD UP"
+text = "BACK TO SHIP [ESC]"
 
-[node name="CrewButton" type="Button" parent="Top"]
+[node name="Switcher" type="Control" parent="Top"]
+visible = false
 layout_mode = 0
-offset_left = 538.0
-offset_top = 8.0
-offset_right = 658.0
-offset_bottom = 38.0
-theme_type_variation = &"TabButton"
-toggle_mode = true
-text = "CREW"
+offset_left = 608.0
+offset_top = 6.0
+offset_right = 764.0
+offset_bottom = 48.0
+mouse_filter = 2
+script = ExtResource("8")
 
-[node name="LoadUp" parent="." instance=ExtResource("4")]
+[node name="ShipHub" parent="." instance=ExtResource("6")]
 layout_mode = 1
 
 [node name="Crew" parent="." instance=ExtResource("5")]
 visible = false
 layout_mode = 1
 
-[node name="HomeAgain" parent="." instance=ExtResource("6")]
+[node name="LoadUp" parent="." instance=ExtResource("4")]
 visible = false
 layout_mode = 1
 

@@ -1,18 +1,21 @@
 class_name TrackingBox
 extends Panel
-## What you track, always in the corner of CREW: its parts, how many you have of
-## each, and what is short in red.
+## What you track: its parts, how many you have of each, and what is short in red.
+## A box on the MOTHERSHIP, and one line along the foot of a room (`across`).
 
 const HELP := "Press TRACK on a recipe or an upgrade. One at a time."
 
-var _box: VBoxContainer
+@export var across: bool = false
+
+var _box: BoxContainer
 
 
 func _ready() -> void:
-	_box = VBoxContainer.new()
+	_box = BoxContainer.new()
+	_box.vertical = not across
 	_box.position = Vector2(12, 8)
 	_box.size = size - Vector2(24, 16)
-	_box.add_theme_constant_override("separation", 0)
+	_box.add_theme_constant_override("separation", 20 if across else 0)
 	add_child(_box)
 
 
@@ -21,8 +24,10 @@ func show_tracked(tracked: Tracking, profile: Profile, catalog: ItemCatalog) -> 
 	if tracked == null:
 		ScreenParts.label(_box, HELP, UiStyle.MUTE, true)
 		return
-	ScreenParts.label(_box, "TRACKING", UiStyle.BRAND)
-	var title: Label = ScreenParts.styled(_box, tracked.title.to_upper(), &"TitleS")
+	var head: HBoxContainer = ScreenParts.row(_box)
+	ScreenParts.label(head, "TRACKING", UiStyle.BRAND)
+	var title: Label = ScreenParts.styled(head, tracked.title.to_upper(), &"TitleS")
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.clip_text = true
 	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	for part: String in tracked.parts:
@@ -33,9 +38,11 @@ func show_tracked(tracked: Tracking, profile: Profile, catalog: ItemCatalog) -> 
 
 func _line(what: String, have: int, wanted: int) -> void:
 	var line: HBoxContainer = ScreenParts.row(_box)
+	if across:
+		line.size_flags_horizontal = Control.SIZE_SHRINK_END
 	var colour: Color = UiStyle.PAPER if have >= wanted else UiStyle.WARN_TEXT
 	var name: Label = ScreenParts.label(line, what, colour)
-	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL if not across else Control.SIZE_FILL
 	ScreenParts.label(line, "%d/%d" % [mini(have, wanted), wanted], colour)
 
 

@@ -35,7 +35,7 @@ const COUNT_SIZE := UiStyle.SMALL
 @export var columns: int = 11
 @export var rows: int = 6
 @export var gap: int = GAP
-## A filled cell can be picked up and carried (LOAD UP); a drag that starts on
+## A filled cell can be picked up and carried (the LAUNCH BAY); a drag that starts on
 ## one then picks no block.
 @export var carries: bool = false
 

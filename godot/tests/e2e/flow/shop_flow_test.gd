@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## The NPC shops through Main (Stage 12, Draft 60): buying a basic part (press
 ## and hold) and a lot, the stock changing on its clock, and Umbra's shut shop.
-## Selling is in mothership_flow_test (LOAD UP, and CREW for spare parts).
+## Selling is in mothership_flow_test (the LAUNCH BAY, and the rooms for spare parts).
 
 const MAIN := preload("res://scenes/main/main.tscn")
 const LEE := "chief_engineer_lee"
@@ -122,11 +122,12 @@ func test_shop_epic_mark_is_on_whoever_has_one() -> void:
 	assert_bool(tab.has_epic(LEE)).is_false()
 
 
-## Draft 67: the only marks on a row are its words and the teal count.
-func test_crew_count_covers_no_words_on_any_row() -> void:
+## Draft 67: the only marks on a room are its words and the teal count.
+func test_ship_count_covers_no_words_on_any_room() -> void:
 	var tab: Crew = await _open(LEE, 0)
+	tab.screen.show_place(MothershipScreen.Place.SHIP)
 	for npc: String in Session.profile.shop_lots:
-		var row: NpcRow = tab.npc_row(npc)
+		var row: ShipRoom = tab.screen.hub().room(npc)
 		row.show_status("Blueprint to learn", UiStyle.PAPER, 9)
 		await _frames(2)
 		var labels: Array[Node] = row.find_children("*", "Label", false, false)

@@ -157,18 +157,18 @@ script = ExtResource("6")
 visible = false
 layout_mode = 0
 offset_left = 334.0
-offset_top = 410.0
+offset_top = 436.0
 offset_right = 488.0
-offset_bottom = 440.0
+offset_bottom = 466.0
 text = "SEND >"
 
 [node name="Clear" type="Button" parent="PodPanel"]
 visible = false
 layout_mode = 0
 offset_left = 250.0
-offset_top = 410.0
+offset_top = 436.0
 offset_right = 326.0
-offset_bottom = 440.0
+offset_bottom = 466.0
 text = "CLEAR"
 
 [node name="Ticket" type="Control" parent="."]
@@ -183,8 +183,10 @@ script = ExtResource("7")
 layout_mode = 0
 offset_left = 16.0
 offset_top = 480.0
-offset_right = 340.0
+offset_right = 500.0
 offset_bottom = 500.0
+clip_text = true
+text_overrun_behavior = 3
 
 [node name="Hint" type="Label" parent="."]
 layout_mode = 0

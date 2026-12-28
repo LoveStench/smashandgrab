@@ -102,6 +102,19 @@ static func lines(
 	return out
 
 
+## What its prize does and what it is infested with, in words. The launch bay
+## only names hulks, so this is where a player learns it (Draft 69).
+static func tips(hulk: HulkDef, content: LevelContent) -> PackedStringArray:
+	var out := PackedStringArray()
+	var prize: PrizeDef = content.prizes.prizes.get(hulk.prize)
+	if prize != null:
+		out.append("%s: %s" % [prize.name, prize.tip])
+	var pest: InfestationDef = content.infestations.kinds.get(hulk.infestation)
+	if pest != null:
+		out.append("%s: %s Loot x%s." % [pest.name, pest.tip, String.num(pest.pay)])
+	return out
+
+
 static func biome_names(hulk: HulkDef, content: LevelContent) -> PackedStringArray:
 	var names := PackedStringArray()
 	for id: String in hulk.biomes:

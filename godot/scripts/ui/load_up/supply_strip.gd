@@ -1,6 +1,6 @@
 class_name SupplyStrip
 extends Panel
-## The quartermaster's shelf on LOAD UP: stims, grenades and start buffs for the
+## The quartermaster's shelf on the LAUNCH BAY: stims, grenades and start buffs for the
 ## next raid, and what they cost. Paid at the launch, so all of it can still be
 ## put back. Rules: Quartermaster, StartBuffs.
 

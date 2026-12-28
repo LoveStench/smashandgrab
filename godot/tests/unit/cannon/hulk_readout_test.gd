@@ -169,3 +169,16 @@ func test_readout_longest_hulk_fits_the_rows() -> void:
 	hulk.prize = PrizeDef.VAULT
 	hulk.called_by = HulkSummon.MINOR
 	assert_int(HulkReadout.lines(hulk, _content, 0).size()).is_less_equal(CannonReadout.ROWS)
+
+
+## Draft 69: the launch bay only names hulks, so the readout explains them.
+func test_readout_tips_say_what_the_prize_and_the_infestation_do() -> void:
+	var hulk: HulkDef = _hulk(["flesh"])
+	hulk.prize = PrizeDef.HEART
+	hulk.infestation = "drifters"
+	var tips: PackedStringArray = HulkReadout.tips(hulk, _content)
+	assert_int(tips.size()).is_equal(CannonReadout.TIPS)
+	assert_str(tips[0]).contains(_content.prizes.prizes[PrizeDef.HEART].tip)
+	assert_str(tips[1]).contains(_content.infestations.kinds["drifters"].tip)
+	hulk.infestation = ""
+	assert_int(HulkReadout.tips(hulk, _content).size()).is_equal(1)

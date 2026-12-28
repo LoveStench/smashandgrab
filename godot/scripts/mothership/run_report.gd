@@ -1,6 +1,6 @@
 class_name RunReport
 extends RefCounted
-## What HOME AGAIN says about the run that just ended (Draft 67): the facts and
+## What the MOTHERSHIP's receipt says about the run that just ended (Draft 67): the facts and
 ## the receipt's lines. Main fills it as the result is written. Pure.
 
 const HEADS := {
@@ -66,10 +66,6 @@ static func names_of(kit: RunKit, catalog: ItemCatalog) -> PackedStringArray:
 		if piece != null:
 			names.append(catalog.item(piece.item_id).name)
 	return names
-
-
-func sign_text() -> String:
-	return "HOME AGAIN" if extracted else "WRITTEN OFF"
 
 
 ## The big words on the receipt.

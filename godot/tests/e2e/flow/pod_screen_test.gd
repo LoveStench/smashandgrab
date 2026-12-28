@@ -254,3 +254,27 @@ func test_pod_screen_dev_key_empties_the_stash() -> void:
 	Session.stash.store([PodSlot.make(0, "smg", 1)])
 	await _press("debug_empty_stash")
 	assert_int(Session.stash.used()).is_equal(0)
+
+
+## Bug 2026-12-28: CLEAR and SEND came up over the line saying where your guns go.
+func test_pod_screen_pick_buttons_cover_no_words() -> void:
+	var screen: PodScreen = await _open()
+	var home: Label = screen.get_node("Homecoming")
+	home.text = "GRENADE LAUNCHER x2 and CLUSTER MORTAR x2 and your gear return to your loadout"
+	_click(screen.pod_grid(), 3)
+	await _ticks(1)
+	for path: String in ["PodPanel/RecycleSelected", "PodPanel/Clear"]:
+		var button: Button = screen.get_node(path)
+		assert_bool(button.visible).is_true()
+		for label: Node in screen.find_children("*", "Label", false, false):
+			var words := label as Label
+			if words.is_visible_in_tree() and not words.text.is_empty():
+				assert_bool(words.get_global_rect().intersects(button.get_global_rect())).is_false()
+
+
+func test_pod_screen_says_when_the_stash_is_full() -> void:
+	Session.stash.capacity = 60
+	var screen: PodScreen = await _open()
+	screen.sort.stash_free = 0
+	screen.refresh()
+	assert_str((screen.get_node("Limits") as Label).text).contains("Your stash is full")

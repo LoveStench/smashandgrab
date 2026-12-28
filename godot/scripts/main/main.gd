@@ -11,9 +11,9 @@ extends Node
 ## Title (Stage 5 step 4): the game opens on the three save slots; continuing
 ## or starting a slot puts its profile in the Session. Flow tests start at
 ## the mothership with a profile they made (`start_at_title` off).
-## Mothership (Draft 67): LOAD UP and CREW, or HOME AGAIN first after a run
-## (`report`); each change it makes
-## to the profile is saved (S1), Esc goes back to the title.
+## Mothership (Draft 69): the ship, its rooms and the LAUNCH BAY, with the
+## receipt of the last run (`report`); each change it makes to the profile is
+## saved (S1), Esc goes back to the title.
 ## Entry (Stage 6): after the launch write, the bullet-hell entry plays; its
 ## buffs ride in the run kit and the raid opens on the insertion.
 
@@ -32,7 +32,8 @@ var catalog: ItemCatalog = Session.catalog()
 var player_def: PlayerDef = GameData.player()
 ## Where slotted profiles are saved (tests point it at a scratch folder).
 var store := SaveStore.new(SaveStore.DEFAULT_ROOT, Session.catalog())
-## What the last run brought, for HOME AGAIN; shown once.
+## What the last run brought, for the receipt on the MOTHERSHIP; there until the
+## next launch, or until a slot is opened from the title.
 var report: RunReport
 ## The kit of the run in progress (null between runs).
 var run_kit: RunKit
@@ -179,6 +180,7 @@ func _close_settings() -> void:
 
 ## A slot continued or a new game made: its profile is the session's.
 func _on_play(profile: Profile) -> void:
+	report = null
 	Session.use_profile(profile)
 	flow.enter_mothership()
 
@@ -202,7 +204,6 @@ func _show_mothership() -> void:
 	_mothership.now_source = Session.now
 	_mothership.cue_at = _screen_centre()
 	_mothership.report = report
-	report = null
 	Session.stash.capacity = _mothership.pod_def.stash_capacity
 	_mothership.profile_changed.connect(_save)
 	_mothership.launch_requested.connect(_on_launch_requested)
@@ -222,11 +223,13 @@ func _show_mothership() -> void:
 ## new hulks (quest rooms may have changed) and the panel still open.
 func _on_debug_profile(changed: Profile, note: String) -> void:
 	var place: int = _mothership.place
+	var room: String = _mothership.crew().npc_id
+	report = null
 	Session.use_profile(changed)
 	_save()
 	_show_mothership()
-	if place != MothershipScreen.Place.HOME:
-		_mothership.show_place(place, false)
+	_mothership.crew().show_npc(room, false)
+	_mothership.show_place(place, false)
 	_debug_panel.open(note)
 
 
@@ -251,6 +254,7 @@ func launch(loadout: Loadout) -> bool:
 	if kit == null:
 		return false
 	run_kit = kit
+	report = null
 	kit.upgrades = upgrades
 	kit.start_buffs = loadout.start_buffs.to_run(GameData.buffs())
 	kit.tracker = _new_tracker(kit)
@@ -417,7 +421,7 @@ func _on_pod_launched(kept_slots: int, recycled_bits: int, result: RaidResult) -
 	flow.pod_launched()
 
 
-## Starts the receipt HOME AGAIN shows, before the kit is let go.
+## Starts the receipt the MOTHERSHIP shows, before the kit is let go.
 func _report(result: RaidResult) -> void:
 	report = RunReport.of(result, GameData.raid())
 	if run_kit != null and run_kit.tracker != null:

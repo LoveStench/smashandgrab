@@ -1,30 +1,38 @@
 class_name MothershipScreen
 extends Control
-## The mothership (DESIGN §7, Draft 67; docs/plans/menu-rebuild.html): two
-## places, LOAD UP (where to, your kit, the stash, LAUNCH) and CREW (their work,
-## upgrades, bench and shops), with your bits along the top. After a run HOME
-## AGAIN comes first. Each place is its own scene.
-## Keys: 1 and 2 switch places, the arrows move a frame over anything that can be
-## pressed, Enter presses it (or the yellow button), Esc goes one step back and
-## then to the title. Everything is already saved: every change to the profile
-## emits profile_changed, and Main autosaves (S1). Opening it settles the claim
-## queue (D6). The supply cart is not part of the profile and is filled again
-## from the last kit every time the screen opens (Draft 64).
-## LAUNCH pushes in and opens the cannon over the screen, facing the hulk picked;
-## the cannon firing at a hulk emits launch_requested with it, and Esc in the
-## cannon comes back here. The altar opens the same way (Draft 59).
+## The mothership (DESIGN §7, Drafts 67 and 69; docs/plans/mothership-hub.html).
+## You are aboard: the MOTHERSHIP (ShipHub) is where you start and what you come
+## back to, and from it you go to one of the crew's rooms (Crew) or the LAUNCH BAY
+## (LoadUp), with your bits along the top. Each is its own scene.
+## Keys: 1 to 5 open a room from anywhere, the arrows move a frame over anything
+## that can be pressed, Enter presses it (or the yellow button), Esc goes one step
+## back, then to the ship and then to the title. Everything is already saved: every
+## change to the profile emits profile_changed, and Main autosaves (S1). Opening it
+## settles the claim queue (D6). The supply cart is not part of the profile and is
+## filled again from the last kit every time the screen opens (Draft 64).
+## LAUNCH pushes in and opens the cannon over the screen, facing the hulk flown to
+## last; the cannon is the only place a hulk is picked. Firing at one emits
+## launch_requested with it, and Esc in the cannon comes back here. The altar opens
+## the same way (Draft 59).
 
 signal profile_changed
 signal launch_requested(loadout: Loadout, hulk: HulkDef)
 signal back_requested
 
 enum Place {
-	LOAD_UP,
+	SHIP,
 	CREW,
-	HOME,
+	LOAD_UP,
 }
 
-const PLACE_ACTIONS: Array[StringName] = [&"mothership_tab_1", &"mothership_tab_2"]
+const ROOM_ACTIONS: Array[StringName] = [
+	&"mothership_room_1",
+	&"mothership_room_2",
+	&"mothership_room_3",
+	&"mothership_room_4",
+	&"mothership_room_5",
+]
+const NO_GUN := "Pick a gun, or take the freebie kit"
 const WAYS := {
 	&"ui_left": Vector2.LEFT,
 	&"ui_right": Vector2.RIGHT,
@@ -62,23 +70,25 @@ var capture_cannon_mouse: bool = true
 var cue_at := Vector2.ZERO
 ## What the next launch takes; new each time the screen opens (D4).
 var loadout: Loadout
-var place: Place = Place.LOAD_UP
-## The run that just ended, for HOME AGAIN; null when there was none.
+var place: Place = Place.SHIP
+## The run that just ended, for its receipt; null when there was none.
 var report: RunReport
 var deeds: ShipDeeds
 
 var _cannon: CannonScreen
 var _altar: AltarScreen
 var _pushing: bool = false
+## The last click changed what is on screen (is_stray_click).
+var _just_moved: bool = false
 var _hulks: Array[HulkDef] = []
 ## The defs as Main gave them, before upgrades.
 var _base_mothership: MothershipDef
 var _base_player: PlayerDef
 var _base_pod: PodDef
 
-@onready var _panes: Array[Control] = [$LoadUp, $Crew, $HomeAgain]
-@onready var _buttons: Array[Button] = [$Top/LoadUpButton, $Top/CrewButton]
-@onready var _count: Label = NpcRow.count_chip($Top/CrewButton)
+@onready var _panes: Array[Control] = [$ShipHub, $Crew, $LoadUp]
+@onready var _back: Button = $Top/Back
+@onready var _switcher: RoomSwitcher = $Top/Switcher
 @onready var _focus: KeyFocus = $Focus
 @onready var _bits: Label = $Top/Bits
 @onready var _sign: CompanySign = $Top/Sign
@@ -93,9 +103,8 @@ func _ready() -> void:
 	loadout = Loadout.default_for(profile, mothership_def, player_def)
 	_apply_upgrades()
 	deeds = ShipDeeds.new(self)
-	for k: int in _buttons.size():
-		_buttons[k].pressed.connect(show_place.bind(k))
-	_count.position = Vector2(94, 3)
+	_back.pressed.connect(show_place.bind(Place.SHIP))
+	_switcher.setup(rooms(), open_room)
 	_focus.root = self
 	loadout.cart.refill(profile.last_kit)
 	var tidied: bool = profile.stash.tidy(catalog)
@@ -107,7 +116,7 @@ func _ready() -> void:
 		crew().note_claims(moved)
 	if _stock_shops() or tidied or not moved.is_empty():
 		profile_changed.emit()
-	show_place(Place.HOME if report != null else Place.LOAD_UP, false)
+	show_place(Place.SHIP, false)
 
 
 ## New shop stock if its time has come (Draft 60). True if so.
@@ -134,17 +143,40 @@ func crew() -> Crew:
 	return _panes[Place.CREW] as Crew
 
 
-func home_again() -> HomeAgain:
-	return _panes[Place.HOME] as HomeAgain
+func hub() -> ShipHub:
+	return _panes[Place.SHIP] as ShipHub
 
 
-func place_button(index: int) -> Button:
-	return _buttons[index]
+func back_button() -> Button:
+	return _back
 
 
-## How many things can be finished on CREW now.
-func crew_count() -> int:
-	return int(_count.text) if _count.visible else 0
+func switcher() -> RoomSwitcher:
+	return _switcher
+
+
+## The crew in the order of their aisles, then whoever has none (Mother Umbra).
+func rooms() -> PackedStringArray:
+	var crew_ids: PackedStringArray = deeds.crew_news().npcs()
+	var ids := PackedStringArray()
+	for id: String in UiStyle.SIGNS:
+		if crew_ids.has(id):
+			ids.append(id)
+	for id: String in crew_ids:
+		if not ids.has(id):
+			ids.append(id)
+	return ids
+
+
+## Goes to one of the crew's rooms, from anywhere.
+func open_room(npc_id: String, cue: bool = true) -> void:
+	_just_moved = true
+	if place == Place.CREW:
+		crew().show_npc(npc_id, cue)
+		refresh()
+		return
+	crew().show_npc(npc_id, false)
+	show_place(Place.CREW, cue)
 
 
 func focus() -> KeyFocus:
@@ -154,12 +186,12 @@ func focus() -> KeyFocus:
 ## Shows a place; `cue` plays the click.
 func show_place(index: int, cue: bool = true) -> void:
 	place = index as Place
+	_just_moved = true
 	_focus.clear()
 	for k: int in _panes.size():
 		_panes[k].visible = k == index
-	for k: int in _buttons.size():
-		_buttons[k].set_pressed_no_signal(k == index)
-		_buttons[k].visible = place != Place.HOME
+	_back.visible = place != Place.SHIP
+	_switcher.visible = place == Place.CREW
 	if cue:
 		play(&"ui_select")
 	refresh()
@@ -170,9 +202,7 @@ func show_place(index: int, cue: bool = true) -> void:
 ## Mother Umbra has no sign: the company never went in there.
 func show_sign(npc_id: String) -> void:
 	_backdrop.show_department(npc_id)
-	var own: String = "LOAD UP"
-	if place == Place.HOME and report != null:
-		own = report.sign_text()
+	var own: String = "LAUNCH BAY" if place == Place.LOAD_UP else "MOTHERSHIP"
 	var about: Array = UiStyle.SIGNS.get(npc_id, [0, own, ""])
 	var unsigned: bool = npc_id == RitualDef.KEEPER
 	_sign.visible = not unsigned
@@ -192,9 +222,7 @@ func refresh() -> void:
 		profile_changed.emit()
 	loadout.set_pool(profile.bit_pool.bits)
 	_bits.text = group(profile.bit_pool.bits)
-	var count: int = deeds.crew_news().total()
-	_count.visible = count > 0
-	_count.text = str(count)
+	_switcher.refresh(deeds.crew_news(), crew().npc_id)
 	_panes[place].call("refresh")
 
 
@@ -237,8 +265,8 @@ func hulks_moved_on() -> bool:
 	return not same
 
 
-## Where LAUNCH goes: the hulk picked or flown to last while it is on offer,
-## else the easiest one.
+## Where the cannon faces when it opens: the hulk flown to last while it is on
+## offer, else the easiest one.
 func hulk() -> HulkDef:
 	var easiest: HulkDef = null
 	for each: HulkDef in _hulks:
@@ -249,13 +277,23 @@ func hulk() -> HulkDef:
 	return easiest
 
 
-## The hulk picked or flown to last is no longer on offer.
+## The hulk flown to last is no longer on offer.
 func hulk_left() -> bool:
 	return profile.last_hulk != 0 and (hulk() == null or hulk().level_seed != profile.last_hulk)
 
 
-func pick_hulk(to: HulkDef) -> void:
-	profile.last_hulk = to.level_seed
+## Why LAUNCH is refused now, or "".
+func why_not_launch() -> String:
+	if not loadout.freebie and profile.guns[0] == null:
+		return NO_GUN
+	var short: int = loadout.cost() - profile.bit_pool.bits
+	return "You need %d more bits" % short if short > 0 else ""
+
+
+## The stash has no room for a full pod, in words, or "". It never stops a launch.
+func stash_warning() -> String:
+	var stash: Stash = profile.stash
+	return PodRules.room_warning(stash.used(), stash.capacity, pod_def.pod_capacity)
 
 
 func now() -> int:
@@ -266,12 +304,12 @@ func cannon() -> CannonScreen:
 	return _cannon
 
 
-## LAUNCH: refused (kit_deny) if the cart costs more than the pool, so
-## you never charge the cannon for nothing; otherwise push in and open it.
+## LAUNCH: refused (kit_deny) with no gun or a cart that costs more than the pool,
+## so you never charge the cannon for nothing; otherwise push in and open it.
 func enter_cannon() -> void:
 	if _cannon != null or _altar != null or _pushing:
 		return
-	if loadout.cost() > profile.bit_pool.bits:
+	if not why_not_launch().is_empty():
 		play(&"kit_deny")
 		return
 	play(&"cannon_enter")
@@ -291,6 +329,7 @@ func _open_cannon() -> void:
 	_pushing = false
 	scale = Vector2.ONE
 	modulate = Color.WHITE
+	hulks_moved_on()
 	_cannon = (load(CANNON_SCENE) as PackedScene).instantiate()
 	_cannon.capture_mouse = capture_cannon_mouse
 	_cannon.cue_at = cue_at
@@ -325,11 +364,11 @@ func _set_mothership_shown(shown: bool) -> void:
 
 func _on_cannon_fired(at: HulkDef) -> void:
 	play(&"ship_launch")
-	pick_hulk(at)
+	profile.last_hulk = at.level_seed
 	launch_requested.emit(loadout, at)
 
 
-## RITUAL: the altar over the mothership, or kit_deny before Mother Umbra has
+## THE ALTAR: over the mothership, or kit_deny before Mother Umbra has
 ## opened it.
 func open_altar() -> void:
 	if is_modal_open():
@@ -382,6 +421,22 @@ static func group(value: int) -> String:
 
 ## A question over a place owns Enter and Esc; the cannon and the altar have
 ## their own keys.
+func _input(event: InputEvent) -> void:
+	if is_stray_click(event):
+		get_viewport().set_input_as_handled()
+
+
+## The second half of a double-click whose first half opened another place: it
+## would press whatever came up under the mouse, such as TAKE IT.
+func is_stray_click(event: InputEvent) -> bool:
+	var click := event as InputEventMouseButton
+	if click == null or not click.pressed or click.button_index != MOUSE_BUTTON_LEFT:
+		return false
+	var stray: bool = click.double_click and _just_moved
+	_just_moved = false
+	return stray
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if _cannon != null or _altar != null or _pushing:
 		return
@@ -406,21 +461,21 @@ func _on_key(event: InputEvent) -> bool:
 		if event.is_action_pressed(way, true):
 			_focus.step(WAYS[way])
 			return true
-	for k: int in PLACE_ACTIONS.size():
-		if event.is_action_pressed(PLACE_ACTIONS[k]) and place != Place.HOME:
-			show_place(k)
+	for k: int in mini(ROOM_ACTIONS.size(), rooms().size()):
+		if event.is_action_pressed(ROOM_ACTIONS[k]):
+			open_room(rooms()[k])
 			return true
 	return false
 
 
-## Esc: the frame, then what is open or picked, then LOAD UP, then the title.
+## Esc: the frame, then what is open or picked, then the ship, then the title.
 func _step_back() -> void:
 	if _focus.is_on():
 		_focus.clear()
 	elif bool(_panes[place].call("step_back")):
 		return
-	elif place != Place.LOAD_UP:
-		show_place(Place.LOAD_UP)
+	elif place != Place.SHIP:
+		show_place(Place.SHIP)
 	else:
 		play(&"ui_select")
 		back_requested.emit()

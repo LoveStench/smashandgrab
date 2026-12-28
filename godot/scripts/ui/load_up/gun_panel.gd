@@ -1,6 +1,6 @@
 class_name GunPanel
 extends Control
-## One weapon slot on LOAD UP (Drafts 58 and 67): the gun big, and under it the
+## One weapon slot on the LAUNCH BAY (Drafts 58 and 67): the gun big, and under it the
 ## mod slots you have open and, for a gun that can be paired, its twin. A pair's
 ## guns each keep their own mods: 1ST and 2ND pick whose are shown.
 

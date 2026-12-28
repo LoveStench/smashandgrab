@@ -18,8 +18,11 @@ const KEY_ACTIONS := {
 	"pick_slot_2": KEY_2,
 	"pick_slot_3": KEY_3,
 	"slot_delete": KEY_DELETE,
-	"mothership_tab_1": KEY_1,
-	"mothership_tab_2": KEY_2,
+	"mothership_room_1": KEY_1,
+	"mothership_room_2": KEY_2,
+	"mothership_room_3": KEY_3,
+	"mothership_room_4": KEY_4,
+	"mothership_room_5": KEY_5,
 }
 
 const MOUSE_ACTIONS := {

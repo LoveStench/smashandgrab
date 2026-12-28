@@ -1,6 +1,6 @@
 class_name KitPanel
 extends Control
-## Your kit on LOAD UP (Drafts 58 and 67): YOUR GEAR or the FREEBIE, your
+## Your kit on the LAUNCH BAY (Drafts 58 and 67): YOUR GEAR or the FREEBIE, your
 ## character with a box over each part, two guns with their mods, and REBUILD
 ## LAST KIT. Click a box and what fits it opens on the right; or drag. A slot you
 ## have not opened is not drawn. Changes swap with the stash and autosave.

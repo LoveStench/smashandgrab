@@ -39,6 +39,7 @@ Values live in `UiStyle` (`godot/scripts/ui/style/ui_style.gd`). Use the constan
 
 - **The track corner.** A part the player is saving up for has a yellow corner on its slot (Draft 67), and nothing else has one.
 - **Yellow is scarce.** On a menu: one sign, one main button, one open tab, the picked items, one price burst. If a screen has more, something is shouting for no reason.
+- **A second way out is grey** (`ActionButton.quiet`, note in the theme type `QuietNote`), so the main button keeps the yellow. A note that warns turns red (`ActionButton.warns`), and the button still works.
 - **In the raid, yellow belongs to the player's bullets.** The brand shows only on the events in §7.
 - Rarity comes only from `Rarity.color()`, and magenta is only enemy fire.
 - **Never colour alone** [DECIDED]: add a shape, word, mark or pattern.
@@ -104,7 +105,7 @@ Pixels only: no smoothing. The two Jersey fonts have one true size each; any oth
 
 ## 6. Departments
 
-Each character runs one department. Only the sign, the accent, the background texture and the tape change; layout and parts do not.
+Each character runs one department, in a room of the ship (Draft 69). Only the sign, the accent, the background texture and the tape change; layout and parts do not.
 
 | Character | Sign | Accent | Texture | Tape |
 |---|---|---|---|---|

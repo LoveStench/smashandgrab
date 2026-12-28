@@ -32,7 +32,7 @@ var id: String = ""
 var name: String = ""
 ## Only hulks with this biome hold it, in a room of it.
 var biome: String = ""
-## What LOAD UP says about it.
+## What the LAUNCH BAY says about it.
 var tip: String = ""
 ## The words after F, and what the HUD says when you do it.
 var act: String = ""

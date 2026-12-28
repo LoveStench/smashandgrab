@@ -268,8 +268,7 @@ func test_flow_full_loop_persists_through_the_title() -> void:
 	await _press("interact")
 	_main.pod_screen().try_launch()
 	await _ticks(2)
-	# HOME AGAIN, then LOAD UP, then the title.
-	await _press("pause")
+	# You land on the ship, so one step back is the title.
 	await _press("pause")
 	await _press("ui_accept")
 	assert_str(Session.profile.guns[0].item_id).is_equal("smg")
