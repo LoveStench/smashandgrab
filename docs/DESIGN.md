@@ -3,13 +3,20 @@
 Draft 64. Single source of truth for the design. Tags: [DECIDED] (owner said so), [PROPOSED] (Claude's lean, not yet approved), [OPEN] (unanswered; do not build on it).
 
 ## 1. Pillars
-1. **Smash and grab.** Everything is quick. [DECIDED]
-2. **You can't sneak.** Enemies within range come for you. You are wading through hell. Going aggressive pays: speed builds threat, and threat is what pays (§5). The skill is riding maximum threat for the whole raid and surviving it. [DECIDED, Draft 40]
-3. **Cinematic entry, scrappy raid.** The entry is pure spectacle: the cannon fires and the drop ship rams straight through the hulk's hull in a few seconds. The raid is where the game is played. [DECIDED; owner, Draft 50: the bullet hell is cut, so the entry no longer buys power]
-4. **Always a way back in.** Death costs what you carry, never your ability to play (freebie kit, free ship). [DECIDED]
-5. **Build matching.** The depth is matching power-ups and gear to your loadout and playstyle. [DECIDED]
-6. **Loot never slows you down.** Everything is picked up automatically while you fight; sorting happens after you extract. [DECIDED]
-7. **Casual-friendly.** Bend the usual extraction-genre rules where it keeps play fast and fun (for example, all loot auto-collects and carry space in the raid is unlimited). [DECIDED]
+Five pillars [DECIDED, owner, Draft 65: they replace the seven before it, because none of those named a choice the player makes in a raid]:
+1. **Smash and grab.** Everything is quick, menus included.
+2. **Ride the threat.** You can't sneak: enemies within range come for you, and you are wading through hell. Going loud pays: speed builds threat, and threat is what pays (§5). The skill is riding maximum threat for the whole raid and surviving it.
+3. **One more thing.** There is always something worth staying for, you can see it, and you cannot have all of it.
+4. **Leave as a monster.** You end a raid playing differently from how you started. Matching power-ups and gear to your loadout and playstyle is where the depth is.
+5. **Every hulk is a different problem.** Hulks differ by what you do there, not by floor colour.
+
+House rules, always true, but not where the fun comes from [DECIDED]:
+- **Always a way back in.** Death costs what you carry, never your ability to play (freebie kit, free ship).
+- **Loot never slows you down.** Everything is picked up automatically while you fight; sorting happens after you extract.
+- **Casual-friendly.** Bend the usual extraction-genre rules where it keeps play fast and fun (for example, carry space in the raid is unlimited).
+- **Cinematic entry, scrappy raid.** The entry is a few seconds of spectacle: the cannon fires and the drop ship rams through the hull. The raid is where the game is played. [owner, Draft 50: the entry buys no power]
+
+The test for a new idea: does it make two raids differ, or two players choose differently? If not, it is more content, not more depth.
 
 ## 2. Core loop [DECIDED unless tagged]
 1. Mothership: talk to NPCs (comms), take light quests, spend unlocks, craft with blueprints, manage stash and loadout, spend the bit pool.
@@ -46,7 +53,7 @@ Draft 64. Single source of truth for the design. Tags: [DECIDED] (owner said so)
 - General engagement rules: **melee**, **ranged** and **flyers**. It is a spaceship, so nobody goes over walls. Rooms contain **tears in the ground and water** (gaps) that only flyers can cross. The player cannot cross gaps but can shoot over them. Ranged enemies **set up and hold**; their projectiles must be readable over the top of the swarm. [DECIDED]
 - **Nests/spawners**: walking within range of one makes it spew enemies until you destroy it. **Roaming packs** alert nests. [DECIDED]
 - **Bulkheads**: doors are bulkheads that the player can close to funnel enemies. [DECIDED]
-- **Raid buffs** [DECIDED, owner, Draft 50: "we can always cut it if it's shit"]: a destroyed **nest always** drops a buff power-up and an **elite** drops one by chance (`buff_nest_chance` 1.0, `buff_elite_chance` 0.25 in `data/raid.json`) [numbers PROPOSED]; the rest of the swarm never does. The kind is even across the six. It pops up, hangs 0.35 s so you see it (cue `power_up_drop`), then flies to you over walls and is taken (`power_up`, or `buff_replaced` when it pushed out the oldest slot): it never slows you down (pillar 6). The stat changes at once; a health buff heals what it adds; an oxygen buff enlarges the tank once. Note: elites only come on Good Luck! hulks today, so elsewhere nests are the main source.
+- **Raid buffs** [DECIDED, owner, Draft 50: "we can always cut it if it's shit"]: a destroyed **nest always** drops a buff power-up and an **elite** drops one by chance (`buff_nest_chance` 1.0, `buff_elite_chance` 0.25 in `data/raid.json`) [numbers PROPOSED]; the rest of the swarm never does. The kind is even across the six. It pops up, hangs 0.35 s so you see it (cue `power_up_drop`), then flies to you over walls and is taken (`power_up`, or `buff_replaced` when it pushed out the oldest slot): it never slows you down (house rule, §1). The stat changes at once; a health buff heals what it adds; an oxygen buff enlarges the tank once. Note: elites only come on Good Luck! hulks today, so elsewhere nests are the main source.
 - Nests spawn enemies and destroying a nest stops it. The number of nests is fixed at generation (from the hulk's difficulty). Rising threat increases how many enemies come out of each nest; it does not add nests. [DECIDED]
 - Nests spend from the same threat budget as wave spawns, so threat is one difficulty dial for both. Walking into range activates a nest; leaving range pauses it; what it already spawned stays aggroed. Destroying a nest gives a big loot reward and a big threat bump. [DECIDED]
 - Roaming packs patrol cheaply and aggro on agro range like any enemy. An alerted pack wakes nests within a set radius. [DECIDED]
@@ -282,6 +289,7 @@ Draft 64. Single source of truth for the design. Tags: [DECIDED] (owner said so)
 - Consumable caps; bulkhead HP and bash timings; tags for buff matching (the starter buff list is set in §3 D3, Draft 34); palette and lighting.
 
 ## Changelog
+- Draft 65 (2026-12-28): the owner approved five pillars in place of seven; four of the old ones are now house rules (§1). No game change.
 - Draft 64 (2026-12-28): five menu fixes the owner agreed to before the bigger menu rebuild (`docs/plans/menus-and-raid-depth.html`): parts join stacks at home, REBUILD LAST KIT on LOADOUT, the cart remembers your last supplies, STASH sells (and SELL SPARE PARTS), and tickets say what a part is for. Not yet playtested.
 - Draft 63, merge note (2026-12-27): the restyle was drawn before Stage 12, so on merging it STASH lost the recycler it had been given (Draft 60 keeps it on the pod screen only) and the NPC shops took the new look.
 - Draft 63 (2026-12-27): the owner asked for every screen at once, so all of them now use the design system: title, mothership tabs, altar, cannon, entry, raid HUD, pause, run end and pod screen. The mothership tabs run along the top. Quests are teal on every screen. The HUD shouts rank ups, rare loot and the life pod under enemy fire. LAUNCH and ENTER SHIP say on the button why they are blocked. Not yet playtested.
