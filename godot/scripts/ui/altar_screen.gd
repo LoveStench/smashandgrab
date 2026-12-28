@@ -1,6 +1,6 @@
 class_name AltarScreen
 extends Control
-## The altar (Draft 59), opened from LOAD UP and from Mother Umbra over the mothership. MINOR
+## The altar (Draft 59), opened from Mother Umbra's room, over the mothership. MINOR
 ## replaces one small hulk; MAJOR (DEEPEN after the fourth) replaces all three
 ## and changes the save for good. Both show their exact odds first. Parts come
 ## from the stash: click one to lay it, click it in the pentagram to lift it.
@@ -260,7 +260,7 @@ func _hint() -> String:
 	if state.mode == AltarState.Mode.MAJOR and state.is_finished():
 		return ""
 	if not state.is_taught(state.mode):
-		return "Mother Umbra has not opened this to you yet. Her quests are on CREW."
+		return "Mother Umbra has not opened this to you yet. Her quests are in her room."
 	var short: int = state.cost() - state.laid.size()
 	if short <= 0:
 		return "Everything is in its place."

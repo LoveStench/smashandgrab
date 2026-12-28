@@ -1,6 +1,6 @@
 class_name TicketStrip
 extends Control
-## The strip along the foot of LOAD UP (Draft 67). It has one place and says the
+## The strip along the foot of the LAUNCH BAY (Draft 67). It has one place and says the
 ## one thing that matters now: the item you point at or picked, on paper, with
 ## PUT ON and SELL; else what just happened; else what you track and your quest,
 ## with the button that finishes it.
@@ -130,6 +130,8 @@ func _say(lines: PackedStringArray, can_wear: bool, sells: int, does: String) ->
 			right -= button.size.x
 			button.position.x = right
 			right -= 6.0
+	_title.clip_text = false
+	_title.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	_title.reset_size()
 	var after: float = _title.position.x + _title.get_combined_minimum_size().x + 8.0
 	_chip.reset_size()
@@ -137,10 +139,29 @@ func _say(lines: PackedStringArray, can_wear: bool, sells: int, does: String) ->
 	if _chip.visible:
 		after += _chip.get_combined_minimum_size().x + 8.0
 	_aside.position = Vector2(after, LINES[0])
+	_keep_clear(right - 4.0)
 	for k: int in _words.size():
 		_words[k].text = lines[k] if k < lines.size() else ""
 		_words[k].position = Vector2(LEFT, LINES[k + 1])
 		_words[k].size = Vector2(right - LEFT - 4.0, 20)
+
+
+## The first line never runs under the buttons: the aside goes first, then the
+## name is cut short.
+func _keep_clear(right: float) -> void:
+	_aside.reset_size()
+	if _aside.position.x + _aside.get_combined_minimum_size().x > right:
+		_aside.text = ""
+	var chip_wide: float = 0.0
+	if _chip.visible:
+		chip_wide = _chip.get_combined_minimum_size().x + 8.0
+	var room: float = right - LEFT - chip_wide
+	var wide: float = _title.get_combined_minimum_size().x
+	if wide > room:
+		_title.clip_text = true
+		_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_title.size.x = minf(wide, room)
+	_chip.position.x = LEFT + _title.size.x + 8.0
 
 
 func _draw() -> void:

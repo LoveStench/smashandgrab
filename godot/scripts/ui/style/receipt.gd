@@ -11,8 +11,11 @@ const PAD := 12.0
 const TOOTH := 4.0
 ## Room the big words take under the head.
 const BIG := 50.0
+const HEAD_TALL := 28.0
 
 @export var words_when_empty: String = ""
+## The company's name along the top.
+@export var headed: bool = true
 
 var rows: Array[PackedStringArray] = []
 var total: String = ""
@@ -69,8 +72,9 @@ func _draw() -> void:
 	draw_colored_polygon(_sheet(Vector2(3, 3)), UiStyle.SHADOW)
 	draw_colored_polygon(_sheet(Vector2.ZERO), UiStyle.PAPER)
 	var title: Font = get_theme_font(&"font", &"TitleM")
-	_centred(title, HEAD, 21.0, UiStyle.TITLE_S)
-	_rule(28.0)
+	if headed:
+		_centred(title, HEAD, 21.0, UiStyle.TITLE_S)
+		_rule(HEAD_TALL)
 	if rows.is_empty():
 		_draw_empty()
 		return
@@ -100,7 +104,11 @@ func _room() -> int:
 
 
 func _top() -> float:
-	return 45.0 + (BIG if not big.is_empty() else 0.0)
+	return _lead() + 17.0 + (BIG if not big.is_empty() else 0.0)
+
+
+func _lead() -> float:
+	return HEAD_TALL if headed else 0.0
 
 
 ## As large as the paper allows.
@@ -108,7 +116,7 @@ func _draw_big(title: Font) -> void:
 	var room: float = size.x - PAD * 2.0
 	for px: int in [UiStyle.TITLE_XL, UiStyle.TITLE_L, UiStyle.TITLE_M]:
 		if title.get_string_size(big, 0, -1, px).x <= room or px == UiStyle.TITLE_M:
-			_centred(title, big, 56.0 + px * 0.36, px)
+			_centred(title, big, _lead() + 28.0 + px * 0.36, px)
 			return
 
 

@@ -1,8 +1,8 @@
 class_name LoadUp
 extends Control
-## LOAD UP (Draft 67): where to go, what to take, what you own, and LAUNCH, on
-## one screen with nothing to scroll. The parts are HulkList, KitPanel,
-## SupplyStrip, StashSide, FitPanel and TicketStrip; this holds what they share:
+## The LAUNCH BAY (Drafts 67 and 69): what to take, what you own, what is out
+## there, and LAUNCH, on one screen with nothing to scroll. The hulk is picked in
+## the cannon, not here. The parts are HulkBoard, KitPanel, SupplyStrip, StashSide, FitPanel and TicketStrip; this holds what they share:
 ## what is pointed at, which column is open on the right, and the last news.
 
 enum Column {
@@ -13,19 +13,18 @@ enum Column {
 }
 
 const MESSAGE_SECONDS := 4.0
-const LOUD := 52
-const NO_GUN := "Pick a gun, or take the freebie kit"
+const LOUD := 42
+const LAUNCH_NOTE := "pick a hulk from the cannon"
 
 var screen: MothershipScreen
 var side: Column = Column.STASH
 var _pointed: PodSlot
 var _news: String = ""
-var _news_lines := PackedStringArray()
 var _news_left: float = 0.0
 var _buffs: Dictionary[String, BuffDef] = { }
 var _short_part: String = ""
 
-@onready var hulks: HulkList = $Hulks
+@onready var hulks: HulkBoard = $Hulks
 @onready var kit: KitPanel = $Kit
 @onready var supplies: SupplyStrip = $Supplies
 @onready var stash: StashSide = $Stash
@@ -83,6 +82,7 @@ func refresh() -> void:
 	kit.refresh()
 	supplies.refresh()
 	stash.visible = side == Column.STASH
+	hulks.visible = side == Column.STASH
 	fits.visible = side != Column.STASH
 	match side:
 		Column.STASH:
@@ -227,15 +227,7 @@ func point_at(thing: PodSlot) -> void:
 
 func say(text: String) -> void:
 	_news = text
-	_news_lines.clear()
 	_news_left = MESSAGE_SECONDS
-	_refresh_strip()
-
-
-## News of two lines under a title.
-func say_lines(title: String, lines: PackedStringArray) -> void:
-	say(title)
-	_news_lines = lines
 	_refresh_strip()
 
 
@@ -245,9 +237,7 @@ func quiet() -> void:
 
 func _refresh_strip() -> void:
 	var picked: Array[PodSlot] = stash.picked()
-	if _pointed == null and _news_left > 0.0 and not _news_lines.is_empty():
-		strip.show_plain(_news, _news_lines, UiStyle.BRAND)
-	elif _pointed == null and _news_left > 0.0:
+	if _pointed == null and _news_left > 0.0:
 		# Short news shouts; a long line of it is only words.
 		var loud: bool = _news.length() <= LOUD
 		var words := PackedStringArray() if loud else PackedStringArray([_news])
@@ -353,15 +343,14 @@ func _finish_tracked() -> void:
 
 
 func _refresh_launch() -> void:
-	var hulk: HulkDef = screen.hulk()
-	var short: int = screen.loadout.cost() - screen.profile.bit_pool.bits
-	_launch.note = "to %s" % hulk.name if hulk != null else ""
-	if not screen.loadout.freebie and screen.profile.guns[0] == null:
-		_launch.block(NO_GUN)
-	elif short > 0:
-		_launch.block("You need %d more bits" % short)
-	else:
+	var warning: String = screen.stash_warning()
+	_launch.warns = not warning.is_empty()
+	_launch.note = LAUNCH_NOTE if warning.is_empty() else warning
+	var why: String = screen.why_not_launch()
+	if why.is_empty():
 		_launch.unblock()
+	else:
+		_launch.block(why)
 
 
 func launch() -> void:

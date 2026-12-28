@@ -67,10 +67,11 @@ func _disk() -> Profile:
 	return _store.load_profile(1)
 
 
-func test_crew_lists_every_npc_with_their_pages() -> void:
-	var tab: Crew = (await _start(TestProgress.profile())).crew()
+func test_ship_has_a_room_for_every_npc_with_their_pages() -> void:
+	var screen: MothershipScreen = await _start(TestProgress.profile())
+	var tab: Crew = screen.crew()
 	for id: String in [LEE, "the_good_doctor", MABEL, CrewNews.GIDEON]:
-		assert_object(tab.npc_row(id)).is_not_null()
+		assert_object(screen.hub().room(id)).is_not_null()
 	assert_object(tab.upgrades.buy_button()).is_null()
 	assert_bool(tab.page_button(Crew.Page.BENCH).visible).is_false()
 	tab.show_npc(MABEL)
@@ -81,8 +82,8 @@ func test_crew_buy_upgrade_pays_saves_and_plays_its_cue() -> void:
 	var node: UpgradeNode = Session.progression().tree_of(LEE).nodes[0]
 	var screen: MothershipScreen = await _start(TestProgress.profile(node.bits, node.parts))
 	var tab: Crew = screen.crew()
-	assert_int(tab.npc_row(LEE).count()).is_equal(1)
-	assert_int(screen.crew_count()).is_greater_equal(1)
+	assert_int(screen.hub().room(LEE).count()).is_equal(1)
+	assert_bool(screen.switcher().has_dot(LEE)).is_true()
 	var before: int = screen.pod_def.pod_capacity
 	tab.show_npc(LEE)
 	tab.upgrades.buy_button().pressed.emit()
@@ -152,7 +153,7 @@ func test_bench_learns_then_crafts() -> void:
 	assert_bool(BenchRules.is_learned(_disk(), "shotgun_blueprint")).is_true()
 
 
-## Draft 67: TRACK shows on CREW and on LOAD UP, with its own cue, and making
+## Draft 67: TRACK shows in the rooms and in the LAUNCH BAY, with its own cue, and making
 ## the thing ends it.
 func test_track_shows_everywhere_until_it_is_made() -> void:
 	var gun: ItemDef = GameData.catalog().item("shotgun")
@@ -173,7 +174,7 @@ func test_track_shows_everywhere_until_it_is_made() -> void:
 
 
 ## The bench's work without going to the bench: made, and put on.
-func test_load_up_makes_what_fits_and_puts_it_on() -> void:
+func test_launch_bay_makes_what_fits_and_puts_it_on() -> void:
 	var gun: ItemDef = GameData.catalog().item("shotgun")
 	var profile: Profile = TestProgress.profile(0, gun.recipe)
 	profile.unlocks["gun_bench"] = 1
@@ -186,9 +187,9 @@ func test_load_up_makes_what_fits_and_puts_it_on() -> void:
 	assert_array(_cues).contains([&"craft_done", &"equip"])
 
 
-## A start buff is picked on LOAD UP (at the cannon before Draft 67) and the
+## A start buff is picked in the LAUNCH BAY (at the cannon before Draft 67) and the
 ## launch pays for it. With the slot full, another one takes its place.
-func test_load_up_buffs_are_picked_and_the_launch_pays() -> void:
+func test_launch_bay_buffs_are_picked_and_the_launch_pays() -> void:
 	var profile: Profile = TestProgress.profile(100)
 	profile.unlocks["spacers_buff_slot_1"] = 1
 	var screen: MothershipScreen = await _start(profile)
@@ -204,7 +205,7 @@ func test_load_up_buffs_are_picked_and_the_launch_pays() -> void:
 	assert_str(_main.raid().hud().start_buffs_text()).contains("DMG")
 
 
-func test_load_up_buff_short_of_bits_is_refused() -> void:
+func test_launch_bay_buff_short_of_bits_is_refused() -> void:
 	var profile: Profile = TestProgress.profile(10)
 	profile.unlocks["spacers_buff_slot_1"] = 1
 	var screen: MothershipScreen = await _start(profile)

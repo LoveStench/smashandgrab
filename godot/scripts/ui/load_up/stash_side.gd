@@ -1,6 +1,6 @@
 class_name StashSide
 extends Control
-## The stash on LOAD UP (Draft 67): all 60 slots in view, best first. Click picks
+## The stash on the LAUNCH BAY (Draft 67): all 60 slots in view, best first. Click picks
 ## one, Ctrl or Shift adds more, a drag over empty cells picks a block, and a
 ## double-click puts a thing on. Drag a thing on to its box, or off a box to
 ## here. This is the only place that sells. Parts of what you track have a
@@ -72,7 +72,7 @@ func refresh() -> void:
 	_grid.tracked = tracked.parts if tracked != null else { }
 	_grid.show_slots(shown, maxi(stash.capacity, shown.size()), none, sort.selected, bright)
 	_head.text = "STASH %d/%d" % [shown.size(), stash.capacity]
-	var over: bool = stash.is_over_capacity()
+	var over: bool = not desk.screen.stash_warning().is_empty()
 	_head.add_theme_color_override("font_color", UiStyle.WARN_TEXT if over else UiStyle.PAPER)
 	_empty.visible = shown.is_empty()
 	var worth: int = desk.screen.deeds.spares_worth()

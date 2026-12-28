@@ -7,11 +7,14 @@ extends PanelContainer
 const SCANS := 4
 ## Biomes, size, difficulty, who called it (rituals only), best loot.
 const ROWS := 6
+## The prize and the infestation, explained.
+const TIPS := 2
 
 var _title: Label
 var _quest: Label
 var _rows: Array[Label] = []
 var _scans: Array[Label] = []
+var _tips: Array[Label] = []
 
 
 func _ready() -> void:
@@ -23,10 +26,16 @@ func _ready() -> void:
 	_quest = ScreenParts.chip(head, "QUEST", UiStyle.QUEST)
 	for k: int in ROWS:
 		_rows.append(ScreenParts.styled(box, "", &"PaperText"))
+	for k: int in TIPS:
+		_tips.append(_wrapping(box))
 	for k: int in SCANS:
-		var line: Label = ScreenParts.styled(box, "", &"PaperText", true)
-		line.custom_minimum_size = Vector2(264, 0)
-		_scans.append(line)
+		_scans.append(_wrapping(box))
+
+
+func _wrapping(box: VBoxContainer) -> Label:
+	var line: Label = ScreenParts.styled(box, "", &"PaperText", true)
+	line.custom_minimum_size = Vector2(264, 0)
+	return line
 
 
 ## `scans` are the lines the Spacers sell: faint while not bought ("" ends).
@@ -35,7 +44,11 @@ func show_hulk(
 	lines: PackedStringArray,
 	has_quest: bool,
 	scans := PackedStringArray(),
+	tips := PackedStringArray(),
 ) -> void:
+	for k: int in _tips.size():
+		_tips[k].visible = k < tips.size()
+		_tips[k].text = tips[k] if k < tips.size() else ""
 	for k: int in _scans.size():
 		_scans[k].visible = k < scans.size()
 		_scans[k].text = scans[k] if k < scans.size() else ""
@@ -63,6 +76,14 @@ func row_texts() -> PackedStringArray:
 	var out := PackedStringArray()
 	for row: Label in _rows:
 		out.append(row.text)
+	return out
+
+
+func tip_texts() -> PackedStringArray:
+	var out := PackedStringArray()
+	for line: Label in _tips:
+		if line.visible:
+			out.append(line.text)
 	return out
 
 

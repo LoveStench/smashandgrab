@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
-## Saves PNGs of the mothership (Drafts 32 and 67) to out/screenshots/: LOAD UP
-## and CREW at 1080p and 1440p, plus their harder states, HOME AGAIN, the cannon,
-## the altar and SETTINGS at 1080p. Needs a real renderer.
+## Saves PNGs of the mothership (Drafts 32, 67 and 69) to out/screenshots/: the
+## ship, a room and the LAUNCH BAY at 1080p and 1440p, plus their harder states,
+## the cannon, the altar and SETTINGS at 1080p. Needs a real renderer.
 
 const MAIN := preload("res://scenes/main/main.tscn")
 const SCREEN := preload("res://scenes/ui/mothership_screen.tscn")
@@ -81,12 +81,19 @@ func _screen(profile: Profile, prepare: Callable, report: RunReport = null) -> C
 
 func _states() -> Dictionary:
 	return {
-		"load_up": func(s: MothershipScreen) -> void:
+		"ship": func(_s: MothershipScreen) -> void:
+			pass,
+		"launch_bay": func(s: MothershipScreen) -> void:
+			_to_bay(s)
 			s.load_up().supplies.buy(Quartermaster.Supply.STIM)
 			s.load_up().supplies.buy(Quartermaster.Supply.GRENADE),
 		"crew": func(s: MothershipScreen) -> void:
-			s.show_place(MothershipScreen.Place.CREW, false),
+			s.open_room(CrewNews.GIDEON, false),
 	}
+
+
+func _to_bay(s: MothershipScreen) -> void:
+	s.show_place(MothershipScreen.Place.LOAD_UP, false)
 
 
 func test_mothership_place_screenshots_saved() -> void:
@@ -118,10 +125,14 @@ func _extras() -> Dictionary:
 	states.merge(_cannon_extras())
 	# At a few frames a second the receipt would still be printing.
 	var as_is: Callable = func(s: MothershipScreen) -> void:
-		s.home_again().receipt()._process(5.0)
-	states["home_again"] = [_profile(30, true), as_is, _report(true)]
-	states["home_dead"] = [_all_profile(), as_is, _report(false)]
-	states["home_nothing"] = [_new_profile(), as_is, _report(true)]
+		s.hub().receipt()._process(5.0)
+	states["ship_after_raid"] = [_profile(30, true), as_is, _report(true)]
+	states["ship_after_death"] = [_all_profile(), as_is, _report(false)]
+	var bare: Profile = _all_profile()
+	bare.guns[0] = null
+	states["ship_bare"] = [bare, as_is, _report(false)]
+	states["ship_new_game"] = [_new_profile(), as_is]
+	states["ship_tracking"] = [_tracking_profile(), as_is, _report(true)]
 	states["settings"] = [
 		_profile(0, false),
 		func(s: MothershipScreen) -> void:
@@ -132,8 +143,10 @@ func _extras() -> Dictionary:
 
 func _kit_extras() -> Dictionary:
 	return {
-		"new_game": [
-			_new_profile(),
+		"new_game": [_new_profile(), _to_bay],
+		"stash_full": [_full_profile(), _to_bay],
+		"ship_stash_full": [
+			_full_profile(),
 			func(_s: MothershipScreen) -> void:
 				pass,
 		],
@@ -143,16 +156,19 @@ func _kit_extras() -> Dictionary:
 		"totals": [
 			_modded_profile(),
 			func(s: MothershipScreen) -> void:
+				_to_bay(s)
 				s.load_up().toggle_totals(),
 		],
 		"buffs": [
 			_all_profile(),
 			func(s: MothershipScreen) -> void:
+				_to_bay(s)
 				s.load_up().toggle_buffs(),
 		],
 		"freebie": [
 			_all_profile(),
 			func(s: MothershipScreen) -> void:
+				_to_bay(s)
 				s.load_up().kit.set_freebie(true),
 		],
 		"stash_picked": [_profile(30, true), _picked_state.bind(1)],
@@ -160,11 +176,13 @@ func _kit_extras() -> Dictionary:
 		"spares": [
 			_profile(30, true),
 			func(s: MothershipScreen) -> void:
+				_to_bay(s)
 				s.load_up().ask_spares(),
 		],
 		"key_frame": [
 			_profile(30, true),
 			func(s: MothershipScreen) -> void:
+				_to_bay(s)
 				for k: int in 3:
 					s.focus().step(Vector2.RIGHT),
 		],
@@ -186,6 +204,7 @@ func _crew_extras() -> Dictionary:
 				_crew_state(s, "mabel_brasswell", Crew.Page.BENCH)
 				s.crew().bench.set_filter("ALL"),
 		],
+		"crew_tracking": [_tracking_profile(), _crew_state.bind("mabel_brasswell", Crew.Page.BENCH)],
 		"crew_radiant": [_all_profile(), _crew_state.bind("mabel_brasswell", Crew.Page.WORK)],
 	}
 
@@ -201,11 +220,13 @@ func _cannon_extras() -> Dictionary:
 
 
 func _pick_state(s: MothershipScreen, place: LoadoutPlace) -> void:
+	_to_bay(s)
 	s.load_up().kit.pick(place)
 
 
 ## `count` things picked in the stash.
 func _picked_state(s: MothershipScreen, count: int) -> void:
+	_to_bay(s)
 	for k: int in count:
 		s.load_up().stash.grid().slot_clicked.emit(s.profile.stash.slots[3 + k].uid, count > 1)
 
@@ -226,6 +247,30 @@ func _report(extracted: bool) -> RunReport:
 	else:
 		report.lost = PackedStringArray(["Shotgun x2", "Scorcher", "Rifle", "Sealed helm"])
 	return report
+
+
+## Saving up for something with the most parts.
+func _tracking_profile() -> Profile:
+	var profile: Profile = _progress_profile()
+	var most: ItemDef = GameData.catalog().item("shotgun")
+	for item: ItemDef in GameData.catalog().items.values():
+		if item.recipe.size() > most.recipe.size():
+			most = item
+	profile.unlocks[BenchRules.PREFIX + most.blueprint] = 1
+	profile.tracked = most.id
+	return profile
+
+
+## No room at home, and a last hulk to go back to.
+func _full_profile() -> Profile:
+	var profile: Profile = _progress_profile()
+	profile.last_hulk = 1
+	profile.stash.capacity = GameData.pod().stash_capacity
+	# Loose parts join stacks when the screen opens, so join them first.
+	profile.stash.tidy(GameData.catalog())
+	while profile.stash.free_slots() > 0:
+		profile.stash.slots.append(PodSlot.make(profile.take_uid(), "smg", 1))
+	return profile
 
 
 ## A new player's first look.
@@ -280,11 +325,7 @@ func test_altar_screenshots_saved() -> void:
 		"deepening": [_ritual_profile(4), _altar_state.bind(major)],
 		"deepest": [_ritual_profile(9), _altar_state.bind(major)],
 		"finished": [_ritual_profile(10), _altar_state.bind(major)],
-		"load_up": [
-			_ritual_profile(7),
-			func(_s: MothershipScreen) -> void:
-				pass,
-		],
+		"launch_bay": [_ritual_profile(7), _to_bay],
 		"umbra": [_profile(6, false), _crew_state.bind(RitualDef.KEEPER, Crew.Page.WORK)],
 	}
 	for state: String in shots:
@@ -318,8 +359,7 @@ func _all_profile() -> Profile:
 
 
 func _crew_state(s: MothershipScreen, npc: String, page: Crew.Page) -> void:
-	s.show_place(MothershipScreen.Place.CREW, false)
-	s.crew().show_npc(npc, false)
+	s.open_room(npc, false)
 	s.crew().show_page(page, false)
 
 

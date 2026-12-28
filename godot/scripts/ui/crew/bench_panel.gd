@@ -6,7 +6,7 @@ extends VBoxContainer
 ## bought.
 
 const FILTERS: Array[String] = ["READY", "ALL", "GUNS", "MODS", "GEAR"]
-const CARD := Vector2(338, 66)
+const CARD := Vector2(456, 66)
 
 var crew: Crew
 var filter: String = "READY"

@@ -39,3 +39,11 @@ func test_receipt_paper_grows_with_its_lines_and_stops_at_its_size() -> void:
 	assert_float(receipt.length()).is_greater(short)
 	receipt.show_sum(_rows(60), "+60")
 	assert_float(receipt.length()).is_less_equal(receipt.size.y)
+
+
+func test_receipt_without_its_head_is_shorter() -> void:
+	var receipt: Receipt = _receipt()
+	receipt.show_sum(_rows(3), "+3")
+	var tall: float = receipt.length()
+	receipt.headed = false
+	assert_float(receipt.length()).is_equal(tall - Receipt.HEAD_TALL)

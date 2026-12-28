@@ -18,7 +18,7 @@ const SCHEMA := {
 }
 
 var id: String = ""
-## What the LOAD UP card and the raid call it, and what LOAD UP says of it.
+## What the LAUNCH BAY card and the raid call it, and what the LAUNCH BAY says of it.
 var name: String = ""
 var tip: String = ""
 var creature: String = ""

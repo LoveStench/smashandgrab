@@ -1,6 +1,6 @@
 class_name LoadoutPlace
 extends RefCounted
-## One place on LOAD UP something can go (Draft 58): a worn piece of
+## One place on the LAUNCH BAY something can go (Draft 58): a worn piece of
 ## gear, a gun, the second gun of a pair, or a mod on either.
 
 enum Kind {

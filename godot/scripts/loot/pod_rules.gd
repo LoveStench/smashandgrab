@@ -40,6 +40,17 @@ static func limit(pod_capacity: int, stash_free: int, quest_slots: int) -> int:
 	return maxi(mini(pod_capacity, maxi(stash_free, 0)), quest_slots)
 
 
+## What a player should know about their stash before a launch, or "" while a
+## full pod would fit in it (Draft 69).
+static func room_warning(used: int, capacity: int, pod_capacity: int) -> String:
+	var free: int = capacity - used
+	if free <= 0:
+		return "Stash full, %d/%d: nothing new fits" % [used, capacity]
+	if free < pod_capacity:
+		return "Stash nearly full: room for %d" % free
+	return ""
+
+
 ## What the slot at `index` of the take-home grid shows.
 static func state_at(index: int, pod_capacity: int, slot_limit: int) -> SlotState:
 	if index < slot_limit:

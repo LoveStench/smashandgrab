@@ -12,7 +12,7 @@ static func quick(screen: MothershipScreen) -> void:
 	screen.cannon_def.fire_flash_seconds = 0.0
 
 
-## LOAD UP, Enter, aim at hulk `index` of the offer, hold fire until it goes.
+## The LAUNCH BAY, Enter, aim at hulk `index` of the offer, hold fire until it goes.
 static func fire(runner: GdUnitSceneRunner, screen: MothershipScreen, index: int = 1) -> void:
 	quick(screen)
 	screen.show_place(MothershipScreen.Place.LOAD_UP, false)

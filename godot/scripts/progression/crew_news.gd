@@ -91,6 +91,17 @@ func has_offer(npc: String) -> bool:
 	return side != null and SideQuestRules.state_of(_profile, side) == QuestRules.AVAILABLE
 
 
+## Nothing to do there now: how far the work you took is, or that there is none.
+func progress_words(npc: String) -> String:
+	var story: QuestDef = story_of(npc)
+	if story != null and QuestRules.is_open(_profile, story):
+		return "Job not done yet"
+	var side: SideQuestDef = side_of(npc)
+	if side == null or SideQuestRules.state_of(_profile, side) != QuestRules.ACTIVE:
+		return "Nothing now"
+	return "%d of %d done" % [SideQuestRules.progress(_profile, side), side.objective.count]
+
+
 ## How many things can be finished with the NPC now.
 func count(npc: String) -> int:
 	return (1 if can_hand_in(npc) else 0) + (1 if can_buy(npc) else 0) + to_learn(npc)

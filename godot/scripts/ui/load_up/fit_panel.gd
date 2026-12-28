@@ -1,14 +1,14 @@
 class_name FitPanel
 extends Control
-## The right-hand column of LOAD UP while a box is picked (Drafts 58 and 67):
+## The right-hand column of the LAUNCH BAY while a box is picked (Drafts 58 and 67):
 ## what is on, everything in the stash that fits and how each compares, and what
 ## could be made for it now. The start buffs and your totals open here too.
 ## Dropping something here takes it off.
 
-const ROW_WIDTH := 276.0
+const ROW_WIDTH := 396.0
 ## The words start here, clear of the 32 px picture.
 const ROW_LEFT := 56.0
-const ROW_TEXT := 214.0
+const ROW_TEXT := 334.0
 const ROW_LEAST := 52.0
 ## The most the paper shows before it rolls.
 const PAPER_ROLL := 342.0
@@ -103,13 +103,24 @@ func _add_buff(title: String, about: String, id: String, on: bool) -> void:
 	row.focus_mode = Control.FOCUS_NONE
 	row.custom_minimum_size = Vector2(ROW_WIDTH, 48)
 	for state: String in ["normal", "hover", "pressed"]:
-		var box: StyleBoxFlat = HulkCard._face("pressed" if on else state)
+		var box: StyleBoxFlat = _face(on, state == "hover")
 		row.add_theme_stylebox_override(state, box)
 	ScreenParts.styled(row, title, &"TitleS").position = Vector2(12, 5)
 	ScreenParts.label(row, about, UiStyle.MUTE).position = Vector2(12, 25)
 	row.pressed.connect(desk.pick_buff.bind(id))
 	_list.add_child(row)
 	_rows.append(row)
+
+
+static func _face(on: bool, hovered: bool) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.anti_aliasing = false
+	box.bg_color = UiStyle.PLATE_HOVER if hovered else UiStyle.PLATE
+	if on:
+		box.bg_color = LoadoutCell.FILL_ON
+		box.border_color = UiStyle.BRAND
+		box.set_border_width_all(3)
+	return box
 
 
 ## Lists what fits the picked `place`.

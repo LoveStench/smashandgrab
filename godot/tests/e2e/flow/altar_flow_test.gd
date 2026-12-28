@@ -72,7 +72,8 @@ func _start(items: Dictionary, taught: int = 5, level: int = 0) -> MothershipScr
 
 
 func _open(screen: MothershipScreen) -> AltarScreen:
-	screen.load_up().hulks.ritual_button().pressed.emit()
+	screen.open_room(RitualDef.KEEPER)
+	screen.crew().altar_button().pressed.emit()
 	await _ticks(1)
 	return screen.altar()
 
@@ -96,11 +97,11 @@ func test_altar_opens_over_the_mothership_and_esc_closes_only_it() -> void:
 	var altar: AltarScreen = await _open(screen)
 	assert_object(altar).is_not_null()
 	assert_bool(screen.is_modal_open()).is_true()
-	assert_bool(screen.load_up().visible).is_false()
+	assert_bool(screen.crew().visible).is_false()
 	assert_array(_cues).contains([&"altar_open"])
 	await _press("pause")
 	assert_object(screen.altar()).is_null()
-	assert_bool(screen.load_up().visible).is_true()
+	assert_bool(screen.crew().visible).is_true()
 	assert_int(_main.flow.state).is_equal(GameFlow.State.MOTHERSHIP)
 
 
@@ -200,11 +201,11 @@ func test_altar_after_the_last_deepening_has_nothing_more_to_take() -> void:
 	assert_str(altar.body_text()).contains("nothing under this")
 
 
-func test_umbra_first_quest_on_crew_opens_the_altar() -> void:
+func test_umbra_first_quest_in_her_room_opens_the_altar() -> void:
 	var screen: MothershipScreen = await _start({ }, 0)
-	await _press("mothership_tab_2")
+	await _press("mothership_room_5")
 	var crew: Crew = screen.crew()
-	crew.show_npc(RitualDef.KEEPER)
+	assert_str(crew.npc_id).is_equal(RitualDef.KEEPER)
 	assert_str(crew.line_text()).contains("Bring me four")
 	assert_object(crew.upgrades.buy_button()).is_null()
 	crew.altar_button().pressed.emit()

@@ -106,6 +106,7 @@ func _buttons() -> void:
 	_variation(&"BlockedButton", UiStyle.TITLE_M, UiStyle.BLOCKED_TEXT)
 	_noted(&"PrimaryNote", UiStyle.TITLE_M)
 	_noted(&"PrimaryLaunch", UiStyle.TITLE_L)
+	_quiet_note()
 	var blocked: StyleBoxFlat = _raised(UiStyle.BLOCKED, Color.BLACK)
 	blocked.content_margin_bottom = 26.0
 	_faces(&"BlockedButton", blocked, blocked, blocked)
@@ -216,6 +217,20 @@ func _flat(fill: Color, side: float = 12.0, top: float = 6.0) -> StyleBoxFlat:
 
 
 ## A face standing LEDGE px off the screen; its lower edge shows.
+## A plain button with room under its words for a second line.
+func _quiet_note() -> void:
+	var kind := &"QuietNote"
+	_variation(kind, UiStyle.TITLE_S, UiStyle.PAPER)
+	var faces: Array[StyleBoxFlat] = [
+		_raised(UiStyle.BUTTON, Color.BLACK),
+		_raised(UiStyle.BUTTON_HOVER, Color.BLACK),
+		_sunk(UiStyle.BUTTON),
+	]
+	for face: StyleBoxFlat in faces:
+		face.content_margin_bottom = 26.0
+	_faces(kind, faces[0], faces[1], faces[2])
+
+
 func _raised(fill: Color, ledge: Color) -> StyleBoxFlat:
 	var box: StyleBoxFlat = _flat(fill)
 	box.border_color = ledge

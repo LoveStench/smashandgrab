@@ -60,7 +60,7 @@ func open(cannon_def: CannonDef, level_content: LevelContent, offer: Array[HulkD
 	_make_stars()
 
 
-## Turns the cannon to `hulk` (the one picked on LOAD UP). Call after `open`.
+## Turns the cannon to `hulk` (the one flown to last). Call after `open`.
 func face(hulk: HulkDef) -> void:
 	for i: int in hulks.size():
 		if hulk != null and hulks[i].level_seed == hulk.level_seed:
@@ -188,6 +188,7 @@ func _update_hover() -> void:
 		HulkReadout.lines(hulk, content, event_seconds_left),
 		HulkReadout.has_quest(hulk, content),
 		HulkReadout.scan_lines(hulk, content, upgrades, progression.def),
+		HulkReadout.tips(hulk, content),
 	)
 
 

@@ -1,6 +1,6 @@
 class_name BodyPanel
 extends Panel
-## The plate your kit stands on, on LOAD UP (Drafts 58 and 67): your character
+## The plate your kit stands on, on the LAUNCH BAY (Drafts 58 and 67): your character
 ## with a box over each part that wears something, and the implant sockets you
 ## have open. What is worn shows on the body in its rarity's colour. With the
 ## freebie kit the boxes go: your gear stays home.

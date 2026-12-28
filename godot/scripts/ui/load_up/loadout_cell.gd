@@ -1,6 +1,6 @@
 class_name LoadoutCell
 extends Button
-## A box on LOAD UP (Draft 58): a place something goes, or a row in
+## A box on the LAUNCH BAY (Draft 58): a place something goes, or a row in
 ## the list of what fits. Click it, or drag what is in it to where it should go.
 ## Its edge is the rarity of what it holds, or thick yellow while it is picked;
 ## the kit panel owns the rules.

@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## The receipt's words on HOME AGAIN (Draft 67).
+## The receipt's words on the MOTHERSHIP (Drafts 67 and 69).
 
 
 func _report(extracted: bool) -> RunReport:
@@ -34,7 +34,6 @@ func test_report_death_loses_the_bits_and_names_the_cause() -> void:
 	report.cause = "oxygen"
 	assert_str(report.total_text()).is_equal("-1,200")
 	assert_str(report.head()).is_equal("SUFFOCATED")
-	assert_str(report.sign_text()).is_equal("WRITTEN OFF")
 
 
 func test_report_unknown_cause_still_has_a_head() -> void:

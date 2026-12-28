@@ -1,7 +1,7 @@
 class_name LastKit
 extends RefCounted
 ## What you last launched with, by item id: the guns with their mods and pairs,
-## the gear, and the supplies bought. Remembered at the launch, so LOAD UP can
+## the gear, and the supplies bought. Remembered at the launch, so the LAUNCH BAY can
 ## put the same things back on after a death and fill the cart as it was. It
 ## holds no items: rebuilding only uses what is in the stash. Pure.
 
