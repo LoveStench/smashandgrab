@@ -619,6 +619,12 @@
 		"max_voices": 1,
 		"min_interval": 0.3
 	},
+	"track_on": {
+		"stream": "res://assets/audio/raid/track_on.wav",
+		"volume_db": -6,
+		"max_voices": 1,
+		"min_interval": 0.1
+	},
 	"start_buff_pick": {
 		"stream": "res://assets/audio/raid/start_buff_pick.wav",
 		"volume_db": -7,

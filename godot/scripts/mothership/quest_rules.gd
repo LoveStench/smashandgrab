@@ -121,3 +121,19 @@ static func freed_items(
 	for item_id: String in locked:
 		freed.erase(item_id)
 	return freed
+
+
+## "250 bits + Rifle": what handing it in pays.
+static func reward_words(quest: QuestDef, catalog: ItemCatalog) -> String:
+	return pay_words(quest.reward_bits, quest.reward_items, catalog)
+
+
+static func pay_words(bits: int, items: Dictionary, catalog: ItemCatalog) -> String:
+	var parts := PackedStringArray()
+	if bits > 0:
+		parts.append("%d bits" % bits)
+	for item_id: String in items:
+		var count: int = int(items[item_id])
+		var name: String = catalog.item(item_id).name
+		parts.append(name if count == 1 else "%d %s" % [count, name])
+	return " + ".join(parts) if not parts.is_empty() else "nothing"

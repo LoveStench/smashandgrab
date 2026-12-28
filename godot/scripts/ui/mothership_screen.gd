@@ -1,37 +1,36 @@
 class_name MothershipScreen
 extends Control
-## The mothership (Stage 5 steps 5-6; DESIGN §6, §7, §9; mockup in
-## docs/plans/stage-05-steps5-7-plan.html; look: docs/ui-style.md): the sign,
-## four tabs (LOADOUT, STASH, COMMS and LAUNCH, each its own scene) and your
-## bits along the top; slot, stash and runs at the foot. On COMMS the sign and
-## the backdrop are those of the department shown.
-## Keys (Draft 32, D1): 1-4 switch tabs, Esc goes to the title (everything is
-## already saved). Opening it settles the claim queue (D6). Every change a tab
-## makes to the profile (equip, buy, sell, hand-in, claims) emits
-## profile_changed, and Main autosaves (S1). The supply cart is not part of
-## the profile and resets every time the screen opens (D4).
-## Stage 7a: LAUNCH's ENTER SHIP pushes in and opens the cannon over the
-## screen; the cannon firing at a hulk emits launch_requested with it, and
-## Esc in the cannon comes back here. RITUAL opens the altar the same way
-## (Draft 59).
+## The mothership (DESIGN §7, Draft 67; docs/plans/menu-rebuild.html): two
+## places, LOAD UP (where to, your kit, the stash, LAUNCH) and CREW (their work,
+## upgrades, bench and shops), with your bits along the top. After a run HOME
+## AGAIN comes first. Each place is its own scene.
+## Keys: 1 and 2 switch places, the arrows move a frame over anything that can be
+## pressed, Enter presses it (or the yellow button), Esc goes one step back and
+## then to the title. Everything is already saved: every change to the profile
+## emits profile_changed, and Main autosaves (S1). Opening it settles the claim
+## queue (D6). The supply cart is not part of the profile and is filled again
+## from the last kit every time the screen opens (Draft 64).
+## LAUNCH pushes in and opens the cannon over the screen, facing the hulk picked;
+## the cannon firing at a hulk emits launch_requested with it, and Esc in the
+## cannon comes back here. The altar opens the same way (Draft 59).
 
 signal profile_changed
 signal launch_requested(loadout: Loadout, hulk: HulkDef)
 signal back_requested
 
-enum Tab {
-	LOADOUT,
-	STASH,
-	COMMS,
-	LAUNCH,
+enum Place {
+	LOAD_UP,
+	CREW,
+	HOME,
 }
 
-const TAB_ACTIONS: Array[StringName] = [
-	&"mothership_tab_1",
-	&"mothership_tab_2",
-	&"mothership_tab_3",
-	&"mothership_tab_4",
-]
+const PLACE_ACTIONS: Array[StringName] = [&"mothership_tab_1", &"mothership_tab_2"]
+const WAYS := {
+	&"ui_left": Vector2.LEFT,
+	&"ui_right": Vector2.RIGHT,
+	&"ui_up": Vector2.UP,
+	&"ui_down": Vector2.DOWN,
+}
 ## Loaded when opened: the cannon's scripts use this one, so a preload would loop.
 const CANNON_SCENE := "res://scenes/cannon/cannon_screen.tscn"
 const ALTAR_SCENE := "res://scenes/ui/altar_screen.tscn"
@@ -63,36 +62,28 @@ var capture_cannon_mouse: bool = true
 var cue_at := Vector2.ZERO
 ## What the next launch takes; new each time the screen opens (D4).
 var loadout: Loadout
-var tab: Tab = Tab.LOADOUT
+var place: Place = Place.LOAD_UP
+## The run that just ended, for HOME AGAIN; null when there was none.
+var report: RunReport
+var deeds: ShipDeeds
 
 var _cannon: CannonScreen
 var _altar: AltarScreen
 var _pushing: bool = false
+var _hulks: Array[HulkDef] = []
 ## The defs as Main gave them, before upgrades.
 var _base_mothership: MothershipDef
 var _base_player: PlayerDef
 var _base_pod: PodDef
 
-@onready var _tab_buttons: Array[Button] = [
-	$Tabs/List/Loadout,
-	$Tabs/List/Stash,
-	$Tabs/List/Comms,
-	$Tabs/List/Launch,
-]
-@onready var _panes: Array[Control] = [
-	$Panes/LoadoutTab,
-	$Panes/StashTab,
-	$Panes/CommsTab,
-	$Panes/LaunchTab,
-]
-@onready var _slot: Label = $Foot/Slot
+@onready var _panes: Array[Control] = [$LoadUp, $Crew, $HomeAgain]
+@onready var _buttons: Array[Button] = [$Top/LoadUpButton, $Top/CrewButton]
+@onready var _count: Label = NpcRow.count_chip($Top/CrewButton)
+@onready var _focus: KeyFocus = $Focus
 @onready var _bits: Label = $Top/Bits
-@onready var _stash: Label = $Foot/Stash
-@onready var _runs: Label = $Foot/Runs
 @onready var _sign: CompanySign = $Top/Sign
 @onready var _altar_name: Label = $Top/Altar
 @onready var _backdrop: HullBackdrop = $Backdrop
-@onready var _comms_dot: Control = $Tabs/List/Comms/Dot
 
 
 func _ready() -> void:
@@ -101,19 +92,22 @@ func _ready() -> void:
 	_base_pod = pod_def
 	loadout = Loadout.default_for(profile, mothership_def, player_def)
 	_apply_upgrades()
-	for k: int in _tab_buttons.size():
-		_tab_buttons[k].pressed.connect(show_tab.bind(k))
-		_tab_buttons[k].focus_mode = Control.FOCUS_NONE
+	deeds = ShipDeeds.new(self)
+	for k: int in _buttons.size():
+		_buttons[k].pressed.connect(show_place.bind(k))
+	_count.position = Vector2(94, 3)
+	_focus.root = self
 	loadout.cart.refill(profile.last_kit)
 	var tidied: bool = profile.stash.tidy(catalog)
 	var moved: Array[PodSlot] = ClaimRules.settle(profile, catalog)
+	hulks_moved_on()
 	for pane: Control in _panes:
 		pane.call("setup", self)
 	if not moved.is_empty():
-		comms_tab().note_claims(moved)
+		crew().note_claims(moved)
 	if _stock_shops() or tidied or not moved.is_empty():
 		profile_changed.emit()
-	show_tab(Tab.LOADOUT, false)
+	show_place(Place.HOME if report != null else Place.LOAD_UP, false)
 
 
 ## New shop stock if its time has come (Draft 60). True if so.
@@ -132,43 +126,54 @@ func _apply_upgrades() -> void:
 	loadout.start_buffs.stock = progression.def.stock(loadout.start_buffs.slots)
 
 
-func loadout_tab() -> LoadoutTab:
-	return _panes[Tab.LOADOUT] as LoadoutTab
+func load_up() -> LoadUp:
+	return _panes[Place.LOAD_UP] as LoadUp
 
 
-func stash_tab() -> StashTab:
-	return _panes[Tab.STASH] as StashTab
+func crew() -> Crew:
+	return _panes[Place.CREW] as Crew
 
 
-func comms_tab() -> CommsTab:
-	return _panes[Tab.COMMS] as CommsTab
+func home_again() -> HomeAgain:
+	return _panes[Place.HOME] as HomeAgain
 
 
-func launch_tab() -> LaunchTab:
-	return _panes[Tab.LAUNCH] as LaunchTab
+func place_button(index: int) -> Button:
+	return _buttons[index]
 
 
-func tab_button(index: int) -> Button:
-	return _tab_buttons[index]
+## How many things can be finished on CREW now.
+func crew_count() -> int:
+	return int(_count.text) if _count.visible else 0
 
 
-## Shows tab `index`; `cue` plays the click.
-func show_tab(index: int, cue: bool = true) -> void:
-	tab = index as Tab
+func focus() -> KeyFocus:
+	return _focus
+
+
+## Shows a place; `cue` plays the click.
+func show_place(index: int, cue: bool = true) -> void:
+	place = index as Place
+	_focus.clear()
 	for k: int in _panes.size():
 		_panes[k].visible = k == index
-		_tab_buttons[k].set_pressed_no_signal(k == index)
+	for k: int in _buttons.size():
+		_buttons[k].set_pressed_no_signal(k == index)
+		_buttons[k].visible = place != Place.HOME
 	if cue:
 		play(&"ui_select")
 	refresh()
-	show_sign(comms_tab().npc_id if tab == Tab.COMMS else "")
+	show_sign(crew().npc_id if place == Place.CREW else "")
 
 
-## The sign and backdrop of an NPC's department, or the mothership's own ("").
+## The sign and backdrop of an NPC's department, or this place's own ("").
 ## Mother Umbra has no sign: the company never went in there.
 func show_sign(npc_id: String) -> void:
 	_backdrop.show_department(npc_id)
-	var about: Array = UiStyle.SIGNS.get(npc_id, [0, "MOTHERSHIP", ""])
+	var own: String = "LOAD UP"
+	if place == Place.HOME and report != null:
+		own = report.sign_text()
+	var about: Array = UiStyle.SIGNS.get(npc_id, [0, own, ""])
 	var unsigned: bool = npc_id == RitualDef.KEEPER
 	_sign.visible = not unsigned
 	_altar_name.visible = unsigned
@@ -181,25 +186,23 @@ func show_sign(npc_id: String) -> void:
 	UiMotion.slap(_sign, Vector2(-12, 0))
 
 
-## Redraws the top bar, the COMMS dot and the open tab.
+## Redraws the top bar and the open place.
 func refresh() -> void:
 	if _stock_shops():
 		profile_changed.emit()
 	loadout.set_pool(profile.bit_pool.bits)
-	_slot.text = "SLOT %d" % profile.slot
 	_bits.text = group(profile.bit_pool.bits)
-	_stash.text = "STASH %d/%d" % [profile.stash.used(), profile.stash.capacity]
-	_stash.theme_type_variation = (&"WarnText" if profile.stash.is_over_capacity() else &"MuteText")
-	_runs.text = "RUNS %d · HOME %d" % [profile.runs, profile.extracted]
-	_comms_dot.visible = comms_tab().has_news()
-	_panes[tab].call("refresh")
+	var count: int = deeds.crew_news().total()
+	_count.visible = count > 0
+	_count.text = str(count)
+	_panes[place].call("refresh")
 
 
-## A tab changed the profile: autosave (Main) and redraw. `stash_moved` when
-## stash slots came or went, so the stash grid is rebuilt.
+## Something changed the profile: autosave (Main) and redraw. `stash_moved` when
+## stash slots came or went, so the stash grid is laid out again.
 func changed(stash_moved: bool = false) -> void:
 	if stash_moved:
-		stash_tab().rebuild()
+		load_up().rebuild()
 	_stock_shops()
 	profile_changed.emit()
 	_apply_upgrades()
@@ -210,8 +213,49 @@ func changed(stash_moved: bool = false) -> void:
 func settle_claims() -> void:
 	var moved: Array[PodSlot] = ClaimRules.settle(profile, catalog)
 	if not moved.is_empty():
-		comms_tab().note_claims(moved)
-		stash_tab().rebuild()
+		crew().note_claims(moved)
+		load_up().rebuild()
+
+# --- Where to ---
+
+
+## The hulks on offer, small ones first.
+func hulks() -> Array[HulkDef]:
+	return _hulks
+
+
+## Looks at the offer again. True if it is not the one shown before.
+func hulks_moved_on() -> bool:
+	var offer: Array[HulkDef] = offer_source.call()
+	var found: Array[HulkDef] = []
+	for is_event: bool in [false, true]:
+		for hulk: HulkDef in offer:
+			if hulk.is_event == is_event:
+				found.append(hulk)
+	var same: bool = found == _hulks
+	_hulks = found
+	return not same
+
+
+## Where LAUNCH goes: the hulk picked or flown to last while it is on offer,
+## else the easiest one.
+func hulk() -> HulkDef:
+	var easiest: HulkDef = null
+	for each: HulkDef in _hulks:
+		if each.level_seed == profile.last_hulk:
+			return each
+		if easiest == null or each.danger < easiest.danger:
+			easiest = each
+	return easiest
+
+
+## The hulk picked or flown to last is no longer on offer.
+func hulk_left() -> bool:
+	return profile.last_hulk != 0 and (hulk() == null or hulk().level_seed != profile.last_hulk)
+
+
+func pick_hulk(to: HulkDef) -> void:
+	profile.last_hulk = to.level_seed
 
 
 func now() -> int:
@@ -222,7 +266,7 @@ func cannon() -> CannonScreen:
 	return _cannon
 
 
-## ENTER SHIP: refused (kit_deny) if the cart costs more than the pool, so
+## LAUNCH: refused (kit_deny) if the cart costs more than the pool, so
 ## you never charge the cannon for nothing; otherwise push in and open it.
 func enter_cannon() -> void:
 	if _cannon != null or _altar != null or _pushing:
@@ -251,10 +295,9 @@ func _open_cannon() -> void:
 	_cannon.capture_mouse = capture_cannon_mouse
 	_cannon.cue_at = cue_at
 	_cannon.open(cannon_def, content, offer_source.call())
+	_cannon.face(hulk())
 	_cannon.progression = progression
 	_cannon.upgrades = upgrades
-	_cannon.loadout = loadout
-	_cannon.bits = profile.bit_pool.bits
 	_cannon.event_seconds_left = OfferRules.event_seconds_left(profile, offer_def, now())
 	_cannon.fired.connect(_on_cannon_fired)
 	_cannon.closed.connect(close_cannon)
@@ -262,24 +305,28 @@ func _open_cannon() -> void:
 	add_child(_cannon)
 
 
-## Esc in the cannon: back to the LAUNCH tab.
+## Esc in the cannon: back to where LAUNCH was pressed.
 func close_cannon() -> void:
 	if _cannon == null:
 		return
 	_cannon.queue_free()
 	_cannon = null
 	_set_mothership_shown(true)
+	hulks_moved_on()
 	refresh()
 
 
 func _set_mothership_shown(shown: bool) -> void:
-	for path: String in ["Top", "Tabs", "Panes", "Foot"]:
-		(get_node(path) as CanvasItem).visible = shown
+	_focus.clear()
+	($Top as CanvasItem).visible = shown
+	for k: int in _panes.size():
+		_panes[k].visible = shown and k == place
 
 
-func _on_cannon_fired(hulk: HulkDef) -> void:
+func _on_cannon_fired(at: HulkDef) -> void:
 	play(&"ship_launch")
-	launch_requested.emit(loadout, hulk)
+	pick_hulk(at)
+	launch_requested.emit(loadout, at)
 
 
 ## RITUAL: the altar over the mothership, or kit_deny before Mother Umbra has
@@ -309,28 +356,18 @@ func close_altar() -> void:
 	_altar = null
 	play(&"ui_select")
 	_set_mothership_shown(true)
+	hulks_moved_on()
 	refresh()
 
 
 func is_modal_open() -> bool:
 	if _cannon != null or _altar != null or _pushing:
 		return true
-	return bool(_panes[tab].call("is_modal_open"))
+	return bool(_panes[place].call("is_modal_open"))
 
 
 func play(id: StringName) -> void:
 	CueBus.play(id, cue_at)
-
-
-## The shown name of an item (its id upper-cased if unknown).
-func item_name(item_id: String) -> String:
-	var def: ItemDef = catalog.item(item_id)
-	return (def.name if def != null else item_id).to_upper()
-
-
-func rarity_color(item_id: String) -> Color:
-	var def: ItemDef = catalog.item(item_id)
-	return Rarity.color(def.tier) if def != null else UiStyle.MUTE
 
 
 ## 1240 -> "1,240".
@@ -343,15 +380,47 @@ static func group(value: int) -> String:
 	return ("-" if value < 0 else "") + digits + out
 
 
+## A question over a place owns Enter and Esc; the cannon and the altar have
+## their own keys.
 func _unhandled_input(event: InputEvent) -> void:
-	if is_modal_open():
+	if _cannon != null or _altar != null or _pushing:
 		return
-	for k: int in TAB_ACTIONS.size():
-		if event.is_action_pressed(TAB_ACTIONS[k]):
-			show_tab(k)
-			get_viewport().set_input_as_handled()
-			return
+	if event is InputEventMouseButton:
+		_focus.clear()
+		return
+	if _on_key(event):
+		get_viewport().set_input_as_handled()
+
+
+func _on_key(event: InputEvent) -> bool:
 	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
+		_step_back()
+		return true
+	if event.is_action_pressed("ui_accept"):
+		if is_modal_open() or not _focus.press():
+			_panes[place].call("confirm")
+		return true
+	if is_modal_open():
+		return false
+	for way: StringName in WAYS:
+		if event.is_action_pressed(way, true):
+			_focus.step(WAYS[way])
+			return true
+	for k: int in PLACE_ACTIONS.size():
+		if event.is_action_pressed(PLACE_ACTIONS[k]) and place != Place.HOME:
+			show_place(k)
+			return true
+	return false
+
+
+## Esc: the frame, then what is open or picked, then LOAD UP, then the title.
+func _step_back() -> void:
+	if _focus.is_on():
+		_focus.clear()
+	elif bool(_panes[place].call("step_back")):
+		return
+	elif place != Place.LOAD_UP:
+		show_place(Place.LOAD_UP)
+	else:
 		play(&"ui_select")
 		back_requested.emit()
-		get_viewport().set_input_as_handled()

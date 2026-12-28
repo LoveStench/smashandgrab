@@ -2,8 +2,8 @@ class_name PodGridView
 extends Control
 ## One grid of the pod screen (take-home or recycler), drawn in one _draw:
 ## slot cells with the item icon at 2x, a frame whose shape says what the item
-## is and whose colour is its rarity (ItemLook), the count, a yellow edge with a
-## tick when selected, and past the limit the red "Stash full" (striped) and
+## is and whose colour is its rarity (ItemLook), the count, a yellow corner on a
+## part you track, a yellow edge with a tick when selected, and past the limit the red "Stash full" (striped) and
 ## "Pod full" (dashed, with a "!") states. Click toggles a slot, Shift+click sends it
 ## across, a drag picks every slot it touches, the wheel scrolls rows. The
 ## screen owns the rules (PodSort); this only shows them and reports input.
@@ -11,9 +11,14 @@ extends Control
 signal slot_clicked(uid: int, shift: bool)
 signal slots_dragged(uids: Array[int])
 signal cell_hovered(index: int)
+## A double click.
+signal slot_opened(uid: int)
 
 const CELL := 40
 const GAP := 4
+## The yellow corner on a part of what you track.
+const CORNER := 11.0
+const BAR := 3.0
 const ICON_SCALE := 2
 const DRAG_START := 4.0
 ## Where a slot could be, once you own a bigger pod.
@@ -29,6 +34,10 @@ const COUNT_SIZE := UiStyle.SMALL
 
 @export var columns: int = 11
 @export var rows: int = 6
+@export var gap: int = GAP
+## A filled cell can be picked up and carried (LOAD UP); a drag that starts on
+## one then picks no block.
+@export var carries: bool = false
 
 var catalog: ItemCatalog
 var slots: Array[PodSlot] = []
@@ -36,6 +45,8 @@ var states: Array[int] = []
 var cells: int = 0
 var selected: Dictionary[int, bool] = { }
 var dimmed: Dictionary[int, bool] = { }
+## Item ids that get the yellow corner.
+var tracked: Dictionary = { }
 var first_row: int = 0
 var _atlas: Texture2D = load(LootIcons.ATLAS)
 var _shapes: Texture2D = load(ItemLook.ATLAS)
@@ -68,11 +79,11 @@ func show_slots(
 
 ## Cell index under a local position, or -1.
 func cell_at(local: Vector2) -> int:
-	var column: int = floori(local.x / (CELL + GAP))
-	var row: int = floori(local.y / (CELL + GAP))
+	var column: int = floori(local.x / (CELL + gap))
+	var row: int = floori(local.y / (CELL + gap))
 	if column < 0 or column >= columns or row < 0 or row >= rows:
 		return -1
-	var inside := Vector2(local.x - column * (CELL + GAP), local.y - row * (CELL + GAP))
+	var inside := Vector2(local.x - column * (CELL + gap), local.y - row * (CELL + gap))
 	if inside.x > CELL or inside.y > CELL:
 		return -1
 	var index: int = (first_row + row) * columns + column
@@ -82,7 +93,7 @@ func cell_at(local: Vector2) -> int:
 ## Local centre of a cell (tests click here).
 func cell_center(index: int) -> Vector2:
 	var row: int = index / columns - first_row
-	return Vector2((index % columns) * (CELL + GAP), row * (CELL + GAP)) + Vector2(CELL, CELL) / 2.0
+	return Vector2((index % columns) * (CELL + gap), row * (CELL + gap)) + Vector2(CELL, CELL) / 2.0
 
 
 func uid_at(index: int) -> int:
@@ -98,9 +109,15 @@ func _gui_input(event: InputEvent) -> void:
 	if motion != null:
 		_set_hovered(cell_at(motion.position))
 		cell_hovered.emit(_hovered)
-		if _press_at.x >= 0.0:
+		if _press_at.x >= 0.0 and not (carries and uid_at(cell_at(_press_at)) >= 0):
 			_drag_to = motion.position
 			queue_redraw()
+
+
+## Carrying something ends the press it started with.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_DRAG_BEGIN:
+		_press_at = Vector2(-1, -1)
 
 
 func _set_hovered(index: int) -> void:
@@ -122,6 +139,10 @@ func _on_button(event: InputEventMouseButton) -> void:
 	elif event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_UP:
 		first_row = maxi(first_row - 1, 0)
 		queue_redraw()
+	elif event.button_index == MOUSE_BUTTON_LEFT and event.double_click:
+		_press_at = Vector2(-1, -1)
+		if uid_at(cell_at(event.position)) >= 0:
+			slot_opened.emit(uid_at(cell_at(event.position)))
 	elif event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 		_press_at = event.position
 		_drag_to = event.position
@@ -131,12 +152,13 @@ func _on_button(event: InputEventMouseButton) -> void:
 
 
 func _release(event: InputEventMouseButton) -> void:
-	if _press_at.distance_to(event.position) >= DRAG_START:
+	var held: bool = carries and uid_at(cell_at(_press_at)) >= 0
+	if _press_at.distance_to(event.position) >= DRAG_START and not held:
 		slots_dragged.emit(_uids_in(Rect2(_press_at, Vector2.ZERO).expand(event.position)))
 	else:
 		var uid: int = uid_at(cell_at(event.position))
 		if uid >= 0:
-			slot_clicked.emit(uid, event.shift_pressed)
+			slot_clicked.emit(uid, event.shift_pressed or event.is_command_or_control_pressed())
 	_press_at = Vector2(-1, -1)
 	queue_redraw()
 
@@ -161,10 +183,38 @@ func _draw() -> void:
 	for row: int in rows:
 		for column: int in columns:
 			_draw_cell((first_row + row) * columns + column)
+	_draw_bar()
 	if _press_at.x >= 0.0 and _press_at.distance_to(_drag_to) >= DRAG_START:
 		var area: Rect2 = Rect2(_press_at, Vector2.ZERO).expand(_drag_to)
 		draw_rect(area, Color(SELECTED, 0.1))
 		draw_rect(area, SELECTED, false, 1.0)
+
+
+## Where you are in a grid with more rows than fit.
+func _draw_bar() -> void:
+	if _row_count() <= rows:
+		return
+	var tall: float = rows * (CELL + gap) - gap
+	var right: float = columns * (CELL + gap) - gap - BAR
+	draw_rect(Rect2(right, 0, BAR, tall), UiStyle.HULL)
+	var share: float = float(rows) / _row_count()
+	var top: float = tall * first_row / _row_count()
+	draw_rect(Rect2(right, roundf(top), BAR, roundf(tall * share)), UiStyle.PAPER)
+
+
+func _draw_corner(rect: Rect2) -> void:
+	var at: Vector2 = rect.position
+	draw_colored_polygon(
+		PackedVector2Array([at, at + Vector2(CORNER, 0), at + Vector2(0, CORNER)]),
+		SELECTED,
+	)
+
+
+## Brings the row of cell `index` into view.
+func show_cell(index: int) -> void:
+	var row: int = index / columns
+	first_row = clampi(first_row, row - rows + 1, row)
+	queue_redraw()
 
 
 func _draw_cell(index: int) -> void:
@@ -179,6 +229,8 @@ func _draw_cell(index: int) -> void:
 		_draw_stripes(rect)
 	if has_slot:
 		_draw_item(rect, slots[index])
+		if tracked.has(slots[index].item_id):
+			_draw_corner(rect)
 	_draw_state(rect, state, has_slot)
 	if index == _hovered and has_slot:
 		draw_rect(rect.grow(-0.5), HOVERED, false, 1.0)

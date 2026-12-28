@@ -87,6 +87,8 @@ static func encode(profile: Profile) -> Dictionary:
 			"part_misses": profile.part_misses,
 		},
 		"radiant_level": profile.radiant_level.duplicate(),
+		"tracked": profile.tracked,
+		"last_hulk": profile.last_hulk,
 		"shops": { "window": profile.shop_window, "lots": profile.shop_lots.duplicate(true) },
 	}
 
@@ -258,6 +260,9 @@ func _read_counts(raw: Variant, out: Dictionary[String, int], where: String) -> 
 
 static func _read_plain(data: Dictionary, profile: Profile) -> void:
 	profile.slot = int(data.get("slot", Profile.NO_SLOT))
+	# Only pointers: an id the game no longer has tracks nothing (Tracking.of).
+	profile.tracked = str(data.get("tracked", ""))
+	profile.last_hulk = int(data.get("last_hulk", 0))
 	profile.saved_at = str(data.get("saved_at", ""))
 	profile.run_in_progress = bool(data.get("run_in_progress", false))
 	var run: Dictionary = data.get("run", { }) if data.get("run") is Dictionary else { }

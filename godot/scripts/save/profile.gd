@@ -76,6 +76,12 @@ var radiant_level: Dictionary[String, int] = { }
 ## the item id in each changing lot ("" once sold).
 var shop_window: int = 0
 var shop_lots: Dictionary[String, Array] = { }
+## What the player is saving up for (Tracking): a craftable item's id or an
+## upgrade node's, "" for nothing.
+var tracked: String = ""
+## The hulk launched at last, by its own seed (HulkDef.level_seed on offer), so
+## the mothership can point at it again. 0 for none.
+var last_hulk: int = 0
 var saved_at: String = ""
 
 

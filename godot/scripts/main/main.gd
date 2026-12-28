@@ -11,7 +11,8 @@ extends Node
 ## Title (Stage 5 step 4): the game opens on the three save slots; continuing
 ## or starting a slot puts its profile in the Session. Flow tests start at
 ## the mothership with a profile they made (`start_at_title` off).
-## Mothership (Stage 5 steps 5-6): the four-tab screen; each change it makes
+## Mothership (Draft 67): LOAD UP and CREW, or HOME AGAIN first after a run
+## (`report`); each change it makes
 ## to the profile is saved (S1), Esc goes back to the title.
 ## Entry (Stage 6): after the launch write, the bullet-hell entry plays; its
 ## buffs ride in the run kit and the raid opens on the insertion.
@@ -31,6 +32,8 @@ var catalog: ItemCatalog = Session.catalog()
 var player_def: PlayerDef = GameData.player()
 ## Where slotted profiles are saved (tests point it at a scratch folder).
 var store := SaveStore.new(SaveStore.DEFAULT_ROOT, Session.catalog())
+## What the last run brought, for HOME AGAIN; shown once.
+var report: RunReport
 ## The kit of the run in progress (null between runs).
 var run_kit: RunKit
 ## Builds the next raid (tests swap it). The raid is driven by Main.
@@ -158,7 +161,7 @@ func _on_play(profile: Profile) -> void:
 	flow.enter_mothership()
 
 
-## The mothership screen (Stage 5 steps 5-6): its tabs change the profile
+## The mothership screen (Draft 67): its places change the profile
 ## and each change is saved (S1); LAUNCH takes the chosen hulk and loadout.
 func _show_mothership() -> void:
 	_mothership = load("res://scenes/ui/mothership_screen.tscn").instantiate()
@@ -176,6 +179,8 @@ func _show_mothership() -> void:
 	_mothership.offer_source = Session.offer
 	_mothership.now_source = Session.now
 	_mothership.cue_at = _screen_centre()
+	_mothership.report = report
+	report = null
 	Session.stash.capacity = _mothership.pod_def.stash_capacity
 	_mothership.profile_changed.connect(_save)
 	_mothership.launch_requested.connect(_on_launch_requested)
@@ -191,14 +196,15 @@ func _show_mothership() -> void:
 	_game_screen.show_content(host)
 
 
-## F9 changed the profile: the mothership is shown again on the same tab, with
+## F9 changed the profile: the mothership is shown again in the same place, with
 ## new hulks (quest rooms may have changed) and the panel still open.
 func _on_debug_profile(changed: Profile, note: String) -> void:
-	var tab: int = _mothership.tab
+	var place: int = _mothership.place
 	Session.use_profile(changed)
 	_save()
 	_show_mothership()
-	_mothership.show_tab(tab)
+	if place != MothershipScreen.Place.HOME:
+		_mothership.show_place(place, false)
 	_debug_panel.open(note)
 
 
@@ -324,6 +330,8 @@ func _on_raid_finished(result: RaidResult) -> void:
 		if run_kit != null and run_kit.tracker != null:
 			run_kit.tracker.finish(Session.profile, false)
 		var row: Dictionary = _row(result.log_row, 0)
+		_report(result)
+		report.lost = RunReport.names_of(run_kit, catalog)
 		run_kit = null
 		_save()
 		_log(row)
@@ -374,12 +382,23 @@ func _on_pod_launched(kept_slots: int, recycled_bits: int, result: RaidResult) -
 	else:
 		Session.profile.separate_uids()
 	var row: Dictionary = _row(result.log_row, refund)
+	_report(result)
+	report.refund = refund
+	report.recycled = recycled_bits
+	report.things = kept_slots
 	run_kit = null
 	_save()
 	row["kept_slots"] = kept_slots
 	row["recycled_bits"] = recycled_bits
 	_log(row)
 	flow.pod_launched()
+
+
+## Starts the receipt HOME AGAIN shows, before the kit is let go.
+func _report(result: RaidResult) -> void:
+	report = RunReport.of(result, GameData.raid())
+	if run_kit != null and run_kit.tracker != null:
+		report.quests = run_kit.tracker.moved(result.extracted())
 
 
 ## Writes a slotted profile (S2 and S3); a dev session (slot 0) is never saved.

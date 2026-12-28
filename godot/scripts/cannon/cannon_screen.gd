@@ -27,12 +27,9 @@ var hulks: Array[HulkDef] = []
 var aim: CannonAim
 ## Seconds the event hulk has left when the cannon opened.
 var event_seconds_left: int = 0
-## Run-start buffs (Draft 51): the rack picks into the loadout, paid for at
-## the launch out of `bits`; the readout says what the Spacers sold you.
+## The readout says what the Spacers sold you (Draft 51).
 var progression := ProgressionContent.new()
 var upgrades := Upgrades.new()
-var loadout: Loadout
-var bits: int = 0
 ## Cue position (the menu's audio pool is not in the world).
 var cue_at := Vector2.ZERO
 ## Off in tests that drive the aim directly.
@@ -49,7 +46,6 @@ var _mouse_before: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
 var _rng := RandomNumberGenerator.new()
 
 @onready var _readout: CannonReadout = $Readout
-@onready var _rack: StartBuffRack = $Rack
 
 
 ## Call before adding to the tree.
@@ -64,6 +60,13 @@ func open(cannon_def: CannonDef, level_content: LevelContent, offer: Array[HulkD
 	_make_stars()
 
 
+## Turns the cannon to `hulk` (the one picked on LOAD UP). Call after `open`.
+func face(hulk: HulkDef) -> void:
+	for i: int in hulks.size():
+		if hulk != null and hulks[i].level_seed == hulk.level_seed:
+			aim.aim = aim.positions[i]
+
+
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -72,7 +75,6 @@ func _ready() -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	get_tree().root.window_input.connect(_on_window_input)
 	_readout.hide()
-	_rack.setup(loadout, progression.def, GameData.buffs(), bits)
 
 
 func _exit_tree() -> void:
@@ -88,10 +90,6 @@ func hovered() -> int:
 
 func readout() -> CannonReadout:
 	return _readout
-
-
-func rack() -> StartBuffRack:
-	return _rack
 
 
 func is_firing() -> bool:
@@ -128,20 +126,9 @@ func _input(event: InputEvent) -> void:
 	elif event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
 		CueBus.play(&"cannon_exit", cue_at)
 		closed.emit()
-	elif not _pick_buff(event):
+	else:
 		return
 	get_viewport().set_input_as_handled()
-
-
-## 1 to 6 (the mouse is captured here): picks that run-start buff or puts it
-## back.
-func _pick_buff(event: InputEvent) -> bool:
-	for k: int in StartBuffRack.KEYS:
-		if event.is_action_pressed("buff_pick_%d" % (k + 1)):
-			var picked: bool = _rack.press(k)
-			CueBus.play(&"start_buff_pick" if picked else &"kit_deny", cue_at)
-			return true
-	return false
 
 
 func _fire_button(down: bool) -> void:

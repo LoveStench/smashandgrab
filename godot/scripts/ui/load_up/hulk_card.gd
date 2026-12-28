@@ -1,0 +1,71 @@
+class_name HulkCard
+extends Button
+## One hulk in WHERE TO: its name, its biomes and size (or when it leaves), how
+## hard it is on a chip, and the one thing worth knowing about it.
+
+const SIZE := Vector2(232, 82)
+
+var hulk: HulkDef
+var _name: Label
+var _chip: Label
+var _where: Label
+var _why: Label
+
+
+func _init() -> void:
+	toggle_mode = true
+	focus_mode = Control.FOCUS_NONE
+	size = SIZE
+	for state: String in ["normal", "hover", "pressed", "hover_pressed"]:
+		add_theme_stylebox_override(state, _face(state))
+
+
+static func _face(state: String) -> StyleBoxFlat:
+	var on: bool = state.contains("pressed")
+	var box := StyleBoxFlat.new()
+	box.anti_aliasing = false
+	box.bg_color = LoadoutCell.FILL_ON if on else UiStyle.PLATE
+	if state == "hover":
+		box.bg_color = UiStyle.PLATE_HOVER
+	if on:
+		box.border_color = UiStyle.BRAND
+		box.set_border_width_all(3)
+	return box
+
+
+func _ready() -> void:
+	_name = ScreenParts.styled(self, "", &"TitleS")
+	_name.position = Vector2(12, 8)
+	_chip = ScreenParts.chip(self, "", UiStyle.BRAND)
+	_chip.position = Vector2(12, 54)
+	_where = ScreenParts.label(self, "", UiStyle.MUTE)
+	_where.position = Vector2(12, 29)
+	_where.size.x = SIZE.x - 20
+	_where.clip_text = true
+	_where.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_why = ScreenParts.label(self, "", UiStyle.MUTE)
+	_why.clip_text = true
+	_why.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+
+
+## `why` is the line at the foot, in `colour`.
+func show_hulk(shown: HulkDef, where: String, why: String, colour: Color) -> void:
+	hulk = shown
+	_name.text = hulk.name.to_upper()
+	_chip.text = hulk.difficulty.name
+	ScreenParts.paint_chip(_chip, hulk.difficulty.tint())
+	_chip.reset_size()
+	var left: float = 12.0 + _chip.get_combined_minimum_size().x + 8.0
+	_why.position = Vector2(left, 54)
+	_why.size = Vector2(SIZE.x - left - 6.0, 20)
+	_where.text = where
+	_why.text = why
+	_why.add_theme_color_override("font_color", colour)
+
+
+func set_where(where: String) -> void:
+	_where.text = where
+
+
+func text_shown() -> String:
+	return "\n".join([_name.text, _chip.text, _where.text, _why.text])

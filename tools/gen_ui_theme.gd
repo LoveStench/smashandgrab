@@ -104,6 +104,8 @@ func _buttons() -> void:
 		_sunk(UiStyle.BRAND),
 	)
 	_variation(&"BlockedButton", UiStyle.TITLE_M, UiStyle.BLOCKED_TEXT)
+	_noted(&"PrimaryNote", UiStyle.TITLE_M)
+	_noted(&"PrimaryLaunch", UiStyle.TITLE_L)
 	var blocked: StyleBoxFlat = _raised(UiStyle.BLOCKED, Color.BLACK)
 	blocked.content_margin_bottom = 26.0
 	_faces(&"BlockedButton", blocked, blocked, blocked)
@@ -116,6 +118,19 @@ func _buttons() -> void:
 	)
 	_tabs()
 	_stone()
+
+
+## The bright button with room under its words for a second line.
+func _noted(kind: StringName, size: int) -> void:
+	_variation(kind, size, UiStyle.INK)
+	var faces: Array[StyleBoxFlat] = [
+		_raised(UiStyle.BRAND, UiStyle.BRAND_LEDGE),
+		_raised(UiStyle.BRAND_HOVER, UiStyle.BRAND_LEDGE),
+		_sunk(UiStyle.BRAND),
+	]
+	for face: StyleBoxFlat in faces:
+		face.content_margin_bottom = 26.0
+	_faces(kind, faces[0], faces[1], faces[2])
 
 
 ## A tab stays down while it is the open one: yellow, ink letters.

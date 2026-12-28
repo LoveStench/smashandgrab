@@ -87,3 +87,12 @@ static func accepted(profile: Profile, content: ProgressionContent) -> Array[Sid
 		if quest != null and state_of(profile, quest) == QuestRules.ACTIVE:
 			found.append(quest)
 	return found
+
+
+## "Opens tier 2 of the upgrades", or what a radiant quest pays.
+static func reward_words(quest: SideQuestDef, catalog: ItemCatalog) -> String:
+	if not quest.opens.is_empty():
+		return quest.opens
+	if not quest.is_radiant():
+		return "Opens tier %d of the upgrades" % (quest.order + 1)
+	return "Pays " + QuestRules.pay_words(quest.reward_bits, quest.reward_items, catalog)

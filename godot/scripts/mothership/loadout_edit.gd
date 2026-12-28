@@ -66,6 +66,47 @@ static func why_shut(
 	return ""
 
 
+## Where a double-click puts `item_id`: the first empty place it fits, else the
+## first place it fits, else null.
+static func place_for(
+	profile: Profile,
+	item_id: String,
+	catalog: ItemCatalog,
+	upgrades: Upgrades,
+) -> LoadoutPlace:
+	var thing: PodSlot = PodSlot.make(0, item_id, 1)
+	var first: LoadoutPlace = null
+	for place: LoadoutPlace in _open_places(profile, catalog, upgrades):
+		if not accepts(profile, place, thing, catalog):
+			continue
+		if held(profile, place) == null:
+			return place
+		if first == null:
+			first = place
+	return first
+
+
+## Every place that is not shut, bar the second gun of a pair.
+static func _open_places(
+	profile: Profile,
+	catalog: ItemCatalog,
+	upgrades: Upgrades,
+) -> Array[LoadoutPlace]:
+	var places: Array[LoadoutPlace] = []
+	for gun: int in profile.guns.size():
+		places.append(LoadoutPlace.gun(gun))
+	for index: int in gear_places(catalog, upgrades):
+		places.append(LoadoutPlace.gear(index))
+	for gun: int in profile.guns.size():
+		for hand: int in 2:
+			for slot: int in mod_slots(upgrades):
+				places.append(LoadoutPlace.mod(gun, slot, hand))
+	return places.filter(
+		func(place: LoadoutPlace) -> bool:
+			return why_shut(profile, place, catalog, upgrades).is_empty(),
+	)
+
+
 ## What could go there: loose things from the stash (and, for a gun, the other
 ## slot's).
 static func choices(profile: Profile, place: LoadoutPlace, catalog: ItemCatalog) -> Array[PodSlot]:

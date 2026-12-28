@@ -1,7 +1,8 @@
 class_name PartNeeds
 extends RefCounted
 ## What a crafting part is for (Draft 64): the recipes you know and
-## the next upgrade each NPC sells, and from that how many are spare. Parts only:
+## the next upgrade each NPC sells and what you track (Draft 67), and from that
+## how many are spare. Parts only:
 ## guns, gear, mods and monster parts are never called spare. Pure.
 
 
@@ -36,10 +37,26 @@ static func of(profile: Profile, catalog: ItemCatalog, content: ProgressionConte
 		made._want(item.name, item.recipe)
 	for item: ItemDef in catalog.items.values():
 		made._keep(item.recipe)
+	made._want_tracked(Tracking.of(profile, catalog, content), profile)
 	for quest: SideQuestDef in SideQuestRules.accepted(profile, content):
 		if not SideQuestRules.is_ready(profile, quest):
 			made._quests.append(quest)
 	return made
+
+
+## What is tracked is named first. A known recipe and the next upgrade are in
+## the list already; an upgrade further on is added.
+func _want_tracked(tracked: Tracking, profile: Profile) -> void:
+	if tracked == null:
+		return
+	if tracked.node != null and UpgradeRules.next_node(profile, tracked.tree) != tracked.node:
+		_want(tracked.node.name, tracked.parts)
+	for part: String in tracked.parts:
+		var wants: Array = _needs[part]
+		for k: int in wants.size():
+			if (wants[k] as Need).name == tracked.title:
+				wants.push_front(wants.pop_at(k))
+				break
 
 
 func _want(name: String, parts: Dictionary) -> void:

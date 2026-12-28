@@ -41,7 +41,7 @@ static func _gun(gun: PodSlot, worn: PodSlot, catalog: ItemCatalog) -> String:
 	var old: WeaponDef = ModRules.built(worn, catalog)
 	var parts := PackedStringArray()
 	parts.append(_number("%s damage", _damage(new), _damage(old) if old != null else -1.0))
-	parts.append(_number("%s a second", rate(new), rate(old) if old != null else -1.0))
+	parts.append(_number("%s/s", rate(new), rate(old) if old != null else -1.0))
 	parts.append(_number("%s range", new.max_range, old.max_range if old != null else -1.0))
 	var text: String = "  ".join(parts)
 	if new.one_handed:

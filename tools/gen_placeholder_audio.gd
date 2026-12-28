@@ -394,6 +394,8 @@ func _recipes() -> Dictionary:
 			),
 		"quest_progress": func() -> PackedFloat32Array:
 			return _concat([_square(0.07, 659, 0.05), _silence(0.03), _square(0.2, 988, 0.12)]),
+		"track_on": func() -> PackedFloat32Array:
+			return _concat([_square(0.05, 988, 0.03), _silence(0.02), _square(0.16, 1319, 0.1)]),
 		"start_buff_pick": func() -> PackedFloat32Array:
 			return _mix(_sweep(0.12, 500, 1100, 0.08), _delay(_square(0.06, 1400, 0.04), 0.08)),
 		"vend_buy": func() -> PackedFloat32Array:

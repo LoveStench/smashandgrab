@@ -60,6 +60,57 @@ func rebuild(profile: Profile, catalog: ItemCatalog, upgrades: Upgrades) -> Pack
 	return missing
 
 
+## The ids `rebuild` would not find: more wanted than there are, on you and in
+## the stash together. Nothing changes.
+func missing(profile: Profile) -> PackedStringArray:
+	var have: Dictionary[String, int] = { }
+	for thing: PodSlot in profile.stash.slots + profile.guns + profile.gear:
+		_count(thing, have)
+	var short := PackedStringArray()
+	for id: String in _wanted():
+		have[id] = have.get(id, 0) - 1
+		if have[id] < 0:
+			short.append(id)
+	return short
+
+
+## A thing, what is fitted to it and its pair.
+static func _count(thing: PodSlot, have: Dictionary[String, int]) -> void:
+	if thing == null:
+		return
+	have[thing.item_id] = have.get(thing.item_id, 0) + maxi(thing.count, 1)
+	for mod: String in thing.fitted():
+		have[mod] = have.get(mod, 0) + 1
+	_count(thing.off_hand, have)
+
+
+## Every id in the kit, guns first.
+func _wanted() -> PackedStringArray:
+	var ids := PackedStringArray()
+	for gun: Gun in guns:
+		ids.append(gun.id)
+		if gun.pair:
+			ids.append(gun.id)
+		ids.append_array(gun.mods)
+		ids.append_array(gun.pair_mods)
+	ids.append_array(gear)
+	return PackedStringArray(
+		Array(ids).filter(
+			func(id: String) -> bool:
+				return not id.is_empty(),
+		)
+	)
+
+
+## True if one of its guns is in the stash or on you.
+func has_gun(profile: Profile) -> bool:
+	var short: Array = Array(missing(profile))
+	return guns.any(
+		func(gun: Gun) -> bool:
+			return short.count(gun.id) < (2 if gun.pair else 1),
+	)
+
+
 ## True if there is anything `rebuild` would still change or miss.
 func differs(profile: Profile) -> bool:
 	for k: int in guns.size():

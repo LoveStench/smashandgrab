@@ -9,12 +9,16 @@ const HEAD := "BARGAIN BRETHREN"
 const LINE := 17.0
 const PAD := 12.0
 const TOOTH := 4.0
+## Room the big words take under the head.
+const BIG := 50.0
 
 @export var words_when_empty: String = ""
 
 var rows: Array[PackedStringArray] = []
 var total: String = ""
 var foot: String = ""
+## Big words under the head ("RANK A"), or "".
+var big: String = ""
 
 var _shown: int = 0
 var _left: float = 0.0
@@ -57,7 +61,7 @@ func _process(delta: float) -> void:
 func length() -> float:
 	if rows.is_empty():
 		return minf(96.0, size.y)
-	var needed: float = 45.0 + mini(rows.size(), _room()) * LINE + _under()
+	var needed: float = _top() + mini(rows.size(), _room()) * LINE + _under()
 	return minf(needed, size.y)
 
 
@@ -71,7 +75,9 @@ func _draw() -> void:
 		_draw_empty()
 		return
 	var fits: int = _room()
-	var y: float = 45.0
+	if not big.is_empty():
+		_draw_big(title)
+	var y: float = _top()
 	for k: int in mini(mini(_shown, rows.size()), fits):
 		var last: bool = k == fits - 1 and rows.size() > fits
 		_line(
@@ -90,7 +96,20 @@ func _draw() -> void:
 
 ## How many rows fit over the total and the foot.
 func _room() -> int:
-	return maxi(floori((size.y - 45.0 - _under()) / LINE), 1)
+	return maxi(floori((size.y - _top() - _under()) / LINE), 1)
+
+
+func _top() -> float:
+	return 45.0 + (BIG if not big.is_empty() else 0.0)
+
+
+## As large as the paper allows.
+func _draw_big(title: Font) -> void:
+	var room: float = size.x - PAD * 2.0
+	for px: int in [UiStyle.TITLE_XL, UiStyle.TITLE_L, UiStyle.TITLE_M]:
+		if title.get_string_size(big, 0, -1, px).x <= room or px == UiStyle.TITLE_M:
+			_centred(title, big, 56.0 + px * 0.36, px)
+			return
 
 
 ## The total, and under it the foot's lines.
