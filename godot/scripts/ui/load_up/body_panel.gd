@@ -14,7 +14,7 @@ const BOXES: Array[Array] = [
 	[Rect2(18, 96, 30, 42), Rect2(78, 96, 30, 42)],
 	[Rect2(36, 174, 56, 40)],
 ]
-const SOCKET := Vector2(6, 262)
+const SOCKET := Vector2(6, 270)
 const SOCKET_SIZE := 40.0
 const SOCKET_STEP := 44.0
 

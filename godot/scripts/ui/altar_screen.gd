@@ -375,11 +375,10 @@ func _refresh_parts() -> void:
 	for item: ItemDef in held:
 		_part_button(item)
 	if held.is_empty():
-		ScreenParts.label(
-			_parts,
-			"No monster parts in your stash. Nests drop them, and now and then something big.",
-			UiStyle.WAX,
-		)
+		ScreenParts \
+				.label(_parts, "No monster parts in your stash. Nests drop them, and now and then something big.", UiStyle.WAX, true) \
+				.custom_minimum_size \
+				.x = _parts.size.x
 	var ended: bool = state.mode == AltarState.Mode.MAJOR and state.is_finished()
 	_fill.disabled = ended or state.is_full() or not state.is_taught(state.mode)
 	_clear.disabled = state.laid.is_empty()
