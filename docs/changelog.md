@@ -2,6 +2,14 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
+## The horde, step 1: waves (2026-12-28; Draft 66; on `claude/busy-pascal-tcl8qt`, not yet playtested)
+- `HordeWaves` runs the beat (`WaveClock`), finds the ways into the fight from the flow field (`WaveRoutes`), and lays loose packs out so that every side lands together (`WavePour`). Shapes and numbers are in `data/waves.json` (F3, Waves).
+- `SwarmGait` makes bodies move like animals: own size and speed, surging, wandering, flanking, pouncing, flinching.
+- `ThreatMeter.held` stops threat falling in the breath; the meter's edge turns cream and the rank says HELD.
+- `WaveArrows` on the HUD; cues `wave_warning` and `wave_breath` (placeholders).
+- Rollback point: commit `17a9de4`.
+- Checked: import, compile, data lint, and a bot that played 40 s on Easy, Medium, Hard and Extreme hulks. With waves the most enemies on screen at once was 21 against 11 without them on Easy, and 100 against 47 on Hard. `SwarmGait` adds about 0.26 ms to a swarm step with 300 enemies on the build machine (1.31 to 1.57). The new unit, e2e and perf tests are written, not run.
+
 ## Five menu fixes (2026-12-28; Draft 64; on `claude/busy-pascal-tcl8qt`, not yet playtested)
 - Parts join stacks at home (`Stash.store_joined`; old part stacks are joined when the mothership opens). `PodSort.join_to` counts joining slots as room.
 - `LastKit` remembers the kit at each launch with your own gear; REBUILD LAST KIT on LOADOUT; the cart is refilled from it.

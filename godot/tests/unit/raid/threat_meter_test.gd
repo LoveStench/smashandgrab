@@ -135,3 +135,15 @@ func test_threat_peak_keeps_the_highest() -> void:
 	_wait(meter, 20.0)
 	assert_float(meter.peak).is_equal(70.0)
 	assert_float(meter.value).is_less(70.0)
+
+
+func test_threat_held_does_not_fall_and_the_grace_starts_again() -> void:
+	var meter := ThreatMeter.new(RaidDef.new())
+	meter.add(50.0)
+	meter.held = true
+	meter.tick(30.0)
+	assert_float(meter.value).is_equal(50.0)
+	meter.held = false
+	meter.tick(1.0)
+	assert_float(meter.value).is_equal(50.0)
+	assert_bool(meter.is_falling()).is_false()

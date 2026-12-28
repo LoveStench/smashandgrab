@@ -42,6 +42,26 @@ func test_raid_level_good_luck_horde_within_frame_budget() -> void:
 	await _measure("raid_level_good_luck_horde")
 
 
+## Draft 66: rank S on the hardest hulk before any pod, waves landing one on
+## another (no breath and no wait), with every body moving like an animal.
+func test_raid_level_waves_landing_within_frame_budget() -> void:
+	var game: Node = _make_game(0)
+	_level.difficulty_override = DifficultyDef.find(
+		Session.level_content().difficulties,
+		"good_luck",
+	)
+	var runner: GdUnitSceneRunner = scene_runner(game)
+	await get_tree().physics_frame
+	_level.waves.def.breath_seconds = 0.0
+	_level.waves.def.least_fight_seconds = 0.0
+	_level.waves.def.calm_share = 1.0
+	_level.waves.def.wave_seconds = 30.0
+	_level.run.threat.value = 100.0
+	_level.run.threat.lock()
+	await _warm_up(runner, HORDE_WARMUP_TICKS)
+	await _measure("raid_level_waves_landing")
+
+
 ## Draft 59: the same horde after every Deepening: tougher creatures, elite
 ## brutes, the follower blinking, and a nest answered every couple of seconds.
 func test_raid_level_deepened_horde_within_frame_budget() -> void:

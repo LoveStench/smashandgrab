@@ -1,0 +1,106 @@
+extends GdUnitTestSuite
+
+const VIEW := Rect2i(22, 15, 17, 11)
+
+var _grid: RoomGrid
+var _field: FlowField
+var _swarm: SwarmSim
+
+
+func before_test() -> void:
+	_grid = TestDefs.open_grid(60, 40)
+	_field = FlowField.new(_grid, false, Vector2i(60, 40))
+	_field.build(Vector2i(30, 20))
+	_swarm = SwarmSim.new(TestDefs.enemy(), 640, _grid.size_pixels())
+	_swarm.gait = SwarmGait.new(640, 1)
+
+
+func _run_at(threat: float) -> RaidRun:
+	var pods: Array[Vector2] = [Vector2(-5000, -5000)]
+	var run := RaidRun.new(RaidDef.new(), pods, 1)
+	run.threat.add(threat)
+	return run
+
+
+func _waves() -> HordeWaves:
+	return HordeWaves.new(GameData.waves(), 4)
+
+
+## Runs for `seconds`, spawning what is due; returns how many came.
+func _play(waves: HordeWaves, run: RaidRun, seconds: float) -> int:
+	var came: int = 0
+	for k: int in roundi(seconds * 10.0):
+		waves.tick(0.1, run, _swarm, _grid, _field, VIEW)
+		for at: Vector2 in waves.due:
+			var i: int = _swarm.spawn(at if at != Vector2.INF else Vector2(64, 64))
+			_swarm.gait.enlist(i, waves.shape)
+			came += 1
+	return came
+
+
+func test_horde_waves_rank_c_leaves_the_stream_alone() -> void:
+	var run: RaidRun = _run_at(20.0)
+	assert_int(_play(_waves(), run, 20.0)).is_equal(0)
+	assert_float(run.stream_share).is_equal(1.0)
+
+
+func test_horde_waves_rank_b_warns_before_anyone_comes() -> void:
+	var waves: HordeWaves = _waves()
+	var run: RaidRun = _run_at(40.0)
+	assert_int(_play(waves, run, 0.9)).is_equal(0)
+	assert_int(waves.warned.size()).is_greater(0)
+	assert_int(_play(waves, run, 6.0)).is_greater_equal(waves.def.smallest)
+	assert_float(run.stream_share).is_less(1.0)
+
+
+func test_horde_waves_breath_holds_threat() -> void:
+	var waves: HordeWaves = _waves()
+	var run: RaidRun = _run_at(100.0)
+	_play(waves, run, 9.8)
+	assert_bool(run.threat.held).is_true()
+	run.threat.tick(60.0)
+	assert_float(run.threat.value).is_equal(100.0)
+
+
+func test_horde_waves_pod_ends_waves_and_breaths() -> void:
+	var waves: HordeWaves = _waves()
+	var run: RaidRun = _run_at(100.0)
+	_play(waves, run, 9.8)
+	run.start_pod(0)
+	assert_int(_play(waves, run, 10.0)).is_equal(0)
+	assert_bool(run.threat.held).is_false()
+
+
+func test_horde_waves_full_screen_of_enemies_calls_no_wave() -> void:
+	var run: RaidRun = _run_at(40.0)
+	for k: int in 200:
+		_swarm.spawn(Vector2(64, 64))
+	var waves: HordeWaves = _waves()
+	_play(waves, run, 5.0)
+	assert_int(waves.clock.phase).is_equal(WaveClock.Phase.IDLE)
+
+
+func test_horde_waves_dead_end_only_gets_shapes_that_fit() -> void:
+	var waves: HordeWaves = _waves()
+	for k: int in 40:
+		assert_int(waves.roll_shape(1, true).needs_ways).is_equal(1)
+	assert_object(waves.roll_shape(0, false)).is_null()
+
+
+func test_horde_waves_flock_turns_small_kinds_and_keeps_tough_ones() -> void:
+	var waves: HordeWaves = _waves()
+	waves.shape = waves.def.shape("flock")
+	assert_str(waves.kind_for(GameData.enemy("swarmer"))).is_equal("drifter")
+	assert_str(waves.kind_for(GameData.enemy("brute"))).is_equal("brute")
+
+
+func test_wave_def_cross_check_finds_bad_shapes() -> void:
+	var data: Dictionary = {
+		"size_low": 2.0,
+		"size_high": 1.0,
+		"shapes": { "ring": { "uses": "all_but_one", "needs_ways": 1, "small_kind": "ghost" } },
+	}
+	var problems: String = "\n".join(WaveDef.cross_check(data, ["swarmer"]))
+	assert_str(problems).contains("size_high is below size_low")
+	assert_str(problems).contains("needs_ways must be at least 3")
+	assert_str(problems).contains("small_kind has no enemy file")

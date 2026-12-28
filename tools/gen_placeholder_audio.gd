@@ -516,6 +516,13 @@ func _recipes() -> Dictionary:
 			),
 		"hunters_called": func() -> PackedFloat32Array:
 			return _mix(_sweep(0.9, 380, 900, 0.5), _squelch(0.9, 0.5, 0.4, 14.0)),
+		"wave_warning": func() -> PackedFloat32Array:
+			return _mix(
+				_mix(_squelch(0.95, 0.6, 0.25, 9.0), _sweep(0.95, 62, 118, 0.6)),
+				_delay(_patter(0.6, 26, 0.6), 0.3),
+			),
+		"wave_breath": func() -> PackedFloat32Array:
+			return _whoosh(1.1, 0.25, 0.12),
 		"low_health_heartbeat": func() -> PackedFloat32Array:
 			return _concat(
 				[

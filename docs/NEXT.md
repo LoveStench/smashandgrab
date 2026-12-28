@@ -1,8 +1,16 @@
 # This is what you need to do next
 
-**Play and answer the menu plan:** open `docs/plans/menu-rebuild.html` in a browser. It is a working mock-up; nothing in it is built.
+**Horde step 1, waves, is built (Draft 66, 2026-12-28), on `claude/busy-pascal-tcl8qt`, and waits for your playtest.** Rollback point: commit `17a9de4`. The tests are written but not run. No new game needed.
 
-**The horde plan is approved** (`docs/plans/the-horde.html`, 2026-12-28): bodies move as in "Alive", the pounce stays, and the crowd must still feel dense. Step 1, waves, is next.
+1. **Reach rank B.** Do the arrows and the growl tell you where to look in time?
+2. **The five shapes.** Can you tell them apart in rooms and corridors? Which one is dull?
+3. **Density.** Does the crowd feel thick enough, on Easy too?
+4. **The breath** (3 s, HELD under the rank). Long enough to loot, short enough to keep the pace?
+5. **Bodies.** Do they move like animals now? Is the pounce fair?
+
+All numbers are in `godot/data/waves.json`, or press F3 in a raid, tab Waves.
+
+**The menu rebuild is approved** (`docs/plans/menu-rebuild.html`, 2026-12-28), with the recommended answer to each of its six questions.
 
 **Five menu fixes are built (Draft 64, 2026-12-28), on `claude/busy-pascal-tcl8qt`, and wait for your playtest.** Your save still works. The tests are written but not run.
 

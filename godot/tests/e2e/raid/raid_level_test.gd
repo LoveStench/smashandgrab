@@ -240,6 +240,27 @@ func test_raid_level_stream_arrives_before_any_pod() -> void:
 	assert_bool(_level.run.horde_out()).is_false()
 
 
+## Draft 66: from rank B the horde warns with arrows and a growl, then comes
+## as a wave, then gives a breath in which threat is held.
+func test_raid_level_wave_warns_arrives_and_gives_a_breath() -> void:
+	await _start([])
+	_level.arrivals = true
+	_level.waves.def.breath_seconds = 1.0
+	_level.waves.def.fight_seconds = 3.0
+	_level.run.threat.add(70.0)
+	await _ticks(20)
+	assert_int(_level.hud().wave_arrows().count()).is_greater(0)
+	assert_array(_cues).contains([&"wave_warning"])
+	assert_int(_level.swarm.count).is_less(_level.waves.def.smallest)
+	await _ticks(120)
+	assert_int(_level.swarm.awake_count()).is_greater_equal(_level.waves.def.smallest)
+	await _ticks(130)
+	assert_array(_cues).contains([&"wave_breath"])
+	assert_bool(_level.run.threat.held).is_true()
+	await _frames(2)
+	assert_str(_level.hud().rank_text()).ends_with("HELD")
+
+
 func test_raid_level_oxygen_runs_out_then_suffocates() -> void:
 	await _start(CORRIDOR)
 	_level.invulnerable = false

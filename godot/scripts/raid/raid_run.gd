@@ -15,6 +15,9 @@ var threat: ThreatMeter
 var oxygen: OxygenTank
 var pods: PodSet
 var spawner: HordeSpawner
+## The share of the stream that still comes in ones and twos (HordeWaves
+## lowers it while the rest comes in waves).
+var stream_share: float = 1.0
 ## "" while running, then "extracted" or "died".
 var outcome: String = ""
 var cause: String = ""
@@ -105,14 +108,19 @@ func tick(delta: float, player_pos: Vector2) -> float:
 func spawns_due(delta: float, awake: int) -> int:
 	if is_over():
 		return 0
-	var cap: int = _crowd_cap(spawner.stream_cap(threat.value))
 	var due: int = 0
+	var cap: int = _crowd_cap(spawner.stream_cap(threat.value))
 	if horde_out():
 		due = spawner.horde(delta, difficulty.spawn_scale)
 		cap = _crowd_cap(def.horde_max_awake) if def.horde_max_awake > 0 else NO_CAP
 	else:
-		due = spawner.stream(delta, threat.value, difficulty.spawn_scale)
+		due = spawner.stream(delta, threat.value, difficulty.spawn_scale * stream_share)
 	return clampi(due, 0, maxi(cap - awake, 0))
+
+
+## How many more may wake before the stream (and its waves) must hold off.
+func stream_room(awake: int) -> int:
+	return maxi(_crowd_cap(spawner.stream_cap(threat.value)) - awake, 0)
 
 
 ## An awake cap at this difficulty, never past the swarm budget.

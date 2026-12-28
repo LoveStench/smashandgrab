@@ -15,6 +15,7 @@ const LETTER_AT := Vector2(82, 24)
 var rank: int = 0
 var amount: float = 1.0
 var locked: bool = false
+var held: bool = false
 
 var _pop: float = 0.0
 var _stamp: float = 0.0
@@ -28,14 +29,17 @@ func show_rank(meter: ThreatMeter) -> void:
 	rank = meter.rank()
 	amount = meter.amount()
 	locked = meter.locked
+	held = meter.held
 	visible = true
 	queue_redraw()
 
 
-## "S x3", or "S x3 LOCKED".
+## "S x3", "S x3 HELD" in the breath between waves, or "S x3 LOCKED".
 func text() -> String:
 	var line: String = "%s x%s" % [ThreatMeter.RANKS[rank], amount_text()]
-	return line + (" LOCKED" if locked else "")
+	if locked:
+		return line + " LOCKED"
+	return line + (" HELD" if held else "")
 
 
 func _process(delta: float) -> void:
@@ -60,6 +64,8 @@ func _draw() -> void:
 	_outlined(font, Vector2(14, 38), "X%s" % amount_text(), UiStyle.SMALL, UiStyle.PAPER)
 	if locked:
 		_outlined(font, Vector2(54, 62), "LOCKED", UiStyle.SMALL, UiStyle.PAPER)
+	elif held:
+		_outlined(font, Vector2(66, 62), "HELD", UiStyle.SMALL, UiStyle.PAPER)
 
 
 ## "1.5", or "2" for a whole number.

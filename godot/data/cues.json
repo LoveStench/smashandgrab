@@ -185,6 +185,18 @@
 		"max_voices": 1,
 		"min_interval": 2.0
 	},
+	"wave_warning": {
+		"stream": "res://assets/audio/raid/wave_warning.wav",
+		"volume_db": -3,
+		"max_voices": 4,
+		"min_interval": 0
+	},
+	"wave_breath": {
+		"stream": "res://assets/audio/raid/wave_breath.wav",
+		"volume_db": -7,
+		"max_voices": 1,
+		"min_interval": 1
+	},
 	"low_health_heartbeat": {
 		"stream": "res://assets/audio/raid/low_health_heartbeat.wav",
 		"volume_db": -3,

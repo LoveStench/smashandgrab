@@ -37,6 +37,8 @@ const MAX_DROPLETS := 1024
 const MAX_SPATTER_CUES := 6
 ## Enemies this far past the screen edge still step every tick (SwarmSim half rate).
 const FULL_RATE_MARGIN := 64.0
+## A wave's growl is heard from this far to the side it comes from.
+const WARNING_DISTANCE := 260.0
 const MAX_STAINS := 16384
 const POPULATION_STEP := 50
 const SPAWNS_PER_TICK := 8
@@ -174,6 +176,8 @@ var mod_kills := ModKills.new()
 var gear: RaidGear
 var shots: EnemyShotSim
 var director: CreatureDirector
+## The horde comes in waves from rank B (Draft 66).
+var waves: HordeWaves
 var bulkheads: Bulkheads
 var containers: Containers
 var run: RaidRun
@@ -508,6 +512,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _build_sims() -> void:
 	swarm = SwarmSim.new(GameData.enemy(CREATURES[0]), MAX_ENEMIES, grid.size_pixels())
 	swarm.variant_seed = rng_seed
+	swarm.gait = SwarmGait.new(MAX_ENEMIES, rng_seed)
 	_type_of[CREATURES[0]] = 0
 	var textures: Array[Texture2D] = [_creature_texture(CREATURES[0])]
 	for id: String in CREATURES.slice(1):
@@ -540,6 +545,7 @@ func _build_sims() -> void:
 		layout.pod_facings,
 		level.hulk.air_seconds if level != null else 0.0,
 	)
+	waves = HordeWaves.new(GameData.waves(), rng_seed)
 	hunters = HunterCall.new(raid_def)
 	stalker = StalkerCall.new(difficulty.stalker, raid_def.stalker_after_seconds)
 	fields = FieldPair.new(grid, raid_def.field_box())
@@ -879,6 +885,7 @@ func _gib_texture(def: ContainerDef) -> Texture2D:
 
 func _add_tuning_sources() -> void:
 	tuning.add_source("Raid", "raid.json", raid_def, RaidDef.SCHEMA)
+	tuning.add_source("Waves", "waves.json", waves.def, WaveDef.SCHEMA)
 	tuning.add_source("Feel", "feel.json", feel, FeelDef.SCHEMA)
 	tuning.add_source("Loot", "loot_rules.json", loot.rules, LootRulesDef.SCHEMA)
 	tuning.add_source("Pod", "pod.json", pod_def, PodDef.SCHEMA)
@@ -1079,15 +1086,52 @@ func _screen_rect() -> Rect2:
 func _spawn_arrivals(delta: float) -> void:
 	if not arrivals:
 		return
+	_spawn_wave(delta)
 	var due: int = run.spawns_due(delta, swarm.awake_count())
 	if due <= 0:
 		return
 	var ids := PackedStringArray()
 	for k: int in due:
-		var tough: bool = _rng.randf() < run.tough_share()
-		var mix: Dictionary = run.difficulty.tough_arrivals if tough else run.difficulty.arrivals
-		ids.append(DifficultyDef.roll_mix(mix, _rng))
+		ids.append(_roll_arrival())
 	_spawn_off_screen(ids)
+
+
+func _roll_arrival() -> String:
+	var tough: bool = _rng.randf() < run.tough_share()
+	var mix: Dictionary = run.difficulty.tough_arrivals if tough else run.difficulty.arrivals
+	return DifficultyDef.roll_mix(mix, _rng)
+
+
+## From rank B most of the stream comes as waves instead (Draft 66).
+func _spawn_wave(delta: float) -> void:
+	var screen: Rect2i = _screen_cells()
+	waves.tick(delta, run, swarm, grid, fields.ground, screen)
+	for place: Vector2 in waves.due:
+		var at: Vector2 = place
+		if at == Vector2.INF:
+			at = run.spawner.pick_cell(grid, fields.ground, screen, run.pods.positions)
+		if at == Vector2.INF:
+			continue
+		var kind: EnemyDef = swarm.def_of_type(_type_of[_roll_arrival()])
+		var i: int = swarm.spawn(at, _roll_type(waves.kind_for(kind)), true)
+		if i >= 0:
+			swarm.gait.enlist(i, waves.shape)
+	if not waves.due.is_empty():
+		swarm.reindex()
+	_emit_wave_cues()
+
+
+## Arrows and a growl from each side the next wave comes from; an outward
+## breath when it is over.
+func _emit_wave_cues() -> void:
+	if not waves.warned.is_empty():
+		_hud.warn_of_wave(waves.warned, waves.def.warn_seconds)
+		for at: Vector2 in waves.warned:
+			var way: Vector2 = player.position.direction_to(at)
+			CueBus.play(&"wave_warning", player.position + way * WARNING_DISTANCE)
+		waves.warned.clear()
+	if waves.breath_began:
+		CueBus.play(&"wave_breath", player.position)
 
 
 ## The stalker comes once, from off screen like the rest.

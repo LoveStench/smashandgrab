@@ -1,0 +1,80 @@
+{
+	"warn_seconds": 1,
+	"fight_seconds": 8,
+	"least_fight_seconds": 3.5,
+	"breath_seconds": 3,
+	"wave_seconds": 12,
+	"straggler_share": 0.25,
+	"smallest": 10,
+	"size_low": 0.8,
+	"size_high": 1.3,
+	"calm_share": 0.2,
+	"bite_chance": 0.5,
+	"bite_share": 0.3,
+	"bite_after_low": 2.6,
+	"bite_after_high": 4.6,
+	"camp_distance": 90,
+	"camp_noose_chance": 0.6,
+	"approach_cells": 6,
+	"longest_walk": 1500,
+	"longest_wait": 2.5,
+	"shapes": {
+		"pincer": {
+			"weight": 3,
+			"needs_ways": 3,
+			"uses": "opposite",
+			"size": 1,
+			"pack_low": 4,
+			"pack_high": 9,
+			"spread": 46,
+			"trail_seconds": 1.2
+		},
+		"charge": {
+			"weight": 3,
+			"needs_ways": 1,
+			"uses": "one",
+			"size": 0.8,
+			"pack_low": 2,
+			"pack_high": 4,
+			"spread": 22,
+			"trail_seconds": 1.1,
+			"one_spot": true,
+			"small_kind": "swarmer",
+			"flank": 0.15,
+			"rush": 1.6
+		},
+		"noose": {
+			"weight": 2,
+			"needs_ways": 3,
+			"uses": "all_but_one",
+			"size": 1.2,
+			"pack_low": 4,
+			"pack_high": 8,
+			"spread": 52,
+			"trail_seconds": 0.8
+		},
+		"broom": {
+			"weight": 3,
+			"needs_ways": 1,
+			"uses": "one",
+			"size": 1.2,
+			"pack_low": 2,
+			"pack_high": 4,
+			"spread": 60,
+			"trail_seconds": 0.8,
+			"flank": 1.8
+		},
+		"flock": {
+			"weight": 2,
+			"needs_ways": 1,
+			"uses": "one",
+			"size": 0.7,
+			"pack_low": 3,
+			"pack_high": 5,
+			"spread": 56,
+			"trail_seconds": 0.8,
+			"small_kind": "drifter",
+			"rush": 1.25
+		}
+	}
+}

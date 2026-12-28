@@ -51,6 +51,7 @@ enum PodSaid {
 @onready var _oxygen_count: Label = $OxygenCount
 @onready var _rank: RankBadge = $Rank
 @onready var _pod_arrow: PodArrow = $PodArrow
+@onready var _wave_arrows: WaveArrows = $WaveArrows
 
 var _message_time: float = 0.0
 var _oxygen_low: bool = false
@@ -277,6 +278,15 @@ func point_to_pod(offset: Vector2, urgent: bool) -> void:
 
 func hide_pod_arrow() -> void:
 	_pod_arrow.visible = false
+
+
+## A wave is about to come from these places (world) for `seconds`.
+func warn_of_wave(places: PackedVector2Array, seconds: float) -> void:
+	_wave_arrows.warn(places, seconds)
+
+
+func wave_arrows() -> WaveArrows:
+	return _wave_arrows
 
 
 func pod_arrow() -> PodArrow:
