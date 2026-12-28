@@ -254,7 +254,11 @@ func test_raid_level_wave_warns_arrives_and_gives_a_breath() -> void:
 	assert_int(_level.swarm.count).is_less(_level.waves.def.smallest)
 	await _ticks(120)
 	assert_int(_level.swarm.awake_count()).is_greater_equal(_level.waves.def.smallest)
-	await _ticks(130)
+	# At rank A the shooters' pattern (Draft 68) puts the breath off a little.
+	for k: int in 900:
+		if _cues.has(&"wave_breath"):
+			break
+		await _ticks(1)
 	assert_array(_cues).contains([&"wave_breath"])
 	assert_bool(_level.run.threat.held).is_true()
 	await _frames(2)

@@ -1,6 +1,8 @@
 # This is what you need to do next
 
-**Four things that make raids differ are built (Draft 68, 2026-12-28), on `claude/busy-pascal-tcl8qt`, and wait for your playtest.** Rollback point: commit `e84efcd` (before all four; each is its own commit, so one can go alone). No new game needed. Play from the editor. **The tests are written but not run**: say when to run them.
+**Four things that make raids differ are built (Draft 68, 2026-12-28), on `claude/busy-pascal-tcl8qt`, and wait for your playtest.** Rollback point: commit `e84efcd` (before all four; each is its own commit, so one can go alone). No new game needed. Play from the editor. The tests were run on 2026-12-28 (`docs/changelog.md`).
+
+**Also waiting for you:** the stage hazards plan, `docs/plans/stage-hazards.html`. Open it in a browser, play the sketch, and send the answers from the bottom of the page. Nothing of it is built.
 
 1. **The slash cuts bullets.** Swing just before they land; a miss leaves you open. Is it hard enough, and is melee worth it now?
 2. **Bullet patterns** (from rank A, at the end of a wave). Do you see the magenta glow in time? Do you go for the shooters, or dodge?

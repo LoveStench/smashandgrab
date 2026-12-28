@@ -2,6 +2,12 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
+## Full test run on Draft 68, and what it found (2026-12-28; on `claude/busy-pascal-tcl8qt`)
+- Unit, e2e, screenshot and perf suites run on the Linux build machine.
+- Fixed: the arrow to the prize was only updated while there was a life pod to point to, so it stayed on screen after a run ended.
+- Two tests did not allow for the shooters that now end a wave: the e2e wave test waits for the breath instead of a fixed time, and the waves perf probe fills the room itself.
+- Plan for stage hazards, with a sketch to play: `docs/plans/stage-hazards.html`. Nothing of it is built.
+
 ## Infested hulks (2026-12-28; Draft 68; on `claude/busy-pascal-tcl8qt`, not yet playtested)
 - `InfestationRules.settle` gives a small hulk its infestation from its seed and swaps its difficulty for a changed copy (`InfestationDef.applied`), so the stream, waves, horde and readouts follow without knowing of it. `SpotFiller` places the sleepers. Data and lint: `data/infestations.json`.
 - LOAD UP's strip can say two lines under a title (`LoadUp.say_lines`). The cannon readout names the prize and the infestation.

@@ -151,6 +151,16 @@ func test_prize_arrow_points_at_it_until_it_is_taken() -> void:
 	assert_bool(arrow.visible).is_false()
 
 
+func test_prize_arrow_goes_when_the_run_ends() -> void:
+	await _start(PrizeDef.CORE)
+	_level.hud().prize_arrow().point(Vector2(2000, 0), false)
+	_level.run.died("swarm")
+	await _ticks(3)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_bool(_level.hud().prize_arrow().visible).is_false()
+
+
 func test_prize_run_log_names_it() -> void:
 	await _start(PrizeDef.CORE)
 	await _press_interact()

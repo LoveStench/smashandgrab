@@ -1665,6 +1665,7 @@ func _update_hud() -> void:
 	)
 	_hud.set_threat(run.threat)
 	_point_to_pod()
+	_point_to_prize()
 	_hud.set_oxygen(run.oxygen.seconds_left, run.oxygen.is_low(), run.oxygen.fraction())
 	_hud.set_life_pod(null if _ended else run.pods)
 	_hud.set_debug(
@@ -1688,14 +1689,14 @@ func _point_to_pod() -> void:
 		return
 	var centre: Vector2 = player.camera.get_screen_center_position()
 	_hud.point_to_pod(run.pods.positions[i] - centre, run.pods.alarm_active())
-	_point_to_prize(centre)
 
 
 ## And to the prize, until it is taken or a life pod is set off.
-func _point_to_prize(centre: Vector2) -> void:
-	if prize == null or prize.is_taken() or run.pods.alarm_active():
+func _point_to_prize() -> void:
+	if _ended or prize == null or prize.is_taken() or run.pods.alarm_active():
 		_hud.hide_prize_arrow()
 		return
+	var centre: Vector2 = player.camera.get_screen_center_position()
 	_hud.point_to_prize(prize.at - centre, prize.def.name)
 
 
