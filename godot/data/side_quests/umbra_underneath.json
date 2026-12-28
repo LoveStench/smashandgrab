@@ -3,7 +3,7 @@
 	"npc": "mother_umbra",
 	"order": 5,
 	"name": "What is underneath",
-	"text": "At ritual level 4, bring back 1 black heart",
+	"text": "At ritual level 4, bring me 1 black heart",
 	"objective": {
 		"kind": "bring",
 		"count": 1,

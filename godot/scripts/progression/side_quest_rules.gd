@@ -63,6 +63,26 @@ static func accept(profile: Profile, quest: SideQuestDef) -> bool:
 	return true
 
 
+## "Bring me": what is in the stash counts for a line quest, however it got there,
+## and stays counted. Not for one that is about a raid survived, nor for radiant
+## quests: you keep the things, so the same ones would pay again and again. True
+## if any quest moved.
+static func count_home(profile: Profile, content: ProgressionContent, catalog: ItemCatalog) -> bool:
+	var moved: bool = false
+	for quest: SideQuestDef in accepted(profile, content):
+		var asks: ObjectiveDef = quest.objective
+		if quest.is_radiant() or asks.without_dying or asks.one_run:
+			continue
+		var held: int = 0
+		for slot: PodSlot in profile.stash.slots:
+			held += slot.count if asks.counts_item(catalog.item(slot.item_id)) else 0
+		held = mini(held, asks.count)
+		if held > progress(profile, quest):
+			profile.quest_progress[quest.id] = held
+			moved = true
+	return moved
+
+
 ## Hands a met quest in: a line quest is done for good; a radiant one pays,
 ## leaves the save and makes room for the next. False unless is_ready.
 static func hand_in(profile: Profile, quest: SideQuestDef, catalog: ItemCatalog) -> bool:

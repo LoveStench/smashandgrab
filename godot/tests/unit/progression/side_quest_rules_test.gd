@@ -82,3 +82,41 @@ func test_progression_save_round_trip_keeps_counts_and_unlocks() -> void:
 	assert_int(back.radiant_done[TestProgress.NPC]).is_equal(3)
 	assert_bool(back.unlocks.has("a")).is_true()
 	assert_bool(BenchRules.is_learned(back, "rpg_blueprint")).is_true()
+
+
+## Four monster parts asked for, with `extra` conditions, taken with some at home.
+func _bring(extra: Dictionary = { }) -> ProgressionContent:
+	var asks: Dictionary = { "kind": "bring", "count": 4, "item_kind": "monster_part" }
+	asks.merge(extra)
+	var content: ProgressionContent = TestProgress.content()
+	content.side_quests = [TestProgress.quest(asks, "bring", 1)]
+	return content
+
+
+func _counted(items: Dictionary, content: ProgressionContent) -> int:
+	var profile: Profile = TestProgress.profile(0, items)
+	SideQuestRules.accept(profile, content.side_quests[0])
+	SideQuestRules.count_home(profile, content, GameData.catalog())
+	return SideQuestRules.progress(profile, content.side_quests[0])
+
+
+## Bug, owner 2026-12-28: 49 monster parts at home and the quest said 0/4.
+func test_count_home_counts_what_is_in_the_stash() -> void:
+	assert_int(_counted({ "glass_eye": 3, "meat_jaw": 3, "scrap_plating": 9 }, _bring())).is_equal(
+		4
+	)
+	assert_int(_counted({ "glass_eye": 2 }, _bring())).is_equal(2)
+	assert_int(_counted({ "scrap_plating": 9 }, _bring())).is_equal(0)
+
+
+func test_count_home_leaves_a_quest_about_surviving_alone() -> void:
+	assert_int(_counted({ "glass_eye": 9 }, _bring({ "without_dying": true }))).is_equal(0)
+
+
+func test_count_home_never_takes_progress_back() -> void:
+	var content: ProgressionContent = _bring()
+	var profile: Profile = TestProgress.profile(0, { "glass_eye": 1 })
+	SideQuestRules.accept(profile, content.side_quests[0])
+	profile.quest_progress["bring"] = 3
+	assert_bool(SideQuestRules.count_home(profile, content, GameData.catalog())).is_false()
+	assert_int(SideQuestRules.progress(profile, content.side_quests[0])).is_equal(3)

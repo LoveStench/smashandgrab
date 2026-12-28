@@ -3,7 +3,7 @@
 	"npc": "the_good_doctor",
 	"order": 1,
 	"name": "Fresh samples",
-	"text": "Bring back 10 tissue samples",
+	"text": "Bring me 10 tissue samples",
 	"objective": {
 		"kind": "bring",
 		"count": 10,

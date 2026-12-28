@@ -3,7 +3,7 @@
 	"npc": "mabel_brasswell",
 	"order": 3,
 	"name": "Paper treasure",
-	"text": "Bring back any blueprint",
+	"text": "Bring me any blueprint",
 	"objective": {
 		"kind": "bring",
 		"count": 1,

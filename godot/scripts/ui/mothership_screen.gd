@@ -111,7 +111,8 @@ func _ready() -> void:
 	for pane: Control in _panes.values():
 		pane.call("setup", self)
 	_note_claims(moved)
-	if _stock_shops() or tidied or not moved.is_empty():
+	var counted: bool = SideQuestRules.count_home(profile, progression, catalog)
+	if _stock_shops() or tidied or counted or not moved.is_empty():
 		profile_changed.emit()
 	show_room(DECK)
 
@@ -251,6 +252,7 @@ func changed(stash_moved: bool = false) -> void:
 	if stash_moved:
 		load_up().rebuild()
 	_stock_shops()
+	SideQuestRules.count_home(profile, progression, catalog)
 	profile_changed.emit()
 	_apply_upgrades()
 	refresh()

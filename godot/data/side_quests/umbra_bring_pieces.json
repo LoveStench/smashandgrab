@@ -3,7 +3,7 @@
 	"npc": "mother_umbra",
 	"order": 1,
 	"name": "Bring me pieces",
-	"text": "Bring back 4 monster parts",
+	"text": "Bring me 4 monster parts",
 	"objective": {
 		"kind": "bring",
 		"count": 4,

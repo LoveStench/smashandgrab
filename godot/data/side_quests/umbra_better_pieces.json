@@ -3,7 +3,7 @@
 	"npc": "mother_umbra",
 	"order": 3,
 	"name": "Better pieces",
-	"text": "Bring back 3 uncommon parts, or better",
+	"text": "Bring me 3 uncommon parts, or better",
 	"objective": {
 		"kind": "bring",
 		"count": 3,

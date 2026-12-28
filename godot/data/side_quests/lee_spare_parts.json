@@ -3,7 +3,7 @@
 	"npc": "chief_engineer_lee",
 	"order": 1,
 	"name": "Spare parts",
-	"text": "Bring back 20 scrap plating",
+	"text": "Bring me 20 scrap plating",
 	"objective": {
 		"kind": "bring",
 		"count": 20,
