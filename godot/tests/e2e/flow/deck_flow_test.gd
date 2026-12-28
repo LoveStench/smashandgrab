@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## The deck through Main (Draft 70): after a run it has the receipt and what you
-## track, SAME AGAIN goes straight to the cannon, and a click never does two things.
+## track, and a click never does two things.
 
 const MAIN := preload("res://scenes/main/main.tscn")
 const LEVEL := preload("res://scenes/raid/raid_level.tscn")
@@ -99,35 +99,14 @@ func test_deck_has_the_receipt_after_an_extraction() -> void:
 	assert_bool(deck.report.extracted).is_true()
 	assert_int(deck.report.bits).is_equal(300)
 	assert_str(deck.report.best_items(GameData.catalog())[0].id).is_equal("servo_motor")
-	assert_bool(deck.again_button().visible).is_true()
 
 
-## One press from the deck to the cannon of the next raid.
-func test_deck_same_again_goes_to_the_cannon_facing_the_same_hulk() -> void:
+## The cannon opens facing the hulk you just flew to.
+func test_deck_cannon_faces_the_hulk_flown_to_last() -> void:
 	await _launch(true, true)
 	var flown: String = Session.hulk.name
-	var deck: Deck = await _extract()
-	var screen: MothershipScreen = _main.mothership_screen()
-	TestCannon.quick(screen)
-	deck.again_button().pressed.emit()
-	await _ticks(2)
-	assert_object(screen.cannon()).is_not_null()
-	assert_str(screen.hulk().name).is_equal(flown)
-	await _press("ui_cancel")
-	assert_str(screen.room).is_equal(MothershipScreen.DECK)
-
-
-## The hulk left meanwhile: you still go, and pick another in the cannon.
-func test_deck_same_again_still_goes_when_that_hulk_has_left() -> void:
-	await _launch(true, true)
-	var deck: Deck = await _extract()
-	var screen: MothershipScreen = _main.mothership_screen()
-	TestCannon.quick(screen)
-	Session.profile.last_hulk = 1
-	assert_bool(screen.hulk_left()).is_true()
-	deck.again_button().pressed.emit()
-	await _ticks(2)
-	assert_object(screen.cannon()).is_not_null()
+	await _extract()
+	assert_str(_main.mothership_screen().hulk().name).is_equal(flown)
 
 
 func test_deck_after_a_death_shows_what_was_lost() -> void:
@@ -135,32 +114,6 @@ func test_deck_after_a_death_shows_what_was_lost() -> void:
 	var deck: Deck = await _die()
 	assert_bool(deck.report.extracted).is_false()
 	assert_array(Array(deck.report.item_ids)).contains(["rifle"])
-
-
-## With nothing to put on again, the same button is the freebie.
-func test_deck_after_a_death_with_no_gun_left_goes_with_the_freebie() -> void:
-	await _launch(true, false)
-	var deck: Deck = await _die()
-	var screen: MothershipScreen = _main.mothership_screen()
-	TestCannon.quick(screen)
-	deck.again_button().pressed.emit()
-	await _ticks(2)
-	assert_bool(screen.loadout.freebie).is_true()
-	assert_object(screen.cannon()).is_not_null()
-
-
-func test_deck_after_a_death_same_again_puts_the_last_kit_back_on() -> void:
-	await _launch(true, false)
-	var deck: Deck = await _die()
-	var screen: MothershipScreen = _main.mothership_screen()
-	TestCannon.quick(screen)
-	ProfileDebug.add_item(Session.profile, "rifle", 1, GameData.catalog())
-	screen.changed(true)
-	deck.again_button().pressed.emit()
-	await _ticks(2)
-	assert_str(Session.profile.guns[0].item_id).is_equal("rifle")
-	assert_bool(screen.loadout.freebie).is_false()
-	assert_object(screen.cannon()).is_not_null()
 
 
 ## Draft 69: Enter never launches from the deck, not even after a death.
@@ -187,24 +140,14 @@ func test_deck_receipt_stays_until_the_next_launch() -> void:
 	assert_object(_main.report).is_null()
 
 
-## A new game: no receipt, no last time, no numbers.
+## A new game: no receipt, no numbers.
 func test_deck_new_game_is_bare() -> void:
 	var profile: Profile = Profile.new_game(1, PackedStringArray([QUEST_ID]), 4242)
 	var deck: Deck = (await _open(profile)).deck()
 	assert_object(deck.report).is_null()
-	assert_bool(deck.again_button().visible).is_false()
 	assert_array(deck.shown()).is_empty()
 	for id: String in RoomList.IDS:
 		assert_int(deck.count(id)).is_equal(0)
-
-
-func test_deck_back_from_the_title_offers_same_again() -> void:
-	var profile: Profile = Profile.new_game(1, PackedStringArray([QUEST_ID]), 4242)
-	profile.runs = 3
-	profile.last_hulk = 99
-	var screen: MothershipScreen = await _open(profile)
-	assert_object(screen.deck().report).is_null()
-	assert_bool(screen.deck().again_button().visible).is_true()
 
 
 ## Owner, 2026-12-28: a quest you took is always followed, next to what you track.
@@ -252,7 +195,7 @@ func test_deck_double_click_on_a_room_only_opens_it() -> void:
 
 
 ## Owner, 2026-12-28: no launch button; the launch bay itself is the biggest thing
-## on the deck, and nothing else lies over a place but SAME AGAIN at its foot.
+## on the deck, and nothing else lies over a place.
 func test_deck_launch_bay_is_the_biggest_place_and_none_overlap() -> void:
 	var page := Rect2(0, 0, 960, 540)
 	var bay: Rect2 = Deck.SPOTS["launch"]
@@ -264,4 +207,3 @@ func test_deck_launch_bay_is_the_biggest_place_and_none_overlap() -> void:
 				assert_bool(spot.intersects(Deck.SPOTS[other])).is_false()
 		if id != "launch":
 			assert_float(bay.get_area()).is_greater(spot.get_area())
-	assert_bool(bay.encloses(Deck.AGAIN)).is_true()

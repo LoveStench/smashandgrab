@@ -8,7 +8,7 @@ Milestone history. Design changes are in the DESIGN.md changelog.
 - `Profile.tracked` is a list (`TrackList`, `Tracking`). `UpgradeRules` lets any upgrade in an open tier be bought; `UpgradeLook` gives each its icon and amount.
 - Mabel's mod slots: tiers 2, 3 and 4 for 400, 800 and 1,400 bits (were tier 5 for 2,500, 3,000 and 3,500).
 - Quest goals and lines shortened to fit their papers.
-- After the owner's first look: no launch button; the deck picture is the ship cut open in one row, with hull and stars; quests are followed by themselves (`TrackList.followed`); the shop has BUY and SELL tabs (`SellSide`) and the launch bay no longer sells; lines and names from the gear slots to the body (`BodyPanel`).
+- After the owner's first look: no launch button and no SAME AGAIN; the deck picture is the ship cut open in one row, with hull and stars; quests are followed by themselves (`TrackList.followed`); the shop has BUY and SELL tabs (`SellSide`) and the launch bay no longer sells; lines and names from the gear slots to the body (`BodyPanel`).
 - Tests: `HomeTodo`, `CrewNews`, `TicketStrip` and `ItemText` tests went with their classes; new ones cover `DeckNews`, `QuestNotice`, `ItemStats`, `TrackList`, `UpgradeLook` and `ItemCard`, and the flow and screenshot tests are rewritten. **None of them has been run** (owner's request).
 
 ## The mothership as a ship (2026-12-28; Draft 69; merged to `main`, not yet signed off)

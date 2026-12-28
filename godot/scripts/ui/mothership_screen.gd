@@ -306,11 +306,6 @@ func hulk() -> HulkDef:
 	return easiest
 
 
-## The hulk flown to last is no longer on offer.
-func hulk_left() -> bool:
-	return profile.last_hulk != 0 and (hulk() == null or hulk().level_seed != profile.last_hulk)
-
-
 ## Why LAUNCH is refused now, or "".
 func why_not_launch() -> String:
 	if not loadout.freebie and profile.guns[0] == null:

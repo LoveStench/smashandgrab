@@ -2,8 +2,7 @@ class_name Deck
 extends Room
 ## The deck, where you always start (Draft 70): the ship cut open, each machine a
 ## place, with how many things can be finished there on its name. The launch bay is
-## the biggest, because that is how you play; SAME AGAIN is at its foot. Under the
-## ship, the receipt of the run that just ended, your quests and what you track.
+## the biggest, because that is how you play. Under the ship, the receipt of the run that just ended, your quests and what you track.
 
 const PICTURE: Texture2D = preload("res://assets/art/ui/deck.png")
 ## Room -> its machine in the picture.
@@ -27,7 +26,6 @@ const MOST_HAUL := 6
 const SIGN := Rect2(4, 6, 180, 36)
 const LAMPS := 10
 const LAMP_SECONDS := 0.12
-const AGAIN := Rect2(744, 348, 152, 40)
 
 var report: RunReport
 var _news: DeckNews
@@ -35,7 +33,6 @@ var _spots: Dictionary[String, FaceButton] = { }
 var _cards: Array[FaceButton] = []
 var _shown: Array[Tracking] = []
 var _more: int = 0
-var _again: FaceButton
 var _slip := Rect2()
 var _board := Rect2()
 var _lamp: int = 0
@@ -50,7 +47,6 @@ func build() -> void:
 		_cards.append(
 			FaceButton.make(self, Rect2(Vector2.ZERO, CARD), _open_card.bind(k), _draw_card.bind(k))
 		)
-	_again = FaceButton.make(self, AGAIN, go_again, _draw_again)
 
 
 ## The lights round the launch bay's sign run while you are here.
@@ -91,10 +87,6 @@ func count(id: String) -> int:
 	return _news.count(id)
 
 
-func again_button() -> Button:
-	return _again
-
-
 ## Your quests and the tracked things shown, closest to done first.
 func shown() -> Array[Tracking]:
 	return _shown
@@ -106,7 +98,6 @@ func refresh() -> void:
 	_shown = all.slice(0, _most_cards())
 	_more = all.size() - _shown.size()
 	_lay_out()
-	_again.visible = report != null or screen.profile.last_hulk != 0
 	redraw_faces()
 
 
@@ -125,37 +116,6 @@ func _open_card(k: int) -> void:
 
 func confirm() -> void:
 	screen.go("launch")
-
-# --- Straight back out ---
-
-
-## The same kit as last time, straight to the cannon. After a death it is put on
-## again from the stash; if something is missing you see it in the launch bay
-## instead, and with no gun to put on you go with the freebie.
-func go_again() -> void:
-	if _is_bare() and _can_rebuild():
-		if not screen.load_up().kit.rebuild_last().is_empty():
-			screen.go("launch")
-			return
-	elif _is_bare():
-		screen.loadout.set_freebie(true)
-	if screen.why_not_launch().is_empty():
-		screen.enter_cannon()
-	else:
-		screen.go("launch")
-
-
-func _is_bare() -> bool:
-	return screen.profile.guns[0] == null
-
-
-func _can_rebuild() -> bool:
-	var kit: LastKit = screen.profile.last_kit
-	return kit != null and kit.has_gun(screen.profile)
-
-
-func _again_words() -> String:
-	return "FREEBIE" if _is_bare() and not _can_rebuild() else "SAME AGAIN"
 
 # --- Drawing ---
 
@@ -276,18 +236,3 @@ func _draw_sign(it: FaceButton) -> void:
 		var colour: Color = UiStyle.PAPER if lit else UiStyle.TAPE.darkened(0.5)
 		for y: float in [SIGN.position.y - 4.0, SIGN.end.y]:
 			it.draw_rect(Rect2(roundf(SIGN.position.x + step * k) - 2.0, y, 4, 4), colour)
-
-
-func _draw_again(it: FaceButton) -> void:
-	it.draw_rect(it.area(), UiStyle.SHADOW)
-	var face := Rect2(Vector2.ZERO, it.size - Vector2(0, 3))
-	it.draw_rect(face, UiStyle.BUTTON_HOVER if it.is_hovered() else UiStyle.BUTTON)
-	var full: bool = not screen.stash_warning().is_empty()
-	var words := face.grow_side(SIDE_RIGHT, -52.0) if full else face
-	Ink.say(it, _again_words(), words, &"TitleS", UiStyle.PAPER, Ink.CENTRE)
-	if full:
-		var stash: Stash = screen.profile.stash
-		var tag := Rect2(face.end.x - 52, 0, 52, face.size.y)
-		it.draw_rect(tag, UiStyle.DANGER)
-		var used: String = "%d/%d" % [stash.used(), stash.capacity]
-		Ink.say(it, used, tag, &"Label", Color.WHITE, Ink.CENTRE)
