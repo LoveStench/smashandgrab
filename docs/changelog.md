@@ -8,6 +8,7 @@ Milestone history. Design changes are in the DESIGN.md changelog.
 - Main keeps the last run's report until the next launch.
 - Fixed: the LOAD UP and CREW tabs could not be clicked (a full-screen pane took the clicks).
 - Fixed from the owner's playtest: CLEAR and SEND on the pod screen covered the line that says where your guns go; long names could run under buttons on the launch bay's strip. A stash with no room for a full pod is said before a launch (`PodRules.room_warning`), and the pod screen says so in words.
+- Fixed: a quest could be taken by accident. Enter in a room no longer presses TAKE IT, and the second half of a double-click that opened a place is ignored (`MothershipScreen.is_stray_click`).
 
 ## Full test run on Draft 68, and what it found (2026-12-28; on `claude/busy-pascal-tcl8qt`)
 - Unit, e2e, screenshot and perf suites run on the Linux build machine.

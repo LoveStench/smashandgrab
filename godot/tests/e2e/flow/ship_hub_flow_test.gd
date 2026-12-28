@@ -253,3 +253,31 @@ func test_ship_row_words_stay_clear_of_their_button() -> void:
 			var button := plate.get_node("Do") as Button
 			for label: Node in plate.find_children("*", "Label", false, false):
 				assert_float((label as Label).get_rect().end.x).is_less(button.position.x)
+
+
+## Bug 2026-12-28: Enter in a room took the quest on offer, though Enter on the
+## ship means "to the LAUNCH BAY".
+func test_ship_enter_in_a_room_does_not_take_the_job() -> void:
+	var profile: Profile = Profile.new_game(1, PackedStringArray([QUEST_ID]), 4242)
+	var screen: MothershipScreen = await _open(profile)
+	screen.open_room(CrewNews.GIDEON)
+	await _press("ui_accept")
+	assert_str(profile.quests[QUEST_ID]).is_equal(QuestRules.AVAILABLE)
+
+
+## Bug 2026-12-28: TAKE IT came up under the mouse, so a double-click on Gideon's
+## room took his job.
+func test_ship_double_click_on_a_room_only_opens_it() -> void:
+	var profile: Profile = Profile.new_game(1, PackedStringArray([QUEST_ID]), 4242)
+	var screen: MothershipScreen = await _open(profile)
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	assert_bool(screen.is_stray_click(click)).is_false()
+	screen.hub().room(CrewNews.GIDEON).pressed.emit()
+	var second: InputEventMouseButton = click.duplicate()
+	second.double_click = true
+	assert_bool(screen.is_stray_click(second)).is_true()
+	# A new click in the room counts, and so does a double-click on one place.
+	assert_bool(screen.is_stray_click(click)).is_false()
+	assert_bool(screen.is_stray_click(second)).is_false()

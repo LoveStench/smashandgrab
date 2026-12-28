@@ -78,6 +78,8 @@ var deeds: ShipDeeds
 var _cannon: CannonScreen
 var _altar: AltarScreen
 var _pushing: bool = false
+## The last click changed what is on screen (is_stray_click).
+var _just_moved: bool = false
 var _hulks: Array[HulkDef] = []
 ## The defs as Main gave them, before upgrades.
 var _base_mothership: MothershipDef
@@ -168,6 +170,7 @@ func rooms() -> PackedStringArray:
 
 ## Goes to one of the crew's rooms, from anywhere.
 func open_room(npc_id: String, cue: bool = true) -> void:
+	_just_moved = true
 	if place == Place.CREW:
 		crew().show_npc(npc_id, cue)
 		refresh()
@@ -183,6 +186,7 @@ func focus() -> KeyFocus:
 ## Shows a place; `cue` plays the click.
 func show_place(index: int, cue: bool = true) -> void:
 	place = index as Place
+	_just_moved = true
 	_focus.clear()
 	for k: int in _panes.size():
 		_panes[k].visible = k == index
@@ -417,6 +421,22 @@ static func group(value: int) -> String:
 
 ## A question over a place owns Enter and Esc; the cannon and the altar have
 ## their own keys.
+func _input(event: InputEvent) -> void:
+	if is_stray_click(event):
+		get_viewport().set_input_as_handled()
+
+
+## The second half of a double-click whose first half opened another place: it
+## would press whatever came up under the mouse, such as TAKE IT.
+func is_stray_click(event: InputEvent) -> bool:
+	var click := event as InputEventMouseButton
+	if click == null or not click.pressed or click.button_index != MOUSE_BUTTON_LEFT:
+		return false
+	var stray: bool = click.double_click and _just_moved
+	_just_moved = false
+	return stray
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if _cannon != null or _altar != null or _pushing:
 		return

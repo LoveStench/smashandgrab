@@ -294,12 +294,14 @@ func step_back() -> bool:
 	return true
 
 
-## Enter: the bright button of the page, if it has one.
+## Enter: the bright button of the page, if it has one. Never TAKE IT: Enter on
+## the ship means "to the LAUNCH BAY", so a slip here would take the work.
 func confirm() -> void:
 	if _sale.visible:
 		sell_spares()
 	elif page == Page.WORK and work.action() != null:
-		work.action().pressed.emit()
+		if screen.deeds.crew_news().can_hand_in(npc_id):
+			hand_in()
 	elif page == Page.WORK and upgrades.buy_button() != null:
 		upgrades.buy_button().pressed.emit()
 
