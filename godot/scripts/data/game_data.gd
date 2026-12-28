@@ -68,6 +68,11 @@ static func waves() -> WaveDef:
 	return WaveDef.from_dict(load_checked("waves.json", WaveDef.SCHEMA))
 
 
+## The power-ups of pick one of three (Draft 68).
+static func picks() -> PickRules:
+	return PickRules.from_dict(load_checked("picks.json", PickRules.SCHEMA))
+
+
 ## The bullet patterns that end a wave from rank A (Draft 68).
 static func patterns() -> PatternDef:
 	return PatternDef.from_dict(load_checked("patterns.json", PatternDef.SCHEMA))

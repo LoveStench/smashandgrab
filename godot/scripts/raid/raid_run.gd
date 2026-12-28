@@ -182,4 +182,5 @@ func log_row(loot_value: int = 0, bits_spent: int = 0, loot_lost: int = 0) -> Di
 		"mods": "",
 		"ritual_level": "",
 		"parts": "",
+		"picks": "",
 	}

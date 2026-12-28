@@ -66,6 +66,9 @@ static func _lint_file(root: String, path: String, errors: PackedStringArray) ->
 	elif relative == "patterns.json":
 		_add(errors, path, DataSchema.validate(data, PatternDef.SCHEMA))
 		_add(errors, path, PatternDef.cross_check(data, _ids(root, "enemies")))
+	elif relative == "picks.json":
+		_add(errors, path, DataSchema.validate(data, PickRules.SCHEMA))
+		_add(errors, path, PickRules.cross_check(data))
 	elif relative == "kit.json":
 		_add(errors, path, DataSchema.validate(data, KitDef.SCHEMA))
 		_add(errors, path, KitDef.cross_check(data))

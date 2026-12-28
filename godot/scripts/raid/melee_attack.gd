@@ -10,6 +10,8 @@ const QUERY_SLACK := 8.0
 var def: MeleeDef
 ## Gear: every swing deals this much more.
 var damage_scale: float = 1.0
+## A power-up: every swing cuts for this many seconds longer.
+var cut_bonus: float = 0.0
 var _cooldown: float = 0.0
 var _cut_left: float = 0.0
 var _cuts: int = 0
@@ -35,7 +37,7 @@ func swing(swarm: SwarmSim, origin: Vector2, facing: Vector2) -> int:
 	if not is_ready():
 		return -1
 	_cooldown = maxf(def.cooldown, def.miss_cooldown)
-	_cut_left = def.cut_seconds
+	_cut_left = def.cut_seconds + cut_bonus
 	_cuts = def.most_cuts
 	_facing = facing
 	var hits: PackedInt32Array = targets(swarm, origin, facing)

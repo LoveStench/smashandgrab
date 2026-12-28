@@ -547,6 +547,27 @@ func _recipes() -> Dictionary:
 				_mix(_noise(0.4, 0.1, 0.45), _sweep(0.4, 150, 36, 0.14)),
 				_noise(0.04, 0.01, 0.95),
 			),
+		"pick_offer": func() -> PackedFloat32Array:
+			return _concat(
+				[_square(0.09, 520, 0.08), _square(0.09, 660, 0.08), _square(0.22, 880, 0.14)]
+			),
+		"pick_take": func() -> PackedFloat32Array:
+			return _mix(
+				_concat(
+					[_square(0.07, 660, 0.06), _square(0.07, 990, 0.06), _square(0.26, 1320, 0.16)]
+				),
+				_sweep(0.4, 120, 60, 0.12),
+			),
+		"pick_fire": func() -> PackedFloat32Array:
+			return _mix(_whoosh(0.4, 0.25, 0.35), _noise(0.4, 0.14, 0.25)),
+		"pick_ram": func() -> PackedFloat32Array:
+			return _mix(_sweep(0.2, 170, 50, 0.07), _noise(0.06, 0.015, 0.8)),
+		"pick_arc": func() -> PackedFloat32Array:
+			return _mix(_noise(0.16, 0.05, 0.98), _square(0.16, 1900, 0.04)),
+		"shot_return": func() -> PackedFloat32Array:
+			return _mix(_sweep(0.24, 700, 2200, 0.12), _whoosh(0.24, 0.12, 0.8)),
+		"pick_rage": func() -> PackedFloat32Array:
+			return _mix(_sweep(0.7, 90, 220, 0.5), _squelch(0.7, 0.4, 0.5, 9.0)),
 		"wave_breath": func() -> PackedFloat32Array:
 			return _whoosh(1.1, 0.25, 0.12),
 		"low_health_heartbeat": func() -> PackedFloat32Array:

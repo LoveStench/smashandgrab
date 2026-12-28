@@ -2,6 +2,10 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
+## Pick one of three (2026-12-28; Draft 68; on `claude/busy-pascal-tcl8qt`, not yet playtested)
+- `scripts/raid/picks/`: `RunPicks` (what is held and offered), `PickOffer` (the three on the floor), `PickEffects` (what they do, through the gun simulations), `PickView`, joined by `RaidPicks`. Data and lint: `data/picks.json`, `PickRules`, `PickDef` (F3, Picks).
+- The run log has a `picks` column, so the old file is set aside by itself. Cues: `pick_offer`, `pick_take`, `pick_fire`, `pick_ram`, `pick_arc`, `shot_return`, `pick_rage` (placeholders).
+
 ## The horde, step 2: the slash and bullet patterns (2026-12-28; Draft 68; on `claude/busy-pascal-tcl8qt`, not yet playtested)
 - `MeleeAttack.cut` and `EnemyShotSim.cut_arc` take bullets out of the air; `SlashView` draws the crescent. New numbers in `data/melee/punch.json`: `miss_cooldown`, `cut_cooldown`, `cut_seconds`, `most_cuts`.
 - `ShooterTroop` commands the shooters by swarm id, `PatternShots` places the bullets, `MarkedBlasts` holds the circles, `PatternView` draws the warnings. `HordeWaves.troop` calls them up. Data and fairness checks: `data/patterns.json`, `ShotPattern`, `PatternDef` (F3, Patterns).

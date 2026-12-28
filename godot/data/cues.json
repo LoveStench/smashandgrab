@@ -993,5 +993,47 @@
 		"volume_db": -3,
 		"max_voices": 3,
 		"min_interval": 0.05
+	},
+	"pick_offer": {
+		"stream": "res://assets/audio/raid/pick_offer.wav",
+		"volume_db": -3,
+		"max_voices": 1,
+		"min_interval": 0.5
+	},
+	"pick_take": {
+		"stream": "res://assets/audio/raid/pick_take.wav",
+		"volume_db": -2,
+		"max_voices": 1,
+		"min_interval": 0.2
+	},
+	"pick_fire": {
+		"stream": "res://assets/audio/raid/pick_fire.wav",
+		"volume_db": -7,
+		"max_voices": 2,
+		"min_interval": 0.2
+	},
+	"pick_ram": {
+		"stream": "res://assets/audio/raid/pick_ram.wav",
+		"volume_db": -4,
+		"max_voices": 3,
+		"min_interval": 0.05
+	},
+	"pick_arc": {
+		"stream": "res://assets/audio/raid/pick_arc.wav",
+		"volume_db": -9,
+		"max_voices": 2,
+		"min_interval": 0.06
+	},
+	"shot_return": {
+		"stream": "res://assets/audio/raid/shot_return.wav",
+		"volume_db": -4,
+		"max_voices": 4,
+		"min_interval": 0.02
+	},
+	"pick_rage": {
+		"stream": "res://assets/audio/raid/pick_rage.wav",
+		"volume_db": -3,
+		"max_voices": 1,
+		"min_interval": 1.0
 	}
 }

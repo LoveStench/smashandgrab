@@ -201,6 +201,8 @@ var bit_doors: BitDoors
 ## by the run kit. buff_pickups holds the power-ups on their way to you.
 var buffs: RunBuffs
 var buff_pickups: BuffPickups
+## Pick one of three after every third wave (Draft 68).
+var picks: RaidPicks
 ## Off in the raid perf probes, which hold the player's load fixed (a
 ## dropped buff makes the bot fire faster and kill more mid-probe).
 var drop_buffs: bool = true
@@ -431,6 +433,7 @@ func _physics_process(delta: float) -> void:
 	rig.step(delta, grid, swarm)
 	_step_gear(delta)
 	_step_kit(delta)
+	_step_picks(delta)
 	_rocket_blasts()
 	_tick_vending(delta)
 	profiler.lap("sim_projectiles")
@@ -450,6 +453,7 @@ func _physics_process(delta: float) -> void:
 	profiler.lap("sim_rules_spawns")
 	_emit_combat_cues()
 	_emit_gun_cues()
+	picks.emit_cues()
 	_emit_creature_cues(delta)
 	_emit_raid_cues()
 	_loot_layer.emit_cues()
@@ -667,7 +671,7 @@ func _step_gear(delta: float) -> void:
 
 
 func _damage_scale() -> float:
-	return 1.0 + _buffed("damage") + gear.damage_bonus()
+	return 1.0 + _buffed("damage") + gear.damage_bonus() + picks.effects.rage_bonus()
 
 
 ## Draft 50: the run's buffs (the kit's, if it brought any) and the power-ups
@@ -686,7 +690,42 @@ func _setup_buffs() -> void:
 	buff_pickups.setup(raid_def, buffs, rng_seed)
 	buff_pickups.dropping = drop_buffs
 	buff_pickups.taken.connect(_on_buff_taken)
+	_setup_picks()
 	refresh_buffs()
+
+
+func _setup_picks() -> void:
+	picks = RaidPicks.new(GameData.picks(), rng_seed + 5)
+	picks.offering = drop_buffs
+	picks.taken.connect(_on_pick_taken)
+	var view := PickView.new()
+	view.name = "Picks"
+	view.offer = picks.offer
+	view.player = player
+	add_child(view)
+	move_child(view, buff_pickups.get_index() + 1)
+
+
+func _on_pick_taken(pick: PickDef) -> void:
+	player.melee.cut_bonus = picks.effects.cut_bonus()
+	_hud.set_picks(picks.held.labels())
+	_hud.show_message(pick.name, 1.2)
+
+
+## The picked power-ups at work: after the guns, before their blasts land.
+func _step_picks(delta: float) -> void:
+	if player.state.is_dead():
+		return
+	picks.step(delta, player.position)
+	var fx: PickEffects = picks.effects
+	var health: float = player.state.health / player.state.max_health()
+	var dashing: bool = player.state.is_dashing()
+	fx.step(rig, swarm, grid, player.position, dashing, loot.haul.bits, health)
+	player.drink(fx.take_health())
+	if fx.changed:
+		refresh_buffs()
+		if fx.raging:
+			_hud.show_message("NOTHING TO LOSE", 1.2)
 
 
 func _on_buff_taken(id: String, _result: RunBuffs.Added) -> void:
@@ -700,7 +739,7 @@ func _on_buff_taken(id: String, _result: RunBuffs.Added) -> void:
 ## replaced one keeps the air it gave).
 func refresh_buffs() -> void:
 	projectiles.damage_scale = _damage_scale()
-	player.armament.fire_rate_scale = 1.0 + _buffed("fire_rate")
+	player.armament.fire_rate_scale = 1.0 + _buffed("fire_rate") + picks.effects.rage_bonus() * 0.5
 	player.state.speed_scale = 1.0 + _buffed("move_speed")
 	var magnet: float = loot.rules.magnet_radius * _buffed("magnet")
 	loot.magnet_bonus += magnet - _buff_magnet
@@ -903,6 +942,7 @@ func _add_tuning_sources() -> void:
 	tuning.add_source("Raid", "raid.json", raid_def, RaidDef.SCHEMA)
 	tuning.add_source("Waves", "waves.json", waves.def, WaveDef.SCHEMA)
 	tuning.add_source("Patterns", "patterns.json", troop.def, PatternDef.SCHEMA)
+	tuning.add_source("Picks", "picks.json", picks.rules, PickRules.SCHEMA)
 	tuning.add_source("Feel", "feel.json", feel, FeelDef.SCHEMA)
 	tuning.add_source("Loot", "loot_rules.json", loot.rules, LootRulesDef.SCHEMA)
 	tuning.add_source("Pod", "pod.json", pod_def, PodDef.SCHEMA)
@@ -1039,8 +1079,10 @@ func _step_enemies(delta: float) -> void:
 	hunters.tick(delta, swarm, player.position, _screen_rect(), run.threat, fields.ground)
 	_apply_bashes()
 	profiler.lap("sim_swarm")
-	if player.cut_bullets(shots) > 0:
+	var cut: PackedVector2Array = player.cut_bullets(shots)
+	if not cut.is_empty():
 		run.threat.stir()
+		picks.effects.send_back(cut, player.aim, rig, swarm)
 	_hurt(shots.step(delta, grid, player.position, radius), "spitter")
 	_hurt(troop.marks.step(delta, player.position), "marked")
 	profiler.lap("sim_enemy_shots")
@@ -1169,6 +1211,8 @@ func _emit_wave_cues() -> void:
 		waves.warned.clear()
 	if waves.breath_began:
 		CueBus.play(&"wave_breath", player.position)
+		if picks.on_breath(player.position, grid):
+			_hud.show_message("PICK ONE", 1.5)
 
 
 ## The stalker comes once, from off screen like the rest.
@@ -1627,6 +1671,7 @@ func _log_row() -> Dictionary:
 		0 if extracted else value,
 	)
 	row["ritual_level"] = run_kit.ritual_level if run_kit != null else 0
+	row["picks"] = " ".join(picks.held.labels())
 	row["parts"] = _haul_at_end.count_of_kind("monster_part", loot.catalog)
 	if level != null:
 		row["level"] = level.hulk.name

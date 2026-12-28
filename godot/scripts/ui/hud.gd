@@ -67,6 +67,8 @@ var _hurt := HurtFeedback.new(GameData.feel())
 var _buffs: Label
 ## The run-start buffs bought at the cannon, on a line of their own.
 var _start_buffs: Label
+## The power-ups picked this raid (Draft 68), under both.
+var _picks: Label
 var _in_hand: int = 0
 var _swap_flash: float = 0.0
 
@@ -76,6 +78,7 @@ func _ready() -> void:
 	_run_end_text.minimum_size_changed.connect(_fit_run_end)
 	_buffs = _buff_line("Buffs", 74.0, BUFF_COLOUR)
 	_start_buffs = _buff_line("StartBuffs", 92.0, START_BUFF_COLOUR)
+	_picks = _buff_line("Picks", 110.0, UiStyle.BRAND)
 	var catalog: ItemCatalog = GameData.catalog()
 	($Kit/StimsIcon as TextureRect).texture = GunLooks.picture(catalog.item("stim"))
 	($Kit/GrenadesIcon as TextureRect).texture = GunLooks.picture(catalog.item("grenade"))
@@ -218,6 +221,15 @@ func set_buffs(labels: PackedStringArray) -> void:
 ## The run-start buffs line ("RUN START  DMG +10%"), empty with none.
 func set_start_buffs(labels: PackedStringArray) -> void:
 	_start_buffs.text = "" if labels.is_empty() else "RUN START  " + "  ".join(labels)
+
+
+## The picked power-ups ("HOT HEELS   LIVE WIRE +"), empty with none.
+func set_picks(labels: PackedStringArray) -> void:
+	_picks.text = "   ".join(labels)
+
+
+func picks_text() -> String:
+	return _picks.text
 
 
 func start_buffs_text() -> String:
