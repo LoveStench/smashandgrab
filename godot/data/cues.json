@@ -533,6 +533,12 @@
 		"max_voices": 1,
 		"min_interval": 0.5
 	},
+	"ship_board": {
+		"stream": "res://assets/audio/raid/ship_board.wav",
+		"volume_db": -8,
+		"max_voices": 1,
+		"min_interval": 0.5
+	},
 	"rift_crackle": {
 		"stream": "res://assets/audio/raid/rift_crackle.wav",
 		"volume_db": -14,

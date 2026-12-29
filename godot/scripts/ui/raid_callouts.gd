@@ -130,7 +130,7 @@ class LootTicket:
 		draw_rect(well, UiStyle.WELL)
 		draw_rect(well.grow(-1.0), colour, false, 2.0)
 		if picture != null:
-			draw_texture_rect(picture, well.grow(-6.0), false)
+			draw_texture_rect(picture, well.grow(-2.0), false)
 		var x: float = well.end.x + 8.0
 		var font: Font = get_theme_font(&"font", &"Label")
 		var room: float = size.x - x - 6.0

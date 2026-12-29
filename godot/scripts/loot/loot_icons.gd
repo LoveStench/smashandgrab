@@ -1,11 +1,19 @@
 class_name LootIcons
 extends RefCounted
-## Frame order of the loot icon atlas (assets/art/loot/loot_icons.png, 16px
-## frames left to right, made by tools/gen_loot_art.gd). Items name their
+## Frame order of the loot icons (frames left to right, modelled in
+## tools/blender/items.py). There is a sheet for each size they are shown at, 16 px
+## times 1 to 4, so a big one has more in it and none is stretched. Items name their
 ## icon in data; the lint-time test checks every icon is here.
 
 const ATLAS := "res://assets/art/loot/loot_icons.png"
 const FRAME := 16
+## Times 16 px -> the sheet drawn at that size.
+const SHEETS: Dictionary[int, Texture2D] = {
+	1: preload("res://assets/art/loot/loot_icons.png"),
+	2: preload("res://assets/art/loot/loot_icons_32.png"),
+	3: preload("res://assets/art/loot/loot_icons_48.png"),
+	4: preload("res://assets/art/loot/loot_icons_64.png"),
+}
 const NAMES: Array[String] = [
 	"bits",
 	"revolver",
@@ -137,9 +145,20 @@ static func frame(icon: String) -> int:
 	return maxi(NAMES.find(icon), 0)
 
 
-## One icon of the atlas, by its frame.
-static func texture(at: int) -> Texture2D:
+## The sheet nearest to `zoom` times 16 px.
+static func step(zoom: float) -> int:
+	return clampi(roundi(zoom), 1, SHEETS.size())
+
+
+## Where frame `at` is on the sheet of `size_step`.
+static func region(at: int, size_step: int) -> Rect2:
+	var side: float = FRAME * size_step
+	return Rect2(at * side, 0, side, side)
+
+
+## One icon by its frame, `size_step` times 16 px.
+static func texture(at: int, size_step: int = 1) -> Texture2D:
 	var found := AtlasTexture.new()
-	found.atlas = load(ATLAS)
-	found.region = Rect2(at * FRAME, 0, FRAME, FRAME)
+	found.atlas = SHEETS[size_step]
+	found.region = region(at, size_step)
 	return found

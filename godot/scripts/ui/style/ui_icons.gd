@@ -1,7 +1,7 @@
 class_name UiIcons
 extends RefCounted
 ## The small interface icons (assets/art/ui/ui_icons.png, 12px frames left to
-## right, made by tools/gen_deck_art.gd): one for each place on the deck, and what
+## right, made by tools/gen_ui_icons.gd): one for each place on the deck, and what
 ## the upgrades have no item for.
 
 const ATLAS := "res://assets/art/ui/ui_icons.png"

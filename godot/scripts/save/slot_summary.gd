@@ -63,6 +63,16 @@ static func card_rows(
 	]
 
 
+## What the small card on the title has room for: bits, runs, when; "" with no
+## profile.
+func card_text() -> String:
+	if profile == null:
+		return ""
+	var played: String = rows[-1][1]
+	var runs: String = "%d runs, home %d" % [profile.runs, profile.extracted]
+	return "%s bits\n%s\n%s" % [thousands(profile.bit_pool.bits), runs, played]
+
+
 ## Your guns' names in capitals, or "freebie kit" with none.
 static func gun_text(p: Profile, catalog: ItemCatalog) -> String:
 	var names := PackedStringArray()

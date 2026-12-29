@@ -2,7 +2,15 @@
 
 **Order of work (owner, 2026-12-29):** the room hazards next (`docs/plans/stage-hazards-build.html`), then the endgame bench (`docs/plans/bench.html`).
 
-**The cannon and the launch are drawn from Blender now (Draft 83, 2026-12-29), merged to `main`, and wait for your playtest.** The front end in the same style (title, deck, shop, launch bay) is a mock-up on `feature/blender-frontend`, `docs/plans/blender-frontend.html`, and waits for your answers. Rollback point: `feature/blender-cannon` (the mock-up and the playtest fixes, without this). No new game needed. Play from the editor. Its tests are written and have not been run.
+**The front end is drawn from Blender now (Draft 84, 2026-12-29), merged to `main`, and waits for your playtest.** Rollback point: `feature/blender-frontend` (everything but this).
+
+1. **CONTINUE.** Is the flight into the ship quick enough every time?
+2. **The shop.** Can you tell what each thing is on the shelf, and what it costs?
+3. **The launch bay.** Do you know the hulks in the cannon from their small pictures?
+4. **You, with no helmet.** Is the cyborg's face right?
+5. The quest board, bench, upgrades and altar rooms only have the new icons. Do you want them in this style too?
+
+**The cannon and the launch are drawn from Blender now (Draft 83, 2026-12-29), merged to `main`, and wait for your playtest.** Rollback point: `feature/blender-cannon` (the mock-up and the playtest fixes, without this). No new game needed. Play from the editor. Its tests are written and have not been run.
 
 1. **The hulks.** Can you tell what is in one before you read its ticket?
 2. **The light and the swarm.** Do you see that a hulk has a prize, or is infested?

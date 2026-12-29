@@ -1,5 +1,4 @@
 """The front end: the mothership outside and cut open, its rooms, the player standing, shop goods, the name in lights.
-Mock-ups for docs/plans/blender-frontend.html: render them into a folder of your own, not godot/.
 Everything here is seen from the front: x right, y up, z towards us, 32 px a unit."""
 from space import *
 from hero import gun
@@ -182,62 +181,22 @@ def logo():
         [k.cyl(.07,1.6,(x,2.9,-.3),'gun',8,rot=(math.pi/2,0,0)) for x in(-5.4,5.4)]
         k.turn((0,.10,0),(-.05,0,0),(0,0,.035)); r.append(shot(k,512,224,.98,amb=.16,ss=4,light=(-.4,.7,.7),clean=True))
     return np.concatenate(r,0)
-# ---------------------------------------------------------------- the player, standing
-def stand(suit):
-    """Seen from the front, worn pieces on or off: the raid's slender marine."""
-    k=Ship(); k.use('industrial'); b=lambda s,l,r,bev=.05,rz=0: k.plate(s,l,r,rz=rz,bev=bev); A,B='armA','armB'; C='suit' if suit else 'gun'
-    b((1.25,1.5,.5),(0,1.05,-.55),'gun',.1); [k.cyl(.16,.5,(s*.42,.25,-.6),'steel',14,rot=(math.pi/2,0,0)) for s in(-1,1)] # the pack and its jets
-    for s in(-1,1):
-        k.pipe([(s*.30,-.35,0),(s*.38,-1.5,.06),(s*.42,-2.75,0)],.25,C); b((.62,.36,.80),(s*.44,-3.0,.12),B if suit else 'steel',.10)
-        k.pipe([(s*.80,1.35,0),(s*1.0,.55,.02),(s*.92,-.25,.22)],.19,C); k.ball((.17,.22,.17),(s*.92,-.42,.26),B if suit else 'steel'); b((.30,.12,.34),(s*.95,.12,.1),'suit',.03) if not suit else 0
-        if suit: b((.50,.95,.46),(s*.36,-1.0,.06),A,.10); k.ball((.23,.20,.18),(s*.39,-1.62,.24),B); b((.48,1.0,.48),(s*.42,-2.28,.06),A,.10); k.ball((.33,.36,.36),(s*.84,1.38,0),A); b((.36,.10,.44),(s*.86,1.24,.16),B,.03); b((.40,.60,.40),(s*.95,.12,.14),A,.08); b((.10,.5,.05),(s*.42,-2.28,.32),B,.02)
-    b((1.12,1.0,.62),(0,1.05,0),C,.20); b((.84,.8,.52),(0,.25,0),C,.14); b((.5,.12,.1),(0,1.1,.32),'steel',.02) if not suit else 0; b((.9,.35,.5),(0,-.18,0),'gun',.06); b((.24,.20,.1),(0,-.18,.28),'yellow',.03)
-    if suit: b((1.16,.95,.72),(0,1.12,.04),A,.16); b((.42,.55,.10),(-.29,1.16,.42),B,.05); b((.42,.55,.10),(.29,1.16,.42),B,.05); b((.74,.42,.6),(0,.38,.04),A,.10); b((.16,.10,.06),(0,.72,.42),'visor',.01)
-    k.cyl(.22,.3,(0,1.78,0),'suit',14,rot=(math.pi/2,0,0)); k.ball((.45,.50,.46),(0,2.25,0),B if suit else 'plate')
-    k.ball((.36,.20,.20),(0,2.24,.34),'visor'); b((.14,.62,.80),(0,2.52,0),A if suit else 'gun',.05); b((.30,.14,.2),(0,1.93,.36),'gun',.04)
-    k.turn((0,-.30,0),(.05,0,0)); return shot(k,128,224,1.02,amb=.14,ss=8,light=(-.6,.6,.8),outline='0c0c0e',centre=(0,-.30))
-# ---------------------------------------------------------------- goods on the shelf
-def goods():
-    out=[]; small=[]; X=lambda k,x,r,h,role,y=0,z=0,v=16: k.cyl(r,h,(x,y,z),role,v,rot=ALONG); U=(math.pi/2,0,0)
-    def boots(k):
-        for s in(-1,1): k.plate((.42,.72,.5),(s*.32,.12,0),'armA',bev=.06); k.plate((.46,.30,.86),(s*.32,-.34,.14),'armA',bev=.08); k.plate((.48,.10,.9),(s*.32,-.5,.14),'gun',bev=.02); k.box((.44,.08,.52),(s*.32,.34,0),'yellow'); k.cyl(.10,.2,(s*.32,-.1,-.36),'steel',12); k.ball((.08,.08,.08),(s*.32,-.24,-.42),'fire')
-    def gyro(k): k.ball((.26,)*3,(0,0,0),'core'); k.ring(.56,.07,0,'steel'); n=len(k.obs); k.ring(.46,.06,0,'yellow'); put(k,n,0,0,0,rx=1.2); n=len(k.obs); k.ring(.50,.05,0,'steel'); put(k,n,0,0,0,ry=1.2)
-    def gold(k): k.cyl(.42,.62,(0,0,0),'yellow',20,rot=U); [k.cyl(.52,.10,(0,y,0),'wood',20,rot=U) for y in(-.36,.36)]; [k.hoop(.43,.02,0,'yellow') for _ in(0,)]; k.pipe([(.3,.1,.3),(.45,-.1,.4),(.5,-.4,.3)],.03,'yellow')
-    def rifle(k): n=len(k.obs); gun(k,'rifle',0); put(k,n,-.86,-1.12,0,2.4,pre=FRONT)
-    def fly(k): k.cyl(.58,.26,(0,0,0),'steel',28); k.ring(.52,.09,.10,'gun'); k.cyl(.16,.5,(0,0,0),'red',14); [k.box((.10,.9,.1),(0,0,.12),'gun',rz=i*math.pi/3) for i in range(3)]
-    def pearl(k): k.ball((.42,)*3,(0,.05,0),'sign'); k.cyl(.38,.22,(0,-.42,0),'gun',18,r2=.5,rot=(-math.pi/2,0,0)); k.ball((.08,)*3,(.35,.42,.2),'visor')
-    def lure(k): k.use('flesh'); k.ball((.42,.34,.34),(0,-.2,0),'meat'); k.ball((.24,.2,.24),(-.25,-.28,.2),'red'); k.pipe([(0,.05,0),(.05,.35,.05),(.3,.5,.1)],.05,'vein'); k.ball((.16,)*3,(.32,.44,.12),'core')
-    def brain(k): k.use('flesh'); [k.ball((.24,.22,.24),(math.cos(i*1.05)*.26,math.sin(i*1.05)*.2,.1*(i%2)),'meat') for i in range(6)]; k.ball((.2,.2,.2),(0,0,.2),'red'); [k.pipe([(x,-.2,0),(x*1.3,-.5,.1)],.04,'vein') for x in(-.2,0,.2)]
-    def nerve(k): k.use('flesh'); k.pipe([(-.55,-.35,0),(-.2,.2,.1),(.15,-.15,.1),(.5,.4,0)],.10,'meat'); [k.pipe([(x,y,.1),(x+.1,y+.3,.1)],.03,'bone') for x,y in((-.4,-.1),(-.1,.1),(.3,.1))]; k.ball((.16,)*3,(.5,.42,.05),'core'); k.ball((.13,)*3,(-.55,-.35,.05),'red')
-    def scrap(k): k.plate((.9,.7,.12),(0,-.05,0),'plate',bev=.03,rz=.2); k.plate((.55,.5,.12),(.2,.12,.14),'steel',bev=.03,rz=-.3); [k.box((.08,.08,.08),(x,y,.12),'gun') for x,y in((-.32,.12),(-.25,-.32))]
-    def vial(k): k.cyl(.20,.72,(0,-.12,0),'glass',18,rot=U); k.cyl(.17,.40,(0,-.26,.06),'green',18,rot=U); k.cyl(.12,.14,(0,.32,0),'steel',14,rot=U); k.cyl(.16,.12,(0,.44,0),'wood',14,rot=U)
-    def tissue(k): k.plate((.8,.66,.16),(0,0,0),'steel',bev=.04); k.plate((.66,.52,.08),(0,0,.10),'sign',bev=.02); k.ball((.24,.17,.12),(0,0,.16),'red')
-    def servo(k): X(k,-.05,.32,.7,'gun'); X(k,.40,.12,.26,'steel'); X(k,-.42,.34,.10,'yellow'); k.plate((.5,.14,.3),(-.05,-.38,0),'steel',bev=.03); k.pipe([(-.2,.3,.1),(-.1,.5,.1),(.2,.45,.1)],.04,'red')
-    def ampoule(k): k.ball((.26,.30,.26),(0,-.2,0),'accent'); k.cyl(.10,.5,(0,.22,0),'glass',14,rot=U); k.ball((.12,)*3,(0,.48,0),'sign')
-    def gland(k): k.use('flesh'); k.ball((.36,.38,.34),(0,-.1,0),'pus'); k.ball((.2,.2,.2),(-.26,.16,.1),'pus'); k.pipe([(.05,.24,0),(.12,.46,0)],.08,'meat')
-    for i,g in enumerate((boots,gyro,gold,rifle,fly,pearl,lure,brain,nerve,scrap,vial,tissue,servo,ampoule,gland)):
-        k=Ship(); k.use('industrial'); g(k); k.turn((0,.35 if g is not rifle else 0,0),(.35,0,0)); out.append(shot(k,64,64,1.34 if g is not rifle else 1.05,amb=.12,ss=8,outline='0c0c0e')); small.append(np.pad(shot(k,40,40,.86 if g is not rifle else .66,amb=.12,ss=8,outline='0c0c0e'),((0,24),(0,24),(0,0))))
-    return np.concatenate([np.concatenate(out,1),np.concatenate(small,1)],0)
-def guns():
-    r=[]
-    for n,s,dx in(('rifle',3.9,-1.45),('shotgun',3.8,-1.5),('smg',4.1,-1.55),('pistol',4.4,-2.3)):
-        k=Ship(); k.use('industrial'); m=len(k.obs); gun(k,n,0); put(k,m,dx,-.47*s,0,s,pre=FRONT); k.turn((.45,0,0)); r.append(shot(k,128,64,1.,amb=.14,ss=8,outline='0c0c0e'))
-    return np.concatenate(r,1)
+# ---------------------------------------------------------------- rooms
 def thumbs():
     r=[]
-    for name in('hulk_fs_1','hulk_is_2','hulk_fi_3','hulk_event_1'):
+    for name in sorted(HULKS):
         letters,seed,rr,sec,split,yaw,roll=HULKS[name]; k=hulk([next(n for n in BIOMES if n[0]==c) for c in letters],seed,rr,sec,split); k.turn((-1.02,0,0),(0,yaw,0),(0,0,roll)); bpy.context.view_layer.update(); c=[o.matrix_world@Vector(v) for o,_,_ in k.obs[:-10] for v in o.bound_box]
         r.append(shot(k,128,64,.52 if 'event' not in name else .34,ss=8,centre=[(min(v[i] for v in c)+max(v[i] for v in c))/2 for i in(0,1)]))
     return np.concatenate(r,1)
 # ---------------------------------------------------------------- rooms: the machine, close enough to use
-def shop():
+def shop(shut):
     """Inside the vending machine: three shelves, the counter's red frame round them."""
     k=Ship(); k.use('industrial'); p=Px(k); p.box(-120,0,1200,640,-2.4,.1,'gun',.0); [p.box(i*120-56,-20,112,640,-2.3,.06,'suit',.02) for i in range(10)]
     p.box(0,100,700,440,-1.6,.2,'suit',.0); p.box(0,96,700,14,.5,2.2,'red',.05); p.box(0,524,700,60,.5,2.2,'red',.05); p.box(-10,96,24,480,.5,2.2,'red',.05); p.box(684,96,18,480,.5,2.2,'red',.05); p.box(30,108,640,4,.2,.3,'sign',.0)
     for y in(222,342,494): p.box(18,y,666,8,.35,2.0,'steel',.02); p.box(18,y+8,666,18,.42,.12,'gun',.01)
     for i in range(1,6): p.box(18+i*111,112,3,408,-1.3,.2,'gun',.0)
-    for i in range(3,6): # Umbra's lots, shut
-        p.box(22+i*111,240,104,100,.30,.1,'gun',.02); [p.box(24+i*111,246+j*12,100,8,.36,.1,'steel',.02) for j in range(8)]
+    for i in range(12 if shut else 0): # a keeper who does not trade with you yet
+        X,Y=22+i%6*111,118+i//6*122; p.box(X,Y,104,100,.30,.1,'gun',.02); [p.box(X+2,Y+6+j*12,100,8,.36,.1,'steel',.02) for j in range(8)]
     for x in(180,350,520): lamp(k,*p.at(x,130),1.2,60)
     p.box(708,96,250,450,-.6,1.4,'gun',.06); p.box(722,446,222,80,-.4,.3,'steel',.04); p.box(732,456,202,60,-.3,.2,'void',.0); p.box(722,436,222,6,-.4,.2,'yellow',.0)
     for o in k.obs: o[0].location.z-=D
@@ -249,7 +208,7 @@ def bay():
     k=Ship(); k.use('industrial'); p=Px(k); p.box(-120,-20,834,680,-2.4,.1,'gun',.0)
     p.box(-60,-10,334,640,-1.4,.3,'suit',.03); p.box(60,268,150,14,.1,1.8,'steel',.03); p.box(72,258,126,10,-.1,1.4,'gun',.03); hazard(p,60,272,150,8,.14,.1,10) # the stand
     [p.box(x,56,6,204,-1.0,.2,'gun',.02) for x in(66,198)]; p.box(100,54,72,5,-.9,.3,'sign',.0); lamp(k,*p.at(135,76),1.4,34)
-    p.box(270,0,440,600,-1.0,.5,'gun',.05); p.box(286,92,406,436,-.8,.1,'void',.0); [p.box(x,0,8,600,-.6,.3,'steel',.02) for x in(274,696)]
+    p.box(270,0,440,600,-1.0,.5,'gun',.05); p.box(281,92,424,436,-.8,.1,'void',.0); [p.box(x,0,8,600,-.6,.3,'steel',.02) for x in(268,704)]
     hazard(p,708,206,12,196,.2,.8); hazard(p,940,206,12,196,.2,.8); hazard(p,708,198,244,12,.25,.8); p.box(706,402,248,10,.5,1.4,'steel',.03)
     for sx in(0,1): X=752+sx*148; p.box(X,210,9,192,-.9,.4,'gun',.02); [p.box(X+2,216+i*22,5,5,-.8,.2,'lampR' if i%2 else 'steel',.0) for i in range(9)]; p.box(720+sx*180,330,40,12,.1,.4,'yellow',.03)
     a,b=p.at(830,312); bay_ship(k,a,b,-.3,1.55); lamp(k,*p.at(830,250),3,60)
@@ -258,5 +217,7 @@ def bay():
     for o in k.sc.objects:
         if o.type=='LIGHT' and o.data.type=='POINT': o.location.z-=D
     return shot(k,960,540,persp=F,light=(-.4,.6,.9),amb=.10,sun=1.7,ss=3,clean=True)
-JOBS=dict(fe_deck=deck,fe_mothership=mothership,fe_logo=logo,fe_marine=lambda:np.concatenate([stand(1),stand(0)],1),fe_goods=goods,fe_guns=guns,fe_thumbs=thumbs,fe_shop=shop,fe_bay=bay)
-def build(job,out): a=JOBS[job](); save(a,os.path.join(os.path.abspath(out),job+'.png')); print('BUILT',job,a.shape[1],'x',a.shape[0])
+JOBS=dict(deck=deck,mothership=mothership,logo=logo,hulks_small=thumbs,shop=lambda:shop(0),shop_shut=lambda:shop(1),launch_bay=bay)
+def build(job,out):
+    a=JOBS[job](); out=os.path.abspath(out); out=os.path.join(out,'..','ui') if os.path.isdir(os.path.join(out,'..','tiles')) else out
+    save(a,os.path.normpath(os.path.join(out,job+'.png'))); print('BUILT',job,a.shape[1],'x',a.shape[0])

@@ -19,7 +19,7 @@ const GAP := 4
 ## The yellow corner on a part of what you track.
 const CORNER := 11.0
 const BAR := 3.0
-const ICON_SCALE := 2
+const ICON_SCALE := 2.0
 const DRAG_START := 4.0
 ## Where a slot could be, once you own a bigger pod.
 const EMPTY_FILL := Color(UiStyle.WELL, 0.35)
@@ -48,7 +48,6 @@ var dimmed: Dictionary[int, bool] = { }
 ## Item ids that get the yellow corner.
 var tracked: Dictionary = { }
 var first_row: int = 0
-var _atlas: Texture2D = load(LootIcons.ATLAS)
 var _shapes: Texture2D = load(ItemLook.ATLAS)
 var _press_at := Vector2(-1, -1)
 var _drag_to := Vector2(-1, -1)
@@ -286,20 +285,13 @@ func _draw_item(rect: Rect2, slot: PodSlot) -> void:
 	var def: ItemDef = catalog.item(slot.item_id)
 	var tint: Color = DIM if dimmed.has(slot.uid) else Color.WHITE
 	var frame: int = ItemLook.icon_frame(def, catalog)
-	var icon_size := float(LootIcons.FRAME * ICON_SCALE)
-	var at: Vector2 = rect.position + (rect.size - Vector2(icon_size, icon_size)) / 2.0
 	draw_texture_rect_region(
 		_shapes,
 		rect,
 		ItemLook.region(ItemLook.shape(def)),
 		Color(Rarity.color(def.tier), tint.a),
 	)
-	draw_texture_rect_region(
-		_atlas,
-		Rect2(at, Vector2(icon_size, icon_size)),
-		Rect2(frame * LootIcons.FRAME, 0, LootIcons.FRAME, LootIcons.FRAME),
-		tint,
-	)
+	Ink.loot(self, frame, rect.get_center(), ICON_SCALE, tint)
 	if slot.count > 1:
 		var font: Font = get_theme_font(&"font", &"Label")
 		var text := str(slot.count)

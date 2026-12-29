@@ -13,14 +13,18 @@ enum Column {
 	TOTALS,
 }
 
-## The cannon end of the deck picture, three times its size.
-const SHIP := Rect2(712, 214, 232, 182)
-const SHIP_FROM := Rect2(371.33, 97, 77.33, 60.67)
+## The room: lockers for the stash, the stand, and your ship in the cannon, open
+## to the rift.
+const ROOM: Texture2D = preload("res://assets/art/ui/launch_bay.png")
+## The open end of the cannon, on the picture.
+const SHIP := Rect2(720, 212, 220, 190)
+const RIFT_AT := Vector2(850, 300)
 const TAG := Rect2(712, 404, 232, 26)
 
 var screen: MothershipScreen
 var side: Column = Column.STASH
 var _pointed: PodSlot
+var _time: float = 0.0
 var _buffs: Dictionary[String, BuffDef] = { }
 
 @onready var hulks: HulkBoard = $Hulks
@@ -43,6 +47,13 @@ func setup(owner_screen: MothershipScreen) -> void:
 	fits.setup(self)
 	_launch.pressed.connect(launch)
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+
+
+## The rift outside moves.
+func _process(delta: float) -> void:
+	if is_visible_in_tree():
+		_time += delta
+		queue_redraw()
 
 
 func buff(id: String) -> BuffDef:
@@ -220,8 +231,9 @@ func stash_tag() -> String:
 func _draw() -> void:
 	if screen == null:
 		return
-	draw_rect(SHIP, UiStyle.WELL)
-	draw_texture_rect_region(Deck.PICTURE, SHIP, SHIP_FROM)
+	SpacePicture.draw_sky(self, Vector2(_time * 4.0, 0.0))
+	SpacePicture.draw_rift(self, RIFT_AT, 1.0, _time)
+	draw_texture(ROOM, Vector2.ZERO)
 	var cost: int = screen.loadout.cost()
 	if cost > 0:
 		var words: String = "-" + MothershipScreen.group(cost)

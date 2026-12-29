@@ -7,7 +7,9 @@ import world
 if job in world.JOBS: world.build(job,out); sys.exit()
 import space
 if job in space.JOBS: space.build(job,out); sys.exit()
-if job.startswith('fe_'): import frontend; frontend.build(job,out); sys.exit()
+import frontend, items
+for m in(frontend,items):
+    if job in m.JOBS: m.build(job,out); sys.exit()
 if job=='player': import hero; a=hero.sheet()
 elif job=='gore_splats': import gore; a=gore.splat_sheet()
 elif job=='gore_pieces': import gore; a=gore.piece_sheet()

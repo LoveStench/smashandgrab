@@ -79,3 +79,24 @@ func test_ground_shape_follows_a_piece_when_another_is_swapped() -> void:
 	loot._swap(0, 1)
 	assert_int(loot.shapes[0]).is_equal(ItemLook.Shape.SUPPLY)
 	assert_int(loot.shapes[1]).is_equal(ItemLook.Shape.WEAPON)
+
+
+## Draft 84: every size of an icon has its own sheet, in the same order.
+func test_loot_icons_every_sheet_holds_every_name() -> void:
+	for step: int in LootIcons.SHEETS:
+		var side: int = LootIcons.FRAME * step
+		var wanted := Vector2(side * LootIcons.NAMES.size(), side)
+		assert_vector(LootIcons.SHEETS[step].get_size()).is_equal(wanted)
+
+
+func test_loot_icons_step_stays_among_the_sheets() -> void:
+	assert_int(LootIcons.step(0.5)).is_equal(1)
+	assert_int(LootIcons.step(3.0)).is_equal(3)
+	assert_int(LootIcons.step(9.0)).is_equal(4)
+
+
+func test_gun_looks_every_sheet_holds_every_name() -> void:
+	for step: int in GunLooks.SHEETS:
+		var side: Vector2 = Vector2(GunLooks.SIZE) * step
+		var wanted := Vector2(side.x * GunLooks.NAMES.size(), side.y)
+		assert_vector(GunLooks.SHEETS[step].get_size()).is_equal(wanted)

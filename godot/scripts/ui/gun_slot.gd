@@ -17,12 +17,9 @@ var picture: Texture2D:
 		queue_redraw()
 
 
-## `size` twice over when it fits, so the pixels stay square.
 func _draw() -> void:
 	if picture != null:
-		var drawn: Vector2 = picture.get_size() * 2.0
-		if drawn.x > PICTURE.size.x or drawn.y > PICTURE.size.y + 12.0:
-			drawn *= 0.5
+		var drawn: Vector2 = picture.get_size()
 		draw_texture_rect(picture, Rect2(Vector2(0, PICTURE.end.y - drawn.y), drawn), false)
 	var font: Font = get_theme_font(&"font", &"Label")
 	var at := Vector2(0, NAME_Y)

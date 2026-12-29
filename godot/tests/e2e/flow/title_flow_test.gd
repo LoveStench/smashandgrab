@@ -325,3 +325,25 @@ func test_title_settings_screen_opens_and_esc_returns() -> void:
 	assert_bool(title.visible).is_true()
 	assert_int(_main.flow.state).is_equal(GameFlow.State.TITLE)
 	assert_array(_cues).contains([&"ui_select"])
+
+
+func test_title_continue_flies_into_the_ship() -> void:
+	_saved(1, 450)
+	var title: TitleScreen = await _open()
+	title.press(0, 0)
+	await _ticks(2)
+	assert_int(_main.flow.state).is_equal(GameFlow.State.MOTHERSHIP)
+	assert_array(_cues).contains([&"ship_board"])
+	var flights: Array[Node] = _main.find_children("*", "TitleFlight", true, false)
+	assert_int(flights.size()).is_equal(1)
+	assert_int((flights[0] as Control).mouse_filter).is_equal(Control.MOUSE_FILTER_IGNORE)
+
+
+func test_title_flight_frees_itself() -> void:
+	_saved(1, 450)
+	var title: TitleScreen = await _open()
+	title.press(0, 0)
+	await _ticks(2)
+	var flight: Node = _main.find_children("*", "TitleFlight", true, false)[0]
+	await get_tree().create_timer(TitleFlight.SECONDS + TitleFlight.FADE + 0.3).timeout
+	assert_bool(is_instance_valid(flight)).is_false()

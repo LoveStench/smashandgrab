@@ -7,9 +7,7 @@ extends RefCounted
 const LEFT := HORIZONTAL_ALIGNMENT_LEFT
 const CENTRE := HORIZONTAL_ALIGNMENT_CENTER
 const RIGHT := HORIZONTAL_ALIGNMENT_RIGHT
-const LOOT: Texture2D = preload("res://assets/art/loot/loot_icons.png")
 const FRAMES: Texture2D = preload("res://assets/art/loot/loot_frame.png")
-const GUNS: Texture2D = preload("res://assets/art/loot/gun_looks.png")
 const ICONS: Texture2D = preload("res://assets/art/ui/ui_icons.png")
 const CORNER := 14.0
 
@@ -86,12 +84,28 @@ static func icon(
 	zoom: float = 2.0,
 	tint: Color = Color.WHITE,
 ) -> void:
-	var side: int = icon_side(id)
-	var ui: bool = UiIcons.has(id)
-	var frame: int = UiIcons.NAMES.find(id) if ui else LootIcons.frame(id)
+	if not UiIcons.has(id):
+		loot(on, LootIcons.frame(id), at, zoom, tint)
+		return
+	var side: int = UiIcons.FRAME
 	var box := Rect2((at - Vector2.ONE * side * zoom * 0.5).round(), Vector2.ONE * side * zoom)
-	var from := Rect2(frame * side, 0, side, side)
-	on.draw_texture_rect_region(ICONS if ui else LOOT, box, from, tint)
+	var from := Rect2(UiIcons.NAMES.find(id) * side, 0, side, side)
+	on.draw_texture_rect_region(ICONS, box, from, tint)
+
+
+## A loot icon by its frame, from the sheet drawn at that size, centred on `at`.
+static func loot(
+	on: CanvasItem,
+	frame: int,
+	at: Vector2,
+	zoom: float = 2.0,
+	tint: Color = Color.WHITE,
+) -> void:
+	var side: float = LootIcons.FRAME * zoom
+	var box := Rect2((at - Vector2.ONE * side * 0.5).round(), Vector2.ONE * side)
+	var step: int = LootIcons.step(zoom)
+	var from: Rect2 = LootIcons.region(frame, step)
+	on.draw_texture_rect_region(LootIcons.SHEETS[step], box, from, tint)
 
 
 ## An item in the frame that says what it is and how rare, centred on `at`: 40 px
@@ -108,10 +122,7 @@ static func item(
 	var frame := Rect2((at - Vector2.ONE * side * 0.5).round(), Vector2.ONE * side)
 	var tint := Color(Rarity.color(def.tier), alpha)
 	on.draw_texture_rect_region(FRAMES, frame, ItemLook.region(ItemLook.shape(def)), tint)
-	var inner: float = LootIcons.FRAME * zoom
-	var box := Rect2((at - Vector2.ONE * inner * 0.5).round(), Vector2.ONE * inner)
-	var from := Rect2(ItemLook.icon_frame(def, catalog) * LootIcons.FRAME, 0, 16, 16)
-	on.draw_texture_rect_region(LOOT, box, from, Color(1, 1, 1, alpha))
+	loot(on, ItemLook.icon_frame(def, catalog), at, zoom, Color(1, 1, 1, alpha))
 
 
 ## A gun's own picture centred on `at`. False if it has none.
@@ -126,8 +137,9 @@ static func gun(
 	if frame < 0:
 		return false
 	var shown: Vector2 = Vector2(GunLooks.SIZE) * zoom
-	var from := Rect2(Vector2(frame * GunLooks.SIZE.x, 0), GunLooks.SIZE)
-	on.draw_texture_rect_region(GUNS, Rect2((at - shown * 0.5).round(), shown), from, tint)
+	var step: int = clampi(roundi(zoom), 1, GunLooks.SHEETS.size())
+	var box := Rect2((at - shown * 0.5).round(), shown)
+	on.draw_texture_rect_region(GunLooks.SHEETS[step], box, GunLooks.region(frame, step), tint)
 	return true
 
 
