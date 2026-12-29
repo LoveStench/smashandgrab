@@ -622,6 +622,52 @@ func _recipes() -> Dictionary:
 			return _mix(_squelch(1.0, 0.3, 0.6, 18.0), _sweep(0.9, 150, 30, 0.4)),
 		"prize_gates_open": func() -> PackedFloat32Array:
 			return _mix(_squelch(0.5, 0.2, 0.6, 20.0), _whoosh(0.5, 0.2, 0.6)),
+		"hauler_horn": func() -> PackedFloat32Array:
+			return _mix(
+				_mix(_square(1.1, 185, 0.9), _square(1.1, 233, 0.9)),
+				_mix(_square(1.1, 277, 0.7), _noise(1.1, 0.6, 0.08)),
+			),
+		"hauler_pass": func() -> PackedFloat32Array:
+			return _mix(
+				_mix(_whoosh(1.5, 0.05, 0.35), _patter(1.5, 26, 0.5)),
+				_sweep(1.5, 70, 38, 0.9),
+			),
+		"fire_tell": func() -> PackedFloat32Array:
+			return _concat(
+				[
+					_square(0.05, 620, 0.02),
+					_silence(0.12),
+					_square(0.05, 620, 0.02),
+					_silence(0.12),
+					_whoosh(0.34, 0.6, 0.9),
+				]
+			),
+		"fire_vent": func() -> PackedFloat32Array:
+			return _mix(
+				_whoosh(1.5, 0.35, 0.12),
+				_mix(_noise(0.2, 0.05, 0.4), _sweep(1.5, 95, 55, 0.8)),
+			),
+		"coil_charge": func() -> PackedFloat32Array:
+			return _concat(
+				[
+					_square(0.5, 330, 0.12),
+					_square(0.5, 440, 0.12),
+					_square(0.5, 554, 0.12),
+					_square(0.5, 740, 0.3),
+				]
+			),
+		"coil_zap": func() -> PackedFloat32Array:
+			return _mix(
+				_mix(_noise(0.5, 0.05, 1.0), _patter(0.5, 18, 1.0)),
+				_sweep(0.5, 1400, 60, 0.12),
+			),
+		"maw_tell": func() -> PackedFloat32Array:
+			return _mix(_squelch(0.7, 0.4, 0.35, 16.0), _sweep(0.7, 55, 120, 0.6)),
+		"maw_bite": func() -> PackedFloat32Array:
+			return _mix(
+				_mix(_noise(0.06, 0.015, 0.8), _sweep(0.45, 150, 34, 0.12)),
+				_delay(_squelch(0.4, 0.15, 0.4, 10.0), 0.05),
+			),
 		"infested": func() -> PackedFloat32Array:
 			return _mix(_patter(1.2, 40, 0.8), _squelch(1.2, 0.6, 0.35, 11.0)),
 		"wave_breath": func() -> PackedFloat32Array:

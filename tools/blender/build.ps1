@@ -5,7 +5,7 @@
 param([Parameter(ValueFromRemainingArguments = $true)][string[]]$Jobs)
 $ErrorActionPreference = "Stop"
 $all = "swarmer", "spitter", "drifter", "bloater", "lasso", "howler", "brute", "follower", "nest", "player", "prizes", "heart", "gore_pieces", "gore_splats",
-	"tiles_industrial", "tiles_science", "tiles_flesh", "props_industrial", "props_science", "props_flesh", "growth", "doors", "pods", "vending", "small",
+	"tiles_industrial", "tiles_science", "tiles_flesh", "props_industrial", "props_science", "props_flesh", "growth", "doors", "pods", "vending", "small", "hauler", "fire", "coil", "maw",
 	"hulk_fi_1", "hulk_fi_2", "hulk_fi_3", "hulk_fs_1", "hulk_fs_2", "hulk_fs_3", "hulk_is_1", "hulk_is_2", "hulk_is_3", "hulk_fis_1", "hulk_fis_2", "hulk_fis_3", "hulk_event_1", "hulk_event_2",
 	"barrel", "rift", "sky", "chunks", "dropship", "ship_top", "hull_industrial", "hull_science", "hull_flesh",
 	"deck", "mothership", "logo", "hulks_small", "shop", "shop_shut", "launch_bay", "body",
