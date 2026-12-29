@@ -2,6 +2,13 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
+## Rank S, the extra hulk and the last rooms (2026-12-29; Draft 87; `feature/rank-s-rooms-extra-hulk`)
+- Horde step 3: `HordeWaves` lays a second shape beside the first and holds overlap bodies until the shooters glow; `Captain` and `CaptainView`; captains per difficulty in `data/difficulty/`. The run log has `captains`.
+- `OfferDef.gear_from_level` and `gear_odds`; `HulkDef.for_gear` holds no quest rooms and its raid tracks no quests. It is always the last hulk of the offer, and the altar does not list it.
+- `frontend.py` renders `quests`, `papers`, `bench`, `bench_tiles`, `upgrades`, `carts` and `altar`. `HullBackdrop` can show a picture. Layouts, buttons and rules are as before.
+- `DevTools.on`: developer keys (F1 to F3, F9 and the rest), panels and the debug line work in the editor and debug builds only.
+- Checked with import, lint and pictures of real raids and rooms. New unit and e2e tests are written but **not run yet**, nor are the perf probes.
+
 ## The hulk's machines (2026-12-29; Draft 86; merged to `main`)
 - Hauler, fire pipe, arc coil and maw, to `docs/plans/stage-hazards-build.html`. Numbers in `data/machines/`, one file each, so F3 can tune them (the plan had one file); how many in `data/generator.json`.
 - `MachineSpot` places them after the prize from its own random stream. `RaidMachines` steps them (`MachineRun`, `MachineClock`), `MachineFloorView` and `MachineView` draw them. The coil is a wall in the flow fields from the start.
