@@ -2,11 +2,18 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
-## Run log for balancing (2026-12-29; on `balance/speculative-pass`)
-- New columns: `damage_taken` (by cause), `gun_seconds`, `s_at`, `stims_used`, `grenades_used`, `debug`. A save changed with F9 is marked for good. The old log is set aside by itself, as before.
-- Tests written (`run_tally_test.gd`, two in `save_codec_test.gd`, one in `kit_test.gd`) but **not run**. The project imports without errors.
+## Gear lines and builds (2026-12-29; Draft 77; on `feature/gear-builds`, not merged)
+- `gear.json` holds eight stat lines and eighteen build lines (melee, fire, dash) with three grades each. `GearRolls` gives one of each, or two stat lines on a hulk with `plain_gear` (Easy). `GearStats` counts the best four of a line and gives a build's small start once.
+- `GearEffects` does what the lines do in a raid, beside `RaidGear`. Fire lives in `SwarmStatus` (`struck`, `ignite`), capped at 12 explosions and 12 jumps a tick. `DashRam` is shared with the Shoulder charge power-up.
+- Saves keep each line's grade; gear saved before this gets new lines when it loads.
+- F9 has MELEE BUILD, FIRE BUILD and DASH BUILD. Eight new cues (placeholders): `fire_catch`, `fire_jump`, `fire_pop`, `dash_land`, `dash_ready`, `slash_quick`, `slash_drink`, `guard_up`.
+- Fixed: `RaidRun.log_row` did not list the Draft 72 columns, which failed a test on `main`.
 
-## Speculative balance pass (2026-12-29; Draft 71; on `balance/speculative-pass`, not merged)
+## Run log for balancing (2026-12-29; Draft 72; merged to `main` 2026-12-29)
+- New columns: `damage_taken` (by cause), `gun_seconds`, `s_at`, `stims_used`, `grenades_used`, `debug`. A save changed with F9 is marked for good. The old log is set aside by itself, as before.
+- Tests written (`run_tally_test.gd`, two in `save_codec_test.gd`, one in `kit_test.gd`) and run after the merge: all pass but one older test, fixed with the gear lines above.
+
+## Speculative balance pass (2026-12-29; Draft 71; merged to `main` 2026-12-29)
 - The balance model plays waves, infestations and prizes, and `-- fit <date>` checks it against the real run logs. It also runs in 12 s rather than 107 (it read a file for every kill).
 - Creatures drop much less, difficulty matters more to loot quality, upgrades from tier 3 cost more. Numbers and reasons: `docs/balance.md`.
 - Data lint clean; unit, e2e and screenshot tests (2,711) pass. No new tests: only data and dev tools changed.
