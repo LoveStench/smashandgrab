@@ -175,5 +175,7 @@ func test_roster_variants_reach_the_swarm_view() -> void:
 	await _ticks(1)
 	var view: SwarmTypeViews = _level.swarm_view()
 	for t: int in _level.swarm.type_count():
-		assert_int(SpriteBatch.frame_count(view.texture_of(t))).is_equal(3)
+		var atlas: Texture2D = view.texture_of(t)
+		assert_int(atlas.get_width() / SpriteBatch.creature_frame(atlas)).is_equal(3)
+		assert_int(SpriteBatch.creature_rows(atlas)).is_greater_equal(1)
 	assert_int(_level.swarm.variant_seed).is_equal(_level.rng_seed)

@@ -105,7 +105,7 @@ func _ready() -> void:
 	_build_room()
 	swarm = SwarmSim.new(GameData.enemy("swarmer"), MAX_ENEMIES, grid.size_pixels())
 	projectiles = ProjectileSim.new(MAX_PROJECTILES)
-	_swarm_view.setup(MAX_ENEMIES)
+	_swarm_view.setup(MAX_ENEMIES, swarm.enemy_def().loop_fps)
 	_connect_player()
 	player.setup(GameData.player(), _player_start, rng_seed)
 	_setup_feel()
@@ -203,7 +203,8 @@ func _setup_feel() -> void:
 	gore = GoreSim.new(feel, MAX_DROPLETS, MAX_STAINS, rng_seed)
 	_gore_stains.setup(grid.size_pixels())
 	_gore_droplets.setup(MAX_DROPLETS)
-	var gib_textures: Array[Texture2D] = [SpriteBatch.base_frame(_swarm_view.texture)]
+	var side: int = roundi(swarm.enemy_def().radius * SpriteBatch.GIB_RADII)
+	var gib_textures: Array[Texture2D] = [SpriteBatch.base_frame(_swarm_view.texture, side)]
 	_gibs.textures = gib_textures
 	_gore_stains.gib_textures = gib_textures
 

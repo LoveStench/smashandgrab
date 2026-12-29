@@ -973,7 +973,8 @@ func _setup_feel() -> void:
 	_gore_droplets.setup(MAX_DROPLETS)
 	var gib_textures: Array[Texture2D] = []
 	for t: int in swarm.type_count():
-		gib_textures.append(SpriteBatch.base_frame(_swarm_view.texture_of(t)))
+		var side: int = roundi(swarm.def_of_type(t).radius * SpriteBatch.GIB_RADII)
+		gib_textures.append(SpriteBatch.base_frame(_swarm_view.texture_of(t), side))
 	for def: ContainerDef in containers.kinds():
 		gib_textures.append(_gib_texture(def))
 	_gibs.textures = gib_textures

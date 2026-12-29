@@ -41,8 +41,9 @@ var _hurt_flash: float = 0.0
 var _mouse_screen := Vector2.INF
 var _recoil: float = 0.0
 var _wheel := WeaponWheel.new()
+var _moving: bool = false
 
-@onready var _sprite: Sprite2D = $Sprite
+@onready var _sprite: PlayerSprite = $Sprite
 @onready var camera: RaidCamera = $Camera
 @onready var slash: SlashView = $Slash
 
@@ -125,6 +126,7 @@ func _process(delta: float) -> void:
 	camera.aim = aim
 	_recoil = lerpf(_recoil, 0.0, minf(RECOIL_RETURN * delta, 1.0))
 	_sprite.position = Vector2(-roundf(_recoil), 0.0)
+	_sprite.show_motion(_moving, state != null and state.is_dashing(), delta)
 	_sprite.modulate = HURT_TINT if _hurt_flash > 0.0 else Color.WHITE
 	if state != null and state.is_guarded():
 		_sprite.modulate.a = guard_blink_alpha(Time.get_ticks_msec())
@@ -164,6 +166,7 @@ func _move(delta: float, grid: RoomGrid, swarm: SwarmSim) -> void:
 		if state.try_dash(input if input != Vector2.ZERO else aim):
 			CueBus.play(&"dash", position, state.dash_direction)
 			_kick_back(swarm)
+	_moving = input != Vector2.ZERO
 	position = GridMover.move_player(
 		grid,
 		position,

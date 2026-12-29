@@ -1,7 +1,7 @@
 id,file,kind,source_url,author,licence,date_added,status,where_used
 art_raid_tiles,res://assets/art/raid/tiles.png,tileset,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-06,placeholder,Raid floor A / floor B / wall / gap tiles (sandbox and test level)
-art_raid_player,res://assets/art/raid/player.png,sprite,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-06,placeholder,Raid player
-art_raid_swarmer,res://assets/art/raid/swarmer.png,sprite,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-06,placeholder,Swarmer melee enemy: atlas of 3 looks-only variants
+art_raid_player,res://assets/art/raid/player.png,sprite,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,Raid player
+art_raid_swarmer,res://assets/art/raid/swarmer.png,sprite,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,Swarmer melee enemy: atlas of 3 looks-only variants
 art_raid_bullet_rifle,res://assets/art/raid/bullet_rifle.png,projectile,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-06,placeholder,Rifle projectile
 art_raid_bullet_revolver,res://assets/art/raid/bullet_revolver.png,projectile,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-07,placeholder,Revolver projectile
 art_raid_bullet_rocket,res://assets/art/raid/bullet_rocket.png,projectile,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-11,placeholder,RPG rocket projectile (style 2 in ProjectileView)
@@ -66,9 +66,9 @@ sfx_pod_alarm_start,res://assets/audio/raid/pod_alarm_start.wav,sfx,tools/gen_pl
 sfx_pod_alarm_tick,res://assets/audio/raid/pod_alarm_tick.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'pod_alarm_tick' (data/cues.json): each second of a life pod getting ready
 sfx_pod_ready,res://assets/audio/raid/pod_ready.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-12,placeholder,Cue 'pod_ready' (data/cues.json): a life pod is ready to board
 sfx_extraction,res://assets/audio/raid/extraction.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'extraction' (data/cues.json): pod launches
-art_raid_spitter,res://assets/art/raid/spitter.png,sprite,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-08,placeholder,Spitter creature (raid): atlas of 3 looks-only variants
-art_raid_drifter,res://assets/art/raid/drifter.png,sprite,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-08,placeholder,Drifter flyer creature (manta ray) and its shadow (raid): atlas of 3 looks-only variants
-art_raid_brute,res://assets/art/raid/brute.png,sprite,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-08,placeholder,Brute creature 64x64 (raid): atlas of 3 looks-only variants
+art_raid_spitter,res://assets/art/raid/spitter.png,sprite,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,Spitter creature (raid): atlas of 3 looks-only variants
+art_raid_drifter,res://assets/art/raid/drifter.png,sprite,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,Drifter flyer creature (manta ray) and its shadow (raid): atlas of 3 looks-only variants
+art_raid_brute,res://assets/art/raid/brute.png,sprite,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,Brute creature 64x64 (raid): atlas of 3 looks-only variants
 art_raid_enemy_shot,res://assets/art/raid/enemy_shot.png,projectile,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-08,placeholder,Enemy shot in reserved magenta (raid)
 sfx_bloater_burst,res://assets/audio/raid/bloater_burst.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'bloater_burst' (data/cues.json): a bloater bursts (contact or death)
 sfx_lasso_throw,res://assets/audio/raid/lasso_throw.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'lasso_throw' (data/cues.json): a lasso throws its tendril (the only warning)
@@ -80,10 +80,10 @@ sfx_nest_wake,res://assets/audio/raid/nest_wake.wav,sfx,tools/gen_placeholder_au
 sfx_nest_spawn,res://assets/audio/raid/nest_spawn.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'nest_spawn' (data/cues.json): a nest spits a round of creatures
 sfx_nest_destroyed,res://assets/audio/raid/nest_destroyed.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'nest_destroyed' (data/cues.json): a nest is destroyed
 sfx_pack_alert,res://assets/audio/raid/pack_alert.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'pack_alert' (data/cues.json): a roaming pack is alerted
-art_raid_bloater,res://assets/art/raid/bloater.png,sprite,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-08,placeholder,Bloater creature atlas: 3 looks-only variants (raid)
-art_raid_lasso,res://assets/art/raid/lasso.png,sprite,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-08,placeholder,Lasso creature atlas: 3 looks-only variants (raid)
-art_raid_howler,res://assets/art/raid/howler.png,sprite,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-08,placeholder,Howler creature atlas: 3 looks-only variants (raid)
-art_raid_nest,res://assets/art/raid/nest.png,sprite,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-08,placeholder,Nest atlas 64px frames: 3 looks-only variants (raid)
+art_raid_bloater,res://assets/art/raid/bloater.png,sprite,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,Bloater creature atlas: 3 looks-only variants (raid)
+art_raid_lasso,res://assets/art/raid/lasso.png,sprite,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,Lasso creature atlas: 3 looks-only variants (raid)
+art_raid_howler,res://assets/art/raid/howler.png,sprite,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,Howler creature atlas: 3 looks-only variants (raid)
+art_raid_nest,res://assets/art/raid/nest.png,sprite,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,Nest atlas 64px frames: 3 looks-only variants (raid)
 sfx_smg_shot,res://assets/audio/raid/smg_shot.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'smg_shot' (data/cues.json)
 sfx_shotgun_shot,res://assets/audio/raid/shotgun_shot.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'shotgun_shot' (data/cues.json)
 sfx_rpg_shot,res://assets/audio/raid/rpg_shot.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-11,placeholder,Cue 'rpg_shot' (data/cues.json): the RPG fires a rocket
@@ -229,7 +229,7 @@ sfx_nest_answered,res://assets/audio/raid/nest_answered.wav,sfx,tools/gen_placeh
 sfx_follower_arrive,res://assets/audio/raid/follower_arrive.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-24,placeholder,Cue 'follower_arrive' (data/cues.json): The follower starts hunting you
 sfx_follower_mark,res://assets/audio/raid/follower_mark.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-24,placeholder,Cue 'follower_mark' (data/cues.json): The follower marks where it will appear (0.8 s)
 sfx_follower_blink,res://assets/audio/raid/follower_blink.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-24,placeholder,Cue 'follower_blink' (data/cues.json): The follower appears on its mark
-art_raid_follower,res://assets/art/raid/follower.png,sprite,tools/gen_placeholder_art.gd,in-house (generated),project,2026-12-24,placeholder,The follower: the Sixth Deepening's stalker (raid)
+art_raid_follower,res://assets/art/raid/follower.png,sprite,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,The follower: the Sixth Deepening's stalker (raid)
 sfx_shop_buy,res://assets/audio/raid/shop_buy.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-27,placeholder,"Cue 'shop_buy' (data/cues.json): BUY in an NPC shop (CREW) takes the bits"
 sfx_shop_sell,res://assets/audio/raid/shop_sell.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-27,placeholder,"Cue 'shop_sell' (data/cues.json): SELL in the shop pays for the picked slots"
 sfx_shop_refuse,res://assets/audio/raid/shop_refuse.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-27,placeholder,"Cue 'shop_refuse' (data/cues.json): A shop refuses: too few bits, no room, or a story item"
