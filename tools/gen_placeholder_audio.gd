@@ -568,6 +568,22 @@ func _recipes() -> Dictionary:
 			return _mix(_sweep(0.24, 700, 2200, 0.12), _whoosh(0.24, 0.12, 0.8)),
 		"pick_rage": func() -> PackedFloat32Array:
 			return _mix(_sweep(0.7, 90, 220, 0.5), _squelch(0.7, 0.4, 0.5, 9.0)),
+		"fire_catch": func() -> PackedFloat32Array:
+			return _mix(_noise(0.22, 0.07, 0.55), _whoosh(0.22, 0.05, 0.6)),
+		"fire_jump": func() -> PackedFloat32Array:
+			return _mix(_whoosh(0.2, 0.08, 0.5), _sweep(0.2, 500, 900, 0.05)),
+		"fire_pop": func() -> PackedFloat32Array:
+			return _mix(_noise(0.24, 0.05, 0.5), _sweep(0.24, 210, 60, 0.07)),
+		"dash_land": func() -> PackedFloat32Array:
+			return _mix(_sweep(0.34, 130, 38, 0.12), _whoosh(0.34, 0.1, 0.5)),
+		"dash_ready": func() -> PackedFloat32Array:
+			return _concat([_square(0.05, 700, 0.04), _square(0.11, 1050, 0.06)]),
+		"slash_quick": func() -> PackedFloat32Array:
+			return _mix(_sweep(0.14, 900, 1800, 0.05), _whoosh(0.14, 0.05, 0.9)),
+		"slash_drink": func() -> PackedFloat32Array:
+			return _mix(_squelch(0.26, 0.1, 0.5, 14.0), _sweep(0.26, 180, 320, 0.1)),
+		"guard_up": func() -> PackedFloat32Array:
+			return _mix(_square(0.2, 330, 0.06), _noise(0.2, 0.03, 0.9)),
 		"prize_core": func() -> PackedFloat32Array:
 			return _mix(
 				_sweep(1.3, 420, 34, 0.7),

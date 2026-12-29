@@ -443,5 +443,8 @@ func _geared_profile() -> Profile:
 		spare.append(PodSlot.make(profile.take_uid(), id, 1))
 	GearRolls.fill(profile.gear, GameData.catalog(), 5)
 	GearRolls.fill(spare, GameData.catalog(), 5)
+	# One piece with an inherited line, the most words a piece can have.
+	profile.gear[1].buffs.append("spread")
+	profile.gear[1].grades.append(2)
 	profile.stash.store(spare)
 	return profile

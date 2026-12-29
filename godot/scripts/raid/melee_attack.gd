@@ -6,12 +6,19 @@ extends RefCounted
 ## and a swing that meets nothing is slow to come back, so it must be timed.
 
 const QUERY_SLACK := 8.0
+## However fast kills ready it, a swing takes this long to come back.
+const QUICKEST := 0.14
 
 var def: MeleeDef
 ## Gear: every swing deals this much more.
 var damage_scale: float = 1.0
 ## A power-up: every swing cuts for this many seconds longer.
 var cut_bonus: float = 0.0
+## Gear: how much further it reaches, and the share of the wait a kill takes off.
+var reach_scale: float = 1.0
+var kill_haste: float = 0.0
+## Creatures the last swing killed.
+var kills: int = 0
 var _cooldown: float = 0.0
 var _cut_left: float = 0.0
 var _cuts: int = 0
@@ -28,6 +35,10 @@ func tick(delta: float) -> void:
 	_cut_left = maxf(_cut_left - delta, 0.0)
 
 
+func reach() -> float:
+	return def.reach * reach_scale
+
+
 func is_ready() -> bool:
 	return _cooldown <= 0.0
 
@@ -40,15 +51,19 @@ func swing(swarm: SwarmSim, origin: Vector2, facing: Vector2) -> int:
 	_cut_left = def.cut_seconds + cut_bonus
 	_cuts = def.most_cuts
 	_facing = facing
+	kills = 0
 	var hits: PackedInt32Array = targets(swarm, origin, facing)
 	for i: int in hits:
 		var away: Vector2 = origin.direction_to(swarm.positions[i])
 		if away == Vector2.ZERO:
 			away = facing
-		swarm.damage(i, def.damage * damage_scale, away)
+		if swarm.damage(i, def.damage * damage_scale, away):
+			kills += 1
 		swarm.knock(i, away * def.knockback)
 	if not hits.is_empty():
 		landed()
+	if kills > 0:
+		_cooldown = minf(_cooldown, maxf(_cooldown * (1.0 - kill_haste), QUICKEST))
 	return hits.size()
 
 
@@ -63,7 +78,7 @@ func cut(shots: EnemyShotSim, origin: Vector2) -> PackedVector2Array:
 	if _cut_left <= 0.0 or _cuts <= 0 or shots.count == 0:
 		return PackedVector2Array()
 	var half_arc: float = deg_to_rad(def.arc_degrees) * 0.5
-	var gone: PackedVector2Array = shots.cut_arc(origin, _facing, def.reach, half_arc, _cuts)
+	var gone: PackedVector2Array = shots.cut_arc(origin, _facing, reach(), half_arc, _cuts)
 	if not gone.is_empty():
 		_cuts -= gone.size()
 		_cooldown = minf(_cooldown, def.cut_cooldown)
@@ -75,13 +90,13 @@ func targets(swarm: SwarmSim, origin: Vector2, facing: Vector2) -> PackedInt32Ar
 	var half_arc: float = deg_to_rad(def.arc_degrees) * 0.5
 	var hits := PackedInt32Array()
 	_candidates.clear()
-	swarm.buckets.query(origin, def.reach + swarm.max_radius() + QUERY_SLACK, _candidates)
+	swarm.buckets.query(origin, reach() + swarm.max_radius() + QUERY_SLACK, _candidates)
 	for i: int in _candidates:
 		if i >= swarm.count or swarm.health[i] <= 0.0:
 			continue
-		var reach: float = def.reach + swarm.radius_of(i)
+		var far: float = reach() + swarm.radius_of(i)
 		var offset: Vector2 = swarm.positions[i] - origin
-		if offset.length_squared() > reach * reach:
+		if offset.length_squared() > far * far:
 			continue
 		if offset.length_squared() < 1.0 or absf(facing.angle_to(offset)) <= half_arc:
 			hits.append(i)

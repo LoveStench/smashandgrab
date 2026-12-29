@@ -36,8 +36,25 @@ const GEAR := {
 	"damage": ["Damage", "+%d%%", 0.06],
 	"max_health": ["Health", "+%d", 10.0],
 	"grenade": ["Blast size", "+%d%%", 0.2],
-	"melee": ["Melee", "+%d%%", 0.2],
 	"bits": ["Bits found", "+%d%%", 0.2],
+	"reach": ["Reach", "+%d%%", 0.3],
+	"cut": ["Slash hit", "+%d%%", 1.0],
+	"again": ["Slash wait", "-%d%%", 0.4],
+	"riposte": ["Riposte", "%d", 40.0],
+	"drink": ["Slash heal", "+%.1f", 0.6],
+	"guard": ["Block", "%d%%", 0.16],
+	"light": ["Set alight", "+%d%%", 0.3],
+	"hot": ["Burn hit", "+%d%%", 0.8],
+	"long": ["Burn time", "+%d%%", 0.8],
+	"spread": ["Fire jump", "%d%%", 0.5],
+	"pop": ["Fire blast", "%d", 12.0],
+	"fuel": ["To burning", "+%d%%", 0.16],
+	"ram": ["Dash hit", "%d", 80.0],
+	"wind": ["Dash wait", "-%d%%", 0.5],
+	"slip": ["Dash rush", "+%d%%", 0.5],
+	"trail": ["Dash fire", "%d/s", 48.0],
+	"slick": ["Evade", "%d%%", 0.24],
+	"thump": ["Dash blast", "%d", 36.0],
 }
 
 
@@ -74,16 +91,19 @@ static func _gun(gun: PodSlot, worn: PodSlot, catalog: ItemCatalog) -> Array[Row
 
 
 static func _gear(piece: PodSlot, worn: PodSlot, catalog: ItemCatalog) -> Array[Row]:
-	var new: GearStats = GearStats.of([piece], catalog)
-	var old: GearStats = GearStats.of([worn], catalog)
+	var new: GearStats = GearStats.of_piece(piece, catalog)
+	var old: GearStats = GearStats.of_piece(worn, catalog)
 	var made: Array[Row] = []
 	for stat: String in GearRules.STATS:
 		var now: float = new.total(stat)
 		if now <= 0.0:
 			continue
 		var about: Array = GEAR[stat]
-		var shown: int = roundi(now if GearRules.is_flat(stat) else now * 100.0)
-		var row: Row = _row(about[0], str(about[1]) % shown, now / float(about[2]))
+		var row: Row = _row(
+			about[0],
+			str(about[1]) % GearRules.shown(stat, now),
+			now / float(about[2]),
+		)
 		if worn != null:
 			row.was = clampf(old.total(stat) / float(about[2]), 0.0, 1.0)
 		made.append(row)

@@ -51,7 +51,7 @@ static func explode_at(
 		swarm.damage(j, enemy_damage, direction)
 		swarm.knock(j, direction * SHOVE)
 		if gun != null:
-			swarm.status.afflict(j, gun, swarm.hit_source)
+			swarm.status.struck(j, gun, swarm.hit_source, swarm.positions[j])
 	if player_pos.distance_to(at) <= radius + player_radius:
 		return player_damage
 	return 0.0

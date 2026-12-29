@@ -10,6 +10,7 @@ const SCHEMA := {
 	"gun": { "type": TYPE_STRING, "optional": true },
 	"second_gun": { "type": TYPE_STRING, "optional": true },
 	"gear": { "type": TYPE_ARRAY, "optional": true },
+	"gear_lines": { "type": TYPE_ARRAY, "optional": true },
 	"items": { "type": TYPE_DICTIONARY },
 	"quests": { "type": TYPE_DICTIONARY },
 	"all_upgrades": { "type": TYPE_BOOL, "optional": true },
@@ -24,6 +25,8 @@ var gun: String = ""
 var second_gun: String = ""
 ## Gear worn, in GearRules' order (helmet, armour, gauntlets, boots, implants).
 var gear: Array = []
+## Each worn piece's lines at the top grade, or none to roll them.
+var gear_lines: Array = []
 ## Item id to amount, and quest id to state.
 var items: Dictionary = { }
 var quests: Dictionary = { }

@@ -50,3 +50,19 @@ func test_item_stats_worn_for_gear_is_the_same_slot() -> void:
 	assert_str(ItemStats.worn_for(profile, epic, _catalog).item_id).is_equal("helmet_rare")
 	assert_object(ItemStats.worn_for(profile, _catalog.item("boots_common"), _catalog)).is_null()
 	assert_object(ItemStats.worn_for(profile, _catalog.item("scrap_plating"), _catalog)).is_null()
+
+
+func test_item_stats_every_gear_name_fits_its_column() -> void:
+	for stat: String in ItemStats.GEAR:
+		var about: Array = ItemStats.GEAR[stat]
+		var wide: float = Ink.wide(str(about[0]))
+		assert_float(wide).override_failure_message("%s is %d wide" % [about[0], wide]).is_less_equal(
+			ItemCard.NAME_W
+		)
+
+
+func test_item_stats_a_piece_shows_only_what_it_gives() -> void:
+	var piece: PodSlot = PodSlot.make(1, "nerve_epic", 1)
+	piece.buffs = ["oxygen", "wind", "pop"]
+	assert_int(ItemStats.rows(piece, null, _catalog).size()).is_equal(4)
+	assert_str(FitText.about(piece, null, _catalog)).not_contains("Dashing through")

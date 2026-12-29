@@ -16,6 +16,7 @@ const SCHEMA := {
 	"loot_bonus": { "type": TYPE_FLOAT, "min": 0.0, "max": 100.0 },
 	"top_rarity": { "type": TYPE_STRING, "values": Rarity.NAMES },
 	"lucky_chance": { "type": TYPE_FLOAT, "min": 0.0, "max": 1.0 },
+	"plain_gear": { "type": TYPE_BOOL, "optional": true },
 	"arrivals": { "type": TYPE_DICTIONARY },
 	"tough_arrivals": { "type": TYPE_DICTIONARY },
 	"sleeper_kinds": { "type": TYPE_ARRAY, "min_items": 1 },
@@ -49,6 +50,8 @@ var loot_bonus: float = 0.0
 ## it stays as it is this often (0-1).
 var top_rarity: String = "prismatic"
 var lucky_chance: float = 0.0
+## Gear found here has two stat lines and no build line (Draft 76).
+var plain_gear: bool = false
 ## Creatures that arrive from off screen (id -> weight), and the tough ones.
 var arrivals: Dictionary = { "swarmer": 6, "drifter": 2, "bloater": 1, "spitter": 2 }
 var tough_arrivals: Dictionary = { "brute": 2, "bloater": 1, "spitter": 2, "lasso": 1 }

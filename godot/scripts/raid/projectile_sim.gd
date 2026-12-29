@@ -284,7 +284,7 @@ func _strike(i: int, def: WeaponDef, swarm: SwarmSim) -> bool:
 	if def.pin_seconds > 0.0 and not big:
 		swarm.wake_alone(target)
 		swarm.status.nail(target, velocities[i], def, _damage[i], _source[i])
-		swarm.status.afflict(target, def, _source[i])
+		swarm.status.struck(target, def, _source[i], positions[i])
 		enemy_hits.append(positions[i])
 		_pierce[i] -= 1
 		return _pierce[i] >= 0
@@ -344,7 +344,7 @@ func _hit(i: int, target: int, swarm: SwarmSim) -> void:
 	swarm.damage(target, _damage[i], along)
 	swarm.knock(target, along * _knockback[i])
 	enemy_hits.append(positions[i])
-	swarm.status.afflict(target, _defs[i], _source[i])
+	swarm.status.struck(target, _defs[i], _source[i], positions[i])
 	if _defs[i].splinters > 0:
 		_splinter(i, along)
 

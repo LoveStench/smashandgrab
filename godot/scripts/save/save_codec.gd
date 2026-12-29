@@ -119,6 +119,7 @@ func decode(data: Dictionary) -> Profile:
 	if not _read_counts(upgraded.get("radiant_level", { }), profile.radiant_level, "radiant_level"):
 		return null
 	_read_plain(upgraded, profile)
+	_fresh_lines(profile)
 	_read_rituals(upgraded, profile)
 	_read_shops(upgraded, profile)
 	profile.last_kit = LastKit.from_dict(upgraded.get("last_kit"), _catalog)
@@ -204,11 +205,34 @@ func _read_slots(raw: Variant, out: Array[PodSlot], where: String) -> bool:
 			return _fail("%s holds an unknown item '%s'" % [where, id])
 		var slot: PodSlot = PodSlot.make(int(entry.get("uid", 0)), id, count)
 		if entry.get("buffs") is Array:
-			slot.buffs = PackedStringArray(entry["buffs"])
+			_read_lines(entry, slot)
 		if not _read_fitted(entry, slot, where):
 			return false
 		out.append(slot)
 	return true
+
+
+## A piece's lines. One from before Draft 76 has no grades: it is left with
+## none, and _fresh_lines gives it new ones.
+func _read_lines(entry: Dictionary, slot: PodSlot) -> void:
+	var lines := PackedStringArray(entry["buffs"])
+	var grades: Variant = entry.get("grades")
+	if not grades is Array or (grades as Array).size() != lines.size():
+		return
+	for stat: String in lines:
+		if _catalog != null and not _catalog.gear.buffs.has(stat):
+			return
+	slot.buffs = lines
+	for grade: Variant in grades:
+		slot.grades.append(clampi(int(grade), 0, GearRules.GRADES - 1))
+
+
+## New lines for gear saved without any.
+func _fresh_lines(profile: Profile) -> void:
+	if _catalog == null:
+		return
+	for slots: Array[PodSlot] in [profile.stash.slots, profile.claims, profile.gear]:
+		GearRolls.fill(slots, _catalog, profile.offer_seed)
 
 
 ## The mods on a gun and the one in its off hand (Draft 58).
@@ -327,6 +351,10 @@ static func _slot_out(slot: PodSlot) -> Dictionary:
 	var out: Dictionary = { "uid": slot.uid, "id": slot.item_id, "count": slot.count }
 	if not slot.buffs.is_empty():
 		out["buffs"] = Array(slot.buffs)
+		var grades: Array[int] = []
+		for line: int in slot.buffs.size():
+			grades.append(slot.grade_of(line))
+		out["grades"] = grades
 	if not slot.fitted().is_empty():
 		out["mods"] = Array(slot.mods)
 	if slot.off_hand != null:

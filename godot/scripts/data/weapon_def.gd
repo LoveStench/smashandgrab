@@ -179,6 +179,9 @@ var homing: float = 0.0
 ## Small shots thrown off by each hit, each doing splinter_damage.
 var splinters: int = 0
 var splinter_damage: float = 0.0
+## Not a gun of yours but what a power-up or a line on gear does: it never sets
+## creatures alight by chance. Not in the data.
+var is_effect: bool = false
 ## What a hit leaves behind: burning, plague, slowed creatures.
 var burn_dps: float = 0.0
 var burn_seconds: float = 0.0

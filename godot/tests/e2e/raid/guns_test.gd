@@ -23,6 +23,7 @@ func before_test() -> void:
 func after_test() -> void:
 	Input.action_release("fire")
 	Input.action_release("dash")
+	Input.action_release("melee")
 	CueBus.cue.disconnect(_record)
 	Session.reset()
 
@@ -31,13 +32,20 @@ func _record(id: StringName, _at: Vector2, _direction: Vector2) -> void:
 	_cues.append(id)
 
 
-func _raid(gun: String, gear: Array[String] = [], safe: bool = true) -> RaidLevel:
+func _raid(
+	gun: String,
+	gear: Array[String] = [],
+	safe: bool = true,
+	lines: Array[String] = [],
+) -> RaidLevel:
 	var kit := RunKit.new()
 	kit.weapon_ids = [gun, ""]
 	kit.gear.resize(GearRules.WORN_SLOTS)
 	for id: String in gear:
 		var place: int = GearRules.PIECES.find(GameData.catalog().item(id).gear_slot)
-		kit.gear[place if place >= 0 else GearRules.PIECES.size()] = PodSlot.make(1, id, 1)
+		var piece: PodSlot = PodSlot.make(1, id, 1)
+		piece.buffs = PackedStringArray(lines)
+		kit.gear[place if place >= 0 else GearRules.PIECES.size()] = piece
 	var level: RaidLevel = auto_free(LEVEL.instantiate())
 	level.rows_override = PackedStringArray(ROWS)
 	level.place_sleepers = false
@@ -179,6 +187,31 @@ func test_adrenal_gland_adds_damage_after_a_dash() -> void:
 	assert_array(_cues).contains([&"adrenal_rush"])
 	await _ticks(100)
 	assert_float(level.projectiles.damage_scale).is_equal_approx(before, 0.0001)
+
+
+func test_a_dash_build_blasts_and_leaves_fire_in_the_raid() -> void:
+	var level: RaidLevel = _raid("smg", ["boots_epic"], true, ["oxygen", "thump", "trail"])
+	await _ticks(2)
+	Input.action_press("dash")
+	await _ticks(3)
+	Input.action_release("dash")
+	assert_int(level.rig.puddles.count()).is_greater(0)
+	await _ticks(20)
+	assert_array(_cues).contains([&"pick_fire", &"dash_land"])
+
+
+func test_a_melee_build_slashes_harder_in_the_raid() -> void:
+	var level: RaidLevel = _raid("smg", ["gauntlets_epic"], true, ["oxygen", "cut", "guard"])
+	level.swarm.spawn(level.player.position + Vector2(30, 0), 0, false)
+	level.swarm.health[0] = 500.0
+	level.swarm.reindex()
+	_aim(level, Vector2(60, 0))
+	Input.action_press("melee")
+	await _ticks(3)
+	Input.action_release("melee")
+	var hit: float = level.player.melee.def.damage * 1.6
+	assert_float(level.swarm.health[0]).is_equal_approx(500.0 - hit, 0.01)
+	assert_array(_cues).contains([&"guard_up"])
 
 
 func test_static_nerve_shocks_what_is_near_when_hurt() -> void:

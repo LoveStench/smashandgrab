@@ -7,8 +7,8 @@ extends Control
 const PAD := 16.0
 const WELL := 72.0
 const ROW := 20.0
-const NAME_W := 64.0
-const BAR_X := 72.0
+const NAME_W := 70.0
+const BAR_X := 76.0
 
 ## Lying down, for a place that is wide and low (the pod screen).
 @export var lies_flat: bool = false

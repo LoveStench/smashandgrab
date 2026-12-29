@@ -1,6 +1,6 @@
 # This is what you need to do next
 
-**The endgame is answered (Drafts 73 and 74) but not built** (`docs/plans/endgame.html`). The gear rules and the 18 build lines are settled (Draft 76, `docs/plans/builds.html`). Only the free kit on Hard is open.
+**The endgame is answered (Drafts 73 and 74) but not built** (`docs/plans/endgame.html`). The gear lines are built on `feature/gear-builds` (Draft 77) and wait for a playtest: F9 has MELEE BUILD, FIRE BUILD and DASH BUILD. Next: the owner's answers on the bench mockup (`docs/plans/bench.html`: reroll, inherit, the fabricator), then build it, then the extra hulk for gearing up. Only the free kit on Hard is open.
 
 **For balance runs, use a save you have never pressed F9 on.** The run log now records what hurt you, which guns you held and the supplies you used, and skips debug saves.
 

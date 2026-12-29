@@ -34,7 +34,6 @@ var _bits_seen: int = -1
 var _bits_banked: int = 0
 var _last_fire := Vector2.INF
 var _rammed := PackedInt32Array()
-var _near := PackedInt32Array()
 var _rng := RandomNumberGenerator.new()
 
 
@@ -120,19 +119,9 @@ func _dash(rig: GunRig, swarm: SwarmSim, at: Vector2, dashing: bool) -> void:
 
 func _ram(swarm: SwarmSim, at: Vector2) -> void:
 	var pick: PickDef = picks.rules.pick("shoulder_charge")
-	_near.clear()
-	swarm.buckets.query(at, pick.radius + swarm.max_radius(), _near)
-	for j: int in _near:
-		if j >= swarm.count or swarm.health[j] <= 0.0 or _rammed.has(swarm.ids[j]):
-			continue
-		var offset: Vector2 = swarm.positions[j] - at
-		if offset.length() > pick.radius + swarm.radius_of(j):
-			continue
-		_rammed.append(swarm.ids[j])
-		var way: Vector2 = offset.normalized() if offset != Vector2.ZERO else Vector2.RIGHT
-		swarm.damage(j, picks.amount("shoulder_charge") * swarm.health_scale, way)
-		swarm.knock(j, way * RAM_KNOCK)
-		_cue(&"pick_ram", swarm.positions[j])
+	var amount: float = picks.amount("shoulder_charge") * swarm.health_scale
+	for hit: Vector2 in DashRam.sweep(swarm, at, pick.radius, amount, RAM_KNOCK, _rammed):
+		_cue(&"pick_ram", hit)
 
 
 ## Every so many hits lightning jumps on from the last one.
@@ -203,6 +192,7 @@ func _gun(pick_id: String, swarm: SwarmSim) -> WeaponDef:
 	var pick: PickDef = picks.rules.pick(pick_id)
 	var gun := WeaponDef.new()
 	gun.id = "pick_" + pick_id
+	gun.is_effect = true
 	gun.damage = picks.amount(pick_id) * swarm.health_scale
 	gun.projectile_speed = 520.0
 	gun.max_range = maxf(pick.radius, 100.0)

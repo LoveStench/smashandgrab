@@ -81,3 +81,19 @@ func test_debug_snapshot_round_trips_into_the_current_slot() -> void:
 
 func test_debug_snapshot_missing_loads_nothing() -> void:
 	assert_object(ProfileDebug.load_state(_root.path_join("none.json"), 1, _catalog)).is_null()
+
+
+func test_debug_build_presets_wear_real_lines_at_the_top_grade() -> void:
+	var builds: int = 0
+	for preset: DevProfileDef in GameData.dev_profiles():
+		if preset.gear_lines.is_empty():
+			continue
+		builds += 1
+		var profile := Profile.new()
+		ProfileDebug.apply_preset(profile, preset, _catalog)
+		for piece: PodSlot in profile.gear:
+			assert_int(piece.buffs.size()).is_equal(3)
+			for line: int in 3:
+				assert_bool(_catalog.gear.buffs.has(piece.buffs[line])).is_true()
+				assert_int(piece.grade_of(line)).is_equal(GearRules.GRADES - 1)
+	assert_int(builds).is_equal(GearRules.BUILDS.size())

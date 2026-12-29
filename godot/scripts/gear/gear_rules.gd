@@ -1,9 +1,10 @@
 class_name GearRules
 extends RefCounted
-## What gear can do (gear.json, Draft 53): where each piece is worn, the
-## random buffs and how big each is per rarity, and how the numbers read.
-## A piece's own effect (`stat`, `amount`) is on its item; every copy also
-## carries `buff_count` different random buffs (GearRolls), sized by rarity.
+## What gear can do (gear.json, Drafts 53 and 76): where each piece is worn, the
+## lines it can have and how big each is, and how the numbers read. A piece's
+## own effect (`stat`, `amount`) is on its item; every copy also carries lines
+## (GearRolls), sized by their grade and the piece's rarity. A line with a
+## `build` changes how you play (GearEffects); the rest are plain stats.
 
 ## Worn places in order: the four pieces, then the implant sockets.
 const PIECES: Array[String] = ["helmet", "armour", "gauntlets", "boots"]
@@ -12,6 +13,9 @@ const MAX_IMPLANTS := 4
 const WORN_SLOTS := 8
 ## Common to epic; there is no prismatic gear.
 const TIERS := 4
+## A line comes in three grades.
+const GRADES := 3
+const BUILDS: Array[String] = ["melee", "fire", "dash"]
 ## Stat -> how its amount reads. Shares are stored as fractions (0.05 = 5%).
 const STATS := {
 	"oxygen": "+%d s oxygen",
@@ -27,10 +31,41 @@ const STATS := {
 	"damage": "+%d%% damage",
 	"max_health": "+%d max health",
 	"grenade": "+%d%% blast size",
-	"melee": "+%d%% melee damage",
 	"bits": "+%d%% bits found",
+	"reach": "+%d%% slash reach",
+	"cut": "+%d%% slash damage",
+	"again": "Slash kills ready the next slash %d%% sooner",
+	"riposte": "Bullets you cut fly back for %d",
+	"drink": "Slashing three or more heals %.1f",
+	"guard": "%d%% less damage taken after a slash hits",
+	"light": "+%d%% chance to set creatures alight",
+	"hot": "+%d%% burning damage",
+	"long": "+%d%% burning time",
+	"spread": "%d%% chance fire spreads when a creature dies",
+	"pop": "Creatures that die burning explode for %d",
+	"fuel": "+%d%% damage to burning creatures",
+	"ram": "Dashing through creatures hits for %d",
+	"wind": "Kills after a dash ready the next %d%% sooner",
+	"slip": "+%d%% damage after a dash",
+	"trail": "Dashing leaves fire that burns for %d",
+	"slick": "%d%% less damage taken after a dash",
+	"thump": "A dash ends in a blast for %d",
 }
-const FLAT_STATS: Array[String] = ["oxygen", "clot", "heart", "nerve", "max_health"]
+const FLAT_STATS: Array[String] = [
+	"oxygen",
+	"clot",
+	"heart",
+	"nerve",
+	"max_health",
+	"riposte",
+	"drink",
+	"pop",
+	"ram",
+	"trail",
+	"thump",
+]
+## Flat stats counted in tenths, not whole numbers.
+const TENTHS: Array[String] = ["drink"]
 const SCHEMA := {
 	"buff_count": { "type": TYPE_INT, "min": 0.0, "max": 4.0 },
 	"implant_slots": { "type": TYPE_INT, "min": 0.0, "max": MAX_IMPLANTS },
@@ -38,6 +73,10 @@ const SCHEMA := {
 	"nerve_radius": { "type": TYPE_FLOAT, "min": 0.0, "max": 480.0 },
 	"nerve_cooldown": { "type": TYPE_FLOAT, "min": 0.0, "max": 30.0 },
 	"max_armour": { "type": TYPE_FLOAT, "min": 0.0, "max": 0.9 },
+	"grade_weights": { "type": TYPE_ARRAY, "min_items": GRADES },
+	"rarity_scale": { "type": TYPE_ARRAY, "min_items": TIERS },
+	"most_alike": { "type": TYPE_INT, "min": 1.0, "max": 24.0 },
+	"builds": { "type": TYPE_DICTIONARY },
 	"buffs": { "type": TYPE_DICTIONARY },
 }
 
@@ -50,7 +89,16 @@ var nerve_radius: float = 90.0
 var nerve_cooldown: float = 1.0
 ## Damage taken is never cut by more than this.
 var max_armour: float = 0.6
-## Stat -> { "values": one per rarity, "slots": the gear slots it can roll on }.
+## How often each grade is rolled.
+var grade_weights: Array = [50, 35, 15]
+## How much of an epic piece's amount each rarity gives.
+var rarity_scale: Array = [0.35, 0.5, 0.75, 1.0]
+## Only this many of the same line count, the best ones.
+var most_alike: int = 4
+## Build -> what wearing any line of it adds once, by stat.
+var builds: Dictionary = { }
+## Stat -> { "values": an epic piece's, one per grade, "slots": the gear slots it
+## can roll on, "build": for a build line, which }.
 var buffs: Dictionary = { }
 
 
@@ -69,55 +117,89 @@ static func cross_check(data: Dictionary) -> PackedStringArray:
 			problems.append("buff '%s' is not a gear stat" % stat)
 		var entry: Dictionary = pool[stat] if pool[stat] is Dictionary else { }
 		var values: Variant = entry.get("values")
-		if not values is Array or (values as Array).size() != TIERS:
-			problems.append("buff '%s' needs %d values" % [stat, TIERS])
+		if not values is Array or (values as Array).size() != GRADES:
+			problems.append("buff '%s' needs %d values" % [stat, GRADES])
+		if entry.has("build") and not BUILDS.has(entry["build"]):
+			problems.append("buff '%s': '%s' is not a build" % [stat, entry["build"]])
 		for slot: Variant in entry.get("slots", []):
 			if slot != IMPLANT and not PIECES.has(slot):
 				problems.append("buff '%s': '%s' is not a gear slot" % [stat, slot])
 	for slot: String in PIECES + [IMPLANT]:
-		var able: int = pool \
-				.values() \
-				.filter(
-			func(entry: Variant) -> bool:
-				return entry is Dictionary and (entry as Dictionary).get("slots", []).has(slot),
-		) \
-				.size()
 		# One more than it needs: a piece never rolls its own stat.
-		if able <= int(data.get("buff_count", 0)):
+		if _able(pool, slot, false) <= int(data.get("buff_count", 0)):
 			problems.append("too few buffs can roll on %s" % slot)
+		if _able(pool, slot, true) == 0:
+			problems.append("no build line can roll on %s" % slot)
+	for build: Variant in data.get("builds", { }):
+		for stat: Variant in data["builds"][build]:
+			if not BUILDS.has(build) or not pool.has(stat):
+				problems.append("build '%s' adds an unknown '%s'" % [build, stat])
 	return problems
+
+
+## How many build lines, or stat lines, `slot` can roll.
+static func _able(pool: Dictionary, slot: String, build: bool) -> int:
+	var able: int = 0
+	for entry: Variant in pool.values():
+		if entry is Dictionary and (entry as Dictionary).has("build") == build:
+			able += int((entry as Dictionary).get("slots", []).has(slot))
+	return able
 
 
 static func is_flat(stat: String) -> bool:
 	return FLAT_STATS.has(stat)
 
 
+## `amount` as the number the player reads: whole, or in tenths.
+static func shown(stat: String, amount: float) -> float:
+	return snappedf(amount if is_flat(stat) else amount * 100.0, _step(stat))
+
+
+static func _step(stat: String) -> float:
+	return 0.1 if TENTHS.has(stat) else 1.0
+
+
 ## "+8 s oxygen", "5% less damage taken".
 static func stat_text(stat: String, amount: float) -> String:
-	var shown: float = amount if is_flat(stat) else amount * 100.0
-	return str(STATS.get(stat, stat)) % roundi(shown)
+	return str(STATS.get(stat, stat)) % shown(stat, amount)
 
 
-func buff_amount(stat: String, tier: int) -> float:
+## The build `stat` belongs to, or "" for a stat line.
+func build_of(stat: String) -> String:
+	return str((buffs.get(stat, { }) as Dictionary).get("build", ""))
+
+
+## What a line of `grade` gives on a piece of rarity `tier`: always what its
+## words say, and never nothing.
+func buff_amount(stat: String, tier: int, grade: int = GRADES - 1) -> float:
 	var values: Array = (buffs.get(stat, { }) as Dictionary).get("values", [])
-	return float(values[mini(tier, values.size() - 1)]) if not values.is_empty() else 0.0
+	if values.is_empty():
+		return 0.0
+	var amount: float = float(values[clampi(grade, 0, values.size() - 1)])
+	amount *= float(rarity_scale[clampi(tier, 0, rarity_scale.size() - 1)])
+	var read: float = maxf(shown(stat, amount), _step(stat))
+	return read if is_flat(stat) else read / 100.0
 
 
-## The buffs a copy of `item` can roll, sorted: right slot, never its own stat.
-func buffs_for(item: ItemDef) -> PackedStringArray:
+## The stat lines, or the build lines, a copy of `item` can roll, sorted: right
+## slot, never its own stat.
+func buffs_for(item: ItemDef, build: bool = false) -> PackedStringArray:
 	var found := PackedStringArray()
 	for stat: String in buffs:
-		if stat != item.stat and (buffs[stat]["slots"] as Array).has(item.gear_slot):
+		if (build_of(stat) != "") != build or stat == item.stat:
+			continue
+		if (buffs[stat]["slots"] as Array).has(item.gear_slot):
 			found.append(stat)
 	found.sort()
 	return found
 
 
-## What a copy does, one line per effect: its own first, then its buffs.
+## What a copy does, one line per effect: its own first, then its lines.
 func lines_of(slot: PodSlot, item: ItemDef) -> PackedStringArray:
 	var lines := PackedStringArray([stat_text(item.stat, item.amount)])
-	for stat: String in slot.buffs:
-		lines.append(stat_text(stat, buff_amount(stat, item.tier)))
+	for k: int in slot.buffs.size():
+		var stat: String = slot.buffs[k]
+		lines.append(stat_text(stat, buff_amount(stat, item.tier, slot.grade_of(k))))
 	return lines
 
 

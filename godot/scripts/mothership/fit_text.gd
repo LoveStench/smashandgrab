@@ -20,8 +20,8 @@ static func about(thing: PodSlot, worn: PodSlot, catalog: ItemCatalog) -> String
 
 
 static func _gear(piece: PodSlot, worn: PodSlot, catalog: ItemCatalog) -> String:
-	var new: GearStats = GearStats.of([piece], catalog)
-	var old: GearStats = GearStats.of([worn], catalog)
+	var new: GearStats = GearStats.of_piece(piece, catalog)
+	var old: GearStats = GearStats.of_piece(worn, catalog)
 	var lines := PackedStringArray()
 	for stat: String in GearRules.STATS:
 		var now: float = new.total(stat)
