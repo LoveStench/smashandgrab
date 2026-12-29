@@ -6,6 +6,7 @@ Milestone history. Design changes are in the DESIGN.md changelog.
 - Horde step 3: `HordeWaves` lays a second shape beside the first and holds overlap bodies until the shooters glow; `Captain` and `CaptainView`; captains per difficulty in `data/difficulty/`. The run log has `captains`.
 - `OfferDef.gear_from_level` and `gear_odds`; `HulkDef.for_gear` holds no quest rooms and its raid tracks no quests. It is always the last hulk of the offer, and the altar does not list it.
 - `frontend.py` renders `quests`, `papers`, `bench`, `bench_tiles`, `upgrades`, `carts` and `altar`. `HullBackdrop` can show a picture. Layouts, buttons and rules are as before.
+- `HulkBoard` is a plain list now: name, quest icon, difficulty in words. The pictures, pips and infested mark are gone from it (owner: hard to read); the cannon still shows them.
 - `DevTools.on`: developer keys (F1 to F3, F9 and the rest), panels and the debug line work in the editor and debug builds only.
 - Checked with import, lint and pictures of real raids and rooms. New unit and e2e tests are written but **not run yet**, nor are the perf probes.
 

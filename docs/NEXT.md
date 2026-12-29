@@ -22,7 +22,7 @@
 
 1. **CONTINUE.** Is the flight into the ship quick enough every time?
 2. **The shop.** Can you tell what each thing is on the shelf, and what it costs?
-3. **The launch bay.** Do you know the hulks in the cannon from their small pictures?
+3. **The launch bay.** Is the plain list of hulks enough before you go to the cannon?
 4. **You, with no helmet.** Is the cyborg's face right?
 5. The quest board, bench, upgrades and altar rooms only have the new icons. Do you want them in this style too?
 

@@ -1,7 +1,6 @@
 extends GdUnitTestSuite
-## AVAILABLE HULKS on the launch bay (Draft 70): pips for the difficulty and a mark
-## for a creature that has the run of it. The board on the screen is in the
-## mothership flow test.
+## The hulks on the launch bay: a line each with a name and a difficulty. The board
+## on the screen is in the mothership flow test.
 
 var _board: HulkBoard
 var _screen: MothershipScreen
@@ -17,30 +16,6 @@ func before_test() -> void:
 	_board.desk = _desk
 
 
-func _hulk(difficulty: DifficultyDef) -> HulkDef:
-	var hulk := HulkDef.new()
-	hulk.name = "Long Vigil"
-	hulk.difficulty = difficulty
-	return hulk
-
-
-func test_hulk_board_harder_hulks_have_more_pips() -> void:
-	var order: Array[DifficultyDef] = _screen.content.difficulties.duplicate()
-	order.sort_custom(
-		func(a: DifficultyDef, b: DifficultyDef) -> bool:
-			return a.danger < b.danger,
-	)
-	assert_int(_board.pips(_hulk(order[0]))).is_equal(1)
-	assert_int(_board.pips(_hulk(order[-1]))).is_equal(HulkBoard.PIPS)
-
-
-func test_hulk_board_marks_an_infested_hulk() -> void:
-	var hulk: HulkDef = _hulk(_screen.content.difficulties[0])
-	assert_bool(_board.is_full(hulk)).is_false()
-	hulk.infestation = _screen.content.infestations.kinds.keys()[0]
-	assert_bool(_board.is_full(hulk)).is_true()
-
-
 func test_hulk_board_small_pictures_cover_every_look() -> void:
 	var sheet := Rect2(Vector2.ZERO, TitleBackdrop.HULKS.get_size())
 	var looks: int = _screen.content.looks.size()
@@ -48,21 +23,22 @@ func test_hulk_board_small_pictures_cover_every_look() -> void:
 	assert_bool(sheet.encloses(TitleBackdrop.hulk_region(looks - 1))).is_true()
 
 
-func test_hulk_board_tiles_stay_on_the_screen_and_apart() -> void:
-	for k: int in HulkBoard.TILES.size():
-		for other: int in range(k + 1, HulkBoard.TILES.size()):
-			assert_bool(HulkBoard.TILES[k].intersects(HulkBoard.TILES[other])).is_false()
+func test_hulk_board_lines_stay_on_the_board_and_apart() -> void:
+	var board := Rect2(0, 0, 254, 142)
+	for count: int in [1, 4, 5]:
+		for k: int in count:
+			var line: Rect2 = HulkBoard.row(k, count, board.size)
+			assert_bool(board.encloses(line)).is_true()
+			assert_float(line.size.y).is_greater_equal(20.0)
+			if k > 0:
+				assert_bool(line.intersects(HulkBoard.row(k - 1, count, board.size))).is_false()
 
 
-func test_hulk_board_a_long_name_takes_two_lines_that_fit() -> void:
-	var font: Font = UiStyle.font(&"Label")
-	for words: String in ["The Drowned Cathedral", "Ashen Cartographer"]:
-		var lines: PackedStringArray = HulkBoard.name_lines(words, 115.0)
-		assert_int(lines.size()).is_equal(2)
-		for line: String in lines:
-			var wide: float = font.get_string_size(line, 0, -1, Ink.size_of(&"Label")).x
-			assert_float(wide).is_less_equal(115.0)
-
-
-func test_hulk_board_a_short_name_stays_on_one_line() -> void:
-	assert_array(Array(HulkBoard.name_lines("Long Vigil", 115.0))).is_equal(["Long Vigil"])
+func test_hulk_board_longest_name_leaves_room_for_its_difficulty() -> void:
+	var hardest: float = 0.0
+	for each: DifficultyDef in _screen.content.difficulties:
+		hardest = maxf(hardest, Ink.wide(each.name))
+	var room: float = 254.0 - HulkBoard.PAD * 2.0 - HulkBoard.ICON - 2.0 - hardest
+	var offer := OfferDef.from_dict(GameData.load_checked("offer.json", OfferDef.SCHEMA))
+	for words: String in Array(offer.event_names) + ["Ashen Cartographer"]:
+		assert_float(Ink.wide(words)).is_less_equal(room)
