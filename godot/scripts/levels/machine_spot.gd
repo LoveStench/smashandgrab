@@ -21,6 +21,9 @@ var _defs: Dictionary[String, MachineDef]
 var _rng := RandomNumberGenerator.new()
 ## The slots machines may stand in.
 var _rooms: Dictionary[Vector2i, bool] = { }
+## 1 for each free tile of those rooms, row by row: the searches read every tile
+## many times over. Clearing a sleeper away leaves its tile free.
+var _open := PackedByteArray()
 
 
 static func place(content: LevelContent, level: GeneratedLevel) -> void:
@@ -41,6 +44,7 @@ func _init(content: LevelContent, level: GeneratedLevel) -> void:
 		if level.kinds[slot] == GeneratedLevel.ROOM and steps.get(slot, 0) > 1:
 			if not shut.has(slot):
 				_rooms[slot] = true
+	_open = _open_tiles()
 
 
 func _place_all(most: int) -> void:
@@ -140,6 +144,7 @@ func _is_open(cell: Vector2i) -> bool:
 func _arc_coil_in(slot: Vector2i) -> MachineSite:
 	var best: MachineSite = null
 	var fewest: float = INF
+	var sleepers: Array[Vector2i] = _sleepers_round(slot)
 	for y: int in range(1, ChunkDef.SLOT - COIL_ROOM):
 		for x: int in range(1, ChunkDef.SLOT - COIL_ROOM):
 			var from: Vector2i = GeneratedLevel.tile_of(slot, Vector2i(x, y))
@@ -148,28 +153,41 @@ func _arc_coil_in(slot: Vector2i) -> MachineSite:
 			var box := Rect2i(from + Vector2i.ONE, Vector2i.ONE * 2)
 			if _is_taken(box.grow(1)):
 				continue
-			var count: float = _sleepers_near(box).size() + _rng.randf()
+			var count: float = _in_reach(sleepers, box).size() + _rng.randf()
 			if count < fewest:
 				fewest = count
 				best = MachineSite.make(MachineDef.ARC_COIL, box)
 	if best != null:
-		for cell: Vector2i in _sleepers_near(best.box):
+		for cell: Vector2i in _in_reach(sleepers, best.box):
 			_level.set_char(cell, ".")
 	return best
 
 
-## Sleeping creatures the coil in `box` would hit.
-func _sleepers_near(box: Rect2i) -> Array[Vector2i]:
-	var reach: float = _defs[MachineDef.ARC_COIL].radius / RoomGrid.TILE + 0.5
-	var middle: Vector2 = Vector2(box.get_center()) - Vector2.ONE * 0.5
+## How far a coil reaches, in tiles.
+func _coil_reach() -> float:
+	return _defs[MachineDef.ARC_COIL].radius / RoomGrid.TILE + 0.5
+
+
+## Every sleeping creature that a coil somewhere in this room could hit.
+func _sleepers_round(slot: Vector2i) -> Array[Vector2i]:
+	var room := Rect2i(slot * ChunkDef.SLOT, Vector2i.ONE * ChunkDef.SLOT)
+	var around: Rect2i = room.grow(ceili(_coil_reach()))
 	var found: Array[Vector2i] = []
-	var around: Rect2i = box.grow(ceili(reach))
 	for y: int in range(around.position.y, around.end.y):
 		for x: int in range(around.position.x, around.end.x):
-			var cell := Vector2i(x, y)
-			if _is_sleeper(_level.char_at(cell)) and Vector2(cell).distance_to(middle) <= reach:
-				found.append(cell)
+			if _is_sleeper(_level.char_at(Vector2i(x, y))):
+				found.append(Vector2i(x, y))
 	return found
+
+
+## Those of `sleepers` that the coil in `box` would hit.
+func _in_reach(sleepers: Array[Vector2i], box: Rect2i) -> Array[Vector2i]:
+	var reach: float = _coil_reach()
+	var middle: Vector2 = Vector2(box.get_center()) - Vector2.ONE * 0.5
+	return sleepers.filter(
+		func(cell: Vector2i) -> bool:
+			return Vector2(cell).distance_to(middle) <= reach,
+	)
 
 
 func _maw_in(slot: Vector2i) -> MachineSite:
@@ -211,13 +229,32 @@ func _place_hauler() -> void:
 	_add(MachineSite.make(MachineDef.HAULER, rail, best_down))
 
 
+func _open_tiles() -> PackedByteArray:
+	var open := PackedByteArray()
+	open.resize(_level.width * _level.height)
+	for slot: Vector2i in _rooms:
+		var from: Vector2i = slot * ChunkDef.SLOT
+		for y: int in range(from.y, from.y + ChunkDef.SLOT):
+			for x: int in range(from.x, from.x + ChunkDef.SLOT):
+				open[y * _level.width + x] = 1 if _is_free(Vector2i(x, y)) else 0
+	return open
+
+
 ## Every free lane LANE wide at row (or, going down, column) `lane`.
 func _lanes(lane: int, down: bool) -> Array[Rect2i]:
 	var found: Array[Rect2i] = []
 	var far: int = _level.height if down else _level.width
+	var along: int = _level.width if down else 1
+	var side: int = 1 if down else _level.width
+	var cell: int = lane * side
 	var start: int = -1
 	for at: int in far + 1:
-		var open: bool = at < far and _lane_open(lane, at, down)
+		var open: bool = (
+			at < far
+			and _open[cell] + _open[cell + side] + _open[cell + side * 2] + _open[cell + side * 3]
+			== LANE
+		)
+		cell += along
 		if open and start < 0:
 			start = at
 		elif not open and start >= 0:
@@ -230,14 +267,6 @@ func _lanes(lane: int, down: bool) -> Array[Rect2i]:
 
 static func _lane_box(lane: int, start: int, length: int, down: bool) -> Rect2i:
 	return Rect2i(lane, start, LANE, length) if down else Rect2i(start, lane, length, LANE)
-
-
-func _lane_open(lane: int, at: int, down: bool) -> bool:
-	for k: int in LANE:
-		var cell := Vector2i(lane + k, at) if down else Vector2i(at, lane + k)
-		if not _rooms.has(GeneratedLevel.slot_of(cell)) or not _is_free(cell):
-			return false
-	return true
 
 
 func _is_good_lane(lane: int, start: int, end: int, down: bool) -> bool:
@@ -255,17 +284,20 @@ func _is_good_lane(lane: int, start: int, end: int, down: bool) -> bool:
 	return own * 2 >= end - start
 
 
+## Only for a box inside the rooms machines may stand in.
 func _is_clear(box: Rect2i) -> bool:
 	for y: int in range(box.position.y, box.end.y):
 		for x: int in range(box.position.x, box.end.x):
-			if not _is_free(Vector2i(x, y)):
+			if _open[y * _level.width + x] == 0:
 				return false
 	return true
 
 
 func _is_free(cell: Vector2i) -> bool:
 	var mark: String = _level.char_at(cell)
-	return not _level.quest_items.has(cell) and (FREE.contains(mark) or _is_sleeper(mark))
+	if mark == "#": # Most tiles that are not free.
+		return false
+	return (FREE.contains(mark) or _is_sleeper(mark)) and not _level.quest_items.has(cell)
 
 
 static func _is_sleeper(mark: String) -> bool:

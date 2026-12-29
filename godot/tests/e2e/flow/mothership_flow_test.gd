@@ -573,10 +573,11 @@ func test_mothership_loadout_launch_pays_and_takes_the_supplies() -> void:
 	var screen: MothershipScreen = await _start_bay(_profile(200, true), true)
 	screen.load_up().supplies.buy(Quartermaster.Supply.STIM)
 	var price: int = screen.mothership_def.stim_price
-	await TestCannon.fire(_runner, screen)
+	var free_stims: int = screen.mothership_def.own_stims
+	await TestCannon.fire(_runner, screen) # The launch frees the screen.
 	assert_int(_main.flow.state).is_equal(GameFlow.State.RAID)
 	assert_int(Session.profile.bit_pool.bits).is_equal(200 - price)
-	assert_int(_main.run_kit.stims).is_equal(1 + screen.mothership_def.own_stims)
+	assert_int(_main.run_kit.stims).is_equal(1 + free_stims)
 	assert_str(_main.run_kit.weapon_ids[0]).is_equal("rifle")
 	assert_int(_disk().bit_pool.bits).is_equal(200 - price)
 

@@ -2,14 +2,16 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
-## The hulk's machines (2026-12-29; Draft 86; `feature/room-hazards`)
+## The hulk's machines (2026-12-29; Draft 86; merged to `main`)
 - Hauler, fire pipe, arc coil and maw, to `docs/plans/stage-hazards-build.html`. Numbers in `data/machines/`, one file each, so F3 can tune them (the plan had one file); how many in `data/generator.json`.
 - `MachineSpot` places them after the prize from its own random stream. `RaidMachines` steps them (`MachineRun`, `MachineClock`), `MachineFloorView` and `MachineView` draw them. The coil is a wall in the flow fields from the start.
 - `ProjectileSim.number_for` gives a machine its own kill source, `machine_<id>` (a gun is called the Maw too). `stop_in` ends shots that meet the hauler.
 - Not built from the plan: keeping blood out of the coil's ring. Their floor is drawn over the blood instead, so the ring always shows.
 - The run log has `machines`, `machine_kills` and `machine_damage`; a log with the old columns is renamed aside. Eight placeholder cues.
 - On 40 hulks: 3 to 9 machines each, 26 with a hauler (rails of 14 to 46 tiles), none sealed off.
-- Tests written, not run yet.
+- Full test run (2026-12-29, dev PC), the first for Drafts 85 and 86: unit, e2e and 45 screenshot tests pass. 18 of 19 perf probes pass; four machines among 300 enemies read sim 5.28 of 6 ms, game CPU 7.04 of 8 (p95, throttled).
+  - Fixed: placing machines took 140 ms on the event hulk; now about 30, with the same placement. `RaidRun.log_row` lacked the new columns.
+  - Open: building an 8x6 hulk reads p95 109 ms of 100 (avg 106; 92 without machines). It read 103 to 107 on some runs before this. It is built on a worker while the launch plays.
 
 ## Free supplies with your own kit (2026-12-29; Draft 85)
 - `Quartermaster.issued` and `total`: one free stim and one free grenade with your own kit, apart from what is bought, so they are never sold, refunded or remembered for the next cart. Numbers in `data/mothership.json`. New unit and e2e tests, not run yet.

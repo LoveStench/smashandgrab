@@ -2,7 +2,7 @@
 
 **Order of work (owner, 2026-12-29):** the endgame bench next (`docs/plans/bench.html`, waits for your answers).
 
-**The hulk's machines are built (Draft 86, 2026-12-29) on `feature/room-hazards`**, not merged; their tests are written but not run. Rollback point: `main` at `6c4499d`.
+**The hulk's machines are built (Draft 86, 2026-12-29) and merged to `main`**; tests pass but for one build-time probe (109 ms of 100, see `docs/changelog.md`). Rollback point: `6c4499d`.
 
 1. **Rank S.** Could you read every machine with the screen full?
 2. **Did you use one on purpose?**

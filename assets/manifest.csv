@@ -314,5 +314,5 @@ sfx_fire_tell,res://assets/audio/raid/fire_tell.wav,sfx,tools/gen_placeholder_au
 sfx_fire_vent,res://assets/audio/raid/fire_vent.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-29,placeholder,Cue 'fire_vent' (data/cues.json): the fire pipe is lit
 sfx_coil_charge,res://assets/audio/raid/coil_charge.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-29,placeholder,Cue 'coil_charge' (data/cues.json): the arc coil's corners light one by one
 sfx_coil_zap,res://assets/audio/raid/coil_zap.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-29,placeholder,Cue 'coil_zap' (data/cues.json): the arc coil fires
-sfx_maw_tell,res://assets/audio/raid/maw_tell.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-29,placeholder,Cue 'maw_tell' (data/cues.json): the maw's teeth shake, 0.7 s before it bites
+sfx_maw_tell,res://assets/audio/raid/maw_tell.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-29,placeholder,"Cue 'maw_tell' (data/cues.json): the maw's teeth shake, 0.7 s before it bites"
 sfx_maw_bite,res://assets/audio/raid/maw_bite.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-29,placeholder,Cue 'maw_bite' (data/cues.json): the maw shuts

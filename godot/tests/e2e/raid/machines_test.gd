@@ -55,7 +55,7 @@ func _skip_to(run: MachineRun, before: float) -> void:
 
 
 func _drops() -> int:
-	return _level.loot.ground.count + _level.loot.haul.bits
+	return _level.loot.ground.count + _level.loot.ground.grains.count + _level.loot.haul.bits
 
 
 func test_machine_every_cue_fires() -> void:
@@ -89,8 +89,11 @@ func test_hauler_costs_you_forty_and_leaves_you_beside_the_rail() -> void:
 func test_hauler_kills_a_crowd_that_pays_loot_and_threat() -> void:
 	var run: MachineRun = await _start(MachineDef.HAULER, Rect2i(1, 6, 18, 2))
 	_level.invulnerable = true
-	for k: int in 12:
-		_level.spawn_enemy(Vector2(280 + k * 18, run.middle.y))
+	for k: int in 40: # Asleep, so they stay on the rail.
+		_level.spawn_enemy(Vector2(60 + k * 13, run.middle.y), "swarmer", false)
+	# A brute always drops bits; a swarmer only now and then.
+	var brute: int = _level.spawn_enemy(Vector2(300, run.middle.y), "brute", false)
+	_level.swarm.health[brute] = 1.0
 	_level.player.position = Vector2(40, 60)
 	var threat: float = _level.run.threat.value
 	_skip_to(run, 0.02)

@@ -565,6 +565,7 @@ func _show_machine(level: RaidLevel, state: String) -> void:
 	}
 	level.machines.seconds = starts[state]
 	_play_ahead(level, 2)
+	level.set_physics_process(false) # Or it goes on while the shot is taken.
 
 
 func _level(prepare: Callable) -> RaidLevel:
