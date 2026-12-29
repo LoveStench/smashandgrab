@@ -711,6 +711,35 @@ func test_raid_level_pod_ready_screenshot_saved() -> void:
 	assert_bool(FileAccess.file_exists(path)).is_true()
 
 
+## Draft 76: a fire build in a crowd, just after a dash that leaves fire.
+func test_raid_level_fire_build_screenshot_saved() -> void:
+	var path: String = _out("raid_fire_build_1080p.png")
+	var level: RaidLevel = _level(
+		func(made: RaidLevel) -> void:
+			made.player.position = RoomGrid.cell_center(Vector2i(28, 26))
+			for k: int in 70:
+				var ring := Vector2.from_angle(k * 2.4) * (50.0 + k * 0.8)
+				made.swarm.spawn(made.player.position + ring, 0, true)
+			made.swarm.reindex()
+			Input.action_press("dash")
+			_play_ahead(made, 34)
+			Input.action_release("dash"),
+	)
+	level.run_kit = _fire_kit()
+	await _capture(SIZES["1080p"], level, path)
+	assert_bool(FileAccess.file_exists(path)).is_true()
+
+
+func _fire_kit() -> RunKit:
+	var kit := RunKit.new()
+	kit.weapon_ids = ["smg", ""]
+	kit.gear.resize(GearRules.WORN_SLOTS)
+	for k: int in 4:
+		kit.gear[k] = PodSlot.make(k + 1, GearRules.PIECES[k] + "_epic", 1)
+		kit.gear[k].buffs = ["light", "pop", "spread"] if k < 3 else ["trail", "thump", "hot"]
+	return kit
+
+
 ## Draft 53: hovering gear, with the longest effect there is.
 func test_raid_level_pod_screen_gear_hover_screenshot_saved() -> void:
 	var path: String = _out("pod_screen_gear_1080p.png")
@@ -722,6 +751,6 @@ func _hover_gear(screen: PodScreen) -> void:
 	for id: String in ["nerve_epic", "helmet_rare", "minigun", "maw"]:
 		screen.sort.slots.append(PodSlot.make(900 + screen.sort.slots.size(), id, 1))
 	var nerve: PodSlot = screen.sort.slots[screen.sort.slots.size() - 4]
-	nerve.buffs = ["melee", "grenade"]
+	nerve.buffs = ["max_health", "riposte", "wind"]
 	screen.refresh()
 	screen._ticket.show_item(nerve, screen.sort.catalog, null, screen.sort.value_of(nerve))

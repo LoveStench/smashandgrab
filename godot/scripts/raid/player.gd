@@ -10,7 +10,7 @@ signal health_changed(health: float, max_health: float)
 signal weapon_changed(names: PackedStringArray, active: int, ids: PackedStringArray)
 signal died
 ## Each melee swing (hit or miss): containers in the arc take the punch.
-signal meleed(origin: Vector2, facing: Vector2)
+signal meleed(origin: Vector2, facing: Vector2, hits: int)
 
 const MUZZLE_OFFSET := 14.0
 const HURT_FLASH_TIME := 0.12
@@ -278,11 +278,12 @@ func _melee(swarm: SwarmSim) -> void:
 	var hits: int = melee.swing(swarm, position, aim)
 	if hits < 0:
 		return
-	meleed.emit(position, aim)
+	meleed.emit(position, aim, hits)
+	slash.reach_scale = melee.reach_scale
 	slash.swing(aim)
 	CueBus.play(&"melee_swing", position, aim)
 	if hits > 0:
-		CueBus.play(&"melee_hit", position + aim * melee.def.reach * 0.5, aim)
+		CueBus.play(&"melee_hit", position + aim * melee.reach() * 0.5, aim)
 
 
 ## The slash meets enemy bullets: each one cut bursts. Returns where they were.

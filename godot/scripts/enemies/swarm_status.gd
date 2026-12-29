@@ -9,6 +9,13 @@ extends RefCounted
 const TICK := 0.25
 ## A nailed creature is carried this fast.
 const CARRY_SPEED := 420.0
+## What a creature set alight by chance burns with, before gear.
+const LIGHT_DPS := 7.0
+const LIGHT_SECONDS := 2.0
+## How far fire jumps from a dead creature, and how often in one step.
+const FIRE_REACH := 90.0
+const MOST_JUMPS := 12
+const MOST_BURNT := 64
 const NONE := 0
 const CARRIED := 1
 const PINNED := 2
@@ -22,6 +29,25 @@ var pinned_at := PackedVector2Array()
 ## From and to of each plague jump this step (the caller clears it).
 var jumps := PackedVector2Array()
 
+## Build lines on worn gear (GearEffects sets them, Draft 76): the chance a shot
+## sets a creature alight, how hard and how long everything burns, how much more
+## a burning creature takes, and the chance fire jumps when one dies.
+var light_chance: float = 0.0
+var burn_damage: float = 1.0
+var burn_time: float = 1.0
+var fuel: float = 1.0
+var spread_chance: float = 0.0
+## Whether to list creatures that died burning in `burnt_at`.
+var keeps_burnt: bool = false
+## Where creatures died burning, where one was set alight by chance, and from and
+## to of each jump of fire (GearEffects clears them).
+var burnt_at := PackedVector2Array()
+var lit_at := PackedVector2Array()
+var fire_jumps := PackedVector2Array()
+
+var _rng := RandomNumberGenerator.new()
+var _fires_at := PackedVector2Array()
+var _fires_source := PackedByteArray()
 var _burn_dps := PackedFloat32Array()
 var _plague_gun: Array[WeaponDef] = []
 var _slow := PackedFloat32Array()
@@ -40,6 +66,7 @@ var _near := PackedInt32Array()
 
 
 func _init(capacity: int) -> void:
+	_rng.seed = capacity
 	on.resize(capacity)
 	burn.resize(capacity)
 	plague.resize(capacity)
@@ -66,13 +93,28 @@ func reset(i: int) -> void:
 	_slow_left[i] = 0.0
 
 
+## A shot of yours, or its blast, hit creature i: what the gun leaves, and the
+## chance your gear gives it to catch fire.
+func struck(i: int, gun: WeaponDef, source: int, at: Vector2) -> void:
+	afflict(i, gun, source)
+	if light_chance > 0.0 and not gun.is_effect and _rng.randf() < light_chance:
+		ignite(i, LIGHT_DPS, LIGHT_SECONDS, source)
+		lit_at.append(at)
+
+
+## Sets creature i burning. One already alight keeps the hotter, longer fire.
+func ignite(i: int, dps: float, seconds: float, source: int) -> void:
+	var hot: float = dps * burn_damage
+	_burn_dps[i] = maxf(_burn_dps[i], hot) if burn[i] > 0.0 else hot
+	burn[i] = maxf(burn[i], seconds * burn_time)
+	on[i] = 1
+	_source[i] = source
+
+
 ## What a hit from `gun` leaves on creature i. `source` is the gun's number.
 func afflict(i: int, gun: WeaponDef, source: int) -> void:
 	if gun.burn_seconds > 0.0:
-		on[i] = 1
-		burn[i] = gun.burn_seconds
-		_burn_dps[i] = gun.burn_dps
-		_source[i] = source
+		ignite(i, gun.burn_dps, gun.burn_seconds, source)
 	if gun.plague_seconds > 0.0:
 		on[i] = 1
 		plague[i] = gun.plague_seconds
@@ -159,6 +201,12 @@ func _step_nail(i: int, delta: float, swarm: SwarmSim, grid: RoomGrid) -> void:
 
 ## Creature i died and is about to be swapped out.
 func on_death(i: int, at: Vector2) -> void:
+	if burn[i] > 0.0:
+		if keeps_burnt and burnt_at.size() < MOST_BURNT:
+			burnt_at.append(at)
+		if spread_chance > 0.0 and _fires_at.size() < MOST_JUMPS and _rng.randf() < spread_chance:
+			_fires_at.append(at)
+			_fires_source.append(_source[i])
 	if on[i] == 1 and plague[i] > 0.0:
 		_dead_at.append(at)
 		_dead_gun.append(_plague_gun[i])
@@ -168,10 +216,11 @@ func on_death(i: int, at: Vector2) -> void:
 ## Passes plague from this step's dead to their healthy neighbours. Call after
 ## the swarm's step, on fresh buckets.
 func spread(swarm: SwarmSim) -> void:
+	_spread_fire(swarm)
 	for k: int in _dead_at.size():
 		var gun: WeaponDef = _dead_gun[k]
 		for n: int in gun.plague_jumps:
-			var next: int = _nearest_healthy(swarm, _dead_at[k], gun.plague_reach)
+			var next: int = _nearest_without(plague, swarm, _dead_at[k], gun.plague_reach)
 			if next < 0:
 				break
 			afflict(next, gun, _dead_source[k])
@@ -182,13 +231,31 @@ func spread(swarm: SwarmSim) -> void:
 	_dead_source.clear()
 
 
-func _nearest_healthy(swarm: SwarmSim, at: Vector2, reach: float) -> int:
+func _spread_fire(swarm: SwarmSim) -> void:
+	for k: int in _fires_at.size():
+		var next: int = _nearest_without(burn, swarm, _fires_at[k], FIRE_REACH)
+		if next < 0:
+			continue
+		ignite(next, LIGHT_DPS, LIGHT_SECONDS, _fires_source[k])
+		fire_jumps.append(_fires_at[k])
+		fire_jumps.append(swarm.positions[next])
+	_fires_at.clear()
+	_fires_source.clear()
+
+
+## The nearest live creature within `reach` that has none of `carried` left.
+func _nearest_without(
+	carried: PackedFloat32Array,
+	swarm: SwarmSim,
+	at: Vector2,
+	reach: float,
+) -> int:
 	_near.clear()
 	swarm.buckets.query(at, reach, _near)
 	var best: int = -1
 	var best_sq: float = reach * reach
 	for j: int in _near:
-		if j >= swarm.count or swarm.health[j] <= 0.0 or plague[j] > 0.0:
+		if j >= swarm.count or swarm.health[j] <= 0.0 or carried[j] > 0.0:
 			continue
 		var gap: float = swarm.positions[j].distance_squared_to(at)
 		if gap < best_sq:

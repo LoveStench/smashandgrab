@@ -135,7 +135,7 @@ func _cue(id: StringName, at: Vector2) -> void:
 
 func _mark(gun: WeaponDef, hits: PackedInt32Array, swarm: SwarmSim) -> void:
 	for j: int in hits:
-		swarm.status.afflict(j, gun, swarm.hit_source)
+		swarm.status.struck(j, gun, swarm.hit_source, swarm.positions[j])
 		shots.enemy_hits.append(swarm.positions[j])
 
 

@@ -381,6 +381,7 @@ func _show_pod_screen(result: RaidResult) -> void:
 		_pod_screen.sort.slots,
 		catalog,
 		hash("%d|%d" % [Session.profile.offer_seed, Session.profile.runs]),
+		result.plain_gear,
 	)
 	_pod_screen.sort.freed = QuestRules.freed_items(Session.profile, Session.level_content().quests)
 	_pod_screen.tracked = TrackList.of(Session.profile, catalog, Session.progression())

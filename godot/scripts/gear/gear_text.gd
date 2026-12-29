@@ -22,5 +22,8 @@ static func short_list(gear: Array[PodSlot], catalog: ItemCatalog) -> String:
 	var parts := PackedStringArray()
 	for piece: PodSlot in gear:
 		if piece != null:
-			parts.append(piece.item_id + ("(%s)" % " ".join(piece.buffs)))
+			var lines := PackedStringArray()
+			for k: int in piece.buffs.size():
+				lines.append("%s%d" % [piece.buffs[k], piece.grade_of(k) + 1])
+			parts.append(piece.item_id + ("(%s)" % " ".join(lines)))
 	return " ".join(parts)

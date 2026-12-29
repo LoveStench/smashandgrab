@@ -177,6 +177,8 @@ var rig: GunRig
 var mod_kills := ModKills.new()
 ## The gear worn this raid (Draft 53).
 var gear: RaidGear
+## What its build lines do (Draft 76).
+var gear_effects: GearEffects
 var shots: EnemyShotSim
 var director: CreatureDirector
 ## The horde comes in waves from rank B (Draft 66).
@@ -483,6 +485,7 @@ func _physics_process(delta: float) -> void:
 	_emit_combat_cues()
 	_emit_gun_cues()
 	picks.emit_cues()
+	_emit_gear_cues()
 	_emit_creature_cues(delta)
 	_emit_raid_cues()
 	_loot_layer.emit_cues()
@@ -698,7 +701,9 @@ func _put_on_gear() -> void:
 	kit.blast_scale = 1.0 + gear.stats.total("grenade")
 	loot.bits_scale = 1.0 + gear.stats.total("bits")
 	player.state.dash_scale = 1.0 + gear.stats.total("dash")
-	player.melee.damage_scale = 1.0 + gear.stats.total("melee")
+	gear_effects = GearEffects.new(gear)
+	gear_effects.put_on(player.melee, swarm.status)
+	player.melee.damage_scale = gear.slash_scale()
 
 
 ## The implants that wait for something: the adrenal gland's second after a
@@ -708,6 +713,9 @@ func _step_gear(delta: float) -> void:
 		projectiles.damage_scale = _damage_scale()
 		if gear.damage_bonus() > 0.0:
 			CueBus.play(&"adrenal_rush", player.position)
+	player.melee.damage_scale = gear.slash_scale()
+	if not player.state.is_dead():
+		gear_effects.step(rig, swarm, player.position, player.state)
 	if gear.shock_due <= 0.0:
 		return
 	var reach: float = gear.rules.nerve_radius
@@ -1175,6 +1183,7 @@ func _step_enemies(delta: float) -> void:
 	if not cut.is_empty():
 		run.threat.stir()
 		picks.effects.send_back(cut, player.aim, rig, swarm)
+		gear_effects.send_back(cut, player.aim, rig)
 	_hurt(shots.step(delta, grid, player.position, radius), "spitter")
 	_hurt(troop.marks.step(delta, player.position), "marked")
 	profiler.lap("sim_enemy_shots")
@@ -1422,6 +1431,12 @@ func _emit_gun_cues() -> void:
 	rig.clear_cues()
 
 
+func _emit_gear_cues() -> void:
+	for k: int in gear_effects.cues.size():
+		CueBus.play(gear_effects.cues[k], gear_effects.cue_at[k])
+	gear_effects.clear_cues()
+
+
 ## A kill for the quests; one met by it says so at once.
 func _count_kill(def: EnemyDef, source: int) -> void:
 	var tracker: QuestTracker = _tracker()
@@ -1530,10 +1545,12 @@ func _blast_containers() -> void:
 		)
 
 
-func _on_player_meleed(origin: Vector2, facing: Vector2) -> void:
-	var def: MeleeDef = player.melee.def
-	if containers.damage_arc(origin, facing, def.reach, def.arc_degrees, def.container_damage) > 0:
-		player.melee.landed()
+func _on_player_meleed(origin: Vector2, facing: Vector2, hits: int) -> void:
+	var melee: MeleeAttack = player.melee
+	var arc: float = melee.def.arc_degrees
+	if containers.damage_arc(origin, facing, melee.reach(), arc, melee.def.container_damage) > 0:
+		melee.landed()
+	player.drink(gear_effects.on_slash(rig, origin, hits, melee.kills))
 
 
 ## Container cues; each one broken bursts its loot table at the rank now, adds
@@ -1876,6 +1893,7 @@ func result() -> RaidResult:
 	else:
 		out.lost = _haul_at_end
 	out.pod_def = pod_def
+	out.plain_gear = run.difficulty.plain_gear
 	out.kit_left = kit_left()
 	out.log_row = _log_row()
 	return out

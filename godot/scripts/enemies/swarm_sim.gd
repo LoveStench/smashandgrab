@@ -317,7 +317,7 @@ func clear_deaths() -> void:
 func damage(i: int, amount: float, direction: Vector2 = Vector2.ZERO) -> bool:
 	if i < 0 or i >= count or health[i] <= 0.0:
 		return false
-	health[i] -= amount
+	health[i] -= amount * status.fuel if status.burn[i] > 0.0 else amount
 	_hit_by[i] = hit_source
 	_wake(i)
 	if direction != Vector2.ZERO:

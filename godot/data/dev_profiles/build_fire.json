@@ -1,0 +1,65 @@
+{
+	"id": "build_fire",
+	"name": "FIRE BUILD",
+	"bits": 2000,
+	"gun": "rifle",
+	"second_gun": "shotgun",
+	"all_upgrades": true,
+	"ritual_level": 0,
+	"items": {},
+	"quests": {
+		"recover_flight_recorder": "done"
+	},
+	"gear": [
+		"helmet_epic",
+		"armour_epic",
+		"gauntlets_epic",
+		"boots_epic",
+		"adrenal_epic",
+		"heart_epic",
+		"clot_epic",
+		"nerve_epic"
+	],
+	"gear_lines": [
+		[
+			"max_health",
+			"light",
+			"pop"
+		],
+		[
+			"max_health",
+			"pop",
+			"pop"
+		],
+		[
+			"damage",
+			"light",
+			"hot"
+		],
+		[
+			"oxygen",
+			"spread",
+			"pop"
+		],
+		[
+			"damage",
+			"light",
+			"hot"
+		],
+		[
+			"damage",
+			"light",
+			"hot"
+		],
+		[
+			"damage",
+			"spread",
+			"hot"
+		],
+		[
+			"max_health",
+			"spread",
+			"spread"
+		]
+	]
+}

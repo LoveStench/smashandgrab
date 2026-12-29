@@ -12,6 +12,8 @@ const EDGE := Vector2(9.0, 24.0)
 const BLADE := Vector2(4.0, 17.0)
 
 var def: MeleeDef
+## Gear makes it reach further.
+var reach_scale: float = 1.0
 
 var _age: float = INF
 var _facing := Vector2.RIGHT
@@ -51,7 +53,7 @@ func _crescent(t: float, layer: Vector2) -> PackedVector2Array:
 	var arc: float = deg_to_rad(def.arc_degrees)
 	var from: float = -arc * 0.5
 	var to: float = from + arc * clampf(t * 3.0 + 0.3, 0.0, 1.0)
-	var outer: float = def.reach + layer.x
+	var outer: float = def.reach * reach_scale + layer.x
 	var points := PackedVector2Array()
 	for k: int in STEPS + 1:
 		points.append(Vector2.from_angle(lerpf(from, to, float(k) / STEPS)) * outer)

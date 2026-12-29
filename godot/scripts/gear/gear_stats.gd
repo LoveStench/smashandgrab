@@ -1,22 +1,53 @@
 class_name GearStats
 extends RefCounted
-## What a set of worn gear adds up to: one total per stat (GearRules.STATS).
+## What a set of worn gear adds up to: one total per stat (GearRules.STATS). Of
+## the same line only the best few count, and any line of a build gives that
+## build's small start once (Draft 76).
 
 var worn: int = 0
 var _totals: Dictionary[String, float] = { }
 
 
-static func of(pieces: Array[PodSlot], catalog: ItemCatalog) -> GearStats:
+## What one piece gives by itself, without the start its build would add once.
+static func of_piece(piece: PodSlot, catalog: ItemCatalog) -> GearStats:
+	return of([piece], catalog, false)
+
+
+static func of(pieces: Array[PodSlot], catalog: ItemCatalog, with_starts: bool = true) -> GearStats:
 	var out := GearStats.new()
+	var lines: Dictionary[String, Array] = { }
 	for piece: PodSlot in pieces:
 		var item: ItemDef = catalog.item(piece.item_id) if piece != null else null
 		if item == null or item.kind != "gear":
 			continue
 		out.worn += 1
 		out.add(item.stat, item.amount)
-		for stat: String in piece.buffs:
-			out.add(stat, catalog.gear.buff_amount(stat, item.tier))
+		for k: int in piece.buffs.size():
+			var stat: String = piece.buffs[k]
+			var amount: float = catalog.gear.buff_amount(stat, item.tier, piece.grade_of(k))
+			lines.get_or_add(stat, []).append(amount)
+	out._add_lines(lines, catalog.gear)
+	if with_starts:
+		out._add_starts(lines, catalog.gear)
 	return out
+
+
+func _add_lines(lines: Dictionary[String, Array], rules: GearRules) -> void:
+	for stat: String in lines:
+		var amounts: Array = lines[stat]
+		amounts.sort()
+		for amount: float in amounts.slice(-rules.most_alike):
+			add(stat, amount)
+
+
+func _add_starts(lines: Dictionary[String, Array], rules: GearRules) -> void:
+	var begun: Dictionary[String, bool] = { }
+	for stat: String in lines:
+		begun[rules.build_of(stat)] = true
+	for build: String in begun:
+		var start: Dictionary = rules.builds.get(build, { })
+		for stat: String in start:
+			add(stat, float(start[stat]))
 
 
 func add(stat: String, amount: float) -> void:

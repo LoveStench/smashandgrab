@@ -30,6 +30,10 @@ static func apply_preset(
 		add_item(profile, item_id, int(preset.items[item_id]), catalog)
 	for k: int in preset.gear.size():
 		var piece: PodSlot = PodSlot.make(profile.take_uid(), str(preset.gear[k]), 1)
+		if k < preset.gear_lines.size():
+			piece.buffs = PackedStringArray(preset.gear_lines[k])
+			piece.grades.resize(piece.buffs.size())
+			piece.grades.fill(GearRules.GRADES - 1)
 		GearRolls.fill([piece], catalog, profile.offer_seed)
 		profile.gear[k] = piece
 	for quest_id: String in preset.quests:

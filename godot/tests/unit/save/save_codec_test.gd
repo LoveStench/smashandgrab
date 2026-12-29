@@ -328,6 +328,28 @@ func test_codec_round_trip_keeps_worn_gear_and_its_buffs() -> void:
 	assert_int(back.run_gear).is_equal(2)
 
 
+func test_codec_round_trip_keeps_grades_and_an_inherited_line() -> void:
+	var profile := Profile.new()
+	profile.gear[0] = PodSlot.make(3, "helmet_rare", 1)
+	profile.gear[0].buffs = ["bits", "riposte", "cut"]
+	profile.gear[0].grades = PackedInt32Array([0, 2, 1])
+	var text: String = JSON.stringify(SaveCodec.encode(profile))
+	var back: Profile = SaveCodec.new(GameData.catalog()).decode(JSON.parse_string(text))
+	assert_array(Array(back.gear[0].buffs)).is_equal(["bits", "riposte", "cut"])
+	assert_array(Array(back.gear[0].grades)).is_equal([0, 2, 1])
+
+
+func test_codec_gear_from_before_grades_gets_new_lines() -> void:
+	var data: Dictionary = SaveCodec.encode(Profile.new())
+	data["items"]["stash"] = [
+		{ "uid": 4, "id": "boots_rare", "count": 1, "buffs": ["melee", "stim"] },
+	]
+	var piece: PodSlot = SaveCodec.new(GameData.catalog()).decode(data).stash.slots[0]
+	assert_int(piece.buffs.size()).is_equal(2)
+	assert_int(piece.grades.size()).is_equal(2)
+	assert_bool(piece.buffs.has("melee")).is_false()
+
+
 func test_codec_version_2_save_loads_with_no_gear() -> void:
 	var data: Dictionary = SaveCodec.encode(Profile.new())
 	data["version"] = 2

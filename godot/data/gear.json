@@ -5,10 +5,30 @@
 	"nerve_radius": 90,
 	"nerve_cooldown": 1,
 	"max_armour": 0.6,
+	"grade_weights": [
+		50,
+		35,
+		15
+	],
+	"rarity_scale": [
+		0.35,
+		0.5,
+		0.75,
+		1
+	],
+	"most_alike": 4,
+	"builds": {
+		"melee": {},
+		"fire": {
+			"light": 0.12
+		},
+		"dash": {
+			"ram": 15
+		}
+	},
 	"buffs": {
 		"damage": {
 			"values": [
-				0.01,
 				0.01,
 				0.02,
 				0.03
@@ -20,7 +40,6 @@
 		},
 		"max_health": {
 			"values": [
-				1,
 				2,
 				3,
 				4
@@ -33,7 +52,6 @@
 		},
 		"oxygen": {
 			"values": [
-				3,
 				5,
 				7,
 				10
@@ -48,7 +66,6 @@
 		},
 		"magnet": {
 			"values": [
-				0.04,
 				0.06,
 				0.09,
 				0.12
@@ -63,7 +80,6 @@
 		},
 		"stim": {
 			"values": [
-				0.04,
 				0.06,
 				0.09,
 				0.12
@@ -78,7 +94,6 @@
 		},
 		"grenade": {
 			"values": [
-				0.04,
 				0.06,
 				0.09,
 				0.12
@@ -91,24 +106,8 @@
 				"implant"
 			]
 		},
-		"melee": {
-			"values": [
-				0.06,
-				0.1,
-				0.15,
-				0.2
-			],
-			"slots": [
-				"helmet",
-				"armour",
-				"gauntlets",
-				"boots",
-				"implant"
-			]
-		},
 		"bits": {
 			"values": [
-				0.02,
 				0.04,
 				0.06,
 				0.08
@@ -123,7 +122,6 @@
 		},
 		"dash": {
 			"values": [
-				0.03,
 				0.05,
 				0.07,
 				0.1
@@ -132,6 +130,240 @@
 				"helmet",
 				"armour",
 				"gauntlets",
+				"boots",
+				"implant"
+			]
+		},
+		"reach": {
+			"build": "melee",
+			"values": [
+				0.08,
+				0.12,
+				0.16
+			],
+			"slots": [
+				"gauntlets",
+				"boots",
+				"implant"
+			]
+		},
+		"cut": {
+			"build": "melee",
+			"values": [
+				0.25,
+				0.4,
+				0.6
+			],
+			"slots": [
+				"armour",
+				"gauntlets",
+				"implant"
+			]
+		},
+		"again": {
+			"build": "melee",
+			"values": [
+				0.1,
+				0.15,
+				0.2
+			],
+			"slots": [
+				"gauntlets",
+				"boots",
+				"implant"
+			]
+		},
+		"riposte": {
+			"build": "melee",
+			"values": [
+				10,
+				15,
+				20
+			],
+			"slots": [
+				"helmet",
+				"boots",
+				"implant"
+			]
+		},
+		"drink": {
+			"build": "melee",
+			"values": [
+				0.1,
+				0.2,
+				0.3
+			],
+			"slots": [
+				"helmet",
+				"armour",
+				"implant"
+			]
+		},
+		"guard": {
+			"build": "melee",
+			"values": [
+				0.04,
+				0.06,
+				0.08
+			],
+			"slots": [
+				"helmet",
+				"armour",
+				"implant"
+			]
+		},
+		"light": {
+			"build": "fire",
+			"values": [
+				0.04,
+				0.07,
+				0.1
+			],
+			"slots": [
+				"helmet",
+				"gauntlets",
+				"implant"
+			]
+		},
+		"hot": {
+			"build": "fire",
+			"values": [
+				0.2,
+				0.3,
+				0.4
+			],
+			"slots": [
+				"helmet",
+				"gauntlets",
+				"implant"
+			]
+		},
+		"long": {
+			"build": "fire",
+			"values": [
+				0.2,
+				0.3,
+				0.4
+			],
+			"slots": [
+				"helmet",
+				"boots",
+				"implant"
+			]
+		},
+		"spread": {
+			"build": "fire",
+			"values": [
+				0.12,
+				0.18,
+				0.25
+			],
+			"slots": [
+				"armour",
+				"boots",
+				"implant"
+			]
+		},
+		"pop": {
+			"build": "fire",
+			"values": [
+				3,
+				4,
+				6
+			],
+			"slots": [
+				"armour",
+				"boots",
+				"implant"
+			]
+		},
+		"fuel": {
+			"build": "fire",
+			"values": [
+				0.04,
+				0.06,
+				0.08
+			],
+			"slots": [
+				"armour",
+				"gauntlets",
+				"implant"
+			]
+		},
+		"ram": {
+			"build": "dash",
+			"values": [
+				15,
+				25,
+				40
+			],
+			"slots": [
+				"armour",
+				"gauntlets",
+				"implant"
+			]
+		},
+		"wind": {
+			"build": "dash",
+			"values": [
+				0.12,
+				0.18,
+				0.25
+			],
+			"slots": [
+				"helmet",
+				"boots",
+				"implant"
+			]
+		},
+		"slip": {
+			"build": "dash",
+			"values": [
+				0.12,
+				0.18,
+				0.24
+			],
+			"slots": [
+				"helmet",
+				"gauntlets",
+				"implant"
+			]
+		},
+		"trail": {
+			"build": "dash",
+			"values": [
+				10,
+				16,
+				24
+			],
+			"slots": [
+				"gauntlets",
+				"boots",
+				"implant"
+			]
+		},
+		"slick": {
+			"build": "dash",
+			"values": [
+				0.06,
+				0.09,
+				0.12
+			],
+			"slots": [
+				"helmet",
+				"armour",
+				"implant"
+			]
+		},
+		"thump": {
+			"build": "dash",
+			"values": [
+				8,
+				12,
+				18
+			],
+			"slots": [
+				"armour",
 				"boots",
 				"implant"
 			]

@@ -1071,5 +1071,53 @@
 		"volume_db": -3,
 		"max_voices": 1,
 		"min_interval": 1.0
+	},
+	"fire_catch": {
+		"stream": "res://assets/audio/raid/fire_catch.wav",
+		"volume_db": -12,
+		"max_voices": 2,
+		"min_interval": 0.08
+	},
+	"fire_jump": {
+		"stream": "res://assets/audio/raid/fire_jump.wav",
+		"volume_db": -11,
+		"max_voices": 2,
+		"min_interval": 0.08
+	},
+	"fire_pop": {
+		"stream": "res://assets/audio/raid/fire_pop.wav",
+		"volume_db": -8,
+		"max_voices": 3,
+		"min_interval": 0.05
+	},
+	"dash_land": {
+		"stream": "res://assets/audio/raid/dash_land.wav",
+		"volume_db": -5,
+		"max_voices": 1,
+		"min_interval": 0.1
+	},
+	"dash_ready": {
+		"stream": "res://assets/audio/raid/dash_ready.wav",
+		"volume_db": -10,
+		"max_voices": 1,
+		"min_interval": 0.1
+	},
+	"slash_quick": {
+		"stream": "res://assets/audio/raid/slash_quick.wav",
+		"volume_db": -10,
+		"max_voices": 2,
+		"min_interval": 0.08
+	},
+	"slash_drink": {
+		"stream": "res://assets/audio/raid/slash_drink.wav",
+		"volume_db": -10,
+		"max_voices": 1,
+		"min_interval": 0.2
+	},
+	"guard_up": {
+		"stream": "res://assets/audio/raid/guard_up.wav",
+		"volume_db": -12,
+		"max_voices": 1,
+		"min_interval": 0.4
 	}
 }

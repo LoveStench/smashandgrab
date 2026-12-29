@@ -8,6 +8,7 @@
 	"crowd": 0.5,
 	"top_rarity": "rare",
 	"lucky_chance": 0.01,
+	"plain_gear": true,
 	"arrivals": {
 		"swarmer": 8,
 		"drifter": 2

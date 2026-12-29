@@ -13,8 +13,11 @@ var uid: int = 0
 var item_id: String = ""
 var count: int = 0
 var place: Place = Place.POD
-## Gear only: the random buffs this copy rolled (GearRolls), by stat.
+## Gear only (Draft 76): the lines on this copy, by stat. The first two were
+## rolled (GearRolls); a third was inherited from another piece.
 var buffs := PackedStringArray()
+## The grade of each line in `buffs`, 0 to GearRules.GRADES - 1.
+var grades := PackedInt32Array()
 ## Guns only (Draft 58): the mod item in each slot, in ModDef.SLOTS order ("" or
 ## missing for none), and the matching gun carried with it as a pair.
 var mods := PackedStringArray()
@@ -33,9 +36,15 @@ static func make(slot_uid: int, id: String, amount: int) -> PodSlot:
 func copy() -> PodSlot:
 	var same: PodSlot = make(uid, item_id, count)
 	same.buffs = buffs.duplicate()
+	same.grades = grades.duplicate()
 	same.mods = mods.duplicate()
 	same.off_hand = off_hand.copy() if off_hand != null else null
 	return same
+
+
+## The grade of line `line`; the top one if nothing says.
+func grade_of(line: int) -> int:
+	return grades[line] if line < grades.size() else GearRules.GRADES - 1
 
 
 func mod_in(slot: int) -> String:

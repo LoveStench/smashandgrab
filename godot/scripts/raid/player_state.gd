@@ -138,6 +138,15 @@ func try_dash(direction: Vector2) -> bool:
 	return true
 
 
+## Takes `share` of a dash's wait off the one coming back. True if that readied
+## it.
+func hasten_dash(share: float) -> bool:
+	if _dash_cooldown <= 0.0:
+		return false
+	_dash_cooldown = maxf(_dash_cooldown - _dash_wait() * share, 0.0)
+	return _dash_back()
+
+
 func tick(delta: float) -> void:
 	_dash_time = maxf(_dash_time - delta, 0.0)
 	_tick_dashes(delta)
@@ -157,10 +166,17 @@ func _tick_dashes(delta: float) -> void:
 	if _dash_cooldown <= 0.0:
 		return
 	_dash_cooldown = maxf(_dash_cooldown - delta, 0.0)
-	if _dash_cooldown <= 0.0:
-		dashes = mini(dashes + 1, max_dashes)
-		if dashes < max_dashes:
-			_dash_cooldown = _dash_wait()
+	_dash_back()
+
+
+## Hands the dash over once its wait is done, and starts on the next.
+func _dash_back() -> bool:
+	if _dash_cooldown > 0.0:
+		return false
+	dashes = mini(dashes + 1, max_dashes)
+	if dashes < max_dashes:
+		_dash_cooldown = _dash_wait()
+	return true
 
 
 func _tick_heal(delta: float) -> void:

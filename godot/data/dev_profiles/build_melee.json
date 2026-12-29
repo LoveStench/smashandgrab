@@ -1,0 +1,65 @@
+{
+	"id": "build_melee",
+	"name": "MELEE BUILD",
+	"bits": 2000,
+	"gun": "rifle",
+	"second_gun": "shotgun",
+	"all_upgrades": true,
+	"ritual_level": 0,
+	"items": {},
+	"quests": {
+		"recover_flight_recorder": "done"
+	},
+	"gear": [
+		"helmet_epic",
+		"armour_epic",
+		"gauntlets_epic",
+		"boots_epic",
+		"adrenal_epic",
+		"heart_epic",
+		"clot_epic",
+		"nerve_epic"
+	],
+	"gear_lines": [
+		[
+			"max_health",
+			"riposte",
+			"again"
+		],
+		[
+			"max_health",
+			"cut",
+			"riposte"
+		],
+		[
+			"damage",
+			"cut",
+			"riposte"
+		],
+		[
+			"oxygen",
+			"reach",
+			"again"
+		],
+		[
+			"damage",
+			"again",
+			"cut"
+		],
+		[
+			"damage",
+			"again",
+			"cut"
+		],
+		[
+			"damage",
+			"reach",
+			"riposte"
+		],
+		[
+			"max_health",
+			"reach",
+			"reach"
+		]
+	]
+}
