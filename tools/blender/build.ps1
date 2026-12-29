@@ -1,10 +1,11 @@
-# Renders the raid's Blender sprites into godot/assets/art/raid (project root):
+# Renders the raid's Blender sprites into godot/assets/art (project root):
 #   .\tools\blender\build.ps1                 everything
 #   .\tools\blender\build.ps1 swarmer player  only these
 # Needs Blender 5.3; set $env:BLENDER_BIN if it is not in Program Files.
 param([Parameter(ValueFromRemainingArguments = $true)][string[]]$Jobs)
 $ErrorActionPreference = "Stop"
-$all = "swarmer", "spitter", "drifter", "bloater", "lasso", "howler", "brute", "follower", "nest", "player", "prizes", "heart", "gore_pieces", "gore_splats"
+$all = "swarmer", "spitter", "drifter", "bloater", "lasso", "howler", "brute", "follower", "nest", "player", "prizes", "heart", "gore_pieces", "gore_splats",
+	"tiles_industrial", "tiles_science", "tiles_flesh", "props_industrial", "props_science", "props_flesh", "growth", "doors", "pods", "vending", "small"
 if (-not $Jobs) { $Jobs = $all }
 $blender = $env:BLENDER_BIN
 if (-not $blender) {

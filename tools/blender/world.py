@@ -1,5 +1,6 @@
-"""The raid's world: walls, floors, props, doors, pods, vents, held guns, the wreck and the hulk's machines.
-MOCK-UPS (docs/plans/blender-world.html): nothing here is in the game yet.
+"""The raid's world: walls, floors, props, doors, pods, vents, the wreck and small things.
+The hulk's machines (hauler, fire, coil, maw) are mock-ups for docs/plans/stage-hazards-build.html, not in the game.
+What you can walk on is flat, dull and has no outline; what stops you stands up, fills its tile and has a dark outline.
 Raid view: a point (x,y,z) lands at x across and y+z up, 32 px a unit, so a wall face one unit tall fills one tile."""
 from kit import *
 import random
@@ -127,16 +128,22 @@ def wall_top(b,n,w,e):
     if e: side(False,.40)
     return top(k,b)
 def growth(i):
-    """Flesh over the floor, bigger than a tile so it does not look stamped."""
+    """Flesh over the floor, a patch three tiles square. You walk on it: flat, dull, no outline."""
     rnd=random.Random(20+i); k=Kit(); R=[1.2,.95,1.1,.7][i]
     for q in range([16,11,14,7][i]):
-        a=rnd.uniform(0,math.tau); d=rnd.uniform(0,R*.8); r=rnd.uniform(.16,.36)*(1.15-d/R*.6); k.ball((r*1.25,r,.09),(d*math.cos(a),d*math.sin(a)*.8,0),'meat',rz=a,part=1)
+        a=rnd.uniform(0,math.tau); d=rnd.uniform(0,R*.8); r=rnd.uniform(.16,.36)*(1.15-d/R*.6); k.ball((r*1.25,r,.03),(d*math.cos(a),d*math.sin(a)*.8,0),'mould',rz=a,part=1)
     for q in range(5):
-        a=q*math.tau/5+rnd.uniform(-.4,.4); p=[(0,0,.11)]; x=y=0
-        for s in range(4): a+=rnd.uniform(-.5,.5); x+=R*.27*math.cos(a); y+=R*.22*math.sin(a); p.append((x,y,.11-.025*s))
-        k.pipe(p,.035,'vein',part=2)
-    for q in range(3): a=rnd.uniform(0,math.tau); d=rnd.uniform(.2,.6)*R; k.ball((.08,.08,.08),(d*math.cos(a),d*math.sin(a)*.8,.1),'pus')
-    return top(k,'flesh',96,96,outline='160a0e')
+        a=q*math.tau/5+rnd.uniform(-.4,.4); p=[(0,0,.04)]; x=y=0
+        for s in range(4): a+=rnd.uniform(-.5,.5); x+=R*.27*math.cos(a); y+=R*.22*math.sin(a); p.append((x,y,.04-.008*s))
+        k.pipe(p,.03,'mouldvein',part=2)
+    return top(k,'flesh',96,96)
+def growth_face(i):
+    """Flesh hanging down a wall face, over whatever biome the wall is."""
+    rnd=random.Random(40+i); k=Kit(); k.ball((.5,.08,.14),(0,-.50,.98),'meat')
+    for q in range(3+i%2):
+        x=-.36+q*.24+rnd.uniform(-.05,.05); l=rnd.uniform(.2,.62); r=rnd.uniform(.04,.07); k.pipe([(x,-.56,1.0),(x+.02,-.57,1.0-l*.5),(x-.01,-.57,1.0-l)],r,'meat'); k.ball((r*1.35,r,r*1.6),(x-.01,-.57,1.0-l),'meat')
+    return raid(k,'flesh',32,32,outline=None)
+def growth_sheet(): return grid([row([growth(i) for i in range(4)]),row([growth_face(i) for i in range(4)])])
 def tiles(b):
     F=globals()['face_'+b]; f=[floor(b,v) for v in range(6)]; w=[]
     for v in range(6): k=Kit(); F(k,v); w.append(raid(k,b,32,32,outline=None))
@@ -222,7 +229,7 @@ def prop(k,b,i,broken=0):
             k.cyl(.42,.16,(0,0,0),'metal',24); k.cyl(.36,.06,(0,0,.16),'body',24)
             if broken: k.cyl(.30,.16,(0,0,.22),'glass',24); k.pipe([(-.28,-.1,.2),(-.3,-.1,.55)],.03,'liquid'); k.pipe([(.24,-.16,.2),(.27,-.16,.42)],.03,'liquid'); k.ball((.55,.26,.015),(.08,-.36,0),'liquid'); k.ball((.16,.1,.07),(.2,-.36,.05),'thing')
             else:
-                k.cyl(.30,.80,(0,0,.22),'liquid',28); k.ball((.15,.06,.17),(0,-.29,.70),'thing'); k.ball((.12,.06,.10),(.0,-.29,.48),'thing'); k.box((.035,.03,.035),(-.05,-.36,.74),'eye'); k.box((.035,.03,.035),(.05,-.36,.74),'eye'); k.box((.035,.03,.5),(.21,-.23,.62),'glint'); k.cyl(.36,.12,(0,0,1.02),'body',24); k.cyl(.20,.06,(0,0,1.14),'metal',16); k.box((.12,.04,.06),(0,-.40,.08),'accent')
+                k.cyl(.30,.70,(0,0,.22),'liquid',28); k.ball((.15,.06,.17),(0,-.29,.70),'thing'); k.ball((.12,.06,.10),(.0,-.29,.48),'thing'); k.box((.035,.03,.035),(-.05,-.36,.74),'eye'); k.box((.035,.03,.035),(.05,-.36,.74),'eye'); k.box((.035,.03,.5),(.21,-.23,.62),'glint'); k.cyl(.36,.12,(0,0,.92),'body',24); k.cyl(.20,.06,(0,0,1.04),'metal',16); k.box((.12,.04,.06),(0,-.40,.08),'accent')
         elif i==1: # lab bench
             k.plate((1.8,.72,.50),(0,0,.27),'body',bev=.04); k.box((1.86,.78,.06),(0,0,.55),'metal')
             for x in(-.6,0,.6): k.box((.50,.03,.34),(x,-.37,.26),'body'); k.box((.16,.04,.035),(x,-.39,.36),'metal')
@@ -266,26 +273,71 @@ def prop(k,b,i,broken=0):
             if not broken: k.box((.3,.03,.05),(-.08,-.26,.74),'screen'); k.box((.2,.03,.05),(-.13,-.26,.63),'screen')
             for x,y,z,r in((.34,-.2,.2,.2),(.12,-.28,.1,.17),(.36,-.18,.5,.15),(-.34,-.22,.12,.15),(.3,.0,.96,.2),(.0,.05,.98,.14)): k.ball((r,r*.8,r),(x,y,z),'meat')
             k.pipe([(.36,-.34,.5),(.2,-.32,.78),(.22,-.2,.98)],.03,'vein')
-WIDE={'industrial':(1,1,1,1),'science':(0,1,1,0),'flesh':(1,1,0,0)}
+def small_prop(k,b,n,broken=0):
+    """Things one tile wide that several biomes share."""
+    if n=='drums':
+        if broken: barrel(k,-.24,.20,'wall'); k.cyl(.20,.62,(.02,-.18,.20),'red',20,rot=ALONG); k.cyl(.17,.03,(.35,-.18,.20),'void',20,rot=ALONG); [k.cyl(.215,.04,(q,-.18,.20),'metal',20,rot=ALONG) for q in(-.24,.02,.28)]
+        else: barrel(k,-.23,.18,'wall'); barrel(k,.23,.20,'red'); barrel(k,.02,-.20,'wall',.56); k.box((.18,.02,.11),(.23,-.02,.40),'hazA')
+    elif n=='fusebox': # an electrical cabinet
+        k.box((.90,.62,.08),(0,.02,.04),'metal'); k.plate((.88,.60,.98),(0,.02,.55),'wall',bev=.03); k.box((.74,.42,.03),(0,.04,1.05),'metal')
+        if broken: k.box((.62,.05,.66),(.04,-.29,.56),'void'); [k.pipe([(x,-.33,.82),(x+.05,-.36,.6),(x-.04,-.38,.4)],.022,r) for x,r in((-.12,'red'),(.04,'hazA'),(.2,'accent'))]; k.plate((.36,.05,.7),(-.36,-.42,.42),'wall',rz=.7,bev=.02); k.ball((.1,.04,.1),(.2,-.33,.72),'char')
+        else:
+            k.plate((.72,.05,.72),(0,-.29,.56),'body',bev=.03); k.box((.24,.04,.20),(-.12,-.33,.70),'hazA'); k.box((.05,.04,.10),(-.12,-.36,.70),'hazB'); k.box((.05,.05,.18),(.26,-.33,.54),'metal')
+            for i in range(3): k.box((.40,.03,.03),(-.06,-.325,.42-i*.07),'void')
+        k.pipe([(-.30,.2,1.05),(-.30,.2,1.24),(-.30,.34,1.30)],.05,'metal')
+    elif n=='console': # a desk with a screen that leans back
+        k.box((.90,.70,.08),(0,0,.04),'metal'); k.plate((.86,.62,.44),(0,.02,.28),'body',bev=.04); k.plate((.84,.26,.52),(0,.20,.72),'body',bev=.04)
+        k.box((.68,.05,.34),(0,.05,.76),'glass'); k.box((.72,.22,.03),(0,-.14,.51),'metal')
+        if broken: k.pipe([(-.2,.0,.66),(0,.0,.80),(.05,.0,.9)],.018,'sign'); k.pipe([(0,.0,.8),(.24,.0,.7)],.018,'sign'); k.ball((.2,.08,.05),(.15,-.16,.53),'char'); k.pipe([(.2,-.28,.4),(.28,-.38,.2),(.2,-.40,.05)],.025,'red')
+        else:
+            for i,l in enumerate((.42,.24,.34)): k.box((l,.03,.035),(-.28+l/2,.01,.86-i*.09),'screen')
+            for i in range(5): k.box((.07,.06,.03),(-.26+i*.13,-.16,.54),('accent','sign','sign','lampR','sign')[i])
+    elif n=='cocoon':
+        k.ball((.46,.36,.10),(0,0,.02),'meat')
+        if broken: k.cyl(.28,.30,(0,.02,.04),'bone',18,.34); k.cyl(.27,.02,(0,.02,.34),'maw',18); [k.pipe([(x*.8,-.2,.1),(x,-.32,.34),(x*1.2,-.36,.5)],.05,'bone') for x in(-.26,.02,.28)]
+        else:
+            k.ball((.34,.30,.52),(0,.02,.56),'bone'); k.ball((.15,.10,.26),(.04,-.24,.60),'pus')
+            for z,w in((.24,.36),(.48,.38),(.76,.30)): k.pipe([(-w,.0,z+.06),(-w*.6,-.24,z),(w*.5,-.27,z+.05),(w,.0,z-.02)],.035,'meat')
+def servers(k,broken=0):
+    k.box((1.88,.70,.08),(0,0,.04),'metal')
+    for q,x in enumerate((-.62,0,.62)):
+        k.plate((.58,.62,1.02),(x,.02,.57),'body',bev=.03); k.box((.46,.05,.82),(x,-.30,.56),'glass'); gone=broken and q!=0
+        for i in range(5): k.box((.38,.03,.05),(x,-.33,.88-i*.155),'metal'); k.box((.05,.03,.05),(x-.13+(i*7+q*3)%4*.08,-.35,.88-i*.155),('char' if gone else ('accent' if i%2 else 'screen')))
+        if gone: k.ball((.2,.05,.24),(x,-.35,.6),'char'); k.pipe([(x+.1,-.36,.5),(x+.16,-.44,.3),(x+.05,-.46,.1)],.025,'red')
+def eaten(k,broken=0):
+    """A machine the flesh has grown over."""
+    prop(k,'industrial',1,broken)
+    for x,y,z,r in((-.72,-.30,.16,.24),(-.44,-.36,.10,.18),(.62,-.30,.14,.26),(.80,-.18,.44,.20),(-.76,-.1,.72,.20),(-.50,.0,.88,.18),(.30,-.34,.10,.16),(.72,.08,.74,.18)): k.ball((r,r*.8,r),(x,y,z),'meat')
+    k.pipe([(.66,-.42,.3),(.5,-.36,.6),(.3,-.2,.86),(-.1,-.1,.9),(-.5,-.16,1.0)],.035,'vein')
+    if not broken: k.ball((.12,.08,.12),(.70,-.46,.26),'pus')
+# What each kind of container (data/containers) looks like in each biome, in the sheet's order: 1 tile wide, 1, 1, then 2 wide, 2, 2.
+KINDS=('cabinet','glass_locker','terminal','chest','machine','machine_b')
+LOOKS=dict(
+  industrial=(lambda k,x:small_prop(k,'industrial','drums',x),lambda k,x:small_prop(k,'industrial','fusebox',x),lambda k,x:small_prop(k,'industrial','console',x),lambda k,x:prop(k,'industrial',2,x),lambda k,x:prop(k,'industrial',1,x),lambda k,x:prop(k,'industrial',3,x)),
+  science=(lambda k,x:prop(k,'science',0,x),lambda k,x:prop(k,'science',3,x),lambda k,x:small_prop(k,'science','console',x),lambda k,x:prop(k,'science',1,x),lambda k,x:prop(k,'science',2,x),servers),
+  flesh=(lambda k,x:prop(k,'flesh',2,x),lambda k,x:small_prop(k,'flesh','cocoon',x),lambda k,x:prop(k,'flesh',3,x),lambda k,x:prop(k,'flesh',0,x),lambda k,x:prop(k,'flesh',1,x),eaten))
+def spilt(o,role):
+    """A puddle on the floor: it would hang off the front of the tile, so the game's props go without."""
+    if role in('pus','liquid') and o.location.z<.03 and o.dimensions.z<.06: bpy.data.objects.remove(o); return True
+    return False
 def props_sheet(b):
-    """64x64 cells: each thing whole, then broken; then a row of loose pieces."""
+    """64x64 cells, whole then broken, the thing's front edge on the bottom edge of its tile (16 px up): crate, locker, then KINDS;
+    three to a row. Then the pieces a crate and a locker break into, 16x16: six and six."""
     rows=[]
-    for f in(lambda k,x:crate(k,b,x),lambda k,x:locker(k,b,x),*[(lambda k,x,i=i:prop(k,b,i,x)) for i in range(4)]):
+    for f in(lambda k,x:crate(k,b,x),lambda k,x:locker(k,b,x),*LOOKS[b]):
         c=[]
-        for x in(0,1): k=Kit(); f(k,x); c.append(raid(k,b,64,64))
+        for x in(0,1):
+            k=Kit(); f(k,x); bpy.context.view_layer.update(); k.obs=[q for q in k.obs if not spilt(*q[:2])]
+            front=min((o.matrix_world@Vector(q)).y for o,_,_ in k.obs for q in o.bound_box); c.append(raid(k,b,64,64,foot=round(-front*32)+1))
         rows.append(row(c))
     p=[]
     for kind in('crate','locker'):
-        for i in range(4): k=Kit(); bits(k,kind,b,i); p.append(top(k,b,16,16,outline='0c0c0e',light=(0,0,1)))
-    return grid([row(rows[:3]),row(rows[3:]),row(p)])
+        for i in range(6): k=Kit(); bits(k,kind,b,i%4); p.append(np.rot90(top(k,b,16,16,outline='0c0c0e',light=(0,0,1)),i//4))
+    return grid([row(rows[:3]),row(rows[3:6]),row(rows[6:]),row(p)])
 def vend_sheet():
     r=[]
-    for n in('stim','nade'):
-        for x in(0,1): k=Kit(); vending(k,n,x); r.append(raid(k,'industrial',64,80))
-    p=[]
-    for n in('vend_stim','vend_nade'):
-        for i in range(4): k=Kit(); bits(k,n,'industrial',i); p.append(top(k,'industrial',16,16,outline='0c0c0e',light=(0,0,1)))
-    return grid([row(r),row(p)])
+    for n in('stim','nade'): k=Kit(); vending(k,n); r.append(raid(k,'industrial',64,80,foot=12))
+    return row(r)
 # ---------------------------------------------------------------- 3. doors, pods, vents
 def shutter(k,o,state=''):
     """A door four tiles wide in a wall that faces us. o = how far open."""
@@ -307,14 +359,14 @@ def shutter(k,o,state=''):
     for x in(-1.5,-.5,.5,1.5): k.box((.25,.04,.05),(x,-.60,.93),'sign' if o<.9 else 'lampG')
 def blade(k,o,state=''):
     """The same door in a wall that runs away from us: it rises out of a slot, four tiles long."""
-    k.box((.44,4.0,.03),(0,0,.0),'body'); k.box((.20,3.9,.04),(0,0,.01),'void'); h=max(.0,(1-o)*.62)
+    k.box((1.0,4.0,.03),(0,0,.0),'body'); k.box((.74,3.9,.04),(0,0,.01),'void'); h=max(.0,(1-o)*.62)
     if state=='broken':
-        for y,l in((-1.7,.3),(-1.0,.12),(.1,.2),(.9,.1),(1.7,.36)): k.box((.16,.34,l),(0,y,l/2),'steel')
+        for y,l in((-1.7,.3),(-1.0,.12),(.1,.2),(.9,.1),(1.7,.36)): k.box((.34,.34,l),(.18 if y>0 else -.18,y,l/2),'steel')
     elif h>.02:
-        k.box((.18,3.86,h),(0,0,h/2),'steel')
-        for i in range(8): k.box((.19,.2,.02),(0,-1.75+i*.5,h),'hazA' if state!='hurt' or i%3 else 'char',rz=0)
-        k.box((.20,.03,h*.9),(0,-1.94,h/2),'hazard')
-    for y in(-1.9,1.9): k.box((.56,.18,.34),(0,y,.17),'metal'); k.box((.2,.12,.03),(0,y,.35),'accent')
+        k.box((.72,3.86,h),(0,0,h/2),'steel')
+        for i in range(8): k.box((.73,.2,.02),(0,-1.75+i*.5,h),'hazA' if state!='hurt' or i%3 else 'char',rz=0)
+        k.box((.74,.03,h*.9),(0,-1.94,h/2),'hazard')
+    for y in(-1.9,1.9): k.box((.98,.18,.34),(0,y,.17),'metal'); k.box((.5,.08,.03),(0,y,.35),'accent')
 def bit_door(k,o):
     k.box((4,.3,.02),(0,-.32,0),'seam'); s=o*1.62
     for d in(-1,1):
@@ -326,6 +378,13 @@ def bit_door(k,o):
         for a in range(4): a=a*math.pi/2; k.box((.10,.05,.10),(.34*math.cos(a),-.6,.48+.34*math.sin(a)),'bit')
     for x in(-1.93,1.93): k.box((.16,.38,.98),(x,-.42,.49),'body'); k.box((.06,.04,.6),(x,-.62,.48),'bit')
     k.box((4.0,.38,.18),(0,-.42,.94),'body')
+def bit_blade(k,o):
+    """The bit door in a wall that runs away from us."""
+    k.box((1.0,4.0,.03),(0,0,.0),'body'); k.box((.74,3.9,.04),(0,0,.01),'void'); h=(1-o)*.62
+    if h>.02:
+        k.box((.72,3.86,h),(0,0,h/2),'metal'); k.box((.40,3.6,.02),(0,0,h),'steel')
+        for y in(-1.2,0,1.2): k.box((.26,.26,.03),(0,y,h+.01),'bit',rz=math.pi/4)
+    for y in(-1.9,1.9): k.box((.98,.18,.34),(0,y,.17),'metal'); k.box((.3,.12,.03),(0,y,.35),'bit')
 def pod(k,s):
     """The hatch of a life pod, three tiles wide, standing out of the wall. s: 0 idle, 1 called, 2 called (lamps swapped), 3 ready"""
     k.box((3.0,.5,.10),(0,-.28,.05),'metal'); k.plate((2.9,.42,1.34),(0,-.22,.72),'body',bev=.10); k.box((2.7,.05,.12),(0,-.45,.14),'hazard')
@@ -344,6 +403,11 @@ def pod_side(k,s):
     k.cyl(.62,.14,(-.02,0,.50),'metal',32,rot=ALONG); k.cyl(.52,.18,(.0,0,.50),'steel' if s!=3 else 'lampG',32,rot=ALONG)
     for y in(-1.05,1.05): k.cyl(.16,.70,(-.02,y,.08),'sign',20); k.cyl(.18,.08,(-.02,y,.55),'red',20); k.ball((.11,.11,.11),(-.02,y,.86),'lampG' if s==3 else ('lampR' if s==1 else 'char'))
     k.box((.2,.8,.03),(-.26,0,.86),'sign')
+def pod_back(k,s):
+    """The same pod in the wall below us, seen from above: its hatch faces up the screen, into the room."""
+    k.plate((2.9,.86,.10),(0,-.04,.05),'body',bev=.08); k.box((2.7,.12,.03),(0,.36,.11),'hazard')
+    k.plate((1.5,.60,.16),(0,-.02,.16),'metal',bev=.06); k.plate((1.3,.46,.06),(0,-.02,.26),'steel' if s!=3 else 'lampG',bev=.05); k.box((.6,.10,.03),(0,-.02,.30),'yellow' if s!=3 else 'sign')
+    for d in(-1,1): k.cyl(.17,.2,(d*1.08,0,.08),'sign',20); k.cyl(.11,.05,(d*1.08,0,.29),'lampG' if s==3 else ('lampR' if s==1 else 'char'),16)
 def vent(b,f):
     """A tile of duct with its grate on. f: 1 and 2 rattle."""
     k=Kit(); k.box((1.2,1.2,.05),(0,0,-.3),'roof')
@@ -361,51 +425,28 @@ def doors_sheet():
     for o,s in S: k=Kit(); blade(k,o,s); c.append(raid(k,'industrial',32,160,foot=68,outline=None))
     d=[]
     for o in(0,.5,1): k=Kit(); bit_door(k,o); d.append(raid(k,'industrial',128,48,foot=24,outline=None))
-    return dict(doors=grid([row(a[:3]),row(a[3:]),row(d)]),doors_side=row(c))
+    e=[]
+    for o in(0,.5,1): k=Kit(); bit_blade(k,o); e.append(raid(k,'industrial',32,160,foot=68,outline=None))
+    return dict(bulkheads=grid([row([door_piece(p,0,w) for w in a]) for p in range(4)]+[row([door_piece(p,1,w) for w in c]) for p in range(4)]),bit_doors=grid(d),bit_doors_side=row(e))
+def door_piece(p,vertical,a):
+    """One tile's share of a door four tiles long, in a 32x64 cell drawn 28 px above its tile: first, middle, last, or a door one tile long."""
+    o=np.zeros((64,32,4),np.float32)
+    if vertical:
+        if p in(0,3): o[:60]=a[:60]
+        if p==1: o[28:60]=a[60:92]
+        if p==2: o[28:]=a[124:]
+        if p==3: o[46:]=a[142:]
+    else:
+        o[20:,:]=np.pad({0:a[:,:32],1:a[:,32:64],2:a[:,96:],3:np.concatenate([a[:,:16],a[:,112:]],1)}[p],((0,0),(0,0),(0,0)))[:44]
+    return o
 def pods_sheet():
     a=[]
     for s in range(4): k=Kit(); pod(k,s); a.append(raid(k,'industrial',96,64,foot=16,outline=None))
     c=[]
     for s in(0,1,3): k=Kit(); pod_side(k,s); c.append(raid(k,'industrial',32,128,foot=52,outline=None))
-    v=grid([row([vent(b,f) for f in range(3)]) for b in('industrial','science','flesh')]); return dict(pods=grid([row(a[:2]),row(a[2:])]),pods_side=row(c),vents=v)
-# ---------------------------------------------------------------- 4. the gun in the player's hands
-GUNS=('pistol','smg','rifle','shotgun','launcher','heavy','sprayer','living','twin')
-def gun(k,n,gy):
-    X=lambda x,r,h,role,y=0,z=.46,v=10: k.cyl(r,h,(x,gy+y,z),role,v,rot=ALONG)
-    if n in('pistol','twin'): k.plate((.24,.09,.10),(.50,gy,.50),'steel',bev=.02); X(.68,.035,.16,'steel',z=.5); k.cyl(.06,.10,(.46,gy,.52),'gun',10,rot=ALONG); k.plate((.08,.08,.08),(.37,gy,.48),'wood',bev=.02)
-    elif n=='smg': k.plate((.40,.14,.12),(.40,gy,.50),'gun',bev=.02); X(.67,.045,.16,'steel',z=.5); k.plate((.09,.26,.08),(.46,gy-.12,.48),'steel',bev=.02); k.plate((.10,.05,.05),(.34,gy,.545),'trim',bev=.01)
-    elif n=='rifle': k.plate((.46,.10,.12),(.40,gy,.46),'gun',bev=.02); X(.76,.032,.30,'steel'); k.plate((.16,.10,.10),(.12,gy,.46),'wood',bev=.03); X(.40,.045,.22,'steel',z=.56); k.box((.05,.05,.03),(.50,gy,.60),'visor')
-    elif n=='shotgun': k.plate((.30,.13,.12),(.30,gy,.46),'gun',bev=.02); X(.66,.045,.44,'steel',.035); X(.66,.045,.44,'steel',-.045); k.plate((.24,.17,.12),(.60,gy,.45),'wood',bev=.03)
-    elif n=='launcher': X(.22,.13,.98,'gun',-.10,.66,16); X(.26,.145,.10,'steel',-.10,.66,16); X(-.22,.145,.08,'steel',-.10,.66,16); X(.74,.15,.10,'trim',-.10,.66,16); X(.82,.09,.10,'red',-.10,.66,16); k.box((.12,.08,.10),(.38,gy+.05,.70),'gun')
-    elif n=='heavy': k.plate((.36,.30,.24),(.26,gy-.04,.44),'gun',bev=.04); k.plate((.20,.22,.20),(.16,gy-.24,.42),'yellow',bev=.03); [X(.68,.032,.54,'steel',y,.46+z) for y,z in((-.08,.02),(.0,.07),(.08,.02),(.0,-.04))]; X(.60,.13,.05,'gun',v=16); X(.88,.12,.05,'gun',v=16)
-    elif n=='sprayer': k.plate((.36,.12,.12),(.38,gy,.46),'gun',bev=.02); X(.70,.04,.30,'trim'); X(.88,.06,.06,'gun'); k.ball((.05,.04,.04),(.95,gy,.46),'flame'); X(.30,.10,.26,'red',-.15,.48,16); k.pipe([(-.18,-.22,.6),(.02,-.34,.5),(.20,gy-.15,.52)],.03,'red'); [k.cyl(.085,.28,(-.30,s*.10,.42),'red',14) for s in(-1,1)]
-    elif n=='living':
-        k.ball((.19,.15,.14),(.34,gy-.02,.48),'gut'); k.ball((.10,.08,.08),(.24,gy+.08,.54),'gut'); k.pipe([(.46,gy,.5),(.62,gy,.5),(.78,gy,.5)],.07,'gut'); k.ball((.075,.075,.05),(.36,gy-.03,.62),'bone'); k.ball((.035,.035,.03),(.38,gy-.03,.67),'eye')
-        for y in(-.06,.0,.06): k.pipe([(.76,gy+y,.52),(.88,gy+y*1.5,.52)],.02,'bone')
-        k.pipe([(.28,gy-.1,.5),(.12,gy-.2,.46),(.0,-.26,.5)],.03,'vein')
-def hero(k,n,t,run,dash=0):
-    s=math.sin(t*math.tau) if run else 0; A,B='armA','armB'
-    for sd in(-1,1):
-        f=.30*s*sd-(.24 if dash else 0); k.pipe([(-.02,sd*.12,.35),(f*.7,sd*.14,.12)],.085,'suit'); k.plate((.25,.15,.15),(f+.05,sd*.14,.12),A,bev=.05)
-    tw=.05*s; k.ball((.19,.28,.20),(-.01,0,.48),A); k.plate((.17,.34,.24),(-.21,0,.54),'gun',bev=.05); k.plate((.08,.10,.05),(-.21,0,.68),'trim',bev=.015)
-    for sd in(-1,1): k.cyl(.065,.12,(-.31,sd*.11,.52),'gun',12,rot=ALONG)
-    gy=-.07; gun(k,n,gy if n!='twin' else -.20)
-    if n=='twin': gun(k,n,.20)
-    H={'pistol':((.36,gy),(.12,.32)),'twin':((.36,-.20),(.36,.20)),'launcher':((.30,-.10),(.44,.06)),'heavy':((.12,gy-.16),(.34,gy+.18)),'smg':((.26,gy-.03),(.40,gy+.10)),'shotgun':((.24,gy-.04),(.54,gy+.08)),'rifle':((.24,gy-.04),(.50,gy+.06))}.get(n,((.28,gy-.03),(.46,gy+.05)))
-    for sd,h in zip((-1,1),H):
-        sh=(-tw*sd,sd*.27); el=(.17,sd*.33) if n not in('twin','pistol') or sd<0 else (.10,sd*.36); k.pipe([(*sh,.5),(*el,.48)],.075,'suit'); k.pipe([(*el,.49),(*h,.5)],.07,A); k.ball((.12,.095,.10),(*sh,.56),A); k.ball((.06,.06,.06),(*h,.53),B)
-    k.ball((.20,.175,.19),(.04,0,.72),B); k.ball((.10,.145,.10),(.145,0,.76),'visor'); k.plate((.20,.05,.05),(-.05,0,.90),A,bev=.015)
-def guns_sheet(part):
-    out=[]
-    for n in GUNS[part*3:part*3+3]:
-        c=[]
-        for i in range(5):
-            k=Kit(); hero(k,n,(i-1)/4,i>0)
-            for q,(o,r,p) in enumerate(k.obs):
-                if r=='gut': k.obs[q]=(o,'red',p)
-            c.append(pix(k.shoot(64,64,view='top',light=(0,0,1)),ramps()))
-        out.append(row(c))
-    return grid(out)
+    e=[]
+    for s in(0,1,3): k=Kit(); pod_back(k,s); e.append(top(k,'industrial',96,32))
+    v=grid([row([vent(b,f) for f in range(3)]) for b in('industrial','science','flesh')]); return dict(pods=grid([row(a[:2]),row(a[2:])]),pods_side=row(c),pods_back=row(e),vents=v)
 # ---------------------------------------------------------------- 5. the wreck and small things
 def ship(k):
     """The drop ship, nose first into the hull (+x), torn open."""
@@ -514,7 +555,10 @@ def maw_sheet():
         r.append(top(k,'flesh',96,96,outline='160a0e'))
     return row(r)
 JOBS={**{'tiles_'+b:(lambda b=b:tiles(b)) for b in('industrial','science','flesh')},**{'props_'+b:(lambda b=b:props_sheet(b)) for b in('industrial','science','flesh')},
-  'growth':lambda:row([growth(i) for i in range(4)]),'vending':vend_sheet,'doors':doors_sheet,'pods':pods_sheet,**{f'guns_{i}':(lambda i=i:guns_sheet(i)) for i in range(3)},'small':small_sheet,'hauler':hauler_sheet,'fire':fire_sheet,'coil':coil_sheet,'maw':maw_sheet}
+  'growth':growth_sheet,'vending':vend_sheet,'doors':doors_sheet,'pods':pods_sheet,'small':small_sheet,'hauler':hauler_sheet,'fire':fire_sheet,'coil':coil_sheet,'maw':maw_sheet}
+# Where the game keeps each sheet, from its raid folder (godot/assets/art/raid). Built into any other folder they land side by side.
+PLACES={**{f'tiles_{b}':f'../tiles/{b}/hulk' for b in('industrial','science','flesh')},**{f'props_{b}':f'../tiles/{b}/props' for b in('industrial','science','flesh')},
+  'growth':'../tiles/flesh/growth','bulkheads':'../doors/bulkheads','bit_doors':'../doors/bit_doors','bit_doors_side':'../doors/bit_doors_side','small':'gadgets','wreck':'../entry/wreck'}
 def build(job,out):
-    a=JOBS[job]()
-    for n,s in (a.items() if isinstance(a,dict) else [(job,a)]): save(s,os.path.join(os.path.abspath(out),n+'.png')); print('BUILT',n,s.shape[1],'x',s.shape[0])
+    a=JOBS[job](); out=os.path.abspath(out); game=os.path.isdir(os.path.join(out,'..','tiles'))
+    for n,s in (a.items() if isinstance(a,dict) else [(job,a)]): save(s,os.path.normpath(os.path.join(out,(PLACES.get(n,n) if game else n)+'.png'))); print('BUILT',n,s.shape[1],'x',s.shape[0])
