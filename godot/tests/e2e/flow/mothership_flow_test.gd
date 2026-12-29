@@ -813,21 +813,11 @@ func test_shop_throws_out_a_spare_story_item_after_the_quest() -> void:
 	assert_int(Session.profile.bit_pool.bits).is_equal(0)
 
 
-func test_mothership_loadout_rebuilds_the_last_kit() -> void:
-	var profile: Profile = _profile(500, false, ["rifle"])
-	profile.last_kit = LastKit.from_dict(
-		{ "guns": [{ "id": "rifle" }], "stims": 1 },
-		GameData.catalog(),
-	)
+func test_mothership_loadout_cart_starts_with_the_last_supplies() -> void:
+	var profile: Profile = _profile(500, true)
+	profile.last_kit = LastKit.from_dict({ "stims": 1 })
 	var screen: MothershipScreen = await _start_bay(profile)
-	var button: Button = screen.load_up().kit.last_kit_button()
-	assert_bool(button.visible).is_true()
-	button.pressed.emit()
-	assert_str(_disk().guns[0].item_id).is_equal("rifle")
-	assert_bool(screen.loadout.freebie).is_false()
 	assert_int(screen.loadout.cart.stims).is_equal(1)
-	assert_bool(button.visible).is_false()
-	assert_array(_cues).contains([&"equip"])
 
 # --- claims ---
 

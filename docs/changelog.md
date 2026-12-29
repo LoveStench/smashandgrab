@@ -3,7 +3,8 @@
 Milestone history. Design changes are in the DESIGN.md changelog.
 
 ## Free supplies with your own kit (2026-12-29; Draft 85)
-- `Quartermaster.issued` and `total`: one free stim and one free grenade with your own kit, apart from what is bought, so they are never sold, refunded or remembered by LAST KIT. Numbers in `data/mothership.json`. New unit and e2e tests, not run yet.
+- `Quartermaster.issued` and `total`: one free stim and one free grenade with your own kit, apart from what is bought, so they are never sold, refunded or remembered for the next cart. Numbers in `data/mothership.json`. New unit and e2e tests, not run yet.
+- The LAST KIT button is gone, and with it the rebuild code. `LastKit` now only holds the supplies bought, which still fill the cart.
 
 ## The front end from Blender (2026-12-29; Draft 84)
 - `tools/blender/frontend.py` renders the deck, shop (whole and shut), launch bay, mothership, sign and small hulks; `items.py` renders all 122 icons at four sizes, 29 guns at four sizes and the body with its gear.

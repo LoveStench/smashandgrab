@@ -122,7 +122,7 @@ func decode(data: Dictionary) -> Profile:
 	_fresh_lines(profile)
 	_read_rituals(upgraded, profile)
 	_read_shops(upgraded, profile)
-	profile.last_kit = LastKit.from_dict(upgraded.get("last_kit"), _catalog)
+	profile.last_kit = LastKit.from_dict(upgraded.get("last_kit"))
 	profile.separate_uids()
 	return profile
 

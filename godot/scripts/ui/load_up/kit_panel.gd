@@ -1,11 +1,10 @@
 class_name KitPanel
 extends Control
 ## Your kit down the left of the LAUNCH BAY (Drafts 58 and 70): your character and
-## what is worn, the switch between MY KIT and the FREEBIE, with LAST KIT beside
-## them when there is one to put back on, and two guns with their mods. Click a box
-## and what fits it opens over the stash; or drag. Changes swap with the stash and
-## autosave.
-## Rules: Loadout, LoadoutEdit, LastKit.
+## what is worn, the switch between MY KIT and the FREEBIE, and two guns with
+## their mods. Click a box and what fits it opens over the stash; or drag.
+## Changes swap with the stash and autosave.
+## Rules: Loadout, LoadoutEdit.
 
 const LOCKED := "The freebie takes nothing extra"
 const SWITCH := Rect2(16, 296, 240, 32)
@@ -26,9 +25,11 @@ func setup(owner_desk: LoadUp) -> void:
 	desk = owner_desk
 	screen = desk.screen
 	body.setup(self)
-	var does: Array[Callable] = [set_freebie.bind(false), set_freebie.bind(true), rebuild_last]
+	var does: Array[Callable] = [set_freebie.bind(false), set_freebie.bind(true)]
 	for k: int in does.size():
-		_switch.append(FaceButton.make(self, SWITCH, does[k], _draw_switch.bind(k)))
+		var at: Vector2 = SWITCH.position + Vector2(SWITCH.size.x * k / 2.0, 0.0)
+		var half := Rect2(at, SWITCH.size * Vector2(0.5, 1.0))
+		_switch.append(FaceButton.make(self, half, does[k], _draw_switch.bind(k)))
 	for k: int in guns.size():
 		guns[k].setup(self, k)
 
@@ -41,15 +42,11 @@ func freebie_button() -> Button:
 	return _switch[1]
 
 
-func last_kit_button() -> Button:
-	return _switch[2]
-
-
 func _draw_switch(it: FaceButton, k: int) -> void:
-	var on: bool = k < 2 and (k == 1) == screen.loadout.freebie
+	var on: bool = (k == 1) == screen.loadout.freebie
 	var plain: Color = UiStyle.PLATE_HOVER if it.is_hovered() else UiStyle.WELL
 	it.draw_rect(it.area(), UiStyle.PAPER if on else plain)
-	var words: String = ["MY KIT", "FREEBIE", "LAST KIT"][k]
+	var words: String = ["MY KIT", "FREEBIE"][k]
 	var ink: Color = UiStyle.INK if on else UiStyle.PAPER
 	Ink.say(it, words, it.area(), &"TitleS", ink, Ink.CENTRE, SWITCH_PX)
 
@@ -172,29 +169,6 @@ func set_freebie(on: bool) -> void:
 	clear_selection()
 
 
-## Puts on what you last launched with, from the stash, and fills the cart as it
-## was. What is not there is named and returned, and the rest still goes on.
-func rebuild_last() -> PackedStringArray:
-	var kit: LastKit = screen.profile.last_kit
-	var missing: PackedStringArray = kit.rebuild(screen.profile, screen.catalog, screen.upgrades)
-	_use_own()
-	var armed: bool = screen.profile.guns[0] != null
-	screen.play(&"equip" if armed else &"kit_deny")
-	desk.say(_rebuilt_text(missing))
-	selected = null
-	screen.changed(true)
-	return missing
-
-
-func _rebuilt_text(missing: PackedStringArray) -> String:
-	if missing.is_empty():
-		return "Your last kit is on"
-	var names := PackedStringArray()
-	for id: String in missing:
-		names.append(screen.catalog.item(id).name)
-	return "Not in the stash: %s" % ", ".join(names)
-
-
 ## What a drag from `cell` carries ({} for nothing).
 func drag_from(cell: LoadoutCell) -> Dictionary:
 	if cell.choice != null and cell.choice != LoadoutEdit.held(screen.profile, cell.place):
@@ -251,15 +225,8 @@ func cells() -> Array[LoadoutCell]:
 
 
 func refresh() -> void:
-	var freebie: bool = screen.loadout.freebie
-	var last: LastKit = screen.profile.last_kit
-	# On the freebie too: after a death that is where you are, with a kit to rebuild.
-	_switch[2].visible = last != null and last.differs(screen.profile)
-	var count: int = 3 if _switch[2].visible else 2
-	for k: int in _switch.size():
-		_switch[k].size.x = SWITCH.size.x / count
-		_switch[k].position.x = SWITCH.position.x + SWITCH.size.x / count * k
-		_switch[k].queue_redraw()
+	for face: FaceButton in _switch:
+		face.queue_redraw()
 	body.refresh()
 	for panel: GunPanel in guns:
 		panel.refresh()

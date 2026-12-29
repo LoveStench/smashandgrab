@@ -74,7 +74,7 @@ Numbers: `godot/data/melee/punch.json`, `patterns.json`, `picks.json` (F3 has th
 
 **Tests for both builds (2026-12-28):** unit (2,121), e2e (385, headless), screenshots (42, every image looked at) and perf (17) pass on the Linux build machine. It has no graphics card, so the perf probes ran at a fixed 60 fps: they prove the game's own CPU cost, not the drawing. Run them once on a real PC.
 
-The five menu fixes of Draft 64 are part of it: parts join stacks, the last kit, the remembered cart, selling from the stash, and what a part is for.
+The five menu fixes of Draft 64 are part of it: parts join stacks, the remembered cart, selling from the stash, and what a part is for.
 
 **Horde step 1, waves, is built (Draft 66, 2026-12-28), on `claude/busy-pascal-tcl8qt`, and waits for your playtest.** Rollback point: commit `17a9de4`. No new game needed.
 
