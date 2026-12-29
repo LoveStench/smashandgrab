@@ -76,6 +76,14 @@ func step(delta: float, grid: RoomGrid, player_pos: Vector2, player_radius: floa
 	return dealt
 
 
+## Ends every shot in `box` as if it had met a wall.
+func stop_in(box: Rect2) -> void:
+	for i: int in range(count - 1, -1, -1):
+		if box.has_point(positions[i]):
+			wall_hits.append(positions[i])
+			_swap_remove(i)
+
+
 ## Removes up to `most` shots that touch the arc in front of `origin` (a slash),
 ## nearest first. Returns where they were.
 func cut_arc(

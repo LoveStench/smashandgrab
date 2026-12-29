@@ -136,6 +136,25 @@ func source_of(def: WeaponDef) -> int:
 	return at
 
 
+## The number kills by something that is not a gun go down to (a machine).
+func number_for(id: String) -> int:
+	var at: int = _keys.find(id)
+	if at < 0:
+		at = _keys.size()
+		_keys.append(id)
+		guns.append(id)
+		gun_defs.append(null)
+	return at
+
+
+## Ends every shot in `box` as if it had met a wall.
+func stop_in(box: Rect2) -> void:
+	for i: int in range(count - 1, -1, -1):
+		if box.has_point(positions[i]):
+			_stop_at_wall(i, velocities[i])
+			_swap_remove(i)
+
+
 ## Shortens the range of the shot just fired (flames differ).
 func set_last_range(pixels: float) -> void:
 	if count > 0:

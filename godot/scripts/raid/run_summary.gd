@@ -13,6 +13,10 @@ const CAUSES := {
 	"bloater": "BLOWN APART BY A BLOATER",
 	"grenade": "CAUGHT IN YOUR OWN GRENADE",
 	"rocket": "CAUGHT IN YOUR OWN ROCKET",
+	"hauler": "HIT BY A TRAIN",
+	"fire_pipe": "COOKED BY A FIRE PIPE",
+	"arc_coil": "FRIED BY AN ARC COIL",
+	"maw": "CHEWED UP",
 	"abandoned": "ABANDONED",
 }
 ## Most item stacks listed in the haul, two to a line (the rest are summed up).
