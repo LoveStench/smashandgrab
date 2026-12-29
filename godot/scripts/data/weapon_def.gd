@@ -24,12 +24,24 @@ const SHOT_ARTS: Array[String] = [
 ## shots: projectiles. cone: everything in an arc. line: everything along the
 ## aim to the wall. chain: hops from body to body. tether: strings to the
 ## nearest, big ones first. lob: thrown to the cursor; `payload` lands.
+## How the player holds it: a row of the player's sheet (PlayerSprite).
+const HELD: Array[String] = [
+	"pistol",
+	"smg",
+	"rifle",
+	"shotgun",
+	"launcher",
+	"heavy",
+	"sprayer",
+	"living",
+]
 const MODES: Array[String] = ["shots", "cone", "line", "chain", "tether", "lob"]
 const PAYLOADS: Array[String] = ["blast", "puddle", "mine", "turret"]
 const FED_STAGES := 3
 const SCHEMA := {
 	"id": { "type": TYPE_STRING },
 	"display_name": { "type": TYPE_STRING },
+	"held": { "type": TYPE_STRING, "values": HELD, "optional": true },
 	"damage": { "type": TYPE_FLOAT, "min": 0.0 },
 	"fire_rate": { "type": TYPE_FLOAT, "min": 0.1, "max": 60.0 },
 	"projectile_speed": { "type": TYPE_FLOAT, "min": 1.0, "max": 1900.0 },
@@ -118,6 +130,7 @@ const SCHEMA := {
 
 var id: String = ""
 var display_name: String = ""
+var held: String = "rifle"
 var damage: float = 0.0
 var fire_rate: float = 1.0
 var projectile_speed: float = 1.0

@@ -1,35 +1,54 @@
 class_name BitDoorView
 extends Node2D
-## Code-drawn bit door markers (in-house, see art bible fx_bit_door): shut =
-## a dark violet slab with a lit diamond per tile and the price above it;
-## open = violet posts at the ends of the doorway. The door in the player's
-## reach shows an F prompt with the price.
+## Bit doors (art bible fx_bit_door): shut, a heavy door with a violet lock
+## and the price above it; paid for, it slides open. The door in the
+## player's reach shows an F prompt with the price.
 
-const COLOR := Color("a66bff")
-const SLAB := Color("2a1f3c")
-const SLAB_EDGE := Color("4a3570")
+const ACROSS := preload("res://assets/art/doors/bit_doors.png")
+const ALONG := preload("res://assets/art/doors/bit_doors_side.png")
+## One picture of a door TILES long: in a wall that faces us (frames top to
+## bottom) and in one that runs away from us (left to right). Shut, half, open.
+const TILES := 4
+const ACROSS_SIZE := Vector2(128, 48)
+const ALONG_SIZE := Vector2(32, 160)
+## How far above its first tile each is drawn.
+const ACROSS_ABOVE := 8.0
+const ALONG_ABOVE := 28.0
+const HALF_OPEN_SECONDS := 0.15
+const TILE := RoomGrid.TILE
 
 var doors: BitDoors
 ## Door in the player's reach (shows the prompt), or -1.
 var highlight: int = -1
+## Seconds each door has been open.
+var _since := PackedFloat32Array()
 
 
-func sync(bit_doors: BitDoors, reachable: int) -> void:
+func sync(bit_doors: BitDoors, reachable: int, delta: float = 0.0) -> void:
 	doors = bit_doors
 	highlight = reachable
+	_since.resize(doors.count())
+	for i: int in doors.count():
+		if doors.is_open(i):
+			_since[i] += delta
 	queue_redraw()
+
+
+## Which picture door `i` shows: 0 shut, 1 half, 2 open.
+func frame_of(i: int) -> int:
+	if not doors.is_open(i):
+		return 0
+	return 1 if _since[i] < HALF_OPEN_SECONDS else 2
 
 
 func _draw() -> void:
 	if doors == null:
 		return
 	for i: int in doors.count():
-		for cell: Vector2i in doors.cells(i):
-			var rect := Rect2(Vector2(cell) * RoomGrid.TILE, Vector2.ONE * RoomGrid.TILE)
-			if doors.is_open(i):
-				_draw_open(rect)
-			else:
-				_draw_shut(rect)
+		var cells: Array[Vector2i] = BulkheadFrames.sorted(doors.cells(i))
+		var across: bool = BulkheadFrames.is_horizontal(cells)
+		for k: int in cells.size():
+			_draw_piece(cells[k], piece_of(k, cells.size()), across, frame_of(i))
 		if not doors.is_open(i) and i != highlight:
 			_label(doors.bounds(i), "%d BITS" % doors.price, UiStyle.BITS)
 	if highlight >= 0:
@@ -41,20 +60,33 @@ func _draw() -> void:
 		)
 
 
-func _draw_shut(rect: Rect2) -> void:
-	draw_rect(rect, SLAB_EDGE)
-	draw_rect(rect.grow(-2), SLAB)
-	var c: Vector2 = rect.get_center()
-	var points := PackedVector2Array(
-		[c + Vector2(0, -6), c + Vector2(6, 0), c + Vector2(0, 6), c + Vector2(-6, 0)]
+## The tile of the picture that tile `k` of a door `count` long shows: its
+## first half from the start, the rest from the end.
+static func piece_of(k: int, count: int) -> int:
+	return clampi(k if k < ceili(count / 2.0) else TILES - count + k, 0, TILES - 1)
+
+
+func _draw_piece(cell: Vector2i, piece: int, across: bool, frame: int) -> void:
+	var at: Vector2 = Vector2(cell) * TILE
+	if across:
+		var size := Vector2(TILE, ACROSS_SIZE.y)
+		var from := Vector2(piece * TILE, frame * ACROSS_SIZE.y)
+		draw_texture_rect_region(
+			ACROSS,
+			Rect2(at - Vector2(0, ACROSS_ABOVE), size),
+			Rect2(from, size),
+		)
+		return
+	# The first piece carries what stands above the door, the last what is below.
+	var top: float = 0.0 if piece == 0 else ALONG_ABOVE + piece * TILE
+	var end: float = ALONG_SIZE.y if piece == TILES - 1 else ALONG_ABOVE + (piece + 1) * TILE
+	var box := Vector2(TILE, end - top)
+	var above := Vector2(0, ALONG_ABOVE if piece == 0 else 0.0)
+	draw_texture_rect_region(
+		ALONG,
+		Rect2(at - above, box),
+		Rect2(Vector2(frame * ALONG_SIZE.x, top), box),
 	)
-	draw_colored_polygon(points, COLOR)
-
-
-func _draw_open(rect: Rect2) -> void:
-	var c := COLOR * Color(1, 1, 1, 0.55)
-	draw_rect(Rect2(rect.position, Vector2(4, 4)), c)
-	draw_rect(Rect2(rect.end - Vector2(4, 4), Vector2(4, 4)), c)
 
 
 func _label(box: Rect2, text: String, color: Color, key: String = "") -> void:

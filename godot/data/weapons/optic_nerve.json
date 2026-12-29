@@ -1,6 +1,7 @@
 {
 	"id": "optic_nerve",
 	"display_name": "Optic nerve",
+	"held": "living",
 	"damage": 4.6,
 	"fire_rate": 10,
 	"projectile_speed": 600,

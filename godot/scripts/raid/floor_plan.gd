@@ -67,7 +67,7 @@ static func _biomes_with_tiles(level: GeneratedLevel) -> PackedStringArray:
 	var found := PackedStringArray()
 	if level != null:
 		for id: String in level.hulk.biomes:
-			if ResourceLoader.exists(TileRecolour.output_path(id, "tech_lab_1")):
+			if ResourceLoader.exists(HulkTiles.atlas_path(id)):
 				found.append(id)
 	if found.is_empty():
 		found.append(DEFAULT_BIOME)

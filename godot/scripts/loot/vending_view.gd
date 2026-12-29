@@ -6,13 +6,19 @@ extends Node2D
 ## turns pale red. The machine in reach shows
 ## an F prompt beside the price.
 
-const BODY := "res://assets/art/loot/vending_machine.png"
-## Top-left of the 16px icon on the machine's screen (the screen is 22x30 at 5,7).
-const ICON_AT := Vector2(8, 5)
-const DIM := Color(0.45, 0.45, 0.5)
+const BODY := "res://assets/art/raid/vending.png"
+const SIZE := Vector2(64, 80)
+## The machine's frame on the sheet.
+const KINDS: Array[String] = ["stim", "grenade"]
+## Top-left of the 16px icon in the machine's window, from its tile.
+const ICON_AT := Vector2(8, 0)
+## Top of the machine, above its tile.
+const HEIGHT := 36.0
+const DIM := Color(0.65, 0.65, 0.7)
 ## Price you can pay: the bits ivory, as on the HUD.
 const PRICE := UiStyle.PAPER
 
+var tops: PropTops
 var _vending: Vending
 var _body: Texture2D
 var _icons: Texture2D
@@ -58,9 +64,15 @@ func prompt_shown() -> int:
 
 func _draw() -> void:
 	for i: int in _vending.count():
-		var top: Vector2 = _vending.bounds(i).position
+		var bounds: Rect2 = _vending.bounds(i)
+		var top: Vector2 = bounds.position
 		var tint: Color = Color.WHITE if is_affordable(i) else DIM
-		draw_texture(_body, top, tint)
+		var rect: Rect2 = ContainerDef.draw_rect(bounds, SIZE)
+		var region := Rect2(Vector2(frame_of(_vending.def_of(i).id) * SIZE.x, 0), SIZE)
+		PropTops.draw_shadow(self, bounds)
+		draw_texture_rect_region(_body, rect, region, tint)
+		if tops != null:
+			tops.put(StringName("vending_%d" % i), _body, rect, region, top.y, tint)
 		var src := Rect2(_frames[i] * LootIcons.FRAME, 0, LootIcons.FRAME, LootIcons.FRAME)
 		draw_texture_rect_region(
 			_icons,
@@ -71,8 +83,12 @@ func _draw() -> void:
 		_draw_tag(i, top)
 
 
+static func frame_of(id: String) -> int:
+	return maxi(KINDS.find(id), 0)
+
+
 ## Price tag centred above the machine, with the F key in front in reach.
 func _draw_tag(i: int, top: Vector2) -> void:
 	var colour: Color = PRICE if is_affordable(i) else UiStyle.WARN_TEXT
 	var key: String = Settings.key("interact") if i == _reach else ""
-	WorldTag.draw(self, top + Vector2(16, -1), str(_vending.def_of(i).price), colour, key)
+	WorldTag.draw(self, top + Vector2(16, -HEIGHT), str(_vending.def_of(i).price), colour, key)

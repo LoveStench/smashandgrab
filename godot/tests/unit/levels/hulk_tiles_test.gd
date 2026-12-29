@@ -107,15 +107,16 @@ func test_hulk_atlas_plate_is_mirrored() -> void:
 
 
 func test_hulk_atlas_every_tile_is_filled() -> void:
-	var atlas: Image = HulkTiles.build_atlas(
-		Image.load_from_file(ProjectSettings.globalize_path(SOURCE))
-	)
-	for y: int in HulkTiles.ATLAS_SIZE.y:
-		for x: int in HulkTiles.ATLAS_SIZE.x:
-			if HulkTilePainter.is_tile(Vector2i(x, y)):
-				assert_bool(atlas.get_region(Rect2i(x * 32, y * 32, 32, 32)).is_invisible()) \
-						.override_failure_message("tile %s is empty" % Vector2i(x, y)) \
-						.is_false()
+	for biome: String in ["industrial", "science", "flesh"]:
+		var atlas: Image = (load(HulkTiles.atlas_path(biome)) as Texture2D).get_image()
+		assert_vector(atlas.get_size()).is_equal(HulkTiles.ATLAS_SIZE * HulkTiles.TILE)
+		for y: int in HulkTiles.ATLAS_SIZE.y:
+			for x: int in HulkTiles.ATLAS_SIZE.x:
+				if HulkTilePainter.is_tile(Vector2i(x, y)):
+					assert_bool(atlas.get_region(Rect2i(x * 32, y * 32, 32, 32)).is_invisible()) \
+							.override_failure_message("%s tile %s is empty"
+					% [biome, Vector2i(x, y)]) \
+							.is_false()
 
 
 func test_hulk_tiles_def_reads_the_data() -> void:
@@ -132,7 +133,7 @@ func test_hulk_tiles_def_lint_flags_wrong_counts_negatives_and_biome() -> void:
 			PackedStringArray(["flesh"]),
 		),
 	)
-	assert_str(errors).contains("floor_weights needs exactly 3")
+	assert_str(errors).contains("floor_weights needs exactly %d" % HulkTiles.FLOOR_VARIANTS)
 	assert_str(errors).contains("'-1' is not a weight")
 	assert_str(errors).contains("growth_biome 'moon'")
 

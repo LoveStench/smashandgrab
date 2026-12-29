@@ -247,6 +247,8 @@ var _finished_sent: bool = false
 var _pause_menu: PauseMenu
 var _vent_view: VentView
 var _bit_door_view: BitDoorView
+var _prop_tops: PropTops
+var _block_hint: BlockHint
 var _gloom: PrizeGloom
 
 ## The front-facing tiles and the Flesh growth over them (_paint_floor).
@@ -284,6 +286,7 @@ func _ready() -> void:
 	_paint_floor()
 	_build_sims()
 	_wire_swarm()
+	_add_over_views()
 	_container_view.setup(containers, _biome_of_cell)
 	_connect_player()
 	player.setup(GameData.player(), layout.player_start, rng_seed)
@@ -340,6 +343,38 @@ func _load_level() -> void:
 	_floor_plan = FloorPlan.build(layout.grid, null, GameData.hulk_tiles(), rng_seed)
 
 
+## Over the player: the tops of tall things, and what is stopping you.
+func _add_over_views() -> void:
+	_prop_tops = PropTops.new()
+	_prop_tops.name = "PropTops"
+	add_child(_prop_tops)
+	move_child(_prop_tops, player.get_index() + 1)
+	_container_view.tops = _prop_tops
+	_block_hint = BlockHint.new()
+	_block_hint.name = "BlockHint"
+	_block_hint.box_at = _thing_blocking
+	add_child(_block_hint)
+	move_child(_block_hint, _prop_tops.get_index() + 1)
+
+
+## The box of the thing that stops the player at `cell`; empty for a plain
+## wall and for open floor.
+func _thing_blocking(cell: Vector2i) -> Rect2:
+	if not grid.stops_player(cell):
+		return Rect2()
+	if containers.index_at(cell) >= 0:
+		return containers.bounds(containers.index_at(cell))
+	if bulkheads.index_at(cell) >= 0:
+		return bulkheads.bounds(bulkheads.index_at(cell))
+	var own: bool = layout.vending_cells.has(cell) or grid.is_vent(cell) or grid.is_gap(cell)
+	for i: int in bit_doors.count():
+		if bit_doors.cells(i).has(cell):
+			return bit_doors.bounds(i)
+	if prize != null and RoomGrid.world_to_cell(prize.at) == cell:
+		own = true
+	return Rect2(Vector2(cell) * RoomGrid.TILE, Vector2.ONE * RoomGrid.TILE) if own else Rect2()
+
+
 ## Vent grates (over the swarm) and bit doors (over the bulkheads).
 func _setup_level_views() -> void:
 	_vent_view = VentView.new()
@@ -347,7 +382,7 @@ func _setup_level_views() -> void:
 	add_child(_vent_view)
 	# Over the swarm and howlers: enemies in a vent pass under its grate.
 	move_child(_vent_view, _howler_view.get_index() + 1)
-	_vent_view.setup(grid, layout.vent_cells)
+	_vent_view.setup(grid, layout.vent_cells, _biome_of_cell)
 	_add_gun_view("GunFloor", _swarm_view.get_index(), true)
 	_add_gun_view("GunAir", _projectile_view.get_index() + 1, false)
 	var pattern_view := PatternView.new()
@@ -368,6 +403,7 @@ func _add_prize_views() -> void:
 	var view := PrizeView.new()
 	view.name = "Prize"
 	view.prize = prize
+	view.tops = _prop_tops
 	view.player = player
 	add_child(view)
 	move_child(view, _container_view.get_index() + 1)
@@ -509,10 +545,12 @@ func _process(delta: float) -> void:
 	_howler_view.sync(swarm, delta)
 	profiler.lap("view_howler")
 	_bulkhead_view.sync(bulkheads, _bulkhead_in_reach(), delta)
-	_bit_door_view.sync(bit_doors, _bit_door_in_reach())
+	_bit_door_view.sync(bit_doors, _bit_door_in_reach(), delta)
 	_vending_view.sync(loot.haul.bits, _vending_in_reach())
 	_pod_view.sync(run.pods, raid_def.pod_radius, _pod_in_reach(), delta)
 	_container_view.sync(delta)
+	_prop_tops.sync(player.position)
+	_block_hint.sync(player.position, player.pushing, player.state.def.radius, delta)
 	_step_gore(delta)
 	profiler.lap("view_gore")
 	var loot_start: int = Time.get_ticks_usec()
@@ -883,6 +921,7 @@ func _setup_loot() -> void:
 	_vending_view.name = "Vending"
 	add_child(_vending_view)
 	move_child(_vending_view, _container_view.get_index() + 1)
+	_vending_view.tops = _prop_tops
 	_vending_view.setup(vending)
 	loot.consumables = consumables
 	_loot_layer.setup(loot, _hud)
@@ -903,6 +942,11 @@ func _paint_floor() -> void:
 	hulk_growth = _tile_layer("HulkGrowth", tile_set, hulk_tiles.get_index() + 1)
 	hulk_tiles.tile_map_data = _floor_plan.tiles
 	hulk_growth.tile_map_data = _floor_plan.growth
+	var gap_view := GapView.new()
+	gap_view.name = "Gaps"
+	add_child(gap_view)
+	move_child(gap_view, _gap_cover.get_index() + 1)
+	gap_view.setup(grid)
 
 
 ## The biome id a cell's tiles come from (props take their sheet from it).
@@ -993,7 +1037,7 @@ func _stands_on_floor(cell: Vector2i) -> bool:
 	)
 
 
-## A container's debris texture: its sprite, or for a prop its intact
+## A container's debris texture: its row of pieces, its sprite, or its intact
 ## region in the hulk's first biome's colours.
 func _gib_texture(def: ContainerDef) -> Texture2D:
 	var biome: String = _floor_plan.ids[0]
@@ -1003,6 +1047,8 @@ func _gib_texture(def: ContainerDef) -> Texture2D:
 	var region := AtlasTexture.new()
 	region.atlas = texture
 	region.region = def.region(false, 0, texture.get_size())
+	if not def.pieces.is_empty():
+		region.region = Rect2(def.pieces[0], def.pieces[1], def.pieces[2], def.pieces[3])
 	return region
 
 

@@ -24,6 +24,8 @@ const BEATS_PER_SECOND := 1.4
 
 var prize: RaidPrize
 var player: RaidPlayer
+## Where the part above its tile is drawn again, over the creatures.
+var tops: PropTops
 
 var _time: float = 0.0
 
@@ -72,7 +74,13 @@ func _draw_glow() -> void:
 
 func _draw_frame(corner: Vector2, column: int) -> void:
 	var from := Rect2(Vector2(column, ROWS[prize.def.id]) * FRAME, FRAME)
-	draw_texture_rect_region(TEXTURE, Rect2(corner, FRAME), from)
+	_draw_standing(&"prize", Rect2(corner, FRAME), from)
+
+
+func _draw_standing(id: StringName, rect: Rect2, from: Rect2) -> void:
+	draw_texture_rect_region(TEXTURE, rect, from)
+	if tops != null:
+		tops.put(id, TEXTURE, rect, from, prize.at.y - TILE * 0.5)
 
 
 ## Beating, or what is left of it once it is dead.
@@ -95,11 +103,8 @@ func _draw_cells(corner: Vector2) -> void:
 	for k: int in CELLS:
 		var column: int = 2 if k < prize.used else _beat()
 		var from := Rect2(column * FRAME.x + k * wide, FRAME.y, wide, FRAME.y)
-		draw_texture_rect_region(
-			TEXTURE,
-			Rect2(corner + Vector2(k * wide, 0), Vector2(wide, FRAME.y)),
-			from,
-		)
+		var rect := Rect2(corner + Vector2(k * wide, 0), Vector2(wide, FRAME.y))
+		_draw_standing(StringName("prize_%d" % k), rect, from)
 
 
 func _draw_gate(cell: Vector2i) -> void:

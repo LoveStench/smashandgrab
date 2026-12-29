@@ -18,8 +18,8 @@ const SCHEMA := {
 
 var blend_radius: int = 16
 var blend_jitter: float = 0.12
-var floor_weights := PackedFloat32Array([82.0, 12.0, 6.0])
-var face_weights := PackedFloat32Array([78.0, 10.0, 8.0, 4.0])
+var floor_weights := PackedFloat32Array([72.0, 7.0, 5.0, 12.0, 2.0, 2.0])
+var face_weights := PackedFloat32Array([40.0, 14.0, 12.0, 11.0, 14.0, 9.0])
 var growth_biome: String = "flesh"
 var growth_floor: float = 0.4
 var growth_face: float = 0.5

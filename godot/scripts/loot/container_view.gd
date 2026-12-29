@@ -1,7 +1,8 @@
 class_name ContainerView
 extends Node2D
 ## Draws every intact container from its sprite, in one _draw pass that is
-## only redone when one changes. A hit flashes it white for FLASH_TIME (art
+## only redone when one changes. What stands taller than its tile is drawn
+## again over the creatures (PropTops). A hit flashes it white for FLASH_TIME (art
 ## bible art_crate, art_locker); broken ones vanish (their debris is gibs),
 ## except props, which show a broken region of their sheet. A prop's sheet
 ## is its biome's recolour: `biome_at` gives the biome id for a cell.
@@ -9,6 +10,8 @@ extends Node2D
 const FLASH_TIME := 0.08
 const FLASH_TINT := Color(3.0, 3.0, 3.0)
 
+## Where the tall parts go; null in scenes without creatures.
+var tops: PropTops
 var _containers: Containers
 ## Per container: its texture and broken-region pick.
 var _textures: Array[Texture2D] = []
@@ -68,10 +71,18 @@ func _draw() -> void:
 	for i: int in _containers.count():
 		var def: ContainerDef = _containers.def_of(i)
 		var broken: bool = _containers.is_broken(i)
+		var id := StringName("container_%d" % i)
 		if broken and not def.shows_broken():
+			if tops != null:
+				tops.drop(id)
 			continue
 		var tint: Color = FLASH_TINT if _flash[i] > 0.0 else Color.WHITE
 		var texture: Texture2D = _textures[i]
 		var region: Rect2 = def.region(broken, _picks[i], texture.get_size())
-		draw_texture_rect_region(texture, _containers.bounds(i), region, tint)
+		var bounds: Rect2 = _containers.bounds(i)
+		var rect: Rect2 = ContainerDef.draw_rect(bounds, region.size)
+		PropTops.draw_shadow(self, bounds)
+		draw_texture_rect_region(texture, rect, region, tint)
+		if tops != null:
+			tops.put(id, texture, rect, region, bounds.position.y, tint)
 		_drawn += 1

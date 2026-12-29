@@ -1,22 +1,28 @@
 class_name PodView
 extends Node2D
-## Code-drawn emergency life pods (placeholder; art bible fx_pod): a hatch in
-## a hazard-striped frame set into the wall, and the half-circle boarding zone
-## in front. The zone's edge fills as the pod counts down; ready, the hatch
-## glows green and the zone pulses. The beacon flashes while the alarm sounds,
+## Emergency life pods (art bible fx_pod): the hatch set into the wall, from
+## the front, the side or behind by the way its wall faces, and the code-drawn
+## half-circle boarding zone in front. The zone's edge fills as the pod counts
+## down; ready, the hatch opens on green and the zone pulses. The beacons flash while the alarm sounds,
 ## and once one pod is set off the others go dark. The pod in reach shows its
 ## F prompt.
 
-const HULL := Color("8a93a6")
-const HULL_DARK := Color("3a4050")
+const FRONT := preload("res://assets/art/raid/pods.png")
+const SIDE := preload("res://assets/art/raid/pods_side.png")
+const BACK := preload("res://assets/art/raid/pods_back.png")
+const FRONT_SIZE := Vector2(96, 64)
+const SIDE_SIZE := Vector2(32, 128)
+const BACK_SIZE := Vector2(96, 32)
+## From the bottom of the side picture up to the middle of the hatch.
+const SIDE_FOOT := 52.0
+## A pod that will not go any more.
+const DARK := Color(0.4, 0.4, 0.45)
 const HATCH := Color("c8d4e8")
 const DEAD := Color("4a505c")
-const HAZARD := Color("ffcc33")
 const READY := Color("8fe388")
 const RING := Color(1, 1, 1, 0.35)
 const PROGRESS := Color(1, 1, 1, 0.95)
-const BEACON := Color("ff5a5a")
-const FRAME := Vector2(72, 30)
+const FLASH_SECONDS := 0.5
 const ARC_POINTS := 40
 
 var pods: PodSet
@@ -45,35 +51,43 @@ func _draw() -> void:
 		_draw_label(i, is_dead)
 
 
-## The frame lies in the wall, turned to face out of it.
+## The hatch, set into its wall. A pod with no wall is seen from the front.
 func _draw_hatch(i: int, is_dead: bool) -> void:
 	var out: Vector2 = pods.facings[i]
-	var turn: float = (out.angle() - PI / 2.0) if out != Vector2.ZERO else 0.0
-	draw_set_transform(pods.zone_origin(i), turn)
-	var frame := Rect2(Vector2(-FRAME.x * 0.5, -FRAME.y), FRAME)
-	draw_rect(frame, Color.BLACK)
-	draw_rect(frame.grow(-1.0), HULL_DARK)
-	for k: int in 2:
-		_draw_stripes(frame.position.x + 2.0 + k * (FRAME.x - 14.0), is_dead)
-	var door := Rect2(-22, -FRAME.y + 3, 44, FRAME.y - 4)
-	draw_rect(door, DEAD if is_dead else HULL)
-	var lit: Color = HATCH
-	if is_dead:
-		lit = HULL_DARK
-	elif pods.ready:
-		lit = READY.lerp(Color.WHITE, 0.4 + 0.4 * sin(_time * 8.0))
-	draw_circle(door.get_center(), 9.0, HULL_DARK)
-	draw_circle(door.get_center(), 7.0, lit)
-	if pods.active == i and fmod(_time, 0.5) < 0.25:
-		for x: float in [-28.0, 28.0]:
-			draw_circle(Vector2(x, -FRAME.y - 2.0), 5.0, READY if pods.ready else BEACON)
-	draw_set_transform(Vector2.ZERO)
+	var at: Vector2 = pods.zone_origin(i)
+	var tint: Color = DARK if is_dead else Color.WHITE
+	var look: int = look_of(pods.active == i, pods.ready, _time)
+	if absf(out.x) > 0.5:
+		# The picture is of a wall to the west; one to the east is its mirror.
+		draw_set_transform(at, 0.0, Vector2(signf(out.x), 1.0))
+		var side := Rect2(Vector2(-SIDE_SIZE.x, SIDE_FOOT - SIDE_SIZE.y), SIDE_SIZE)
+		_draw_look(SIDE, side, flat_look(look), tint)
+		draw_set_transform(Vector2.ZERO)
+	elif out.y < -0.5:
+		var back := Rect2(at - Vector2(BACK_SIZE.x * 0.5, 0), BACK_SIZE)
+		_draw_look(BACK, back, flat_look(look), tint)
+	else:
+		var front := Rect2(at - Vector2(FRONT_SIZE.x * 0.5, FRONT_SIZE.y), FRONT_SIZE)
+		var from := Vector2(look % 2, look / 2) * FRONT_SIZE
+		draw_texture_rect_region(FRONT, front, Rect2(from, FRONT_SIZE), tint)
 
 
-func _draw_stripes(x: float, is_dead: bool) -> void:
-	for k: int in 3:
-		var y: float = -FRAME.y + 4.0 + k * 9.0
-		draw_rect(Rect2(x, y, 10, 4), DEAD if is_dead else HAZARD)
+func _draw_look(sheet: Texture2D, rect: Rect2, frame: int, tint: Color) -> void:
+	draw_texture_rect_region(sheet, rect, Rect2(Vector2(frame * rect.size.x, 0), rect.size), tint)
+
+
+## The side and back sheets have one called picture: waiting, called, ready.
+static func flat_look(look: int) -> int:
+	return ceili(look / 2.0)
+
+
+## What a pod shows: 0 waiting, 1 and 2 called (the beacons take turns), 3 ready.
+static func look_of(called: bool, is_ready: bool, time: float) -> int:
+	if not called:
+		return 0
+	if is_ready:
+		return 3
+	return 1 if fmod(time, FLASH_SECONDS) < FLASH_SECONDS * 0.5 else 2
 
 
 ## The boarding zone: its rim, the countdown along it, then a pulse when ready.

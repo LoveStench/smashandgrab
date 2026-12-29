@@ -1,6 +1,7 @@
 {
 	"id": "cluster_mortar",
 	"display_name": "Cluster mortar",
+	"held": "launcher",
 	"damage": 50,
 	"fire_rate": 0.8,
 	"projectile_speed": 300,

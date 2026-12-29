@@ -42,6 +42,8 @@ var _mouse_screen := Vector2.INF
 var _recoil: float = 0.0
 var _wheel := WeaponWheel.new()
 var _moving: bool = false
+## The way the player pushes and gets nowhere (ZERO when nothing stops them).
+var pushing := Vector2.ZERO
 
 @onready var _sprite: PlayerSprite = $Sprite
 @onready var camera: RaidCamera = $Camera
@@ -126,6 +128,8 @@ func _process(delta: float) -> void:
 	camera.aim = aim
 	_recoil = lerpf(_recoil, 0.0, minf(RECOIL_RETURN * delta, 1.0))
 	_sprite.position = Vector2(-roundf(_recoil), 0.0)
+	if armament != null:
+		_sprite.hold(armament.in_hands())
 	_sprite.show_motion(_moving, state != null and state.is_dashing(), delta)
 	_sprite.modulate = HURT_TINT if _hurt_flash > 0.0 else Color.WHITE
 	if state != null and state.is_guarded():
@@ -167,12 +171,20 @@ func _move(delta: float, grid: RoomGrid, swarm: SwarmSim) -> void:
 			CueBus.play(&"dash", position, state.dash_direction)
 			_kick_back(swarm)
 	_moving = input != Vector2.ZERO
-	position = GridMover.move_player(
-		grid,
-		position,
-		state.velocity(input) * delta,
-		state.def.radius,
-	)
+	_step(grid, state.velocity(input) * delta)
+
+
+## Moves by `motion`, slipping round a corner that is barely in the way.
+func _step(grid: RoomGrid, motion: Vector2) -> void:
+	var radius: float = state.def.radius
+	var to: Vector2 = GridMover.move_player(grid, position, motion, radius)
+	pushing = GridMover.stopped_way(position, to, motion)
+	if pushing != Vector2.ZERO:
+		var round: Vector2 = GridMover.round_corner(grid, to, motion, radius)
+		if round != to:
+			pushing = Vector2.ZERO
+			to = round
+	position = to
 
 
 ## The Kickback mod: a dash shoves what is near the player away.

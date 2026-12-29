@@ -1,6 +1,7 @@
 {
 	"id": "maw",
 	"display_name": "Maw",
+	"held": "living",
 	"damage": 17,
 	"fire_rate": 2.4,
 	"projectile_speed": 600,

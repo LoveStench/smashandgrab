@@ -1,7 +1,8 @@
 class_name BulkheadFrames
 extends RefCounted
 ## Which picture each bulkhead cell shows (Draft 49, in-house front-facing
-## doors, art bible art_bulkheads). The sheet (BulkheadArt) is 32 px cells:
+## doors, art bible art_bulkheads). The sheet has a CELL a tile, drawn ABOVE
+## the tile's top (the door stands up out of it):
 ##   columns: frame  0 open, 1-2 between, 3 shut, 4 shut and battered, 5 broken
 ##   rows:    piece  0-3 a door across a horizontal wall (first, middle, last,
 ##                   single cell): a shutter rolling down from its housing;
@@ -11,6 +12,9 @@ extends RefCounted
 ## itself changes at once (Bulkheads), so the picture never lies for long.
 
 const TILE := 32
+const SHEET := "res://assets/art/doors/bulkheads.png"
+const CELL := Vector2(32, 64)
+const ABOVE := 28.0
 const FRAMES := 6
 const PIECES := 8
 const OPEN := 0

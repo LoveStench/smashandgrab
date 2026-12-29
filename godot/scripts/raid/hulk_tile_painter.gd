@@ -9,7 +9,11 @@ extends RefCounted
 
 const GROWTH_SOURCE := 100
 const GROWTH_PATH := "res://assets/art/tiles/flesh/growth.png"
-const GROWTH_FLOOR_TILES := 8
+## Growth on the floor comes in patches this many tiles square, side by side
+## on the sheet; the faces are the row below them.
+const GROWTH_PATCH := 3
+const GROWTH_PATCHES := 4
+const GROWTH_FACE_ROW := GROWTH_PATCH
 const GROWTH_FACE_TILES := 4
 const BLEND_SHADER := preload("res://resources/shaders/tile_blend.gdshader")
 
@@ -54,7 +58,7 @@ func tile_set() -> TileSet:
 	tiles.tile_size = Vector2i(HulkTiles.TILE, HulkTiles.TILE)
 	var textures: Array[Texture2D] = []
 	for id: String in biomes:
-		textures.append(load(TileRecolour.output_path(id, "tech_lab_1")))
+		textures.append(load(HulkTiles.atlas_path(id)))
 	for i: int in biomes.size():
 		tiles.add_source(_atlas_source(i, textures), i)
 	tiles.add_source(_growth_source(), GROWTH_SOURCE)
@@ -74,7 +78,7 @@ func paint(layer: TileMapLayer, growth: TileMapLayer, grid: RoomGrid) -> void:
 			var alt: int = alternative(blend.other_at(cell), blend.step_at(cell))
 			layer.set_cell(cell, blend.biome_at(cell), coords, alt)
 			if growth_index >= 0:
-				_paint_growth(growth, cell, coords, blend.share_of(cell, growth_index))
+				_paint_growth(growth, cell, coords, growth_index)
 
 
 func is_wall(cell: Vector2i) -> bool:
@@ -87,15 +91,37 @@ func _coords(cell: Vector2i) -> Vector2i:
 	return HulkTiles.floor_tile(cell, level_seed, def.floor_weights)
 
 
-func _paint_growth(growth: TileMapLayer, cell: Vector2i, coords: Vector2i, share: float) -> void:
+func _paint_growth(growth: TileMapLayer, cell: Vector2i, coords: Vector2i, index: int) -> void:
+	var share: float = blend.share_of(cell, index)
 	if share <= 0.0:
 		return
 	var r: float = HulkTiles.noise(cell, level_seed, 4)
-	var pick: float = HulkTiles.noise(cell, level_seed, 5)
-	if coords.y == HulkTiles.FLOOR_ROW and r < def.growth_floor * share:
-		growth.set_cell(cell, GROWTH_SOURCE, Vector2i(int(pick * GROWTH_FLOOR_TILES), 0))
+	if coords.y == HulkTiles.FLOOR_ROW:
+		var patch: int = growth_patch(
+			cell,
+			def.growth_floor * blend.share_of(_patch_middle(cell), index),
+		)
+		if patch >= 0:
+			var part := Vector2i(cell.x % GROWTH_PATCH, cell.y % GROWTH_PATCH)
+			growth.set_cell(cell, GROWTH_SOURCE, Vector2i(patch * GROWTH_PATCH, 0) + part)
 	elif coords.y == HulkTiles.FACE_ROW and r < def.growth_face * share:
-		growth.set_cell(cell, GROWTH_SOURCE, Vector2i(int(pick * GROWTH_FACE_TILES), 1))
+		var pick: int = int(HulkTiles.noise(cell, level_seed, 5) * GROWTH_FACE_TILES)
+		growth.set_cell(cell, GROWTH_SOURCE, Vector2i(pick, GROWTH_FACE_ROW))
+
+
+## A patch is there or not as a whole, so its middle decides.
+func _patch_middle(cell: Vector2i) -> Vector2i:
+	var middle: Vector2i = cell / GROWTH_PATCH * GROWTH_PATCH + Vector2i.ONE
+	return middle if _grid.in_bounds(middle) else cell
+
+
+## The patch of growth lying over `cell`, or -1 for none: every cell of a
+## three by three block shows its own part of one patch.
+func growth_patch(cell: Vector2i, chance: float) -> int:
+	var block: Vector2i = cell / GROWTH_PATCH
+	if HulkTiles.noise(block, level_seed, 4) >= chance:
+		return -1
+	return int(HulkTiles.noise(block, level_seed, 5) * GROWTH_PATCHES)
 
 
 func _atlas_source(i: int, textures: Array[Texture2D]) -> TileSetAtlasSource:
@@ -126,8 +152,9 @@ func _growth_source() -> TileSetAtlasSource:
 	var source := TileSetAtlasSource.new()
 	source.texture = load(GROWTH_PATH)
 	source.texture_region_size = Vector2i(HulkTiles.TILE, HulkTiles.TILE)
-	for x: int in GROWTH_FLOOR_TILES:
-		source.create_tile(Vector2i(x, 0))
+	for y: int in GROWTH_PATCH:
+		for x: int in GROWTH_PATCH * GROWTH_PATCHES:
+			source.create_tile(Vector2i(x, y))
 	for x: int in GROWTH_FACE_TILES:
-		source.create_tile(Vector2i(x, 1))
+		source.create_tile(Vector2i(x, GROWTH_FACE_ROW))
 	return source

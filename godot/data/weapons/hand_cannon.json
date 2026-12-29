@@ -1,6 +1,7 @@
 {
 	"id": "hand_cannon",
 	"display_name": "Hand cannon",
+	"held": "pistol",
 	"damage": 62,
 	"fire_rate": 1.7,
 	"projectile_speed": 820,

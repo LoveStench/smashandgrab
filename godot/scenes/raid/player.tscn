@@ -16,6 +16,7 @@ script = ExtResource("4_slash")
 [node name="Sprite" type="Sprite2D" parent="."]
 texture = ExtResource("2_tex")
 hframes = 7
+vframes = 9
 script = ExtResource("5_sprite")
 
 [node name="Camera" type="Camera2D" parent="."]

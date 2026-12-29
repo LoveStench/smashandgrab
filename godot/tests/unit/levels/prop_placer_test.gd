@@ -61,3 +61,18 @@ func test_prop_place_writes_its_char_on_the_footprint() -> void:
 	for cell: Vector2i in [Vector2i(4, 3), Vector2i(5, 3), Vector2i(4, 4), Vector2i(5, 4)]:
 		assert_str(level.char_at(cell)).is_equal("M")
 	assert_str(level.char_at(Vector2i(6, 3))).is_equal(".")
+
+
+func test_spot_near_a_step_out_from_the_wall_goes_back_against_it() -> void:
+	var at: Vector2i = PropPlacer.spot_near(_level(_open()), Vector2i(4, 2), Vector2i(1, 1))
+	assert_vector(at).is_equal(Vector2i(4, 1))
+
+
+func test_spot_near_in_the_open_stays_on_the_spot() -> void:
+	var at: Vector2i = PropPlacer.spot_near(_level(_open()), Vector2i(4, 4), Vector2i(2, 1))
+	assert_vector(at).is_equal(Vector2i(4, 4))
+
+
+func test_spot_near_in_a_corner_is_nowhere() -> void:
+	var at: Vector2i = PropPlacer.spot_near(_level(_open()), Vector2i(1, 2), Vector2i(1, 1))
+	assert_vector(at).is_equal(PropPlacer.NOWHERE)

@@ -237,3 +237,33 @@ func test_container_def_check_flags_bad_regions_and_missing_token() -> void:
 
 func test_container_def_check_passes_a_good_prop() -> void:
 	assert_array(Array(_prop_def().check())).is_empty()
+
+
+func test_container_def_second_look_is_the_next_pair() -> void:
+	var def: ContainerDef = _prop_def()
+	def.looks = 2
+	assert_object(def.region(false, 1, Vector2.ZERO)).is_equal(Rect2(224, 0, 64, 32))
+	assert_object(def.region(true, 1, Vector2.ZERO)).is_equal(Rect2(288, 0, 64, 32))
+	assert_object(def.region(false, 2, Vector2.ZERO)).is_equal(Rect2(96, 0, 64, 32))
+
+
+func test_container_def_tall_picture_stands_on_its_footprint() -> void:
+	var rect: Rect2 = ContainerDef.draw_rect(Rect2(64, 96, 32, 32), Vector2(64, 64))
+	assert_object(rect).is_equal(Rect2(48, 64, 64, 64))
+
+
+## Every kind of container has a picture, whole (and broken, if it stays), in
+## every biome, and nothing of a picture hangs below its tile.
+func test_container_pictures_exist_in_every_biome() -> void:
+	for file: String in DirAccess.get_files_at("res://data/containers"):
+		var def: ContainerDef = GameData.container(file.get_basename())
+		for biome: String in ["industrial", "science", "flesh"]:
+			var sheet: Image = (load(def.sprite_for(biome)) as Texture2D).get_image()
+			for look: int in def.looks:
+				for broken: bool in [false, true]:
+					if broken and not def.shows_broken():
+						continue
+					var region := Rect2i(def.region(broken, look, sheet.get_size()))
+					assert_bool(sheet.get_region(region).is_invisible()) \
+							.override_failure_message("%s in %s is empty" % [def.id, biome]) \
+							.is_false()

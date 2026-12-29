@@ -1,11 +1,13 @@
 class_name BulkheadView
 extends Node2D
-## Draws the bulkheads from the in-house door sheet (Draft 49, art bible
+## Draws the bulkheads from the door sheet (Draft 49, art bible
 ## art_bulkheads; BulkheadFrames picks the picture): a shutter in horizontal
 ## walls, a floor blade in vertical ones, animating open and shut, battered
 ## below half HP, torn when broken. A shut door shows its HP bar; the
 ## bulkhead the player can reach shows an F prompt.
 
+const RISE_ACROSS := 14.0
+const RISE_ALONG := 34.0
 const HP_BACK := Color(0, 0, 0, 0.6)
 
 ## Seconds an open or shut animation takes (looks only; the state changes at once).
@@ -23,7 +25,7 @@ var _since := PackedFloat32Array()
 
 
 func _ready() -> void:
-	_sheet = load(BulkheadArt.PATH)
+	_sheet = load(BulkheadFrames.SHEET)
 
 
 func sync(doors: Bulkheads, reachable: int, delta: float) -> void:
@@ -74,7 +76,7 @@ func _draw() -> void:
 		if bulkheads.states[i] == Bulkheads.State.CLOSED:
 			_draw_hp(i)
 	if highlight >= 0:
-		_draw_prompt(bulkheads.bounds(highlight))
+		_draw_prompt(bulkheads.bounds(highlight), _rise(highlight))
 
 
 func _draw_door(i: int, frame: int) -> void:
@@ -82,27 +84,32 @@ func _draw_door(i: int, frame: int) -> void:
 	for k: int in cells.size():
 		var piece: int = BulkheadFrames.piece(k, cells.size())
 		var coords: Vector2i = BulkheadFrames.coords(_horizontal[i], piece, frame)
-		var tile := Vector2.ONE * BulkheadFrames.TILE
+		var at: Vector2 = Vector2(cells[k] as Vector2i) * BulkheadFrames.TILE
 		draw_texture_rect_region(
 			_sheet,
-			Rect2(Vector2(cells[k] as Vector2i) * BulkheadFrames.TILE, tile),
-			Rect2(Vector2(coords) * BulkheadFrames.TILE, tile),
+			Rect2(at - Vector2(0, BulkheadFrames.ABOVE), BulkheadFrames.CELL),
+			Rect2(Vector2(coords) * BulkheadFrames.CELL, BulkheadFrames.CELL),
 		)
+
+
+## How far above its cells the door's picture reaches, with room for a bar.
+func _rise(i: int) -> float:
+	return RISE_ACROSS if _horizontal[i] else RISE_ALONG
 
 
 func _draw_hp(i: int) -> void:
 	var fraction: float = bulkheads.hp[i] / bulkheads.max_hp()
 	var top: Rect2 = bulkheads.bounds(i)
-	var at := Vector2(top.get_center().x - 16, top.position.y - 8)
+	var at := Vector2(top.get_center().x - 16, top.position.y - _rise(i))
 	draw_rect(Rect2(at, Vector2(32, 4)), HP_BACK)
 	draw_rect(Rect2(at + Vector2(1, 1), Vector2(30 * fraction, 2)), RaidPalette.BULKHEAD)
 
 
 ## Drawn above the bulkhead (above its HP bar when closed).
-func _draw_prompt(bounds: Rect2) -> void:
+func _draw_prompt(bounds: Rect2, rise: float) -> void:
 	WorldTag.draw(
 		self,
-		Vector2(bounds.get_center().x, bounds.position.y - 10),
+		Vector2(bounds.get_center().x, bounds.position.y - rise - 2.0),
 		"",
 		UiStyle.PAPER,
 		Settings.key("interact"),

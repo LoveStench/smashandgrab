@@ -1,6 +1,7 @@
 {
 	"id": "flamethrower",
 	"display_name": "Flamethrower",
+	"held": "sprayer",
 	"damage": 1.4,
 	"fire_rate": 38,
 	"projectile_speed": 210,

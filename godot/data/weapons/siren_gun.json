@@ -1,6 +1,7 @@
 {
 	"id": "siren_gun",
 	"display_name": "Siren gun",
+	"held": "sprayer",
 	"damage": 12,
 	"fire_rate": 3.2,
 	"projectile_speed": 600,

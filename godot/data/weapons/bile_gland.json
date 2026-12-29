@@ -1,6 +1,7 @@
 {
 	"id": "bile_gland",
 	"display_name": "Bile gland",
+	"held": "living",
 	"damage": 1,
 	"fire_rate": 1.9,
 	"projectile_speed": 300,

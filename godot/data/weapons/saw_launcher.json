@@ -1,6 +1,7 @@
 {
 	"id": "saw_launcher",
 	"display_name": "Saw launcher",
+	"held": "heavy",
 	"damage": 11,
 	"fire_rate": 1.5,
 	"projectile_speed": 300,

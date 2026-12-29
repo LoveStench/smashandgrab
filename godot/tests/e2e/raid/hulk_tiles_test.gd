@@ -80,3 +80,21 @@ func test_hulk_tiles_prop_breaks_into_loot_and_stays_standing() -> void:
 	assert_bool(_level.grid.is_solid(PROP)).is_true()
 	assert_array(_cues).contains([&"container_break", &"loot_burst"])
 	assert_int(_level.container_view().drawn_count()).is_equal(1)
+
+
+func test_hulk_tiles_prop_tops_draw_over_the_creatures_and_player() -> void:
+	await _start()
+	var tops: Node = _level.get_node("PropTops")
+	assert_int(tops.get_index()).is_greater(_level.player.get_index())
+	assert_int(tops.get_index()).is_greater(_level.swarm_view().get_index())
+	assert_int((tops as PropTops).count()).is_equal(1)
+
+
+func test_hulk_tiles_pushing_a_prop_lights_its_side() -> void:
+	await _start()
+	_level.player.position = RoomGrid.cell_center(PROP + Vector2i.DOWN)
+	Input.action_press("move_up")
+	await _ticks(30)
+	var lit: bool = (_level.get_node("BlockHint") as BlockHint).is_lit()
+	Input.action_release("move_up")
+	assert_bool(lit).is_true()

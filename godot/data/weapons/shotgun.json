@@ -1,6 +1,7 @@
 {
 	"id": "shotgun",
 	"display_name": "Shotgun",
+	"held": "shotgun",
 	"damage": 12,
 	"fire_rate": 1.6,
 	"projectile_speed": 640,

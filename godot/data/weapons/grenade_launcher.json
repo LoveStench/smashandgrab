@@ -1,6 +1,7 @@
 {
 	"id": "grenade_launcher",
 	"display_name": "Bouncing grenade launcher",
+	"held": "launcher",
 	"damage": 60,
 	"fire_rate": 2.4,
 	"projectile_speed": 270,

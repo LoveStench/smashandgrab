@@ -1,6 +1,7 @@
 {
 	"id": "arc_gun",
 	"display_name": "Arc gun",
+	"held": "sprayer",
 	"damage": 9,
 	"fire_rate": 5,
 	"projectile_speed": 900,

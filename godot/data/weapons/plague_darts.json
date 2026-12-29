@@ -1,6 +1,7 @@
 {
 	"id": "plague_darts",
 	"display_name": "Plague darts",
+	"held": "smg",
 	"damage": 4,
 	"fire_rate": 2.6,
 	"projectile_speed": 480,

@@ -1,6 +1,7 @@
 {
 	"id": "nailgun",
 	"display_name": "Nailgun",
+	"held": "smg",
 	"damage": 12,
 	"fire_rate": 8,
 	"projectile_speed": 460,

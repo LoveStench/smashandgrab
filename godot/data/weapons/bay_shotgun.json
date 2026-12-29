@@ -1,6 +1,7 @@
 {
 	"id": "bay_shotgun",
 	"display_name": "Bay shotgun",
+	"held": "shotgun",
 	"damage": 10,
 	"fire_rate": 1.4,
 	"projectile_speed": 640,

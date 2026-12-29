@@ -129,9 +129,10 @@ func _try_prop(cell: Vector2i) -> bool:
 	for id: String in _prop_ids:
 		weights.append(float(_gen.prop_weights[id]))
 	var id: String = _prop_ids[HulkTiles.pick(weights, _rng.randf())]
-	if not PropPlacer.fits(_level, cell, _prop_sizes[id]):
+	var at: Vector2i = PropPlacer.spot_near(_level, cell, _prop_sizes[id])
+	if at == PropPlacer.NOWHERE:
 		return false
-	PropPlacer.place(_level, cell, _prop_sizes[id], LevelLayout.PROP_CHARS.find_key(id))
+	PropPlacer.place(_level, at, _prop_sizes[id], LevelLayout.PROP_CHARS.find_key(id))
 	return true
 
 

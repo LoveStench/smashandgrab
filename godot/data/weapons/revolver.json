@@ -1,6 +1,7 @@
 {
 	"id": "revolver",
 	"display_name": "Last Resort",
+	"held": "pistol",
 	"damage": 40,
 	"fire_rate": 1.4,
 	"projectile_speed": 900,
