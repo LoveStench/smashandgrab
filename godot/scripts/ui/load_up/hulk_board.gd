@@ -115,6 +115,12 @@ func _draw_hulk(hulk: HulkDef, box: Rect2) -> void:
 	for mark: Color in _marks(hulk):
 		draw_rect(Rect2(x, box.position.y + PAD, MARK, MARK), mark)
 		x += MARK + 4.0
+	if box.size.y < TILES[0].size.y:
+		var strip := Rect2(
+			box.position + Vector2(0, box.size.y - LINE - 1.0),
+			Vector2(box.size.x, LINE + 1.0),
+		)
+		draw_rect(strip, Color(UiStyle.WELL, 0.85))
 	var lines: PackedStringArray = name_lines(hulk.name, box.size.x - 5.0)
 	for k: int in lines.size():
 		var y: float = box.size.y - 2.0 - LINE * (lines.size() - k)
@@ -133,7 +139,7 @@ func _draw_hulk(hulk: HulkDef, box: Rect2) -> void:
 func _draw_picture(hulk: HulkDef, box: Rect2) -> void:
 	var from: Rect2 = TitleBackdrop.hulk_region(frame_of(hulk))
 	var wide: float = minf(box.size.x, from.size.x)
-	var skip: float = 4.0 if box.size.y >= 70.0 else floorf((from.size.y - box.size.y) * 0.5) - 4.0
+	var skip: float = 4.0 if box.size.y >= 70.0 else floorf((from.size.y - box.size.y) * 0.5) + 4.0
 	from.position += Vector2(floorf((from.size.x - wide) * 0.5), skip)
 	from.size = Vector2(wide, minf(from.size.y - skip, box.size.y))
 	var at: Vector2 = box.position + Vector2(floorf((box.size.x - wide) * 0.5), 0)
