@@ -2,7 +2,7 @@ class_name RoomHeader
 extends Control
 ## The strip along the top of every room (Draft 70): back, the room's name on the
 ## company's yellow, "i", an icon for each other room with a teal dot when
-## something can be finished there, and your bits. A short reason or result shows
+## something can be finished there and a yellow one when a quest waits to be taken, and your bits. A short reason or result shows
 ## between them for a moment.
 
 signal went(room: String)
@@ -20,6 +20,7 @@ const NEWS_SECONDS := 3.0
 var room: String = ""
 var _bits: String = ""
 var _dots: Dictionary[String, bool] = { }
+var _offers: Dictionary[String, bool] = { }
 var _shut: Dictionary[String, bool] = { }
 var _news: String = ""
 var _left: float = 0.0
@@ -45,6 +46,7 @@ func show_room(id: String, bits: int, news: DeckNews, altar_open: bool) -> void:
 	_bits = MothershipScreen.group(bits)
 	for each: String in RoomList.IDS:
 		_dots[each] = news.count(each) > 0
+		_offers[each] = news.has_offer(each)
 	_shut = { "altar": not altar_open }
 	_info.position.x = _title_end() + 12.0
 	queue_redraw()
@@ -66,6 +68,10 @@ func room_button(id: String) -> Button:
 
 func has_dot(id: String) -> bool:
 	return _dots.get(id, false)
+
+
+func has_offer(id: String) -> bool:
+	return _offers.get(id, false)
 
 
 func bits_text() -> String:
@@ -149,3 +155,5 @@ func _draw_room(it: FaceButton, id: String) -> void:
 	Ink.icon(it, RoomList.ICONS[id], Vector2(22, 23), 2.0, tint)
 	if has_dot(id):
 		it.draw_rect(Rect2(31, 5, 8, 8), UiStyle.QUEST)
+	if has_offer(id):
+		it.draw_rect(Rect2(5, 5, 8, 8), UiStyle.BRAND)

@@ -57,24 +57,6 @@ func test_track_list_pickup_names_the_one_thing_or_just_tracked() -> void:
 	assert_str(_pair().pickup_words("smg", 1)).is_empty()
 
 
-func test_track_list_closest_puts_the_nearest_done_first() -> void:
-	var node: UpgradeNode = _content.trees[0].nodes[0]
-	var profile: Profile = _knowing(_catalog.item("shotgun").recipe)
-	profile.tracked = [node.id, "shotgun"]
-	assert_str(_list(profile).closest(profile)[0].id).is_equal("shotgun")
-
-
-## Owner, 2026-12-28: quests are followed by themselves and are not picked.
-func test_track_list_followed_adds_every_quest_taken() -> void:
-	var profile: Profile = _knowing()
-	profile.tracked = ["shotgun"]
-	var side: SideQuestDef = SideQuestRules.current(profile, _content, _content.trees[0].npc)
-	SideQuestRules.accept(profile, side)
-	var none: Dictionary[String, QuestDef] = { }
-	assert_int(_list(profile).things.size()).is_equal(1)
-	assert_int(TrackList.followed(profile, _catalog, _content, none).things.size()).is_equal(2)
-
-
 func test_track_list_leaves_out_a_quest_tracked_in_an_old_save() -> void:
 	var profile: Profile = _knowing()
 	var side: SideQuestDef = SideQuestRules.current(profile, _content, _content.trees[0].npc)

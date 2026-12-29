@@ -28,16 +28,6 @@ func tracked() -> TrackList:
 	return TrackList.of(screen.profile, screen.catalog, screen.progression)
 
 
-## What is tracked, and the quests you took.
-func followed() -> TrackList:
-	return TrackList.followed(
-		screen.profile,
-		screen.catalog,
-		screen.progression,
-		screen.content.quests,
-	)
-
-
 func needs() -> PartNeeds:
 	return PartNeeds.of(screen.profile, screen.catalog, screen.progression)
 

@@ -2,6 +2,12 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
+## Playtest fixes (2026-12-29; Draft 82; on `fix/playtest-deck-and-crash`)
+- The deck has no bars under the ship. `RunReport`, `QuestTracker.moved`, `TrackList.followed` and `closest` were only for them and are gone, with their tests.
+- `DeckNews.has_offer`: a yellow "!" on QUESTS (deck) and a yellow dot (room header) while a quest waits to be taken.
+- `InsertionIntro.nose`: the wreck points the way it flew, into the room.
+- Tests added, not run yet.
+
 ## The raid's world from Blender (2026-12-29; Draft 81; merged to `main` 2026-12-29)
 - Walls, floors, growth, props, doors, bit doors, pods, vents, vending machines, the wreck, turret, mine and grenade are rendered by `tools/blender/world.py`; the player has a row per kind of gun (`held` in `data/weapons/`).
 - `PropTops` draws the part of a thing above its tile over the swarm and the player; `BlockHint` lights what you push against; `GapView` draws gaps as holes; `GridMover.round_corner` slips the player past a corner.

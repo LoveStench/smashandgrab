@@ -4,7 +4,7 @@ extends Node2D
 ## Draft 35: show the ship crash in and the character jump out). The screen
 ## fades in from white at the dock; your ship streaks in from beyond the
 ## nearest hull wall and crashes into it (cue `insertion_crash`, a big
-## shake, debris flying out); it lies there as the wreck; then your
+## shake, debris flying out); it lies there as the wreck, nose first into the room; then your
 ## character jumps out of it to the start (cue `insertion_land` on landing).
 ## The raid (clock, swarm, input) waits until the landing. Placeholder art:
 ## art_entry_ship (flying in), art_entry_wreck; trail and debris in code.
@@ -14,8 +14,10 @@ const WRECK := preload("res://assets/art/entry/wreck.png")
 ## The sheet: the ship, nose to the right, then the hole it made.
 const SHIP_WRECK := Rect2(0, 0, 96, 96)
 const BREACH := Rect2(96, 0, 32, 96)
-## How far past the wall tile's middle the ship lies, and the hole behind it.
-const WRECK_IN := 18.0
+## How far outside the wall tile's middle the ship's own middle lies, and the
+## hole's.
+const SHIP_OUT := 10.0
+const BREACH_OUT := 18.0
 const BREACH_AT := Vector2(-34, -48)
 const FADE_SECONDS := 0.08
 const FLY_START := 0.0
@@ -93,6 +95,11 @@ func ship_position() -> Vector2:
 	return fly_from.lerp(wreck_at, t * t)
 
 
+## The way the wreck's nose points: into the room, the way it flew.
+func nose() -> Vector2:
+	return (start - wreck_at).normalized()
+
+
 ## The fade's alpha now (tests).
 func fade_alpha() -> float:
 	return _fade.color.a if _fade.visible else 0.0
@@ -146,12 +153,13 @@ func _draw() -> void:
 		draw_circle(wreck_at, 20.0 + 50.0 * t, Color(1, 1, 1, 0.6 * (1.0 - t)))
 
 
-## The wreck, nose into the wall. It does not block, so only its tail reaches
-## out over the floor.
+## The wreck, burst through the wall from outside. It does not block, so only its
+## nose reaches out over the floor.
 func _draw_wreck() -> void:
-	var inward: Vector2 = (wreck_at - start).normalized()
-	draw_set_transform(wreck_at + inward * WRECK_IN, inward.angle())
+	var out: Vector2 = -nose()
+	draw_set_transform(wreck_at + out * BREACH_OUT, out.angle())
 	draw_texture_rect_region(WRECK, Rect2(BREACH_AT, BREACH.size), BREACH)
+	draw_set_transform(wreck_at + out * SHIP_OUT, nose().angle())
 	draw_texture_rect_region(WRECK, Rect2(-SHIP_WRECK.size * 0.5, SHIP_WRECK.size), SHIP_WRECK)
 	draw_set_transform(Vector2.ZERO)
 

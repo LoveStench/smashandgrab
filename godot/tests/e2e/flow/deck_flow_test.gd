@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
-## The deck through Main (Draft 70): after a run it has the receipt and what you
-## track, and a click never does two things.
+## The deck through Main (Draft 70): it leads you to quests nobody has
+## taken, and a click never does two things.
 
 const MAIN := preload("res://scenes/main/main.tscn")
 const LEVEL := preload("res://scenes/raid/raid_level.tscn")
@@ -90,30 +90,12 @@ func _die() -> Deck:
 	return _main.mothership_screen().deck()
 
 
-func test_deck_has_the_receipt_after_an_extraction() -> void:
-	await _launch(true, true)
-	_main.raid().loot.haul.add_bits(300)
-	_main.raid().loot.haul.add_item("servo_motor", 2)
-	var deck: Deck = await _extract()
-	assert_str(_main.mothership_screen().room).is_equal(MothershipScreen.DECK)
-	assert_bool(deck.report.extracted).is_true()
-	assert_int(deck.report.bits).is_equal(300)
-	assert_str(deck.report.best_items(GameData.catalog())[0].id).is_equal("servo_motor")
-
-
 ## The cannon opens facing the hulk you just flew to.
 func test_deck_cannon_faces_the_hulk_flown_to_last() -> void:
 	await _launch(true, true)
 	var flown: String = Session.hulk.name
 	await _extract()
 	assert_str(_main.mothership_screen().hulk().name).is_equal(flown)
-
-
-func test_deck_after_a_death_shows_what_was_lost() -> void:
-	await _launch(true, false)
-	var deck: Deck = await _die()
-	assert_bool(deck.report.extracted).is_false()
-	assert_array(Array(deck.report.item_ids)).contains(["rifle"])
 
 
 ## Draft 69: Enter never launches from the deck, not even after a death.
@@ -126,44 +108,29 @@ func test_deck_after_a_death_enter_opens_the_launch_bay() -> void:
 	assert_object(screen.cannon()).is_null()
 
 
-## The receipt stays while you go round the ship, and goes at the next launch.
-func test_deck_receipt_stays_until_the_next_launch() -> void:
-	await _launch(false, true)
-	var deck: Deck = await _extract()
-	var screen: MothershipScreen = _main.mothership_screen()
-	screen.go("quests")
-	await _press("ui_cancel")
-	assert_object(deck.report).is_not_null()
-	assert_object(_main.report).is_not_null()
-	await TestCannon.fire(_runner, screen)
-	assert_int(_main.flow.state).is_equal(GameFlow.State.RAID)
-	assert_object(_main.report).is_null()
-
-
-## A new game: no receipt, no numbers.
+## A new game: no numbers, only the quest to take.
 func test_deck_new_game_is_bare() -> void:
 	var profile: Profile = Profile.new_game(1, PackedStringArray([QUEST_ID]), 4242)
 	var deck: Deck = (await _open(profile)).deck()
-	assert_object(deck.report).is_null()
-	assert_array(deck.shown()).is_empty()
 	for id: String in RoomList.IDS:
 		assert_int(deck.count(id)).is_equal(0)
 
 
-## Owner, 2026-12-28: a quest you took is always followed, next to what you track.
-func test_deck_always_shows_taken_quests() -> void:
+## Owner, 2026-12-29: a quest you have not taken leads you to it, on the deck and
+## in every room, until you take it.
+func test_deck_leads_to_a_quest_until_it_is_taken() -> void:
 	var profile: Profile = Profile.new_game(1, PackedStringArray([QUEST_ID]), 4242)
-	profile.unlocks["learned:shotgun_blueprint"] = 1
 	var screen: MothershipScreen = await _open(profile)
-	assert_array(screen.deck().shown()).is_empty()
-	screen.deeds.take_work(DeckNews.STORY_GIVER)
-	screen.deeds.track("shotgun")
-	var ids: Array[String] = []
-	for thing: Tracking in screen.deck().shown():
-		ids.append(thing.id)
-	assert_array(ids).contains_exactly_in_any_order([QUEST_ID, "shotgun"])
+	assert_bool(screen.deck().has_offer("quests")).is_true()
+	screen.go("shop")
+	assert_bool(screen.header().has_offer("quests")).is_true()
 	screen.go("quests")
-	assert_bool(screen.quests().button_of(DeckNews.STORY_GIVER).visible).is_false()
+	for npc: String in screen.deeds.news_of_deck().givers():
+		if screen.deeds.news_of_deck().can_take(npc):
+			screen.deeds.take_work(npc)
+	assert_bool(screen.header().has_offer("quests")).is_false()
+	await _press("ui_cancel")
+	assert_bool(screen.deck().has_offer("quests")).is_false()
 
 
 ## Bug 2026-12-28: Enter in a room took the quest on offer, though Enter on the

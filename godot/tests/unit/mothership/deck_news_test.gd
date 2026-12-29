@@ -31,6 +31,26 @@ func test_news_quests_count_a_hand_in() -> void:
 	assert_bool(_news(profile).can_hand_in(DeckNews.STORY_GIVER)).is_true()
 
 
+func test_news_quest_not_taken_is_an_offer_until_you_take_it() -> void:
+	var profile: Profile = Profile.new_game(1, PackedStringArray([STORY]), 7)
+	assert_bool(_news(profile).can_take(DeckNews.STORY_GIVER)).is_true()
+	assert_bool(_news(profile).has_offer("quests")).is_true()
+	assert_bool(_news(profile).has_offer("shop")).is_false()
+	profile.quests[STORY] = QuestRules.ACTIVE
+	assert_bool(_news(profile).can_take(DeckNews.STORY_GIVER)).is_false()
+
+
+func test_news_no_offer_once_every_quest_is_taken() -> void:
+	var profile: Profile = Profile.new_game(1, PackedStringArray([STORY]), 7)
+	profile.quests[STORY] = QuestRules.ACTIVE
+	for npc: String in _content.npcs():
+		var side: SideQuestDef = _news(profile).side_of(npc)
+		if side != null:
+			assert_bool(_news(profile).has_offer("quests")).is_true()
+			SideQuestRules.accept(profile, side)
+	assert_bool(_news(profile).has_offer("quests")).is_false()
+
+
 func test_news_upgrades_count_every_one_you_can_pay_for() -> void:
 	var node: UpgradeNode = _content.trees[0].nodes[0]
 	var profile: Profile = TestProgress.profile(node.bits, node.parts)

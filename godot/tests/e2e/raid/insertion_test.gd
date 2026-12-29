@@ -47,6 +47,13 @@ func test_insertion_ship_reaches_the_wall_at_the_crash() -> void:
 	assert_bool(_intro.crashed).is_true()
 
 
+## Owner, 2026-12-29: the wreck lay with its nose back out at space.
+func test_insertion_wreck_lies_nose_first_the_way_it_flew() -> void:
+	var flew: Vector2 = (_intro.wreck_at - _intro.fly_from).normalized()
+	assert_float(_intro.nose().dot(flew)).is_greater(0.9)
+	assert_float(_intro.nose().dot((_intro.start - _intro.wreck_at).normalized())).is_greater(0.99)
+
+
 func test_insertion_crash_plays_its_cue_once() -> void:
 	_run_to(InsertionIntro.HOLD_SECONDS + 0.5)
 	assert_int(_cues.count(&"insertion_crash")).is_equal(1)
