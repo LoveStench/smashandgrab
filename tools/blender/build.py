@@ -5,6 +5,8 @@ from kit import *
 job,out=sys.argv[-2:]; name=job
 import world
 if job in world.JOBS: world.build(job,out); sys.exit()
+import space
+if job in space.JOBS: a=space.JOBS[job](); save(a,os.path.join(os.path.abspath(out),name+'.png')); print('BUILT',name,a.shape[1],'x',a.shape[0]); sys.exit()
 if job=='player': import hero; a=hero.sheet()
 elif job=='gore_splats': import gore; a=gore.splat_sheet()
 elif job=='gore_pieces': import gore; a=gore.piece_sheet()

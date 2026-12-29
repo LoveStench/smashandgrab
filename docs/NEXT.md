@@ -1,5 +1,11 @@
 # This is what you need to do next
 
+**Order of work (owner, 2026-12-29):** the cannon in Blender, then the insertion the same way, then the room hazards (`docs/plans/stage-hazards-build.html`), then the endgame bench (`docs/plans/bench.html`).
+
+**Cannon and insertion: mocked up, waits for your answers** (`docs/plans/blender-cannon.html`, four questions at the bottom). Nothing of it is in the game. Branch `feature/blender-cannon`.
+
+**Fixes from your playtest (Draft 82) are on `fix/playtest-deck-and-crash`**, not in `main`. Their tests are written and have not been run.
+
 **The whole raid is drawn from Blender now (Drafts 78, 80 and 81, 2026-12-29), merged to `main`, and waits for your playtest.** Rollback points: `feature/blender-blood-prizes` (everything but the world), `feature/blender-art` (creatures and player only), then `feature/gear-builds` (the old art). Play from the editor. All tests and performance probes were run on `main` on 2026-12-29 and pass (`docs/changelog.md`).
 
 1. **Getting stuck.** Does it still happen? If so, on what?

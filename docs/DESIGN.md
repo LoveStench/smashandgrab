@@ -331,6 +331,7 @@ The test for a new idea: does it make two raids differ, or two players choose di
 - Consumable caps; bulkhead HP and bash timings; tags for buff matching (the starter buff list is set in §3 D3, Draft 34); palette and lighting.
 
 ## Changelog
+- [PROPOSED] (2026-12-29) Mock-ups of the cannon and the insertion in Blender (`docs/plans/blender-cannon.html`): hulks built of their biomes, a barrel to look out of, the hull and the hole for each biome. Nothing is built.
 - Draft 82 (2026-12-29, owner's playtest): the two bars under the ship (last run's receipt, quest progress) are gone; a yellow "!" leads to a quest nobody has taken; the ship lies nose first into the dock, not with its nose back out at space (§3, §7).
 - Draft 81 (2026-12-29, owner): the whole raid is drawn from Blender models. **You can always see what stops you**: what blocks fills its tile, stands up and has a dark outline and shadow; what you walk on is flat and dull; gaps look like holes; pushing at a thing lights its edge; you slip round a corner you barely touch. Creatures and the player go behind tall things. One look per kind of gun in hand. Glass locker and terminal are now one tile, the machine two by one; props stand against the wall where they can. Built on `feature/blender-world`.
 - Draft 80 (2026-12-29, owner): the howler runs away and calls a wave instead of adding threat; the bloater is full of green milk that the others feed on, not of young; blood, creature pieces and the three hulk prizes come from Blender. Built on `feature/blender-blood-prizes`.
