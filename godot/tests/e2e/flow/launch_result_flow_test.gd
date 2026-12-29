@@ -111,7 +111,8 @@ func test_launch_removes_loadout_in_same_write() -> void:
 	assert_int(disk.bit_pool.bits).is_equal(160)
 	assert_int(disk.runs).is_equal(1)
 	assert_str(_main.raid().player.armament.current().id).is_equal("rifle")
-	assert_int(_main.raid().consumables.stims).is_equal(1)
+	# One bought and one free (Draft 85).
+	assert_int(_main.raid().consumables.stims).is_equal(2)
 
 
 func test_flow_full_loop_extract_brings_the_gun_home_with_the_refund() -> void:

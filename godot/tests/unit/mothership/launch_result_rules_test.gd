@@ -35,7 +35,8 @@ func test_launch_takes_the_gun_out_and_pays_in_one_change() -> void:
 	assert_bool(profile.run_in_progress).is_true()
 	assert_int(profile.runs).is_equal(1)
 	assert_str(kit.weapon_ids[0]).is_equal("rifle")
-	assert_array([kit.stims, kit.grenades, kit.paid]).is_equal([1, 0, 40])
+	# One of each is free (Draft 85).
+	assert_array([kit.stims, kit.grenades, kit.paid]).is_equal([2, 1, 40])
 	assert_array([kit.stims_bought, kit.grenades_bought]).is_equal([1, 0])
 
 
@@ -88,6 +89,26 @@ func test_extract_refunds_only_bought_supplies() -> void:
 	var refund: int = ResultRules.extracted(profile, kit, _left(1, 3), _def)
 	assert_int(refund).is_equal(40)
 	assert_int(profile.bit_pool.bits).is_equal(before + 40)
+
+
+func test_launch_own_kit_with_nothing_bought_gets_one_free_of_each() -> void:
+	var profile: Profile = _armed(0)
+	var kit: RunKit = LaunchRules.launch(profile, _own(profile), _def)
+	assert_array([kit.stims, kit.grenades, kit.paid]).is_equal([1, 1, 0])
+	assert_array([kit.stims_bought, kit.grenades_bought]).is_equal([0, 0])
+
+
+func test_extract_free_supplies_never_refund() -> void:
+	var profile: Profile = _armed(0)
+	var kit: RunKit = LaunchRules.launch(profile, _own(profile), _def)
+	assert_int(ResultRules.extracted(profile, kit, _left(1, 1), _def)).is_equal(0)
+	assert_int(profile.bit_pool.bits).is_equal(0)
+
+
+func test_launch_free_supplies_are_not_in_the_last_kit() -> void:
+	var profile: Profile = _armed(0)
+	LaunchRules.launch(profile, _own(profile), _def)
+	assert_array([profile.last_kit.stims, profile.last_kit.grenades]).is_equal([0, 0])
 
 
 func test_death_loses_gun_and_supplies() -> void:

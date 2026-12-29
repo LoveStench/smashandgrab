@@ -2,7 +2,7 @@ class_name LaunchRules
 extends RefCounted
 ## The launch write, S2 (DESIGN §10): in one change to the profile the guns
 ## leave their loadout slots, the supplies and run-start buffs are paid from the bit pool, the run
-## flag goes on, the run is counted, and a kit of your own is remembered (LastKit). The caller saves the profile right
+## flag goes on, the run is counted, and the supplies bought are remembered (LastKit). The caller saves the profile right
 ## after; nothing on disk has one of these without the others.
 
 
@@ -16,7 +16,7 @@ static func launch(profile: Profile, loadout: Loadout, mothership: MothershipDef
 	if loadout.cost() > profile.bit_pool.bits:
 		return null
 	if not loadout.freebie:
-		profile.last_kit = LastKit.of(profile, cart)
+		profile.last_kit = LastKit.of(cart)
 	var kit: RunKit = _freebie_kit(mothership) if loadout.freebie else _own_kit(profile, cart)
 	if not loadout.freebie:
 		profile.guns = [null, null]
@@ -52,8 +52,8 @@ static func _own_kit(profile: Profile, cart: Quartermaster) -> RunKit:
 		if kit.guns[slot] != null:
 			kit.weapon_ids[slot] = kit.guns[slot].item_id
 			kit.pairs[slot] = kit.guns[slot].off_hand != null
-	kit.stims = cart.stims
-	kit.grenades = cart.grenades
+	kit.stims = cart.total(Quartermaster.Supply.STIM)
+	kit.grenades = cart.total(Quartermaster.Supply.GRENADE)
 	kit.stims_bought = cart.stims
 	kit.grenades_bought = cart.grenades
 	kit.paid = cart.cost()

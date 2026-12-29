@@ -137,6 +137,7 @@ func test_game_data_mothership_matches_draft_40() -> void:
 	assert_array([def.freebie_weapon, def.freebie_stims, def.freebie_grenades]).is_equal(
 		["smg", 1, 1]
 	)
+	assert_array([def.own_stims, def.own_grenades]).is_equal([1, 1])
 
 
 func test_mothership_cross_check_freebie_over_a_cap() -> void:
@@ -145,6 +146,14 @@ func test_mothership_cross_check_freebie_over_a_cap() -> void:
 		{ "stim_cap": 5, "grenade_cap": 5 },
 	)
 	assert_int(problems.size()).is_equal(2)
+
+
+func test_mothership_cross_check_own_kit_over_a_cap() -> void:
+	var problems: PackedStringArray = MothershipDef.cross_check(
+		{ "own_stims": 6, "own_grenades": 1 },
+		{ "stim_cap": 5, "grenade_cap": 5 },
+	)
+	assert_int(problems.size()).is_equal(1)
 
 
 func test_mothership_cross_check_clean_data_passes() -> void:

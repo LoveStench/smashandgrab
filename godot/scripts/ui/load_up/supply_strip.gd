@@ -89,13 +89,13 @@ func _refusal(cart: Quartermaster, kind: Quartermaster.Supply) -> String:
 	return "That is as many as you can carry"
 
 
-## "3/5".
+## "3/5", the free ones counted.
 func count_text(k: int) -> String:
 	var def: MothershipDef = desk.screen.mothership_def
 	var cart: Quartermaster = desk.screen.loadout.cart
 	if desk.screen.loadout.freebie:
 		return str([def.freebie_stims, def.freebie_grenades][k])
-	return "%d/%d" % [cart.count(SUPPLIES[k]), cart.most(SUPPLIES[k])]
+	return "%d/%d" % [cart.total(SUPPLIES[k]), cart.most(SUPPLIES[k])]
 
 
 func refresh() -> void:

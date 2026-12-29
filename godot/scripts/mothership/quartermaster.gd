@@ -6,6 +6,8 @@ extends RefCounted
 ## launch) refunds in full. Locked while the freebie kit is taken: it can't
 ## be added to. Bits are paid at launch (LaunchRules), not here. Also the
 ## refund rule on extraction: only what was bought comes back, at its price.
+## Your own kit also gets a free stim and grenade (`issued`, Draft 85), which
+## count towards the caps and are never sold or refunded.
 
 enum Supply {
 	STIM,
@@ -83,6 +85,18 @@ func count(kind: Supply) -> int:
 	return grenades
 
 
+## What comes free with your own kit; none in a freebie's cart, which has its own.
+func issued(kind: Supply) -> int:
+	if locked:
+		return 0
+	return mini(def.own_stims if kind == Supply.STIM else def.own_grenades, most(kind))
+
+
+## What the launch takes: the free ones and the bought ones.
+func total(kind: Supply) -> int:
+	return issued(kind) + count(kind)
+
+
 ## The most you can carry.
 func most(kind: Supply) -> int:
 	return _stim_cap if kind == Supply.STIM else _grenade_cap
@@ -104,10 +118,7 @@ static func refund(mothership: MothershipDef, kind: Supply, bought: int, left: i
 
 
 func _at_cap(kind: Supply) -> bool:
-	match kind:
-		Supply.STIM:
-			return stims >= _stim_cap
-	return grenades >= _grenade_cap
+	return total(kind) >= most(kind)
 
 
 func _change(kind: Supply, step: int) -> void:
