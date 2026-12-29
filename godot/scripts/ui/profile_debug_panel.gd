@@ -73,7 +73,7 @@ func press(text: String) -> bool:
 
 func _input(event: InputEvent) -> void:
 	var closing: bool = visible and event.is_action_pressed("ui_cancel")
-	if closing or event.is_action_pressed("debug_profile"):
+	if closing or (DevTools.on and event.is_action_pressed("debug_profile")):
 		visible = not visible
 		get_viewport().set_input_as_handled()
 

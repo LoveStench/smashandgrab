@@ -614,7 +614,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		leave()
 	elif event.is_action_pressed("interact"):
 		_interact()
-	elif event.is_action_pressed("debug_test_level"):
+	elif DevTools.on:
+		_dev_input(event)
+
+
+func _dev_input(event: InputEvent) -> void:
+	if event.is_action_pressed("debug_test_level"):
 		if driven:
 			switch_requested.emit(not generated)
 		else:
@@ -1893,6 +1898,11 @@ func _update_hud() -> void:
 	_point_to_prize()
 	_hud.set_oxygen(run.oxygen.seconds_left, run.oxygen.is_low(), run.oxygen.fraction())
 	_hud.set_life_pod(null if _ended else run.pods)
+	if DevTools.on:
+		_show_debug()
+
+
+func _show_debug() -> void:
 	_hud.set_debug(
 		"enemies %d  fps %d  sim %.2f ms  threat %d%%  [F1/F2 debug -/+%d: %d]  [F3 tuning]"
 		% [
