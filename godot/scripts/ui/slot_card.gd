@@ -1,9 +1,8 @@
 class_name SlotCard
 extends Panel
-## One save slot on the title screen (Draft 31): its rows (bit pool, stash,
-## gun, runs, last played), a note ("Last run lost"), or a message for an
-## empty, damaged or newer-build slot, and up to two buttons from the
-## slot's actions. A save is a paper ticket; an empty slot is bare plate.
+## One save slot on the title screen (Drafts 31 and 84): its bits, its runs and
+## when it was played, a note ("Last run lost"), or a message for an empty,
+## damaged or newer-build slot, and up to two buttons from the slot's actions. A save is a paper ticket; an empty slot is bare plate.
 
 signal picked(button: int)
 
@@ -18,7 +17,6 @@ const EDGE_WIDTH := 4
 var summary: SlotSummary
 
 @onready var _title: Label = $Title
-@onready var _labels: Label = $Labels
 @onready var _values: Label = $Values
 @onready var _note: Label = $Note
 @onready var _message: Label = $Message
@@ -36,13 +34,7 @@ func _ready() -> void:
 func show_summary(read: SlotSummary) -> void:
 	summary = read
 	_title.text = "SLOT %d" % read.slot
-	var labels := PackedStringArray()
-	var values := PackedStringArray()
-	for row: PackedStringArray in read.rows:
-		labels.append(row[0])
-		values.append(row[1])
-	_labels.text = "\n".join(labels)
-	_values.text = "\n".join(values)
+	_values.text = read.card_text()
 	_note.text = "Last run lost" if read.lost_run else ""
 	_message.text = message_for(read.state)
 	_note.add_theme_color_override("font_color", UiStyle.PAPER_WARN)
@@ -60,9 +52,9 @@ static func message_for(state: SaveStore.State) -> String:
 		SaveStore.State.EMPTY:
 			return "Empty"
 		SaveStore.State.DAMAGED:
-			return "Damaged save\nThe save, its backup and its temp file all failed to read. Nothing has been changed."
+			return "Damaged save"
 		SaveStore.State.TOO_NEW:
-			return "Saved by a newer version\nThis build can't read it, so it is left alone."
+			return "Saved by a newer version of the game"
 	return ""
 
 

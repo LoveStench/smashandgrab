@@ -1,13 +1,22 @@
 class_name HulkBoard
 extends Control
-## What is out there now, on the LAUNCH BAY (Drafts 69 and 70): each hulk's name
-## and difficulty in five pips, a red mark if one creature has the run of it and a
+## What is out there now, on the LAUNCH BAY (Drafts 69, 70 and 84): a picture of
+## each hulk, the one the cannon shows, with its name and difficulty in five pips, a red mark if one creature has the run of it and a
 ## teal one if a quest is there. Only to read: the cannon is where you pick. When
 ## the offer changes while you look, the board changes.
 
-const PAD := 14.0
 const PIPS := 5
-const PIP := 8.0
+const PIP := 5.0
+const MARK := 7.0
+const PAD := 5.0
+const LINE := 16.0
+## Two by two. A name too long for its tile takes two lines.
+const TILES: Array[Rect2] = [
+	Rect2(0, 0, 132, 70),
+	Rect2(134, 0, 120, 70),
+	Rect2(0, 72, 132, 70),
+	Rect2(134, 72, 120, 70),
+]
 
 var desk: LoadUp
 var _second: int = -1
@@ -65,29 +74,73 @@ func _process(_delta: float) -> void:
 		desk.refresh()
 
 
+## Which small picture is this hulk's: they lie in the order of the looks' ids.
+func frame_of(hulk: HulkDef) -> int:
+	var looks: Array[HulkLook] = desk.screen.content.looks
+	var ids := PackedStringArray()
+	for look: HulkLook in looks:
+		ids.append(look.id)
+	ids.sort()
+	var look: HulkLook = HulkLook.of(hulk, looks)
+	return ids.find(look.id) if look != null else 0
+
+
 func _draw() -> void:
 	if desk == null:
 		return
-	draw_rect(Rect2(Vector2.ZERO, size), UiStyle.PLATE)
 	var hulks: Array[HulkDef] = desk.screen.hulks()
-	var step: float = (size.y - 16.0) / maxi(hulks.size(), 1)
-	for k: int in hulks.size():
-		_draw_line(hulks[k], Rect2(PAD, 8.0 + step * k, size.x - PAD * 2.0, step))
+	for k: int in mini(hulks.size(), TILES.size()):
+		_draw_hulk(hulks[k], TILES[k])
 
 
-func _draw_line(hulk: HulkDef, box: Rect2) -> void:
-	var y: float = roundf(box.get_center().y - PIP * 0.5)
-	var x: float = box.end.x - PIPS * (PIP + 2.0) + 2.0
-	var tint: Color = hulk.difficulty.tint()
+func _draw_hulk(hulk: HulkDef, box: Rect2) -> void:
+	draw_rect(box, UiStyle.WELL)
+	var from: Rect2 = TitleBackdrop.hulk_region(frame_of(hulk))
+	# The middle of the picture, as wide as the tile.
+	var wide: float = minf(box.size.x, from.size.x)
+	from = Rect2(from.position.x + floorf((from.size.x - wide) * 0.5), 0, wide, from.size.y)
+	var at: Vector2 = box.position + Vector2(floorf((box.size.x - wide) * 0.5), -4)
+	draw_texture_rect_region(TitleBackdrop.HULKS, Rect2(at, from.size), from)
+	var x: float = box.end.x - PAD - PIPS * (PIP + 2.0) + 2.0
 	var on: int = pips(hulk)
 	for k: int in PIPS:
-		draw_rect(Rect2(x + k * (PIP + 2.0), y, PIP, PIP), tint if k < on else UiStyle.SEAM)
-	x -= 6.0
+		var pip := Rect2(x + k * (PIP + 2.0), box.position.y + PAD, PIP, PIP)
+		draw_rect(pip.grow(1.0), UiStyle.SHADOW)
+		draw_rect(pip, hulk.difficulty.tint() if k < on else UiStyle.SEAM)
+	x = box.position.x + PAD
+	for mark: Color in _marks(hulk):
+		draw_rect(Rect2(x, box.position.y + PAD, MARK, MARK), mark)
+		x += MARK + 4.0
+	var lines: PackedStringArray = name_lines(hulk.name, box.size.x - 5.0)
+	for k: int in lines.size():
+		var y: float = box.size.y - 2.0 - LINE * (lines.size() - k)
+		var line := Rect2(box.position + Vector2(4, y), Vector2(box.size.x - 5, LINE))
+		Ink.say(
+			self,
+			lines[k],
+			Rect2(line.position + Vector2.ONE, line.size),
+			&"Label",
+			UiStyle.INK,
+		)
+		Ink.say(self, lines[k], line)
+
+
+## The name on one line, or broken at the last space that fits `wide`.
+static func name_lines(words: String, wide: float) -> PackedStringArray:
+	var font: Font = UiStyle.font(&"Label")
+	var tall: int = Ink.size_of(&"Label")
+	var at: int = words.length()
+	while at > 0 and font.get_string_size(words.left(at), 0, -1, tall).x > wide:
+		at = words.rfind(" ", at - 1)
+	if at <= 0 or at == words.length():
+		return PackedStringArray([words])
+	return PackedStringArray([words.left(at), words.substr(at + 1)])
+
+
+func _marks(hulk: HulkDef) -> Array[Color]:
+	var found: Array[Color] = []
 	if is_full(hulk):
-		x -= PIP + 4.0
-		draw_rect(Rect2(x, y, PIP, PIP), UiStyle.DANGER)
+		found.append(UiStyle.DANGER)
 	if has_quest(hulk):
-		x -= PIP + 4.0
-		draw_rect(Rect2(x, y, PIP, PIP), UiStyle.QUEST)
-	var room := Rect2(box.position, Vector2(x - box.position.x - 4.0, box.size.y))
-	Ink.say(self, hulk.name, room)
+		found.append(UiStyle.QUEST)
+	return found

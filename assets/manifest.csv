@@ -96,7 +96,7 @@ sfx_pickup_bits,res://assets/audio/raid/pickup_bits.wav,sfx,tools/gen_placeholde
 sfx_pickup_power,res://assets/audio/raid/pickup_power.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'pickup_power' (data/cues.json): stim or grenade picked up
 sfx_pickup_item,res://assets/audio/raid/pickup_item.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'pickup_item' (data/cues.json): common or uncommon take-home item
 sfx_pickup_rare,res://assets/audio/raid/pickup_rare.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-08,placeholder,Cue 'pickup_rare' (data/cues.json): rare or better item (the rare drop sting)
-art_loot_icons,res://assets/art/loot/loot_icons.png,icon,tools/gen_loot_art.gd,in-house (generated),project,2026-12-08,placeholder,Loot icon atlas: ground loot (GroundLootView) and the pod screen grids (PodGridView)
+art_loot_icons,res://assets/art/loot/loot_icons.png,icon,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,"Every item, 16x16: ground loot (GroundLootView), vending machines and small places (LootIcons)"
 art_loot_frame,res://assets/art/loot/loot_frame.png,effect,tools/gen_loot_art.gd,in-house (generated),project,2026-12-08,placeholder,Rarity frame behind item icons on the ground
 art_loot_beam,res://assets/art/loot/loot_beam.png,effect,tools/gen_loot_art.gd,in-house (generated),project,2026-12-08,placeholder,Rarity beam over rare and better ground loot
 art_crate,res://assets/art/loot/crate.png,sprite,tools/gen_loot_art.gd,in-house (generated),project,2026-12-08,placeholder,"Not drawn since Draft 81 (art_props_*, art_vending took over)"
@@ -118,7 +118,7 @@ sfx_equip,res://assets/audio/raid/equip.wav,sfx,tools/gen_placeholder_audio.gd,i
 sfx_ship_launch,res://assets/audio/raid/ship_launch.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-11,placeholder,Cue 'ship_launch' (data/cues.json): LAUNCH on the mothership sends you to the hulk
 sfx_quest_complete,res://assets/audio/raid/quest_complete.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-11,placeholder,Cue 'quest_complete' (data/cues.json): HAND IN on the COMMS tab pays a quest's reward
 sfx_quest_accept,res://assets/audio/raid/quest_accept.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-11,placeholder,Cue 'quest_accept' (data/cues.json): ACCEPT on the COMMS tab takes an offered quest
-art_entry_ship,res://assets/art/entry/ship.png,sprite,tools/gen_entry_art.gd,in-house (generated),project,2026-12-11,placeholder,The drop ship on the launch deck: drawn into deck.png by tools/gen_deck_art.gd
+art_entry_ship,res://assets/art/entry/ship.png,sprite,tools/gen_entry_art.gd,in-house (generated),project,2026-12-11,placeholder,Not drawn since Draft 84: it was only on the old deck picture
 art_entry_power_up,res://assets/art/entry/power_up.png,pickup,tools/gen_entry_art.gd,in-house (generated),project,2026-12-11,placeholder,Raid buff power-up diamond dropped by nests and elites (BuffPickups); tinted by its buff's colour
 art_entry_wreck,res://assets/art/entry/wreck.png,sprite,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,"Your wrecked ship nose first in the hull at the dock, and the hole it made (InsertionIntro)"
 sfx_power_up,res://assets/audio/raid/power_up.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-11,placeholder,Cue 'power_up' (data/cues.json): a raid power-up reaches you (a buff added or stacked)
@@ -165,7 +165,7 @@ art_raid_bullet_shell,res://assets/art/raid/bullet_shell.png,projectile,tools/ge
 art_raid_bullet_dart,res://assets/art/raid/bullet_dart.png,projectile,tools/gen_gun_art.gd,in-house (generated),project,2026-12-22,placeholder,Plague dart (ProjectileView)
 art_raid_bullet_needle,res://assets/art/raid/bullet_needle.png,projectile,tools/gen_gun_art.gd,in-house (generated),project,2026-12-22,placeholder,Spine thrower needle and splinter (ProjectileView)
 art_raid_bullet_grub,res://assets/art/raid/bullet_grub.png,projectile,tools/gen_gun_art.gd,in-house (generated),project,2026-12-22,placeholder,Brood sac grub (ProjectileView)
-art_gun_looks,res://assets/art/loot/gun_looks.png,icon,tools/gen_gun_art.gd,in-house (generated),project,2026-12-22,placeholder,Gun pictures in the LAUNCH BAY and the BENCH (GunLooks)
+art_gun_looks,res://assets/art/loot/gun_looks.png,icon,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,Gun pictures at 1x (GunLooks): lists and quest rewards
 sfx_minigun_shot,res://assets/audio/raid/minigun_shot.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-22,placeholder,Cue 'minigun_shot' (data/cues.json): each Minigun shot
 sfx_nailgun_shot,res://assets/audio/raid/nailgun_shot.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-22,placeholder,Cue 'nailgun_shot' (data/cues.json): each Nailgun shot
 sfx_flamethrower_shot,res://assets/audio/raid/flamethrower_shot.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-22,placeholder,Cue 'flamethrower_shot' (data/cues.json): each Flamethrower shot
@@ -211,7 +211,7 @@ sfx_guard_up,res://assets/audio/raid/guard_up.wav,sfx,tools/gen_placeholder_audi
 sfx_adrenal_rush,res://assets/audio/raid/adrenal_rush.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-22,placeholder,Cue 'adrenal_rush' (data/cues.json): The Adrenal gland kicks in after a dash
 sfx_static_shock,res://assets/audio/raid/static_shock.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-22,placeholder,Cue 'static_shock' (data/cues.json): The Static nerve shocks what bit you
 sfx_spare_heart,res://assets/audio/raid/spare_heart.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-22,placeholder,Cue 'spare_heart' (data/cues.json): The Spare heart gets you up again
-art_body_parts,res://assets/art/loot/body_parts.png,sprite,tools/gen_body_art.gd,in-house (generated),project,2026-12-22,placeholder,The character and worn gear in the LAUNCH BAY (BodyPanel)
+art_body_parts,res://assets/art/loot/body_parts.png,sprite,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,"You in the LAUNCH BAY (BodyLooks): the bare cyborg, then each worn piece at each rarity"
 sfx_mod_fit,res://assets/audio/raid/mod_fit.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-22,placeholder,Cue 'mod_fit' (data/cues.json): A mod goes on or comes off a gun on LOADOUT
 sfx_gun_pair,res://assets/audio/raid/gun_pair.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-22,placeholder,Cue 'gun_pair' (data/cues.json): A second gun joins the first on LOADOUT; or leaves it
 sfx_crit_shot,res://assets/audio/raid/crit_shot.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-22,placeholder,Cue 'crit_shot' (data/cues.json): Every fifth shot with Fifth round
@@ -242,8 +242,8 @@ font_jacquard_24,res://assets/fonts/jacquard_24.res,font,https://fonts.google.co
 art_raid_pick,res://assets/art/raid/picks.png,icon,tools/gen_pick_art.gd,in-house (generated),project,2026-12-28,placeholder,"Pick one of three in the raid: 8 icons of 16x16, drawn on a code-drawn price card (PickView)"
 art_raid_prizes,res://assets/art/raid/prizes.png,sprite,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,"The prize a hulk holds: reactor core, specimen vault, the dead Heart and its gates (PrizeView)"
 art_raid_heart,res://assets/art/raid/heart.png,sprite,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,"The Heart, beating: before it is cut and as a creature (PrizeView, SwarmTypeViews)"
-art_deck,res://assets/art/ui/deck.png,backdrop,tools/gen_deck_art.gd,in-house (generated),project,2026-12-28,placeholder,The launch deck: the home picture of the mothership (Deck)
-art_ui_icons,res://assets/art/ui/ui_icons.png,icon,tools/gen_deck_art.gd,in-house (generated),project,2026-12-28,placeholder,Small interface icons on the mothership and pod screens (UiIcons; Ink)
+art_deck,res://assets/art/ui/deck.png,backdrop,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,"The mothership cut open (Deck): a machine for each place, the launch bay open to space"
+art_ui_icons,res://assets/art/ui/ui_icons.png,icon,tools/gen_ui_icons.gd,in-house (generated),project,2026-12-28,placeholder,Small interface icons on the mothership and pod screens (UiIcons; Ink)
 art_gore_splats,res://assets/art/raid/gore_splats.png,sprite,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,Blood and milk stains of a kill (GoreSplats)
 art_gore_pieces,res://assets/art/raid/gore_pieces.png,sprite,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,What each creature comes apart into (GibView)
 art_hulk_industrial,res://assets/art/tiles/industrial/hulk.png,tileset,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,"Raid walls and floors, Industrial biome (HulkTiles atlas)"
@@ -284,3 +284,16 @@ art_hulk_look_fis_3,res://assets/art/entry/hulks/hulk_fis_3.png,sprite,tools/ble
 art_hulk_look_event_1,res://assets/art/entry/hulks/hulk_event_1.png,sprite,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,"A hulk in the cannon and the launch: the big hulk, picture 1 (HulkPicture)"
 art_hulk_look_event_2,res://assets/art/entry/hulks/hulk_event_2.png,sprite,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,"A hulk in the cannon and the launch: the big hulk, picture 2 (HulkPicture)"
 sfx_rift_crackle,res://assets/audio/raid/rift_crackle.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-29,placeholder,Cue 'rift_crackle' (data/cues.json): the rift outside while the cannon is open
+art_loot_icons_32,res://assets/art/loot/loot_icons_32.png,icon,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,"Every item, 32x32: grids, slots, lists (LootIcons)"
+art_loot_icons_48,res://assets/art/loot/loot_icons_48.png,icon,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,"Every item, 48x48: large tiles and tickets (LootIcons)"
+art_loot_icons_64,res://assets/art/loot/loot_icons_64.png,icon,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,"Every item, 64x64: the shop shelves (LootIcons)"
+art_gun_looks_2,res://assets/art/loot/gun_looks_2.png,icon,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,Gun pictures at 2x (GunLooks): the gun slots and the HUD
+art_gun_looks_3,res://assets/art/loot/gun_looks_3.png,icon,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,Gun pictures at 3x (GunLooks): the item ticket
+art_gun_looks_4,res://assets/art/loot/gun_looks_4.png,icon,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,Gun pictures at 4x (GunLooks): the bench
+art_mothership,res://assets/art/ui/mothership.png,backdrop,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,"The mothership from outside, behind the title (TitleBackdrop)"
+art_logo,res://assets/art/ui/logo.png,backdrop,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,"The game's name on a lit shop sign, on the title (TitleBackdrop)"
+art_hulks_small,res://assets/art/ui/hulks_small.png,backdrop,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,A small picture of each hulk: the LAUNCH BAY list (HulkBoard) and drifting on the title
+art_shop,res://assets/art/ui/shop.png,backdrop,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,Inside the shop machine: three bare shelves (ShopRoom)
+art_shop_shut,res://assets/art/ui/shop_shut.png,backdrop,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,"The same with a shutter over every lot, cut up for shelves not open yet (ShopRoom)"
+art_launch_bay,res://assets/art/ui/launch_bay.png,backdrop,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,"The LAUNCH BAY room (LoadUp): lockers, your stand, the ship in the cannon"
+sfx_ship_board,res://assets/audio/raid/ship_board.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-29,placeholder,Cue 'ship_board' (data/cues.json): CONTINUE or NEW GAME flies you into the ship

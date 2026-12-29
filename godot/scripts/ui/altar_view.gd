@@ -11,7 +11,8 @@ const RADIUS := 136.0
 ## The slab goes this far past the ring.
 const SLAB := 44.0
 const SLOT := 30.0
-const ICON := 32.0
+## Times 16 px.
+const ICON := 2.0
 const STONE := UiStyle.STONE
 const STONE_EDGE := UiStyle.STONE_EDGE
 const BLOOD := Color("a8121e")
@@ -92,12 +93,7 @@ func _draw_slot(k: int) -> void:
 		return
 	var item: ItemDef = catalog.item(laid[k])
 	draw_arc(at, SLOT, 0.0, TAU, 32, Rarity.color(item.tier), 3.0)
-	var frame: Rect2 = Rect2(LootIcons.frame(item.icon) * LootIcons.FRAME, 0, 16, 16)
-	draw_texture_rect_region(
-		load(LootIcons.ATLAS),
-		Rect2(at - Vector2.ONE * ICON * 0.5, Vector2.ONE * ICON),
-		frame,
-	)
+	Ink.loot(self, LootIcons.frame(item.icon), at, ICON)
 
 
 func _gui_input(event: InputEvent) -> void:

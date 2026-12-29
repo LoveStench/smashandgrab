@@ -1,6 +1,7 @@
 class_name TitleScreen
 extends Control
-## The title screen (Stage 5 step 4, Draft 31): three save slots. Empty:
+## The title screen (Stage 5 step 4, Drafts 31 and 84): your ship in front of the
+## rift (TitleBackdrop) and three save slots. Empty:
 ## NEW GAME. Saved: CONTINUE, or DELETE behind a confirm naming what goes. A
 ## damaged slot: NEW GAME HERE or DELETE, each behind a confirm. A slot from
 ## a newer build: no buttons. Continuing a slot whose run was lost at close
@@ -44,6 +45,7 @@ var _dialog_slot: int = 0
 var _lost_profile: Profile
 var _last_card: int = 0
 
+@onready var _backdrop: TitleBackdrop = $Background
 @onready var _cards: Array[SlotCard] = [$Cards/Slot1, $Cards/Slot2, $Cards/Slot3]
 @onready var _footer: Array[Button] = [$Settings, $Licences, $Quit]
 @onready var _dialog_box: Control = $Dialog
@@ -103,6 +105,11 @@ static func default_slot(read: Array[SlotSummary]) -> int:
 		if read[k].state == SaveStore.State.EMPTY:
 			return k
 	return 0
+
+
+## How long the picture has run, so the flight into the ship goes on from it.
+func clock() -> float:
+	return _backdrop.time
 
 
 func card(index: int) -> SlotCard:

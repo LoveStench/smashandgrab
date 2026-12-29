@@ -39,3 +39,30 @@ func test_hulk_board_marks_an_infested_hulk() -> void:
 	assert_bool(_board.is_full(hulk)).is_false()
 	hulk.infestation = _screen.content.infestations.kinds.keys()[0]
 	assert_bool(_board.is_full(hulk)).is_true()
+
+
+func test_hulk_board_small_pictures_cover_every_look() -> void:
+	var sheet := Rect2(Vector2.ZERO, TitleBackdrop.HULKS.get_size())
+	var looks: int = _screen.content.looks.size()
+	assert_int(int(sheet.size.x / TitleBackdrop.HULK.x)).is_equal(looks)
+	assert_bool(sheet.encloses(TitleBackdrop.hulk_region(looks - 1))).is_true()
+
+
+func test_hulk_board_tiles_stay_on_the_screen_and_apart() -> void:
+	for k: int in HulkBoard.TILES.size():
+		for other: int in range(k + 1, HulkBoard.TILES.size()):
+			assert_bool(HulkBoard.TILES[k].intersects(HulkBoard.TILES[other])).is_false()
+
+
+func test_hulk_board_a_long_name_takes_two_lines_that_fit() -> void:
+	var font: Font = UiStyle.font(&"Label")
+	for words: String in ["The Drowned Cathedral", "Ashen Cartographer"]:
+		var lines: PackedStringArray = HulkBoard.name_lines(words, 115.0)
+		assert_int(lines.size()).is_equal(2)
+		for line: String in lines:
+			var wide: float = font.get_string_size(line, 0, -1, Ink.size_of(&"Label")).x
+			assert_float(wide).is_less_equal(115.0)
+
+
+func test_hulk_board_a_short_name_stays_on_one_line() -> void:
+	assert_array(Array(HulkBoard.name_lines("Long Vigil", 115.0))).is_equal(["Long Vigil"])

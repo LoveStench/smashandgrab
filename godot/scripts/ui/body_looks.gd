@@ -1,13 +1,12 @@
 class_name BodyLooks
 extends RefCounted
-## The character on the LAUNCH BAY (assets/art/loot/body_parts.png, 64x112 frames left
-## to right, made by tools/gen_body_art.gd): the bare body, then each worn piece
-## in GearRules.PIECES order at common, uncommon, rare and epic.
+## The character on the LAUNCH BAY (assets/art/loot/body_parts.png, 128x224 frames left
+## to right, modelled in tools/blender/items.py): the bare body with its cyborg face,
+## then what each worn piece changes, in GearRules.PIECES order at common, uncommon,
+## rare and epic. With all four on it is the marine of the raid.
 
 const ATLAS := "res://assets/art/loot/body_parts.png"
-const SIZE := Vector2i(64, 112)
-## The sheet is taller than a frame, to sit on the 32px grid.
-const SHEET_HEIGHT := 128
+const SIZE := Vector2i(128, 224)
 ## Drawn in this order, so gauntlets sit over the armour's sleeves.
 const LAYERS: Array[int] = [1, 2, 3, 0]
 

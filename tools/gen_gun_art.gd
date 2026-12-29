@@ -1,11 +1,10 @@
 extends SceneTree
-## Generates the Draft 53 gun pictures (placeholders, made in-house by rule):
-## the look of each gun, 56x24, side by side in GunLooks.NAMES order, and the
-## new shots' sprites, all facing +x. Deterministic.
+## Generates the Draft 53 guns' shots (placeholders, made in-house by rule), all
+## facing +x. The guns' own pictures are modelled in tools/blender/items.py.
+## Deterministic.
 ## Run from the project root:
 ##   & $env:GODOT_BIN --headless --path godot -s ..\tools\gen_gun_art.gd
 
-const LOOKS := "res://assets/art/loot/gun_looks.png"
 const SHOT := "res://assets/art/raid/bullet_%s.png"
 const DARK := Color("14141a")
 const STEEL := Color("8a93a0")
@@ -21,7 +20,6 @@ const MEAT_DARK := Color("8a3448")
 
 
 func _init() -> void:
-	_save(_looks(), LOOKS)
 	_save(_nail(), SHOT % "nail")
 	_save(_flame(), SHOT % "flame")
 	_save(_saw(), SHOT % "saw")
@@ -36,16 +34,6 @@ func _init() -> void:
 
 func _save(image: Image, path: String) -> void:
 	image.save_png(ProjectSettings.globalize_path(path))
-
-
-func _looks() -> Image:
-	var folder: String = (get_script() as Script).resource_path.get_base_dir()
-	var painter: RefCounted = load(folder.path_join("token_art.gd")).new()
-	var sheet: Image = _blank(GunLooks.SIZE.x * GunLooks.NAMES.size(), GunLooks.SIZE.y)
-	for k: int in GunLooks.NAMES.size():
-		var gun: Image = painter.gun(GunLooks.NAMES[k])
-		sheet.blit_rect(gun, Rect2i(Vector2i.ZERO, GunLooks.SIZE), Vector2i(k * GunLooks.SIZE.x, 0))
-	return sheet
 
 
 func _blank(w: int, h: int) -> Image:

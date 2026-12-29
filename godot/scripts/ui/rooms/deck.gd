@@ -2,20 +2,35 @@ class_name Deck
 extends Room
 ## The deck, where you always start (Draft 70): the ship cut open, each machine a
 ## place, with how many things can be finished there on its name. The launch bay is
-## the biggest, because that is how you play. A yellow "!" is a quest nobody has taken.
+## the biggest, because that is how you play, and it is open to the rift outside. A yellow "!" is a quest nobody has taken.
 
 const PICTURE: Texture2D = preload("res://assets/art/ui/deck.png")
+## The ship hangs this far down the screen.
+const DOWN := 24.0
+const RIFT_AT := Vector2(826, 286)
+## The altar's candle flames, on the picture.
+const CANDLES: Array[Vector2] = [
+	Vector2(626, 287),
+	Vector2(640, 299),
+	Vector2(688, 295),
+	Vector2(705, 279),
+	Vector2(676, 308),
+]
+const CANDLE_LIGHT := Color("ffae2a")
+const MAST := Rect2(637, 16, 4, 4)
+const MAST_ON := Color("ff4a3a")
+const MAST_OFF := Color("5a1014")
 ## Room -> its machine in the picture.
 const SPOTS: Dictionary[String, Rect2] = {
-	"shop": Rect2(54, 154, 132, 246),
-	"quests": Rect2(194, 158, 152, 242),
-	"bench": Rect2(354, 162, 132, 238),
-	"upgrades": Rect2(496, 138, 112, 262),
-	"altar": Rect2(618, 162, 96, 238),
-	"launch": Rect2(726, 100, 188, 300),
+	"shop": Rect2(54, 178, 150, 246),
+	"quests": Rect2(206, 182, 140, 242),
+	"bench": Rect2(354, 186, 132, 238),
+	"upgrades": Rect2(496, 162, 112, 262),
+	"altar": Rect2(618, 186, 100, 238),
+	"launch": Rect2(728, 110, 190, 316),
 }
 ## The sign, from the top left of the launch bay.
-const SIGN := Rect2(4, 6, 180, 36)
+const SIGN := Rect2(5, 2, 180, 36)
 const LAMPS := 10
 const LAMP_SECONDS := 0.12
 
@@ -23,6 +38,7 @@ var _news: DeckNews
 var _spots: Dictionary[String, FaceButton] = { }
 var _lamp: int = 0
 var _lamp_left: float = 0.0
+var _time: float = 0.0
 
 
 func build() -> void:
@@ -34,6 +50,8 @@ func build() -> void:
 func _process(delta: float) -> void:
 	if not is_visible_in_tree() or _spots.is_empty():
 		return
+	_time += delta
+	queue_redraw()
 	_lamp_left -= delta
 	if _lamp_left <= 0.0:
 		_lamp_left = LAMP_SECONDS
@@ -68,9 +86,23 @@ func confirm() -> void:
 func _draw() -> void:
 	if screen == null:
 		return
-	draw_texture_rect(PICTURE, Rect2(0, 0, 960, 540), false)
+	SpacePicture.draw_sky(self, Vector2(_time * 4.0, 0.0))
+	SpacePicture.draw_rift(self, RIFT_AT, 1.0, _time)
+	draw_texture(PICTURE, Vector2(0, DOWN))
+	_draw_lights()
 	var bits: String = MothershipScreen.group(screen.profile.bit_pool.bits)
 	Ink.bits(self, bits, Rect2(840, 2, 104, 32), true, UiStyle.BITS, Ink.RIGHT)
+
+
+## Candles that flicker, and the lamp on the mast.
+func _draw_lights() -> void:
+	for at: Vector2 in CANDLES:
+		var glow: float = 0.1 + 0.05 * (1.0 + sin(_time * 9.0 + at.x) * sin(_time * 5.3 + at.y))
+		var flame: Vector2 = at + Vector2(0, DOWN)
+		draw_rect(Rect2(flame - Vector2(9, 12), Vector2(18, 20)), Color(CANDLE_LIGHT, glow))
+		draw_rect(Rect2(flame - Vector2(5, 8), Vector2(10, 12)), Color(CANDLE_LIGHT, glow))
+	var mast := Rect2(MAST.position + Vector2(0, DOWN), MAST.size)
+	draw_rect(mast, MAST_ON if int(_time) % 2 == 0 else MAST_OFF)
 
 
 func _draw_spot(it: FaceButton, id: String) -> void:

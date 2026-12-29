@@ -155,7 +155,7 @@ func set_weapon(
 	for slot: int in names.size():
 		slots[slot].visible = not names[slot].is_empty()
 		slots[slot].text = "%d  %s" % [slot + 1, names[slot].to_upper()]
-		slots[slot].picture = GunLooks.gun(ids[slot]) if slot < ids.size() else null
+		slots[slot].picture = GunLooks.gun(ids[slot], 2) if slot < ids.size() else null
 		slots[slot].modulate = Color(1, 1, 1, 1.0 if slot == active else IDLE_WEAPON_ALPHA)
 	_in_hand = active
 
@@ -210,7 +210,7 @@ func show_toast(
 		words = "%s %s" % [def.rarity.capitalize(), ItemLook.word(def)]
 		if not purpose.is_empty():
 			words = purpose
-		picture = LootIcons.texture(ItemLook.icon_frame(def, catalog))
+		picture = LootIcons.texture(ItemLook.icon_frame(def, catalog), 2)
 	_callouts.show_loot(item_name.to_upper(), words, colour, picture)
 
 

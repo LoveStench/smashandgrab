@@ -9,3 +9,5 @@ Models written as Python, rendered to pixel sprites in the game's palette. `buil
 - What you can walk on is flat, dull and has no outline. What blocks stands up, has one, and fills its tile.
 
 To add a creature: write its function, add it to `P` and `SHEETS`, and to `$all` in `build.ps1`. Facing +x, 1 unit = 32 px.
+
+`frontend.py` draws the title, deck, shop and launch bay; `items.py` every item icon, gun and the body with its gear, at each size they are shown. Order comes from `LootIcons.NAMES` and `GunLooks.NAMES`; guns are built from `tools/gun_art.json`.

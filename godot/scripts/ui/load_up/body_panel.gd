@@ -1,6 +1,6 @@
 class_name BodyPanel
 extends Panel
-## The plate your kit stands on, down the left of the LAUNCH BAY (Drafts 58 and
+## Your kit on its stand, down the left of the LAUNCH BAY (Drafts 58 and
 ## 70): your character in what is worn, the four pieces down one side and the
 ## implant sockets down the other, a lock on those not open yet. A line runs from
 ## each box to where it goes on the body, yellow while you point at the box. With the freebie
@@ -14,10 +14,10 @@ const STEP := 60.0
 const NAMES: Array[String] = ["Helmet", "Armour", "Gauntlets", "Boots", "Implants"]
 ## Where the line of each piece ends on the body, and the one of all the implants.
 const ENDS: Array[Vector2] = [
-	Vector2(120, 26),
-	Vector2(114, 86),
-	Vector2(102, 138),
-	Vector2(116, 206),
+	Vector2(124, 32),
+	Vector2(118, 82),
+	Vector2(104, 130),
+	Vector2(122, 208),
 ]
 const CHEST := Vector2(152, 86)
 const TRUNK_X := 207.0
@@ -33,6 +33,8 @@ var _body: FaceButton
 
 func setup(tab: KitPanel) -> void:
 	_tab = tab
+	# The room behind is the plate (LoadUp draws it).
+	add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_body = FaceButton.make(self, BODY, _tab.desk.toggle_totals, _draw_body)
 	_body.name = "Totals"

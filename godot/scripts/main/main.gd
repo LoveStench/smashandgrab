@@ -176,8 +176,11 @@ func _close_settings() -> void:
 
 ## A slot continued or a new game made: its profile is the session's.
 func _on_play(profile: Profile) -> void:
+	var clock: float = _title.clock() if _title != null else 0.0
 	Session.use_profile(profile)
 	flow.enter_mothership()
+	TitleFlight.begin(_mothership.get_parent(), clock)
+	CueBus.play(&"ship_board", _screen_centre())
 
 
 ## The mothership screen (Draft 67): its places change the profile

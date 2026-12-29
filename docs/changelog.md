@@ -2,7 +2,14 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
-## The cannon and the launch from Blender (2026-12-29; Draft 83; on `feature/cannon-build`)
+## The front end from Blender (2026-12-29; Draft 84)
+- `tools/blender/frontend.py` renders the deck, shop (whole and shut), launch bay, mothership, sign and small hulks; `items.py` renders all 122 icons at four sizes, 29 guns at four sizes and the body with its gear.
+- `LootIcons.SHEETS` and `GunLooks.SHEETS`: `Ink` picks the sheet drawn at the size shown, so nothing is stretched. Ground loot still uses the 16 px sheet.
+- `TitleBackdrop` and `TitleFlight` (the flight into the ship lies over a deck that is already live). New cue `ship_board` (placeholder).
+- `ShopRoom` draws goods on shelves, `HulkBoard` pictures of the hulks. `Deck` and `LoadUp` show the sky and rift through their openings.
+- Gone: `gen_body_art.gd`, `gen_deck_art.gd` (its small icons are in `gen_ui_icons.gd`) and `token_art.gd`.
+
+## The cannon and the launch from Blender (2026-12-29; Draft 83; merged to `main`)
 - `tools/blender/space.py` renders 14 hulks, the barrel, sky, rift, wreckage, the drop ship (behind and above) and each biome's hull, whole and torn. Each hulk also writes `data/hulk_looks/<id>.json` (where the ship hits it, where its prize shines); the lint checks them.
 - `HulkLook` picks a hulk's picture from its biomes and `picture_roll`; `HulkPicture` draws it with its prize light and swarm; `SpacePicture` has the sky, rift and wreckage; `CannonBarrel` the barrel and its lamps.
 - The launch steers to the section you land in (`EntryLevel.landing`) from where the hulk sat in the cannon (`HulkDef.seen_at`).

@@ -139,7 +139,7 @@ func _draw_small(at: Vector2) -> void:
 ## What follows the mouse while something is dragged.
 static func ghost(shown: ItemDef) -> Control:
 	var picture := TextureRect.new()
-	picture.texture = GunLooks.picture(shown)
+	picture.texture = LootIcons.texture(LootIcons.frame(shown.icon), 3)
 	picture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED

@@ -1,27 +1,38 @@
 class_name ShopRoom
 extends Room
-## The one shop (Draft 70), in two tabs. BUY: what is new this half hour, the bar
+## The one shop (Drafts 70 and 84): you look into the machine, and what it sells
+## stands on its shelves with the price on the shelf's edge. Two tabs. BUY: what is new this half hour, the bar
 ## until it changes, and the basic parts that never sell out (hold to keep buying);
 ## a click buys. Behind it are still the four shelves of ShopDef; one not open yet
-## shows a lock. SELL: your stash (SellSide), and your spares with one button.
+## has its shutter down. SELL: your stash (SellSide), and your spares with one button.
 
 enum Tab {
 	BUY,
 	SELL,
 }
 
+const MACHINE: Texture2D = preload("res://assets/art/ui/shop.png")
+## The same machine with every shutter down.
+const SHUTTERS: Texture2D = preload("res://assets/art/ui/shop_shut.png")
 const COLUMNS := 6
-const TILE := Vector2(104, 112)
-const STEP := Vector2(112, 120)
-const LEFT := 24.0
-const TABS: Array[Rect2] = [Rect2(24, 56, 120, 36), Rect2(144, 56, 120, 36)]
+## A place on a shelf, down to the shelf's edge.
+const TILE := Vector2(108, 122)
+const STEP := 111.0
+const LEFT := 21.0
+## Where things stand, from the top shelf down: two of lots, then the basics.
+const SHELVES: Array[float] = [222.0, 343.0, 494.0]
+const STAND := 96.0
+const PRICE := Rect2(18, 103, 72, 18)
+const GOODS := 4.0
+const LIFT := 4.0
+const TABS: Array[Rect2] = [Rect2(16, 54, 110, 34), Rect2(130, 54, 110, 34)]
 const STASH_BAR := Rect2(284, 68, 320, 12)
 const STASH_TEXT := Rect2(614, 60, 74, 28)
-const LOTS_Y := 104.0
-const TIMER := Rect2(24, 350, 664, 22)
-const BASICS_Y := 390.0
+## The machine's own display: how long until it is filled again.
+const TIMER := Rect2(746, 470, 176, 32)
+const CARD_BUY := Vector2(718, 104)
+const CARD_SELL := Vector2(712, 62)
 const SPARES := Rect2(24, 474, 664, 48)
-const EPIC := Color("33264a")
 const MOST_SPARES := 9
 
 
@@ -77,7 +88,6 @@ func _make_tiles() -> void:
 func _make_sale() -> void:
 	_sell = FaceButton.make(self, Rect2(500, 483, 180, 34), ask_spares, _draw_sell)
 	_card = ItemCard.new()
-	_card.position = Vector2(712, 62)
 	add_child(_card)
 	_sale = SaleBox.new()
 	add_child(_sale)
@@ -119,8 +129,8 @@ static func _tile(npc: String, index: int) -> Tile:
 func _box_of(k: int) -> Rect2:
 	var basic: bool = k >= _basics
 	var at: int = k - _basics if basic else k
-	var top: float = BASICS_Y if basic else LOTS_Y
-	return Rect2(Vector2(LEFT, top) + STEP * Vector2(at % COLUMNS, at / COLUMNS), TILE)
+	var shelf: int = SHELVES.size() - 1 if basic else at / COLUMNS
+	return Rect2(Vector2(LEFT + STEP * (at % COLUMNS), SHELVES[shelf] - STAND), TILE)
 
 
 func show_side(to: Tab) -> void:
@@ -187,6 +197,7 @@ func refresh() -> void:
 	_selling.visible = side == Tab.SELL
 	if side == Tab.SELL:
 		_selling.refresh()
+	_card.position = CARD_SELL if side == Tab.SELL else CARD_BUY
 	_sell.visible = side == Tab.SELL and screen.deeds.spares_worth() > 0
 	redraw_faces()
 
@@ -306,9 +317,10 @@ func _draw() -> void:
 		_draw_stash_bar()
 		_draw_spares()
 		return
+	draw_texture(MACHINE, Vector2.ZERO)
 	var share: float = float(_left) / screen.shop_def.window_seconds
 	var clock := Rect2(TIMER.end.x - 60, TIMER.position.y, 60, TIMER.size.y)
-	var rail := Rect2(TIMER.position + Vector2(0, 7), Vector2(TIMER.size.x - 70, 8))
+	var rail := Rect2(TIMER.position + Vector2(0, 12), Vector2(TIMER.size.x - 70, 8))
 	Ink.bar(self, rail, share, UiStyle.BRAND)
 	var words: String = HulkReadout.clock(_left)
 	Ink.say(self, words, clock, &"LargeText", UiStyle.PAPER, Ink.RIGHT)
@@ -361,22 +373,42 @@ func _draw_sell(it: FaceButton) -> void:
 	Ink.bits(it, worth, face.grow_side(SIDE_RIGHT, -12), false, UiStyle.BITS, Ink.RIGHT)
 
 
+## What is on sale stands on the shelf; a shelf not open yet has its shutter down,
+## and one that is sold out is bare.
 func _draw_tile(it: FaceButton, k: int) -> void:
 	var tile: Tile = _tiles[k]
-	var middle := Vector2(TILE.x * 0.5, 42)
-	if tile.is_shut or tile.item == null:
-		it.draw_rect(it.area(), UiStyle.WELL)
-		if tile.is_shut:
-			Ink.icon(it, "lock", TILE * 0.5, 2.0, Color(1, 1, 1, 0.5))
+	if tile.is_shut:
+		it.draw_texture_rect_region(SHUTTERS, it.area(), Rect2(it.position, it.size))
+		Ink.icon(it, "lock", Vector2(TILE.x * 0.5, 46), 2.0)
 		return
-	var epic: bool = tile.item.tier >= Rarity.EPIC
-	var fill: Color = EPIC if epic else UiStyle.PLATE
-	it.draw_rect(it.area(), fill.lightened(0.1) if it.is_hovered() else fill)
+	if tile.item == null:
+		return
+	var tint: Color = Rarity.color(tile.item.tier)
+	if tile.item.tier >= Rarity.EPIC:
+		it.draw_rect(Rect2(14, 4, TILE.x - 28, STAND - 4), Color(tint, 0.22))
+	var up: float = LIFT if it.is_hovered() else 0.0
+	it.draw_rect(Rect2(26, STAND, 56, 4), Color(UiStyle.SHADOW, 0.5))
+	_draw_goods(it, tile.item, Vector2(TILE.x * 0.5, STAND - 28.0 - up))
+	_draw_price(it, tile.item, tint)
 	if _short.has(tile.item.id):
-		Ink.corner(it, Vector2.ZERO)
-	Ink.item(it, tile.item, screen.catalog, middle, 3.0)
-	var price: int = ShopRules.price(screen.shop_def, tile.item)
+		Ink.corner(it, Vector2(3, 0))
+	if it.is_hovered():
+		Ink.edge(it, it.area(), UiStyle.BRAND, 3.0)
+
+
+## The thing itself; a blueprint is a sheet with what it teaches on it.
+func _draw_goods(it: FaceButton, item: ItemDef, at: Vector2) -> void:
+	Ink.icon(it, item.icon, at, GOODS)
+	if item.kind == "blueprint":
+		Ink.loot(it, ItemLook.icon_frame(item, screen.catalog), at, 2.0)
+
+
+## A paper tag on the shelf's edge: how rare, and what it costs.
+func _draw_price(it: FaceButton, item: ItemDef, tint: Color) -> void:
+	var price: int = ShopRules.price(screen.shop_def, item)
 	var poor: bool = price > screen.profile.bit_pool.bits
-	var colour: Color = UiStyle.WARN_TEXT if poor else UiStyle.BITS
-	var under := Rect2(0, 76, TILE.x, 28)
-	Ink.say(it, MothershipScreen.group(price), under, &"LargeText", colour, Ink.CENTRE)
+	it.draw_rect(PRICE, UiStyle.PAPER)
+	it.draw_rect(Rect2(PRICE.position, Vector2(8, PRICE.size.y)), tint.darkened(0.1))
+	var words := Rect2(PRICE.position, PRICE.size - Vector2(5, 0))
+	var ink: Color = UiStyle.PAPER_WARN if poor else UiStyle.INK
+	Ink.say(it, MothershipScreen.group(price), words, &"Label", ink, Ink.RIGHT)
