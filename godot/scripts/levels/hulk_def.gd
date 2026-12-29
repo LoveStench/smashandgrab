@@ -18,6 +18,9 @@ var danger: int:
 var level_seed: int = 1
 ## The big event hulk (Draft 44): lasts its window, never rerolled.
 var is_event: bool = false
+## The extra small hulk for gearing up (Draft 87): it holds no quest rooms and
+## nothing done on it counts towards a quest.
+var for_gear: bool = false
 ## The kind of ritual that called it (HulkSummon), or "".
 var called_by: String = ""
 ## Seconds of air on this hulk; 0 means the raid's oxygen_seconds.
@@ -54,6 +57,11 @@ func has_biome(biome: String) -> bool:
 	return biomes.has(biome)
 
 
+## Whether a story quest in `biome` can be done here.
+func holds_quest(biome: String) -> bool:
+	return not for_gear and has_biome(biome)
+
+
 ## The same hulk with the level seed of launch number `launch` (Draft 45).
 func for_launch(launch: int) -> HulkDef:
 	var copy := HulkDef.make(name, biomes, Vector2i(width_slots, height_slots), difficulty, 1)
@@ -61,6 +69,7 @@ func for_launch(launch: int) -> HulkDef:
 	if copy.level_seed == 0:
 		copy.level_seed = 1
 	copy.is_event = is_event
+	copy.for_gear = for_gear
 	copy.called_by = called_by
 	copy.air_seconds = air_seconds
 	copy.picture_roll = picture_roll

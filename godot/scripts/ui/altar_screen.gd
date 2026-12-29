@@ -239,7 +239,7 @@ func _result(minor: bool, reward: String) -> String:
 
 func small_hulks() -> Array[HulkDef]:
 	var hulks: Array[HulkDef] = screen.offer_source.call()
-	return hulks.slice(1)
+	return hulks.slice(1, 1 + HulkSet.COUNT)
 
 
 func message_text() -> String:

@@ -101,6 +101,7 @@ static func _lint_file(root: String, path: String, errors: PackedStringArray) ->
 		_add(errors, path, TileRecolour.cross_check(data, _ids(root, "biomes")))
 	elif relative == "offer.json":
 		_add(errors, path, DataSchema.validate(data, OfferDef.SCHEMA))
+		_add(errors, path, OfferDef.cross_check(data, _difficulty_ids(root)))
 	elif relative == "rituals.json":
 		_add(errors, path, DataSchema.validate(data, RitualDef.SCHEMA))
 		_add(errors, path, RitualDef.cross_check(data, _difficulty_ids(root), _ids(root, "biomes")))

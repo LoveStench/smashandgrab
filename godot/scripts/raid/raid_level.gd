@@ -2047,7 +2047,7 @@ func _pause_notes() -> PauseNotes:
 		loot.catalog,
 		wants.filter(
 			func(quest: QuestDef) -> bool:
-				return Session.hulk == null or Session.hulk.has_biome(quest.biome),
+				return Session.hulk == null or Session.hulk.holds_quest(quest.biome),
 		),
 		_tracker(),
 	)

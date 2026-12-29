@@ -47,6 +47,33 @@ static func summoned(content: LevelContent, summon: HulkSummon) -> HulkDef:
 	return hulk
 
 
+## The extra hulk for gearing up: two or three biomes of its own, and a name
+## none of `taken` has.
+static func for_gear(
+	content: LevelContent,
+	seed_value: int,
+	odds: Dictionary,
+	taken: Array[HulkDef],
+) -> HulkDef:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var used := PackedStringArray()
+	for hulk: HulkDef in taken:
+		used.append(hulk.name)
+	var name_now: String = "Hulk %d" % (taken.size() + 1)
+	for each: String in _shuffled(rng, content.gen.hulk_names):
+		if not used.has(each):
+			name_now = each
+			break
+	var all: PackedStringArray = _shuffled(rng, content.implemented_biomes())
+	var biomes: PackedStringArray = all.slice(0, rng.randi_range(MIN_BIOMES, MAX_BIOMES))
+	var difficulty: DifficultyDef = DifficultyDef.pick(content.difficulties, rng, odds)
+	var made: HulkDef = _hulk(rng, content.gen, name_now, biomes, difficulty)
+	made.picture_roll = rng.randf()
+	made.for_gear = true
+	return made
+
+
 static func _deal(rng: RandomNumberGenerator, all: PackedStringArray) -> Array[PackedStringArray]:
 	var order: PackedStringArray = _shuffled(rng, all)
 	var dealt: Array[PackedStringArray] = []

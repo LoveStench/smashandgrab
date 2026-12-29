@@ -2,7 +2,8 @@ class_name HulkOffer
 extends RefCounted
 ## What is on offer at a moment (DESIGN §5 and §8, Drafts 43-45 and 59): the
 ## big event hulk of the current event window, then the three small hulks of
-## the current small window, with the ones rituals called in their places.
+## the current small window, with the ones rituals called in their places, and at
+## high ritual levels one more to gear up on (Draft 87).
 ## Windows are whole periods of real time since the Unix epoch, so an offer is
 ## worked out from the profile, not stored: the same save at the same time
 ## gives the same hulks. The ritual level sets what each can roll. Pure.
@@ -10,6 +11,7 @@ extends RefCounted
 ## Seed steps between windows (primes, so streams don't line up).
 const SMALL_STEP := 7919
 const EVENT_STEP := 15485863
+const GEAR_STEP := 104729
 
 
 ## The window `now` (Unix seconds) falls in, for windows `length` seconds long.
@@ -49,6 +51,9 @@ static func roll(
 	for k: int in profile.summons.size():
 		if profile.summons[k] != null:
 			hulks[k + 1] = HulkSet.summoned(content, profile.summons[k])
+	if profile.ritual_level >= def.gear_from_level:
+		var seed_value: int = profile.offer_seed + (profile.offer_window + 1) * GEAR_STEP
+		hulks.append(HulkSet.for_gear(content, seed_value, def.gear_odds, hulks))
 	for hulk: HulkDef in hulks:
 		hulk.difficulty = RitualRules.deepened(rites, hulk.difficulty, profile.ritual_level)
 		hulk.prize = content.prizes.id_for(hulk)

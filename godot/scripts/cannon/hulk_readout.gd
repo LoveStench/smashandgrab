@@ -73,7 +73,7 @@ static func best_loot(hulk: HulkDef) -> String:
 ## True if an accepted quest's room is placed in this hulk.
 static func has_quest(hulk: HulkDef, content: LevelContent) -> bool:
 	for quest: QuestDef in content.active_quests():
-		if hulk.has_biome(quest.biome):
+		if hulk.holds_quest(quest.biome):
 			return true
 	return false
 
@@ -99,6 +99,8 @@ static func lines(
 	if prize != null:
 		out.append("Prize: %s" % prize.name)
 	out.append(best_loot(hulk))
+	if hulk.for_gear:
+		out.append("No quests here")
 	return out
 
 

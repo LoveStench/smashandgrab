@@ -10,12 +10,20 @@ const PIP := 5.0
 const MARK := 7.0
 const PAD := 5.0
 const LINE := 16.0
-## Two by two. A name too long for its tile takes two lines.
+## Two by two; with the extra hulk for gearing up, three rows with the big one
+## along the bottom. A name too long for its tile takes two lines.
 const TILES: Array[Rect2] = [
 	Rect2(0, 0, 132, 70),
 	Rect2(134, 0, 120, 70),
 	Rect2(0, 72, 132, 70),
 	Rect2(134, 72, 120, 70),
+]
+const FIVE: Array[Rect2] = [
+	Rect2(0, 0, 132, 46),
+	Rect2(134, 0, 120, 46),
+	Rect2(0, 48, 132, 46),
+	Rect2(134, 48, 120, 46),
+	Rect2(0, 96, 254, 46),
 ]
 
 var desk: LoadUp
@@ -56,7 +64,7 @@ func is_full(hulk: HulkDef) -> bool:
 func has_quest(hulk: HulkDef) -> bool:
 	for quest: QuestDef in desk.screen.content.active_quests():
 		var held: bool = desk.screen.profile.stash.count_of(quest.item) > 0
-		if hulk.has_biome(quest.biome) and not held:
+		if hulk.holds_quest(quest.biome) and not held:
 			return true
 	return false
 
@@ -89,18 +97,14 @@ func _draw() -> void:
 	if desk == null:
 		return
 	var hulks: Array[HulkDef] = desk.screen.hulks()
-	for k: int in mini(hulks.size(), TILES.size()):
-		_draw_hulk(hulks[k], TILES[k])
+	var tiles: Array[Rect2] = TILES if hulks.size() <= TILES.size() else FIVE
+	for k: int in mini(hulks.size(), tiles.size()):
+		_draw_hulk(hulks[k], tiles[k])
 
 
 func _draw_hulk(hulk: HulkDef, box: Rect2) -> void:
 	draw_rect(box, UiStyle.WELL)
-	var from: Rect2 = TitleBackdrop.hulk_region(frame_of(hulk))
-	# The middle of the picture, as wide as the tile.
-	var wide: float = minf(box.size.x, from.size.x)
-	from = Rect2(from.position.x + floorf((from.size.x - wide) * 0.5), 0, wide, from.size.y)
-	var at: Vector2 = box.position + Vector2(floorf((box.size.x - wide) * 0.5), -4)
-	draw_texture_rect_region(TitleBackdrop.HULKS, Rect2(at, from.size), from)
+	_draw_picture(hulk, box)
 	var x: float = box.end.x - PAD - PIPS * (PIP + 2.0) + 2.0
 	var on: int = pips(hulk)
 	for k: int in PIPS:
@@ -123,6 +127,17 @@ func _draw_hulk(hulk: HulkDef, box: Rect2) -> void:
 			UiStyle.INK,
 		)
 		Ink.say(self, lines[k], line)
+
+
+## The middle of its picture, as much as the tile shows.
+func _draw_picture(hulk: HulkDef, box: Rect2) -> void:
+	var from: Rect2 = TitleBackdrop.hulk_region(frame_of(hulk))
+	var wide: float = minf(box.size.x, from.size.x)
+	var skip: float = 4.0 if box.size.y >= 70.0 else floorf((from.size.y - box.size.y) * 0.5) - 4.0
+	from.position += Vector2(floorf((from.size.x - wide) * 0.5), skip)
+	from.size = Vector2(wide, minf(from.size.y - skip, box.size.y))
+	var at: Vector2 = box.position + Vector2(floorf((box.size.x - wide) * 0.5), 0)
+	draw_texture_rect_region(TitleBackdrop.HULKS, Rect2(at, from.size), from)
 
 
 ## The name on one line, or broken at the last space that fits `wide`.

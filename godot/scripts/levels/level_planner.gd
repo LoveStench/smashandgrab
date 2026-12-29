@@ -72,7 +72,7 @@ func _place_vault() -> void:
 func _place_quests() -> PackedStringArray:
 	var problems := PackedStringArray()
 	for quest: QuestDef in _content.active_quests():
-		if not _level.hulk.has_biome(quest.biome):
+		if not _level.hulk.holds_quest(quest.biome):
 			continue
 		var slot: Vector2i = _quest_room(quest.biome, 2)
 		if slot.x < 0:
