@@ -100,40 +100,54 @@ func test_move_big_step_in_open_space_moves_fully() -> void:
 	assert_vector(to).is_equal_approx(Vector2(148, 58), Vector2(0.01, 0.01))
 
 
+# Where a radius 9 player stops under a wall whose bottom is y 64.
+const FLUSH := 64.0 + 9.0 + GridMover.SKIN
+
+
 # A block at (2,1); open floor round it.
 func _corner_grid() -> RoomGrid:
 	return RoomGrid.from_rows(PackedStringArray(["......", "..#...", "......", "......"]))
 
 
 func test_round_corner_small_overlap_steps_aside() -> void:
-	var to: Vector2 = GridMover.round_corner(_corner_grid(), Vector2(60, 74), Vector2(0, -2), 9.0)
-	assert_vector(to).is_equal_approx(Vector2(58, 74), Vector2(0.02, 0.02))
+	var to: Vector2 = GridMover.round_corner(
+		_corner_grid(),
+		Vector2(60, FLUSH),
+		Vector2(0, -2),
+		9.0,
+	)
+	assert_vector(to).is_equal_approx(Vector2(58, FLUSH), Vector2(0.02, 0.02))
 
 
 func test_round_corner_far_side_steps_the_other_way() -> void:
-	var to: Vector2 = GridMover.round_corner(_corner_grid(), Vector2(100, 74), Vector2(0, -2), 9.0)
-	assert_vector(to).is_equal_approx(Vector2(102, 74), Vector2(0.02, 0.02))
+	var to: Vector2 = GridMover.round_corner(
+		_corner_grid(),
+		Vector2(100, FLUSH),
+		Vector2(0, -2),
+		9.0,
+	)
+	assert_vector(to).is_equal_approx(Vector2(102, FLUSH), Vector2(0.02, 0.02))
 
 
 func test_round_corner_square_on_stays_put() -> void:
-	var at := Vector2(80, 74)
+	var at := Vector2(80, FLUSH)
 	assert_vector(GridMover.round_corner(_corner_grid(), at, Vector2(0, -2), 9.0)).is_equal(at)
 
 
 func test_round_corner_big_overlap_stays_put() -> void:
-	var at := Vector2(67, 74)
+	var at := Vector2(67, FLUSH)
 	assert_vector(GridMover.round_corner(_corner_grid(), at, Vector2(0, -2), 9.0)).is_equal(at)
 
 
 func test_round_corner_diagonal_or_no_push_stays_put() -> void:
-	var at := Vector2(60, 74)
+	var at := Vector2(60, FLUSH)
 	assert_vector(GridMover.round_corner(_corner_grid(), at, Vector2(2, -2), 9.0)).is_equal(at)
 	assert_vector(GridMover.round_corner(_corner_grid(), at, Vector2.ZERO, 9.0)).is_equal(at)
 
 
 func test_round_corner_never_steps_into_a_gap() -> void:
 	var grid := RoomGrid.from_rows(PackedStringArray([".....", "..#..", ".~...", "....."]))
-	var at := Vector2(73.02, 74)
+	var at := Vector2(73.02, FLUSH)
 	var to: Vector2 = GridMover.round_corner(grid, at, Vector2(0, -2), 9.0)
 	assert_float(to.x).is_greater_equal(73.0)
 

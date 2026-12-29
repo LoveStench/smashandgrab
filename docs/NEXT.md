@@ -1,6 +1,6 @@
 # This is what you need to do next
 
-**The whole raid is drawn from Blender now (Drafts 78, 80 and 81, 2026-12-29), merged to `main`, and waits for your playtest.** Rollback points: `feature/blender-blood-prizes` (everything but the world), `feature/blender-art` (creatures and player only), then `feature/gear-builds` (the old art). Play from the editor. Not yet run: the unit, e2e and screenshot tests, and the performance probes since the blood changed.
+**The whole raid is drawn from Blender now (Drafts 78, 80 and 81, 2026-12-29), merged to `main`, and waits for your playtest.** Rollback points: `feature/blender-blood-prizes` (everything but the world), `feature/blender-art` (creatures and player only), then `feature/gear-builds` (the old art). Play from the editor. All tests and performance probes were run on `main` on 2026-12-29 and pass (`docs/changelog.md`).
 
 1. **Getting stuck.** Does it still happen? If so, on what?
 2. **The edge that lights up** when you push at a crate, door, vent or gap. Useful, or noise?
@@ -14,7 +14,7 @@
 
 **For balance runs, use a save you have never pressed F9 on.** The run log now records what hurt you, which guns you held and the supplies you used, and skips debug saves.
 
-**A speculative balance pass is on `balance/speculative-pass` (Draft 71, 2026-12-29), not merged.** Data only, so an old save works. Rollback point: `main`. Reasons and numbers: `docs/balance.md`.
+**A speculative balance pass (Draft 71, 2026-12-29) is merged to `main`.** Data only, so an old save works. Rollback point: commit `12f0b76`. Reasons and numbers: `docs/balance.md`.
 
 1. **Does a raid still rain loot?** Creatures drop much less. This is the biggest risk.
 2. **Is Hard worth it over Medium now?**

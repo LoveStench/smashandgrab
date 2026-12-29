@@ -8,7 +8,11 @@ Milestone history. Design changes are in the DESIGN.md changelog.
 - Containers: pictures may be taller than their tile (`ContainerDef.draw_rect`), `looks` gives a kind more than one, `pieces` is what it breaks into. Glass locker and terminal are 1x1 and the machine 2x1, to match their pictures.
 - Props almost never appeared (19 in 30 hulks): container spots are a step out from the wall, where a prop may not stand. `PropPlacer.spot_near` moves it back against the wall (82 in 30).
 - `BulkheadArt`, `gen_bulkhead_art.gd` and `gen_flesh_growth.gd` are gone. The tests of how that code drew (same twice, file up to date, its palette, its jagged edge, its cream marker) went with it; `bulkhead_art_test.gd` now checks the rendered sheet.
-- Data lint and import clean. Tests written, **not run**.
+- First full test run with every branch on `main` (2026-12-29, dev PC): 2,760 unit and e2e, 44 screenshot and 18 perf tests pass, every image looked at. What the run found:
+  - Six sheets were not a multiple of 32 px. `tools/blender/pixels.py` now pads what it saves.
+  - Two tests still had weights for the old three floor and four wall variants, and two new corner tests stood the player 1 px off the wall. Fixtures put right; what they check is the same.
+  - The gap look is code-drawn, so its art bible id is `fx_raid_gap`.
+  - Slowest frames: ground loot 7.55 ms of 8.0, waves landing 7.48.
 
 ## Gear lines and builds (2026-12-29; Draft 77; merged to `main` 2026-12-29)
 - `gear.json` holds eight stat lines and eighteen build lines (melee, fire, dash) with three grades each. `GearRolls` gives one of each, or two stat lines on a hulk with `plain_gear` (Easy). `GearStats` counts the best four of a line and gives a build's small start once.

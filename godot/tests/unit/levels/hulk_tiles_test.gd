@@ -46,8 +46,8 @@ func test_hulk_wall_at_level_edge_counts_outside_as_wall() -> void:
 func test_hulk_floor_and_face_repeat_with_the_same_seed() -> void:
 	for x: int in 40:
 		var cell := Vector2i(x, x * 3)
-		assert_object(HulkTiles.floor_tile(cell, 99, PackedFloat32Array([82, 12, 6]))) \
-				.is_equal(HulkTiles.floor_tile(cell, 99, PackedFloat32Array([82, 12, 6])))
+		assert_object(HulkTiles.floor_tile(cell, 99, PackedFloat32Array([72, 7, 5, 12, 2, 2]))) \
+				.is_equal(HulkTiles.floor_tile(cell, 99, PackedFloat32Array([72, 7, 5, 12, 2, 2])))
 		assert_object(HulkTiles.face(cell, 99, _weights())).is_equal(
 			HulkTiles.face(cell, 99, _weights())
 		)
@@ -57,7 +57,7 @@ func test_hulk_floors_use_every_variant_over_a_room() -> void:
 	var seen: Dictionary = { }
 	for y: int in 16:
 		for x: int in 16:
-			seen[HulkTiles.floor_tile(Vector2i(x, y), 5, PackedFloat32Array([82, 12, 6])).x] = true
+			seen[HulkTiles.floor_tile(Vector2i(x, y), 5, PackedFloat32Array([72, 7, 5, 12, 2, 2])).x] = true
 	assert_int(seen.size()).is_equal(HulkTiles.FLOOR_VARIANTS)
 
 
@@ -129,7 +129,7 @@ func test_hulk_tiles_def_reads_the_data() -> void:
 func test_hulk_tiles_def_lint_flags_wrong_counts_negatives_and_biome() -> void:
 	var errors: String = " ".join(
 		HulkTilesDef.cross_check(
-			{ "floor_weights": [1, 2], "face_weights": [1, -1, 1, 1], "growth_biome": "moon" },
+			{ "floor_weights": [1, 2], "face_weights": [1, -1, 1, 1, 1, 1], "growth_biome": "moon" },
 			PackedStringArray(["flesh"]),
 		),
 	)
