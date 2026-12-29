@@ -3,15 +3,48 @@
 How the numbers were set, and how to set them again. Design rules are in `DESIGN.md`; this page is about the economy and power numbers.
 
 ## The model
-`tools/economy_model.gd` plays thirty careers of 30 hours in about ten seconds. It uses the real levels, loot tables, threat meter, spawn rates, pod, shop prices, upgrade trees and part drops. Run it from the project root:
+`tools/economy_model.gd` plays thirty careers of 30 hours in about twelve seconds. It uses the real levels, loot tables, threat meter, spawn rates, waves, infestations, prizes, pod, shop prices, upgrade trees and part drops. Run it from the project root:
 
 `& $env:GODOT_BIN --headless --path godot -s ../tools/economy_model.gd`
 
-The same data always gives the same answer. It prints what a run brings in on each difficulty, how strong the best gear is, when each milestone falls, and where the bits go.
+The same data always gives the same answer. It prints what a run brings in on each difficulty with the freebie kit and with a full epic one, where that comes from, what items it finds, how strong the best gear is, when each milestone falls, and where the bits go.
 
-**It is a model, not a playtest.** The player in it is a guess: 12 raids an hour, 170 s before the pod, a room every 18 s, 36% of what is in reach killed, and 85% of Easy raids survived down to 35% of Good Luck! ones. Those guesses (constants at the top of `tools/economy_raid.gd` and `tools/economy_career.gd`) were chosen so a run earns about the 400 to 1,800 the old run log showed. It never gets better or worse at the game, and wastes nothing. Read its hours as "no sooner than".
+**Fit it to real runs** after a playtest. This plays every extracted run of the run logs again in the model, prints real and modelled kills and loot side by side, and counts survival. It only reads the logs:
 
-**Not covered:** whether fights are fun or fair, how hard each difficulty is to survive, how a gun feels. No enemy, weapon or difficulty numbers were changed.
+`& $env:GODOT_BIN --headless --path godot -s ../tools/economy_model.gd -- fit 2026-12-28`
+
+The date is the first day to read. The data must be the data those runs were played with: check out that commit first.
+
+**What is fitted and what is a guess.** Kills a second (6 on the freebie, 9 in full epic) and how much is picked up match real runs from 13 to 28 December. On starting kits (9 runs) modelled kills are 0.93 of the real ones and loot 0.90, though single runs differ by up to two and a half times. **The epic half rests on one run**: the other four were played on a debug profile (the owner confirmed it), and the fit leaves such runs out. Still guesses: 12 raids an hour, 110 s before the pod, a room every 18 s, how often each difficulty is picked, how fast your kit gets better, and **survival** (24 runs are far too few). The model wastes nothing, so read its hours as "no sooner than".
+
+**Not covered:** whether fights are fun or fair, how hard each difficulty is to survive, how a gun feels, bullet patterns, picks and buffs.
+
+## Draft 71: the speculative pass (2026-12-29, not playtested)
+The old model was fitted to a log from before the waves. Real Easy runs on the freebie kit brought back about 1,300, and it said 350, so Draft 60's prices were set against the wrong income.
+
+| | Target | Before | After |
+|---|---|---|---|
+| A run on the freebie kit: Easy / Medium / Hard | - | 1,750 / 3,350 / 3,650 | 1,070 / 1,610 / 2,080 |
+| The same: Extreme / Good Luck! | - | 5,970 / 7,700 | 2,980 / 3,830 |
+| A run in full epic: Medium / Hard / Extreme | - | 5,340 / 6,710 / 10,800 | 2,210 / 2,950 / 5,490 |
+| All upgrades bought | about 25 h (Draft 51) | 7.3 h | 11.0 h |
+| The dearest upgrade, in Hard runs with a good kit | 3-4 | 0.9 | 3.1 |
+| Bits never spent, after 30 h | few | 1,166,000 | 350,000 |
+| Containers' share of income, freebie: Easy / Medium | - | 14% / 11% | 20% / 22% |
+| Stims found in a Medium run | scarce | 19 | 12 |
+
+**What changed and why**
+- **Creatures drop much less** (`data/loot/`): small ones drop bits 10% of the time, not 28%; medium ones 35%, not always; brutes roll one item 60% of the time, not two always. Kills were three quarters of all income and grew with every wave, so breaking things open hardly paid.
+- **More of a creature's items are stims and grenades** (34%, was 20%), or this cut would have made raids much harder. Even so a run finds about a third to a half fewer stims, and up to 60% fewer grenades.
+- **Difficulty sets more of the quality, threat less**: ranks give 0/20/40/60 (was 0/25/50/75), difficulties 0/10/20/30/40 (was 0/5/10/15/25). Most logged runs reach S (15 of 24), so S on Medium paid as well as Hard.
+- **Upgrades from tier 3 cost more** (`data/trees/`): 52,910 bits in all is now 76,610.
+
+**Left alone:** S pays x3 and threat climbs as it did (your decision, and it drives the waves you have not signed off), every enemy, gun, gear and mod number, containers, nests, prizes, shop prices and quest pay.
+
+**What numbers cannot fix**
+- **Two targets fight.** With the top upgrade at 3-4 Hard runs, the trees take about 11 hours, not 25. Reaching 25 needs a second thing to spend on, or much dearer upgrades.
+- **Nothing to buy after the trees.** Income carries on, and shop lots are capped by the half-hour stock.
+- **The cannon's loot estimate is too low on Extreme and Good Luck!**: it only follows the quality bonus, not the bigger crowds.
 
 ## Draft 60: the first pass (2026-12-27)
 
@@ -41,4 +74,5 @@ The same data always gives the same answer. It prints what a run brings in on ea
 **Left alone:** the pod's 12 slots and the quarter-rate recycler (the model hardly ever has to recycle, so the harsher rate costs little), run-start buffs (60 bits), stims and grenades (40), and the prismatic mods.
 
 ## What would make it better
-A run log from real play: `run_log.csv` in the game's user folder. Survival per difficulty, bits per run, kills and nests per run replace the guesses above, and the numbers can be set again in an hour.
+- **More runs, played on real careers**, not debug profiles: about 10 a difficulty before survival means anything. Then run the fit above.
+- **The run log now records** (since Draft 72) damage taken by cause, seconds each gun was in hand, the second S was reached, stims and grenades used, and whether the debug panel ever changed the save (F9 marks it for good, and the fit skips it). Play balance runs on a save you have never used F9 on.

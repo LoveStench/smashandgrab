@@ -55,7 +55,7 @@
 			"id": "spacers_minor_3",
 			"tier": 3,
 			"name": "Minor rituals: 4 to 3 parts",
-			"bits": 500,
+			"bits": 650,
 			"parts": {
 				"catalyst_ampoule": 4,
 				"volatile_isotope": 2
@@ -67,7 +67,7 @@
 			"id": "spacers_readout_elites",
 			"tier": 3,
 			"name": "Readout: elites",
-			"bits": 600,
+			"bits": 750,
 			"parts": {
 				"gyro_core": 3,
 				"catalyst_ampoule": 3
@@ -79,7 +79,7 @@
 			"id": "spacers_buff_slot_2",
 			"tier": 3,
 			"name": "Run-start buff slot 2 (fire rate, oxygen)",
-			"bits": 700,
+			"bits": 900,
 			"parts": {
 				"gyro_core": 3,
 				"volatile_isotope": 3
@@ -91,7 +91,7 @@
 			"id": "spacers_pod_24",
 			"tier": 4,
 			"name": "Pod 24 slots",
-			"bits": 1000,
+			"bits": 1500,
 			"parts": {
 				"gyro_core": 4,
 				"volatile_isotope": 2,
@@ -104,7 +104,7 @@
 			"id": "spacers_readout_nests",
 			"tier": 4,
 			"name": "Readout: buff nests",
-			"bits": 1000,
+			"bits": 1500,
 			"parts": {
 				"volatile_isotope": 3,
 				"gold_filament": 2
@@ -116,7 +116,7 @@
 			"id": "spacers_minor_2",
 			"tier": 4,
 			"name": "Minor rituals: 3 to 2 parts",
-			"bits": 1200,
+			"bits": 1800,
 			"parts": {
 				"volatile_isotope": 4,
 				"gyro_core": 2
@@ -128,7 +128,7 @@
 			"id": "spacers_buff_slot_3",
 			"tier": 5,
 			"name": "Run-start buff slot 3 (magnet, move speed)",
-			"bits": 2500,
+			"bits": 3750,
 			"parts": {
 				"reliquary_shard": 2,
 				"gyro_core": 3
@@ -140,7 +140,7 @@
 			"id": "spacers_readout_loot",
 			"tier": 5,
 			"name": "Readout: estimated loot value",
-			"bits": 2500,
+			"bits": 3750,
 			"parts": {
 				"star_pearl": 1,
 				"gold_filament": 3
@@ -152,7 +152,7 @@
 			"id": "spacers_pod_30",
 			"tier": 5,
 			"name": "Pod 30 slots",
-			"bits": 5000,
+			"bits": 7500,
 			"parts": {
 				"reliquary_shard": 2,
 				"star_pearl": 2,

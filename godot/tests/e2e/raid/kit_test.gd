@@ -137,6 +137,17 @@ func test_kit_grenade_at_your_feet_hurts_you() -> void:
 	assert_float(_level.player.state.health).is_equal(expected)
 
 
+func test_kit_run_log_says_what_hurt_you_and_which_gun_you_held() -> void:
+	await _start(false)
+	_level.kit.throw_grenade(_level.player.position, _level.player.position, _level.grid)
+	await _ticks(70)
+	_level.abandon()
+	var row: Dictionary = _level.log_row_now()
+	assert_str(str(row["damage_taken"])).starts_with("grenade:")
+	assert_str(str(row["gun_seconds"])).starts_with(GameData.player().primary_weapon + ":")
+	assert_int(row["grenades_used"]).is_equal(1)
+
+
 func test_kit_grenade_breaks_a_crate_in_reach() -> void:
 	var rows: Array[String] = _arena()
 	rows[4] = rows[4].substr(0, 10) + "C" + rows[4].substr(11)

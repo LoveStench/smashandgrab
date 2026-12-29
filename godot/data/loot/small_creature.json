@@ -1,10 +1,10 @@
 {
 	"id": "small_creature",
-	"bits_chance": 0.28,
+	"bits_chance": 0.1,
 	"bits_min": 1,
 	"bits_max": 2,
 	"rolls": 1,
-	"roll_chance": 0.05,
+	"roll_chance": 0.015,
 	"rarity_low": {
 		"common": 80,
 		"uncommon": 17,
@@ -20,9 +20,9 @@
 		"prismatic": 0.4
 	},
 	"types": {
-		"bits": 53.52,
+		"bits": 39.52,
 		"component": 23.68,
-		"supply": 20,
+		"supply": 34,
 		"weapon": 0.8,
 		"gear": 0.8,
 		"mod": 0.8,

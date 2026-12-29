@@ -60,6 +60,18 @@ func test_codec_round_trip_keeps_everything() -> void:
 	assert_bool(back.run_in_progress).is_true()
 
 
+func test_codec_round_trip_keeps_the_debug_mark() -> void:
+	var profile := Profile.new()
+	profile.debug = true
+	assert_bool(SaveCodec.new().decode(SaveCodec.encode(profile)).debug).is_true()
+
+
+func test_codec_save_without_a_debug_mark_is_a_real_one() -> void:
+	var data: Dictionary = SaveCodec.encode(Profile.new())
+	data.erase("debug")
+	assert_bool(SaveCodec.new().decode(data).debug).is_false()
+
+
 func test_codec_round_trip_keeps_the_rituals() -> void:
 	var back: Profile = _codec().decode(
 		JSON.parse_string(JSON.stringify(SaveCodec.encode(_full())))

@@ -224,6 +224,7 @@ func _show_mothership() -> void:
 func _on_debug_profile(changed: Profile, note: String) -> void:
 	var room: String = _mothership.room
 	report = null
+	changed.debug = true
 	Session.use_profile(changed)
 	_save()
 	_show_mothership()
@@ -443,6 +444,7 @@ func _row(base: Dictionary, refund: int) -> Dictionary:
 	row["supplies_bits"] = 0 if run_kit == null else run_kit.paid
 	row["refund_bits"] = refund
 	row["slot"] = Session.profile.slot
+	row["debug"] = Session.profile.debug
 	row["entry"] = _entry_outcome
 	row["gear"] = "" if run_kit == null else GearText.short_list(run_kit.gear, catalog)
 	row["mods"] = "" if run_kit == null else ModText.short_list(run_kit.guns)

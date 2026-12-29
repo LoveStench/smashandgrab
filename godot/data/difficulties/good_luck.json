@@ -4,7 +4,7 @@
 	"danger": 100,
 	"spawn_scale": 1.9,
 	"tough": 0.25,
-	"loot_bonus": 25,
+	"loot_bonus": 40,
 	"crowd": 1.67,
 	"top_rarity": "prismatic",
 	"lucky_chance": 0,

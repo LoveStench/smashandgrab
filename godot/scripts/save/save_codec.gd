@@ -89,6 +89,7 @@ static func encode(profile: Profile) -> Dictionary:
 		"radiant_level": profile.radiant_level.duplicate(),
 		"tracked": profile.tracked,
 		"last_hulk": profile.last_hulk,
+		"debug": profile.debug,
 		"shops": { "window": profile.shop_window, "lots": profile.shop_lots.duplicate(true) },
 	}
 
@@ -264,6 +265,7 @@ static func _read_plain(data: Dictionary, profile: Profile) -> void:
 	if data.get("tracked") is Array:
 		profile.tracked.assign(PackedStringArray(data["tracked"]))
 	profile.last_hulk = int(data.get("last_hulk", 0))
+	profile.debug = bool(data.get("debug", false))
 	profile.saved_at = str(data.get("saved_at", ""))
 	profile.run_in_progress = bool(data.get("run_in_progress", false))
 	var run: Dictionary = data.get("run", { }) if data.get("run") is Dictionary else { }
