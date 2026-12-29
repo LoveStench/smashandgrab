@@ -1,6 +1,6 @@
 # This is what you need to do next
 
-**The endgame is answered (Draft 73) but not built** (`docs/plans/endgame.html`). Still to settle: the list of attributes and builds, the free kit on Hard, and what happens when your gear is gone at a high ritual level.
+**The endgame is answered (Drafts 73 and 74) but not built** (`docs/plans/endgame.html`). Still to settle: the list of attributes, one stat and one build line or any mix, and the free kit on Hard.
 
 **For balance runs, use a save you have never pressed F9 on.** The run log now records what hurt you, which guns you held and the supplies you used, and skips debug saves.
 
