@@ -114,3 +114,17 @@ func test_graph_can_do_without_a_dead_end_but_not_a_way_through() -> void:
 	graph.set_edge(Vector2i(1, 0), "E", SlotGraph.OPEN)
 	assert_bool(graph.can_do_without(Vector2i(2, 0), Vector2i(0, 0))).is_true()
 	assert_bool(graph.can_do_without(Vector2i(1, 0), Vector2i(0, 0))).is_false()
+
+
+## The doorways are remembered, so a change must reach both rooms.
+func test_graph_walked_dirs_follow_a_changed_edge_on_both_sides() -> void:
+	var graph := SlotGraph.new(Vector2i(2, 1))
+	graph.add(Vector2i(0, 0))
+	graph.add(Vector2i(1, 0))
+	assert_int(graph.degree(Vector2i(1, 0))).is_equal(0)
+	graph.set_edge(Vector2i(0, 0), "E", SlotGraph.OPEN)
+	assert_array(graph.walked_to(Vector2i(0, 0))).is_equal([Vector2i(1, 0)])
+	assert_array(graph.walked_to(Vector2i(1, 0))).is_equal([Vector2i(0, 0)])
+	graph.set_edge(Vector2i(0, 0), "E", SlotGraph.VENT)
+	assert_int(graph.degree(Vector2i(0, 0))).is_equal(0)
+	assert_array(graph.walked_to(Vector2i(1, 0))).is_empty()

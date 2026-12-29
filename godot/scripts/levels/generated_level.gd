@@ -74,6 +74,15 @@ func set_char(cell: Vector2i, ch: String) -> void:
 		cells[cell.y * width + cell.x] = ch.unicode_at(0)
 
 
+## 1 for the byte of each of `marks`, for loops that read every tile.
+func marks_table(marks: String) -> PackedByteArray:
+	var table := PackedByteArray()
+	table.resize(256)
+	for code: int in marks.to_ascii_buffer():
+		table[code] = 1
+	return table
+
+
 func rows() -> PackedStringArray:
 	var out := PackedStringArray()
 	for y: int in height:

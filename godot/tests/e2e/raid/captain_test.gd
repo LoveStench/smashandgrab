@@ -54,6 +54,6 @@ func test_captain_death_turns_bullets_into_bits_and_lays_a_pick() -> void:
 	assert_array(_cues).contains([&"captain_dies", &"pick_offer"])
 	assert_int(_level.shots.count).is_equal(0)
 	assert_bool(_level.picks.offer.is_open()).is_true()
-	assert_int(_level.log_row_now()["captains"]).is_equal(1)
+	assert_int(_level.captain.kills).is_equal(1)
 	await _ticks(60)
 	assert_int(_level.loot.haul.bits).is_greater_equal(20 * _level.waves.def.captain_bits)

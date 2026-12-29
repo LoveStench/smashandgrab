@@ -295,7 +295,7 @@ art_logo,res://assets/art/ui/logo.png,backdrop,tools/blender/build.ps1,in-house 
 art_hulks_small,res://assets/art/ui/hulks_small.png,backdrop,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,A small picture of each hulk drifting on the title
 art_shop,res://assets/art/ui/shop.png,backdrop,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,Inside the shop machine: three bare shelves (ShopRoom)
 art_shop_shut,res://assets/art/ui/shop_shut.png,backdrop,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,"The same with a shutter over every lot, cut up for shelves not open yet (ShopRoom)"
-art_quests,res://assets/art/ui/quests.png,backdrop,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,The quest board, bare (QuestRoom)
+art_quests,res://assets/art/ui/quests.png,backdrop,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,"The quest board, bare (QuestRoom)"
 art_papers,res://assets/art/ui/papers.png,backdrop,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,"A quest on offer, then one you took (QuestRoom)"
 art_bench,res://assets/art/ui/bench.png,backdrop,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,"The bench: peg wall, tools and the plan cabinet (BenchRoom)"
 art_bench_tiles,res://assets/art/ui/bench_tiles.png,backdrop,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,"The plate behind a recipe, then a blueprint sheet (BenchRoom)"

@@ -130,14 +130,16 @@ func test_offer_summoned_hulk_takes_its_place_and_nothing_else_moves() -> void:
 		assert_int(hulks[k].level_seed).is_equal(plain[k].level_seed)
 
 
-## Easy goes at level 2 and Medium at level 4 (owner: Hard is the final floor).
+## Easy goes at level 2 and Medium at level 4 (owner: Hard is the final floor),
+## but for the extra hulk for gearing up, which is always easier (Draft 87).
 func test_offer_sweep_small_hulks_stay_inside_the_level_s_odds() -> void:
 	for level: int in _rites.levels.size():
 		var allowed: Dictionary = _rites.odds_at(level)
 		var seen: Dictionary[String, bool] = { }
 		for k: int in SWEEP:
 			for hulk: HulkDef in _roll(k, 10, 3, level).slice(1):
-				seen[hulk.difficulty.id] = true
+				if not hulk.for_gear:
+					seen[hulk.difficulty.id] = true
 		assert_array(seen.keys()).contains_exactly_in_any_order(allowed.keys())
 
 

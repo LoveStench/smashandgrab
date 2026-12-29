@@ -226,6 +226,9 @@ func test_generated_easy_hulk_sends_only_swarmers_and_drifters() -> void:
 	await _start_at("easy")
 	var kinds: Dictionary[String, int] = _kinds_after_a_hot_minute()
 	kinds.erase("nest")
+	# Draft 87: a wave's captain is a bigger one of the hulk's own.
+	kinds.erase(Captain.ID)
+	assert_array(["swarmer", "drifter"]).contains([_level.run.difficulty.captain])
 	for id: String in kinds:
 		assert_array(["swarmer", "drifter"]).contains([id])
 	assert_int(_level.loot.roller.top_tier).is_equal(Rarity.RARE)

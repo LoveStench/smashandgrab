@@ -129,7 +129,9 @@ func call_extra(
 	view: Rect2i,
 ) -> void:
 	var ways: Array[WaveWay] = _ways_in(run, grid, field, view)
-	var pick: WaveShape = roll_shape(ways.size(), false, run.threat.rank(), run.difficulty.danger)
+	# A scream brings a wave at any rank; the shapes start at rank B.
+	var rank: int = maxi(run.threat.rank(), 1)
+	var pick: WaveShape = roll_shape(ways.size(), false, rank, run.difficulty.danger)
 	var room: int = run.stream_room(swarm.awake_count() + coming())
 	if pick == null or room <= 0 or run.is_over():
 		return

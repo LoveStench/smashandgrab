@@ -358,10 +358,18 @@ func _draw_hulk(it: FaceButton, k: int) -> void:
 	var hulk: HulkDef = small_hulks()[k]
 	_stone(it, state.hulk == k)
 	Ink.wrap(it, hulk.name.to_upper(), Rect2(14, 12, HULK.x - 28, 42), &"TitleS")
-	var on: int = screen.load_up().hulks.pips(hulk)
+	var on: int = _pips(hulk)
 	for pip: int in PIPS:
 		var tint: Color = UiStyle.DANGER if pip < on else UiStyle.STONE_EDGE
 		it.draw_rect(Rect2(14 + 15 * pip, 70, 12, 12), tint)
+
+
+## How hard a hulk is, out of PIPS: its place among the difficulties.
+func _pips(hulk: HulkDef) -> int:
+	var on: int = 0
+	for each: DifficultyDef in screen.content.difficulties:
+		on += 1 if each.danger <= hulk.difficulty.danger else 0
+	return clampi(on, 1, PIPS)
 
 
 func _draw_lean(it: FaceButton, k: int) -> void:

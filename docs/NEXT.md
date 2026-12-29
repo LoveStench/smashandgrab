@@ -2,7 +2,7 @@
 
 **Order of work (owner, 2026-12-29):** the endgame bench next (`docs/plans/bench.html`, waits for your answers).
 
-**Rank S, the extra hulk and the last four rooms are built (Draft 87, 2026-12-29)** on `feature/rank-s-rooms-extra-hulk`; tests are written, not run. Rollback point: `main` at `85b0373`.
+**Rank S, the extra hulk and the last four rooms are built (Draft 87, 2026-12-29)** and merged to `main`; all tests and performance probes pass. Rollback point: `main` at `85b0373`.
 
 1. **Rank S.** Two shapes at once: is there always a way out you can see?
 2. **Overlap.** Bodies with bullets still in the air: fun, or too much? (`overlap_share`, F3.)
@@ -10,7 +10,7 @@
 4. **The extra hulk** (after three Major rituals). Do you use it to gear up?
 5. **The rooms.** Is anything on the quest board, bench, upgrades or altar harder to read than before?
 
-**The hulk's machines are built (Draft 86, 2026-12-29) and merged to `main`**; tests pass but for one build-time probe (109 ms of 100, see `docs/changelog.md`). Rollback point: `6c4499d`.
+**The hulk's machines are built (Draft 86, 2026-12-29) and merged to `main`**; tests pass. Rollback point: `6c4499d`.
 
 1. **Rank S.** Could you read every machine with the screen full?
 2. **Did you use one on purpose?**

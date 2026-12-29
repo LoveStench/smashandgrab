@@ -24,6 +24,10 @@ var size := Vector2i.ZERO
 ## Slots in the order they were added (the dock first).
 var slots: Array[Vector2i] = []
 var _edges: Dictionary[Vector2i, Dictionary] = { }
+## What walked_dirs and walked_to found, until an edge of the slot changes: the
+## searches ask for them many times over. Not to be changed by callers.
+var _dirs: Dictionary[Vector2i, PackedStringArray] = { }
+var _next: Dictionary[Vector2i, Array] = { }
 
 
 func _init(grid_size: Vector2i = Vector2i.ZERO) -> void:
@@ -54,6 +58,9 @@ func set_edge(slot: Vector2i, dir: String, type: String) -> void:
 	var other: Vector2i = slot + DIRS[dir]
 	if not has(slot) or not has(other):
 		return
+	for changed: Vector2i in [slot, other]:
+		_dirs.erase(changed)
+		_next.erase(changed)
 	if type.is_empty():
 		_edges[slot].erase(dir)
 		_edges[other].erase(OPPOSITE[dir])
@@ -64,11 +71,25 @@ func set_edge(slot: Vector2i, dir: String, type: String) -> void:
 
 ## Directions with an edge the player walks through, in N E S W order.
 func walked_dirs(slot: Vector2i) -> PackedStringArray:
+	if _dirs.has(slot):
+		return _dirs[slot]
 	var dirs := PackedStringArray()
 	for dir: String in DIRS:
 		if WALKED.has(edge(slot, dir)):
 			dirs.append(dir)
+	_dirs[slot] = dirs
 	return dirs
+
+
+## The rooms those directions lead to, in the same order.
+func walked_to(slot: Vector2i) -> Array:
+	if _next.has(slot):
+		return _next[slot]
+	var rooms: Array[Vector2i] = []
+	for dir: String in walked_dirs(slot):
+		rooms.append(slot + DIRS[dir])
+	_next[slot] = rooms
+	return rooms
 
 
 func degree(slot: Vector2i) -> int:
@@ -122,8 +143,7 @@ func distances(starts: Array[Vector2i]) -> Dictionary[Vector2i, int]:
 	while head < queue.size():
 		var slot: Vector2i = queue[head]
 		head += 1
-		for dir: String in walked_dirs(slot):
-			var to: Vector2i = slot + DIRS[dir]
+		for to: Vector2i in walked_to(slot):
 			if not dist.has(to):
 				dist[to] = dist[slot] + 1
 				queue.append(to)
@@ -136,8 +156,7 @@ func can_do_without(slot: Vector2i, start: Vector2i) -> bool:
 	var stack: Array[Vector2i] = [start]
 	while not stack.is_empty():
 		var at: Vector2i = stack.pop_back()
-		for dir: String in walked_dirs(at):
-			var to: Vector2i = at + DIRS[dir]
+		for to: Vector2i in walked_to(at):
 			if to != slot and not seen.has(to):
 				seen[to] = true
 				stack.append(to)
@@ -173,8 +192,7 @@ func zones(start: Vector2i, count: int) -> Dictionary[Vector2i, int]:
 	while head < queue.size():
 		var slot: Vector2i = queue[head]
 		head += 1
-		for dir: String in walked_dirs(slot):
-			var to: Vector2i = slot + DIRS[dir]
+		for to: Vector2i in walked_to(slot):
 			if not zone.has(to):
 				zone[to] = zone[slot]
 				queue.append(to)

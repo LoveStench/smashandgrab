@@ -542,3 +542,9 @@ func test_gen_sweep_places_biome_props() -> void:
 		assert_array(Array(Containers.new(layout.grid, layout.container_cells, defs).problems)).is_empty()
 	for biome: String in ["industrial", "science", "flesh"]:
 		assert_bool(by_biome.has(biome)).override_failure_message("no props in " + biome).is_true()
+
+
+func test_level_check_reach_stops_at_walls_and_the_level_edge() -> void:
+	var level := GeneratedLevel.from_rows(PackedStringArray(["..#.", ".##.", "...#"]))
+	var tiles: PackedByteArray = LevelCheck.reach(level, Vector2i(0, 0), "#")
+	assert_array(Array(tiles)).is_equal([1, 1, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0])

@@ -19,7 +19,7 @@ static func place(content: LevelContent, level: GeneratedLevel) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = absi(hash([level.hulk.level_seed, "prize spot"]))
 	var dock: Vector2i = _find(level, "P")
-	var foot: Dictionary[Vector2i, bool] = LevelCheck.reach(level, dock, LevelCheck.FOOT_BLOCKS)
+	var foot: PackedByteArray = LevelCheck.reach(level, dock, LevelCheck.FOOT_BLOCKS)
 	for slot: Vector2i in _rooms(level, prize.biome, rng):
 		var spots: Array[Vector2i] = _spots_in(level, slot, foot)
 		if spots.is_empty():
@@ -61,14 +61,14 @@ static func _rooms(
 static func _spots_in(
 	level: GeneratedLevel,
 	slot: Vector2i,
-	foot: Dictionary[Vector2i, bool],
+	foot: PackedByteArray,
 ) -> Array[Vector2i]:
 	var middle := Vector2.ONE * (ChunkDef.SLOT - 1) * 0.5
 	var found: Array[Vector3] = []
 	for y: int in range(2, ChunkDef.SLOT - 2):
 		for x: int in range(2, ChunkDef.SLOT - 2):
 			var cell: Vector2i = GeneratedLevel.tile_of(slot, Vector2i(x, y))
-			if foot.has(cell) and _is_free(level, cell):
+			if foot[cell.y * level.width + cell.x] == 1 and _is_free(level, cell):
 				found.append(Vector3(Vector2(x, y).distance_squared_to(middle), cell.x, cell.y))
 	found.sort()
 	var spots: Array[Vector2i] = []

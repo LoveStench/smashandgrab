@@ -592,6 +592,7 @@ func _process(delta: float) -> void:
 	_container_view.sync(delta)
 	_prop_tops.sync(player.position)
 	_block_hint.sync(player.position, player.pushing, player.state.def.radius, delta)
+	profiler.lap("view_things")
 	_step_gore(delta)
 	profiler.lap("view_gore")
 	var loot_start: int = Time.get_ticks_usec()
@@ -1937,6 +1938,7 @@ func _point_to_prize() -> void:
 
 func _step_gore(delta: float) -> void:
 	gore.step(delta, grid)
+	profiler.lap("view_gore_step")
 	for k: int in mini(gore.landings.size(), MAX_SPATTER_CUES):
 		CueBus.play(&"gore_spatter", gore.landings[k])
 	gore.landings.clear()

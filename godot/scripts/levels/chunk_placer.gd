@@ -160,8 +160,10 @@ func _stitch() -> void:
 		var chunk: ChunkDef = _chunk_of[slot]
 		var base: Vector2i = slot * ChunkDef.SLOT
 		for y: int in chunk.height():
-			for x: int in chunk.width():
-				_level.set_char(base + Vector2i(x, y), chunk.rows[y][x])
+			var row: PackedByteArray = chunk.rows[y].to_ascii_buffer()
+			var from: int = (base.y + y) * _level.width + base.x
+			for x: int in row.size():
+				_level.cells[from + x] = row[x]
 		var needed: PackedStringArray = _needed(
 			slot,
 			Vector2i(chunk.width_slots, chunk.height_slots),
