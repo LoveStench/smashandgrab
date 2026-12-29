@@ -186,4 +186,10 @@ func log_row(loot_value: int = 0, bits_spent: int = 0, loot_lost: int = 0) -> Di
 		"prize": "",
 		"prize_taken": "",
 		"infestation": "",
+		"damage_taken": "",
+		"gun_seconds": "",
+		"s_at": "",
+		"stims_used": 0,
+		"grenades_used": 0,
+		"debug": false,
 	}
