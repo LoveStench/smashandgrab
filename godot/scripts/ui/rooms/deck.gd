@@ -7,7 +7,9 @@ extends Room
 const PICTURE: Texture2D = preload("res://assets/art/ui/deck.png")
 ## The ship hangs this far down the screen.
 const DOWN := 24.0
-const RIFT_AT := Vector2(826, 286)
+const RIFT_AT := Vector2(720, 286)
+## Behind the launch bay's opening: only stars, so the ship in it stands out.
+const OPENING := Rect2(730, 100, 190, 300)
 ## The altar's candle flames, on the picture.
 const CANDLES: Array[Vector2] = [
 	Vector2(626, 287),
@@ -86,8 +88,10 @@ func confirm() -> void:
 func _draw() -> void:
 	if screen == null:
 		return
-	SpacePicture.draw_sky(self, Vector2(_time * 4.0, 0.0))
+	var drift := Vector2(_time * 4.0, 0.0)
+	SpacePicture.draw_sky(self, drift)
 	SpacePicture.draw_rift(self, RIFT_AT, 1.0, _time)
+	SpacePicture.draw_sky(self, drift, OPENING)
 	draw_texture(PICTURE, Vector2(0, DOWN))
 	_draw_lights()
 	var bits: String = MothershipScreen.group(screen.profile.bit_pool.bits)

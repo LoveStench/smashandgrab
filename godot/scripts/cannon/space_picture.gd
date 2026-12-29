@@ -21,14 +21,18 @@ const SKY_FROM := Vector2(200, 60)
 const WRECKAGE := 14
 
 
-static func draw_sky(canvas: CanvasItem, aim: Vector2) -> void:
+## `box` is the part of the screen to fill.
+static func draw_sky(canvas: CanvasItem, aim: Vector2, box := Rect2(Vector2.ZERO, SCREEN)) -> void:
 	var size: Vector2 = SKY.get_size()
 	var first: Vector2 = -(aim * SKY_DRIFT + SKY_FROM).posmodv(size).round()
 	var x: float = first.x
 	while x < SCREEN.x:
 		var y: float = first.y
 		while y < SCREEN.y:
-			canvas.draw_texture(SKY, Vector2(x, y))
+			var part: Rect2 = Rect2(Vector2(x, y), size).intersection(box)
+			if part.has_area():
+				var from := Rect2(part.position - Vector2(x, y), part.size)
+				canvas.draw_texture_rect_region(SKY, part, from)
 			y += size.y
 		x += size.x
 
