@@ -4,8 +4,7 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from kit import *
 job,out=sys.argv[-2:]; name=job
 if job=='player': import hero; a=hero.sheet()
-elif job.startswith('gore_blood'): import gore; a=gore.blood_sheet(gore.BLOOD)
-elif job.startswith('gore_melt'): import gore; a=gore.blood_sheet(gore.MELT)
+elif job.startswith('blood_'): import gore; a=gore.blood_sheet(job[6:])
 elif job.startswith('gore_'): import gore; a=gore.piece_sheet(job[5:])
 else: import creatures; a=creatures.sheet(job)
 save(a,os.path.join(os.path.abspath(out),name+'.png')); print('BUILT',name,a.shape[1],'x',a.shape[0])
