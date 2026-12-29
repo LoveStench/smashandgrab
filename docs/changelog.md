@@ -8,6 +8,10 @@ Milestone history. Design changes are in the DESIGN.md changelog.
 - `TitleBackdrop` and `TitleFlight` (the flight into the ship lies over a deck that is already live). New cue `ship_board` (placeholder).
 - `ShopRoom` draws goods on shelves, `HulkBoard` pictures of the hulks. `Deck` and `LoadUp` show the sky and rift through their openings.
 - Gone: `gen_body_art.gd`, `gen_deck_art.gd` (its small icons are in `gen_ui_icons.gd`) and `token_art.gd`.
+- Full test run (2026-12-29, dev PC), the first for Drafts 82, 83 and 84: unit, e2e and 44 screenshot tests pass, every image looked at. What it found:
+  - Fixed: the 16 px icon sheet was padded to 32 px, which would have squashed loot on the ground; the art bible needs one row for each asset.
+  - 17 of 18 perf probes pass. Waves landing read 8.16 ms of 8.0 once, then 7.36 and 7.05.
+  - Open: the Good Luck! horde probe needs 260 enemies on average and gets 254 or 289, depending on how frames fall. It fails on `main` from before this too (3 of 3; 1 of 4 now). Its frame times are fine.
 
 ## The cannon and the launch from Blender (2026-12-29; Draft 83; merged to `main`)
 - `tools/blender/space.py` renders 14 hulks, the barrel, sky, rift, wreckage, the drop ship (behind and above) and each biome's hull, whole and torn. Each hulk also writes `data/hulk_looks/<id>.json` (where the ship hits it, where its prize shines); the lint checks them.

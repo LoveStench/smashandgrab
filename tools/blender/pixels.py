@@ -4,8 +4,8 @@ def load(p):
 def pad(a):
     """Clear pixels right and below until both sides are a multiple of 32 (every sheet sits on the grid)."""
     h,w=a.shape[:2]; return np.pad(a,((0,-h%32),(0,-w%32),(0,0)))
-def save(a,p):
-    a=pad(a)
+def save(a,p,grid=True):
+    if grid: a=pad(a)
     h,w=a.shape[:2]; i=bpy.data.images.new('o',w,h,alpha=True); i.colorspace_settings.name='Non-Color'; i.pixels.foreach_set(a[::-1].astype(np.float32).ravel()); i.filepath_raw=p; i.file_format='PNG'; i.save(); bpy.data.images.remove(i)
 def up(a,k): return a.repeat(k,0).repeat(k,1)
 def paste(bg,a,x,y):
