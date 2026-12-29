@@ -1,0 +1,13 @@
+{
+	"id": "hauler",
+	"name": "Hauler",
+	"biome": "industrial",
+	"period": 8.0,
+	"tell": 1.4,
+	"speed": 420,
+	"length": 184,
+	"min_tiles": 14,
+	"player_damage": 40,
+	"enemy_damage": 250,
+	"shove": 520
+}

@@ -31,6 +31,8 @@ var quest_items: Dictionary[Vector2i, String] = { }
 ## on the edge of its room: the ways out.
 var prize_cell := Vector2i(-1, -1)
 var prize_gates: Array[Vector2i] = []
+## The hulk's machines (MachineSpot).
+var machines: Array[MachineSite] = []
 ## Slot -> chunk id; and the top-left slot of the chunk covering it.
 var chunk_at: Dictionary[Vector2i, String] = { }
 var origin_of: Dictionary[Vector2i, Vector2i] = { }

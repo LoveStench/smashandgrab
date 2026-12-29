@@ -161,6 +161,8 @@ var difficulty_override: DifficultyDef
 ## Tests can put a prize on the test level: which one, and on which tile.
 var prize_override: String = ""
 var prize_cell_override := Vector2i.ZERO
+## Tests can put machines on the test level.
+var machine_override: Array[MachineSite] = []
 
 var layout: LevelLayout
 ## The generated level (null on the test level or a rows override).
@@ -211,6 +213,8 @@ var buff_pickups: BuffPickups
 var picks: RaidPicks
 ## The hulk's one prize (Draft 68); null on a hulk with none.
 var prize: RaidPrize
+## The hulk's machines (Draft 86).
+var machines: RaidMachines
 ## Off in the raid perf probes, which hold the player's load fixed (a
 ## dropped buff makes the bot fire faster and kill more mid-probe).
 var drop_buffs: bool = true
@@ -366,6 +370,8 @@ func _thing_blocking(cell: Vector2i) -> Rect2:
 		return containers.bounds(containers.index_at(cell))
 	if bulkheads.index_at(cell) >= 0:
 		return bulkheads.bounds(bulkheads.index_at(cell))
+	if machines.solid_at(cell).has_area():
+		return machines.solid_at(cell)
 	var own: bool = layout.vending_cells.has(cell) or grid.is_vent(cell) or grid.is_gap(cell)
 	for i: int in bit_doors.count():
 		if bit_doors.cells(i).has(cell):
@@ -396,6 +402,7 @@ func _setup_level_views() -> void:
 	move_child(_bit_door_view, _bulkhead_view.get_index() + 1)
 	if prize != null:
 		_add_prize_views()
+	_add_machine_views()
 
 
 ## The prize on the floor, and the dark that pulling a core brings.
@@ -412,6 +419,24 @@ func _add_prize_views() -> void:
 	_gloom.player = player
 	add_child(_gloom)
 	move_child(_gloom, _projectile_view.get_index())
+
+
+## Their floor goes over the blood and under all else; the rest goes over the
+## creatures and you, under enemy fire.
+func _add_machine_views() -> void:
+	var floor_view := MachineFloorView.new()
+	floor_view.name = "MachineFloor"
+	floor_view.machines = machines
+	floor_view.player = player
+	floor_view.tops = _prop_tops
+	add_child(floor_view)
+	move_child(floor_view, _gore_stains.get_index() + 1)
+	var view := MachineView.new()
+	view.name = "Machines"
+	view.machines = machines
+	view.player = player
+	add_child(view)
+	move_child(view, player.get_index() + 1)
 
 
 func _add_gun_view(view_name: String, index: int, below: bool) -> void:
@@ -500,6 +525,7 @@ func _physics_process(delta: float) -> void:
 	_step_gear(delta)
 	_step_kit(delta)
 	_step_picks(delta)
+	_step_machines(delta)
 	_rocket_blasts()
 	_tick_vending(delta)
 	profiler.lap("sim_projectiles")
@@ -606,10 +632,12 @@ func _build_sims() -> void:
 	if difficulty.elite_share > 0.0 or difficulty.nest_pack > 0:
 		_add_elites(textures, difficulty.elite_brutes)
 	_make_prize(textures)
+	_make_machines()
 	_swarm_view.setup(swarm, textures, MAX_ENEMIES)
 	projectiles = ProjectileSim.new(MAX_PROJECTILES)
 	rig = GunRig.new(projectiles, rng_seed)
 	player.rig = rig
+	machines.name_sources(projectiles)
 	shots = EnemyShotSim.new(MAX_ENEMY_SHOTS)
 	_enemy_shot_view.setup(MAX_ENEMY_SHOTS)
 	director = CreatureDirector.new(swarm, grid, raid_def, _type_of, rng_seed)
@@ -669,6 +697,13 @@ func _make_prize(textures: Array[Texture2D]) -> void:
 	for def: EnemyDef in prize.extra_creatures(raid_def, _type_of.keys()):
 		_type_of[def.id] = swarm.add_type(def)
 		textures.append(_creature_texture("heart" if def.id == RaidPrize.HEART_ID else def.base_id))
+
+
+## Before the flow fields, which know the coils as walls from the start.
+func _make_machines() -> void:
+	var sites: Array[MachineSite] = level.machines if level != null else machine_override
+	machines = RaidMachines.new(sites, Session.level_content().machines)
+	machines.block(grid)
 
 
 ## The swarm type for a new `creature`: now and then its elite.
@@ -743,6 +778,18 @@ func _put_on_gear() -> void:
 	gear_effects = GearEffects.new(gear)
 	gear_effects.put_on(player.melee, swarm.status)
 	player.melee.damage_scale = gear.slash_scale()
+
+
+## The machines' beat: what they do to the swarm, and to you.
+func _step_machines(delta: float) -> void:
+	machines.step(delta, swarm, grid, projectiles, shots, player.position, _screen_rect())
+	for k: int in machines.hurts.size():
+		_hurt(machines.hurts[k], machines.hurt_by[k])
+	if machines.shove != Vector2.ZERO:
+		player.shove = machines.shove
+	for k: int in machines.cues.size():
+		CueBus.play(machines.cues[k], machines.cue_at[k])
+	machines.clear_events()
 
 
 ## The implants that wait for something: the adrenal gland's second after a
@@ -1033,7 +1080,7 @@ func _setup_feel() -> void:
 func _stands_on_floor(cell: Vector2i) -> bool:
 	return (
 		containers.index_at(cell) >= 0 or bulkheads.index_at(cell) >= 0
-		or layout.vending_cells.has(cell)
+		or layout.vending_cells.has(cell) or machines.solid_at(cell).has_area()
 	)
 
 
@@ -1063,6 +1110,8 @@ func _add_tuning_sources() -> void:
 	tuning.add_source("Mothership", "mothership.json", mothership_def, MothershipDef.SCHEMA)
 	tuning.add_source("Generator", "generator.json", Session.level_content().gen, GenDef.SCHEMA)
 	tuning.add_source("Player", "player.json", player.state.def, PlayerDef.SCHEMA)
+	for def: MachineDef in Session.level_content().machines.values():
+		tuning.add_source(def.name, "machines/%s.json" % def.id, def, MachineDef.SCHEMA)
 	for id: String in CREATURES:
 		var def: EnemyDef = swarm.def_of_type(_type_of[id])
 		tuning.add_source(id.capitalize(), "enemies/%s.json" % id, def, EnemyDef.SCHEMA)
@@ -1094,6 +1143,8 @@ func _dev_guns() -> Array[WeaponDef]:
 func _on_tuned(_source: String, _field: String, _value: float) -> void:
 	for weapon: WeaponDef in _dev_weapons:
 		weapon.refresh()
+	for machine: MachineRun in machines.machines:
+		machine.refresh()
 
 
 ## The weapon def in use if it is carried with no mods, so F3 edits reach it (a
@@ -1451,12 +1502,15 @@ func _emit_combat_cues() -> void:
 		var def: EnemyDef = swarm.def_of_type(swarm.death_types[k])
 		_air_gained(run.on_kill(def), at)
 		CueBus.play(&"enemy_death", at, direction)
-		CueBus.play(&"gore_splat", at, direction)
+		var machine: String = RaidMachines.of_kill(projectiles.guns[swarm.death_sources[k]])
+		machines.kills += 0 if machine.is_empty() else 1
 		var how: GoreSplats.How = GoreSplats.how_of(
 			swarm.death_hows[k],
 			projectiles.gun_defs[swarm.death_sources[k]],
 		)
-		gore.burst(at, direction, def.gibs, swarm.death_types[k], droplets, how)
+		if machine != MachineDef.MAW: # It swallows them whole.
+			CueBus.play(&"gore_splat", at, direction)
+			gore.burst(at, direction, def.gibs, swarm.death_types[k], droplets, how)
 		loot.drop_from(def.loot, at, run.loot_quality(), run.loot_amount())
 		_drop_part(def, at)
 		if def.is_anchored():
@@ -1883,6 +1937,9 @@ func _log_row() -> Dictionary:
 	row["picks"] = " ".join(picks.held.labels())
 	row["prize"] = prize.def.id if prize != null else ""
 	row["prize_taken"] = prize.used if prize != null else 0
+	row["machines"] = machines.words()
+	row["machine_kills"] = machines.kills
+	row["machine_damage"] = roundi(_tally.took_from(MachineDef.KNOWN))
 	row.merge(_tally.row(consumables), true)
 	row["parts"] = _haul_at_end.count_of_kind("monster_part", loot.catalog)
 	if level != null:

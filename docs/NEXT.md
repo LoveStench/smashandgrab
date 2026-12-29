@@ -1,6 +1,14 @@
 # This is what you need to do next
 
-**Order of work (owner, 2026-12-29):** the room hazards next (`docs/plans/stage-hazards-build.html`), then the endgame bench (`docs/plans/bench.html`).
+**Order of work (owner, 2026-12-29):** the endgame bench next (`docs/plans/bench.html`, waits for your answers).
+
+**The hulk's machines are built (Draft 86, 2026-12-29) on `feature/room-hazards`**, not merged; their tests are written but not run. Rollback point: `main` at `6c4499d`.
+
+1. **Rank S.** Could you read every machine with the screen full?
+2. **Did you use one on purpose?**
+3. **Did one ever hit you unfairly?**
+4. **Which would you cut?**
+5. Machine kills should be a quarter of all kills or less (`machine_kills` in the run log). If not, the quiet time gets longer first.
 
 **The front end is drawn from Blender now (Draft 84, 2026-12-29), merged to `main`, and waits for your playtest.** Rollback point: `feature/blender-frontend` (everything but this).
 

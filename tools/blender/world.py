@@ -1,5 +1,5 @@
 """The raid's world: walls, floors, props, doors, pods, vents, the wreck and small things.
-The hulk's machines (hauler, fire, coil, maw) are mock-ups for docs/plans/stage-hazards-build.html, not in the game.
+The hulk's machines (hauler, fire, coil, maw) are drawn by MachineFloorView and MachineView.
 What you can walk on is flat, dull and has no outline; what stops you stands up, fills its tile and has a dark outline.
 Raid view: a point (x,y,z) lands at x across and y+z up, 32 px a unit, so a wall face one unit tall fills one tile."""
 from kit import *
@@ -499,18 +499,29 @@ def hauler(k,lamp=1):
         rnd=random.Random(i+2)
         for q in range(9): k.plate((rnd.uniform(.15,.4),rnd.uniform(.12,.3),.14),(x+rnd.uniform(-.26,.26),rnd.uniform(-.38,.38),1.0+rnd.uniform(0,.1)),('metal','steel','wall','body')[q%4],rz=rnd.uniform(0,3),bev=.02)
         k.pipe([(x-.3,-.2,1.1),(x+.2,.3,1.16)],.05,'wall')
-def rail(horizontal,lamp):
+def rail(lamp):
+    """One tile of track. Lamps: 0 dark, 1 warning, 2 running. The striped edge is where it starts to hurt."""
     k=Kit(); k.box((3,3,.1),(0,0,-.12),'seam')
     for d in range(-3,4): k.box((.30,1.84,.05),(d*.5,0,-.04),'inset'); 
     for y in(-.55,.55): k.box((3,.13,.10),(0,y,.02),'metal'); k.box((3,.05,.12),(0,y,.03),'steel')
     for y in(-.92,.92):
         k.box((3,.10,.06),(0,y,.0),'inset')
-        for d in REP: k.box((.16,.10,.10),(d,y,.02),'accent' if lamp else 'char')
-    if not horizontal: turn(k,math.pi/2)
-    return top(k,'industrial',32,64) if horizontal else top(k,'industrial',64,32)
+        k.box((3,.10,.09),(0,y*1.03,.0),'hazard')
+        for d in REP: k.box((.22,.16,.10),(d,y*.86,.02),('char','accent','lampR')[lamp])
+    return top(k,'industrial',32,64)
+def mouth(front):
+    """Where the rail goes into the wall: seen from the front, or the hatch over it from above."""
+    k=Kit()
+    if front:
+        k.box((3,.2,1.4),(0,-.36,.5),'metal'); k.box((1.66,.06,.84),(0,-.47,.30),'void'); k.box((1.90,.05,.12),(0,-.49,.78),'hazard')
+        for x in(-.90,.90): k.box((.13,.06,.9),(x,-.48,.28),'hazard'); k.ball((.07,.05,.07),(x,-.52,.86),'lampR')
+        return raid(k,'industrial',64,32,outline=None)
+    k.box((1.2,2.2,.1),(0,0,-.1),'metal'); k.box((.9,1.66,.04),(.1,0,0),'void'); k.box((.12,1.96,.08),(-.40,0,.02),'hazard')
+    for y in(-.88,.88): k.box((.9,.10,.06),(.1,y,.02),'steel')
+    return top(k,'industrial',32,64)
 def hauler_sheet():
     k=Kit(); hauler(k); a=raid(k,'industrial',192,96,foot=32); k=Kit(); hauler(k); turn(k,math.pi/2); b=raid(k,'industrial',64,240,foot=96)
-    return dict(hauler=a,hauler_v=b,rail=row([rail(1,0),rail(1,1)]),rail_v=grid([rail(0,0),rail(0,1)]))
+    return dict(hauler=a,hauler_v=b,rail=row([rail(i) for i in range(3)]+[mouth(0)]),rail_mouth=mouth(1))
 def fire_sheet():
     g=[]
     for s in range(3): # the grate: off, warning, burning
@@ -527,8 +538,8 @@ def fire_sheet():
             for q in range(3): k.ball((.06,.05,.09),(x+rnd.uniform(-.35,.35),0,h+rnd.uniform(.0,.35)),'fire',part=1)
         f.append(raid(k,'industrial',128,64,foot=10,outline=None,phase=p*.6))
     v=[]
-    for s in(0,1): k=Kit(); k.box((3,.2,1.1),(0,-.40,.5),'body'); k.pipe([(0,-.55,-.1),(0,-.55,.5),(0,-.5,1.1)],.11,'wall'); k.cyl(.15,.08,(0,-.55,.28),'metal',16); k.ring(.26,.045,(0,-.74,.56),'red'); k.obs[-1][0].rotation_euler=UP; [k.pipe([(0,-.74,.56),(.25*math.cos(a),-.74,.56+.25*math.sin(a))],.03,'red') for a in(.5,2.6,4.7)]; k.ball((.08,.06,.08),(.34,-.55,.82),'accent' if s else 'char'); v.append(raid(k,'industrial',32,32,outline=None))
-    return dict(fire_grate=grid(g),fire=grid(f),valve=row(v))
+    for s in(0,1): k=Kit(); k.pipe([(0,-.55,-.1),(0,-.55,.5),(0,-.5,1.1)],.11,'wall'); k.cyl(.15,.08,(0,-.55,.28),'metal',16); k.ring(.26,.045,(0,-.74,.56),'red'); k.obs[-1][0].rotation_euler=UP; [k.pipe([(0,-.74,.56),(.25*math.cos(a),-.74,.56+.25*math.sin(a))],.03,'red') for a in(.5,2.6,4.7)]; k.ball((.08,.06,.08),(.34,-.55,.82),'accent' if s else 'char'); v.append(raid(k,'industrial',32,32,outline=None))
+    return dict(fire_grate=grid(g),fire_grate_v=row([np.rot90(x) for x in g]),fire=grid(f),valve=row(v))
 def coil_sheet():
     r=[]
     for lit in range(6): # 0-4 corners lit, 5 firing
@@ -537,7 +548,11 @@ def coil_sheet():
         k.cyl(.26,.9,(0,0,.38),'glass',20); k.cyl(.30,.08,(0,0,1.22),'metal',24); k.ring(.42,.12,1.38,'steel'); k.ball((.22,.22,.15),(0,0,1.44),'char' if lit<4 else ('liquid' if lit<5 else 'glint'))
         for i,(x,y) in enumerate(((-.76,-.76),(.76,-.76),(.76,.76),(-.76,.76))): k.cyl(.13,.42,(x,y,.12),'glass',14); k.ball((.12,.12,.12),(x,y,.60),'glint' if lit>i else 'char')
         k.box((.5,.04,.10),(0,-.97,.09),'hazard'); r.append(raid(k,'science',64,112,foot=32))
-    return row(r)
+    return dict(coil=row(r),coil_ring=row([ring_mark(122,*c) for c in(('5a4a10','14130f'),('ffd60a','14130f'))]))
+def ring_mark(r,a,b,size=256,wide=5):
+    """The coil's reach on the floor, in stripes: quiet, then lit."""
+    y,x=np.mgrid[0:size,0:size]+.5-size/2; d=np.hypot(x,y); on=(d<=r)&(d>r-wide); s=np.floor(np.arctan2(y,x)/math.tau*56+d*.09)%2
+    out=np.zeros((size,size,4),np.float32); out[on&(s==0)]=(*hx(a),1); out[on&(s==1)]=(*hx(b),1); return out
 def maw_sheet():
     r=[]
     for o in(1,.86,.45,.0): # open, teeth shaking, closing, shut
@@ -558,7 +573,8 @@ JOBS={**{'tiles_'+b:(lambda b=b:tiles(b)) for b in('industrial','science','flesh
   'growth':growth_sheet,'vending':vend_sheet,'doors':doors_sheet,'pods':pods_sheet,'small':small_sheet,'hauler':hauler_sheet,'fire':fire_sheet,'coil':coil_sheet,'maw':maw_sheet}
 # Where the game keeps each sheet, from its raid folder (godot/assets/art/raid). Built into any other folder they land side by side.
 PLACES={**{f'tiles_{b}':f'../tiles/{b}/hulk' for b in('industrial','science','flesh')},**{f'props_{b}':f'../tiles/{b}/props' for b in('industrial','science','flesh')},
-  'growth':'../tiles/flesh/growth','bulkheads':'../doors/bulkheads','bit_doors':'../doors/bit_doors','bit_doors_side':'../doors/bit_doors_side','small':'gadgets','wreck':'../entry/wreck'}
+  'growth':'../tiles/flesh/growth','bulkheads':'../doors/bulkheads','bit_doors':'../doors/bit_doors','bit_doors_side':'../doors/bit_doors_side','small':'gadgets','wreck':'../entry/wreck',
+  **{n:'machines/'+n for n in('hauler','hauler_v','rail','rail_mouth','fire_grate','fire_grate_v','fire','valve','coil','coil_ring','maw')}}
 def build(job,out):
     a=JOBS[job](); out=os.path.abspath(out); game=os.path.isdir(os.path.join(out,'..','tiles'))
     for n,s in (a.items() if isinstance(a,dict) else [(job,a)]): save(s,os.path.normpath(os.path.join(out,(PLACES.get(n,n) if game else n)+'.png'))); print('BUILT',n,s.shape[1],'x',s.shape[0])

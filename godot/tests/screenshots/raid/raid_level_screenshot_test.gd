@@ -538,6 +538,35 @@ func _place_follower(level: RaidLevel) -> void:
 	_play_ahead(level, 12)
 
 
+## Draft 86: each machine quiet, in its warning and on, with a crowd round it.
+func test_machine_screenshots_saved() -> void:
+	var boxes: Dictionary[String, Rect2i] = {
+		MachineDef.HAULER: Rect2i(18, 23, 18, 2),
+		MachineDef.FIRE_PIPE: Rect2i(26, 24, 4, 1),
+		MachineDef.ARC_COIL: Rect2i(30, 24, 2, 2),
+		MachineDef.MAW: Rect2i(30, 24, 3, 3),
+	}
+	for id: String in boxes:
+		for state: String in ["quiet", "warning", "on"]:
+			var path: String = _out("machine_%s_%s.png" % [id, state])
+			var level: RaidLevel = _level(_show_machine.bind(state))
+			level.machine_override = [MachineSite.make(id, boxes[id])]
+			await _capture(SIZES["1080p"], level, path)
+			assert_bool(FileAccess.file_exists(path)).is_true()
+
+
+func _show_machine(level: RaidLevel, state: String) -> void:
+	level.player.position = RoomGrid.cell_center(Vector2i(28, 27))
+	var clock: MachineClock = level.machines.machines[0].clock
+	var starts: Dictionary[String, float] = {
+		"quiet": 1.0,
+		"warning": clock.period - clock.on - clock.tell * 0.3,
+		"on": clock.period - clock.on * 0.6,
+	}
+	level.machines.seconds = starts[state]
+	_play_ahead(level, 2)
+
+
 func _level(prepare: Callable) -> RaidLevel:
 	var level: RaidLevel = LEVEL.instantiate()
 	level.invulnerable = true

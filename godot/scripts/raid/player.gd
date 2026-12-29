@@ -18,6 +18,8 @@ const HURT_TINT := Color(2.5, 1.2, 1.2)
 ## How far to each side the two guns of a pair fire from.
 const PAIR_OFFSET := 5.0
 const RECOIL_RETURN := 25.0 ## Recoil eases back at this rate per second.
+## A machine's shove fades at this rate per second.
+const SHOVE_FADE := 8.0
 const KICK := Color("ff8a1e")
 const GUARD_BLINK_MSEC := 50
 const GUARD_BLINK_ALPHA := 0.35
@@ -42,6 +44,8 @@ var _mouse_screen := Vector2.INF
 var _recoil: float = 0.0
 var _wheel := WeaponWheel.new()
 var _moving: bool = false
+## A machine is throwing the player this way, in pixels a second.
+var shove := Vector2.ZERO
 ## The way the player pushes and gets nowhere (ZERO when nothing stops them).
 var pushing := Vector2.ZERO
 
@@ -73,6 +77,7 @@ func set_feel(feel_def: FeelDef) -> void:
 func respawn(at: Vector2) -> void:
 	state.reset()
 	armament.reset()
+	shove = Vector2.ZERO
 	position = at
 	_emit_status()
 
@@ -172,6 +177,9 @@ func _move(delta: float, grid: RoomGrid, swarm: SwarmSim) -> void:
 			_kick_back(swarm)
 	_moving = input != Vector2.ZERO
 	_step(grid, state.velocity(input) * delta)
+	if shove != Vector2.ZERO:
+		position = GridMover.move_player(grid, position, shove * delta, state.def.radius)
+		shove = shove.move_toward(Vector2.ZERO, 8.0) * exp(-SHOVE_FADE * delta)
 
 
 ## Moves by `motion`, slipping round a corner that is barely in the way.

@@ -21,6 +21,14 @@ func took(amount: float, cause: String) -> void:
 		hurt[cause] = hurt.get(cause, 0.0) + amount
 
 
+## Damage from any of `causes`.
+func took_from(causes: Array[String]) -> float:
+	var total: float = 0.0
+	for cause: String in causes:
+		total += hurt.get(cause, 0.0)
+	return total
+
+
 func tick(delta: float, gun: String, rank: int) -> void:
 	seconds += delta
 	if not gun.is_empty():

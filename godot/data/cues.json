@@ -1131,5 +1131,53 @@
 		"volume_db": -12,
 		"max_voices": 1,
 		"min_interval": 0.4
+	},
+	"hauler_horn": {
+		"stream": "res://assets/audio/raid/hauler_horn.wav",
+		"volume_db": -4,
+		"max_voices": 2,
+		"min_interval": 0.1
+	},
+	"hauler_pass": {
+		"stream": "res://assets/audio/raid/hauler_pass.wav",
+		"volume_db": -3,
+		"max_voices": 2,
+		"min_interval": 0.1
+	},
+	"fire_tell": {
+		"stream": "res://assets/audio/raid/fire_tell.wav",
+		"volume_db": -8,
+		"max_voices": 2,
+		"min_interval": 0.1
+	},
+	"fire_vent": {
+		"stream": "res://assets/audio/raid/fire_vent.wav",
+		"volume_db": -5,
+		"max_voices": 2,
+		"min_interval": 0.1
+	},
+	"coil_charge": {
+		"stream": "res://assets/audio/raid/coil_charge.wav",
+		"volume_db": -9,
+		"max_voices": 2,
+		"min_interval": 0.1
+	},
+	"coil_zap": {
+		"stream": "res://assets/audio/raid/coil_zap.wav",
+		"volume_db": -2,
+		"max_voices": 2,
+		"min_interval": 0.1
+	},
+	"maw_tell": {
+		"stream": "res://assets/audio/raid/maw_tell.wav",
+		"volume_db": -6,
+		"max_voices": 2,
+		"min_interval": 0.1
+	},
+	"maw_bite": {
+		"stream": "res://assets/audio/raid/maw_bite.wav",
+		"volume_db": -2,
+		"max_voices": 2,
+		"min_interval": 0.1
 	}
 }

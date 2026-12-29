@@ -14,7 +14,8 @@ extends RefCounted
 ## test), and the gear worn, the ritual level and the monster
 ## parts carried at the end (Draft 59), and the power-ups picked (Draft 68),
 ## and (Draft 71, RunTally) damage taken by cause, seconds each gun was in hand,
-## the second threat reached S, stims and grenades used, and whether the save
+## the second threat reached S, stims and grenades used, and (Draft 86)
+## the hulk's machines, their kills and what they did to you, and whether the save
 ## was ever changed by the debug panel. Appends; writes the header when the file is new. A file with an older
 ## header is renamed aside (run_log_old_*) and a new one started, so columns
 ## never misalign.
@@ -56,6 +57,9 @@ const COLUMNS: Array[String] = [
 	"prize",
 	"prize_taken",
 	"infestation",
+	"machines",
+	"machine_kills",
+	"machine_damage",
 	"damage_taken",
 	"gun_seconds",
 	"s_at",

@@ -1,0 +1,13 @@
+{
+	"id": "arc_coil",
+	"name": "Arc coil",
+	"biome": "science",
+	"period": 6.0,
+	"tell": 2.0,
+	"on": 0.25,
+	"radius": 122,
+	"player_damage": 25,
+	"enemy_damage": 60,
+	"jump": 46,
+	"most_jumps": 12
+}

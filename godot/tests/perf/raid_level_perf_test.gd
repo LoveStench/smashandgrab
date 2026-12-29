@@ -106,6 +106,20 @@ func test_raid_level_new_guns_within_frame_budget() -> void:
 	_gun_storm = false
 
 
+## Draft 86: the four machines on screen among 300 awake enemies.
+func test_raid_level_machines_within_frame_budget() -> void:
+	var game: Node = _make_game(ENEMIES)
+	_level.machine_override = [
+		MachineSite.make(MachineDef.HAULER, Rect2i(HALL_CELL + Vector2i(-12, -5), Vector2i(24, 2))),
+		MachineSite.make(MachineDef.FIRE_PIPE, Rect2i(HALL_CELL + Vector2i(-8, 4), Vector2i(4, 1))),
+		MachineSite.make(MachineDef.ARC_COIL, Rect2i(HALL_CELL + Vector2i(6, 1), Vector2i(2, 2))),
+		MachineSite.make(MachineDef.MAW, Rect2i(HALL_CELL + Vector2i(-6, -1), Vector2i(3, 3))),
+	]
+	var runner: GdUnitSceneRunner = scene_runner(game)
+	await _warm_up(runner)
+	await _measure("raid_level_machines")
+
+
 ## Fires every special gun in turn from where the player stands.
 func _storm(frame: int) -> void:
 	var guns: Array[String] = [

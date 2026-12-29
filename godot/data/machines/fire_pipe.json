@@ -1,0 +1,14 @@
+{
+	"id": "fire_pipe",
+	"name": "Fire pipe",
+	"biome": "industrial",
+	"period": 5.4,
+	"tell": 0.7,
+	"on": 1.5,
+	"player_damage": 12,
+	"player_every": 0.35,
+	"enemy_damage": 8,
+	"enemy_every": 0.1,
+	"burn_seconds": 1.5,
+	"burn_dps": 20
+}

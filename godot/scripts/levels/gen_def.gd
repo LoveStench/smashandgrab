@@ -34,6 +34,9 @@ const SCHEMA := {
 	"hulk_height_min": { "type": TYPE_INT, "min": 3.0, "max": 10.0 },
 	"hulk_height_max": { "type": TYPE_INT, "min": 3.0, "max": 10.0 },
 	"hulk_names": { "type": TYPE_ARRAY, "min_items": 3 },
+	"rooms_per_machine": { "type": TYPE_INT, "min": 1.0, "max": 50.0 },
+	"machines_fewest": { "type": TYPE_INT, "min": 0.0, "max": 30.0 },
+	"machines_most": { "type": TYPE_INT, "min": 0.0, "max": 30.0 },
 	"attempts": { "type": TYPE_INT, "min": 1.0, "max": 50.0 },
 }
 
@@ -84,6 +87,11 @@ var hulk_width_max: int = 8
 var hulk_height_min: int = 4
 var hulk_height_max: int = 6
 var hulk_names := PackedStringArray()
+## The hulk's machines (MachineSpot, Draft 86): one to so many rooms, within
+## these limits, and a hauler on top.
+var rooms_per_machine: int = 6
+var machines_fewest: int = 3
+var machines_most: int = 8
 ## Seeds tried before a level is given up on (each retry shifts the seed).
 var attempts: int = 8
 
@@ -118,6 +126,11 @@ func pods_for(rooms: int) -> int:
 	return maxi(min_pods, roundi(float(rooms) / rooms_per_pod))
 
 
+## Machines for a level of `rooms` rooms, the hauler apart.
+func machines_for(rooms: int) -> int:
+	return clampi(roundi(float(rooms) / rooms_per_machine), machines_fewest, machines_most)
+
+
 ## Most sleepers of `id` per level, or -1 if uncapped.
 func sleeper_cap(id: String) -> int:
 	return int(sleeper_caps.get(id, -1))
@@ -129,6 +142,7 @@ static func cross_check(data: Dictionary) -> PackedStringArray:
 	for pair: Array in [
 		["hulk_width_min", "hulk_width_max"],
 		["hulk_height_min", "hulk_height_max"],
+		["machines_fewest", "machines_most"],
 	]:
 		if float(data.get(pair[0], 0)) > float(data.get(pair[1], 0)):
 			problems.append("%s is above %s" % [pair[0], pair[1]])
