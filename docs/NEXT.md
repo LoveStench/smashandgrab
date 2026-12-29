@@ -2,7 +2,15 @@
 
 **Order of work (owner, 2026-12-29):** the endgame bench next (`docs/plans/bench.html`, waits for your answers).
 
-**The hulk's machines are built (Draft 86, 2026-12-29) and merged to `main`**; tests pass but for one build-time probe (109 ms of 100, see `docs/changelog.md`). Rollback point: `6c4499d`.
+**Rank S, the extra hulk and the last four rooms are built (Draft 87, 2026-12-29)** and merged to `main`; all tests and performance probes pass. Rollback point: `main` at `85b0373`.
+
+1. **Rank S.** Two shapes at once: is there always a way out you can see?
+2. **Overlap.** Bodies with bullets still in the air: fun, or too much? (`overlap_share`, F3.)
+3. **The captain.** Do you go for it?
+4. **The extra hulk** (after three Major rituals). Do you use it to gear up?
+5. **The rooms.** Is anything on the quest board, bench, upgrades or altar harder to read than before?
+
+**The hulk's machines are built (Draft 86, 2026-12-29) and merged to `main`**; tests pass. Rollback point: `6c4499d`.
 
 1. **Rank S.** Could you read every machine with the screen full?
 2. **Did you use one on purpose?**
@@ -14,7 +22,7 @@
 
 1. **CONTINUE.** Is the flight into the ship quick enough every time?
 2. **The shop.** Can you tell what each thing is on the shelf, and what it costs?
-3. **The launch bay.** Do you know the hulks in the cannon from their small pictures?
+3. **The launch bay.** Is the plain list of hulks enough before you go to the cannon?
 4. **You, with no helmet.** Is the cyborg's face right?
 5. The quest board, bench, upgrades and altar rooms only have the new icons. Do you want them in this style too?
 

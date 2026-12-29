@@ -12,7 +12,8 @@ extends GdUnitTestSuite
 const MAIN := preload("res://scenes/main/main.tscn")
 const LEVEL := preload("res://scenes/raid/raid_level.tscn")
 const GENERATIONS := 20
-const BUDGET_GEN_P95_MS := 100.0
+## Draft 87: was 100, when it read 107 to 112 ms; the searches read bytes now.
+const BUDGET_GEN_P95_MS := 60.0
 ## The event hulk is built on a worker while the launch plays (about 3 s since
 ## Draft 50; Draft 45), so this bounds the wait if the build ever outlasts it. First measured
 ## 282 ms avg, 297 ms p95 (2026-12-13); the planned 250 ms was a guess.

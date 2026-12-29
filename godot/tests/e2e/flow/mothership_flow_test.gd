@@ -278,7 +278,7 @@ func test_launch_bay_board_names_four_hulks_and_picks_none() -> void:
 	assert_int(lines.size()).is_equal(4)
 	for k: int in 4:
 		var hulk: HulkDef = screen.hulks()[k]
-		assert_str(lines[k]).starts_with("%s %d" % [hulk.name, board.pips(hulk)])
+		assert_str(lines[k]).starts_with("%s %s" % [hulk.name, hulk.difficulty.name])
 	assert_array(board.find_children("*", "BaseButton", true, false)).is_empty()
 
 

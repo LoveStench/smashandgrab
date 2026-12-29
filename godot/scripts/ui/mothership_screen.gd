@@ -301,7 +301,7 @@ func hulk() -> HulkDef:
 	for each: HulkDef in _hulks:
 		if each.level_seed == profile.last_hulk:
 			return each
-		if easiest == null or each.danger < easiest.danger:
+		if easiest == null or (each.danger < easiest.danger and not each.for_gear):
 			easiest = each
 	return easiest
 

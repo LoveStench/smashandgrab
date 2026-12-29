@@ -76,6 +76,13 @@ func step(delta: float, grid: RoomGrid, player_pos: Vector2, player_radius: floa
 	return dealt
 
 
+## Takes every shot out of the air. Returns where they were.
+func take_all() -> PackedVector2Array:
+	var gone: PackedVector2Array = positions.slice(0, count)
+	count = 0
+	return gone
+
+
 ## Ends every shot in `box` as if it had met a wall.
 func stop_in(box: Rect2) -> void:
 	for i: int in range(count - 1, -1, -1):

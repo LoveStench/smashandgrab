@@ -25,6 +25,13 @@ const SCHEMA := {
 	"approach_cells": { "type": TYPE_INT, "min": 2.0, "max": 20.0 },
 	"longest_walk": { "type": TYPE_FLOAT, "min": 320.0, "max": 6400.0 },
 	"longest_wait": { "type": TYPE_FLOAT, "min": 0.0, "max": 10.0 },
+	"double_from_rank": { "type": TYPE_INT, "min": 1.0, "max": 4.0 },
+	"double_share": { "type": TYPE_FLOAT, "min": 0.0, "max": 1.0 },
+	"overlap_from_rank": { "type": TYPE_INT, "min": 1.0, "max": 4.0 },
+	"overlap_share": { "type": TYPE_FLOAT, "min": 0.0, "max": 1.0 },
+	"captain_from_rank": { "type": TYPE_INT, "min": 1.0, "max": 4.0 },
+	"captain_size": { "type": TYPE_FLOAT, "min": 1.0, "max": 3.0 },
+	"captain_bits": { "type": TYPE_INT, "min": 0.0, "max": 50.0 },
 	"shapes": { "type": TYPE_DICTIONARY },
 }
 
@@ -61,6 +68,19 @@ var approach_cells: int = 6
 var longest_walk: float = 1500.0
 ## A pack that is closer waits for the others, at most this long.
 var longest_wait: float = 2.5
+## Rank S (3; a rank of 4 is never): a wave is two shapes at once, the second
+## with this share of its bodies.
+var double_from_rank: int = 3
+var double_share: float = 0.4
+## And this share of it waits to come in while the shooters' bullets are in the
+## air. Turn it down if that cannot be read.
+var overlap_from_rank: int = 3
+var overlap_share: float = 0.25
+## And a captain leads it: drawn this many times bigger, and worth this many
+## bits for every bullet in the air when it dies.
+var captain_from_rank: int = 3
+var captain_size: float = 1.5
+var captain_bits: int = 2
 var shapes: Array[WaveShape] = []
 
 
@@ -93,12 +113,15 @@ static func cross_check(data: Dictionary, enemy_ids: Array) -> PackedStringArray
 		for problem: String in DataSchema.validate(shape, WaveShape.SCHEMA):
 			problems.append("shape '%s' %s" % [shape_id, problem])
 		problems.append_array(WaveShape.cross_check(shape_id, shape))
-		if shape.has("small_kind") and not enemy_ids.has(shape["small_kind"]):
-			problems.append("shape '%s' small_kind has no enemy file" % shape_id)
-		if float(shape.get("needs_ways", 1)) <= 1.0 and float(shape.get("weight", 0)) > 0.0:
+		for field: String in ["small_kind", "front_kind", "back_kind"]:
+			if shape.has(field) and not enemy_ids.has(shape[field]):
+				problems.append("shape '%s' %s has no enemy file" % [shape_id, field])
+		if WaveShape.from_dict(shape_id, shape).fits(1, 1, 0):
 			fits_anywhere = true
 	if not fits_anywhere:
-		problems.append("no shape fits a dead end (one with needs_ways 1 and a weight)")
+		problems.append(
+			"no shape fits a dead end (one with needs_ways 1, a weight, and no from_rank or least_danger)"
+		)
 	return problems
 
 

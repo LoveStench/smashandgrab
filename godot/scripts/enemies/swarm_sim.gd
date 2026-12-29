@@ -18,6 +18,10 @@ const SEPARATION_EVERY := 3
 const SEPARATION_RESPONSE := 1.0
 const MAX_PUSH := 9.0
 const BUCKET_SIZE := 16.0
+## Bodies wider than this (brutes, nests, a captain) are few: they have an index
+## of their own, so the rest look for neighbours only as far as a small body goes.
+const BIG_BODY := 14.0
+const BIG_BUCKET_SIZE := 64.0
 ## Each overlapping neighbour slows an enemy's own walk by this fraction, so
 ## pressure from the back of a crowd does not crush the front.
 const CROWD_DAMPING := 0.35
@@ -54,6 +58,8 @@ var death_sources := PackedByteArray()
 var death_hows := PackedByteArray()
 ## The stable id each entry in deaths had.
 var death_ids := PackedInt32Array()
+## The ids of those that burst on the player: nobody killed them.
+var own_bursts := PackedInt32Array()
 ## Set by whoever deals damage, for the kill quests: the gun's number
 ## (ProjectileSim.guns), 0 for anything else.
 var hit_source: int = 0
@@ -130,6 +136,10 @@ var _anchored := PackedByteArray()
 var _radius := PackedFloat32Array()
 var _air := PackedByteArray()
 var _max_radius: float = 0.0
+## The widest creature that is not a big body, and where the big ones are.
+var _small_radius: float = 0.0
+var _big := PackedInt32Array()
+var _big_buckets: SpatialHash
 var _knock := PackedVector2Array()
 var _headings := PackedVector2Array() ## Last flow-field heading (see FRESH_HEADING_RANGE).
 var _hit_dir := PackedVector2Array()
@@ -145,6 +155,8 @@ var _tick: int = 0
 var _clear_ground := PackedByteArray()
 var _clear_air := PackedByteArray()
 var _doors := PackedByteArray()
+## Whether any bulkhead is shut: with none, nobody feels for one to bash.
+var _any_shut: bool = false
 var _grid_w: int = 0
 var _grid_h: int = 0
 
@@ -152,7 +164,7 @@ var _grid_h: int = 0
 func _init(def: EnemyDef, max_enemies: int, area: Vector2) -> void:
 	_defs.append(def)
 	_members.add_type(def)
-	_max_radius = def.radius
+	_note_radius(def.radius)
 	capacity = max_enemies
 	types.resize(capacity)
 	ids.resize(capacity)
@@ -185,6 +197,7 @@ func _init(def: EnemyDef, max_enemies: int, area: Vector2) -> void:
 	_crowd.resize(capacity)
 	status = SwarmStatus.new(capacity)
 	buckets = SpatialHash.new(area, BUCKET_SIZE)
+	_big_buckets = SpatialHash.new(area, BIG_BUCKET_SIZE)
 
 
 ## The first type's def (the swarmer in a raid).
@@ -196,8 +209,14 @@ func enemy_def() -> EnemyDef:
 func add_type(def: EnemyDef) -> int:
 	_defs.append(def)
 	_members.add_type(def)
-	_max_radius = maxf(_max_radius, def.radius)
+	_note_radius(def.radius)
 	return _defs.size() - 1
+
+
+func _note_radius(radius: float) -> void:
+	_max_radius = maxf(_max_radius, radius)
+	if radius <= BIG_BODY:
+		_small_radius = maxf(_small_radius, radius)
 
 
 ## Indices of the enemies whose creature has `behaviour` (not "chase"), in
@@ -322,6 +341,7 @@ func clear_deaths() -> void:
 	death_sources.clear()
 	death_hows.clear()
 	death_ids.clear()
+	own_bursts.clear()
 
 
 ## Returns true if this hit killed the enemy. `direction` is the way the hit
@@ -366,6 +386,7 @@ func step(
 	air_field: FlowField = null,
 ) -> float:
 	reindex()
+	_index_big()
 	_tick += 1
 	_hold_grid(grid)
 	if gait != null:
@@ -415,6 +436,7 @@ func _hold_grid(grid: RoomGrid) -> void:
 	_clear_ground = grid.clear_mask(true)
 	_clear_air = grid.clear_mask(false)
 	_doors = grid.door_costs()
+	_any_shut = _doors.count(0) < _doors.size()
 	_grid_w = grid.width
 	_grid_h = grid.height
 
@@ -505,6 +527,14 @@ func reindex() -> void:
 	buckets.rebuild(positions, count)
 
 
+func _index_big() -> void:
+	_big.clear()
+	for i: int in count:
+		if _radius[i] > BIG_BODY:
+			_big.append(i)
+	_big_buckets.rebuild_some(positions, _big)
+
+
 ## Moves enemy i one tick and returns its new position.
 func _move_one(
 	i: int,
@@ -589,11 +619,19 @@ func _separation(i: int, pos: Vector2) -> Vector2:
 	var layer: int = _air[i]
 	var crowd: int = 0
 	_neighbours.clear()
-	buckets.query(pos, own + _max_radius, _neighbours)
+	buckets.query(pos, own + _small_radius, _neighbours)
+	var small: int = _neighbours.size()
+	if not _big.is_empty():
+		_big_buckets.query(pos, own + _max_radius, _neighbours)
+	var nth: int = 0
 	for j: int in _neighbours:
+		nth += 1
 		if j == i or _air[j] != layer:
 			continue
-		var reach: float = own + _radius[j]
+		var other: float = _radius[j]
+		if nth <= small and other > BIG_BODY: # Comes again from its own index.
+			continue
+		var reach: float = own + other
 		var away: Vector2 = pos - positions[j]
 		var dist_sq: float = away.length_squared()
 		if dist_sq >= reach * reach:
@@ -636,12 +674,13 @@ func _attack_one(i: int, def: EnemyDef, delta: float, in_reach: bool, grid: Room
 	if in_reach:
 		if def.bursts():
 			health[i] = 0.0
+			own_bursts.append(ids[i])
 			return 0.0
 		_attack_timer[i] = def.attack_cooldown
 		if def.bite_recoil > 0.0:
 			_recoil[i] = BITE_RECOIL_TIME
 		return def.contact_damage
-	if def.bulkhead_bash > 0.0 and holding[i] == 0:
+	if _any_shut and def.bulkhead_bash > 0.0 and holding[i] == 0:
 		var ahead: Vector2 = positions[i] + Vector2.from_angle(facings[i]) * (
 			def.radius + BASH_PROBE
 		)

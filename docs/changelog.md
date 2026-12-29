@@ -2,6 +2,18 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
+## Rank S, the extra hulk and the last rooms (2026-12-29; Draft 87; merged to `main`)
+- Horde step 3: `HordeWaves` lays a second shape beside the first and holds overlap bodies until the shooters glow; `Captain` and `CaptainView`; captains per difficulty in `data/difficulty/`. The run log has `captains`.
+- `OfferDef.gear_from_level` and `gear_odds`; `HulkDef.for_gear` holds no quest rooms and its raid tracks no quests. It is always the last hulk of the offer, and the altar does not list it.
+- `frontend.py` renders `quests`, `papers`, `bench`, `bench_tiles`, `upgrades`, `carts` and `altar`. `HullBackdrop` can show a picture. Layouts, buttons and rules are as before.
+- `HulkBoard` is a plain list now: name, quest icon, difficulty in words. The pictures, pips and infested mark are gone from it (owner: hard to read); the cannon still shows them.
+- `DevTools.on`: developer keys (F1 to F3, F9 and the rest), panels and the debug line work in the editor and debug builds only.
+- Faster hulks: an 8x6 builds in 37 ms (p95 40; it was 107, p95 112) and the 12x8 event hulk in 76. The room graph remembers its doorways and the searches read bytes. The same 130 hulks come out tile for tile. The probe's budget went from 100 to 60 ms.
+- Faster crowds: `SwarmSim` keeps big bodies in an index of their own, so small ones no longer search as far as a brute reaches, and the bulkhead check is skipped while none is shut. Waves landing: sim p95 5.2 to 5.4 of 6 ms (it was 5.87).
+- Full test run (2026-12-29, dev PC): unit, e2e, 45 screenshot tests and all 19 perf probes pass. What it found:
+  - Fixed: the altar crashed when it drew a hulk (it still asked `HulkBoard` for pips), and a howler's scream called no wave below rank B.
+  - The ground loot probe dropped too few bit pixels to hold its own minimum on every run (1,381 to 1,436 of 1,400); it drops 5 a frame now, not 4.
+
 ## The hulk's machines (2026-12-29; Draft 86; merged to `main`)
 - Hauler, fire pipe, arc coil and maw, to `docs/plans/stage-hazards-build.html`. Numbers in `data/machines/`, one file each, so F3 can tune them (the plan had one file); how many in `data/generator.json`.
 - `MachineSpot` places them after the prize from its own random stream. `RaidMachines` steps them (`MachineRun`, `MachineClock`), `MachineFloorView` and `MachineView` draw them. The coil is a wall in the flow fields from the start.

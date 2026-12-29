@@ -31,6 +31,8 @@ const SCHEMA := {
 	"nest_pack": { "type": TYPE_INT, "min": 0.0, "max": 20.0, "optional": true },
 	"elite_brutes": { "type": TYPE_BOOL, "optional": true },
 	"stalker": { "type": TYPE_STRING, "optional": true },
+	"captain": { "type": TYPE_STRING },
+	"captain_health": { "type": TYPE_FLOAT, "min": 1.0, "max": 5000.0 },
 }
 ## Sleeper caps (brutes, howlers) grow by this much per point of `tough`.
 const CAPS_PER_TOUGH := 5.0
@@ -73,6 +75,9 @@ var toughness: float = 1.0
 var pack_leaders: int = 1
 var nest_pack: int = 0
 var elite_brutes: bool = false
+## What leads each wave at rank S: the toughest creature the hulk already has.
+var captain: String = "swarmer"
+var captain_health: float = 150.0
 var stalker: String = ""
 
 

@@ -62,16 +62,17 @@ func fill() -> void:
 func _collect() -> void:
 	for slot: Vector2i in _level.graph.slots:
 		_spots[slot] = { }
-	for y: int in _level.height:
-		for x: int in _level.width:
-			var cell := Vector2i(x, y)
-			var ch: String = _level.char_at(cell)
-			if "encmsQ".contains(ch):
-				var slot: Vector2i = GeneratedLevel.slot_of(cell)
-				if not _spots[slot].has(ch):
-					var list: Array[Vector2i] = []
-					_spots[slot][ch] = list
-				(_spots[slot][ch] as Array[Vector2i]).append(cell)
+	var spot: PackedByteArray = _level.marks_table("encmsQ")
+	for i: int in _level.cells.size():
+		if spot[_level.cells[i]] == 0:
+			continue
+		var cell := Vector2i(i % _level.width, floori(float(i) / _level.width))
+		var ch: String = _level.char_at(cell)
+		var slot: Vector2i = GeneratedLevel.slot_of(cell)
+		if not _spots[slot].has(ch):
+			var list: Array[Vector2i] = []
+			_spots[slot][ch] = list
+		(_spots[slot][ch] as Array[Vector2i]).append(cell)
 
 
 ## A copy of the spot list (callers may change it).

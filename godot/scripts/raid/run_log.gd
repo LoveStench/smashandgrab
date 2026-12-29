@@ -60,6 +60,7 @@ const COLUMNS: Array[String] = [
 	"machines",
 	"machine_kills",
 	"machine_damage",
+	"captains",
 	"damage_taken",
 	"gun_seconds",
 	"s_at",

@@ -268,10 +268,9 @@ func _new_tracker(kit: RunKit) -> QuestTracker:
 		catalog,
 		kit.upgrades.pod(GameData.pod()).pod_capacity,
 	)
-	var accepted: Array[SideQuestDef] = SideQuestRules.accepted(
-		Session.profile,
-		Session.progression(),
-	)
+	var accepted: Array[SideQuestDef] = []
+	if Session.hulk == null or not Session.hulk.for_gear:
+		accepted = SideQuestRules.accepted(Session.profile, Session.progression())
 	return QuestTracker.new(Session.profile, accepted, facts)
 
 

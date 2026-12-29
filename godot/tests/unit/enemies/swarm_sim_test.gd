@@ -691,3 +691,26 @@ func test_wake_chain_does_not_cross_a_wall() -> void:
 	for t: int in 30:
 		swarm.step(1.0 / 60.0, grid, FlowField.new(grid), Vector2(-999, -999), 9.0)
 	assert_int(swarm.awake[1]).is_equal(0)
+
+
+## A big body has an index of its own; both sides must still make room.
+func test_step_small_and_big_body_push_each_other_apart() -> void:
+	var swarm: SwarmSim = _swarm({ "move_speed": 0.0 })
+	var big: int = swarm.add_type(TestDefs.enemy({ "move_speed": 0.0, "radius": 24.0 }))
+	_aim_field_at(Vector2(500, 300))
+	swarm.spawn(Vector2(200, 200), big)
+	swarm.spawn(Vector2(226, 200))
+	TestDefs.run_swarm(swarm, _grid, _field, Vector2(500, 300), 60)
+	assert_float(swarm.positions[0].x).is_less(200.0)
+	assert_float(swarm.positions[1].x).is_greater(226.0)
+	assert_float(swarm.positions[0].distance_to(swarm.positions[1])).is_greater(30.0)
+
+
+func test_step_big_bodies_side_by_side_push_apart_once() -> void:
+	var swarm: SwarmSim = _swarm({ "move_speed": 0.0, "radius": 20.0 })
+	_aim_field_at(Vector2(500, 300))
+	swarm.spawn(Vector2(200, 200))
+	swarm.spawn(Vector2(210, 200))
+	TestDefs.run_swarm(swarm, _grid, _field, Vector2(500, 300), 60)
+	var apart: float = swarm.positions[0].distance_to(swarm.positions[1])
+	assert_float(apart).is_between(36.0, 41.0)

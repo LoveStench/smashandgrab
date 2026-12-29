@@ -18,9 +18,10 @@ const MEASURE_FRAMES := 600
 ## (20 kills a second at about 3 pieces each), so every frame also evicts.
 const REFILL_PER_FRAME := 2
 const SPREAD := 160.0
-## 240 bit pixels a second, about four times a heavy fight (20 kills a
-## second at 2-3 bits each) on top of the item refill.
-const GRAIN_REFILL_PER_FRAME := 4
+## 300 bit pixels a second, about five times a heavy fight (20 kills a
+## second at 2-3 bits each) on top of the item refill. At 4 a frame the
+## average sat on the 1,400 it must hold (1,381 to 1,436 by run).
+const GRAIN_REFILL_PER_FRAME := 5
 const ITEMS: Array[String] = [
 	"bits",
 	"scrap_plating",
@@ -34,7 +35,7 @@ const BUDGET_CPU_P95_MS := 8.0
 ## Loot's own share (step plus view sync), separate from the noisy whole frame.
 const BUDGET_LOOT_P95_MS := 0.8
 ## The bit pixels' share (their step plus view sync), on top of the loot's.
-## Owner call 2026-12-10: 0.8 ms at four times a heavy fight (the plan's
+## Owner call 2026-12-10: 0.8 ms at four times a heavy fight, now five (the plan's
 ## guess was 0.4); a real fight costs about a third of it.
 const BUDGET_GRAINS_P95_MS := 0.8
 

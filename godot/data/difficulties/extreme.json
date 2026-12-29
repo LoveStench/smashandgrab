@@ -31,5 +31,7 @@
 	],
 	"pack_leader": "brute",
 	"color": "ff8a1e",
-	"part_rarity": "prismatic"
+	"part_rarity": "prismatic",
+	"captain": "brute",
+	"captain_health": 800
 }

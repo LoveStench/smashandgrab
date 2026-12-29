@@ -188,6 +188,7 @@ var director: CreatureDirector
 var waves: HordeWaves
 ## The shooters that end a wave from rank A with a bullet pattern (Draft 68).
 var troop: ShooterTroop
+var captain := Captain.new()
 var bulkheads: Bulkheads
 var containers: Containers
 var run: RaidRun
@@ -396,6 +397,8 @@ func _setup_level_views() -> void:
 	pattern_view.troop = troop
 	add_child(pattern_view)
 	move_child(pattern_view, _enemy_shot_view.get_index())
+	_add_captain_view("CaptainRing", _swarm_view.get_index(), true)
+	_add_captain_view("CaptainCrown", pattern_view.get_index(), false)
 	_bit_door_view = BitDoorView.new()
 	_bit_door_view.name = "BitDoors"
 	add_child(_bit_door_view)
@@ -403,6 +406,17 @@ func _setup_level_views() -> void:
 	if prize != null:
 		_add_prize_views()
 	_add_machine_views()
+
+
+func _add_captain_view(view_name: String, index: int, below: bool) -> void:
+	var view := CaptainView.new()
+	view.name = view_name
+	view.captain = captain
+	view.player = player
+	view.below = below
+	view.visible = false
+	add_child(view)
+	move_child(view, index)
 
 
 ## The prize on the floor, and the dark that pulling a core brings.
@@ -537,6 +551,7 @@ func _physics_process(delta: float) -> void:
 	profiler.lap("sim_loot")
 	_hurt(director.on_deaths(player.position, player.state.def.radius), "bloater")
 	troop.on_deaths(swarm, shots)
+	_step_captain()
 	_step_prize(delta)
 	_blast_containers()
 	_hurt(run.tick(delta, player.position), "oxygen")
@@ -577,6 +592,7 @@ func _process(delta: float) -> void:
 	_container_view.sync(delta)
 	_prop_tops.sync(player.position)
 	_block_hint.sync(player.position, player.pushing, player.state.def.radius, delta)
+	profiler.lap("view_things")
 	_step_gore(delta)
 	profiler.lap("view_gore")
 	var loot_start: int = Time.get_ticks_usec()
@@ -599,7 +615,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		leave()
 	elif event.is_action_pressed("interact"):
 		_interact()
-	elif event.is_action_pressed("debug_test_level"):
+	elif DevTools.on:
+		_dev_input(event)
+
+
+func _dev_input(event: InputEvent) -> void:
+	if event.is_action_pressed("debug_test_level"):
 		if driven:
 			switch_requested.emit(not generated)
 		else:
@@ -631,6 +652,7 @@ func _build_sims() -> void:
 	swarm.health_scale = difficulty.toughness
 	if difficulty.elite_share > 0.0 or difficulty.nest_pack > 0:
 		_add_elites(textures, difficulty.elite_brutes)
+	_add_captain(textures, difficulty)
 	_make_prize(textures)
 	_make_machines()
 	_swarm_view.setup(swarm, textures, MAX_ENEMIES)
@@ -680,6 +702,14 @@ func _add_elites(textures: Array[Texture2D], brutes: bool) -> void:
 		var def: EnemyDef = EnemyDef.elite_of(GameData.enemy(id), raid_def)
 		_type_of[def.id] = swarm.add_type(def)
 		textures.append(_creature_texture(id))
+
+
+## The captain is a swarm type of its own too.
+func _add_captain(textures: Array[Texture2D], difficulty: DifficultyDef) -> void:
+	var base: EnemyDef = GameData.enemy(difficulty.captain)
+	var size: float = GameData.waves().captain_size
+	_type_of[Captain.ID] = swarm.add_type(Captain.def_of(base, difficulty.captain_health, size))
+	textures.append(_creature_texture(base.id))
 
 
 ## The prize this hulk holds, and the creatures only it needs.
@@ -1383,6 +1413,11 @@ func _spawn_wave(delta: float) -> void:
 	waves.tick(delta, run, swarm, grid, fields.ground, screen)
 	for i: int in _land_wave(waves.due, waves.shape, screen):
 		swarm.gait.enlist(i, waves.shape)
+	for i: int in _land_wave(waves.beside_due, waves.beside, screen):
+		swarm.gait.enlist(i, waves.beside)
+	if waves.captain_due:
+		waves.captain_due = false
+		_place_captain(screen)
 	_emit_wave_cues()
 	if troop.due:
 		_place_troop(screen)
@@ -1411,12 +1446,45 @@ func _land_wave(places: PackedVector2Array, shape: WaveShape, screen: Rect2i) ->
 		if at == Vector2.INF:
 			continue
 		var kind: EnemyDef = swarm.def_of_type(_type_of[_roll_arrival()])
-		var i: int = swarm.spawn(at, _roll_type(waves.kind_for(kind, shape)), true)
+		var i: int = swarm.spawn(at, _roll_type(waves.next_body(kind, shape)), true)
 		if i >= 0:
 			landed.append(i)
 	if not landed.is_empty():
 		swarm.reindex()
 	return landed
+
+
+## A rank S wave's captain walks in with it, unless the last one still lives.
+func _place_captain(screen: Rect2i) -> void:
+	if captain.is_alive():
+		return
+	var at: Vector2 = waves.way_spot(run, grid, fields.ground, screen)
+	var i: int = swarm.spawn(at, _type_of[Captain.ID], true) if at != Vector2.INF else -1
+	if i < 0:
+		return
+	swarm.gait.enlist(i, waves.shape)
+	swarm.reindex()
+	captain.placed(swarm, i)
+	CueBus.play(&"captain_comes", player.position + player.position.direction_to(at) * 200.0)
+
+
+## Killing the captain turns every bullet in the air into bits that fly to you,
+## and lays out a pick.
+func _step_captain() -> void:
+	var fell: Vector2 = captain.fell(swarm)
+	captain.follow(swarm)
+	if fell == Vector2.INF:
+		return
+	var bullets: PackedVector2Array = shots.take_all()
+	bullets.append_array(troop.marks.positions)
+	troop.marks.clear()
+	for at: Vector2 in bullets:
+		loot.ground.grains.send(at, waves.def.captain_bits)
+		rig.fx.ring(at, 9.0, UiStyle.BITS)
+	rig.fx.ring(fell, 52.0, UiStyle.BRAND, 0.4)
+	CueBus.play(&"captain_dies", fell)
+	if picks.offering and picks.lay(player.position, grid):
+		_hud.show_message("PICK ONE", 1.5)
 
 
 ## The shooters of a pattern come in together (DESIGN §5, Draft 68).
@@ -1831,6 +1899,11 @@ func _update_hud() -> void:
 	_point_to_prize()
 	_hud.set_oxygen(run.oxygen.seconds_left, run.oxygen.is_low(), run.oxygen.fraction())
 	_hud.set_life_pod(null if _ended else run.pods)
+	if DevTools.on:
+		_show_debug()
+
+
+func _show_debug() -> void:
 	_hud.set_debug(
 		"enemies %d  fps %d  sim %.2f ms  threat %d%%  [F1/F2 debug -/+%d: %d]  [F3 tuning]"
 		% [
@@ -1865,6 +1938,7 @@ func _point_to_prize() -> void:
 
 func _step_gore(delta: float) -> void:
 	gore.step(delta, grid)
+	profiler.lap("view_gore_step")
 	for k: int in mini(gore.landings.size(), MAX_SPATTER_CUES):
 		CueBus.play(&"gore_spatter", gore.landings[k])
 	gore.landings.clear()
@@ -1939,6 +2013,7 @@ func _log_row() -> Dictionary:
 	row["prize_taken"] = prize.used if prize != null else 0
 	row["machines"] = machines.words()
 	row["machine_kills"] = machines.kills
+	row["captains"] = captain.kills
 	row["machine_damage"] = roundi(_tally.took_from(MachineDef.KNOWN))
 	row.merge(_tally.row(consumables), true)
 	row["parts"] = _haul_at_end.count_of_kind("monster_part", loot.catalog)
@@ -1984,7 +2059,7 @@ func _pause_notes() -> PauseNotes:
 		loot.catalog,
 		wants.filter(
 			func(quest: QuestDef) -> bool:
-				return Session.hulk == null or Session.hulk.has_biome(quest.biome),
+				return Session.hulk == null or Session.hulk.holds_quest(quest.biome),
 		),
 		_tracker(),
 	)

@@ -22,5 +22,7 @@
 		"drifter"
 	],
 	"color": "8fe388",
-	"part_rarity": "uncommon"
+	"part_rarity": "uncommon",
+	"captain": "swarmer",
+	"captain_health": 150
 }

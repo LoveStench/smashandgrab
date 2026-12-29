@@ -32,6 +32,18 @@ func rebuild(positions: PackedVector2Array, count: int) -> void:
 	_keys.sort()
 
 
+## The same for only the points in `chosen` (indices into `positions`).
+func rebuild_some(positions: PackedVector2Array, chosen: PackedInt32Array) -> void:
+	_keys.resize(chosen.size())
+	var inv: float = 1.0 / cell_size
+	for k: int in chosen.size():
+		var p: Vector2 = positions[chosen[k]]
+		var x: int = clampi(int(p.x * inv), 0, _cols - 1)
+		var y: int = clampi(int(p.y * inv), 0, _rows - 1)
+		_keys[k] = ((y * _cols + x) << INDEX_BITS) | chosen[k]
+	_keys.sort()
+
+
 ## Appends to `out` the indices of every item in buckets touching the circle.
 ## Callers check exact distance themselves.
 func query(center: Vector2, radius: float, out: PackedInt32Array) -> void:

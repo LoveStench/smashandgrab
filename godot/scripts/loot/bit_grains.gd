@@ -189,10 +189,7 @@ func _scan_magnet(player_pos: Vector2, magnet_sq: float) -> void:
 	var j: int = moving + _tick % MAGNET_STAGGER
 	while j < count:
 		if positions[j].distance_squared_to(player_pos) <= magnet_sq:
-			_swap(j, moving)
-			pulled[moving] = 1
-			_velocities[moving] = Vector2.ZERO
-			moving += 1
+			_send_in(j)
 		j += MAGNET_STAGGER
 
 
@@ -200,10 +197,25 @@ func _scan_magnet(player_pos: Vector2, magnet_sq: float) -> void:
 func pull_near(at: Vector2, reach: float) -> void:
 	for j: int in range(moving, count):
 		if positions[j].distance_squared_to(at) <= reach * reach:
-			_swap(j, moving)
-			pulled[moving] = 1
-			_velocities[moving] = Vector2.ZERO
-			moving += 1
+			_send_in(j)
+
+
+## A pixel worth `value` that flies to the player from `at` at once, however far.
+func send(at: Vector2, value: int) -> void:
+	if value <= 0:
+		return
+	_add(at, value, false, 1.0)
+	var last: int = count - 1
+	if last >= moving and positions[last] == at:
+		_send_in(last)
+
+
+## Resting pixel j starts flying to the player.
+func _send_in(j: int) -> void:
+	_swap(j, moving)
+	pulled[moving] = 1
+	_velocities[moving] = Vector2.ZERO
+	moving += 1
 
 
 func _come_to_rest(i: int) -> void:

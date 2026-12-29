@@ -72,7 +72,7 @@ func _place_vault() -> void:
 func _place_quests() -> PackedStringArray:
 	var problems := PackedStringArray()
 	for quest: QuestDef in _content.active_quests():
-		if not _level.hulk.has_biome(quest.biome):
+		if not _level.hulk.holds_quest(quest.biome):
 			continue
 		var slot: Vector2i = _quest_room(quest.biome, 2)
 		if slot.x < 0:
@@ -116,7 +116,7 @@ func _place_pods() -> PackedStringArray:
 			return PackedStringArray(["%d of %d pods fit on the hull" % [k, wanted]])
 		_level.pods.append(slot)
 		_level.kinds[slot] = GeneratedLevel.POD
-		_close_off(slot, _hull_door(slot))
+		_close_off(slot, _hull_door(slot, _level.graph.distances([_level.dock])))
 	return PackedStringArray()
 
 
@@ -124,8 +124,9 @@ func _place_pods() -> PackedStringArray:
 ## their doorways strands nothing) that have a way in facing a hull wall.
 func _ends() -> Array[Vector2i]:
 	var ends: Array[Vector2i] = []
+	var dist: Dictionary[Vector2i, int] = _level.graph.distances([_level.dock])
 	for slot: Vector2i in _free_rooms(1):
-		if _hull_door(slot).is_empty():
+		if _hull_door(slot, dist).is_empty():
 			continue
 		if _level.graph.can_do_without(slot, _level.dock):
 			ends.append(slot)
@@ -133,11 +134,10 @@ func _ends() -> Array[Vector2i]:
 
 
 ## The doorway of `slot` to keep as a pod's way in: one whose opposite wall
-## (where the pod sits) has no room behind it, the nearest the dock first;
-## "" if there is none.
-func _hull_door(slot: Vector2i) -> String:
+## (where the pod sits) has no room behind it, the nearest the dock first
+## (`dist`: steps from it); "" if there is none.
+func _hull_door(slot: Vector2i, dist: Dictionary[Vector2i, int]) -> String:
 	var graph: SlotGraph = _level.graph
-	var dist: Dictionary[Vector2i, int] = graph.distances([_level.dock])
 	var keep: String = ""
 	for dir: String in graph.walked_dirs(slot):
 		if graph.has(slot + SlotGraph.DIRS[SlotGraph.OPPOSITE[dir]]):

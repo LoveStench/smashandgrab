@@ -111,7 +111,7 @@ func revert_all() -> void:
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouse:
 		_mouse = (event as InputEventMouse).position
-	if event.is_action_pressed("debug_tuning"):
+	if DevTools.on and event.is_action_pressed("debug_tuning"):
 		toggle()
 		get_viewport().set_input_as_handled()
 

@@ -57,3 +57,12 @@ func test_query_row_span_includes_neighbouring_buckets_only() -> void:
 	var out := PackedInt32Array()
 	_hash([Vector2(40, 10), Vector2(70, 10), Vector2(100, 10)]).query(Vector2(55, 10), 16.0, out)
 	assert_array(Array(out)).contains_exactly_in_any_order([0, 1])
+
+
+func test_rebuild_some_finds_only_the_chosen_points_by_their_own_index() -> void:
+	var hash_index := SpatialHash.new(Vector2(320, 320), 32.0)
+	var points := PackedVector2Array([Vector2(10, 10), Vector2(12, 12), Vector2(14, 14)])
+	hash_index.rebuild_some(points, PackedInt32Array([2]))
+	var out := PackedInt32Array()
+	hash_index.query(Vector2(10, 10), 8.0, out)
+	assert_array(Array(out)).contains_exactly([2])

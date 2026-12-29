@@ -76,3 +76,12 @@ func test_enemy_shot_sim_reach_ends_the_shot() -> void:
 	for k: int in 6:
 		sim.step(0.1, grid, Vector2(1000, 200), 9.0)
 	assert_int(sim.count).is_equal(0)
+
+
+func test_enemy_shot_sim_take_all_empties_the_air() -> void:
+	var sim := EnemyShotSim.new(8)
+	sim.fire(Vector2(10, 20), Vector2.RIGHT, 100.0, 5.0)
+	sim.fire(Vector2(30, 40), Vector2.RIGHT, 100.0, 5.0)
+	var gone: PackedVector2Array = sim.take_all()
+	assert_array(gone).is_equal(PackedVector2Array([Vector2(10, 20), Vector2(30, 40)]))
+	assert_int(sim.count).is_equal(0)

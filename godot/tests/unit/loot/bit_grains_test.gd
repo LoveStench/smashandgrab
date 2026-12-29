@@ -229,3 +229,16 @@ func test_bit_grains_crowded_burst_of_zero_makes_nothing() -> void:
 	_grains.add(SPOT, 9)
 	_grains.burst(SPOT, 0)
 	assert_int(_grains.count).is_equal(9)
+
+
+func test_bit_grains_sent_ones_fly_to_the_player_from_any_distance() -> void:
+	_grains.add(SPOT, 5)
+	_grains.send(SPOT, 2)
+	_run(4.0, FAR)
+	assert_int(_grains.collected_value).is_equal(2)
+	assert_int(_values_sum()).is_equal(5)
+
+
+func test_bit_grains_send_nothing_makes_nothing() -> void:
+	_grains.send(SPOT, 0)
+	assert_int(_grains.count).is_equal(0)

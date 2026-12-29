@@ -18,6 +18,13 @@
 	"approach_cells": 6,
 	"longest_walk": 1500,
 	"longest_wait": 2.5,
+	"double_from_rank": 3,
+	"double_share": 0.4,
+	"overlap_from_rank": 3,
+	"overlap_share": 0.25,
+	"captain_from_rank": 3,
+	"captain_size": 1.5,
+	"captain_bits": 2,
 	"shapes": {
 		"pincer": {
 			"weight": 3,
@@ -75,6 +82,24 @@
 			"trail_seconds": 0.8,
 			"small_kind": "drifter",
 			"rush": 1.25
+		},
+		"shield": {
+			"weight": 3,
+			"needs_ways": 1,
+			"uses": "one",
+			"size": 0.7,
+			"pack_low": 2,
+			"pack_high": 4,
+			"spread": 40,
+			"trail_seconds": 2.4,
+			"one_spot": true,
+			"flank": 0.4,
+			"from_rank": 3,
+			"least_danger": 70,
+			"front_kind": "brute",
+			"front": 3,
+			"back_kind": "spitter",
+			"back": 5
 		}
 	}
 }

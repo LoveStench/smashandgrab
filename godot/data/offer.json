@@ -4,6 +4,11 @@
 	"event_width": 12,
 	"event_height": 8,
 	"event_air_seconds": 360,
+	"gear_from_level": 3,
+	"gear_odds": {
+		"easy": 1,
+		"medium": 2
+	},
 	"event_names": [
 		"The Leviathan",
 		"Saint of Rust",

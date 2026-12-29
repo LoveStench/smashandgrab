@@ -1,8 +1,9 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/altar_screen.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/ui/style/hull_backdrop.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/ui/altar_view.gd" id="3"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/altar.png" id="4"]
 
 [node name="AltarScreen" type="Control"]
 layout_mode = 3
@@ -22,6 +23,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("2")
 pattern = 5
+picture = ExtResource("4")
 
 [node name="View" type="Control" parent="."]
 layout_mode = 0

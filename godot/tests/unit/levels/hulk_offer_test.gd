@@ -130,14 +130,16 @@ func test_offer_summoned_hulk_takes_its_place_and_nothing_else_moves() -> void:
 		assert_int(hulks[k].level_seed).is_equal(plain[k].level_seed)
 
 
-## Easy goes at level 2 and Medium at level 4 (owner: Hard is the final floor).
+## Easy goes at level 2 and Medium at level 4 (owner: Hard is the final floor),
+## but for the extra hulk for gearing up, which is always easier (Draft 87).
 func test_offer_sweep_small_hulks_stay_inside_the_level_s_odds() -> void:
 	for level: int in _rites.levels.size():
 		var allowed: Dictionary = _rites.odds_at(level)
 		var seen: Dictionary[String, bool] = { }
 		for k: int in SWEEP:
 			for hulk: HulkDef in _roll(k, 10, 3, level).slice(1):
-				seen[hulk.difficulty.id] = true
+				if not hulk.for_gear:
+					seen[hulk.difficulty.id] = true
 		assert_array(seen.keys()).contains_exactly_in_any_order(allowed.keys())
 
 
@@ -155,3 +157,51 @@ func test_offer_ritual_mid_window_leaves_the_event_hulk_s_difficulty() -> void:
 		profile.ritual_level = 4
 		var now: HulkDef = HulkOffer.roll(_content, _def, _rites, profile)[0]
 		assert_str(now.difficulty.id).is_equal(was.difficulty.id)
+
+
+func test_offer_gear_hulk_comes_with_the_third_major_ritual() -> void:
+	assert_int(_roll(5, 10, 3, 2).size()).is_equal(4)
+	var hulks: Array[HulkDef] = _roll(5, 10, 3, 3)
+	assert_int(hulks.size()).is_equal(5)
+	assert_bool(hulks[4].for_gear).is_true()
+	for k: int in 4:
+		assert_bool(hulks[k].for_gear).is_false()
+
+
+func test_offer_gear_hulk_leaves_the_others_alone() -> void:
+	var with: Array[int] = _seeds(_roll(5, 10, 3, 3))
+	var def := OfferDef.from_dict(GameData.load_checked("offer.json", OfferDef.SCHEMA))
+	def.gear_from_level = 99
+	var without: Array[HulkDef] = HulkOffer.roll(_content, def, _rites, _profile(5, 10, 3, 3))
+	assert_array(with.slice(0, 4)).is_equal(_seeds(without))
+
+
+func test_offer_sweep_gear_hulk_is_medium_or_easier_with_its_own_name() -> void:
+	for k: int in 60:
+		var hulks: Array[HulkDef] = _roll(k, k, 3, 8)
+		var extra: HulkDef = hulks[4]
+		assert_array(["easy", "medium"]).contains([extra.difficulty.id])
+		for other: int in 4:
+			assert_str(hulks[other].name).is_not_equal(extra.name)
+
+
+func test_hulk_def_for_gear_holds_no_quest_on_any_launch() -> void:
+	var extra: HulkDef = _roll(5, 10, 3, 4)[4]
+	var launched: HulkDef = extra.for_launch(3)
+	assert_bool(launched.for_gear).is_true()
+	assert_bool(launched.has_biome(extra.biomes[0])).is_true()
+	assert_bool(launched.holds_quest(extra.biomes[0])).is_false()
+
+
+func test_offer_gear_hulk_level_has_no_quest_room() -> void:
+	var extra: HulkDef = _roll(5, 10, 3, 4)[4]
+	extra.biomes = _content.implemented_biomes()
+	var level: GeneratedLevel = LevelGenerator.generate(_content, extra.for_launch(1))
+	assert_int(level.quest_rooms.size()).is_equal(0)
+
+
+func test_offer_def_cross_check_wants_known_difficulties() -> void:
+	var names := PackedStringArray(["easy"])
+	assert_int(OfferDef.cross_check({ "gear_odds": { "easy": 1 } }, names).size()).is_equal(0)
+	assert_int(OfferDef.cross_check({ "gear_odds": { "ghost": 1 } }, names).size()).is_equal(1)
+	assert_int(OfferDef.cross_check({ "gear_odds": { } }, names).size()).is_equal(1)
