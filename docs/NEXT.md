@@ -2,7 +2,7 @@
 
 **Order of work (owner, 2026-12-29):** the room hazards next (`docs/plans/stage-hazards-build.html`), then the endgame bench (`docs/plans/bench.html`).
 
-**The cannon and the launch are drawn from Blender now (Draft 83, 2026-12-29), on `feature/cannon-build`, and wait for your playtest.** Rollback point: `feature/blender-cannon` (the mock-up and the playtest fixes, without this). No new game needed. Play from the editor. Its tests are written and have not been run.
+**The cannon and the launch are drawn from Blender now (Draft 83, 2026-12-29), merged to `main`, and wait for your playtest.** The front end in the same style (title, deck, shop, launch bay) is a mock-up on `feature/blender-frontend`, `docs/plans/blender-frontend.html`, and waits for your answers. Rollback point: `feature/blender-cannon` (the mock-up and the playtest fixes, without this). No new game needed. Play from the editor. Its tests are written and have not been run.
 
 1. **The hulks.** Can you tell what is in one before you read its ticket?
 2. **The light and the swarm.** Do you see that a hulk has a prize, or is infested?

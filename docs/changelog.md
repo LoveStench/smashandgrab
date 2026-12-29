@@ -2,7 +2,7 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
-## The cannon and the launch from Blender (2026-12-29; Draft 83; on `feature/cannon-build`)
+## The cannon and the launch from Blender (2026-12-29; Draft 83; merged to `main`)
 - `tools/blender/space.py` renders 14 hulks, the barrel, sky, rift, wreckage, the drop ship (behind and above) and each biome's hull, whole and torn. Each hulk also writes `data/hulk_looks/<id>.json` (where the ship hits it, where its prize shines); the lint checks them.
 - `HulkLook` picks a hulk's picture from its biomes and `picture_roll`; `HulkPicture` draws it with its prize light and swarm; `SpacePicture` has the sky, rift and wreckage; `CannonBarrel` the barrel and its lamps.
 - The launch steers to the section you land in (`EntryLevel.landing`) from where the hulk sat in the cannon (`HulkDef.seen_at`).

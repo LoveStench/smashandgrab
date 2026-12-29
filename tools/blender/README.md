@@ -9,3 +9,5 @@ Models written as Python, rendered to pixel sprites in the game's palette. `buil
 - What you can walk on is flat, dull and has no outline. What blocks stands up, has one, and fills its tile.
 
 To add a creature: write its function, add it to `P` and `SHEETS`, and to `$all` in `build.ps1`. Facing +x, 1 unit = 32 px.
+
+`frontend.py` draws the front end mock-ups (title, deck, shop, launch bay, goods) for `docs/plans/blender-frontend.html`. Its jobs start with `fe_`; render them into a folder of your own, not `godot/`.
