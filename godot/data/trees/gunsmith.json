@@ -43,7 +43,7 @@
 			"id": "gun_freebie_stim",
 			"tier": 3,
 			"name": "Freebie kit +1 stim",
-			"bits": 600,
+			"bits": 750,
 			"parts": {
 				"gyro_core": 2,
 				"tissue_sample": 4
@@ -55,7 +55,7 @@
 			"id": "gun_mod_utility",
 			"tier": 3,
 			"name": "Third mod slot: utility",
-			"bits": 800,
+			"bits": 1000,
 			"parts": {
 				"catalyst_ampoule": 5,
 				"gold_filament": 2
@@ -67,7 +67,7 @@
 			"id": "gun_freebie_grenade_2",
 			"tier": 4,
 			"name": "Freebie kit +1 grenade",
-			"bits": 1000,
+			"bits": 1500,
 			"parts": {
 				"gold_filament": 2,
 				"catalyst_ampoule": 3
@@ -79,7 +79,7 @@
 			"id": "gun_mod_signature",
 			"tier": 4,
 			"name": "Fourth mod slot: signature",
-			"bits": 1400,
+			"bits": 2100,
 			"parts": {
 				"gyro_core": 4,
 				"volatile_isotope": 3,
@@ -92,7 +92,7 @@
 			"id": "gun_freebie_shotgun",
 			"tier": 5,
 			"name": "Freebie kit: a grey shotgun in slot 2",
-			"bits": 3000,
+			"bits": 4500,
 			"parts": {
 				"star_pearl": 2,
 				"reliquary_shard": 2,
@@ -105,7 +105,7 @@
 			"id": "gun_dual_wield",
 			"tier": 5,
 			"name": "Dual wielding: a matching pair in one slot",
-			"bits": 6000,
+			"bits": 9000,
 			"parts": {
 				"star_pearl": 3,
 				"reliquary_shard": 3,

@@ -2,6 +2,11 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
+## Speculative balance pass (2026-12-29; Draft 71; on `balance/speculative-pass`, not merged)
+- The balance model plays waves, infestations and prizes, and `-- fit <date>` checks it against the real run logs. It also runs in 12 s rather than 107 (it read a file for every kill).
+- Creatures drop much less, difficulty matters more to loot quality, upgrades from tier 3 cost more. Numbers and reasons: `docs/balance.md`.
+- Data lint clean; unit, e2e and screenshot tests (2,711) pass. No new tests: only data and dev tools changed.
+
 ## The mothership by function (2026-12-28; Draft 70; merged to `main` 2026-12-29, not yet signed off)
 - `Deck`, `ShopRoom`, `QuestRoom`, `BenchRoom`, `UpgradeRoom` and `HowTo` in `scripts/ui/rooms/`, under one `RoomHeader`; `RoomList` holds the places. They replace `ShipHub`, `Crew` and their parts. Actions `mothership_room_1` to `_6`.
 - `ItemCard` replaces `ItemTicket` and `TicketStrip`; `ItemStats` works out its lines. `Ink`, `UiIcons` and `FaceButton` draw text, icons and buttons.

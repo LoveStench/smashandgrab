@@ -1,5 +1,11 @@
 # This is what you need to do next
 
+**A speculative balance pass is on `balance/speculative-pass` (Draft 71, 2026-12-29), not merged.** Data only, so an old save works. Rollback point: `main`. Reasons and numbers: `docs/balance.md`.
+
+1. **Does a raid still rain loot?** Creatures drop much less. This is the biggest risk.
+2. **Is Hard worth it over Medium now?**
+3. **Do you run out of stims?** A run finds about a third to a half fewer.
+
 **The mothership is by function now (Draft 70, 2026-12-28), merged to `main` on 2026-12-29, and waits for your playtest.** Rollback point: commit `cc0f980`. Play from the editor. Its tests were run on 2026-12-29 and what they found is fixed (`docs/changelog.md`). Where older entries here say LOAD UP, CREW, COMMS, HOME AGAIN, the ship or the rooms, they mean the places on the deck.
 
 1. **The deck.** Do you know where to click without reading?

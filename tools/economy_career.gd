@@ -3,13 +3,23 @@ extends RefCounted
 ## the real pod, recycler, shop prices, upgrade trees and part drops. Prints
 ## what a run brings in on each difficulty and when each milestone falls.
 
-const POOL := 14
+const POOL := 10
 const CAREERS := 30
 const HOURS := 30
 const RAIDS_AN_HOUR := 12
-## How often a raid is survived, and how often each difficulty is picked at
-## each ritual level (the player plays about as hard as the altar offers).
-const SURVIVES := { "easy": 0.85, "medium": 0.75, "hard": 0.65, "extreme": 0.5, "good_luck": 0.35 }
+## How often a raid is survived on the freebie kit and in a full epic one (the
+## run logs have 24 runs, so these are still mostly guesses), and how often each
+## difficulty is picked at each ritual level.
+const SURVIVES := { "easy": 0.8, "medium": 0.45, "hard": 0.35, "extreme": 0.25, "good_luck": 0.1 }
+const SURVIVES_EPIC := {
+	"easy": 0.97,
+	"medium": 0.9,
+	"hard": 0.8,
+	"extreme": 0.65,
+	"good_luck": 0.4,
+}
+## How good the kit is at each ritual level, from the freebie (0) to epic (1).
+const KIT_AT: Array[float] = [0.0, 0.25, 0.5, 0.75, 0.9]
 const PICKS: Array[Dictionary] = [
 	{ "easy": 55, "medium": 45 },
 	{ "easy": 20, "medium": 60, "hard": 20 },
@@ -44,9 +54,13 @@ func report() -> void:
 	_raids = load(here.path_join("economy_raid.gd")).new(1)
 	_catalog = _raids.catalog
 	_rng.seed = 5
-	print("-- a run on each difficulty (bits, items at full value, kills, nests)")
+	print("-- a run on each difficulty, freebie kit then epic kit")
+	for kit: float in [0.0, 1.0]:
+		for difficulty: DifficultyDef in _raids.difficulties:
+			_show_runs(difficulty, kit)
+	print("-- what a run finds, by type (freebie kit)")
 	for difficulty: DifficultyDef in _raids.difficulties:
-		_fill_pool(difficulty)
+		_show_types(difficulty)
 	var milestones: Dictionary[String, PackedFloat32Array] = { }
 	var spent: Dictionary[String, float] = { }
 	for k: int in CAREERS:
@@ -61,20 +75,68 @@ func report() -> void:
 		print("%-24s %8.0f" % [name, spent[name] / CAREERS])
 
 
-func _fill_pool(difficulty: DifficultyDef) -> void:
-	_pool[difficulty.id] = []
-	var sums := PackedFloat32Array([0, 0, 0, 0])
-	for k: int in POOL:
-		var run: Dictionary = _raids.play(difficulty, { "excluded": [], "ritual": 0, "misses": 0 })
-		_pool[difficulty.id].append(run)
-		sums[0] += run["bits"]
-		sums[1] += _value(run["items"])
-		sums[2] += run["kills"]
-		sums[3] += run["nests"]
+func _show_runs(difficulty: DifficultyDef, kit: float) -> void:
+	var sums: Dictionary[String, float] = { }
+	var from: Dictionary[String, float] = { }
+	for run: Dictionary in _runs(difficulty.id, kit):
+		sums["bits"] = sums.get("bits", 0.0) + run["bits"] / POOL
+		sums["all"] = sums.get("all", 0.0) + _raids.worth(run) / POOL
+		sums["kills"] = sums.get("kills", 0.0) + float(run["kills"]) / POOL
+		sums["at S"] = sums.get("at S", 0.0) + float(run["s_seconds"]) / _raids.RAID_SECONDS / POOL
+		for source: String in run["from"]:
+			from[source] = from.get(source, 0.0) + run["from"][source] / POOL
 	print(
-		"%-10s bits %5.0f  items %5.0f  kills %4.0f  nests %.1f"
-		% [difficulty.id, sums[0] / POOL, sums[1] / POOL, sums[2] / POOL, sums[3] / POOL]
+		"%-10s %5.0f (%3.0f%% bits)  kills %4.0f  at S %3.0f%%  %s"
+		% [
+			difficulty.id,
+			sums["all"],
+			100.0 * sums["bits"] / sums["all"],
+			sums["kills"],
+			100.0 * sums["at S"],
+			_shares(from),
+		]
 	)
+
+
+func _show_types(difficulty: DifficultyDef) -> void:
+	var found: Dictionary[String, float] = { }
+	for run: Dictionary in _runs(difficulty.id, 0.0):
+		for id: String in run["items"]:
+			var item: ItemDef = _catalog.item(id)
+			var type: String = LootTypes.of(item)
+			if type == LootTypes.COMPONENT and item.kind == "component":
+				type = "part, " + Rarity.NAMES[item.tier]
+			elif item.is_run_power():
+				type = id
+			found[type] = found.get(type, 0.0) + float(run["items"][id]) / POOL
+	var out := PackedStringArray()
+	for type: String in found:
+		out.append("%s %.1f" % [type, found[type]])
+	out.sort()
+	print("%-10s %s" % [difficulty.id, "; ".join(out)])
+
+
+func _shares(from: Dictionary[String, float]) -> String:
+	var total: float = 0.0
+	for source: String in from:
+		total += from[source]
+	var out := PackedStringArray()
+	for source: String in from:
+		out.append("%s %.0f%%" % [source, 100.0 * from[source] / total])
+	out.sort()
+	return ", ".join(out)
+
+
+## Runs of a difficulty with a kit, played the first time they are asked for.
+func _runs(difficulty: String, kit: float) -> Array:
+	var key: String = "%s %.2f" % [difficulty, kit]
+	if not _pool.has(key):
+		_pool[key] = []
+		for k: int in POOL:
+			_pool[key].append(
+				_raids.play(DifficultyDef.find(_raids.difficulties, difficulty), { "kit": kit })
+			)
+	return _pool[key]
 
 
 ## The Stage 9 yardstick: damage x fire rate x health x armour of a set whose
@@ -85,15 +147,6 @@ func _gear_power(sockets: int) -> float:
 	var rate: float = _catalog.item("gauntlets_epic").amount
 	var armour: float = _catalog.item("armour_epic").amount
 	return (1.0 + damage) * (1.0 + rate) * (1.0 + health / 100.0) / (1.0 - armour)
-
-
-func _value(items: Dictionary) -> float:
-	var total: float = 0.0
-	for id: String in items:
-		var item: ItemDef = _catalog.item(id)
-		if not item.is_run_power():
-			total += item.recycle_bits * int(items[id])
-	return total
 
 
 func _mean(values: PackedFloat32Array) -> float:
@@ -125,11 +178,12 @@ func _career(
 			state["epic_lot"] = true
 			state["rare_lots"] = RARES_WANTED
 		var id: String = DifficultyDef.roll_mix(PICKS[state["level"]], _rng)
-		if _rng.randf() > float(SURVIVES[id]):
+		var kit: float = KIT_AT[state["level"]]
+		if _rng.randf() > lerpf(SURVIVES[id], SURVIVES_EPIC[id], kit):
 			_rebuild_kit(state)
 			continue
 		state["extracts"] += 1
-		var run: Dictionary = _pool[id][_rng.randi() % POOL]
+		var run: Dictionary = _runs(id, kit)[_rng.randi() % POOL]
 		_note(spent, "in: raid bits", run["bits"])
 		state["bits"] += run["bits"]
 		_bring_home(state, run["items"])
@@ -211,19 +265,23 @@ func _open_tier(state: Dictionary) -> int:
 	return tier
 
 
+## Anything in an open tier, in any order (Draft 70).
 func _buy_upgrades(state: Dictionary) -> void:
 	for tree: TreeDef in _trees:
+		var missing: int = 0
 		for node: UpgradeNode in tree.nodes:
 			if state["owned"].has(node.id):
 				continue
 			if (
-				node.tier > _open_tier(state)
-				or not _pay(state, node.parts, node.bits, "out: upgrades")
+				node.tier <= _open_tier(state)
+				and _pay(state, node.parts, node.bits, "out: upgrades")
 			):
-				break
-			state["owned"][node.id] = { node.effect: node.amount }
-			if node == tree.nodes[-1]:
-				_mark(state, "all of " + tree.id)
+				state["owned"][node.id] = { node.effect: node.amount }
+			else:
+				missing += 1
+		if missing == 0 and not state.has(tree.id):
+			state[tree.id] = true
+			_mark(state, "all of " + tree.id)
 	_mark_tiers(state)
 
 

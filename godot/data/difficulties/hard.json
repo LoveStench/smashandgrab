@@ -4,7 +4,7 @@
 	"danger": 50,
 	"spawn_scale": 1.25,
 	"tough": 0.09,
-	"loot_bonus": 10,
+	"loot_bonus": 20,
 	"crowd": 1.0,
 	"top_rarity": "epic",
 	"lucky_chance": 0.03,
