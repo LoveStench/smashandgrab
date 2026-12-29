@@ -2,6 +2,9 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
+## Free supplies with your own kit (2026-12-29; Draft 85)
+- `Quartermaster.issued` and `total`: one free stim and one free grenade with your own kit, apart from what is bought, so they are never sold, refunded or remembered by LAST KIT. Numbers in `data/mothership.json`. New unit and e2e tests, not run yet.
+
 ## The front end from Blender (2026-12-29; Draft 84)
 - `tools/blender/frontend.py` renders the deck, shop (whole and shut), launch bay, mothership, sign and small hulks; `items.py` renders all 122 icons at four sizes, 29 guns at four sizes and the body with its gear.
 - `LootIcons.SHEETS` and `GunLooks.SHEETS`: `Ink` picks the sheet drawn at the size shown, so nothing is stretched. Ground loot still uses the 16 px sheet.

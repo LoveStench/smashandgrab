@@ -52,8 +52,8 @@ static func _own_kit(profile: Profile, cart: Quartermaster) -> RunKit:
 		if kit.guns[slot] != null:
 			kit.weapon_ids[slot] = kit.guns[slot].item_id
 			kit.pairs[slot] = kit.guns[slot].off_hand != null
-	kit.stims = cart.stims
-	kit.grenades = cart.grenades
+	kit.stims = cart.total(Quartermaster.Supply.STIM)
+	kit.grenades = cart.total(Quartermaster.Supply.GRENADE)
 	kit.stims_bought = cart.stims
 	kit.grenades_bought = cart.grenades
 	kit.paid = cart.cost()

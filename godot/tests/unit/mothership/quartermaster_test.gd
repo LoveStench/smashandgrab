@@ -71,6 +71,35 @@ func test_quartermaster_sell_with_nothing_bought_refused() -> void:
 	assert_bool(_cart(100).sell(STIM)).is_false()
 
 
+func test_quartermaster_free_supplies_cost_nothing_and_cannot_be_sold() -> void:
+	_def.own_stims = 1
+	var cart: Quartermaster = _cart(100)
+	assert_int(cart.total(STIM)).is_equal(1)
+	assert_int(cart.cost()).is_equal(0)
+	assert_bool(cart.sell(STIM)).is_false()
+
+
+func test_quartermaster_free_supplies_count_towards_the_cap() -> void:
+	_def.own_grenades = 1
+	var cart: Quartermaster = _cart(10000)
+	for k: int in 9:
+		cart.buy(GRENADE)
+	assert_int(cart.grenades).is_equal(4)
+	assert_int(cart.total(GRENADE)).is_equal(5)
+
+
+func test_quartermaster_free_supplies_stop_at_a_smaller_cap() -> void:
+	_def.own_stims = 9
+	assert_int(_cart(0).total(STIM)).is_equal(5)
+
+
+func test_quartermaster_locked_cart_has_no_free_supplies() -> void:
+	_def.own_stims = 1
+	var cart: Quartermaster = _cart(0)
+	cart.locked = true
+	assert_int(cart.total(STIM)).is_equal(0)
+
+
 func test_quartermaster_locked_cart_refuses_both_ways() -> void:
 	var cart: Quartermaster = _cart(1000)
 	cart.buy(STIM)

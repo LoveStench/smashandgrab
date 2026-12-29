@@ -10,6 +10,8 @@ const SCHEMA := {
 	"freebie_second_weapon": { "type": TYPE_STRING },
 	"freebie_stims": { "type": TYPE_INT, "min": 0.0, "max": 99.0 },
 	"freebie_grenades": { "type": TYPE_INT, "min": 0.0, "max": 99.0 },
+	"own_stims": { "type": TYPE_INT, "min": 0.0, "max": 99.0 },
+	"own_grenades": { "type": TYPE_INT, "min": 0.0, "max": 99.0 },
 }
 
 var stim_price: int = 40
@@ -22,6 +24,9 @@ var freebie_second_weapon: String = "bay_shotgun"
 var second_issued: bool = false
 var freebie_stims: int = 1
 var freebie_grenades: int = 1
+## Free with your own kit, on top of what you buy (Draft 85).
+var own_stims: int = 0
+var own_grenades: int = 0
 
 
 static func from_dict(data: Dictionary) -> MothershipDef:
@@ -38,10 +43,15 @@ func freebie_guns() -> PackedStringArray:
 	return guns
 
 
-## Problems with the freebie's numbers against the player's caps.
+## Problems with the free supplies' numbers against the player's caps.
 static func cross_check(data: Dictionary, player: Dictionary) -> PackedStringArray:
 	var problems := PackedStringArray()
-	var caps := { "freebie_stims": "stim_cap", "freebie_grenades": "grenade_cap" }
+	var caps := {
+		"freebie_stims": "stim_cap",
+		"freebie_grenades": "grenade_cap",
+		"own_stims": "stim_cap",
+		"own_grenades": "grenade_cap",
+	}
 	for field: String in caps:
 		var cap: int = int(player.get(caps[field], 0))
 		if int(data.get(field, 0)) > cap:
