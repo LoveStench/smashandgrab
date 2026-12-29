@@ -6,14 +6,23 @@ from pixels import *
 SS=8; TMP=tempfile.mkdtemp(prefix='sg_blender_')
 REPO=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','godot','')
 BIO=json.load(open(REPO+'data/tile_recolour.json'))['biomes']
-ROLES=['none','body','metal','wall','core','hazA','hazB','void','skin','plate','eye','accent','claw','armA','armB','suit','visor','gun','trim','flame','skin2','bone','maw','mag','steel','liquid','thing','glint']
+ROLES=['none','body','metal','wall','core','hazA','hazB','void','skin','plate','eye','accent','claw','armA','armB','suit','visor','gun','trim','flame','skin2','bone','maw','mag','steel','liquid','thing','glint',
+  'floor','seam','inset','roof','glass','meat','vein','pus','wood','lampR','lampG','bit','ship','ship2','char','fire','screen','red','green','yellow','sign','paint']
+def _flat(low,flat,hi): return [low]*4+[flat]*3+[hi]
+# Floors stay dark and nearly flat, so creatures read on them: one tone for the plate, one for its lit edge.
+WORLD=dict(
+  industrial=dict(floor=_flat('16171a','24262a','2d3035'),seam=['121316'],inset=_flat('121316','1d1f23','292c31'),roof=['08080a']*4+['0f1012']*3+['16171a'],glass=['0c0d10','14161a','20242a','3a4048'],meat=['1e0e14','2a1218','3e1a26','4c2833','5e3440','6c3e48','7e4a52'],screen=['ffae2a']),
+  science=dict(floor=_flat('434a53','535b65','5e6771'),seam=['3c434c'],inset=_flat('3c434c','4a525b','59626c'),roof=['0a0c10']*4+['151920']*3+['20262e'],glass=['0a1614','122824','1c4038','4a8a7c'],meat=['1e0e14','2a1218','3e1a26','4c2833','5e3440','6c3e48','7e4a52'],screen=['6ff0c4']),
+  flesh=dict(floor=_flat('121416','1c2023','272c30'),seam=['0f1113'],inset=_flat('0f1113','181b1e','22262a'),roof=['070506']*4+['120b0e']*3+['1c1216'],glass=['0c0608','180c10','28141a','4a2830'],meat=['1e0e14','2a1218','3e1a26','4c2833','5e3440','6c3e48','7e4a52'],screen=['f08070']))
 def hx(c): return tuple(int(c[i:i+2],16)/255 for i in (0,2,4))
 def ramps(biome='industrial'):
     b=BIO[biome]; r={k:b[k] for k in ('body','metal','wall','void','accent')}
     core={'industrial':['8a3208','ff8a1f','ffc24a','fff0b0'],'science':['1a4a40','3aa890','6ff0c4','d8fff4'],'flesh':['4a1420','8a2a34','f08070','ffd0b0']}[biome]
     r.update(core=core,hazA=['8a6a08','c79a0a','ffd60a'],hazB=['14130f','1c1f23'],
       skin=['2a120e','4a2218','6b3626','87492f','a8653f'],plate=['30353d','4a515c','6c7580','949ea8','c0c8d0'],eye=['ffd23f'],armA=['2c4054','44617b','6488a4','8fb2c9','c4dde9'],armB=['5c5346','857a68','b0a48c','d6cbb2','f1e8d2'],suit=['14171c','20252d','303842'],visor=['1f7f9c','7fe0ff','d8f8ff'],gun=['15171b','2a2e35','454b55','6b737f'],skin2=['2a120e','4a2218','6b3626'],bone=['6a5a48','a8957a','e0d0b0'],maw=['0c0405','1a0a0a','3a1016'],mag=['c21fb8','ff3df2'],steel=['30353d','4a515c','6c7580','949ea8','c0c8d0'],trim=['a8641a','ffae2a'],flame=['ff8a1e','ffcc33','fff6c8'],claw=['6a5a48','a8957a','e0d0b0'],
-      liquid=['1f4a48','357a74','5aa89e','7fd4c8'],thing=['1a1020','2c1d2e','4a3350','7a5a7c'],glint=['d8fff6'])
+      liquid=['1f4a48','357a74','5aa89e','7fd4c8'],thing=['1a1020','2c1d2e','4a3350','7a5a7c'],glint=['d8fff6'],
+      **WORLD[biome],vein=['3e1a26','5a2432'],pus=['8a5a18','c79a2a','e8c040','fff0a0'],wood=['3a2412','5a3a1e','7d5a32','94703f'],lampR=['ff4a3a'],lampG=['8fe388'],bit=['4a2a80','7a4ac8','a66bff','d8c0ff'],
+      ship=['3a4a66','5a6f94','7f97bd','a4b8d8','cfdcf0'],ship2=['22304a','34466a','4a608c','6078a4'],char=['0a0a0c','16161a','24242a'],fire=['a83208','ff6a14','ffae2a','ffe27a','fff6c8'],red=['5a1014','8a1a1e','b8282a','d84a40'],green=['2a4a1e','4a7a30','74a848','a8d878'],yellow=['7a5a08','b88c10','ffd60a','ffe860'],sign=['f1e8d2'],paint=['5c4c1c'])
     return {k:[hx(c) for c in v] for k,v in r.items()}
 class Kit:
     def __init__(s):
@@ -52,7 +61,7 @@ class Kit:
     def idmat(s,role,part):
         m,t,out=s._nodes(); e=t.nodes.new('ShaderNodeEmission'); t.links.new(e.outputs[0],out.inputs['Surface'])
         r=ROLES.index(role) if role!='hazard' else ROLES.index('hazA')
-        e.inputs['Color'].default_value=(r*8/255,part/255,0,1)
+        e.inputs['Color'].default_value=(r*4/255,part/255,0,1)
         if role=='hazard':
             g=t.nodes.new('ShaderNodeNewGeometry'); x=t.nodes.new('ShaderNodeSeparateXYZ'); t.links.new(g.outputs['Position'],x.inputs[0])
             def M(op,a,b):
@@ -61,12 +70,12 @@ class Kit:
                     if isinstance(v,(int,float)): n.inputs[i].default_value=v
                     else: t.links.new(v,n.inputs[i])
                 return n.outputs[0]
-            f=M('FRACT',M('MULTIPLY',M('ADD',M('ADD',x.outputs[0],x.outputs[2]),20),2.67),0); k=M('MULTIPLY',M('GREATER_THAN',f,.5),8/255)
-            c=t.nodes.new('ShaderNodeCombineXYZ'); t.links.new(M('ADD',k,r*8/255),c.inputs[0]); c.inputs[1].default_value=part/255; t.links.new(c.outputs[0],e.inputs['Color'])
+            f=M('FRACT',M('MULTIPLY',M('ADD',M('ADD',x.outputs[0],x.outputs[2]),20),2.67),0); k=M('MULTIPLY',M('GREATER_THAN',f,.5),4/255)
+            c=t.nodes.new('ShaderNodeCombineXYZ'); t.links.new(M('ADD',k,r*4/255),c.inputs[0]); c.inputs[1].default_value=part/255; t.links.new(c.outputs[0],e.inputs['Color'])
         return m
     def shmat(s,role,phase):
         m,t,out=s._nodes()
-        if role in('core','eye','flame'):
+        if role in('core','eye','flame','fire'):
             e=t.nodes.new('ShaderNodeEmission'); lw=t.nodes.new('ShaderNodeLayerWeight'); lw.inputs['Blend'].default_value=.5
             n=t.nodes.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value=3.2; mp=t.nodes.new('ShaderNodeMapping'); g=t.nodes.new('ShaderNodeNewGeometry')
             t.links.new(g.outputs['Position'],mp.inputs[0]); mp.inputs['Location'].default_value=(0,0,phase); t.links.new(mp.outputs[0],n.inputs['Vector'])
@@ -99,7 +108,7 @@ class Kit:
             sp=s._render('sp',W,H,24)[...,0]; bpy.data.objects.remove(o)
         ys=np.minimum((np.arange(h*SS)/k).astype(int),H-1)
         bpy.context.view_layer.update(); top={p:max((o.matrix_world@Vector(c)).z for c in o.bound_box) for o,_,p in s.obs}
-        return dict(top=top if view=='top' else None,role=np.round(ids[ys][...,0]*255/8).astype(int),part=np.round(ids[ys][...,1]*255).astype(int),a=ids[ys][...,3]>.5,sh=sh[ys][...,0],sp=sp[ys],w=w,h=h)
+        return dict(top=top if view=='top' else None,role=np.round(ids[ys][...,0]*255/4).astype(int),part=np.round(ids[ys][...,1]*255).astype(int),a=ids[ys][...,3]>.5,sh=sh[ys][...,0],sp=sp[ys],w=w,h=h)
 def pix(b,R,outline='0c0c0e',lines=True,spill=False,gain=1.):
     w,h=b['w'],b['h']; out=np.zeros((h,w,4),np.float32); part=np.zeros((h,w),int); rolem=np.zeros((h,w),int); idx=np.zeros((h,w),int); spm=np.zeros((h,w))
     for y in range(h):
@@ -110,7 +119,7 @@ def pix(b,R,outline='0c0c0e',lines=True,spill=False,gain=1.):
             if ((v%100)==10).any() and n[(v%100)==10][0]>12: kk=v[(v%100)==10][0]
             else: kk=v[n.argmax()]
             m=a&((b['part'][q]*100+b['role'][q])==kk); ro=ROLES[kk%100]; r=R[ro]; l=math.sqrt(max(b['sh'][q][m].mean(),0))*gain
-            if ro in('core','flame'): l=l
+            if ro in('core','flame','fire'): l=l
             else: l=(l-(.42 if ro=='plate' else .30))/(.56 if ro=='plate' else .62)
             idx[y,x]=min(max(int(l*len(r)),0),len(r)-1); part[y,x]=kk//100; rolem[y,x]=kk%100; spm[y,x]=b['sp'][q][m].mean()
     solid=part>0
