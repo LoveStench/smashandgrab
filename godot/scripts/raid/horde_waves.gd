@@ -3,7 +3,8 @@ extends RefCounted
 ## The waves of the horde from rank B until a life pod is set off (DESIGN §5,
 ## Draft 66). It keeps the beat (WaveClock), picks a shape that fits the ways
 ## into the fight (WaveRoutes), lays its bodies out (WavePour) and holds threat
-## through each breath. The raid scene ticks it, spawns what is `due`, draws
+## through each breath. A howler's scream calls one more wave on top of it all
+## (Draft 80), at any rank. The raid scene ticks it, spawns what is `due`, draws
 ## `warned` and plays the cues.
 
 ## A body stands for this speed when arrival times are worked out (pixels a
@@ -20,6 +21,9 @@ var clock: WaveClock
 var shape: WaveShape
 ## Where bodies appear this tick (INF: anywhere off screen).
 var due := PackedVector2Array()
+## The same for a wave a howler called, and its shape.
+var called_due := PackedVector2Array()
+var called_shape: WaveShape
 ## Where the coming wave will show itself, until the caller clears it.
 var warned := PackedVector2Array()
 ## A breath began this tick.
@@ -29,6 +33,7 @@ var troop: ShooterTroop
 
 var _rng := RandomNumberGenerator.new()
 var _pour: WavePour
+var _called: WavePour
 var _angles := PackedFloat32Array()
 var _camped_at := Vector2.INF
 var _last_shape: String = ""
@@ -41,6 +46,7 @@ func _init(wave_def: WaveDef, rng_seed: int) -> void:
 	_rng.seed = rng_seed
 	clock = WaveClock.new(def)
 	_pour = WavePour.new(_rng, def.longest_wait)
+	_called = WavePour.new(_rng, def.longest_wait)
 
 
 ## Whether the horde comes in waves now: from rank B, until a pod is set off.
@@ -80,10 +86,38 @@ func tick(
 		due = _pour.tick(delta, grid, view)
 
 
+## A howler screamed: a whole wave more, on top of the one being fought and
+## outside the beat, so there is no breath for it. It is warned of like any
+## other, and only as many come as the awake cap has room for.
+func call_extra(
+	run: RaidRun,
+	swarm: SwarmSim,
+	grid: RoomGrid,
+	field: FlowField,
+	view: Rect2i,
+) -> void:
+	var ways: Array[WaveWay] = _ways_in(run, grid, field, view)
+	var pick: WaveShape = roll_shape(ways.size(), false)
+	var room: int = run.stream_room(swarm.awake_count() + coming())
+	if pick == null or room <= 0 or run.is_over():
+		return
+	called_shape = pick
+	var used: Array[WaveWay] = WaveRoutes.pick(pick, ways, _rng)
+	for way: WaveWay in used:
+		warned.append(way.nearest())
+	var size: int = mini(maxi(roundi(wave_size(run) * pick.size), def.smallest), room)
+	_called.lay(pick, size, used, WALK_SPEED * pick.rush, def.warn_seconds)
+
+
+## Lets the bodies of called waves go; also while a life pod is set off.
+func tick_called(delta: float, grid: RoomGrid, view: Rect2i) -> void:
+	called_due = _called.tick(delta, grid, view) if _called.size() > 0 else PackedVector2Array()
+
+
 ## Bodies let go that have not appeared yet. They count towards the awake cap,
 ## or the stream and the next wave would fill the same room again.
 func coming() -> int:
-	return _pour.size() + (troop.coming() if troop != null else 0)
+	return _pour.size() + _called.size() + (troop.coming() if troop != null else 0)
 
 
 ## A life pod was set off: no more waves, no more breaths.
@@ -98,10 +132,10 @@ func stop(run: RaidRun) -> void:
 
 ## What a body rolled as `kind` becomes in this wave: a shape may turn the
 ## small creatures into its own kind. Tough ones always stay what they are.
-func kind_for(kind: EnemyDef) -> String:
-	if shape == null or shape.small_kind.is_empty() or not SwarmGait.is_small(kind):
+func kind_for(kind: EnemyDef, of: WaveShape = shape) -> String:
+	if of == null or of.small_kind.is_empty() or not SwarmGait.is_small(kind):
 		return kind.id
-	return shape.small_kind
+	return of.small_kind
 
 
 func _ways_in(run: RaidRun, grid: RoomGrid, field: FlowField, view: Rect2i) -> Array[WaveWay]:

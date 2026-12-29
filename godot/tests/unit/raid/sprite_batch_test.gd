@@ -47,15 +47,5 @@ func test_creature_custom_neighbours_are_out_of_step() -> void:
 	assert_float(absf(a.g - b.g)).is_greater(0.25)
 
 
-func test_base_frame_cuts_the_middle_of_the_first_frame() -> void:
-	var frame: AtlasTexture = SpriteBatch.base_frame(_atlas(192, 256), 30)
-	assert_that(frame.region).is_equal(Rect2(17, 17, 30, 30))
-
-
-func test_base_frame_never_leaves_the_frame() -> void:
-	var frame: AtlasTexture = SpriteBatch.base_frame(_atlas(96, 128), 500)
-	assert_that(frame.region).is_equal(Rect2(0, 0, 32, 32))
-
-
 func _atlas(w: int, h: int) -> Texture2D:
 	return ImageTexture.create_from_image(Image.create(w, h, false, Image.FORMAT_RGBA8))

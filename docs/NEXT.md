@@ -1,5 +1,12 @@
 # This is what you need to do next
 
+**The raid's new look is built (Drafts 78 and 80, 2026-12-29), on `feature/blender-blood-prizes`, and waits for your playtest.** Rollback points: `feature/blender-art` (creatures and player only), then `feature/gear-builds` (the old art). Play from the editor. Not yet run: the unit, e2e and screenshot tests, and the performance probes since the blood changed.
+
+1. **Blood.** Enough? F3, Feel, `gore_amount`: 1, 2 (now) or 3.
+2. **The howler** runs, then calls a wave. Do you go after it? Is 4 seconds enough?
+3. **The prizes.** Do you know each one from the door?
+4. **Crowds.** Can you still tell creatures apart when 200 are on you?
+
 **The endgame is answered (Drafts 73 and 74) but not built** (`docs/plans/endgame.html`). The gear lines are built on `feature/gear-builds` (Draft 77) and wait for a playtest: F9 has MELEE BUILD, FIRE BUILD and DASH BUILD. Next: a mockup of the bench (reroll, inherit, save a blueprint), then the extra hulk for gearing up. Only the free kit on Hard is open.
 
 **For balance runs, use a save you have never pressed F9 on.** The run log now records what hurt you, which guns you held and the supplies you used, and skips debug saves.

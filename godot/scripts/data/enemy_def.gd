@@ -41,10 +41,10 @@ const SCHEMA := {
 	"lasso_pull": { "type": TYPE_FLOAT, "min": 0.0, "max": 900.0, "optional": true },
 	"lasso_break_damage": { "type": TYPE_FLOAT, "min": 0.0, "max": 1000.0, "optional": true },
 	"scream_charge": { "type": TYPE_FLOAT, "min": 0.0, "max": 60.0, "optional": true },
-	"scream_threat": { "type": TYPE_FLOAT, "min": 0.0, "max": 100.0, "optional": true },
 	"scream_radius": { "type": TYPE_FLOAT, "min": 0.0, "max": 3200.0, "optional": true },
-	"scream_summon": { "type": TYPE_STRING, "optional": true },
-	"scream_summon_count": { "type": TYPE_INT, "min": 0.0, "max": 32.0, "optional": true },
+	"scream_rest": { "type": TYPE_FLOAT, "min": 0.0, "max": 300.0, "optional": true },
+	"flee_range": { "type": TYPE_FLOAT, "min": 0.0, "max": 640.0, "optional": true },
+	"milk": { "type": TYPE_BOOL, "optional": true },
 	"bite_recoil": { "type": TYPE_FLOAT, "min": 0.0, "max": 128.0, "optional": true },
 	"stops_pierce": { "type": TYPE_INT, "min": 0.0, "max": 1.0, "optional": true },
 	"blink_interval": { "type": TYPE_FLOAT, "min": 0.0, "max": 60.0, "optional": true },
@@ -115,14 +115,16 @@ var burst_enemy_damage: float = 0.0
 ## lasso_break_damage taken breaks it.
 var lasso_pull: float = 0.0
 var lasso_break_damage: float = 0.0
-## Howler ("howl"): screams after scream_charge seconds on screen and awake,
-## adding scream_threat, waking nests within scream_radius and summoning
-## scream_summon_count awake scream_summon creatures out of sight nearby.
+## Howler ("howl"): keeps flee_range away from the player, and screams after
+## scream_charge seconds on screen and awake. A scream calls a whole wave on top
+## of whatever is coming and wakes nests within scream_radius; then it rests
+## for scream_rest seconds.
 var scream_charge: float = 0.0
-var scream_threat: float = 0.0
 var scream_radius: float = 0.0
-var scream_summon: String = ""
-var scream_summon_count: int = 0
+var scream_rest: float = 0.0
+var flee_range: float = 0.0
+## Full of the green milk the others feed on: it spills when it dies (looks only).
+var milk: bool = false
 ## Follower ("stalk"): every blink_interval, marks a spot blink_reach from the
 ## player and is there blink_windup seconds later.
 var blink_interval: float = 0.0

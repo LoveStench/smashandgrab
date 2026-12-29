@@ -83,7 +83,7 @@ var bulkhead_cost_per_hp: float = 0.04
 ## F reaches bulkheads within this many pixels.
 var bulkhead_reach: float = 64.0
 ## Every kill's threat weight is multiplied by this (one dial for how fast
-## the meter climbs; howler screams are not scaled).
+## the meter climbs).
 var threat_kill_scale: float = 1.4
 ## A container broken adds this much threat.
 var threat_per_container: float = 1.0

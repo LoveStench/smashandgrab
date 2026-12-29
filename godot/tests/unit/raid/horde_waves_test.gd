@@ -154,3 +154,40 @@ func test_horde_waves_coming_counts_the_shooters_until_they_are_placed() -> void
 	assert_int(waves.coming()).is_equal(group)
 	waves.troop.placed(PackedInt32Array([1]))
 	assert_int(waves.coming()).is_equal(0)
+
+
+## Sends the called waves' bodies; returns how many came in `seconds`.
+func _called(waves: HordeWaves, seconds: float) -> int:
+	var came: int = 0
+	for k: int in roundi(seconds * 10.0):
+		waves.tick_called(0.1, _grid, VIEW)
+		came += waves.called_due.size()
+	return came
+
+
+func test_horde_waves_called_wave_comes_at_rank_c_after_a_warning() -> void:
+	var waves: HordeWaves = _waves()
+	waves.call_extra(_run_at(0.0), _swarm, _grid, _field, VIEW)
+	assert_int(waves.warned.size()).is_greater(0)
+	assert_int(waves.coming()).is_greater_equal(waves.def.smallest)
+	assert_int(_called(waves, 0.9)).is_equal(0)
+	assert_int(_called(waves, 12.0)).is_greater_equal(waves.def.smallest)
+
+
+func test_horde_waves_called_wave_leaves_the_beat_alone() -> void:
+	var waves: HordeWaves = _waves()
+	waves.call_extra(_run_at(0.0), _swarm, _grid, _field, VIEW)
+	assert_int(waves.clock.phase).is_equal(WaveClock.Phase.IDLE)
+	assert_object(waves.shape).is_null()
+
+
+func test_horde_waves_called_wave_respects_the_awake_cap() -> void:
+	var run: RaidRun = _run_at(0.0)
+	var cap: int = run.stream_room(0)
+	for k: int in cap - 3:
+		_swarm.spawn(Vector2(64, 64))
+	var waves: HordeWaves = _waves()
+	waves.call_extra(run, _swarm, _grid, _field, VIEW)
+	assert_int(waves.coming()).is_equal(3)
+	waves.call_extra(run, _swarm, _grid, _field, VIEW)
+	assert_int(waves.coming()).is_equal(3)

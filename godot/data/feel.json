@@ -26,14 +26,15 @@
 	"low_health_desaturate": 0.6,
 	"stim_flash_alpha": 0.3,
 	"stim_flash_time": 0.4,
-	"gore_droplets": 36,
-	"gore_tick_droplets": 180,
+	"gore_amount": 2,
+	"gore_droplets": 16,
+	"gore_tick_droplets": 120,
 	"gore_speed": 504,
 	"gore_cone_degrees": 50,
 	"gore_back_fraction": 0.85,
 	"gore_flight_time": 0.42,
 	"gore_drag": 2.5,
-	"gore_trail_spacing": 10,
+	"gore_trail_spacing": 0,
 	"gore_stain_size": 7.2,
-	"gore_burst_size": 22
+	"gore_burst_size": 10
 }

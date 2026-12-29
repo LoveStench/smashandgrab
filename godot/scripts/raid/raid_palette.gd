@@ -16,6 +16,17 @@ const BLOOD_CORE := Color("a8121e")
 const BLOOD_RIM := Color("1c0305")
 ## Settled blood on floors and walls (darker than fresh, same family).
 const BLOOD_STAINS: Array[Color] = [Color("6e0b14"), Color("84101a"), Color("99141f")]
+## The bloater's milk (Draft 80): in flight, and settled.
+const MILK_CORE := Color("b0c044")
+const MILK_STAINS: Array[Color] = [Color("7c8f2c"), Color("b0c044")]
+## Every colour a stain can have, in the order of GoreSim.stain_shades.
+const STAINS: Array[Color] = [
+	BLOOD_STAINS[0],
+	BLOOD_STAINS[1],
+	BLOOD_STAINS[2],
+	MILK_STAINS[0],
+	MILK_STAINS[1],
+]
 const VIGNETTE := Color("e01e2b")
 ## Damage feedback (Draft 29): the full-screen hit flash and the health bar
 ## fill; the lost chunk lingers in HEALTH_LAG.

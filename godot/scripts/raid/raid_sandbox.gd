@@ -203,8 +203,9 @@ func _setup_feel() -> void:
 	gore = GoreSim.new(feel, MAX_DROPLETS, MAX_STAINS, rng_seed)
 	_gore_stains.setup(grid.size_pixels())
 	_gore_droplets.setup(MAX_DROPLETS)
-	var side: int = roundi(swarm.enemy_def().radius * SpriteBatch.GIB_RADII)
-	var gib_textures: Array[Texture2D] = [SpriteBatch.base_frame(_swarm_view.texture, side)]
+	gore.grid = grid
+	gore.source_sizes.append(GoreSplats.size_for(swarm.enemy_def().radius))
+	var gib_textures: Array[Texture2D] = [GibView.pieces_of(swarm.enemy_def().id)]
 	_gibs.textures = gib_textures
 	_gore_stains.gib_textures = gib_textures
 

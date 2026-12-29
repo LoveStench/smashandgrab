@@ -32,8 +32,6 @@ const LOOKS := 3
 const PHASE_STEP := 0.618034
 ## Sleepers move their loop this fast: they breathe and drift.
 const ASLEEP_SPEED := 0.25
-## Gibs are cut from this many body radii of the sprite.
-const GIB_RADII := 3.0
 
 
 ## A MultiMesh of `capacity` 2D instances of a `size` quad, with colours
@@ -93,14 +91,3 @@ static func creature_material(atlas: Texture2D, fps: float) -> ShaderMaterial:
 ## the loop it starts (spread by id so a crowd is out of step) and how fast it plays.
 static func creature_custom(variant: int, id: int, speed: float) -> Color:
 	return Color(variant, fposmod(id * PHASE_STEP, 1.0), speed, 0.0)
-
-
-## The middle `side` pixels of a creature atlas's first frame, for gibs: the
-## body, without the empty space round it.
-static func base_frame(atlas: Texture2D, side: int) -> Texture2D:
-	var size: int = creature_frame(atlas)
-	var cut: int = clampi(side, 1, size)
-	var frame := AtlasTexture.new()
-	frame.atlas = atlas
-	frame.region = Rect2(Vector2.ONE * ((size - cut) / 2), Vector2.ONE * cut)
-	return frame

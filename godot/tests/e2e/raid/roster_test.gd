@@ -106,17 +106,31 @@ func test_roster_lasso_grab_breaks_on_dash() -> void:
 	assert_array(_cues).contains([&"lasso_break"])
 
 
-func test_roster_howler_on_screen_charges_then_screams_for_threat() -> void:
-	await _start(_arena({ Vector2i(12, 2): "h" }))
-	var threat_before: float = _level.run.threat.value
+func test_roster_howler_on_screen_charges_then_screams_for_a_wave() -> void:
+	await _start(_big_arena("h"))
 	await _ticks(150)
 	assert_int(_level.howler_view().shown()).is_equal(1)
+	assert_int(_level.swarm.fleeing[0] + _level.swarm.holding[0]).is_equal(1)
+	var threat_before: float = _level.run.threat.value
 	var count_before: int = _level.swarm.count
 	await _ticks(110)
-	assert_array(_cues).contains([&"howler_charge", &"howler_scream", &"pack_alert"])
-	var howler: EnemyDef = GameData.enemy("howler")
-	assert_float(_level.run.threat.value).is_greater_equal(threat_before + howler.scream_threat)
-	assert_int(_level.swarm.count).is_greater_equal(count_before + howler.scream_summon_count)
+	assert_array(_cues).contains([&"howler_charge", &"howler_scream", &"wave_warning"])
+	assert_float(_level.run.threat.value).is_less_equal(threat_before)
+	await _ticks(240)
+	assert_int(_level.swarm.count).is_greater(count_before)
+
+
+## Wider than the screen, so a wave has somewhere to come from.
+func _big_arena(mark: String) -> Array[String]:
+	var rows: Array[String] = []
+	for y: int in 40:
+		var row: String = "#".repeat(70)
+		if y > 0 and y < 39:
+			row = "#" + ".".repeat(68) + "#"
+		if y == 20:
+			row = "#" + ".".repeat(33) + "P" + ".".repeat(6) + mark + ".".repeat(27) + "#"
+		rows.append(row)
+	return rows
 
 
 func test_roster_nest_in_range_wakes_and_spawns() -> void:

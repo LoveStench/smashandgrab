@@ -14,8 +14,9 @@ func before_test() -> void:
 			{
 				"behaviour": "howl",
 				"scream_charge": 1.0,
-				"scream_threat": 4.0,
 				"scream_radius": 300.0,
+				"scream_rest": 2.0,
+				"flee_range": 200.0,
 			}
 		)
 	)
@@ -77,3 +78,44 @@ func test_howler_charge_of_non_howler_is_zero() -> void:
 	_swarm.spawn(Vector2(100, 100), 0)
 	_run(60)
 	assert_float(HowlerBehaviour.charge_of(_swarm, 0)).is_equal(0.0)
+
+
+func test_howler_rests_after_a_scream() -> void:
+	_swarm.spawn(Vector2(100, 100), 1)
+	_run(61 + 119)
+	assert_float(HowlerBehaviour.charge_of(_swarm, 0)).is_equal(0.0)
+	_run(61)
+	assert_int(_howler.screams.size()).is_equal(1)
+	_run(2)
+	assert_int(_howler.screams.size()).is_equal(2)
+
+
+func test_howler_runs_from_a_near_player_and_stands_when_far() -> void:
+	_swarm.spawn(Vector2(100, 100), 1)
+	_howler.step(_swarm, TICK, VIEW, Vector2(250, 100))
+	assert_int(_swarm.fleeing[0]).is_equal(1)
+	assert_int(_swarm.holding[0]).is_equal(0)
+	_howler.step(_swarm, TICK, VIEW, Vector2(500, 100))
+	assert_int(_swarm.fleeing[0]).is_equal(0)
+	assert_int(_swarm.holding[0]).is_equal(1)
+
+
+func test_howler_keeps_running_a_little_past_its_range() -> void:
+	_swarm.spawn(Vector2(100, 100), 1)
+	_howler.step(_swarm, TICK, VIEW, Vector2(330, 100))
+	assert_int(_swarm.fleeing[0]).is_equal(0)
+	_howler.step(_swarm, TICK, VIEW, Vector2(290, 100))
+	_howler.step(_swarm, TICK, VIEW, Vector2(330, 100))
+	assert_int(_swarm.fleeing[0]).is_equal(1)
+
+
+func test_howler_running_gets_further_from_the_player() -> void:
+	var grid: RoomGrid = TestDefs.open_grid(60, 40)
+	var field := FlowField.new(grid)
+	var player := Vector2(480, 480)
+	field.build(RoomGrid.world_to_cell(player))
+	_swarm.spawn(player + Vector2(60, 0), 1)
+	for k: int in 60:
+		_howler.step(_swarm, TICK, VIEW, player)
+		_swarm.step(TICK, grid, field, player, 9.0)
+	assert_float(_swarm.positions[0].distance_to(player)).is_greater(70.0)

@@ -50,11 +50,15 @@ var death_directions := PackedVector2Array()
 var death_types := PackedByteArray()
 ## What dealt the last hit of each entry in deaths (hit_source at the time).
 var death_sources := PackedByteArray()
+## How it was dealt (GoreSplats.How), for the blood it leaves.
+var death_hows := PackedByteArray()
 ## The stable id each entry in deaths had.
 var death_ids := PackedInt32Array()
 ## Set by whoever deals damage, for the kill quests: the gun's number
 ## (ProjectileSim.guns), 0 for anything else.
 var hit_source: int = 0
+## Set the same way: a shot unless whoever deals the damage says otherwise.
+var hit_how: int = GoreSplats.How.SHOT
 var buckets: SpatialHash ## Index of current positions; see reindex().
 var types := PackedByteArray()
 ## Stable id per enemy (indices move on swap-remove; ids never do).
@@ -90,6 +94,8 @@ var woke := PackedVector2Array()
 ## Ranged enemies (behaviour hold_at_range), and whether each is holding its ground.
 var ranged := PackedByteArray()
 var holding := PackedByteArray()
+## 1 while it runs from the player instead of at them (HowlerBehaviour).
+var fleeing := PackedByteArray()
 ## Per-enemy state and timer owned by behaviour scripts (RangedBehaviour).
 var ability_state := PackedByteArray()
 var ability_timer := PackedFloat32Array()
@@ -128,6 +134,7 @@ var _knock := PackedVector2Array()
 var _headings := PackedVector2Array() ## Last flow-field heading (see FRESH_HEADING_RANGE).
 var _hit_dir := PackedVector2Array()
 var _hit_by := PackedByteArray()
+var _hit_how := PackedByteArray()
 var _attack_timer := PackedFloat32Array()
 var _recoil := PackedFloat32Array() ## Bite recoil time left.
 var _neighbours := PackedInt32Array()
@@ -158,6 +165,7 @@ func _init(def: EnemyDef, max_enemies: int, area: Vector2) -> void:
 	idle_timers.resize(capacity)
 	ranged.resize(capacity)
 	holding.resize(capacity)
+	fleeing.resize(capacity)
 	ability_state.resize(capacity)
 	ability_timer.resize(capacity)
 	ability_flags.resize(capacity)
@@ -168,6 +176,7 @@ func _init(def: EnemyDef, max_enemies: int, area: Vector2) -> void:
 	_headings.resize(capacity)
 	_hit_dir.resize(capacity)
 	_hit_by.resize(capacity)
+	_hit_how.resize(capacity)
 	facings.resize(capacity)
 	health.resize(capacity)
 	flash.resize(capacity)
@@ -239,6 +248,7 @@ func spawn(at: Vector2, type: int = 0, is_awake: bool = true) -> int:
 	_air[i] = 1 if def.flies() else 0
 	ranged[i] = 1 if def.is_ranged() else 0
 	holding[i] = 0
+	fleeing[i] = 0
 	ability_state[i] = 0
 	ability_timer[i] = 0.0
 	ability_flags[i] = 0
@@ -250,6 +260,7 @@ func spawn(at: Vector2, type: int = 0, is_awake: bool = true) -> int:
 	_headings[i] = Vector2.ZERO
 	_hit_dir[i] = Vector2.ZERO
 	_hit_by[i] = 0
+	_hit_how[i] = 0
 	_attack_timer[i] = 0.0
 	_recoil[i] = 0.0
 	_crowd[i] = 0
@@ -309,6 +320,7 @@ func clear_deaths() -> void:
 	death_directions.clear()
 	death_types.clear()
 	death_sources.clear()
+	death_hows.clear()
 	death_ids.clear()
 
 
@@ -319,6 +331,7 @@ func damage(i: int, amount: float, direction: Vector2 = Vector2.ZERO) -> bool:
 		return false
 	health[i] -= amount * status.fuel if status.burn[i] > 0.0 else amount
 	_hit_by[i] = hit_source
+	_hit_how[i] = hit_how
 	_wake(i)
 	if direction != Vector2.ZERO:
 		_hit_dir[i] = direction.normalized()
@@ -514,6 +527,8 @@ func _move_one(
 		_recoil[i] -= delta
 		heading = (pos - player_pos).normalized()
 		speed = def.bite_recoil / BITE_RECOIL_TIME
+	elif fleeing[i] == 1:
+		heading = field.heading_away(pos, player_pos)
 	elif holding[i] == 0:
 		heading = _field_heading(i, pos, field, player_pos, half_rate)
 		if gait != null:
@@ -698,6 +713,7 @@ func _remove_dead() -> void:
 		death_directions.append(_hit_dir[i])
 		death_types.append(types[i])
 		death_sources.append(_hit_by[i])
+		death_hows.append(_hit_how[i])
 		death_ids.append(ids[i])
 		_swap_remove(i)
 
@@ -717,6 +733,7 @@ func _swap_remove(i: int) -> void:
 	idle_timers[i] = idle_timers[last]
 	ranged[i] = ranged[last]
 	holding[i] = holding[last]
+	fleeing[i] = fleeing[last]
 	ability_state[i] = ability_state[last]
 	ability_timer[i] = ability_timer[last]
 	ability_flags[i] = ability_flags[last]
@@ -729,6 +746,7 @@ func _swap_remove(i: int) -> void:
 	_headings[i] = _headings[last]
 	_hit_dir[i] = _hit_dir[last]
 	_hit_by[i] = _hit_by[last]
+	_hit_how[i] = _hit_how[last]
 	_attack_timer[i] = _attack_timer[last]
 	_recoil[i] = _recoil[last]
 	_crowd[i] = _crowd[last]

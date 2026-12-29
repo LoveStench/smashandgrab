@@ -32,6 +32,7 @@ const PAUSE_MENU := preload("res://scenes/ui/pause_menu.tscn")
 const MAX_ENEMIES := 640
 const MAX_PROJECTILES := 320
 const MAX_ENEMY_SHOTS := 256
+const GORE_STAINS := preload("res://scripts/raid/gore_stain_view.gd")
 const MAX_DROPLETS := 1024
 ## Spatter cues played per frame at most (the rest of a mass kill lands quietly).
 const MAX_SPATTER_CUES := 6
@@ -969,16 +970,27 @@ func _setup_feel() -> void:
 	_effects.set_lifetime(&"spitter_windup", swarm.def_of_type(_type_of["spitter"]).windup)
 	_effects.blast_radius = swarm.def_of_type(_type_of["bloater"]).burst_radius
 	gore = GoreSim.new(feel, MAX_DROPLETS, MAX_STAINS, rng_seed)
-	_gore_stains.setup(grid.size_pixels())
+	gore.grid = grid
+	_gore_stains.setup(grid.size_pixels(), GORE_STAINS.mask_of(grid, _stands_on_floor))
 	_gore_droplets.setup(MAX_DROPLETS)
 	var gib_textures: Array[Texture2D] = []
 	for t: int in swarm.type_count():
-		var side: int = roundi(swarm.def_of_type(t).radius * SpriteBatch.GIB_RADII)
-		gib_textures.append(SpriteBatch.base_frame(_swarm_view.texture_of(t), side))
+		var def: EnemyDef = swarm.def_of_type(t)
+		gib_textures.append(GibView.pieces_of(def.kill_id()))
+		gore.source_sizes.append(GoreSplats.size_for(def.radius))
+		gore.source_milk.append(1 if def.milk else 0)
 	for def: ContainerDef in containers.kinds():
 		gib_textures.append(_gib_texture(def))
 	_gibs.textures = gib_textures
 	_gore_stains.gib_textures = gib_textures
+
+
+## Crates, machines and bulkheads: solid, but there is floor under them.
+func _stands_on_floor(cell: Vector2i) -> bool:
+	return (
+		containers.index_at(cell) >= 0 or bulkheads.index_at(cell) >= 0
+		or layout.vending_cells.has(cell)
+	)
 
 
 ## A container's debris texture: its sprite, or for a prop its intact
@@ -1161,7 +1173,6 @@ func _step_enemies(delta: float) -> void:
 	var radius: float = player.state.def.radius
 	var dashing: bool = player.state.is_dashing()
 	director.ranged.drilled = troop.ids
-	director.coming = waves.coming()
 	var pull: Vector2 = director.think(
 		delta,
 		player.position,
@@ -1169,7 +1180,6 @@ func _step_enemies(delta: float) -> void:
 		dashing,
 		shots,
 		_screen_rect(),
-		run.threat,
 	)
 	troop.tick(delta, swarm, grid, player.position, shots)
 	profiler.lap("sim_behaviours")
@@ -1251,6 +1261,7 @@ func _screen_rect() -> Rect2:
 
 ## The stream, or the horde once a life pod is set off.
 func _spawn_arrivals(delta: float) -> void:
+	_spawn_called_waves(delta)
 	if not arrivals:
 		return
 	_spawn_wave(delta)
@@ -1273,21 +1284,42 @@ func _roll_arrival() -> String:
 func _spawn_wave(delta: float) -> void:
 	var screen: Rect2i = _screen_cells()
 	waves.tick(delta, run, swarm, grid, fields.ground, screen)
-	for place: Vector2 in waves.due:
+	for i: int in _land_wave(waves.due, waves.shape, screen):
+		swarm.gait.enlist(i, waves.shape)
+	_emit_wave_cues()
+	if troop.due:
+		_place_troop(screen)
+
+
+## The waves howlers called, on top of the rest (Draft 80).
+func _spawn_called_waves(delta: float) -> void:
+	var screen: Rect2i = _screen_cells()
+	for k: int in director.waves_called:
+		waves.call_extra(run, swarm, grid, fields.ground, screen)
+	director.waves_called = 0
+	waves.tick_called(delta, grid, screen)
+	for i: int in _land_wave(waves.called_due, waves.called_shape, screen):
+		swarm.gait.follow(i, waves.called_shape)
+	_warn_of_waves()
+
+
+## Spawns a body of `shape` at each place (INF: anywhere off screen). Returns
+## their indices.
+func _land_wave(places: PackedVector2Array, shape: WaveShape, screen: Rect2i) -> PackedInt32Array:
+	var landed := PackedInt32Array()
+	for place: Vector2 in places:
 		var at: Vector2 = place
 		if at == Vector2.INF:
 			at = run.spawner.pick_cell(grid, fields.ground, screen, run.pods.positions)
 		if at == Vector2.INF:
 			continue
 		var kind: EnemyDef = swarm.def_of_type(_type_of[_roll_arrival()])
-		var i: int = swarm.spawn(at, _roll_type(waves.kind_for(kind)), true)
+		var i: int = swarm.spawn(at, _roll_type(waves.kind_for(kind, shape)), true)
 		if i >= 0:
-			swarm.gait.enlist(i, waves.shape)
-	if not waves.due.is_empty():
+			landed.append(i)
+	if not landed.is_empty():
 		swarm.reindex()
-	_emit_wave_cues()
-	if troop.due:
-		_place_troop(screen)
+	return landed
 
 
 ## The shooters of a pattern come in together (DESIGN §5, Draft 68).
@@ -1303,15 +1335,20 @@ func _place_troop(screen: Rect2i) -> void:
 	troop.placed(ids)
 
 
-## Arrows and a growl from each side the next wave comes from; an outward
-## breath when it is over.
+## Arrows and a growl from each side a wave comes from.
+func _warn_of_waves() -> void:
+	if waves.warned.is_empty():
+		return
+	_hud.warn_of_wave(waves.warned, waves.def.warn_seconds)
+	for at: Vector2 in waves.warned:
+		var way: Vector2 = player.position.direction_to(at)
+		CueBus.play(&"wave_warning", player.position + way * WARNING_DISTANCE)
+	waves.warned.clear()
+
+
+## The warning, and an outward breath when a wave is over.
 func _emit_wave_cues() -> void:
-	if not waves.warned.is_empty():
-		_hud.warn_of_wave(waves.warned, waves.def.warn_seconds)
-		for at: Vector2 in waves.warned:
-			var way: Vector2 = player.position.direction_to(at)
-			CueBus.play(&"wave_warning", player.position + way * WARNING_DISTANCE)
-		waves.warned.clear()
+	_warn_of_waves()
 	if waves.breath_began:
 		CueBus.play(&"wave_breath", player.position)
 		if picks.on_breath(player.position, grid):
@@ -1369,7 +1406,11 @@ func _emit_combat_cues() -> void:
 		_air_gained(run.on_kill(def), at)
 		CueBus.play(&"enemy_death", at, direction)
 		CueBus.play(&"gore_splat", at, direction)
-		gore.burst(at, direction, def.gibs, swarm.death_types[k], droplets)
+		var how: GoreSplats.How = GoreSplats.how_of(
+			swarm.death_hows[k],
+			projectiles.gun_defs[swarm.death_sources[k]],
+		)
+		gore.burst(at, direction, def.gibs, swarm.death_types[k], droplets, how)
 		loot.drop_from(def.loot, at, run.loot_quality(), run.loot_amount())
 		_drop_part(def, at)
 		if def.is_anchored():

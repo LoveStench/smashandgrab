@@ -320,3 +320,65 @@ func test_gore_debris_zero_chunks_throws_none() -> void:
 	var gore := GoreSim.new(_feel(), 64, 256)
 	gore.debris(Vector2(400, 300), Vector2.ZERO, 0, 9)
 	assert_int(gore.gib_count).is_equal(0)
+
+
+func test_gore_no_amount_leaves_no_splats() -> void:
+	var gore := GoreSim.new(_feel(), 64, 256)
+	gore.burst(Vector2(400, 300), Vector2.RIGHT)
+	assert_int(gore.splats.positions.size()).is_equal(0)
+
+
+func test_gore_more_amount_leaves_more_splats_and_pieces() -> void:
+	var some := GoreSim.new(_feel({ "gore_amount": 1 }), 64, 256)
+	var most := GoreSim.new(_feel({ "gore_amount": 3 }), 64, 256)
+	some.burst(Vector2(400, 300), Vector2.RIGHT, 3)
+	most.burst(Vector2(400, 300), Vector2.RIGHT, 3)
+	assert_int(most.splats.positions.size()).is_greater(some.splats.positions.size())
+	assert_int(most.gib_count).is_greater(some.gib_count)
+
+
+func test_gore_milk_creature_spills_milk_and_others_only_blood() -> void:
+	var gore := GoreSim.new(_feel({ "gore_amount": 2, "gore_droplets": 40 }), 64, 256)
+	gore.source_milk = PackedByteArray([0, 1])
+	gore.burst(Vector2(400, 300), Vector2.RIGHT, 0, 0)
+	assert_int(gore.drop_milk.slice(0, gore.droplet_count).count(1)).is_equal(0)
+	assert_bool(_has_milk(gore)).is_false()
+	gore.clear()
+	gore.burst(Vector2(400, 300), Vector2.RIGHT, 0, 1)
+	assert_int(gore.drop_milk.slice(0, gore.droplet_count).count(1)).is_greater(0)
+	assert_bool(_has_milk(gore)).is_true()
+
+
+func _has_milk(gore: GoreSim) -> bool:
+	return gore.splats.cells.any(
+		func(cell: Vector2i) -> bool:
+			return cell.x >= GoreSplats.LOOKS,
+	)
+
+
+func test_gore_splat_is_not_thrown_through_a_wall() -> void:
+	var gore := GoreSim.new(_feel({ "gore_amount": 1 }), 64, 256)
+	gore.grid = _grid
+	gore.burst(Vector2(915, 300), Vector2.RIGHT) # Right wall starts at x = 928.
+	assert_int(gore.splats.cells[0].y).is_equal(GoreSplats.Kind.POOL)
+	assert_vector(gore.splats.positions[0]).is_equal(Vector2(915, 300))
+
+
+func test_gore_mass_kill_still_gives_every_kill_a_splat() -> void:
+	var gore := GoreSim.new(_feel({ "gore_amount": 3 }), 64, 256)
+	for k: int in 100:
+		gore.burst(Vector2(400, 300), Vector2.RIGHT)
+	assert_int(gore.splats.positions.size()).is_between(100, 100 + GoreSplats.MOST_PER_TICK)
+
+
+func test_gore_each_way_to_kill_has_a_plan_for_every_amount() -> void:
+	for how: int in GoreSplats.How.values():
+		assert_int(GoreSplats.PLANS[how].size()).is_equal(3)
+
+
+func test_gore_pellet_gun_kill_counts_as_scatter() -> void:
+	var gun := WeaponDef.new()
+	gun.pellets = 6
+	assert_int(GoreSplats.how_of(GoreSplats.How.SHOT, gun)).is_equal(GoreSplats.How.SCATTER)
+	assert_int(GoreSplats.how_of(GoreSplats.How.BLAST, gun)).is_equal(GoreSplats.How.BLAST)
+	assert_int(GoreSplats.how_of(GoreSplats.How.SHOT, null)).is_equal(GoreSplats.How.SHOT)

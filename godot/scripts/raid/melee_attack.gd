@@ -53,6 +53,7 @@ func swing(swarm: SwarmSim, origin: Vector2, facing: Vector2) -> int:
 	_facing = facing
 	kills = 0
 	var hits: PackedInt32Array = targets(swarm, origin, facing)
+	swarm.hit_how = GoreSplats.How.SLASH
 	for i: int in hits:
 		var away: Vector2 = origin.direction_to(swarm.positions[i])
 		if away == Vector2.ZERO:
@@ -60,6 +61,7 @@ func swing(swarm: SwarmSim, origin: Vector2, facing: Vector2) -> int:
 		if swarm.damage(i, def.damage * damage_scale, away):
 			kills += 1
 		swarm.knock(i, away * def.knockback)
+	swarm.hit_how = GoreSplats.How.SHOT
 	if not hits.is_empty():
 		landed()
 	if kills > 0:

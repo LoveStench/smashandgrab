@@ -2,7 +2,7 @@
 	"id": "howler",
 	"max_health": 55,
 	"radius": 10,
-	"move_speed": 95,
+	"move_speed": 135,
 	"contact_damage": 6,
 	"attack_cooldown": 0.8,
 	"bite_recoil": 32,
@@ -15,9 +15,8 @@
 	"gibs": 3,
 	"bulkhead_bash": 1,
 	"scream_charge": 4.0,
-	"scream_threat": 3,
+	"scream_rest": 20,
 	"scream_radius": 640,
-	"scream_summon": "swarmer",
-	"scream_summon_count": 6,
+	"flee_range": 190,
 	"loot": "medium_creature"
 }
