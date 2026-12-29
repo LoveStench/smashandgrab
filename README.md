@@ -7,8 +7,8 @@ A single-player 2D extraction game: bullet-hell entry, top-down twin-stick raids
 Third-party assets used in the game. Each entry matches a row in `assets/manifest.csv`. The in-game **Licences** button (main menu and credits screen) shows the same list with full licence texts.
 
 ### Art
-- "Warped Top-Down Tech Lab" by Luis Zuno (ansimuz), https://opengameart.org/content/warped-top-down-tech-lab, CC0 (raid walls and floors, recoloured per biome)
-- "Sci-Fi Object Set" by Jannax, https://opengameart.org/content/sci-fi-object-set, CC0 (raid props, recoloured per biome)
+- "Warped Top-Down Tech Lab" by Luis Zuno (ansimuz), https://opengameart.org/content/warped-top-down-tech-lab, CC0 (source of the earlier raid walls and floors; kept in the project, no longer drawn)
+- "Sci-Fi Object Set" by Jannax, https://opengameart.org/content/sci-fi-object-set, CC0 (source of the earlier raid props; kept in the project, no longer drawn)
 
 ### Audio
 - "Pondering the Cosmos" by Ruskerdax, https://opengameart.org/content/pondering-the-cosmos, CC0 (ambient music: title, mothership, cannon, pod screen)
