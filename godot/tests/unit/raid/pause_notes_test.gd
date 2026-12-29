@@ -16,17 +16,27 @@ func _story() -> QuestDef:
 func _notes(
 	profile: Profile,
 	haul: RaidHaul,
-	tracked: Tracking = null,
+	tracked: TrackList = null,
 	story: Array[QuestDef] = [],
 	tracker: QuestTracker = null,
 ) -> PauseNotes:
-	return PauseNotes.of(tracked, profile, haul, _catalog, story, tracker)
+	return PauseNotes.of(
+		tracked if tracked != null else TrackList.new(),
+		profile,
+		haul,
+		_catalog,
+		story,
+		tracker,
+	)
 
 
-func _tracked() -> Tracking:
-	var made := Tracking.new()
-	made.title = "Thing"
-	made.parts = { "scrap_plating": 4 }
+func _tracked(titles: Array[String] = ["Thing"]) -> TrackList:
+	var made := TrackList.new()
+	for title: String in titles:
+		var thing := Tracking.new()
+		thing.title = title
+		thing.parts = { "scrap_plating": 4 }
+		made.add(thing)
 	return made
 
 
@@ -40,6 +50,12 @@ func test_notes_tracked_part_counts_home_and_you() -> void:
 	assert_bool(notes.enough).is_false()
 	haul.add_item("scrap_plating", 1)
 	assert_bool(_notes(profile, haul, _tracked()).enough).is_true()
+
+
+func test_notes_two_tracked_things_are_added_up() -> void:
+	var notes: PauseNotes = _notes(TestProgress.profile(), RaidHaul.new(), _tracked(["A", "B"]))
+	assert_str(notes.title).is_equal("2 things")
+	assert_str(notes.parts[0][2]).is_equal("needs 8")
 
 
 func test_notes_nothing_tracked_is_never_enough() -> void:

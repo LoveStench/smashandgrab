@@ -1,13 +1,16 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/mothership_screen.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/ui/style/hull_backdrop.gd" id="2"]
-[ext_resource type="Script" path="res://scripts/ui/style/company_sign.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/ui/rooms/deck.gd" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/ui/load_up.tscn" id="4"]
-[ext_resource type="PackedScene" path="res://scenes/ui/crew.tscn" id="5"]
-[ext_resource type="PackedScene" path="res://scenes/ui/ship_hub.tscn" id="6"]
+[ext_resource type="Script" path="res://scripts/ui/rooms/shop_room.gd" id="5"]
+[ext_resource type="Script" path="res://scripts/ui/rooms/quest_room.gd" id="6"]
 [ext_resource type="Script" path="res://scripts/ui/style/key_focus.gd" id="7"]
-[ext_resource type="Script" path="res://scripts/ui/ship/room_switcher.gd" id="8"]
+[ext_resource type="Script" path="res://scripts/ui/rooms/bench_room.gd" id="8"]
+[ext_resource type="Script" path="res://scripts/ui/rooms/upgrade_room.gd" id="9"]
+[ext_resource type="Script" path="res://scripts/ui/rooms/room_header.gd" id="10"]
+[ext_resource type="Script" path="res://scripts/ui/rooms/how_to.gd" id="11"]
 
 [node name="MothershipScreen" type="Control"]
 layout_mode = 3
@@ -27,81 +30,50 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("2")
 
-[node name="Top" type="Control" parent="."]
-layout_mode = 0
-offset_right = 960.0
-offset_bottom = 48.0
-mouse_filter = 2
-
-[node name="Bits" type="Label" parent="Top"]
-layout_mode = 0
-offset_left = 760.0
-offset_top = 4.0
-offset_right = 948.0
-offset_bottom = 28.0
-theme_type_variation = &"BitsTitle"
-text = "0"
-horizontal_alignment = 2
-
-[node name="Unit" type="Label" parent="Top"]
-layout_mode = 0
-offset_left = 800.0
-offset_top = 25.0
-offset_right = 948.0
-offset_bottom = 45.0
-theme_type_variation = &"MuteText"
-text = "BITS"
-horizontal_alignment = 2
-
-[node name="Altar" type="Label" parent="Top"]
-visible = false
-layout_mode = 0
-offset_left = 12.0
-offset_right = 400.0
-offset_bottom = 48.0
-theme_type_variation = &"AltarTitle"
-text = "Mother Umbra"
-vertical_alignment = 1
-
-[node name="Sign" type="Control" parent="Top"]
-layout_mode = 0
-offset_left = -12.0
-offset_right = 300.0
-offset_bottom = 48.0
+[node name="Deck" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
 script = ExtResource("3")
-title = "MOTHERSHIP"
 
-[node name="Back" type="Button" parent="Top"]
+[node name="Shop" type="Control" parent="."]
 visible = false
-layout_mode = 0
-offset_left = 412.0
-offset_top = 8.0
-offset_right = 596.0
-offset_bottom = 36.0
-focus_mode = 0
-theme_type_variation = &"TabButton"
-text = "BACK TO SHIP [ESC]"
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("5")
 
-[node name="Switcher" type="Control" parent="Top"]
+[node name="Quests" type="Control" parent="."]
 visible = false
-layout_mode = 0
-offset_left = 608.0
-offset_top = 6.0
-offset_right = 764.0
-offset_bottom = 48.0
-mouse_filter = 2
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("6")
+
+[node name="Bench" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 0
 script = ExtResource("8")
 
-[node name="ShipHub" parent="." instance=ExtResource("6")]
-layout_mode = 1
-
-[node name="Crew" parent="." instance=ExtResource("5")]
+[node name="Upgrades" type="Control" parent="."]
 visible = false
-layout_mode = 1
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("9")
 
 [node name="LoadUp" parent="." instance=ExtResource("4")]
 visible = false
 layout_mode = 1
+
+[node name="Header" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("10")
+
+[node name="HowTo" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("11")
 
 [node name="Focus" type="Control" parent="."]
 layout_mode = 1

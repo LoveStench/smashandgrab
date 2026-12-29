@@ -13,9 +13,10 @@ static func gear_places(catalog: ItemCatalog, upgrades: Upgrades) -> int:
 	return GearRules.PIECES.size() + mini(sockets, GearRules.MAX_IMPLANTS)
 
 
-## Mod slots open on every gun: the first, plus Mabel's.
-static func mod_slots(upgrades: Upgrades) -> int:
-	return mini(1 + upgrades.count("mod_slots"), ModDef.SLOTS.size())
+## Mod slot `slot` is open on every gun: the first always, the others once their
+## own upgrade is bought.
+static func mod_open(upgrades: Upgrades, slot: int) -> bool:
+	return slot == 0 or upgrades.has("mod_" + ModDef.SLOTS[slot])
 
 
 ## The gun a mod or off-hand place belongs to, or null.
@@ -49,7 +50,7 @@ static func why_shut(
 	match place.kind:
 		Kind.GEAR:
 			if place.index >= gear_places(catalog, upgrades):
-				return "The Doctor can open this socket"
+				return "An upgrade opens this socket"
 		Kind.OFF_HAND:
 			var gun: PodSlot = profile.guns[place.index]
 			if gun == null:
@@ -57,12 +58,12 @@ static func why_shut(
 			if not ModRules.can_pair(gun, catalog):
 				return "That gun takes both hands"
 			if not upgrades.has("dual_wield"):
-				return "Mabel can teach you to dual wield"
+				return "An upgrade lets you dual wield"
 		Kind.MOD:
 			if gun_of(profile, place) == null:
 				return "Choose a gun first"
-			if place.slot >= mod_slots(upgrades):
-				return "Mabel can open this slot"
+			if not mod_open(upgrades, place.slot):
+				return "An upgrade opens this slot"
 	return ""
 
 
@@ -99,7 +100,7 @@ static func _open_places(
 		places.append(LoadoutPlace.gear(index))
 	for gun: int in profile.guns.size():
 		for hand: int in 2:
-			for slot: int in mod_slots(upgrades):
+			for slot: int in ModDef.SLOTS.size():
 				places.append(LoadoutPlace.mod(gun, slot, hand))
 	return places.filter(
 		func(place: LoadoutPlace) -> bool:

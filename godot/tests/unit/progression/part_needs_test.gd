@@ -1,21 +1,12 @@
 extends GdUnitTestSuite
-## What parts are for, and which are spare (Draft 64).
+## How many parts to hold on to, and which are spare (Drafts 64 and 70).
 
 var _catalog: ItemCatalog = GameData.catalog()
 
 
-## A content whose next upgrade wants 2 scrap; real recipes.
+## A content whose two open upgrades want 2 scrap each; real recipes.
 func _needs(profile: Profile) -> PartNeeds:
 	return PartNeeds.of(profile, _catalog, TestProgress.content())
-
-
-func test_part_needs_line_names_the_next_upgrade_and_counts_the_rest() -> void:
-	var line: String = _needs(TestProgress.profile()).line("scrap_plating", 1)
-	assert_str(line).starts_with("For a x2")
-
-
-func test_part_needs_line_is_empty_for_a_gun() -> void:
-	assert_str(_needs(TestProgress.profile()).line("rifle")).is_empty()
 
 
 func test_part_needs_spares_leave_what_is_kept() -> void:
@@ -41,9 +32,12 @@ func test_part_needs_keeps_enough_for_the_largest_recipe_not_known_yet() -> void
 	assert_int(needs.keep("star_pearl")).is_greater_equal(largest)
 
 
-func test_part_needs_quest_line_only_while_the_quest_is_open() -> void:
+## Draft 70: what you track is never sold as a spare, even in a shut tier.
+func test_part_needs_keeps_the_parts_of_a_tracked_upgrade() -> void:
 	var profile: Profile = TestProgress.profile()
-	assert_str(_needs(profile).quest_line("scrap_plating")).is_empty()
+	var before: PartNeeds = _needs(profile)
+	profile.tracked = ["c"]
+	assert_int(_needs(profile)._now["scrap_plating"]).is_equal(before._now["scrap_plating"] + 2)
 
 
 func test_sell_items_pays_and_leaves_the_rest() -> void:

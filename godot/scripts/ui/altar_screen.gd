@@ -1,21 +1,39 @@
 class_name AltarScreen
 extends Control
-## The altar (Draft 59), opened from Mother Umbra's room, over the mothership. MINOR
+## The altar (Drafts 59 and 70), over the mothership and under its header. MINOR
 ## replaces one small hulk; MAJOR (DEEPEN after the fourth) replaces all three
 ## and changes the save for good. Both show their exact odds first. Parts come
 ## from the stash: click one to lay it, click it in the pentagram to lift it.
 ## A Minor with a rare part in it asks for a second press; a Major is held.
-## Nothing of the company is in here: no yellow, no sign, no joke.
+## Nothing of the company is in here but the header: stone, wax and blood.
 ## Rules: AltarState and RitualRules. Esc closes.
 
 signal closed
 
 const HOLD_SECONDS := 1.6
 const LEANS := {
-	"Calmer": RitualRules.CALMER,
-	"Any": RitualRules.ANY,
-	"Nastier": RitualRules.NASTIER,
+	"CALMER": RitualRules.CALMER,
+	"ANY": RitualRules.ANY,
+	"NASTIER": RitualRules.NASTIER,
 }
+const LEFT := 448.0
+const WIDE := 488.0
+const GAP := 8.0
+const HULKS_Y := 136.0
+const HULK := Vector2(157, 96)
+const LEANS_Y := 252.0
+const LEAN := Vector2(157, 48)
+const ODDS := Rect2(LEFT, 330, WIDE, 42)
+const ODDS_BEFORE := Rect2(LEFT, 214, WIDE, 34)
+const ODDS_AFTER := Rect2(LEFT, 272, WIDE, 42)
+const TRAY := Vector2(LEFT, 436)
+const CELL := 48.0
+const CELL_STEP := 54.0
+## With more kinds than fit one row, the cells shrink to make two.
+const SMALL_CELL := 40.0
+const SMALL_STEP := 44.0
+const ONE_ROW := 9
+const PIPS := 5
 
 var screen: MothershipScreen
 var state := AltarState.new()
@@ -23,21 +41,22 @@ var _asked: bool = false
 var _holding: bool = false
 var _charge: float = 0.0
 var _news: String = ""
-## The title as the rules write it; it is shown in small letters, because
-## blackletter capitals can't be read.
-var _title_words: String = ""
+var _hulks: Array[FaceButton] = []
+var _leans: Array[FaceButton] = []
+var _cells: Array[FaceButton] = []
+var _held: Array[ItemDef] = []
+var _odds := OddsBar.new()
+var _before := OddsBar.new()
+## What a MAJOR says, drawn over the stone.
+var _page := Control.new()
+var _fill: Button
+var _clear: Button
 
-@onready var _title: Label = $Title
 @onready var _view: AltarView = $View
 @onready var _do: Button = $Do
 @onready var _message: Label = $Message
 @onready var _minor: Button = $Modes/Minor
 @onready var _major: Button = $Modes/Major
-@onready var _body: VBoxContainer = $Body
-@onready var _parts: HFlowContainer = $Parts
-@onready var _parts_head: Label = $PartsHead/Label
-@onready var _fill: Button = $PartsHead/Fill
-@onready var _clear: Button = $PartsHead/Clear
 
 
 func open(owner_screen: MothershipScreen) -> void:
@@ -55,14 +74,37 @@ func _ready() -> void:
 	_view.slot_clicked.connect(lift)
 	_minor.pressed.connect(show_mode.bind(AltarState.Mode.MINOR))
 	_major.pressed.connect(show_mode.bind(AltarState.Mode.MAJOR))
-	_fill.pressed.connect(fill)
-	_clear.pressed.connect(clear_slots)
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_build()
 	_do.button_down.connect(_on_do_down)
 	_do.button_up.connect(_let_go)
-	$Back.pressed.connect(close)
 	for button: Node in find_children("*", "Button", true, false):
 		(button as Button).focus_mode = Control.FOCUS_NONE
 	refresh()
+
+
+func _build() -> void:
+	_page.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_page.draw.connect(_draw_major)
+	add_child(_page)
+	for k: int in small_hulks().size():
+		var box := Rect2(Vector2(LEFT + (HULK.x + GAP) * k, HULKS_Y), HULK)
+		_hulks.append(FaceButton.make(self, box, pick_hulk.bind(k), _draw_hulk.bind(k)))
+	for k: int in LEANS.size():
+		var box := Rect2(Vector2(LEFT + (LEAN.x + GAP) * k, LEANS_Y), LEAN)
+		var lean: int = LEANS.values()[k]
+		_leans.append(FaceButton.make(self, box, pick_lean.bind(lean), _draw_lean.bind(k)))
+	for bar: OddsBar in [_before, _odds]:
+		add_child(bar)
+	_before.position = ODDS_BEFORE.position
+	_before.size = ODDS_BEFORE.size
+	_before.modulate.a = 0.6
+	_fill = ScreenParts.button(self, "FILL", fill, &"StoneTab")
+	_clear = ScreenParts.button(self, "CLEAR", clear_slots, &"StoneTab")
+	_fill.position = Vector2(LEFT + WIDE - 168, 396)
+	_clear.position = Vector2(LEFT + WIDE - 80, 396)
+	for button: Button in [_fill, _clear]:
+		button.size = Vector2(80, 30)
 
 
 func _process(delta: float) -> void:
@@ -141,7 +183,7 @@ func _on_do_down() -> void:
 func press_minor() -> void:
 	if state.is_full() and state.burns_rare() and not _asked:
 		_asked = true
-		_news = "That burns a rare part a Major ritual could use. Press again to do it."
+		_news = "That burns a rare part"
 		screen.play(&"kit_deny")
 		refresh()
 		return
@@ -185,16 +227,14 @@ func _result(minor: bool, reward: String) -> String:
 	var hulks: Array[HulkDef] = small_hulks()
 	if minor:
 		var came: HulkDef = hulks[state.hulk]
-		return "It called %s: %s." % [came.name, came.difficulty.name]
+		return "It called %s: %s" % [came.name, came.difficulty.name]
 	var names := PackedStringArray()
 	for hulk: HulkDef in hulks:
 		names.append("%s (%s)" % [hulk.name, hulk.difficulty.name])
-	var out: String = "They came: %s." % ", ".join(names)
+	var out: String = "They came: %s" % ", ".join(names)
 	if not reward.is_empty():
-		out += " It left you the %s, and showed you how to make another." % (
-			screen.catalog.item(reward).name
-		)
-	return out + " The shops have new stock."
+		out = "It left you the %s. %s" % [screen.catalog.item(reward).name, out]
+	return out
 
 
 func small_hulks() -> Array[HulkDef]:
@@ -206,17 +246,35 @@ func message_text() -> String:
 	return _message.text
 
 
+## What the right side says, for tests.
 func body_text() -> String:
 	var out := PackedStringArray()
-	for label: Node in _body.find_children("*", "Label", true, false):
-		out.append((label as Label).text)
-	for button: Node in _body.find_children("*", "Button", true, false):
-		out.append((button as Button).text)
+	if state.mode == AltarState.Mode.MINOR:
+		for hulk: HulkDef in small_hulks():
+			out.append(hulk.name)
+	elif not state.is_finished():
+		out.append("%d > %d" % [state.profile.ritual_level, state.next_level()])
+		if state.is_deep():
+			out.append(_deepening_words())
+		else:
+			out.append(_before.text())
+	out.append(_odds.text())
 	return "\n".join(out)
 
 
-func title_text() -> String:
-	return _title_words
+func part_button(item_id: String) -> FaceButton:
+	for k: int in _held.size():
+		if _held[k].id == item_id:
+			return _cells[k]
+	return null
+
+
+func hulk_button(k: int) -> Button:
+	return _hulks[k]
+
+
+func lean_button(k: int) -> Button:
+	return _leans[k]
 
 
 func do_button() -> Button:
@@ -228,185 +286,149 @@ func mode_button(mode: AltarState.Mode) -> Button:
 
 
 func refresh() -> void:
-	var deep: bool = state.is_deep()
 	var minor: bool = state.mode == AltarState.Mode.MINOR
-	_title_words = state.def.title(state.profile.ritual_level)
-	_title.text = _title_words.capitalize()
 	_minor.set_pressed_no_signal(minor)
 	_major.set_pressed_no_signal(not minor)
-	_major.text = "DEEPENING" if deep else "MAJOR"
 	var ended: bool = not minor and state.is_finished()
 	_view.slots = 0 if ended else state.cost()
 	_view.laid = state.laid
 	_view.depth = maxi(state.next_level() - state.def.last_major(), 0)
-	ScreenParts.clear(_body)
-	if minor:
-		_minor_body()
-	else:
-		_major_body()
-	_refresh_parts()
-	_refresh_do(minor, deep)
-	_message.text = _news if not _news.is_empty() else _hint()
-
-
-func _refresh_do(minor: bool, deep: bool) -> void:
+	for button: FaceButton in _hulks + _leans:
+		button.visible = minor
+		button.queue_redraw()
+	_refresh_odds(minor, ended)
+	_refresh_parts(ended)
 	_do.disabled = not state.is_full()
-	_do.text = "HOLD TO DEEPEN" if deep else "HOLD FOR THE MAJOR RITUAL"
+	_do.visible = not ended
+	_do.text = "HOLD"
 	if minor:
-		_do.text = "PRESS AGAIN TO BURN IT" if _asked else "DO THE MINOR RITUAL"
+		_do.text = "PRESS AGAIN" if _asked else "MINOR RITUAL"
+	_message.text = _news
+	if _news.is_empty() and not state.is_taught(state.mode):
+		_message.text = "Mother Umbra has a quest for you first"
+	_page.queue_redraw()
 
 
-func _hint() -> String:
-	if state.mode == AltarState.Mode.MAJOR and state.is_finished():
-		return ""
-	if not state.is_taught(state.mode):
-		return "Mother Umbra has not opened this to you yet. Her quests are in her room."
-	var short: int = state.cost() - state.laid.size()
-	if short <= 0:
-		return "Everything is in its place."
-	return "Lay down %d more." % short
+func _refresh_odds(minor: bool, ended: bool) -> void:
+	_odds.visible = minor or not (ended or state.is_deep())
+	_before.visible = _odds.visible and not minor
+	var box: Rect2 = ODDS if minor else ODDS_AFTER
+	_odds.position = box.position
+	_odds.size = box.size
+	_odds.show_odds(state.odds() if _odds.visible else { }, screen.content.difficulties)
+	var now: Dictionary = state.def.odds_at(state.profile.ritual_level)
+	_before.show_odds(now if _before.visible else { }, screen.content.difficulties)
 
 
-## MINOR: which hulk, which way it leans, and the odds.
-func _minor_body() -> void:
-	var head: HBoxContainer = ScreenParts.row(_body)
-	ScreenParts.label(head, "1. WHICH HULK GOES")
-	ScreenParts.label(head, "Its clock does not restart.", UiStyle.WAX)
-	var rows := VBoxContainer.new()
-	rows.add_theme_constant_override("separation", 2)
-	_body.add_child(rows)
-	var hulks: Array[HulkDef] = small_hulks()
-	for k: int in hulks.size():
-		_hulk_button(rows, hulks[k], k)
-	ScreenParts.label(_body, "2. WHAT YOU WANT INSTEAD")
-	var leans: HBoxContainer = ScreenParts.row(_body)
-	for word: String in LEANS:
-		var button: Button = ScreenParts.button(
-			leans,
-			word,
-			pick_lean.bind(LEANS[word]),
-			&"StoneTab",
-		)
-		button.toggle_mode = true
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.set_pressed_no_signal(state.lean == LEANS[word])
-	_odds("WHAT MAY COME", state.odds())
-
-
-## One hulk to a line, so the longest names and three biomes fit.
-func _hulk_button(rows: VBoxContainer, hulk: HulkDef, index: int) -> void:
-	var biomes: PackedStringArray = HulkReadout.biome_names(hulk, screen.content)
-	var words: String = "%s, %s: %s" % [hulk.name, hulk.difficulty.name, ", ".join(biomes)]
-	var button: Button = ScreenParts.button(rows, words, pick_hulk.bind(index), &"StoneTab")
-	button.toggle_mode = true
-	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	button.set_pressed_no_signal(state.hulk == index)
-
-
-## MAJOR and DEEPENING: exactly what changes, for good.
-func _major_body() -> void:
-	if state.is_finished():
-		ScreenParts.label(
-			_body,
-			"There is nothing under this. It has called everything it can call, and it is still hungry.",
-			UiStyle.WAX,
-			true,
-		)
-		return
-	var next: int = state.next_level()
-	ScreenParts.styled(_body, state.def.title(next).capitalize(), &"StoneLarge")
-	if state.is_deep():
-		_deepening_body(next)
-	else:
-		_odds("SMALL HULKS NOW", state.def.odds_at(next - 1))
-		_odds("SMALL HULKS FROM NOW ON", state.odds())
-	ScreenParts.label(
-		_body,
-		"Three new small hulks, one of them at %s difficulty. This is for good: it never goes back down."
-		% _difficulty_name(state.def.guarantee_at(next)),
-		UiStyle.PAPER,
-		true,
-	)
-
-
-func _deepening_body(next: int) -> void:
-	var deepening: Dictionary = state.def.deepening_at(next)
-	var where := PackedStringArray()
-	for id: String in deepening["changes"]:
-		if (deepening["changes"][id] as Dictionary).size() > 1:
-			where.append(_difficulty_name(id))
-	ScreenParts.label(_body, str(deepening["text"]), UiStyle.BLOOD_TEXT, true)
-	ScreenParts.label(
-		_body,
-		"On %s hulks. Hard and below stay as they are." % " and ".join(where),
-		UiStyle.WAX,
-	)
-	var loot: float = float(deepening["changes"]["good_luck"].get("loot_amount", 1.0))
-	ScreenParts.label(
-		_body,
-		"Loot on Extreme and Good Luck!: +%d%%" % roundi((loot - 1.0) * 100.0),
-		UiStyle.PAPER,
-	)
-	var reward: ItemDef = screen.catalog.item(str(deepening["reward"]))
-	var box: VBoxContainer = ScreenParts.card(_body, Rarity.color(reward.tier), UiStyle.STONE)
-	ScreenParts.label(box, reward.name.to_upper())
-	ScreenParts.label(box, screen.catalog.mod(reward.id).text, UiStyle.PAPER, true)
-	ScreenParts.label(box, "Yours now, with its blueprint. Nothing else gives it.", UiStyle.WAX)
-
-
-func _odds(title: String, odds: Dictionary) -> void:
-	ScreenParts.label(_body, title, UiStyle.WAX)
-	var bar := OddsBar.new()
-	_body.add_child(bar)
-	bar.show_odds(odds, screen.content.difficulties)
-
-
-func _difficulty_name(id: String) -> String:
-	return DifficultyDef.find(screen.content.difficulties, id).name
-
-
-func _refresh_parts() -> void:
-	ScreenParts.clear(_parts)
-	_parts_head.text = _price()
-	var held: Array[ItemDef] = state.held()
-	for item: ItemDef in held:
-		_part_button(item)
-	if held.is_empty():
-		ScreenParts \
-				.label(_parts, "No monster parts in your stash. Nests drop them, and now and then something big.", UiStyle.WAX, true) \
-				.custom_minimum_size \
-				.x = _parts.size.x
-	var ended: bool = state.mode == AltarState.Mode.MAJOR and state.is_finished()
+func _refresh_parts(ended: bool) -> void:
+	_held = state.held()
+	while _cells.size() < _held.size():
+		var k: int = _cells.size()
+		_cells.append(FaceButton.make(self, Rect2(), _lay_cell.bind(k), _draw_part.bind(k)))
+	var small: bool = _held.size() > ONE_ROW
+	var step: float = SMALL_STEP if small else CELL_STEP
+	var columns: int = floori((WIDE + step - SMALL_CELL) / step) if small else ONE_ROW
+	for k: int in _cells.size():
+		_cells[k].visible = k < _held.size()
+		_cells[k].position = TRAY + Vector2(k % columns, k / columns) * step
+		_cells[k].size = Vector2.ONE * (SMALL_CELL if small else CELL)
+		_cells[k].queue_redraw()
 	_fill.disabled = ended or state.is_full() or not state.is_taught(state.mode)
 	_clear.disabled = state.laid.is_empty()
 
 
-func _price() -> String:
+func _lay_cell(k: int) -> void:
+	lay(_held[k].id)
+
+
+func _difficulty(id: String) -> DifficultyDef:
+	return DifficultyDef.find(screen.content.difficulties, id)
+
+# --- Drawing ---
+
+
+## A block of stone, blood red while it is the one picked.
+func _stone(it: FaceButton, on: bool) -> void:
+	var plain: Color = UiStyle.STONE.lightened(0.08) if it.is_hovered() else UiStyle.STONE
+	it.draw_rect(it.area(), UiStyle.BLOOD if on else plain)
+	Ink.edge(it, it.area(), UiStyle.WAX if on else UiStyle.STONE_EDGE)
+
+
+func _draw_hulk(it: FaceButton, k: int) -> void:
+	var hulk: HulkDef = small_hulks()[k]
+	_stone(it, state.hulk == k)
+	Ink.wrap(it, hulk.name.to_upper(), Rect2(14, 12, HULK.x - 28, 42), &"TitleS")
+	var on: int = screen.load_up().hulks.pips(hulk)
+	for pip: int in PIPS:
+		var tint: Color = UiStyle.DANGER if pip < on else UiStyle.STONE_EDGE
+		it.draw_rect(Rect2(14 + 15 * pip, 70, 12, 12), tint)
+
+
+func _draw_lean(it: FaceButton, k: int) -> void:
+	_stone(it, state.lean == int(LEANS.values()[k]))
+	Ink.say(it, LEANS.keys()[k], it.area(), &"TitleS", UiStyle.PAPER, Ink.CENTRE)
+
+
+func _draw_part(it: FaceButton, k: int) -> void:
+	if k >= _held.size():
+		return
+	var item: ItemDef = _held[k]
+	var left: int = state.left_of(item.id)
+	var alpha: float = 1.0 if state.fits(item) and left > 0 else 0.35
+	it.draw_rect(it.area(), UiStyle.STONE)
+	Ink.item(it, item, state.catalog, it.size * 0.5, 2.0, alpha)
+	var words: String = str(left)
+	var tab := Rect2(it.size.x - Ink.wide(words) - 6, it.size.y - 14, Ink.wide(words) + 6, 14)
+	it.draw_rect(tab, UiStyle.VAULT)
+	Ink.say(it, words, tab, &"Label", UiStyle.PAPER, Ink.CENTRE)
+	if it.is_hovered():
+		Ink.edge(it, it.area(), Rarity.color(item.tier))
+
+
+## The level it takes you to, that it is for good, and what changes.
+func _draw_major() -> void:
 	if state.mode == AltarState.Mode.MINOR:
-		return "3. LAY DOWN %d MONSTER PARTS OF ANY KIND" % state.cost()
+		return
 	if state.is_finished():
-		return "YOUR MONSTER PARTS"
+		var words := Rect2(LEFT, HULKS_Y, WIDE, 60)
+		Ink.say(_page, "There is nothing left to call", words, &"LargeText", UiStyle.WAX)
+		return
+	var x: float = LEFT
+	var steps := {
+		str(state.profile.ritual_level): UiStyle.WAX,
+		">": UiStyle.DANGER,
+		str(state.next_level()): UiStyle.PAPER,
+	}
+	for words: String in steps:
+		Ink.say(_page, words, Rect2(x, HULKS_Y, 60, 60), &"LargeText", steps[words], Ink.LEFT, 54)
+		x += Ink.wide(words, &"LargeText", 54) + 18.0
+	var tag := Rect2(LEFT + WIDE - 160, HULKS_Y + 12, 160, 36)
+	_page.draw_rect(tag, UiStyle.DANGER)
+	Ink.say(_page, "PERMANENT", tag, &"TitleM", Color.WHITE, Ink.CENTRE)
 	if state.is_deep():
-		return "TAKES %d BLACK HEARTS" % state.cost()
-	var rarity: String = str(state.def.major_at(state.next_level())["rarity"])
-	return "TAKES %d %s PARTS" % [state.cost(), rarity.to_upper()]
+		_draw_deepening()
+	var sure: DifficultyDef = _difficulty(state.def.guarantee_at(state.next_level()))
+	_page.draw_rect(Rect2(LEFT, 345, 12, 12), sure.tint())
+	Ink.say(_page, "1 x %s for sure" % sure.name, Rect2(LEFT + 20, 340, 300, 22))
 
 
-func _part_button(item: ItemDef) -> void:
-	var button: Button = ScreenParts.button(
-		_parts,
-		"%d" % state.left_of(item.id),
-		lay.bind(item.id),
-		&"StoneTab",
-	)
-	button.name = item.id
-	var picture := AtlasTexture.new()
-	picture.atlas = load(LootIcons.ATLAS)
-	picture.region = Rect2(LootIcons.frame(item.icon) * LootIcons.FRAME, 0, 16, 16)
-	button.icon = picture
-	button.tooltip_text = "%s (%s)" % [item.name, item.rarity]
-	button.add_theme_color_override("font_color", Rarity.color(item.tier))
-	button.disabled = not state.fits(item) or state.left_of(item.id) <= 0
+func _deepening_words() -> String:
+	var deepening: Dictionary = state.def.deepening_at(state.next_level())
+	var loot: float = float(deepening["changes"]["good_luck"].get("loot_amount", 1.0))
+	return "%s\nLoot +%d%%" % [deepening["text"], roundi((loot - 1.0) * 100.0)]
+
+
+func _draw_deepening() -> void:
+	var words: PackedStringArray = _deepening_words().split("\n")
+	Ink.wrap(_page, words[0], Rect2(LEFT, 208, WIDE, 20), &"Label", UiStyle.BLOOD_TEXT)
+	Ink.say(_page, words[1], Rect2(LEFT, 228, WIDE, 20))
+	var deepening: Dictionary = state.def.deepening_at(state.next_level())
+	var reward: ItemDef = screen.catalog.item(str(deepening["reward"]))
+	_page.draw_rect(Rect2(LEFT, 254, WIDE, 76), UiStyle.STONE)
+	Ink.item(_page, reward, screen.catalog, Vector2(LEFT + 40, 292), 3.0)
+	Ink.say(_page, reward.name, Rect2(LEFT + 82, 260, 390, 28), &"LargeText")
+	var about: String = screen.catalog.mod(reward.id).text
+	Ink.wrap(_page, about, Rect2(LEFT + 82, 288, 390, 36), &"Label", UiStyle.WAX)
 
 
 func _unhandled_input(event: InputEvent) -> void:

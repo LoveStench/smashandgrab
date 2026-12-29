@@ -1,58 +1,70 @@
 class_name SupplyStrip
 extends Panel
-## The quartermaster's shelf on the LAUNCH BAY: stims, grenades and start buffs for the
-## next raid, and what they cost. Paid at the launch, so all of it can still be
-## put back. Rules: Quartermaster, StartBuffs.
+## Stims, grenades and start buffs for the next raid, along the foot of your kit
+## on the LAUNCH BAY: how many of how many you can carry, and the buff slots, with
+## a lock on those not bought. Paid at the launch, so all of it can still be put
+## back. Rules: Quartermaster, StartBuffs.
 
 const SUPPLIES: Array[Quartermaster.Supply] = [
 	Quartermaster.Supply.STIM,
 	Quartermaster.Supply.GRENADE,
 ]
-const NAMES: Array[String] = ["STIMS", "GRENADES"]
-## Where each supply's words, count and two buttons start.
-const LEFT: Array[float] = [10.0, 126.0]
-const MINUS: Array[float] = [50.0, 194.0]
-const STEP := Vector2(22, 22)
+const ICONS: Array[String] = ["stim", "grenade"]
+const WIDE := 86.0
+const STEP := Vector2(18, 21)
+const BUFFS_X := 176.0
+const BUFF_WIDE := 21.0
 
 var desk: LoadUp
-var _counts: Array[Label] = []
-var _minus: Array[Button] = []
-var _plus: Array[Button] = []
-var _buff: Button
-var _total: Label
+var _minus: Array[FaceButton] = []
+var _plus: Array[FaceButton] = []
+var _buff: FaceButton
 
 
 func setup(owner_desk: LoadUp) -> void:
 	desk = owner_desk
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	for k: int in SUPPLIES.size():
-		ScreenParts.label(self, NAMES[k]).position = Vector2(LEFT[k], 12)
-		var less: Button = _small("-", sell.bind(SUPPLIES[k]), MINUS[k])
-		less.name = "Minus%d" % k
-		_minus.append(less)
-		var shown: Label = ScreenParts.label(self, "0")
-		shown.position = Vector2(MINUS[k] + 22, 12)
-		shown.size.x = 22
-		shown.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_counts.append(shown)
-		var more: Button = _small("+", buy.bind(SUPPLIES[k]), MINUS[k] + 44)
-		more.name = "Plus%d" % k
-		_plus.append(more)
-	_buff = ScreenParts.button(self, "", desk.toggle_buffs, &"TabSmall")
+		var x: float = WIDE * k + 66.0
+		var more: Callable = buy.bind(SUPPLIES[k])
+		var less: Callable = sell.bind(SUPPLIES[k])
+		_plus.append(FaceButton.make(self, Rect2(Vector2(x, 2), STEP), more, _draw_step.bind("+")))
+		_plus[k].name = "Plus%d" % k
+		_minus.append(
+			FaceButton.make(self, Rect2(Vector2(x, 25), STEP), less, _draw_step.bind("-"))
+		)
+		_minus[k].name = "Minus%d" % k
+	var slots: int = desk.screen.progression.def.start_buffs.size()
+	var box := Rect2(BUFFS_X, 2, BUFF_WIDE * slots, 44)
+	_buff = FaceButton.make(self, box, desk.toggle_buffs, _draw_buffs)
 	_buff.name = "Buff"
-	_buff.toggle_mode = true
-	_buff.position = Vector2(268, 5)
-	_buff.size = Vector2(66, 34)
-	_total = ScreenParts.label(self, "", UiStyle.BITS)
-	_total.position = Vector2(286, 12)
-	_total.size.x = 100
-	_total.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
 
-func _small(words: String, pressed: Callable, x: float) -> Button:
-	var made: Button = ScreenParts.button(self, words, pressed, &"TabSmall")
-	made.position = Vector2(x, 11)
-	made.size = STEP
-	return made
+func _draw_step(it: FaceButton, words: String) -> void:
+	var fill: Color = UiStyle.BUTTON_HOVER if it.is_hovered() else UiStyle.BUTTON
+	it.draw_rect(it.area(), UiStyle.WELL if it.disabled else fill)
+	var ink: Color = UiStyle.BLOCKED_TEXT if it.disabled else UiStyle.PAPER
+	Ink.say(it, words, it.area(), &"Label", ink, Ink.CENTRE)
+
+
+## One mark for each slot: what is in it, an empty one, or a lock.
+func _draw_buffs(it: FaceButton) -> void:
+	var buffs: StartBuffs = desk.screen.loadout.start_buffs
+	var on: bool = desk.is_showing_buffs()
+	it.draw_rect(it.area(), UiStyle.PLATE_HOVER if it.is_hovered() or on else UiStyle.WELL)
+	for k: int in desk.screen.progression.def.start_buffs.size():
+		var at := Vector2(BUFF_WIDE * (k + 0.5), 22)
+		if k >= buffs.slots:
+			Ink.icon(it, "lock", at, 1.0, Color(1, 1, 1, 0.6))
+		else:
+			var full: bool = k < buffs.picked.size()
+			Ink.icon(it, "buff", at, 1.0, Color(1, 1, 1, 1.0 if full else 0.35))
+			if full:
+				it.draw_rect(Rect2(at.x - 8, 38, 16, 4), UiStyle.BRAND)
+
+
+func buff_button() -> Button:
+	return _buff
 
 
 func buy(kind: Quartermaster.Supply) -> void:
@@ -73,39 +85,36 @@ func sell(kind: Quartermaster.Supply) -> void:
 
 func _refusal(cart: Quartermaster, kind: Quartermaster.Supply) -> String:
 	if cart.cost() + cart.price(kind) > cart.bits:
-		return "Not enough bits."
-	return "That is as many as you can carry."
+		return "Not enough bits"
+	return "That is as many as you can carry"
 
 
-func total_text() -> String:
-	return _total.text
+## "3/5".
+func count_text(k: int) -> String:
+	var def: MothershipDef = desk.screen.mothership_def
+	var cart: Quartermaster = desk.screen.loadout.cart
+	if desk.screen.loadout.freebie:
+		return str([def.freebie_stims, def.freebie_grenades][k])
+	return "%d/%d" % [cart.count(SUPPLIES[k]), cart.most(SUPPLIES[k])]
 
 
 func refresh() -> void:
 	var loadout: Loadout = desk.screen.loadout
-	var cart: Quartermaster = loadout.cart
-	var def: MothershipDef = desk.screen.mothership_def
-	var counts: Array[int] = [cart.stims, cart.grenades]
-	if loadout.freebie:
-		counts = [def.freebie_stims, def.freebie_grenades]
 	for k: int in SUPPLIES.size():
-		_counts[k].text = str(counts[k])
 		_minus[k].visible = not loadout.freebie
 		_plus[k].visible = not loadout.freebie
-		_minus[k].disabled = cart.count(SUPPLIES[k]) == 0
-	var cost: int = loadout.cost()
-	var free: bool = cost == 0 and loadout.freebie
-	_total.text = "FREE" if free else "%s bits" % MothershipScreen.group(cost)
-	_refresh_buff(loadout.start_buffs)
+		_minus[k].disabled = loadout.cart.count(SUPPLIES[k]) == 0
+		_minus[k].queue_redraw()
+		_plus[k].queue_redraw()
+	_buff.disabled = loadout.start_buffs.slots == 0
+	_buff.queue_redraw()
+	queue_redraw()
 
 
-## One slot shows its buff; more show how many are filled.
-func _refresh_buff(buffs: StartBuffs) -> void:
-	_buff.visible = buffs.slots > 0
-	_buff.set_pressed_no_signal(desk.is_showing_buffs())
-	if buffs.picked.is_empty():
-		_buff.text = "BUFF"
-	elif buffs.slots == 1:
-		_buff.text = desk.buff(buffs.picked[0]).label(1)
-	else:
-		_buff.text = "BUFFS %d/%d" % [buffs.picked.size(), buffs.slots]
+func _draw() -> void:
+	if desk == null:
+		return
+	for k: int in SUPPLIES.size():
+		Ink.icon(self, ICONS[k], Vector2(WIDE * k + 14, 24), 2.0)
+		var box := Rect2(WIDE * k + 30, 0, 34, 48)
+		Ink.say(self, count_text(k), box, &"LargeText", UiStyle.PAPER, Ink.CENTRE)

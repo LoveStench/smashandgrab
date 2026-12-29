@@ -83,6 +83,11 @@ func count(kind: Supply) -> int:
 	return grenades
 
 
+## The most you can carry.
+func most(kind: Supply) -> int:
+	return _stim_cap if kind == Supply.STIM else _grenade_cap
+
+
 func clear() -> void:
 	stims = 0
 	grenades = 0

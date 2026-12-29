@@ -20,12 +20,22 @@ func _init(owner_screen: MothershipScreen) -> void:
 	screen = owner_screen
 
 
-func crew_news() -> CrewNews:
-	return CrewNews.new(screen.profile, screen.catalog, screen.progression, screen.content.quests)
+func news_of_deck() -> DeckNews:
+	return DeckNews.new(screen.profile, screen.catalog, screen.progression, screen.content.quests)
 
 
-func tracked() -> Tracking:
-	return Tracking.of(screen.profile, screen.catalog, screen.progression)
+func tracked() -> TrackList:
+	return TrackList.of(screen.profile, screen.catalog, screen.progression)
+
+
+## What is tracked, and the quests you took.
+func followed() -> TrackList:
+	return TrackList.followed(
+		screen.profile,
+		screen.catalog,
+		screen.progression,
+		screen.content.quests,
+	)
 
 
 func needs() -> PartNeeds:
@@ -38,11 +48,11 @@ func spares() -> Dictionary[String, int]:
 
 ## Hands in whatever `npc` is waiting for: the story quest first.
 func hand_in(npc: String) -> bool:
-	var story: QuestDef = crew_news().story_of(npc)
+	var story: QuestDef = news_of_deck().story_of(npc)
 	if story != null and QuestRules.hand_in(screen.profile, story, screen.catalog):
 		screen.content.done_quests[story.id] = true
 		return _did(&"quest_complete", "Handed in. %s" % _paid(story), true)
-	var side: SideQuestDef = crew_news().side_of(npc)
+	var side: SideQuestDef = news_of_deck().side_of(npc)
 	if side == null or not SideQuestRules.hand_in(screen.profile, side, screen.catalog):
 		return _refused("Nothing to hand in yet.")
 	var pays: String = SideQuestRules.reward_words(side, screen.catalog)
@@ -56,11 +66,11 @@ func _paid(quest: QuestDef) -> String:
 
 ## Takes the quest `npc` offers: the story quest's room is placed from now on.
 func take_work(npc: String) -> bool:
-	var story: QuestDef = crew_news().story_of(npc)
+	var story: QuestDef = news_of_deck().story_of(npc)
 	if story != null and QuestRules.accept(screen.profile, story):
 		screen.content.available_quests.erase(story.id)
 		return _did(&"quest_accept", "Yours: %s." % story.name, false)
-	var side: SideQuestDef = crew_news().side_of(npc)
+	var side: SideQuestDef = news_of_deck().side_of(npc)
 	if side == null or not SideQuestRules.accept(screen.profile, side):
 		return _refused("No work to take.")
 	return _did(&"quest_accept", "Yours: %s." % side.name, false)
@@ -83,16 +93,20 @@ func craft(item_id: String) -> bool:
 		return _refused("Not enough parts.")
 	Tracking.done(screen.profile, item_id)
 	var kept: bool = screen.profile.claims.size() <= waiting
-	var where: String = "It is in the stash" if kept else "It waits for stash room"
-	return _did(&"craft_done", "%s made. %s" % [item.name, where], true)
+	var words: String = "%s made" if kept else "%s made. It waits for stash room"
+	return _did(&"craft_done", words % item.name, true)
 
 
-## Buys the next upgrade `npc` sells.
-func buy_upgrade(npc: String) -> bool:
-	var tree: TreeDef = screen.progression.tree_of(npc)
-	var node: UpgradeNode = UpgradeRules.next_node(screen.profile, tree) if tree != null else null
-	if node == null:
-		return _refused("Nothing left to buy.")
+## Buys the upgrade `id`, whichever tree it is on.
+func buy_upgrade(id: String) -> bool:
+	for tree: TreeDef in screen.progression.trees:
+		for node: UpgradeNode in tree.nodes:
+			if node.id == id:
+				return _buy(tree, node)
+	return _refused("Nothing left to buy.")
+
+
+func _buy(tree: TreeDef, node: UpgradeNode) -> bool:
 	var result: UpgradeRules.Verdict = UpgradeRules.buy(
 		screen.profile,
 		screen.progression,
@@ -102,7 +116,7 @@ func buy_upgrade(npc: String) -> bool:
 	if result != UpgradeRules.Verdict.OK:
 		return _refused(refusal(result, node))
 	Tracking.done(screen.profile, node.id)
-	return _did(&"upgrade_buy", "%s. Yours for good." % node.name.get_slice(":", 0), true)
+	return _did(&"upgrade_buy", "%s: yours" % UpgradeLook.name_of(node), true)
 
 
 static func refusal(result: UpgradeRules.Verdict, node: UpgradeNode) -> String:
@@ -113,7 +127,7 @@ static func refusal(result: UpgradeRules.Verdict, node: UpgradeNode) -> String:
 			return "Not enough parts in the stash."
 		UpgradeRules.Verdict.TIER_LOCKED:
 			return "Tier %d is not open yet." % node.tier
-	return "Buy the one before it first."
+	return "You have that one."
 
 
 func buy_basic(npc: String, item_id: String) -> bool:
@@ -134,46 +148,15 @@ func buy_lot(npc: String, index: int) -> bool:
 func _dealt(deal: ShopRules.Deal, item_id: String) -> bool:
 	if deal != ShopRules.Deal.DONE:
 		news = DEALS[deal]
+		screen.say(news)
 		screen.play(&"shop_refuse")
 		return false
 	return _did(&"shop_buy", "%s bought." % screen.catalog.item(item_id).name, true)
 
 
-## Who sells `item_id` now, as [npc, lot or -1 for a basic], or [] for nobody.
-func seller_of(item_id: String) -> Array:
-	for keeper: ShopKeeper in screen.shop_def.shops:
-		if not ShopRules.is_open(screen.profile, keeper, screen.progression):
-			continue
-		if keeper.basics.has(item_id):
-			return [keeper.npc, -1]
-		for k: int in ShopStock.LOTS:
-			var item: ItemDef = ShopRules.lot(screen.profile, keeper.npc, k, screen.catalog)
-			if item != null and item.id == item_id:
-				return [keeper.npc, k]
-	return []
-
-
-## One of a part from whoever sells it.
-func buy_part(item_id: String) -> bool:
-	var seller: Array = seller_of(item_id)
-	if seller.is_empty():
-		return _refused("Nobody sells it now.")
-	return (
-		buy_basic(seller[0], item_id)
-		if int(seller[1]) < 0
-		else buy_lot(seller[0], int(seller[1]))
-	)
-
-
-func price_of(item_id: String) -> int:
-	return ShopRules.price(screen.shop_def, screen.catalog.item(item_id))
-
-
 ## Tracks a recipe or an upgrade, or stops.
 func track(id: String) -> void:
 	var on: bool = Tracking.toggle(screen.profile, id)
-	var found: Tracking = tracked()
-	news = "Tracking %s." % found.title if on and found != null else "Tracking nothing."
 	screen.play(&"track_on" if on else &"ui_select")
 	screen.changed(false)
 
@@ -214,6 +197,7 @@ func spares_worth() -> int:
 
 func _sold(words: String) -> bool:
 	news = words
+	screen.say(news)
 	screen.play(&"shop_sell")
 	screen.settle_claims()
 	screen.changed(true)
@@ -222,6 +206,7 @@ func _sold(words: String) -> bool:
 
 func _did(cue: StringName, words: String, stash_moved: bool) -> bool:
 	news = words
+	screen.say(news)
 	screen.play(cue)
 	screen.changed(stash_moved)
 	return true
@@ -229,5 +214,6 @@ func _did(cue: StringName, words: String, stash_moved: bool) -> bool:
 
 func _refused(why: String) -> bool:
 	news = why
+	screen.say(news)
 	screen.play(&"kit_deny")
 	return false

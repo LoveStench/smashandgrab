@@ -1,17 +1,17 @@
 class_name FitPanel
 extends Control
-## The right-hand column of the LAUNCH BAY while a box is picked (Drafts 58 and 67):
+## Over the stash on the LAUNCH BAY while a box is picked (Drafts 58 and 70):
 ## what is on, everything in the stash that fits and how each compares, and what
 ## could be made for it now. The start buffs and your totals open here too.
 ## Dropping something here takes it off.
 
 const ROW_WIDTH := 396.0
 ## The words start here, clear of the 32 px picture.
-const ROW_LEFT := 56.0
-const ROW_TEXT := 334.0
+const ROW_LEFT := 70.0
+const ROW_TEXT := 318.0
 const ROW_LEAST := 52.0
 ## The most the paper shows before it rolls.
-const PAPER_ROLL := 342.0
+const PAPER_ROLL := 400.0
 
 var desk: LoadUp
 var _kit: KitPanel
@@ -86,16 +86,11 @@ func _fit_paper() -> void:
 
 func show_buffs() -> void:
 	var buffs: StartBuffs = desk.screen.loadout.start_buffs
-	_start("START BUFF, %d BITS" % buffs.price, false)
+	_start("START BUFF: %d BITS" % buffs.price, false)
 	for id: String in buffs.stock:
 		var def: BuffDef = desk.buff(id)
 		_add_buff(def.name.to_upper(), def.bonus_text(1), id, buffs.picked.has(id))
 	_add_buff("NONE", "No buff", "", buffs.picked.is_empty())
-	var more: int = desk.screen.progression.def.start_buffs.size() - buffs.slots
-	var words: String = "Lasts one raid."
-	if more > 0:
-		words += " Lee sells %d more slot%s." % [more, "" if more == 1 else "s"]
-	ScreenParts.label(_list, words, UiStyle.MUTE, true)
 
 
 func _add_buff(title: String, about: String, id: String, on: bool) -> void:
@@ -127,18 +122,17 @@ static func _face(on: bool, hovered: bool) -> StyleBoxFlat:
 func show_place(place: LoadoutPlace) -> void:
 	var was: int = _scroll.scroll_vertical
 	var screen: MothershipScreen = desk.screen
-	_start("FITS " + _title_of(place), false)
+	_start(_title_of(place), false)
 	var worn: PodSlot = LoadoutEdit.held(screen.profile, place)
 	if worn != null:
-		var off: LoadoutCell = _add_row(place, worn, null, "ON NOW: click to take off", true)
+		var off: LoadoutCell = _add_row(place, worn, null, "TAKE OFF", true)
 		off.pressed.connect(_kit.take_off.bind(place))
 	var choices: Array[PodSlot] = LoadoutEdit.choices(screen.profile, place, screen.catalog)
 	for thing: PodSlot in choices:
 		var row: LoadoutCell = _add_row(place, thing, worn, _where(thing), false)
 		row.pressed.connect(_kit.put_on.bind(place, thing))
 	if choices.is_empty():
-		var other: String = "else " if worn != null else ""
-		ScreenParts.label(_list, "Nothing %sin the stash fits." % other, UiStyle.MUTE)
+		ScreenParts.label(_list, "Nothing in the stash fits", UiStyle.MUTE)
 	_add_makes(place, worn)
 	_scroll.set_deferred("scroll_vertical", was)
 
@@ -148,10 +142,9 @@ func _add_makes(place: LoadoutPlace, worn: PodSlot) -> void:
 	var found: Array[ItemDef] = makes(place, worn)
 	if found.is_empty():
 		return
-	ScreenParts.styled(_list, "YOU CAN MAKE", &"TitleS")
 	for item: ItemDef in found:
 		var thing: PodSlot = PodSlot.make(0, item.id, 1)
-		var row: LoadoutCell = _add_row(place, thing, worn, "Click to make it and put it on", false)
+		var row: LoadoutCell = _add_row(place, thing, worn, "CRAFT", false)
 		row.choice = null
 		row.pressed.connect(desk.make_for.bind(place, item.id))
 
@@ -187,7 +180,7 @@ func _title_of(place: LoadoutPlace) -> String:
 
 func _where(thing: PodSlot) -> String:
 	var at: int = desk.screen.profile.guns.find(thing)
-	return "In slot %d: they swap over" % (at + 1) if at >= 0 else ""
+	return "IN SLOT %d" % (at + 1) if at >= 0 else ""
 
 
 func _add_row(
@@ -219,12 +212,12 @@ func _add_row(
 	row.add_child(words)
 	words.text = FitText.about(thing, worn, catalog)
 	if not note.is_empty():
-		words.text += "\n[color=#%s]%s[/color]" % [UiStyle.PAPER.to_html(false), note]
+		words.text += "\n[color=#%s]%s[/color]" % [UiStyle.BRAND.to_html(false), note]
 	row.custom_minimum_size.y = maxf(words.get_content_height() + 30.0, ROW_LEAST)
 	words.size.y = row.custom_minimum_size.y - 26.0
-	var zoom: float = 1.0 if item.kind == "weapon" else 2.0
-	row.show_thing(GunLooks.picture(item), zoom, Rarity.color(item.tier), is_on)
-	row.place_picture(Vector2(30.0 - ROW_WIDTH * 0.5, 0))
+	row.show_row(item, is_on)
+	row.mouse_entered.connect(desk.point_at.bind(thing, worn))
+	row.mouse_exited.connect(desk.point_at.bind(null))
 	_rows.append(row)
 	return row
 

@@ -1,12 +1,13 @@
 # This is what you need to do next
 
-**The mothership is now a ship you choose from (Draft 69, 2026-12-28), merged to `main`. The owner wants to redesign the UI again.** Rollback point: commit `553ff06`. Your save still works. Play from the editor. Where older entries here say LOAD UP, CREW or HOME AGAIN, they mean the LAUNCH BAY, the rooms and the ship.
+**The mothership is by function now (Draft 70, 2026-12-28), merged to `main` on 2026-12-29, and waits for your playtest.** Rollback point: commit `cc0f980`. Play from the editor. Its tests were run on 2026-12-29 and what they found is fixed (`docs/changelog.md`). Where older entries here say LOAD UP, CREW, COMMS, HOME AGAIN, the ship or the rooms, they mean the places on the deck.
 
-1. **The ship.** Can you tell at a glance what is worth doing before the next raid?
-2. **The rooms and the small switcher.** Do you go back to the ship each time, use the switcher, or use keys 1 to 5?
-3. **AVAILABLE HULKS and the cannon.** Is name and difficulty enough before the cannon? Is the cannon readout quick to read now that it also says what the prize does?
-4. **After a death.** Enter opens the LAUNCH BAY; the fast way back is the grey button at the lower right. Is it easy enough to find?
-5. **A full stash** is said on the launch buttons before you go. Is it loud enough? A pod that arrives at a full stash can still only recycle.
+1. **The deck.** Do you know where to click without reading?
+2. **UPGRADES.** Does the console read as "pick any of these"? Can you tell what you can buy?
+3. **Mod slots come much sooner and cheaper** (tiers 2 to 4; 400, 800 and 1,400 bits). Too generous?
+4. **Tracking** as much as you like, and quests follow themselves. Do the yellow corners help when the pod is full, or are there too many?
+5. **Item tickets** say nothing about whether you need the thing. Do you miss it?
+6. **The "i".** Did you need it, and did it answer the question?
 
 **Four things that make raids differ are built (Draft 68, 2026-12-28), on `claude/busy-pascal-tcl8qt`, and wait for your playtest.** Rollback point: commit `e84efcd` (before all four; each is its own commit, so one can go alone). No new game needed. Play from the editor. The tests were run on 2026-12-28 (`docs/changelog.md`).
 

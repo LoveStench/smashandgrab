@@ -5,7 +5,6 @@ extends GdUnitTestSuite
 const MAIN := preload("res://scenes/main/main.tscn")
 const LEVEL := preload("res://scenes/raid/raid_level.tscn")
 const LEE := "chief_engineer_lee"
-const MABEL := "mabel_brasswell"
 
 var _cues: Array[StringName] = []
 var _runner: GdUnitSceneRunner
@@ -48,7 +47,7 @@ func _raid() -> RaidLevel:
 	return level
 
 
-## The mothership with `profile`, CREW open.
+## The mothership with `profile`.
 func _start(profile: Profile) -> MothershipScreen:
 	Session.use_profile(profile)
 	_main = auto_free(MAIN.instantiate())
@@ -59,7 +58,6 @@ func _start(profile: Profile) -> MothershipScreen:
 	_main.make_raid = _raid
 	_runner = scene_runner(_main)
 	await _ticks(2)
-	_main.mothership_screen().show_place(MothershipScreen.Place.CREW, false)
 	return _main.mothership_screen()
 
 
@@ -67,45 +65,62 @@ func _disk() -> Profile:
 	return _store.load_profile(1)
 
 
-func test_ship_has_a_room_for_every_npc_with_their_pages() -> void:
+## Draft 70: the tree of an upgrade is a tab of the console.
+func _tab_of(screen: MothershipScreen, npc: String) -> void:
+	screen.go("upgrades")
+	for k: int in Session.progression().trees.size():
+		screen.upgrade_room().show_tree(k)
+		if screen.upgrade_room().tree().npc == npc:
+			return
+
+
+func test_upgrades_have_a_cartridge_for_every_node() -> void:
 	var screen: MothershipScreen = await _start(TestProgress.profile())
-	var tab: Crew = screen.crew()
-	for id: String in [LEE, "the_good_doctor", MABEL, CrewNews.GIDEON]:
-		assert_object(screen.hub().room(id)).is_not_null()
-	assert_object(tab.upgrades.buy_button()).is_null()
-	assert_bool(tab.page_button(Crew.Page.BENCH).visible).is_false()
-	tab.show_npc(MABEL)
-	assert_bool(tab.page_button(Crew.Page.BENCH).visible).is_true()
+	for tree: TreeDef in Session.progression().trees:
+		_tab_of(screen, tree.npc)
+		for node: UpgradeNode in tree.nodes:
+			assert_object(screen.upgrade_room().cart(node.id)) \
+					.override_failure_message(node.id) \
+					.is_not_null()
 
 
-func test_crew_buy_upgrade_pays_saves_and_plays_its_cue() -> void:
+func test_upgrades_buy_pays_saves_and_plays_its_cue() -> void:
 	var node: UpgradeNode = Session.progression().tree_of(LEE).nodes[0]
 	var screen: MothershipScreen = await _start(TestProgress.profile(node.bits, node.parts))
-	var tab: Crew = screen.crew()
-	assert_int(screen.hub().room(LEE).count()).is_equal(1)
-	assert_bool(screen.switcher().has_dot(LEE)).is_true()
+	assert_int(screen.deck().count("upgrades")).is_greater_equal(1)
 	var before: int = screen.pod_def.pod_capacity
-	tab.show_npc(LEE)
-	tab.upgrades.buy_button().pressed.emit()
+	_tab_of(screen, LEE)
+	assert_bool(screen.header().has_dot("upgrades")).is_true()
+	screen.upgrade_room().cart(node.id).pressed.emit()
+	screen.upgrade_room().buy_button().pressed.emit()
 	assert_array(_cues).contains([&"upgrade_buy"])
 	assert_int(screen.pod_def.pod_capacity).is_equal(before + 4)
 	assert_bool(_disk().unlocks.has(node.id)).is_true()
 	assert_int(_disk().bit_pool.bits).is_equal(0)
 
 
-func test_crew_buy_short_is_refused() -> void:
-	var tab: Crew = (await _start(TestProgress.profile())).crew()
-	tab.show_npc(LEE)
-	assert_object(tab.upgrades.buy_button()).is_null()
-	tab.buy_upgrade()
+## Draft 70: any order inside an open tier.
+func test_upgrades_the_second_of_a_tier_can_be_bought_first() -> void:
+	var node: UpgradeNode = Session.progression().tree_of(LEE).nodes[1]
+	var screen: MothershipScreen = await _start(TestProgress.profile(node.bits, node.parts))
+	_tab_of(screen, LEE)
+	screen.upgrade_room().pick(node.id)
+	screen.upgrade_room().buy()
+	assert_bool(_disk().unlocks.has(node.id)).is_true()
+
+
+func test_upgrades_short_of_bits_is_refused() -> void:
+	var screen: MothershipScreen = await _start(TestProgress.profile())
+	_tab_of(screen, LEE)
+	assert_bool(screen.upgrade_room().buy_button().disabled).is_true()
+	screen.upgrade_room().buy()
 	assert_array(_cues).contains([&"kit_deny"])
 	assert_dict(Session.profile.unlocks).is_empty()
 
 
 func test_side_quest_brings_home_through_the_pod_and_opens_tier_two() -> void:
 	var screen: MothershipScreen = await _start(TestProgress.profile())
-	screen.crew().show_npc(LEE)
-	screen.crew().take_work()
+	screen.deeds.take_work(LEE)
 	assert_array(_cues).contains([&"quest_accept"])
 	await TestCannon.fire(_runner, screen)
 	_main.raid().loot.haul.add_item("scrap_plating", 20)
@@ -115,10 +130,10 @@ func test_side_quest_brings_home_through_the_pod_and_opens_tier_two() -> void:
 	await _ticks(2)
 	_runner.simulate_action_pressed("pod_launch")
 	await _ticks(3)
-	var tab: Crew = _main.mothership_screen().crew()
 	assert_int(int(_disk().quest_progress["lee_spare_parts"])).is_equal(20)
-	tab.show_npc(LEE)
-	tab.hand_in()
+	var home: MothershipScreen = _main.mothership_screen()
+	home.go("quests")
+	home.quests().button_of(LEE).pressed.emit()
 	assert_array(_cues).contains([&"quest_complete"])
 	var open: int = SideQuestRules.open_tier(_disk(), Session.progression(), LEE)
 	assert_int(open).is_equal(2)
@@ -143,34 +158,53 @@ func test_bench_learns_then_crafts() -> void:
 	var profile: Profile = TestProgress.profile(0, gun.recipe)
 	ProfileDebug.add_item(profile, "shotgun_blueprint", 1, catalog)
 	profile.unlocks["gun_bench"] = 1
-	var tab: Crew = (await _start(profile)).crew()
-	tab.show_npc(MABEL)
-	tab.show_page(Crew.Page.BENCH)
-	tab.learn("shotgun_blueprint")
-	tab.craft("shotgun")
+	var screen: MothershipScreen = await _start(profile)
+	screen.go("bench")
+	screen.bench().pick("shotgun_blueprint")
+	assert_str(screen.bench().act_button().text).is_equal("LEARN")
+	screen.bench().act_button().pressed.emit()
+	assert_str(screen.bench().picked().id).is_equal("shotgun")
+	assert_str(screen.bench().act_button().text).is_equal("CRAFT")
+	screen.bench().act_button().pressed.emit()
 	assert_array(_cues).contains([&"blueprint_learn", &"craft_done"])
 	assert_int(_disk().stash.count_of("shotgun")).is_equal(1)
 	assert_bool(BenchRules.is_learned(_disk(), "shotgun_blueprint")).is_true()
 
 
-## Draft 67: TRACK shows in the rooms and in the LAUNCH BAY, with its own cue, and making
-## the thing ends it.
-func test_track_shows_everywhere_until_it_is_made() -> void:
+func test_bench_is_bought_in_its_own_room() -> void:
+	var node: UpgradeNode
+	for tree: TreeDef in Session.progression().trees:
+		for each: UpgradeNode in tree.nodes:
+			if each.effect == BenchRoom.BENCH_NODE:
+				node = each
+	var screen: MothershipScreen = await _start(TestProgress.profile(node.bits, node.parts))
+	screen.go("bench")
+	assert_bool(screen.bench().is_open()).is_false()
+	assert_str(screen.bench().act_button().text).is_equal("BUY")
+	screen.bench().act_button().pressed.emit()
+	assert_bool(screen.bench().is_open()).is_true()
+	assert_bool(_disk().unlocks.has(node.id)).is_true()
+
+
+## Draft 70: as many as you like, on the deck and in the stash, each until it is made.
+func test_track_many_shows_on_the_deck_until_each_is_made() -> void:
 	var gun: ItemDef = GameData.catalog().item("shotgun")
+	var node: UpgradeNode = Session.progression().tree_of(LEE).nodes[0]
 	var profile: Profile = TestProgress.profile(0, gun.recipe)
 	profile.unlocks["gun_bench"] = 1
 	profile.unlocks["learned:shotgun_blueprint"] = 1
 	var screen: MothershipScreen = await _start(profile)
 	screen.deeds.track("shotgun")
+	screen.deeds.track(node.id)
 	assert_array(_cues).contains([&"track_on"])
-	assert_str(_disk().tracked).is_equal("shotgun")
-	assert_str(screen.crew().tracking_text().to_lower()).contains("shotgun")
-	screen.show_place(MothershipScreen.Place.LOAD_UP)
-	assert_str(screen.load_up().strip.text()).contains("Shotgun")
-	assert_str(screen.load_up().strip.act_button().text).is_equal("CRAFT")
-	screen.load_up().strip.act_button().pressed.emit()
+	assert_array(_disk().tracked).is_equal(["shotgun", node.id])
+	assert_int(screen.deck().shown().size()).is_equal(2)
+	assert_str(screen.deck().shown()[0].id).is_equal("shotgun")
+	screen.go("bench")
+	screen.bench().pick("shotgun")
+	screen.bench().act_button().pressed.emit()
 	assert_int(_disk().stash.count_of("shotgun")).is_equal(1)
-	assert_str(_disk().tracked).is_empty()
+	assert_array(_disk().tracked).is_equal([node.id])
 
 
 ## The bench's work without going to the bench: made, and put on.
@@ -180,7 +214,7 @@ func test_launch_bay_makes_what_fits_and_puts_it_on() -> void:
 	profile.unlocks["gun_bench"] = 1
 	profile.unlocks["learned:shotgun_blueprint"] = 1
 	var screen: MothershipScreen = await _start(profile)
-	screen.show_place(MothershipScreen.Place.LOAD_UP)
+	screen.go("launch")
 	screen.load_up().kit.set_freebie(false)
 	screen.load_up().make_for(LoadoutPlace.gun(0), "shotgun")
 	assert_str(_disk().guns[0].item_id).is_equal("shotgun")
@@ -193,13 +227,13 @@ func test_launch_bay_buffs_are_picked_and_the_launch_pays() -> void:
 	var profile: Profile = TestProgress.profile(100)
 	profile.unlocks["spacers_buff_slot_1"] = 1
 	var screen: MothershipScreen = await _start(profile)
-	screen.show_place(MothershipScreen.Place.LOAD_UP)
+	screen.go("launch")
 	var stock: PackedStringArray = screen.loadout.start_buffs.stock
 	screen.load_up().pick_buff(stock[1])
 	screen.load_up().pick_buff(stock[0])
 	assert_array(_cues).contains([&"start_buff_pick"])
 	assert_array(screen.loadout.start_buffs.picked).is_equal([stock[0]])
-	assert_str(screen.load_up().supplies.total_text()).is_equal("60 bits")
+	assert_int(screen.loadout.cost()).is_equal(60)
 	await TestCannon.fire(_runner, screen)
 	assert_int(_disk().bit_pool.bits).is_equal(40)
 	assert_str(_main.raid().hud().start_buffs_text()).contains("DMG")
@@ -209,7 +243,7 @@ func test_launch_bay_buff_short_of_bits_is_refused() -> void:
 	var profile: Profile = TestProgress.profile(10)
 	profile.unlocks["spacers_buff_slot_1"] = 1
 	var screen: MothershipScreen = await _start(profile)
-	screen.show_place(MothershipScreen.Place.LOAD_UP)
+	screen.go("launch")
 	screen.load_up().pick_buff(screen.loadout.start_buffs.stock[0])
 	assert_array(screen.loadout.start_buffs.picked).is_empty()
 	assert_array(_cues).contains([&"kit_deny"])

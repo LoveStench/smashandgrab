@@ -45,7 +45,7 @@ var bits_spent: int = 0
 var toasts: Array[ItemDef] = []
 ## What the player is saving up for, and how many of its parts are at home
 ## (Draft 67): a part still short gets a ticket, however common it is.
-var tracked: Tracking
+var tracked := TrackList.new()
 var parts_at_home: Dictionary[String, int] = { }
 
 ## Stim and grenade item ids, by kind.
@@ -260,20 +260,16 @@ func _apply(item_id: String, amount: int, at: Vector2) -> void:
 		picked_items.append(at)
 
 
-func track(wanted: Tracking, stash: Stash) -> void:
+func track(wanted: TrackList, stash: Stash) -> void:
 	tracked = wanted
 	parts_at_home.clear()
-	if tracked != null:
-		for part: String in tracked.parts:
-			parts_at_home[part] = stash.count_of(part)
+	for part: String in tracked.parts:
+		parts_at_home[part] = stash.count_of(part)
 
 
 ## `item_id` is a part of what is tracked, and there are not enough of it yet.
 func _is_short(item_id: String) -> bool:
-	return (
-		tracked != null and tracked.parts.has(item_id)
-		and held_of(item_id) < int(tracked.parts[item_id])
-	)
+	return held_of(item_id) < int(tracked.parts.get(item_id, 0))
 
 
 ## At home and on you together.
@@ -283,7 +279,7 @@ func held_of(item_id: String) -> int:
 
 ## "1 of 4 for Shotgun" for a part of what is tracked, else "".
 func tracked_words(item_id: String) -> String:
-	return tracked.pickup_words(item_id, held_of(item_id)) if tracked != null else ""
+	return tracked.pickup_words(item_id, held_of(item_id))
 
 
 func _apply_power(def: ItemDef, amount: int) -> void:

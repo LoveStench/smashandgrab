@@ -177,8 +177,10 @@ func _fit_mods(
 	upgrades: Upgrades,
 	missing: PackedStringArray,
 ) -> void:
-	for slot: int in mini(mods.size(), LoadoutEdit.mod_slots(upgrades)):
+	for slot: int in mods.size():
 		if mods[slot].is_empty() or held.mod_in(slot) == mods[slot]:
+			continue
+		if not LoadoutEdit.mod_open(upgrades, slot):
 			continue
 		var uid: int = _in_stash(profile, mods[slot])
 		if uid < 0 or not ModRules.fit(profile, held, slot, uid, catalog):

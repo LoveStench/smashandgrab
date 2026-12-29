@@ -13,13 +13,6 @@ enum Pattern {
 	STONE,
 }
 
-const PATTERNS := {
-	"chief_engineer_lee": Pattern.TREAD,
-	"mabel_brasswell": Pattern.PEGBOARD,
-	"the_good_doctor": Pattern.TILES,
-	"bay_boss_gideon": Pattern.CHEVRONS,
-	"mother_umbra": Pattern.STONE,
-}
 const PLATE_SIZE := Vector2(160, 120)
 const FAINT := 0.1
 const RIVET := 6.0
@@ -36,12 +29,6 @@ const RIVET := 6.0
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-
-## The look of an NPC's department; "" for the plain hull.
-func show_department(npc_id: String) -> void:
-	pattern = PATTERNS.get(npc_id, Pattern.PLATES)
-	accent = UiStyle.department(npc_id)
 
 
 func _draw() -> void:

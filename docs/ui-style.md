@@ -69,7 +69,7 @@ Pixels only: no smoothing. The two Jersey fonts have one true size each; any oth
 - The page is 960x540 with a 12 px edge. Gaps: 4 inside a group, 8 between items, 16 between groups.
 - Whole pixels only. Square corners; paper may have cut corners.
 - **Slant only the company's signs**, always the same way (10 px). Lists, grids and buttons are square and level. Only tape is rotated, by 4 degrees at most.
-- Reading order on every menu: the sign at the top left says where you are, the work is in the middle, the main button is at the lower or middle right.
+- Reading order on every menu: the sign at the top left says where you are, the work is in the middle, the main button is at the lower or middle right. On the mothership the header names the place and the foot has the yellow button.
 - The player's bits are always top right, in `BITS`.
 
 ## 5. Parts
@@ -84,10 +84,15 @@ Pixels only: no smoothing. The two Jersey fonts have one true size each; any oth
 | `TabSmall` | Small switches: page buttons, - and +, key buttons | `TabButton` in plain text with a low height |
 | `PriceBurst` | A price, or a big event | One on a menu |
 | `TapeNote` | The crew | §1 |
-| `TicketPanel` | The item you point at: icon, name, rarity as a word, flavour, comparison, price | One fixed place on each screen; it never follows the mouse |
+| `TicketPanel` | The paper an item ticket is on | It covers nothing you are choosing between |
 | `ReceiptPanel` | A sum the player is about to agree to | Rows, a line, then the total in `TitleL` |
 | `Receipt` | The receipt with its heading, rows and total drawn for you | `show_sum` puts it up, `print_sum` prints it. The paper is as long as its lines |
-| `ItemTicket` | The item ticket, from a `PodSlot` | `show_item`, or `show_words` for help on a dark plate |
+| `ItemCard` | The item ticket: icon, name, type and rarity, numbers, effects, worth | `show_item(thing, catalog, worn, worth)`. **About the item only**: never whether you need it, own it or can make it. With `worn` it shows better and worse |
+| `FaceButton` | A button that draws its own face: shop tiles, cartridges, notices, places on the deck | Give it the drawing; it has hover, press, focus and the cue |
+| `Ink` | Writes text and icons in `_draw`: `say`, `wrap`, `icon`, `wide` | Use it in place of a font call, so sizes and cutting off are the same everywhere |
+| `UiIcons` | The 12 px interface icons (`ui_icons.png`) | An icon in place of a word where the player sees it often |
+| `RoomHeader` | The 46 px header of a place: back, sign, "i", the six places, bits | The same everywhere on the mothership, the altar too |
+| `HowTo` | What "i" opens: three pictures with a few words each | Never opens by itself |
 | `KindFilter` | ALL and one button for each item shape | The screen shows the name of the one picked |
 | `ConfirmBox` | "Are you sure?" | The screen that opens it owns the keys |
 | `SaleBox` | The list and total before a sale | CANCEL is the default |
@@ -105,7 +110,7 @@ Pixels only: no smoothing. The two Jersey fonts have one true size each; any oth
 
 ## 6. Departments
 
-Each character runs one department, in a room of the ship (Draft 69). Only the sign, the accent, the background texture and the tape change; layout and parts do not.
+The mothership is places, not people (Draft 70). A character's accent marks what is theirs: their department in the SHOP and their paper on the quest board. The sign, texture and tape below are for art that shows them later; no screen uses them now.
 
 | Character | Sign | Accent | Texture | Tape |
 |---|---|---|---|---|
@@ -114,7 +119,7 @@ Each character runs one department, in a room of the ship (Draft 69). Only the s
 | The Good Doctor | Aisle 3, MEAT COUNTER | `e2a59b` | Tiles | "the Doctor is IN" |
 | Bay Boss Gideon | Aisle 4, TROLLEY RETURN | `97a562` | Chevrons | "mind the trolley" |
 
-**Mother Umbra and the altar** have no aisle, accent, yellow, burst, price tag, tape or joke. Stone, wax and dried blood; Jacquard for her words; slow light. Costs are still plain numbers in `Label`, because the player must read them. The company never went in there.
+**Mother Umbra and the altar** have no aisle, yellow, burst, price tag, tape or joke; only the header above it is the company's. Stone, wax and dried blood; Jacquard for her words; slow light. Costs are still plain numbers in `Label`, because the player must read them. The company never went in there.
 
 ## 7. Raid HUD
 
@@ -146,6 +151,7 @@ The machines are old shop equipment: a till bell for a sale, a label gun for pic
 
 ## 10. Words
 
+- **No text that explains** [DECIDED, owner, Draft 70]. Players do not read it. If a screen needs a sentence to be understood, change the screen; what is left goes behind the "i".
 - **Company:** cheerful, formal, exact. "Thank you for shopping with us." "No refunds. No survivors. Keep this receipt."
 - **Crew:** short, tired, lower case. "till sticks. hit it." "do NOT feed it"
 - Buttons are verbs that name the result: RECYCLE, LAUNCH. Never a joke on a button.

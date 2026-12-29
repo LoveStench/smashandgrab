@@ -1,25 +1,23 @@
 class_name KitPanel
 extends Control
-## Your kit on the LAUNCH BAY (Drafts 58 and 67): YOUR GEAR or the FREEBIE, your
-## character with a box over each part, two guns with their mods, and REBUILD
-## LAST KIT. Click a box and what fits it opens on the right; or drag. A slot you
-## have not opened is not drawn. Changes swap with the stash and autosave.
+## Your kit down the left of the LAUNCH BAY (Drafts 58 and 70): your character and
+## what is worn, the switch between MY KIT and the FREEBIE, with LAST KIT beside
+## them when there is one to put back on, and two guns with their mods. Click a box
+## and what fits it opens over the stash; or drag. Changes swap with the stash and
+## autosave.
 ## Rules: Loadout, LoadoutEdit, LastKit.
 
-const FREE := "Free. Get out alive and the guns are yours. Your own gear stays home, safe."
-const LOCKED := "The freebie kit takes nothing extra."
+const LOCKED := "The freebie takes nothing extra"
+const SWITCH := Rect2(16, 296, 240, 32)
+const SWITCH_PX := 12
 
 var screen: MothershipScreen
 var desk: LoadUp
 ## The place picked, or null; and what could go there instead.
 var selected: LoadoutPlace
 
-@onready var _your_gear: Button = $YourGear
-@onready var _freebie: Button = $Freebie
-@onready var _last_kit: Button = $LastKit
-@onready var _totals: Button = $Totals
-@onready var _risk: Label = $Risk
-@onready var _free: Label = $Free
+var _switch: Array[FaceButton] = []
+
 @onready var body: BodyPanel = $Body
 @onready var guns: Array[GunPanel] = [$First, $Second]
 
@@ -27,14 +25,33 @@ var selected: LoadoutPlace
 func setup(owner_desk: LoadUp) -> void:
 	desk = owner_desk
 	screen = desk.screen
-	_your_gear.pressed.connect(set_freebie.bind(false))
-	_freebie.pressed.connect(set_freebie.bind(true))
-	_last_kit.pressed.connect(rebuild_last)
-	_totals.pressed.connect(desk.toggle_totals)
-	_free.text = FREE
 	body.setup(self)
+	var does: Array[Callable] = [set_freebie.bind(false), set_freebie.bind(true), rebuild_last]
+	for k: int in does.size():
+		_switch.append(FaceButton.make(self, SWITCH, does[k], _draw_switch.bind(k)))
 	for k: int in guns.size():
 		guns[k].setup(self, k)
+
+
+func my_kit_button() -> Button:
+	return _switch[0]
+
+
+func freebie_button() -> Button:
+	return _switch[1]
+
+
+func last_kit_button() -> Button:
+	return _switch[2]
+
+
+func _draw_switch(it: FaceButton, k: int) -> void:
+	var on: bool = k < 2 and (k == 1) == screen.loadout.freebie
+	var plain: Color = UiStyle.PLATE_HOVER if it.is_hovered() else UiStyle.WELL
+	it.draw_rect(it.area(), UiStyle.PAPER if on else plain)
+	var words: String = ["MY KIT", "FREEBIE", "LAST KIT"][k]
+	var ink: Color = UiStyle.INK if on else UiStyle.PAPER
+	Ink.say(it, words, it.area(), &"TitleS", ink, Ink.CENTRE, SWITCH_PX)
 
 
 ## Listens to one of the boxes.
@@ -92,7 +109,7 @@ func put_on_uid(uid: int) -> bool:
 		screen.upgrades,
 	)
 	if place == null:
-		desk.say("There is nowhere to put that on.")
+		desk.say("That does not go on")
 		screen.play(&"kit_deny")
 		return false
 	return put_on(place, thing)
@@ -108,11 +125,11 @@ func _loose(uid: int) -> PodSlot:
 func put_on(place: LoadoutPlace, thing: PodSlot) -> bool:
 	var name: String = screen.catalog.item(thing.item_id).name
 	if not LoadoutEdit.put(screen.profile, place, thing.uid, screen.catalog):
-		desk.say("No room in the stash for what it replaces.")
+		desk.say("No room in the stash")
 		screen.play(&"kit_deny")
 		return false
 	var fitted: bool = place.kind == LoadoutPlace.Kind.MOD
-	desk.say("%s fitted." % name if fitted else "%s on." % name)
+	desk.say("%s fitted" % name if fitted else "%s on" % name)
 	_done(place)
 	return true
 
@@ -120,10 +137,10 @@ func put_on(place: LoadoutPlace, thing: PodSlot) -> bool:
 func take_off(place: LoadoutPlace) -> void:
 	var held: PodSlot = LoadoutEdit.held(screen.profile, place)
 	if held == null or not LoadoutEdit.take_off(screen.profile, place):
-		desk.say("The stash is full.")
+		desk.say("The stash is full")
 		screen.play(&"kit_deny")
 		return
-	desk.say("%s back in the stash." % screen.catalog.item(held.item_id).name)
+	desk.say("%s is in the stash" % screen.catalog.item(held.item_id).name)
 	_done(place)
 
 
@@ -156,8 +173,8 @@ func set_freebie(on: bool) -> void:
 
 
 ## Puts on what you last launched with, from the stash, and fills the cart as it
-## was. What is not there is named, and the rest still goes on.
-func rebuild_last() -> void:
+## was. What is not there is named and returned, and the rest still goes on.
+func rebuild_last() -> PackedStringArray:
 	var kit: LastKit = screen.profile.last_kit
 	var missing: PackedStringArray = kit.rebuild(screen.profile, screen.catalog, screen.upgrades)
 	_use_own()
@@ -166,15 +183,16 @@ func rebuild_last() -> void:
 	desk.say(_rebuilt_text(missing))
 	selected = null
 	screen.changed(true)
+	return missing
 
 
 func _rebuilt_text(missing: PackedStringArray) -> String:
 	if missing.is_empty():
-		return "Your last kit is back on."
+		return "Your last kit is on"
 	var names := PackedStringArray()
 	for id: String in missing:
 		names.append(screen.catalog.item(id).name)
-	return "Back on, bar what is not in the stash: %s." % ", ".join(names)
+	return "Not in the stash: %s" % ", ".join(names)
 
 
 ## What a drag from `cell` carries ({} for nothing).
@@ -234,14 +252,14 @@ func cells() -> Array[LoadoutCell]:
 
 func refresh() -> void:
 	var freebie: bool = screen.loadout.freebie
-	_your_gear.set_pressed_no_signal(not freebie)
-	_freebie.set_pressed_no_signal(freebie)
 	var last: LastKit = screen.profile.last_kit
-	_last_kit.visible = last != null and last.differs(screen.profile)
-	_free.visible = freebie
-	_risk.visible = not freebie
-	_totals.visible = not freebie
-	_totals.set_pressed_no_signal(desk.is_showing_totals())
+	# On the freebie too: after a death that is where you are, with a kit to rebuild.
+	_switch[2].visible = last != null and last.differs(screen.profile)
+	var count: int = 3 if _switch[2].visible else 2
+	for k: int in _switch.size():
+		_switch[k].size.x = SWITCH.size.x / count
+		_switch[k].position.x = SWITCH.position.x + SWITCH.size.x / count * k
+		_switch[k].queue_redraw()
 	body.refresh()
 	for panel: GunPanel in guns:
 		panel.refresh()

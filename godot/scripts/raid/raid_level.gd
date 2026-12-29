@@ -837,7 +837,7 @@ func _setup_loot() -> void:
 	loot = RaidLoot.new(Session.catalog(), GameData.loot_rules(), rng_seed)
 	loot.exclude_owned(Session.stash)
 	loot.track(
-		Tracking.of(Session.profile, Session.catalog(), Session.progression()),
+		TrackList.of(Session.profile, Session.catalog(), Session.progression()),
 		Session.stash,
 	)
 	loot.exclude_learned(BenchRules.known_ids(Session.profile, Session.catalog()))
@@ -1812,7 +1812,7 @@ func _pause_notes() -> PauseNotes:
 	var content: LevelContent = Session.level_content()
 	var wants: Array[QuestDef] = content.active_quests()
 	return PauseNotes.of(
-		Tracking.of(Session.profile, loot.catalog, Session.progression()),
+		TrackList.of(Session.profile, loot.catalog, Session.progression()),
 		Session.profile,
 		loot.haul,
 		loot.catalog,

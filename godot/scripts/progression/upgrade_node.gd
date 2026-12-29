@@ -27,7 +27,9 @@ const EFFECTS := {
 	"freebie_shotgun": "on",
 	"flesh_blueprints": "on",
 	"implant_slots": "sockets",
-	"mod_slots": "slots",
+	"mod_feed": "on",
+	"mod_utility": "on",
+	"mod_signature": "on",
 	"dual_wield": "on",
 }
 const TIERS := 5

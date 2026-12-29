@@ -1,38 +1,28 @@
 class_name MothershipScreen
 extends Control
-## The mothership (DESIGN §7, Drafts 67 and 69; docs/plans/mothership-hub.html).
-## You are aboard: the MOTHERSHIP (ShipHub) is where you start and what you come
-## back to, and from it you go to one of the crew's rooms (Crew) or the LAUNCH BAY
-## (LoadUp), with your bits along the top. Each is its own scene.
-## Keys: 1 to 5 open a room from anywhere, the arrows move a frame over anything
+## The mothership (DESIGN §7, Draft 70). You are on the deck, and each machine on it
+## is a place: the shop, the quest board, the bench, the upgrades, the altar and
+## the launch bay. In a place, the header has the way back and an icon for each
+## of the others. The rooms are scripts/ui/rooms; the launch bay is LoadUp.
+## Keys: 1 to 6 open a place from anywhere, the arrows move a frame over anything
 ## that can be pressed, Enter presses it (or the yellow button), Esc goes one step
-## back, then to the ship and then to the title. Everything is already saved: every
+## back, then to the deck and then to the title. Everything is already saved: every
 ## change to the profile emits profile_changed, and Main autosaves (S1). Opening it
 ## settles the claim queue (D6). The supply cart is not part of the profile and is
 ## filled again from the last kit every time the screen opens (Draft 64).
 ## LAUNCH pushes in and opens the cannon over the screen, facing the hulk flown to
 ## last; the cannon is the only place a hulk is picked. Firing at one emits
 ## launch_requested with it, and Esc in the cannon comes back here. The altar opens
-## the same way (Draft 59).
+## over the screen too, under the same header (Draft 59).
 
 signal profile_changed
 signal launch_requested(loadout: Loadout, hulk: HulkDef)
 signal back_requested
 
-enum Place {
-	SHIP,
-	CREW,
-	LOAD_UP,
-}
-
-const ROOM_ACTIONS: Array[StringName] = [
-	&"mothership_room_1",
-	&"mothership_room_2",
-	&"mothership_room_3",
-	&"mothership_room_4",
-	&"mothership_room_5",
-]
-const NO_GUN := "Pick a gun, or take the freebie kit"
+## The deck's own id among the rooms.
+const DECK := ""
+const ROOM_ACTION := &"mothership_room_%d"
+const NO_GUN := "No gun"
 const WAYS := {
 	&"ui_left": Vector2.LEFT,
 	&"ui_right": Vector2.RIGHT,
@@ -70,7 +60,8 @@ var capture_cannon_mouse: bool = true
 var cue_at := Vector2.ZERO
 ## What the next launch takes; new each time the screen opens (D4).
 var loadout: Loadout
-var place: Place = Place.SHIP
+## The room shown (RoomList), or DECK. The altar is over the one it was opened from.
+var room: String = DECK
 ## The run that just ended, for its receipt; null when there was none.
 var report: RunReport
 var deeds: ShipDeeds
@@ -78,6 +69,8 @@ var deeds: ShipDeeds
 var _cannon: CannonScreen
 var _altar: AltarScreen
 var _pushing: bool = false
+## What claims moved in, until a room with a header is open.
+var _waiting: String = ""
 ## The last click changed what is on screen (is_stray_click).
 var _just_moved: bool = false
 var _hulks: Array[HulkDef] = []
@@ -86,14 +79,17 @@ var _base_mothership: MothershipDef
 var _base_player: PlayerDef
 var _base_pod: PodDef
 
-@onready var _panes: Array[Control] = [$ShipHub, $Crew, $LoadUp]
-@onready var _back: Button = $Top/Back
-@onready var _switcher: RoomSwitcher = $Top/Switcher
+@onready var _panes: Dictionary[String, Control] = {
+	DECK: $Deck,
+	"shop": $Shop,
+	"quests": $Quests,
+	"bench": $Bench,
+	"upgrades": $Upgrades,
+	"launch": $LoadUp,
+}
+@onready var _header: RoomHeader = $Header
+@onready var _how: HowTo = $HowTo
 @onready var _focus: KeyFocus = $Focus
-@onready var _bits: Label = $Top/Bits
-@onready var _sign: CompanySign = $Top/Sign
-@onready var _altar_name: Label = $Top/Altar
-@onready var _backdrop: HullBackdrop = $Backdrop
 
 
 func _ready() -> void:
@@ -103,20 +99,22 @@ func _ready() -> void:
 	loadout = Loadout.default_for(profile, mothership_def, player_def)
 	_apply_upgrades()
 	deeds = ShipDeeds.new(self)
-	_back.pressed.connect(show_place.bind(Place.SHIP))
-	_switcher.setup(rooms(), open_room)
+	_header.went.connect(go)
+	_header.went_back.connect(go.bind(DECK))
+	_header.asked.connect(ask_how)
+	_how.closed.connect(close_how)
 	_focus.root = self
 	loadout.cart.refill(profile.last_kit)
 	var tidied: bool = profile.stash.tidy(catalog)
 	var moved: Array[PodSlot] = ClaimRules.settle(profile, catalog)
 	hulks_moved_on()
-	for pane: Control in _panes:
+	for pane: Control in _panes.values():
 		pane.call("setup", self)
-	if not moved.is_empty():
-		crew().note_claims(moved)
-	if _stock_shops() or tidied or not moved.is_empty():
+	_note_claims(moved)
+	var counted: bool = SideQuestRules.count_home(profile, progression, catalog)
+	if _stock_shops() or tidied or counted or not moved.is_empty():
 		profile_changed.emit()
-	show_place(Place.SHIP, false)
+	show_room(DECK)
 
 
 ## New shop stock if its time has come (Draft 60). True if so.
@@ -136,94 +134,116 @@ func _apply_upgrades() -> void:
 
 
 func load_up() -> LoadUp:
-	return _panes[Place.LOAD_UP] as LoadUp
+	return _panes["launch"] as LoadUp
 
 
-func crew() -> Crew:
-	return _panes[Place.CREW] as Crew
+func deck() -> Deck:
+	return _panes[DECK] as Deck
 
 
-func hub() -> ShipHub:
-	return _panes[Place.SHIP] as ShipHub
+func shop() -> ShopRoom:
+	return _panes["shop"] as ShopRoom
 
 
-func back_button() -> Button:
-	return _back
+func quests() -> QuestRoom:
+	return _panes["quests"] as QuestRoom
 
 
-func switcher() -> RoomSwitcher:
-	return _switcher
+func bench() -> BenchRoom:
+	return _panes["bench"] as BenchRoom
 
 
-## The crew in the order of their aisles, then whoever has none (Mother Umbra).
-func rooms() -> PackedStringArray:
-	var crew_ids: PackedStringArray = deeds.crew_news().npcs()
-	var ids := PackedStringArray()
-	for id: String in UiStyle.SIGNS:
-		if crew_ids.has(id):
-			ids.append(id)
-	for id: String in crew_ids:
-		if not ids.has(id):
-			ids.append(id)
-	return ids
+func upgrade_room() -> UpgradeRoom:
+	return _panes["upgrades"] as UpgradeRoom
 
 
-## Goes to one of the crew's rooms, from anywhere.
-func open_room(npc_id: String, cue: bool = true) -> void:
-	_just_moved = true
-	if place == Place.CREW:
-		crew().show_npc(npc_id, cue)
-		refresh()
-		return
-	crew().show_npc(npc_id, false)
-	show_place(Place.CREW, cue)
+func header() -> RoomHeader:
+	return _header
+
+
+func how_to() -> HowTo:
+	return _how
 
 
 func focus() -> KeyFocus:
 	return _focus
 
 
-## Shows a place; `cue` plays the click.
-func show_place(index: int, cue: bool = true) -> void:
-	place = index as Place
-	_just_moved = true
-	_focus.clear()
-	for k: int in _panes.size():
-		_panes[k].visible = k == index
-	_back.visible = place != Place.SHIP
-	_switcher.visible = place == Place.CREW
-	if cue:
-		play(&"ui_select")
-	refresh()
-	show_sign(crew().npc_id if place == Place.CREW else "")
+## The numbers an upgrade moves, before any.
+func upgrade_base() -> UpgradeBase:
+	var made := UpgradeBase.new()
+	made.pod_slots = _base_pod.pod_capacity
+	made.implants = catalog.gear.implant_slots
+	made.minor_parts = ritual_def.minor_cost
+	made.dash_seconds = _base_player.dash_cooldown
+	made.upgrades = upgrades
+	for group: Array in progression.def.start_buffs:
+		var names := PackedStringArray()
+		for id: String in group:
+			names.append(load_up().buff(id).name)
+		made.buffs.append(", ".join(names))
+	return made
 
 
-## The sign and backdrop of an NPC's department, or this place's own ("").
-## Mother Umbra has no sign: the company never went in there.
-func show_sign(npc_id: String) -> void:
-	_backdrop.show_department(npc_id)
-	var own: String = "LAUNCH BAY" if place == Place.LOAD_UP else "MOTHERSHIP"
-	var about: Array = UiStyle.SIGNS.get(npc_id, [0, own, ""])
-	var unsigned: bool = npc_id == RitualDef.KEEPER
-	_sign.visible = not unsigned
-	_altar_name.visible = unsigned
-	if unsigned or (_sign.title == about[1] and _sign.aisle == about[0]):
+## Goes to a room or the deck, from anywhere. The altar opens over where you are,
+## and refuses until you have done Mother Umbra's first quest.
+func go(to: String) -> void:
+	if to == "altar":
+		if _altar == null:
+			open_altar()
 		return
-	_sign.aisle = about[0]
-	_sign.title = about[1]
-	_sign.accent = UiStyle.BRAND if npc_id.is_empty() else UiStyle.department(npc_id)
-	_sign.size = _sign.get_combined_minimum_size()
-	UiMotion.slap(_sign, Vector2(-12, 0))
+	_just_moved = true
+	if _altar != null:
+		_drop_altar()
+	play(&"ui_select")
+	show_room(to)
 
 
-## Redraws the top bar and the open place.
+## Shows a room or the deck, without the click.
+func show_room(to: String) -> void:
+	room = to
+	_focus.clear()
+	_how.hide()
+	_set_mothership_shown(true)
+	refresh()
+	if not _waiting.is_empty() and room != DECK:
+		say(_waiting)
+		_waiting = ""
+
+
+## A few words in the header: what just happened, or why not.
+func say(words: String) -> void:
+	_header.say(words)
+
+
+## The pictures behind the "i".
+func ask_how() -> void:
+	play(&"ui_select")
+	_focus.clear()
+	_how.open("altar" if _altar != null else room)
+
+
+func close_how() -> void:
+	play(&"ui_select")
+	_how.hide()
+
+
+## Redraws the header and the open room.
 func refresh() -> void:
 	if _stock_shops():
 		profile_changed.emit()
 	loadout.set_pool(profile.bit_pool.bits)
-	_bits.text = group(profile.bit_pool.bits)
-	_switcher.refresh(deeds.crew_news(), crew().npc_id)
-	_panes[place].call("refresh")
+	_refresh_header()
+	_panes[room].call("refresh")
+
+
+func _refresh_header() -> void:
+	var shown: String = "altar" if _altar != null else room
+	_header.show_room(shown, profile.bit_pool.bits, deeds.news_of_deck(), altar_is_open())
+
+
+func altar_is_open() -> bool:
+	return RitualRules.can_do_minor(profile, ritual_def, progression)
 
 
 ## Something changed the profile: autosave (Main) and redraw. `stash_moved` when
@@ -232,6 +252,7 @@ func changed(stash_moved: bool = false) -> void:
 	if stash_moved:
 		load_up().rebuild()
 	_stock_shops()
+	SideQuestRules.count_home(profile, progression, catalog)
 	profile_changed.emit()
 	_apply_upgrades()
 	refresh()
@@ -241,8 +262,18 @@ func changed(stash_moved: bool = false) -> void:
 func settle_claims() -> void:
 	var moved: Array[PodSlot] = ClaimRules.settle(profile, catalog)
 	if not moved.is_empty():
-		crew().note_claims(moved)
+		_note_claims(moved)
 		load_up().rebuild()
+
+
+## Things that waited for stash room went in: said in the next room you open.
+func _note_claims(moved: Array[PodSlot]) -> void:
+	if moved.is_empty():
+		return
+	var names := PackedStringArray()
+	for thing: PodSlot in moved:
+		names.append(catalog.item(thing.item_id).name)
+	_waiting = "In the stash now: %s" % ", ".join(names)
 
 # --- Where to ---
 
@@ -277,17 +308,12 @@ func hulk() -> HulkDef:
 	return easiest
 
 
-## The hulk flown to last is no longer on offer.
-func hulk_left() -> bool:
-	return profile.last_hulk != 0 and (hulk() == null or hulk().level_seed != profile.last_hulk)
-
-
 ## Why LAUNCH is refused now, or "".
 func why_not_launch() -> String:
 	if not loadout.freebie and profile.guns[0] == null:
 		return NO_GUN
 	var short: int = loadout.cost() - profile.bit_pool.bits
-	return "You need %d more bits" % short if short > 0 else ""
+	return "%d bits short" % short if short > 0 else ""
 
 
 ## The stash has no room for a full pod, in words, or "". It never stops a launch.
@@ -355,11 +381,12 @@ func close_cannon() -> void:
 	refresh()
 
 
-func _set_mothership_shown(shown: bool) -> void:
+## `with_header` keeps the header over the altar.
+func _set_mothership_shown(shown: bool, with_header: bool = false) -> void:
 	_focus.clear()
-	($Top as CanvasItem).visible = shown
-	for k: int in _panes.size():
-		_panes[k].visible = shown and k == place
+	_header.visible = with_header or (shown and room != DECK)
+	for id: String in _panes:
+		_panes[id].visible = shown and id == room
 
 
 func _on_cannon_fired(at: HulkDef) -> void:
@@ -369,40 +396,50 @@ func _on_cannon_fired(at: HulkDef) -> void:
 
 
 ## THE ALTAR: over the mothership, or kit_deny before Mother Umbra has
-## opened it.
+## opened it; her quest is on the board.
 func open_altar() -> void:
 	if is_modal_open():
 		return
-	if not RitualRules.can_do_minor(profile, ritual_def, progression):
+	if not altar_is_open():
 		play(&"kit_deny")
+		# The deck has no header to say it in, and the board is where her quest is.
+		if room == DECK:
+			show_room("quests")
+		say("Mother Umbra has a quest for you first")
 		return
 	play(&"altar_open")
 	_altar = (load(ALTAR_SCENE) as PackedScene).instantiate()
 	_altar.open(self)
 	_altar.closed.connect(close_altar)
-	_set_mothership_shown(false)
+	_set_mothership_shown(false, true)
 	add_child(_altar)
+	move_child(_altar, _header.get_index())
+	_refresh_header()
 
 
 func altar() -> AltarScreen:
 	return _altar
 
 
+## Back to where the altar was opened from.
 func close_altar() -> void:
 	if _altar == null:
 		return
+	_drop_altar()
+	play(&"ui_select")
+	hulks_moved_on()
+	show_room(room)
+
+
+func _drop_altar() -> void:
 	_altar.queue_free()
 	_altar = null
-	play(&"ui_select")
-	_set_mothership_shown(true)
-	hulks_moved_on()
-	refresh()
 
 
 func is_modal_open() -> bool:
-	if _cannon != null or _altar != null or _pushing:
+	if _cannon != null or _altar != null or _pushing or _how.visible:
 		return true
-	return bool(_panes[place].call("is_modal_open"))
+	return bool(_panes[room].call("is_modal_open"))
 
 
 func play(id: StringName) -> void:
@@ -427,7 +464,7 @@ func _input(event: InputEvent) -> void:
 
 
 ## The second half of a double-click whose first half opened another place: it
-## would press whatever came up under the mouse, such as TAKE IT.
+## would press whatever came up under the mouse, such as TAKE.
 func is_stray_click(event: InputEvent) -> bool:
 	var click := event as InputEventMouseButton
 	if click == null or not click.pressed or click.button_index != MOUSE_BUTTON_LEFT:
@@ -438,7 +475,7 @@ func is_stray_click(event: InputEvent) -> bool:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _cannon != null or _altar != null or _pushing:
+	if _cannon != null or _pushing or (_altar != null and not _on_altar_key(event)):
 		return
 	if event is InputEventMouseButton:
 		_focus.clear()
@@ -452,30 +489,46 @@ func _on_key(event: InputEvent) -> bool:
 		_step_back()
 		return true
 	if event.is_action_pressed("ui_accept"):
-		if is_modal_open() or not _focus.press():
-			_panes[place].call("confirm")
+		if _how.visible:
+			close_how()
+		elif is_modal_open() or not _focus.press():
+			_panes[room].call("confirm")
 		return true
-	if is_modal_open():
+	if is_modal_open() and _altar == null:
 		return false
 	for way: StringName in WAYS:
 		if event.is_action_pressed(way, true):
 			_focus.step(WAYS[way])
 			return true
-	for k: int in mini(ROOM_ACTIONS.size(), rooms().size()):
-		if event.is_action_pressed(ROOM_ACTIONS[k]):
-			open_room(rooms()[k])
+	for k: int in RoomList.IDS.size():
+		if event.is_action_pressed(ROOM_ACTION % (k + 1)):
+			go(RoomList.IDS[k])
 			return true
 	return false
 
 
-## Esc: the frame, then what is open or picked, then the ship, then the title.
+## Over the altar only the number keys, and Esc and Enter while its "i" is open,
+## are the mothership's; the rest are the altar's.
+func _on_altar_key(event: InputEvent) -> bool:
+	if _how.visible:
+		return event.is_action_pressed("ui_cancel") or event.is_action_pressed("ui_accept")
+	for k: int in RoomList.IDS.size():
+		if event.is_action_pressed(ROOM_ACTION % (k + 1)):
+			return true
+	return false
+
+
+## Esc: the "i", the frame, then what is open or picked, then the deck, then the
+## title.
 func _step_back() -> void:
-	if _focus.is_on():
+	if _how.visible:
+		close_how()
+	elif _focus.is_on():
 		_focus.clear()
-	elif bool(_panes[place].call("step_back")):
+	elif bool(_panes[room].call("step_back")):
 		return
-	elif place != Place.SHIP:
-		show_place(Place.SHIP)
+	elif room != DECK:
+		go(DECK)
 	else:
 		play(&"ui_select")
 		back_requested.emit()

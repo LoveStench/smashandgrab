@@ -1,25 +1,30 @@
 class_name GunPanel
 extends Control
-## One weapon slot on the LAUNCH BAY (Drafts 58 and 67): the gun big, and under it the
-## mod slots you have open and, for a gun that can be paired, its twin. A pair's
-## guns each keep their own mods: 1ST and 2ND pick whose are shown.
+## One weapon slot on the LAUNCH BAY (Drafts 58 and 70): the gun on a dark plate
+## with its rarity along the foot, and on it a box for each mod slot you have
+## open. A gun that can be paired has a small box for its twin; a pair's guns keep
+## their own mods, and the number beside it says whose are shown.
 
-const GUN_BOX := Rect2(0, 0, 246, 78)
-const MODS := Vector2(0, 82)
-const MOD_SIZE := Vector2(40, 40)
-const MOD_STEP := 44.0
-const OFF_BOX := Rect2(178, 82, 68, 40)
-const HAND_X: Array[float] = [168.0, 207.0]
+const GUN_BOX := Rect2(0, 0, 240, 56)
+const MOD_TOP := 6.0
+const MOD_RIGHT := 236.0
+const MOD_GAP := 2.0
+const MOD_TALL := 40.0
+## With every slot open the boxes are this narrow, so the gun keeps its place.
+const MOD_TIGHT := 30.0
+const OFF_BOX := Rect2(2, 2, 22, 22)
+const HAND_BOX := Rect2(26, 2, 22, 22)
+const GUN_LEFT := 6.0
+const GUN_WIDE := 112.0
 
 ## Whose mods are shown: 0 the first gun, 1 the second.
 var hand: int = 0
 var _tab: KitPanel
 var _index: int = 0
-var _title: Label
 var _gun: LoadoutCell
 var _off: LoadoutCell
 var _mods: Array[LoadoutCell] = []
-var _hands: Array[Button] = []
+var _hand: FaceButton
 
 
 func setup(tab: KitPanel, index: int) -> void:
@@ -27,21 +32,9 @@ func setup(tab: KitPanel, index: int) -> void:
 	_index = index
 	_gun = _add(LoadoutPlace.gun(index), GUN_BOX)
 	for slot: int in ModDef.SLOTS.size():
-		var at: Vector2 = MODS + Vector2(MOD_STEP * slot, 0)
-		_mods.append(_add(LoadoutPlace.mod(index, slot), Rect2(at, MOD_SIZE)))
+		_mods.append(_add(LoadoutPlace.mod(index, slot), Rect2(0, MOD_TOP, 40, MOD_TALL)))
 	_off = _add(LoadoutPlace.off_hand(index), OFF_BOX)
-	_title = ScreenParts.label(self, "", UiStyle.MUTE)
-	_title.position = Vector2(8, 3)
-	for k: int in 2:
-		_hands.append(_hand_button(k))
-
-
-func _hand_button(k: int) -> Button:
-	var made: Button = ScreenParts.button(self, ["1ST", "2ND"][k], show_hand.bind(k), &"TabSmall")
-	made.toggle_mode = true
-	made.position = Vector2(HAND_X[k], 3)
-	made.size = Vector2(36, 20)
-	return made
+	_hand = FaceButton.make(self, HAND_BOX, swap_hand, _draw_hand)
 
 
 func gun_cell() -> LoadoutCell:
@@ -56,8 +49,8 @@ func mod_cell(slot: int) -> LoadoutCell:
 	return _mods[slot]
 
 
-func title() -> String:
-	return _title.text
+func hand_button() -> Button:
+	return _hand
 
 
 func cells() -> Array[LoadoutCell]:
@@ -66,9 +59,9 @@ func cells() -> Array[LoadoutCell]:
 	return all
 
 
-## Shows the first or second gun's mods.
-func show_hand(which: int) -> void:
-	hand = which
+## Shows the other gun's mods.
+func swap_hand() -> void:
+	hand = 1 - hand
 	_tab.screen.play(&"ui_select")
 	_tab.clear_selection()
 
@@ -79,62 +72,45 @@ func refresh() -> void:
 	var paired: bool = gun != null and gun.off_hand != null
 	if not paired:
 		hand = 0
-	for k: int in 2:
-		_hands[k].visible = paired
-		_hands[k].set_pressed_no_signal(k == hand)
+	_hand.visible = paired
+	_hand.queue_redraw()
+	var id: String = gun.item_id if gun != null else ""
 	if freebie:
 		var issued: PackedStringArray = _tab.screen.mothership_def.freebie_guns()
-		_show_gun(issued[_index] if _index < issued.size() else "", false, "none in the kit")
-	else:
-		_show_gun(gun.item_id if gun != null else "", paired, "empty: click to choose")
-	_refresh_off(gun)
-	for slot: int in _mods.size():
-		_refresh_mod(slot, gun)
-
-
-func _show_gun(id: String, paired: bool, empty: String) -> void:
-	var item: ItemDef = _tab.screen.catalog.item(id)
-	_gun.text = empty if item == null else ""
-	_title.text = str(_index + 1)
-	var edge: Color = LoadoutCell.FAINT_EDGE
-	if item != null:
-		_title.text += "  %s%s" % [item.name.to_upper(), " x2" if paired else ""]
-		edge = Rarity.color(item.tier)
-	_gun.show_thing(GunLooks.picture(item), 3.0, edge, _on(_gun), paired)
-	_gun.place_picture(Vector2(0, 3))
-
-
-func _refresh_off(gun: PodSlot) -> void:
+		id = issued[_index] if _index < issued.size() else ""
 	_off.visible = gun != null and _tab.why_shut(_off.place).is_empty()
-	if not _off.visible:
-		return
-	var second: PodSlot = gun.off_hand
-	var item: ItemDef = _tab.screen.catalog.item(second.item_id) if second != null else null
-	var edge: Color = Rarity.color(item.tier) if item != null else LoadoutCell.FAINT_EDGE
-	_off.text = "+ PAIR" if second == null else ""
-	_off.show_thing(GunLooks.picture(item), 1.0, edge, _on(_off))
+	_gun.show_gun(_tab.screen.catalog.item(id), _on(_gun), paired, GUN_LEFT)
+	if _off.visible:
+		var twin: ItemDef = _tab.screen.catalog.item(gun.off_hand.item_id) if paired else null
+		_off.show_mark("dual", Rarity.color(twin.tier) if twin != null else UiStyle.SEAM, _on(_off))
+	_place_mods(gun)
 
 
-func _refresh_mod(slot: int, gun: PodSlot) -> void:
-	var catalog: ItemCatalog = _tab.screen.catalog
-	var box: LoadoutCell = _mods[slot]
-	box.place.hand = hand
-	box.visible = gun != null and _tab.why_shut(box.place).is_empty()
-	if not box.visible:
-		return
-	var mod: PodSlot = LoadoutEdit.held(_tab.screen.profile, box.place)
-	var item: ItemDef = catalog.item(mod.item_id) if mod != null else null
-	var edge: Color = Rarity.color(item.tier) if item != null else LoadoutCell.FAINT_EDGE
-	var flesh: bool = catalog.gun(catalog.item(gun.item_id).weapon).flesh
-	box.text = "" if item != null else _short(slot, flesh)
-	box.show_thing(GunLooks.picture(item), 2.0, edge, _on(box))
+func _place_mods(gun: PodSlot) -> void:
+	var open: Array[LoadoutCell] = []
+	for box: LoadoutCell in _mods:
+		box.place.hand = hand
+		box.visible = gun != null and _tab.why_shut(box.place).is_empty()
+		if box.visible:
+			open.append(box)
+	var room: float = MOD_RIGHT - GUN_LEFT - GUN_WIDE
+	var wide: float = 40.0
+	var step: float = wide + MOD_GAP
+	if open.size() * step > room:
+		wide = MOD_TIGHT
+		step = MOD_TIGHT
+	var x: float = MOD_RIGHT - open.size() * step
+	for box: LoadoutCell in open:
+		box.position.x = x
+		box.size.x = wide
+		x += step
+		var mod: PodSlot = LoadoutEdit.held(_tab.screen.profile, box.place)
+		box.show_item(_tab.screen.catalog.item(mod.item_id) if mod != null else null, _on(box))
 
 
-## The slot's name in a 40 pixel box, on two lines if it needs them.
-static func _short(slot: int, flesh: bool) -> String:
-	var name: String = "SPECIAL" if slot == ModDef.SIGNATURE else ModDef.slot_name(slot, flesh)
-	name = name.to_lower()
-	return name if name.length() <= 5 else name.substr(0, 3) + "-\n" + name.substr(3)
+func _draw_hand(it: FaceButton) -> void:
+	it.draw_rect(it.area(), UiStyle.BUTTON_HOVER if it.is_hovered() else UiStyle.BUTTON)
+	Ink.say(it, str(hand + 1), it.area(), &"Label", UiStyle.PAPER, Ink.CENTRE)
 
 
 func _on(box: LoadoutCell) -> bool:

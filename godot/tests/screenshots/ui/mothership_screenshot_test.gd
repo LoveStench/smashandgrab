@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
-## Saves PNGs of the mothership (Drafts 32, 67 and 69) to out/screenshots/: the
-## ship, a room and the LAUNCH BAY at 1080p and 1440p, plus their harder states,
+## Saves PNGs of the mothership (Drafts 32 and 70) to out/screenshots/: the
+## deck and every room at 1080p and 1440p, plus their harder states,
 ## the cannon, the altar and SETTINGS at 1080p. Needs a real renderer.
 
 const MAIN := preload("res://scenes/main/main.tscn")
@@ -80,23 +80,25 @@ func _screen(profile: Profile, prepare: Callable, report: RunReport = null) -> C
 
 
 func _states() -> Dictionary:
-	return {
-		"ship": func(_s: MothershipScreen) -> void:
+	var states: Dictionary = {
+		"deck": func(_s: MothershipScreen) -> void:
 			pass,
-		"launch_bay": func(s: MothershipScreen) -> void:
-			_to_bay(s)
-			s.load_up().supplies.buy(Quartermaster.Supply.STIM)
-			s.load_up().supplies.buy(Quartermaster.Supply.GRENADE),
-		"crew": func(s: MothershipScreen) -> void:
-			s.open_room(CrewNews.GIDEON, false),
 	}
+	for id: String in RoomList.IDS:
+		if id != "altar":
+			states[id] = _in_room.bind(id)
+	return states
+
+
+func _in_room(s: MothershipScreen, id: String) -> void:
+	s.show_room(id)
 
 
 func _to_bay(s: MothershipScreen) -> void:
-	s.show_place(MothershipScreen.Place.LOAD_UP, false)
+	s.show_room("launch")
 
 
-func test_mothership_place_screenshots_saved() -> void:
+func test_mothership_room_screenshots_saved() -> void:
 	var states: Dictionary = _states()
 	for label: String in SIZES:
 		for state: String in states:
@@ -121,18 +123,14 @@ func test_mothership_extra_screenshots_saved() -> void:
 ## Extra 1080p states: name -> [profile, prepare].
 func _extras() -> Dictionary:
 	var states: Dictionary = _kit_extras()
-	states.merge(_crew_extras())
+	states.merge(_room_extras())
 	states.merge(_cannon_extras())
-	# At a few frames a second the receipt would still be printing.
-	var as_is: Callable = func(s: MothershipScreen) -> void:
-		s.hub().receipt()._process(5.0)
-	states["ship_after_raid"] = [_profile(30, true), as_is, _report(true)]
-	states["ship_after_death"] = [_all_profile(), as_is, _report(false)]
-	var bare: Profile = _all_profile()
-	bare.guns[0] = null
-	states["ship_bare"] = [bare, as_is, _report(false)]
-	states["ship_new_game"] = [_new_profile(), as_is]
-	states["ship_tracking"] = [_tracking_profile(), as_is, _report(true)]
+	var as_is: Callable = func(_s: MothershipScreen) -> void:
+		pass
+	states["deck_after_raid"] = [_tracking_profile(), as_is, _report(true)]
+	states["deck_after_death"] = [_all_profile(), as_is, _report(false)]
+	states["deck_new_game"] = [_new_profile(), as_is]
+	states["deck_stash_full"] = [_full_profile(), as_is]
 	states["settings"] = [
 		_profile(0, false),
 		func(s: MothershipScreen) -> void:
@@ -145,11 +143,6 @@ func _kit_extras() -> Dictionary:
 	return {
 		"new_game": [_new_profile(), _to_bay],
 		"stash_full": [_full_profile(), _to_bay],
-		"ship_stash_full": [
-			_full_profile(),
-			func(_s: MothershipScreen) -> void:
-				pass,
-		],
 		"chooser": [_profile(30, true), _pick_state.bind(LoadoutPlace.gun(1))],
 		"gear_chooser": [_geared_profile(), _pick_state.bind(LoadoutPlace.gear(4))],
 		"mods": [_modded_profile(), _pick_state.bind(LoadoutPlace.mod(1, 0))],
@@ -176,8 +169,9 @@ func _kit_extras() -> Dictionary:
 		"spares": [
 			_profile(30, true),
 			func(s: MothershipScreen) -> void:
-				_to_bay(s)
-				s.load_up().ask_spares(),
+				s.show_room("shop")
+				s.shop().show_side(ShopRoom.Tab.SELL)
+				s.shop().ask_spares(),
 		],
 		"key_frame": [
 			_profile(30, true),
@@ -189,23 +183,34 @@ func _kit_extras() -> Dictionary:
 	}
 
 
-func _crew_extras() -> Dictionary:
+func _room_extras() -> Dictionary:
 	return {
-		"crew_shop": [_profile(30, true), _crew_state.bind("chief_engineer_lee", Crew.Page.SHOP)],
-		"crew_shop_closed": [_profile(30, true), _crew_state.bind("mother_umbra", Crew.Page.SHOP)],
-		"crew_claims": [_claims_profile(), _crew_state.bind(CrewNews.GIDEON, Crew.Page.WORK)],
-		"crew_new_work": [_available_profile(), _crew_state.bind(CrewNews.GIDEON, Crew.Page.WORK)],
-		"crew_lee": [_progress_profile(), _crew_state.bind("chief_engineer_lee", Crew.Page.WORK)],
-		"crew_doctor": [_progress_profile(), _crew_state.bind("the_good_doctor", Crew.Page.WORK)],
-		"crew_bench": [_progress_profile(), _crew_state.bind("mabel_brasswell", Crew.Page.BENCH)],
-		"crew_bench_all": [
-			_all_profile(),
+		"quests_new_game": [_new_profile(), _in_room.bind("quests")],
+		"quests_radiant": [_all_profile(), _in_room.bind("quests")],
+		"quests_claims": [_claims_profile(), _in_room.bind("quests")],
+		"bench_shut": [_new_profile(), _in_room.bind("bench")],
+		"bench_all": [_all_profile(), _in_room.bind("bench")],
+		"bench_tracking": [_tracking_profile(), _in_room.bind("bench")],
+		"upgrades_new_game": [_new_profile(), _in_room.bind("upgrades")],
+		"upgrades_all": [_all_profile(), _in_room.bind("upgrades")],
+		"shop_ticket": [
+			_profile(30, true),
 			func(s: MothershipScreen) -> void:
-				_crew_state(s, "mabel_brasswell", Crew.Page.BENCH)
-				s.crew().bench.set_filter("ALL"),
+				s.show_room("shop")
+				s.shop().lot_button("mabel_brasswell", 0).mouse_entered.emit(),
 		],
-		"crew_tracking": [_tracking_profile(), _crew_state.bind("mabel_brasswell", Crew.Page.BENCH)],
-		"crew_radiant": [_all_profile(), _crew_state.bind("mabel_brasswell", Crew.Page.WORK)],
+		"launch_ticket": [
+			_profile(30, true),
+			func(s: MothershipScreen) -> void:
+				_to_bay(s)
+				s.load_up().stash.grid().cell_hovered.emit(0),
+		],
+		"info": [
+			_profile(30, true),
+			func(s: MothershipScreen) -> void:
+				s.show_room("upgrades")
+				s.ask_how(),
+		],
 	}
 
 
@@ -243,9 +248,9 @@ func _report(extracted: bool) -> RunReport:
 	report.bits = 1480
 	report.things = 14
 	if extracted:
-		report.quests = [PackedStringArray(["Close work", "+88"])]
+		report.item_ids = PackedStringArray(PARTS + ["rail_lance", "helmet_epic"])
 	else:
-		report.lost = PackedStringArray(["Shotgun x2", "Scorcher", "Rifle", "Sealed helm"])
+		report.item_ids = ["shotgun", "scorcher", "rifle", "helmet_rare"]
 	return report
 
 
@@ -257,7 +262,7 @@ func _tracking_profile() -> Profile:
 		if item.recipe.size() > most.recipe.size():
 			most = item
 	profile.unlocks[BenchRules.PREFIX + most.blueprint] = 1
-	profile.tracked = most.id
+	profile.tracked = [most.id, Session.progression().trees[0].nodes[-1].id]
 	return profile
 
 
@@ -326,7 +331,7 @@ func test_altar_screenshots_saved() -> void:
 		"deepest": [_ritual_profile(9), _altar_state.bind(major)],
 		"finished": [_ritual_profile(10), _altar_state.bind(major)],
 		"launch_bay": [_ritual_profile(7), _to_bay],
-		"umbra": [_profile(6, false), _crew_state.bind(RitualDef.KEEPER, Crew.Page.WORK)],
+		"umbra": [_profile(6, false), _in_room.bind("quests")],
 	}
 	for state: String in shots:
 		var path: String = _out("altar_%s_1080p.png" % state)
@@ -358,11 +363,6 @@ func _all_profile() -> Profile:
 	return profile
 
 
-func _crew_state(s: MothershipScreen, npc: String, page: Crew.Page) -> void:
-	s.open_room(npc, false)
-	s.crew().show_page(page, false)
-
-
 ## The cannon (Stage 7a) open with the reticle on hulk `index` (-1: empty
 ## space) and `charge` of the hold done.
 func _cannon_state(s: MothershipScreen, index: int, charge: float) -> void:
@@ -378,13 +378,6 @@ func _cannon_state(s: MothershipScreen, index: int, charge: float) -> void:
 		cannon.aim.aim = cannon.aim.positions[index]
 	cannon._update_hover()
 	cannon.queue_redraw()
-
-
-## A new game's quest, available and not yet accepted (ACCEPT on the card).
-func _available_profile() -> Profile:
-	var profile: Profile = _profile(10, false)
-	profile.quests["recover_flight_recorder"] = QuestRules.AVAILABLE
-	return profile
 
 
 ## The quest done, the stash full and the rifle waiting in the claim queue.

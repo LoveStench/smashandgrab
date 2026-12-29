@@ -2,6 +2,22 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
+## The mothership by function (2026-12-28; Draft 70; merged to `main` 2026-12-29, not yet signed off)
+- `Deck`, `ShopRoom`, `QuestRoom`, `BenchRoom`, `UpgradeRoom` and `HowTo` in `scripts/ui/rooms/`, under one `RoomHeader`; `RoomList` holds the places. They replace `ShipHub`, `Crew` and their parts. Actions `mothership_room_1` to `_6`.
+- `ItemCard` replaces `ItemTicket` and `TicketStrip`; `ItemStats` works out its lines. `Ink`, `UiIcons` and `FaceButton` draw text, icons and buttons.
+- `Profile.tracked` is a list (`TrackList`, `Tracking`). `UpgradeRules` lets any upgrade in an open tier be bought; `UpgradeLook` gives each its icon and amount.
+- Mabel's mod slots: tiers 2, 3 and 4 for 400, 800 and 1,400 bits (were tier 5 for 2,500, 3,000 and 3,500).
+- Quest goals and lines shortened to fit their papers.
+- After the owner's first look: no launch button and no SAME AGAIN; the deck picture is the ship cut open in one row, with hull and stars; quests are followed by themselves (`TrackList.followed`); the shop has BUY and SELL tabs (`SellSide`) and the launch bay no longer sells; lines and names from the gear slots to the body (`BodyPanel`).
+- "Bring me" quests count what is in the stash (`SideQuestRules.count_home`).
+- Tests: `HomeTodo`, `CrewNews`, `TicketStrip` and `ItemText` tests went with their classes; new ones cover `DeckNews`, `QuestNotice`, `ItemStats`, `TrackList`, `UpgradeLook` and `ItemCard`, and the flow and screenshot tests are rewritten.
+- First full test run (2026-12-29, dev PC): unit, e2e and screenshots (2,711) pass, every image looked at. 16 of 17 perf probes pass; ground loot read 8.19 ms of 8.0 once, then passed three times alone (7.54 to 7.94). What the run found:
+  - Fixed: LAST KIT was hidden while the FREEBIE was on, which is where a death leaves you.
+  - Fixed: the shop's bar stayed at 0 for up to a second after new stock came in.
+  - Fixed: CLEAR and SEND on the pod screen touched the line that says where your guns go (2 px).
+  - Fixed: `art_deck` and `art_ui_icons` had no art bible row; the deck is a `backdrop` in the manifest, not a sprite on the 32px grid.
+  - Three new tests were wrong, not the game: the cannon aim test started wherever the last hulk was, the item card test tripped on the name "Raw spare heart", and the spares test looked for an upgrade past tier 1 that takes scrap (there is none).
+
 ## The mothership as a ship (2026-12-28; Draft 69; merged to `main`, not yet signed off)
 - `ShipHub` (was HomeAgain) is the default place: `ShipRoom`, `LaunchNose`, `ShipHull`; `RoomSwitcher` in the rooms. Actions `mothership_room_1` to `_5` replace `mothership_tab_1` and `_2`. The crew list, the place tabs and their count are gone.
 - `HulkBoard` replaces the pickable hulk cards; the hulk is picked in the cannon only, whose readout now says what the prize and the infestation do (`HulkReadout.tips`).

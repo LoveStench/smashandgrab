@@ -7,8 +7,10 @@ extends Control
 
 signal slot_clicked(index: int)
 
-const RADIUS := 134.0
-const SLOT := 27.0
+const RADIUS := 136.0
+## The slab goes this far past the ring.
+const SLAB := 44.0
+const SLOT := 30.0
 const ICON := 32.0
 const STONE := UiStyle.STONE
 const STONE_EDGE := UiStyle.STONE_EDGE
@@ -50,8 +52,8 @@ func _point(k: int) -> Vector2:
 
 func _draw() -> void:
 	var centre: Vector2 = size * 0.5
-	draw_circle(centre, RADIUS + 46.0, STONE)
-	draw_arc(centre, RADIUS + 46.0, 0.0, TAU, 72, STONE_EDGE, 3.0)
+	draw_circle(centre, RADIUS + SLAB, STONE)
+	draw_arc(centre, RADIUS + SLAB, 0.0, TAU, 72, STONE_EDGE, 3.0)
 	if depth > 0:
 		_draw_pit(centre)
 	var line: Color = BLOOD_DIM.lerp(BLOOD, _lit()).lerp(HOT, charge)
@@ -63,7 +65,7 @@ func _draw() -> void:
 	for k: int in slots:
 		_draw_slot(k)
 	if flash > 0.0:
-		draw_circle(centre, RADIUS + 46.0, Color(1.0, 0.85, 0.75, flash * 0.8 * Settings.flash()))
+		draw_circle(centre, RADIUS + SLAB, Color(1.0, 0.85, 0.75, flash * 0.8 * Settings.flash()))
 
 
 ## How lit the lines are: more with each part laid, breathing slowly.

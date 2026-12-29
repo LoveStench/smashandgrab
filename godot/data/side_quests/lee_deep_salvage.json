@@ -3,7 +3,7 @@
 	"npc": "chief_engineer_lee",
 	"order": 3,
 	"name": "Deep salvage",
-	"text": "Extract from a Hard or harder hulk with threat at 60% or more",
+	"text": "Extract from a Hard hulk or worse at 60% threat or more",
 	"objective": {
 		"kind": "extract",
 		"count": 1,

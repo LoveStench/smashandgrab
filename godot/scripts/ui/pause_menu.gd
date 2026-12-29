@@ -17,6 +17,7 @@ enum Mode {
 
 const SETTINGS := preload("res://scenes/ui/settings_screen.tscn")
 const MOST_HERE := 4
+const MOST_PARTS := 4
 const MOST_ELSEWHERE := 2
 
 var mode: Mode = Mode.PAUSED
@@ -197,14 +198,15 @@ func _show_notes() -> void:
 	var title: String = (
 		"TRACKING"
 		if notes.title.is_empty()
-		else "TRACKING: " + notes \
+		else "TRACKING: "
+		+ notes \
 				.title \
 				.to_upper()
 	)
 	ScreenParts.styled(_tracking, title, &"PaperTitleS")
 	if notes.title.is_empty():
 		ScreenParts.styled(_tracking, PauseNotes.NOTHING_TRACKED, &"PaperText", true)
-	for part: PackedStringArray in notes.parts:
+	for part: PackedStringArray in notes.parts.slice(0, MOST_PARTS):
 		var line: HBoxContainer = ScreenParts.row(_tracking)
 		for k: int in part.size():
 			var kind: StringName = &"PaperMuteText" if k == 1 else &"PaperText"
