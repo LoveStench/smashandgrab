@@ -1,0 +1,177 @@
+<!DOCTYPE html><html lang=en><head><meta charset=utf-8><title>Builds: melee, fire and dash</title><meta name=viewport content="width=device-width">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Barlow:wght@400;600;700&display=swap" rel=stylesheet>
+<style>
+:root{color-scheme:dark;--y:#ffd60a;--ink:#14120f;--paper:#f1e8d2;--hull:#1b1e21;--plate:#262a2e;--seam:#3d4449;--mute:#b5b1a7;--hot:#ff8a1e}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--hull);color:var(--paper);font:17px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+section,header{padding:clamp(28px,4vw,52px) max(16px,calc((100vw - 1180px)/2))}
+h1,h2,h3{font-family:Bungee,Impact,sans-serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}h1{font-size:clamp(28px,4.4vw,46px)}h2{font-size:clamp(24px,3.2vw,34px);margin-bottom:12px}h3{font-size:20px;margin:0 0 6px}
+p{max-width:68ch;margin:0 0 14px}canvas{width:100%;display:block;background:#101214}
+header{background:var(--y);color:var(--ink);padding-bottom:22px}header p{font-size:19px;margin:12px 0 0}
+.paper{background:var(--paper);color:var(--ink)}
+#arena{border:4px solid var(--ink);cursor:crosshair;outline:0}#arena:focus{border-color:var(--paper)}
+.ctl{display:flex;flex-wrap:wrap;gap:12px 30px;margin-top:14px}.ctl>div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.ctl span{color:var(--mute);margin-right:4px}
+button{font:15px Bungee,sans-serif;background:#343a41;color:var(--paper);border:0;padding:11px 14px;min-height:44px;cursor:pointer}button[aria-pressed=true]{background:var(--y);color:var(--ink)}:focus-visible{outline:3px solid #35d6a9;outline-offset:2px}
+.hz{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:20px 40px;align-items:start;padding:30px 0;border-top:2px solid var(--seam)}.hz:first-of-type{border:0}
+.hz dl{display:grid;grid-template-columns:96px 1fr;gap:6px 14px;margin:10px 0 0}.hz dt{font-weight:700;color:var(--y)}.hz dd{margin:0}
+.st{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:22px;margin:20px 0 0;padding:0;list-style:none}.st li{border-top:6px solid currentColor;padding-top:12px}
+.tl{margin:22px 0 0;max-width:900px}.tl div{display:grid;grid-template-columns:110px 1fr;align-items:center;margin-bottom:8px}.tl svg{width:100%;height:26px;display:block}
+fieldset{border:0;border-top:2px solid var(--ink);margin:0;padding:16px 0 18px}legend{float:left;width:100%;font-weight:700;font-size:19px;margin-bottom:8px}legend+*{clear:both}label{display:flex;gap:10px;padding:7px 0;cursor:pointer;max-width:75ch}input[type=radio]{width:20px;height:20px;flex:none;accent-color:#14120f;margin:3px 0}
+.paper{color-scheme:light}textarea{width:100%;font:16px Barlow,sans-serif;padding:12px;border:2px solid var(--ink);background:#fff;color:var(--ink)}
+#copy{background:var(--ink);color:var(--y);font-size:18px;padding:14px 26px;margin-top:14px}.rec{background:var(--y);font-weight:700;padding:0 7px;font-size:14px;align-self:center;white-space:nowrap}
+.tb{border-collapse:collapse;margin:20px 0 0;width:100%;max-width:900px}.tb th{font-family:Bungee,Impact,sans-serif;font-weight:400;font-size:16px;text-align:left}.tb td,.tb th{padding:11px 16px 11px 0;border-top:2px solid var(--seam);vertical-align:top}.tb tr:first-child th{border:0;color:var(--y)}.paper .tb td,.paper .tb th{border-color:#14120f}.wrap{overflow-x:auto}
+.tag{font-weight:700;font-size:14px;background:var(--y);color:var(--ink);padding:1px 8px;margin-left:10px;vertical-align:3px}
+pre{tab-size:3}code,pre{font:15px/1.5 ui-monospace,Consolas,monospace}code{background:rgba(127,120,100,.22);padding:1px 5px;overflow-wrap:anywhere}pre{background:#101214;color:#f1e8d2;padding:16px 18px;overflow-x:auto;margin:16px 0;max-width:none}pre code{background:none;padding:0}
+.tb{max-width:none}.paper .tb tr:first-child th{color:var(--ink)}.tb th code{font-family:ui-monospace,Consolas,monospace;font-weight:700}.tb td{font-size:16px}ul.pl{margin:0 0 14px;padding-left:22px;max-width:75ch}ul.pl li{margin-bottom:7px}svg{display:block;width:100%;max-width:900px;margin:18px 0}svg text{font-family:Barlow,system-ui,sans-serif;font-weight:700;font-size:15px}.step{border-top:3px solid currentColor;padding:20px 0 12px}.step h3 b{color:var(--y);font-weight:400;margin-right:8px}
+
+.bench{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px;align-items:start;margin-top:20px}
+.tick{background:var(--paper);color:var(--ink);padding:18px 20px}.tick h3{font-size:18px}.tick small{color:#4a453a;font-size:15px}
+.ln{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;border-top:2px solid var(--ink);padding:10px 0;margin-top:10px}.pip{letter-spacing:3px;font-weight:700;white-space:nowrap}
+.ln.top{background:var(--y);margin-left:-8px;margin-right:-8px;padding-left:8px;padding-right:8px}.sum{font-size:18px}.sum b{font-family:Bungee,sans-serif;font-weight:400}
+.note{border-left:6px solid var(--hot);padding:4px 0 4px 16px;margin:18px 0;max-width:72ch}
+#out{white-space:pre-wrap}
+
+.pl8{display:grid;grid-template-columns:100px 1fr 1fr;gap:8px;align-items:center;padding:5px 0}.pl8 select{font:16px Barlow,sans-serif;min-height:44px;background:#343a41;color:var(--paper);border:0;padding:0 8px;width:100%}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:20px 40px;align-items:start;margin-top:20px}.two h3{margin-bottom:10px}
+#arena{max-width:900px;margin-top:22px}.tb td:nth-child(1){white-space:nowrap}#res{min-height:28px;margin-top:14px;font-weight:700}input[type=checkbox]{width:20px;height:20px;accent-color:#ffd60a;margin:2px 0}h3.b{margin-top:34px}
+</style></head><body>
+<header><h1>Builds</h1><p>Eighteen new gear lines for melee, fire and dash, and an arena to try them in. Nothing here is in the game yet.</p></header>
+<section><h2>A piece of gear</h2><div class=two><div><p>Gear you find has two lines, and that is enough for a build. The third is for players who want to go further: you use up another piece to move one of its lines over.</p><ul class=pl><li><b>Reroll</b> lines 1 and 2 at the bench, for bits.</li><li><b>Line 3 cannot be rerolled.</b> You reroll the other piece until its line is right, then move it. So a find with one great line is always worth taking home.</li><li>Your saved blueprint keeps all three.</li></ul></div>
+<div class=tick><h3>Bulkhead suit</h3><small>Epic armour, 12% less damage taken</small><div class=ln><span><b>+4</b> max health</span><small>Stat line</small></div><div class=ln style="margin-top:0"><span>A creature that dies burning explodes for <b>6</b> damage</span><small>Build line</small></div><div class="ln top" style="margin-top:0"><span><b>+60%</b> slash damage</span><small style="color:#14120f">Inherited</small></div></div></div></section>
+
+<section><h2>Try a set</h2><p>The arena uses the game's numbers for the slash, the dash, the bay SMG, swarmers, spitters and brutes. Creatures come faster and faster until you die. Stat lines are left out.</p>
+<div class=ctl><div><span>Full set</span><button id=p-melee>Melee</button><button id=p-fire>Fire</button><button id=p-dash>Dash</button></div><div><button id=p-found>Random finds</button><button id=p-none>Empty</button></div><div><span>Grade</span><button data-g=0>1</button><button data-g=1>2</button><button data-g=2>3</button></div></div>
+<div class=two><div><h3>Build line, then inherited line</h3><div id=set></div></div><div><h3>What the set does</h3><ul class=pl id=does></ul><button id=test>Test it</button><p id=res aria-live=polite></p></div></div>
+<div class=ctl><button id=play style="background:var(--y);color:var(--ink)">Play</button><button id=watch>Watch the computer</button></div>
+<canvas id=arena width=720 height=400 tabindex=0 aria-label="Arena. Move with W A S D, aim with the mouse, left click shoots, right click slashes, Space dashes"></canvas>
+<p style="margin-top:12px">WASD to move, mouse to aim. Left click shoots, right click slashes, Space dashes.</p></section>
+
+<section><h2>The build lines</h2><p>Tick <b>Cut</b> on any you do not like. Numbers are for epic pieces; lower rarities get less.</p><h3 class=b>Melee</h3><p>Stay in the crowd and cut your way out. This replaces the small melee damage buff that gear has today.</p><div class=wrap><table class=tb><thead><tr><th>Line</th><th>What it does, at grades 1 / 2 / 3</th><th>Rolls on</th><th></th></tr></thead><tbody id=list-melee></tbody></table></div><h3 class=b>Fire</h3><p>Set a few alight and let it spread. <b>Any fire line also gives your shots a 5% chance to set creatures alight</b>, or most of these would do nothing on their own.</p><div class=wrap><table class=tb><thead><tr><th>Line</th><th>What it does, at grades 1 / 2 / 3</th><th>Rolls on</th><th></th></tr></thead><tbody id=list-fire></tbody></table></div><h3 class=b>Dash</h3><p>Go through things instead of round them. The dash still does not make you invincible.</p><div class=wrap><table class=tb><thead><tr><th>Line</th><th>What it does, at grades 1 / 2 / 3</th><th>Rolls on</th><th></th></tr></thead><tbody id=list-dash></tbody></table></div><h3 class=b>Stat lines</h3><p>As today, now with grades. The top grade is what an epic piece gives now, so <b>an average find gets a little weaker.</b></p><div class=wrap><table class=tb><tr><th>Line</th><th>Grades 1 / 2 / 3</th><th>Rolls on</th></tr><tr><td><b>Damage</b></td><td>1 / 2 / 3%</td><td>Gauntlets, implants</td></tr><tr><td><b>Max health</b></td><td>2 / 3 / 4</td><td>Helmet, armour, implants</td></tr><tr><td><b>Oxygen</b></td><td>5 / 7 / 10 s</td><td>Everything</td></tr><tr><td><b>Magnet reach</b></td><td>6 / 9 / 12%</td><td>Everything</td></tr><tr><td><b>Stim healing</b></td><td>6 / 9 / 12%</td><td>Everything</td></tr><tr><td><b>Blast size</b></td><td>6 / 9 / 12%</td><td>Everything</td></tr><tr><td><b>Bits found</b></td><td>4 / 6 / 8%</td><td>Everything</td></tr><tr><td><b>Longer dash</b></td><td>5 / 7 / 10%</td><td>Everything</td></tr></table></div></section>
+
+<section><h2>How strong are they?</h2><p>A computer player fought 20 times with each set. This is how many more creatures it killed before dying than with no lines at all, playing the same way.</p>
+<div class=wrap><table class=tb><tr><th>Build</th><th>Four finds, grade 2</th><th>Eight lines, grade 3</th><th>Full set with inherited lines</th></tr><tr><td><b>Melee</b></td><td>1.4x</td><td>1.8x</td><td>2.1x to 2.8x</td></tr><tr><td><b>Fire</b></td><td>1.1x</td><td>1.5x</td><td>1.8x to 1.9x</td></tr><tr><td><b>Dash</b></td><td>1.1x</td><td>1.4x</td><td>1.3x to 1.8x</td></tr></table></div>
+<ul class=pl style="margin-top:18px"><li><b>Inheriting matters without being needed.</b> Four finds clearly help melee. For fire and dash they help only a little, so those may need a stronger start.</li><li><b>Melee is too strong at the top.</b> The 2.8x set is Long arm, Butcher, Follow through and Riposte, four of each. I would watch it in the real game before cutting it.</li><li><b>Dash looks weakest, but the computer dashes badly.</b> Second wind did nothing for it. Your hands are a better test than mine here.</li><li>These are rough: a swing of 10 to 15% is luck, and the arena has no walls, waves or threat.</li></ul>
+<div class=note><p style="margin:0"><b>Fire needs a speed limit.</b> Burning creatures that explode and spread fire can chain through 300 creatures at once. I would cap explosions at 12 a tick, as the arena does, and measure it before anything else in the build.</p></div></section>
+
+<section><h2>What perfect costs</h2><div class=wrap><table class=tb><tr><th>Eight pieces, 100 bits a reroll</th><th>Rerolls</th><th>Bits</th><th>Late-game hours</th></tr><tr><td>Lines 1 and 2 exactly as you want, top grade</td><td>about 1,070</td><td>107,000</td><td>6</td></tr><tr><td>And all eight inherited lines</td><td>about 1,780</td><td>178,000</td><td>10</td></tr></table></div><p style="margin-top:14px">I dropped the price from 250 to 100, because there are now many more lines to roll through. Good enough takes far less: most players will stop at a set that works.</p></section>
+
+<section class=paper><h2>Your calls</h2><p>Your cuts from the lists above are copied too.</p><form><fieldset data-q="Where can you put an inherited line?"><legend>1. Where can you put an inherited line?</legend><label><input type=radio name=q1 value="Any piece you own"><span><b>On any piece you own.</b> Pay parts, use up the other piece. If it already has a third line, the new one replaces it. <span class=rec>I would pick this</span></span></label><label><input type=radio name=q1 value="Only when crafting"><span><b>Only when you craft a new piece.</b> To change the third line you make the whole thing again and lose the other two.</span></label></fieldset><fieldset data-q="What can the third line be?"><legend>2. What can the third line be?</legend><label><input type=radio name=q2 value="Anything"><span><b>Anything,</b> even a line that place never rolls by itself, like Butcher on boots. <span class=rec>I would pick this</span></span></label><label><input type=radio name=q2 value="Only what that place rolls"><span><b>Only what that place can roll.</b></span></label></fieldset><fieldset data-q="How many of the same line count?"><legend>3. How many of the same line count?</legend><label><input type=radio name=q3 value="Best four"><span><b>The best four.</b> A full set is then four different lines at most strength. <span class=rec>I would pick this</span></span></label><label><input type=radio name=q3 value="No limit"><span><b>All of them.</b> Sixteen of one line will break something.</span></label></fieldset><fieldset data-q="Do found pieces have one stat line and one build line?"><legend>4. Do found pieces have one stat line and one build line?</legend><label><input type=radio name=q4 value="One of each"><span><b>Yes, one of each.</b> On Easy, where build lines do not drop, both are stat lines. <span class=rec>I would pick this</span></span></label><label><input type=radio name=q4 value="Any mix"><span><b>Any mix of the two.</b></span></label></fieldset><label for=notes style="display:block;font-weight:700">Lines you would add, or anything else</label><textarea id=notes rows=4></textarea><button type=button id=copy>Copy answers</button><p id=out style="margin-top:14px" aria-live=polite></p></form></section>
+<script>
+// ---- the lines. v = grade 1, 2, 3 on an epic piece. % values are whole numbers.
+const LINES=[
+["reach","melee","Long arm","+# % slash reach",[8,12,16]],
+["cut","melee","Butcher","+# % slash damage",[25,40,60]],
+["again","melee","Follow through","A slash that kills readies the next one # % sooner",[10,15,20]],
+["riposte","melee","Riposte","Bullets you cut fly back for # damage",[10,15,20]],
+["drink","melee","Blood price","A slash that hits three or more heals # health",[.1,.2,.3]],
+["guard","melee","Red mist","Take # % less damage for a second after a slash hits",[4,6,8]],
+["light","fire","Kindling","Your shots have a further # % chance to set creatures alight",[4,7,10]],
+["hot","fire","Hotter","Burning does # % more damage",[20,30,40]],
+["long","fire","Slow roast","Burning lasts # % longer",[20,30,40]],
+["spread","fire","Wildfire","A creature that dies burning sets another alight, # % of the time",[12,18,25]],
+["pop","fire","Flashpoint","A creature that dies burning explodes for # damage",[3,4,6]],
+["fuel","fire","Dry tinder","Burning creatures take # % more damage",[4,6,8]],
+["ram","dash","Ram","Dashing through a creature does # damage",[15,25,40]],
+["wind","dash","Second wind","A kill in or just after a dash readies the next # % sooner",[12,18,25]],
+["slip","dash","Slipstream","# % more damage for a second after a dash",[12,18,24]],
+["trail","dash","Afterburner","Your dash leaves a trail that burns for # a second",[10,16,24]],
+["slick","dash","Hard to hold","Take # % less damage for a second after a dash",[6,9,12]],
+["thump","dash","Hard landing","A dash ends with a blast that shoves and does # damage",[8,12,18]]
+].map(([id,build,name,text,v])=>({id,build,name,text,v}));
+const MOST=4,SPARK=5; // any fire line lets shots set creatures alight 5% of the time
+// lines: [{id,g}] -> totals; only the best MOST of one line count
+function totals(lines){const by={},t={};for(const l of lines)(by[l.id]=by[l.id]||[]).push(LINES.find(x=>x.id==l.id).v[l.g]);for(const x of LINES)t[x.id]=(by[x.id]||[]).sort((a,b)=>b-a).slice(0,MOST).reduce((a,b)=>a+b,0);if(lines.some(l=>LINES.find(x=>x.id==l.id).build=="fire"))t.light+=SPARK;return t}
+// ---- a small arena at the game's scale, with the game's numbers
+const W=720,H=400,KIND={swarmer:{hp:10,r:8,sp:125,bite:5,wait:.8},brute:{hp:400,r:18,sp:68,bite:25,wait:1.2},spitter:{hp:30,r:10,sp:95,bite:4,wait:1}};
+function sim(t,seed){let s=seed||1;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+const p={x:W/2,y:H/2,hp:100,ax:1,ay:0,dash:0,dx:0,dy:0,cd:0,sl:0,shot:0,after:0,mist:0,guard:0,swing:0};
+const o={t:0,kills:0,by:{gun:0,slash:0,fire:0,dash:0},hurt:0,healed:0,p,c:[],b:[],e:[],fx:[],trail:[],dead:false,owed:0};
+const less=()=>Math.max(.4,1-(p.after>0?t.slick/100:0)-(p.mist>0?t.guard/100:0));
+const harm=(n,bite)=>{if(o.dead||(bite&&p.guard>0))return;const d=n*less();p.hp-=d;o.hurt+=d;if(bite)p.guard=.35;if(p.hp<=0)o.dead=true};
+const lit=c=>{c.burn=Math.max(c.burn,2*(1+t.long/100))};
+const near=(x,y,r,f)=>{for(const c of o.c)if(c.hp>0&&(c.x-x)**2+(c.y-y)**2<(r+c.k.r)**2)f(c)};
+const hit=(c,n,how)=>{if(c.hp<=0)return;c.hp-=n*(c.burn>0?1+t.fuel/100:1);c.flash=.06;if(c.hp<=0)die(c,how)};
+function die(c,how){o.kills++;o.by[how]++;if(p.dash>0||p.after>.5)p.cd-=.75*t.wind/100;
+if(c.burn>0){if(rnd()*100<t.spread){let best=null,bd=90*90;for(const q of o.c)if(q.hp>0&&q.burn<=0){const d=(q.x-c.x)**2+(q.y-c.y)**2;if(d<bd)bd=d,best=q}if(best)lit(best)}
+if(t.pop>0&&o.pops<12){o.pops++;o.fx.push({x:c.x,y:c.y,r:34,l:.18,f:1});near(c.x,c.y,34,q=>q!=c&&hit(q,t.pop,"fire"))}}}
+o.step=(dt,i)=>{if(o.dead)return;o.t+=dt;o.pops=0;
+// arrivals grow with time, as threat does
+o.owed+=dt*(3+o.t*.16);while(o.owed>=1){o.owed--;if(o.c.length<140){const r=rnd(),k=r<.015?KIND.brute:r<.09?KIND.spitter:KIND.swarmer,side=rnd()*4|0,a=rnd();o.c.push({k,x:side<2?(side?W+20:-20):a*W,y:side<2?a*H:(side==2?-20:H+20),hp:k.hp,burn:0,cd:0,fire:1+rnd(),flash:0,kx:0,ky:0})}}
+for(const q of["cd","sl","shot","after","mist","guard","swing"])p[q]=Math.max(0,p[q]-dt);
+const m=Math.hypot(i.mx,i.my)||1,al=Math.hypot(i.ax,i.ay)||1;p.ax=i.ax/al;p.ay=i.ay/al;
+if(i.dash&&p.dash<=0&&p.cd<=0&&(i.mx||i.my)){p.dash=.15;p.dx=i.mx/m;p.dy=i.my/m;p.cd=.75;p.after=1.15;p.rammed=new Set}
+let v=140,vx=i.mx/m,vy=i.my/m;if(!i.mx&&!i.my)v=0;if(p.dash>0){v=420;vx=p.dx;vy=p.dy}
+p.x=Math.min(W-10,Math.max(10,p.x+vx*v*dt));p.y=Math.min(H-10,Math.max(10,p.y+vy*v*dt));
+const boost=p.after>0?1+t.slip/100:1;
+if(p.dash>0){p.dash-=dt;if(t.ram)near(p.x,p.y,26,c=>{if(!p.rammed.has(c)){p.rammed.add(c);hit(c,t.ram,"dash")}});if(t.trail)o.trail.push({x:p.x,y:p.y,l:2});
+if(p.dash<=0&&t.thump){o.fx.push({x:p.x,y:p.y,r:58,l:.2});near(p.x,p.y,58,c=>{const d=Math.hypot(c.x-p.x,c.y-p.y)||1;c.kx+=(c.x-p.x)/d*260;c.ky+=(c.y-p.y)/d*260;hit(c,t.thump,"dash")})}}
+if(t.trail)for(const c of o.c){if(c.hp>0&&o.trail.some(q=>(q.x-c.x)**2+(q.y-c.y)**2<(16+c.k.r)**2))hit(c,t.trail*dt,"dash")}
+o.trail=o.trail.filter(q=>(q.l-=dt)>0);
+if(i.slash&&p.sl<=0){const R=48*(1+t.reach/100);let n=0,kills=0;p.swing=.12;p.swingR=R;near(p.x,p.y,R,c=>{const d=Math.hypot(c.x-p.x,c.y-p.y)||1;if(((c.x-p.x)*p.ax+(c.y-p.y)*p.ay)/d<Math.cos(55*Math.PI/180)&&d>c.k.r+9)return;n++;if(c.k!=KIND.brute){c.kx+=(c.x-p.x)/d*330;c.ky+=(c.y-p.y)/d*330}hit(c,12*(1+t.cut/100)*boost,"slash");if(c.hp<=0)kills++});
+let cuts=0;for(const e of o.e)if(cuts<4&&(e.x-p.x)**2+(e.y-p.y)**2<R*R){cuts++;if(t.riposte)o.b.push({x:e.x,y:e.y,vx:-e.vx*2,vy:-e.vy*2,l:1,d:t.riposte,pierce:2,how:"slash",seen:new Set});e.l=0}
+p.sl=n?.45:cuts?.2:.7;if(kills)p.sl=Math.max(.14,p.sl*(1-t.again/100));if(n)p.mist=1;if(n>=3&&t.drink){const h=Math.min(100-p.hp,t.drink);p.hp+=h;o.healed+=h}}
+// the bay's SMG
+if(i.fire&&p.shot<=0){p.shot=.05;const a=Math.atan2(p.ay,p.ax)+(rnd()-.5)*30*Math.PI/180;o.b.push({x:p.x,y:p.y,vx:Math.cos(a)*620,vy:Math.sin(a)*620,l:300/620,d:9*boost,pierce:1,how:"gun",seen:new Set})}
+for(const b of o.b){b.x+=b.vx*dt;b.y+=b.vy*dt;b.l-=dt;for(const c of o.c)if(b.l>0&&c.hp>0&&!b.seen.has(c)&&(c.x-b.x)**2+(c.y-b.y)**2<(c.k.r+4)**2){b.seen.add(c);if(b.how=="gun"&&rnd()*100<t.light)lit(c);hit(c,b.d,b.how);if(b.pierce--<=0)b.l=0}}
+o.b=o.b.filter(b=>b.l>0);
+const cell={},key=(x,y)=>(x>>4)+","+(y>>4);for(const c of o.c){const k=key(c.x,c.y);(cell[k]=cell[k]||[]).push(c)}
+for(const c of o.c){if(c.hp<=0)continue;c.flash-=dt;c.cd-=dt;if(c.burn>0){c.burn-=dt;hit(c,7*(1+t.hot/100)*dt,"fire");if(c.hp<=0)continue}
+const dx=p.x-c.x,dy=p.y-c.y,d=Math.hypot(dx,dy)||1;let sp=c.k.sp;if(c.k==KIND.spitter&&d<240){sp=0;c.fire-=dt;if(c.fire<=0){c.fire=1.4;o.e.push({x:c.x,y:c.y,vx:dx/d*230,vy:dy/d*230,l:2})}}
+for(let gx=-1;gx<2;gx++)for(let gy=-1;gy<2;gy++)for(const q of cell[key(c.x+gx*16,c.y+gy*16)]||[]){if(q==c)continue;const ex=c.x-q.x,ey=c.y-q.y,ed=Math.hypot(ex,ey);if(ed>0&&ed<c.k.r+q.k.r-3){c.x+=ex/ed*40*dt;c.y+=ey/ed*40*dt}}
+if(d>c.k.r+8){c.x+=dx/d*sp*dt;c.y+=dy/d*sp*dt}else if(c.cd<=0){c.cd=c.k.wait;harm(c.k.bite,true)}
+c.x+=c.kx*dt;c.y+=c.ky*dt;c.kx*=1-8*dt;c.ky*=1-8*dt}
+for(const e of o.e){e.x+=e.vx*dt;e.y+=e.vy*dt;e.l-=dt;if(e.l>0&&(e.x-p.x)**2+(e.y-p.y)**2<15*15){e.l=0;harm(7,false)}}
+o.e=o.e.filter(e=>e.l>0);o.c=o.c.filter(c=>c.hp>0);o.fx=o.fx.filter(f=>(f.l-=dt)>0)};
+return o}
+// ---- the computer's hands: melee stays close, the rest backs away; dash builds dash into the crowd
+function hands(o,style){const p=o.p;let n=null,nd=1e9,cx=0,cy=0,w=0;for(const c of o.c){const d=Math.hypot(c.x-p.x,c.y-p.y);if(d<nd)nd=d,n=c;if(d<170){const f=1/(d+12);cx+=(c.x-p.x)*f;cy+=(c.y-p.y)*f;w+=f}}
+if(!n)return{mx:0,my:0,ax:1,ay:0};const away=w?[-cx/w,-cy/w]:[0,0],mid=[(W/2-p.x)*.55,(H/2-p.y)*.55];
+let mx=away[0]+mid[0],my=away[1]+mid[1];if(style=="melee"){const near=nd<34;mx=near?away[0]*.4+mid[0]*.2:n.x-p.x;my=near?away[1]*.4+mid[1]*.2:n.y-p.y}
+const r=style=="melee"?50:nd<46,dash=style=="dash"?o.c.filter(c=>Math.hypot(c.x-p.x,c.y-p.y)<90).length>3:nd<24&&p.hp<60;
+if(style=="dash"&&dash){const a=Math.atan2(cy,cx);mx=Math.cos(a);my=Math.sin(a)}
+return{mx,my,ax:n.x-p.x,ay:n.y-p.y,slash:style=="melee"?nd<56:r===true,fire:true,dash}}
+function trial(lines,style,runs){const t=totals(lines);let k=0,s=0;const by={gun:0,slash:0,fire:0,dash:0};for(let r=0;r<runs;r++){const o=sim(t,r*7919+11);while(!o.dead&&o.t<180)o.step(1/60,hands(o,style));k+=o.kills;s+=o.t;for(const q in by)by[q]+=o.by[q]}const all=k||1;for(const q in by)by[q]=Math.round(100*by[q]/all);return{kills:Math.round(k/runs),secs:Math.round(s/runs),by}}
+const all=(ids,g,n)=>ids.flatMap(id=>Array(n).fill({id,g}));
+const of=b=>LINES.filter(l=>l.build==b).map(l=>l.id);
+const $=i=>document.getElementById(i),NAMES={melee:"Melee",fire:"Fire",dash:"Dash"},PLACES=[["Helmet",["drink","guard","riposte","hot","long","light","slick","wind","slip"]],["Armour",["guard","drink","cut","pop","fuel","spread","slick","thump","ram"]],["Gauntlets",["cut","again","reach","light","hot","fuel","slip","ram","trail"]],["Boots",["reach","again","riposte","spread","pop","long","trail","thump","wind"]]].concat([1,2,3,4].map(n=>["Implant "+n,LINES.map(l=>l.id)]));
+const L=id=>LINES.find(l=>l.id==id),say=(l,g)=>l.text.replace("# %","#%").replace("#",l.v[g]);
+// the list
+for(const b in NAMES)$("list-"+b).innerHTML=LINES.filter(l=>l.build==b).map(l=>`<tr><td><b>${l.name}</b></td><td>${l.text.replace("# %","#%").replace("#",`<b>${l.v.join(" / ")}</b>`)}</td><td>${PLACES.slice(0,4).filter(p=>p[1].includes(l.id)).map(p=>p[0]).join(", ")}</td><td><label style="padding:0"><input type=checkbox data-cut="${l.name}" aria-label="Cut ${l.name}">Cut</label></td></tr>`).join("");
+// the set
+let grade=2,set=PLACES.map(()=>["",""]);
+const opts=(ids,none,v)=>`<option value="">${none}</option>`+Object.keys(NAMES).map(b=>`<optgroup label="${NAMES[b]}">`+ids.filter(i=>L(i).build==b).map(i=>`<option value=${i}${i==v?" selected":""}>${L(i).name}</option>`).join("")+"</optgroup>").join("");
+const worn=()=>set.flat().filter(Boolean).map(id=>({id,g:grade}));
+function style(){const n={melee:0,fire:0,dash:0};for(const l of worn())n[L(l.id).build]++;const top=Object.keys(n).sort((a,b)=>n[b]-n[a])[0];return n[top]?(top=="fire"?"gun":top):"gun"}
+function draw(){$("set").innerHTML=PLACES.map((p,i)=>`<div class=pl8><b>${p[0]}</b><select data-s="${i},0" aria-label="${p[0]} build line">${opts(p[1],"No build line",set[i][0])}</select><select data-s="${i},1" aria-label="${p[0]} inherited line">${opts(LINES.map(l=>l.id),"Nothing inherited",set[i][1])}</select></div>`).join("");
+document.querySelectorAll("[data-s]").forEach(e=>e.onchange=()=>{const[i,k]=e.dataset.s.split(",");set[i][k]=e.value;draw()});
+document.querySelectorAll("[data-g]").forEach(e=>e.setAttribute("aria-pressed",+e.dataset.g==grade));
+const t=totals(worn()),n={};for(const l of worn())n[l.id]=(n[l.id]||0)+1;
+$("does").innerHTML=Object.keys(n).length?LINES.filter(l=>n[l.id]).map(l=>`<li>${l.text.replace("# %","#%").replace("#",`<b>${+(t[l.id]-(l.id=="light"?SPARK:0)).toFixed(1)}</b>`)}${n[l.id]>MOST?` <span class=rec>${n[l.id]-MOST} wasted</span>`:""}</li>`).join("")+(worn().some(l=>L(l.id).build=="fire")?`<li>Your shots have a ${SPARK}% chance to set creatures alight (any fire line)</li>`:""):"<li>Nothing yet. Pick a set above.</li>";$("res").textContent="";reset()}
+function fill(want){const n={};set=PLACES.map(p=>["",""]);const put=(i,k,ok)=>{const id=want.find(w=>(n[w]||0)<MOST&&ok(w));if(id){n[id]=(n[id]||0)+1;set[i][k]=id}};PLACES.forEach((p,i)=>put(i,0,w=>p[1].includes(w)));PLACES.forEach((p,i)=>put(i,1,()=>true));draw()}
+const PRE={melee:["cut","again","reach","riposte"],fire:["light","spread","pop","hot"],dash:["ram","wind","slip","slick"]};
+$("p-melee").onclick=()=>fill(PRE.melee);$("p-fire").onclick=()=>fill(PRE.fire);$("p-dash").onclick=()=>fill(PRE.dash);
+$("p-found").onclick=()=>{set=PLACES.map(p=>[p[1][Math.random()*p[1].length|0],""]);draw()};$("p-none").onclick=()=>{set=PLACES.map(()=>["",""]);draw()};
+document.querySelectorAll("[data-g]").forEach(e=>e.onclick=()=>{grade=+e.dataset.g;draw()});
+$("test").onclick=()=>{$("res").textContent="Playing 40 fights...";setTimeout(()=>{const s=style(),a=trial(worn(),s,20),b=trial([],s,20);$("res").textContent=`${a.kills} kills before dying, against ${b.kills} with no lines: ${(a.kills/b.kills).toFixed(1)}x. Killed by gun ${a.by.gun}%, slash ${a.by.slash}%, fire ${a.by.fire}%, dash ${a.by.dash}%.`},30)};
+// the arena
+const c=$("arena"),x=c.getContext("2d"),keys={},mouse={x:W/2+60,y:H/2,l:0,r:0};let g=null,mode="",last=0;
+function reset(){g=sim(totals(worn()),7);mode="";paint()}
+function go(m){g=sim(totals(worn()),Date.now()%99991+1);mode=m;c.focus();last=performance.now();const id=++run;requestAnimationFrame(t=>loop(t,id))}
+$("play").onclick=()=>go("play");$("watch").onclick=()=>go("watch");
+c.onkeydown=e=>{if(["KeyW","KeyA","KeyS","KeyD","Space"].includes(e.code)){keys[e.code]=1;e.preventDefault()}};c.onkeyup=e=>keys[e.code]=0;c.onblur=()=>{for(const k in keys)keys[k]=0;mouse.l=mouse.r=0};
+c.onmousemove=e=>{const r=c.getBoundingClientRect();mouse.x=(e.clientX-r.left)*W/r.width;mouse.y=(e.clientY-r.top)*H/r.height};c.onmousedown=e=>{c.focus();e.preventDefault();if(e.button==2)mouse.r=1;else mouse.l=1};window.addEventListener("mouseup",e=>{if(e.button==2)mouse.r=0;else mouse.l=0});c.oncontextmenu=e=>e.preventDefault();
+let left=0,run=0;function loop(now,id){if(!mode||id!=run)return;left+=Math.min(.05,(now-last)/1000);last=now;while(left>=1/60){left-=1/60;const p=g.p;g.step(1/60,mode=="watch"?hands(g,style()):{mx:(keys.KeyD||0)-(keys.KeyA||0),my:(keys.KeyS||0)-(keys.KeyW||0),ax:mouse.x-p.x,ay:mouse.y-p.y,fire:mouse.l,slash:mouse.r,dash:keys.Space})}
+paint();if(g.dead){mode="";return}requestAnimationFrame(t=>loop(t,id))}
+function dot(X,Y,r,f){x.fillStyle=f;x.beginPath();x.arc(X,Y,r,0,7);x.fill()}
+function paint(){const p=g.p;x.fillStyle="#1d2023";x.fillRect(0,0,W,H);x.strokeStyle="#272b2f";for(let i=0;i<W;i+=32){x.beginPath();x.moveTo(i,0);x.lineTo(i,H);x.stroke()}for(let i=0;i<H;i+=32){x.beginPath();x.moveTo(0,i);x.lineTo(W,i);x.stroke()}
+for(const q of g.trail)dot(q.x,q.y,11*q.l/2+3,"rgba(255,138,30,.45)");
+for(const e of g.c){dot(e.x,e.y,e.k.r,e.flash>0?"#fff":e.k==KIND.brute?"#8a4a55":e.k==KIND.spitter?"#7d6aa8":"#b0606a");if(e.burn>0){dot(e.x,e.y-3,e.k.r*.6,"#ff8a1e");dot(e.x,e.y-4,e.k.r*.3,"#ffd98a")}}
+for(const f of g.fx){x.strokeStyle=f.f?"#ff8a1e":"#f1e8d2";x.lineWidth=4;x.beginPath();x.arc(f.x,f.y,f.r,0,7);x.stroke();x.lineWidth=1}
+for(const b of g.b){x.strokeStyle="#ffd23f";x.lineWidth=3;x.beginPath();x.moveTo(b.x,b.y);x.lineTo(b.x-b.vx*.014,b.y-b.vy*.014);x.stroke();x.lineWidth=1}
+if(p.swing>0){const a=Math.atan2(p.ay,p.ax);x.fillStyle="rgba(255,241,190,.7)";x.beginPath();x.arc(p.x,p.y,p.swingR,a-.96,a+.96);x.arc(p.x,p.y,p.swingR*.6,a+.96,a-.96,true);x.fill()}
+dot(p.x,p.y,9,p.dash>0?"#fff":"#9fd3e6");x.strokeStyle="#f1e8d2";x.lineWidth=3;x.beginPath();x.moveTo(p.x,p.y);x.lineTo(p.x+p.ax*15,p.y+p.ay*15);x.stroke();x.lineWidth=1;
+for(const e of g.e){dot(e.x,e.y,6,"#ff2bd6");dot(e.x,e.y,3,"#fff")}
+x.fillStyle="#0008";x.fillRect(10,10,154,16);x.fillStyle=p.hp>35?"#f1e8d2":"#e01e2b";x.fillRect(12,12,150*Math.max(0,p.hp)/100,12);x.font="700 16px Barlow,sans-serif";x.fillStyle="#f1e8d2";x.textAlign="right";x.fillText(`${g.kills} kills   ${g.t.toFixed(0)} s`,W-12,25);
+if(!mode){x.fillStyle="#000a";x.fillRect(0,H/2-34,W,68);x.fillStyle="#ffd60a";x.textAlign="center";x.font="24px Bungee,Impact,sans-serif";x.fillText(g.dead?`Dead: ${g.kills} kills in ${g.t.toFixed(0)} s`:"Press PLAY",W/2,H/2+9)}}
+$("copy").onclick=async()=>{const t=["Builds answers:"];document.querySelectorAll("fieldset").forEach((f,i)=>{const p=f.querySelector("input:checked");t.push(`${i+1}. ${f.dataset.q} ${p?p.value:"(no answer)"}`)});const cut=[...document.querySelectorAll("[data-cut]:checked")].map(e=>e.dataset.cut);t.push("Cut: "+(cut.join(", ")||"nothing"));if($("notes").value.trim())t.push("Notes: "+$("notes").value.trim());const s=t.join("\n");$("out").textContent=s;try{await navigator.clipboard.writeText(s);$("copy").textContent="Copied"}catch(e){$("copy").textContent="Copy the text below"}};
+fill(PRE.melee);
+</script></body></html>

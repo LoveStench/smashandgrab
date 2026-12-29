@@ -1,6 +1,6 @@
 # This is what you need to do next
 
-**The endgame is answered (Drafts 73 and 74) but not built** (`docs/plans/endgame.html`). Still to settle: the list of attributes, one stat and one build line or any mix, and the free kit on Hard.
+**The endgame is answered (Drafts 73 and 74) but not built** (`docs/plans/endgame.html`). Next: look at the attribute list and the playable tester in `docs/plans/builds.html` and answer its questions. After that only the free kit on Hard is open.
 
 **For balance runs, use a save you have never pressed F9 on.** The run log now records what hurt you, which guns you held and the supplies you used, and skips debug saves.
 
