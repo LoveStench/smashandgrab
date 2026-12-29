@@ -169,5 +169,5 @@ def body():
 JOBS={**{'icons_%d'%s:(lambda s=s:icons(s)) for s in(16,32,48,64)},**{'guns_%d'%z:(lambda z=z:guns_at(z)) for z in(1,2,3,4)},'body':body}
 PLACES=dict(icons_16='../loot/loot_icons',body='../loot/body_parts',guns_1='../loot/gun_looks',**{'icons_%d'%s:'../loot/loot_icons_%d'%s for s in(32,48,64)},**{'guns_%d'%z:'../loot/gun_looks_%d'%z for z in(2,3,4)})
 def build(job,out):
-    a=JOBS[job](); out=os.path.abspath(out); game=os.path.isdir(os.path.join(out,'..','tiles')); save(a,os.path.normpath(os.path.join(out,(PLACES[job] if game else job)+'.png')))
+    a=JOBS[job](); out=os.path.abspath(out); game=os.path.isdir(os.path.join(out,'..','tiles')); save(a,os.path.normpath(os.path.join(out,(PLACES[job] if game else job)+'.png')),grid=False) # a frame is as tall as its sheet
     print('BUILT',job,a.shape[1],'x',a.shape[0])
