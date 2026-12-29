@@ -10,6 +10,7 @@
 	"field": "ground",
 	"behaviour": "lasso",
 	"variants": 3,
+	"loop_fps": 9,
 	"threat": 1,
 	"gibs": 3,
 	"bulkhead_bash": 1,

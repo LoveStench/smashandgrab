@@ -16,6 +16,8 @@ const FAST_PATH_LIMIT := 16.0
 ## the step ends in, so a longer step (big knocks add up) could jump a gap's
 ## edge or a wall (playtest bug 2026-12-11: enemies standing in gaps).
 const MAX_STEP := 16.0
+## The player slips round a corner they overlap by no more than this.
+const CORNER := 9.0
 
 
 static func move(
@@ -109,3 +111,43 @@ static func _resolve_axis(
 				return minf(target, lead_cell * RoomGrid.TILE - radius - SKIN)
 			return maxf(target, (lead_cell + 1) * RoomGrid.TILE + radius + SKIN)
 	return target
+
+
+## The player pushed straight at something and `stopped` short. If only a
+## corner is in the way (the rest of the side ahead is open), steps sideways
+## to clear it, no faster than they push; otherwise stays put.
+static func round_corner(grid: RoomGrid, stopped: Vector2, push: Vector2, radius: float) -> Vector2:
+	var axis: int = 0 if absf(push.x) >= absf(push.y) else 1
+	var other: int = 1 - axis
+	if absf(push[axis]) < SKIN or absf(push[other]) > absf(push[axis]) * 0.3:
+		return stopped
+	var ahead: int = floori((stopped[axis] + signf(push[axis]) * (radius + 1.0)) / RoomGrid.TILE)
+	var low: float = stopped[other] - radius
+	var high: float = stopped[other] + radius
+	var first: int = floori((low + SKIN) / RoomGrid.TILE)
+	var last: int = floori((high - SKIN) / RoomGrid.TILE)
+	var first_shut: bool = _shut(grid, ahead, first, axis)
+	if first == last or first_shut == _shut(grid, ahead, last, axis):
+		return stopped
+	var edge: float = last * RoomGrid.TILE
+	var needed: float = edge - low + SKIN if first_shut else edge - high - SKIN
+	if absf(needed) > CORNER:
+		return stopped
+	var step := Vector2.ZERO
+	step[other] = signf(needed) * minf(absf(needed), absf(push[axis]))
+	return move_player(grid, stopped, step, radius)
+
+
+## The way (one axis, length 1) a move from `from` by `motion` was stopped,
+## or ZERO if it got through or slid on along the wall it was mostly heading.
+static func stopped_way(from: Vector2, to: Vector2, motion: Vector2) -> Vector2:
+	var axis: int = 0 if absf(motion.x) >= absf(motion.y) else 1
+	if absf(motion[axis]) < SKIN or absf(to[axis] - from[axis]) > absf(motion[axis]) * 0.25:
+		return Vector2.ZERO
+	var way := Vector2.ZERO
+	way[axis] = signf(motion[axis])
+	return way
+
+
+static func _shut(grid: RoomGrid, ahead: int, along: int, axis: int) -> bool:
+	return grid.stops_player(Vector2i(ahead, along) if axis == 0 else Vector2i(along, ahead))

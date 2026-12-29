@@ -1,6 +1,7 @@
 {
 	"id": "rifle",
 	"display_name": "Rifle",
+	"held": "rifle",
 	"damage": 14,
 	"fire_rate": 15,
 	"projectile_speed": 700,

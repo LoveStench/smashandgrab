@@ -1,6 +1,7 @@
 {
 	"id": "tar_gun",
 	"display_name": "Tar gun",
+	"held": "sprayer",
 	"damage": 1,
 	"fire_rate": 2.8,
 	"projectile_speed": 300,

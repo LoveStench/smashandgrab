@@ -1,6 +1,7 @@
 {
 	"id": "brood_sac",
 	"display_name": "Brood sac",
+	"held": "living",
 	"damage": 24,
 	"fire_rate": 1.9,
 	"projectile_speed": 165,

@@ -8,6 +8,7 @@ extends RefCounted
 ## past each side.
 
 const MARGIN := 2
+const NOWHERE := Vector2i(-1, -1)
 ## Level chars that block, besides containers (LevelLayout.CONTAINER_CHARS).
 const BLOCKERS := "#~vDBOPHGA"
 const FOOTPRINT_OK := ".c"
@@ -15,6 +16,17 @@ const FOOTPRINT_OK := ".c"
 
 static func blocks(ch: String) -> bool:
 	return BLOCKERS.contains(ch) or LevelLayout.CONTAINER_CHARS.has(ch)
+
+
+## Where a prop of `size` goes for a container spot at `cell`: back against
+## the wall when the spot is a step out from one (most are, and out there it
+## would pinch the way behind it), else on the spot; NOWHERE if neither fits.
+static func spot_near(level: GeneratedLevel, cell: Vector2i, size: Vector2i) -> Vector2i:
+	for at: Vector2i in [cell + Vector2i.UP, cell]:
+		var free: bool = at == cell or backed(level, at, size)
+		if free and fits(level, at, size):
+			return at
+	return NOWHERE
 
 
 ## True if a prop of `size` fits with its top-left at `cell`.

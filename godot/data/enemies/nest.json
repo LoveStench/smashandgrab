@@ -9,6 +9,7 @@
 	"field": "ground",
 	"behaviour": "nest",
 	"variants": 3,
+	"loop_fps": 2.5,
 	"threat": 6,
 	"gibs": 8,
 	"bulkhead_bash": 0,

@@ -1,6 +1,6 @@
 extends MultiMeshInstance2D
 ## Draws GoreSim's flying droplets in one MultiMesh, above the swarm: round
-## blobs stretched along their flight, deep red with a near-black border (art bible
+## blobs stretched along their flight, deep red (or milk green) with a near-black border (art bible
 ## fx_gore_droplet).
 
 const DISC_SIZE := 16
@@ -25,4 +25,7 @@ func sync(gore: GoreSim) -> void:
 			gore.drop_sizes[i],
 		)
 		multimesh.set_instance_transform_2d(i, shape)
-		multimesh.set_instance_color(i, RaidPalette.BLOOD_CORE)
+		multimesh.set_instance_color(
+			i,
+			RaidPalette.MILK_CORE if gore.drop_milk[i] == 1 else RaidPalette.BLOOD_CORE,
+		)

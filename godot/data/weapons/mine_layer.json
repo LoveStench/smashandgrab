@@ -1,6 +1,7 @@
 {
 	"id": "mine_layer",
 	"display_name": "Mine layer",
+	"held": "heavy",
 	"damage": 60,
 	"fire_rate": 2.6,
 	"projectile_speed": 300,

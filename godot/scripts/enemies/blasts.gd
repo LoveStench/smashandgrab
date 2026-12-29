@@ -41,6 +41,7 @@ static func explode_at(
 ) -> float:
 	var found := PackedInt32Array()
 	swarm.buckets.query(at, radius + swarm.max_radius(), found)
+	swarm.hit_how = GoreSplats.How.BLAST
 	for j: int in found:
 		if j >= swarm.count or swarm.health[j] <= 0.0:
 			continue
@@ -52,6 +53,7 @@ static func explode_at(
 		swarm.knock(j, direction * SHOVE)
 		if gun != null:
 			swarm.status.struck(j, gun, swarm.hit_source, swarm.positions[j])
+	swarm.hit_how = GoreSplats.How.SHOT
 	if player_pos.distance_to(at) <= radius + player_radius:
 		return player_damage
 	return 0.0

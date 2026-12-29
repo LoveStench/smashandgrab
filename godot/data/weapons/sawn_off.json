@@ -1,6 +1,7 @@
 {
 	"id": "sawn_off",
 	"display_name": "Sawn-off",
+	"held": "shotgun",
 	"damage": 9,
 	"fire_rate": 0.95,
 	"projectile_speed": 560,

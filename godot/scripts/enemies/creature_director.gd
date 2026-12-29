@@ -1,8 +1,8 @@
 class_name CreatureDirector
 extends RefCounted
 ## Runs every creature behaviour around the shared swarm in a fixed order and
-## applies their rule effects: howler screams add threat, wake nests and
-## summon creatures, alerted packs wake nests, bloaters burst. Turns their events into cues.
+## applies their rule effects: howler screams wake nests and
+## call waves, alerted packs wake nests, bloaters burst. Turns their events into cues.
 ## The raid scene calls before_swarm, think, then on_deaths each tick.
 
 var ranged := RangedBehaviour.new()
@@ -19,18 +19,13 @@ var bursts := PackedVector2Array()
 var burst_radii := PackedFloat32Array()
 var burst_damage := PackedFloat32Array()
 var nests_destroyed := PackedVector2Array()
-## Where each scream's summons arrived (first spot), for the cue.
-var summons := PackedVector2Array()
-## A scream summons no one past this many awake (0: no cap).
-var awake_cap: int = 0
-## Bodies of a wave still on their way; they count towards the cap.
-var coming: int = 0
+## Waves the howlers have called for; the raid scene sends them and clears it.
+var waves_called: int = 0
 
 var _swarm: SwarmSim
 var _grid: RoomGrid
 var _raid_def: RaidDef
 var _type_of: Dictionary[String, int]
-var _rng := RandomNumberGenerator.new()
 
 
 func _init(
@@ -44,11 +39,9 @@ func _init(
 	_grid = grid
 	_raid_def = raid_def
 	_type_of = type_of
-	awake_cap = raid_def.horde_max_awake
 	nests = NestBehaviour.new(rng_seed)
 	idle = IdleBehaviour.new(rng_seed)
 	stalker = StalkBehaviour.new(rng_seed)
-	_rng.seed = rng_seed
 
 
 ## Sleepers mill about, packs patrol (and alert nests), nests spawn.
@@ -71,37 +64,17 @@ func think(
 	player_dashing: bool,
 	shots: EnemyShotSim,
 	view: Rect2,
-	threat: ThreatMeter,
 ) -> Vector2:
 	ranged.step(_swarm, _grid, delta, player_pos, shots)
 	var pull: Vector2 = lasso.step(_swarm, _grid, delta, player_pos, player_radius, player_dashing)
 	stalker.step(_swarm, _grid, delta, player_pos)
 	var first_new: int = howler.screams.size()
-	howler.step(_swarm, delta, view)
+	howler.step(_swarm, delta, view, player_pos)
 	for k: int in range(first_new, howler.screams.size()):
 		var def: EnemyDef = _swarm.def_of_type(howler.scream_types[k])
-		threat.add(def.scream_threat)
 		NestBehaviour.wake_within(_swarm, howler.screams[k], def.scream_radius)
-		_summon(def, howler.screams[k], view)
+		waves_called += 1
 	return pull
-
-
-## Spawns a scream's summons, awake, out of sight round the howler: as many as
-## the awake cap has room for.
-func _summon(def: EnemyDef, at: Vector2, view: Rect2) -> void:
-	if def.scream_summon_count <= 0 or not _type_of.has(def.scream_summon):
-		return
-	var amount: int = def.scream_summon_count
-	if awake_cap > 0:
-		amount = mini(amount, awake_cap - _swarm.awake_count() - coming)
-	if amount <= 0:
-		return
-	var spots: PackedVector2Array = HowlerBehaviour.summon_spots(_grid, at, amount, view, _rng)
-	for spot: Vector2 in spots:
-		_swarm.spawn(spot, _type_of[def.scream_summon], true)
-	if not spots.is_empty():
-		summons.append(spots[0])
-		_swarm.reindex()
 
 
 ## Bloater blasts and destroyed nests for this tick's deaths (call before
@@ -133,7 +106,6 @@ func emit_cues(delta: float, view: Rect2) -> void:
 	_play(&"nest_wake", nests.activations)
 	_play(&"nest_spawn", nests.spawn_rounds)
 	_play(&"pack_alert", packs.alerts)
-	_play(&"pack_alert", summons)
 	_play(&"bloater_burst", bursts)
 	_play(&"nest_destroyed", nests_destroyed)
 	if _type_of.has("brute"):
@@ -148,7 +120,6 @@ func emit_cues(delta: float, view: Rect2) -> void:
 	burst_radii.clear()
 	burst_damage.clear()
 	nests_destroyed.clear()
-	summons.clear()
 
 
 static func _play(id: StringName, positions: PackedVector2Array) -> void:

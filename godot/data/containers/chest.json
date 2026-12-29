@@ -6,21 +6,12 @@
 	"height": 1,
 	"loot": "chest",
 	"debris": 6,
-	"sprite": "res://assets/art/tiles/{biome}/scifi_objects.png",
+	"sprite": "res://assets/art/tiles/{biome}/props.png",
 	"biome_sprite": true,
-	"sprite_region": [
-		96,
-		0,
-		64,
-		32
-	],
+	"sprite_region": [256, 64, 64, 64],
 	"broken_regions": [
-		[
-			160,
-			0,
-			64,
-			32
-		]
+		[320, 64, 64, 64]
 	],
-	"solid_when_broken": true
+	"solid_when_broken": true,
+	"pieces": [96, 192, 96, 16]
 }

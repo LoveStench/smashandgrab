@@ -41,10 +41,10 @@ const SCHEMA := {
 	"lasso_pull": { "type": TYPE_FLOAT, "min": 0.0, "max": 900.0, "optional": true },
 	"lasso_break_damage": { "type": TYPE_FLOAT, "min": 0.0, "max": 1000.0, "optional": true },
 	"scream_charge": { "type": TYPE_FLOAT, "min": 0.0, "max": 60.0, "optional": true },
-	"scream_threat": { "type": TYPE_FLOAT, "min": 0.0, "max": 100.0, "optional": true },
 	"scream_radius": { "type": TYPE_FLOAT, "min": 0.0, "max": 3200.0, "optional": true },
-	"scream_summon": { "type": TYPE_STRING, "optional": true },
-	"scream_summon_count": { "type": TYPE_INT, "min": 0.0, "max": 32.0, "optional": true },
+	"scream_rest": { "type": TYPE_FLOAT, "min": 0.0, "max": 300.0, "optional": true },
+	"flee_range": { "type": TYPE_FLOAT, "min": 0.0, "max": 640.0, "optional": true },
+	"milk": { "type": TYPE_BOOL, "optional": true },
 	"bite_recoil": { "type": TYPE_FLOAT, "min": 0.0, "max": 128.0, "optional": true },
 	"stops_pierce": { "type": TYPE_INT, "min": 0.0, "max": 1.0, "optional": true },
 	"blink_interval": { "type": TYPE_FLOAT, "min": 0.0, "max": 60.0, "optional": true },
@@ -55,6 +55,7 @@ const SCHEMA := {
 	"nest_spawn_budget": { "type": TYPE_INT, "min": 0.0, "max": 255.0, "optional": true },
 	"nest_spawn_alt": { "type": TYPE_STRING, "optional": true },
 	"loot": { "type": TYPE_STRING, "optional": true },
+	"loop_fps": { "type": TYPE_FLOAT, "min": 0.0, "max": 30.0, "optional": true },
 	"nest_spawn_alt_every": { "type": TYPE_INT, "min": 0.0, "max": 255.0, "optional": true },
 }
 const RANGED_FIELDS: Array[String] = ["attack_range", "shot_speed", "shot_damage", "fire_interval"]
@@ -114,14 +115,16 @@ var burst_enemy_damage: float = 0.0
 ## lasso_break_damage taken breaks it.
 var lasso_pull: float = 0.0
 var lasso_break_damage: float = 0.0
-## Howler ("howl"): screams after scream_charge seconds on screen and awake,
-## adding scream_threat, waking nests within scream_radius and summoning
-## scream_summon_count awake scream_summon creatures out of sight nearby.
+## Howler ("howl"): keeps flee_range away from the player, and screams after
+## scream_charge seconds on screen and awake. A scream calls a whole wave on top
+## of whatever is coming and wakes nests within scream_radius; then it rests
+## for scream_rest seconds.
 var scream_charge: float = 0.0
-var scream_threat: float = 0.0
 var scream_radius: float = 0.0
-var scream_summon: String = ""
-var scream_summon_count: int = 0
+var scream_rest: float = 0.0
+var flee_range: float = 0.0
+## Full of the green milk the others feed on: it spills when it dies (looks only).
+var milk: bool = false
 ## Follower ("stalk"): every blink_interval, marks a spot blink_reach from the
 ## player and is there blink_windup seconds later.
 var blink_interval: float = 0.0
@@ -139,6 +142,8 @@ var nest_spawn_alt_every: int = 0
 ## Loot table rolled when this creature dies (data/loot/<loot>.json); the
 ## lint requires one for every enemy in the game data.
 var loot: String = ""
+## Frames a second its movement loop plays at while it is awake (looks only).
+var loop_fps: float = 8.0
 ## Drawn this much bigger, and tinted if it is an elite (not data: set by elite_of).
 var draw_scale: float = 1.0
 var elite: bool = false

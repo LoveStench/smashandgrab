@@ -124,6 +124,11 @@ func vent_near(cell: Vector2i) -> bool:
 	return in_bounds(cell) and _vent_near[cell.y * width + cell.x] != 0
 
 
+## True if the player cannot enter `cell` (outside the grid included).
+func stops_player(cell: Vector2i) -> bool:
+	return not in_bounds(cell) or player_mask()[cell.y * width + cell.x] != 0
+
+
 ## One byte per cell, 1 where the player cannot enter (walls, gaps, vents).
 ## Read-only.
 func player_mask() -> PackedByteArray:

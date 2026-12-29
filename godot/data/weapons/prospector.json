@@ -1,6 +1,7 @@
 {
 	"id": "prospector",
 	"display_name": "Prospector",
+	"held": "pistol",
 	"damage": 11,
 	"fire_rate": 5.5,
 	"projectile_speed": 600,

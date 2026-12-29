@@ -1,6 +1,7 @@
 {
 	"id": "heartstring",
 	"display_name": "Heartstring",
+	"held": "living",
 	"damage": 3,
 	"fire_rate": 10,
 	"projectile_speed": 600,

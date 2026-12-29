@@ -1,10 +1,22 @@
 class_name GunView
 extends Node2D
-## Draws what GunRig keeps (Draft 53, code-drawn). The raid makes two: `under`
+## Draws what GunRig keeps (Draft 53; turrets and mines from
+## the gadget sheet, the rest code-drawn). The raid makes two: `under`
 ## the creatures for puddles, mines and turrets, and one over them for shells,
 ## beams, strings, bolts, burning and plague, the wind-up bar and the feeding
 ## pips by the player.
 
+enum Part {
+	LEGS,
+	HEAD,
+	MINE,
+	MINE_LIT,
+	GRENADE,
+	GRENADE_LIT,
+}
+
+const GADGETS := preload("res://assets/art/raid/gadgets.png")
+const PART_SIZE := Vector2(32, 32)
 const PLAGUE := Color("a6e05e")
 const FIRE := Color("ff8a1e")
 const FIRE_CORE := Color("fff0a0")
@@ -74,33 +86,29 @@ func _draw_gadgets() -> void:
 		if rig.gadgets.is_turret(k):
 			_draw_turret(k, at)
 		else:
-			_draw_mine(at, rig.gadgets.ages[k], rig.gadgets.guns[k].tint())
+			_draw_mine(at, rig.gadgets.ages[k])
 
 
-func _draw_mine(at: Vector2, age: float, colour: Color) -> void:
-	draw_circle(at + Vector2(0, 1), 7.0, DARK)
-	draw_circle(at, 5.5, STEEL.darkened(0.3))
-	for spoke: int in 4:
-		var way := Vector2.from_angle(TAU * spoke / 4.0 + PI / 4.0)
-		draw_line(at + way * 5.0, at + way * 8.0, STEEL, 2.0)
+func _draw_mine(at: Vector2, age: float) -> void:
 	var lit: bool = age >= GadgetSim.ARM_SECONDS and fmod(_time, 0.5) < 0.3
-	draw_circle(at, 2.5, colour if lit else colour.darkened(0.6))
+	_draw_part(at, Part.MINE_LIT if lit else Part.MINE)
 
 
 func _draw_turret(k: int, at: Vector2) -> void:
-	var gun: WeaponDef = rig.gadgets.guns[k]
-	var way := Vector2.from_angle(rig.gadgets.facings[k])
-	for leg: int in 3:
-		var foot := Vector2.from_angle(TAU * leg / 3.0 + PI / 2.0) * 10.0
-		draw_line(at, at + foot, DARK, 4.0)
-		draw_line(at, at + foot, STEEL.darkened(0.2), 2.0)
-	draw_line(at, at + way * 13.0, DARK, 6.0)
-	draw_line(at + way * 3.0, at + way * 12.0, STEEL, 3.0)
-	draw_circle(at, 7.0, DARK)
-	draw_circle(at, 5.5, TURRET.darkened(0.25))
-	draw_circle(at - Vector2(1, 1), 2.5, TURRET)
-	var left: float = 1.0 - rig.gadgets.ages[k] / gun.life_seconds
-	draw_arc(at, 11.0, -PI / 2.0, -PI / 2.0 + TAU * left, 20, Color(TURRET, 0.7), 1.0)
+	_draw_part(at, Part.LEGS)
+	_draw_part(at, Part.HEAD, rig.gadgets.facings[k])
+	var left: float = 1.0 - rig.gadgets.ages[k] / rig.gadgets.guns[k].life_seconds
+	draw_arc(at, 15.0, -PI / 2.0, -PI / 2.0 + TAU * left, 20, Color(TURRET, 0.7), 1.0)
+
+
+func _draw_part(at: Vector2, part: Part, angle: float = 0.0) -> void:
+	draw_set_transform(at, angle)
+	draw_texture_rect_region(
+		GADGETS,
+		Rect2(-PART_SIZE * 0.5, PART_SIZE),
+		Rect2(Vector2(part * PART_SIZE.x, 0), PART_SIZE),
+	)
+	draw_set_transform(Vector2.ZERO)
 
 
 ## Flames, plague and nails on whatever carries them.

@@ -2,7 +2,15 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
-## Gear lines and builds (2026-12-29; Draft 77; on `feature/gear-builds`, not merged)
+## The raid's world from Blender (2026-12-29; Draft 81; merged to `main` 2026-12-29)
+- Walls, floors, growth, props, doors, bit doors, pods, vents, vending machines, the wreck, turret, mine and grenade are rendered by `tools/blender/world.py`; the player has a row per kind of gun (`held` in `data/weapons/`).
+- `PropTops` draws the part of a thing above its tile over the swarm and the player; `BlockHint` lights what you push against; `GapView` draws gaps as holes; `GridMover.round_corner` slips the player past a corner.
+- Containers: pictures may be taller than their tile (`ContainerDef.draw_rect`), `looks` gives a kind more than one, `pieces` is what it breaks into. Glass locker and terminal are 1x1 and the machine 2x1, to match their pictures.
+- Props almost never appeared (19 in 30 hulks): container spots are a step out from the wall, where a prop may not stand. `PropPlacer.spot_near` moves it back against the wall (82 in 30).
+- `BulkheadArt`, `gen_bulkhead_art.gd` and `gen_flesh_growth.gd` are gone. The tests of how that code drew (same twice, file up to date, its palette, its jagged edge, its cream marker) went with it; `bulkhead_art_test.gd` now checks the rendered sheet.
+- Data lint and import clean. Tests written, **not run**.
+
+## Gear lines and builds (2026-12-29; Draft 77; merged to `main` 2026-12-29)
 - `gear.json` holds eight stat lines and eighteen build lines (melee, fire, dash) with three grades each. `GearRolls` gives one of each, or two stat lines on a hulk with `plain_gear` (Easy). `GearStats` counts the best four of a line and gives a build's small start once.
 - `GearEffects` does what the lines do in a raid, beside `RaidGear`. Fire lives in `SwarmStatus` (`struck`, `ignite`), capped at 12 explosions and 12 jumps a tick. `DashRam` is shared with the Shoulder charge power-up.
 - Saves keep each line's grade; gear saved before this gets new lines when it loads.

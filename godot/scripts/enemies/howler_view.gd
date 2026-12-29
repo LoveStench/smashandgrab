@@ -2,8 +2,8 @@ class_name HowlerView
 extends Node2D
 ## The howler's tell (art bible fx_howler_charge): while its scream charges,
 ## ripples emit outward and force lines point away from it, more and
-## brighter as the charge builds. Amber, the threat colour, because a scream
-## adds threat.
+## brighter as the charge builds. Amber, the warning colour, as a scream calls a
+## wave.
 
 const RIPPLE_HZ := 1.6
 const MAX_RIPPLE := 46.0

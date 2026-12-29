@@ -11,6 +11,7 @@
 	"field": "ground",
 	"behaviour": "stalk",
 	"variants": 1,
+	"loop_fps": 6,
 	"threat": 10,
 	"gibs": 8,
 	"bulkhead_bash": 4,

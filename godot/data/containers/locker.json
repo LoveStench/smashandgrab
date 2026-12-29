@@ -6,5 +6,8 @@
 	"height": 1,
 	"loot": "locker",
 	"debris": 6,
-	"sprite": "res://assets/art/loot/locker.png"
+	"sprite": "res://assets/art/tiles/{biome}/props.png",
+	"biome_sprite": true,
+	"sprite_region": [128, 0, 64, 64],
+	"pieces": [96, 192, 96, 16]
 }

@@ -1,34 +1,38 @@
 class_name VentView
 extends Node2D
-## Code-drawn vent grates (in-house, see art bible fx_vent): a dark duct with
-## grey slats across it, so a vent reads as "the swarm comes through here,
-## you cannot". Drawn once; vents do not change in Stage 4.
+## Vent grates (art bible fx_vent), drawn over the swarm: bars across a dark
+## duct, so a vent reads as "the swarm comes through here, you cannot". A row
+## a biome; vents do not change.
 
-const DUCT := Color("15171c")
-const SLAT := Color("9aa0aa")
-const RIM := Color("5a606e")
+const SHEET := preload("res://assets/art/raid/vents.png")
+const ROWS: Array[String] = ["industrial", "science", "flesh"]
+const TILE := RoomGrid.TILE
 
 var _cells: Array[Vector2i] = []
 var _grid: RoomGrid
+var _biome_at: Callable
 
 
-func setup(grid: RoomGrid, cells: Array[Vector2i]) -> void:
+func setup(grid: RoomGrid, cells: Array[Vector2i], biome_at: Callable = Callable()) -> void:
 	_grid = grid
 	_cells = cells
+	_biome_at = biome_at
 	queue_redraw()
 
 
 func _draw() -> void:
 	for cell: Vector2i in _cells:
-		var rect := Rect2(Vector2(cell) * RoomGrid.TILE, Vector2.ONE * RoomGrid.TILE)
-		draw_rect(rect, RIM)
-		draw_rect(rect.grow(-3), DUCT)
-		var across: bool = (
-			_grid.is_vent(cell + Vector2i.LEFT) or _grid.is_vent(cell + Vector2i.RIGHT)
-		)
-		for k: int in 4:
-			var t: float = 6.0 + k * 6.5
-			if across:
-				draw_line(rect.position + Vector2(t, 4), rect.position + Vector2(t, 28), SLAT, 2.0)
-			else:
-				draw_line(rect.position + Vector2(4, t), rect.position + Vector2(28, t), SLAT, 2.0)
+		var biome: String = _biome_at.call(cell) if _biome_at.is_valid() else ROWS[0]
+		var from := Rect2(0, maxi(ROWS.find(biome), 0) * TILE, TILE, TILE)
+		# The bars lie across the way through.
+		var turn: float = PI / 2.0 if _runs_across(cell) else 0.0
+		draw_set_transform(RoomGrid.cell_center(cell), turn)
+		draw_texture_rect_region(SHEET, Rect2(-Vector2.ONE * TILE * 0.5, Vector2.ONE * TILE), from)
+	draw_set_transform(Vector2.ZERO)
+
+
+## True if the duct at `cell` runs left to right (walls above or below it).
+func _runs_across(cell: Vector2i) -> bool:
+	var up: Vector2i = cell + Vector2i.UP
+	var down: Vector2i = cell + Vector2i.DOWN
+	return _grid.is_solid(up) or _grid.is_solid(down)

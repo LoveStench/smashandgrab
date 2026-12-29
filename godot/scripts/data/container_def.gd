@@ -4,7 +4,8 @@ extends RefCounted
 ## locker, and the biome props, Draft 47). Solid until broken; breaking it
 ## rolls its loot table. A prop draws a region of its biome's recoloured
 ## sheet ("{biome}" in the sprite path), stays solid once broken and then
-## shows one of its broken regions.
+## shows one of its broken regions. A picture may stand taller than the
+## footprint: it is drawn with its bottom edge on the footprint's (draw_rect).
 
 const SCHEMA := {
 	"id": { "type": TYPE_STRING },
@@ -19,6 +20,8 @@ const SCHEMA := {
 	"sprite_region": { "type": TYPE_ARRAY, "optional": true },
 	"broken_regions": { "type": TYPE_ARRAY, "optional": true },
 	"solid_when_broken": { "type": TYPE_BOOL, "optional": true },
+	"looks": { "type": TYPE_INT, "min": 1, "max": 4, "optional": true },
+	"pieces": { "type": TYPE_ARRAY, "optional": true },
 }
 const BIOME_TOKEN := "{biome}"
 
@@ -38,6 +41,11 @@ var sprite_region: Array = []
 var broken_regions: Array = []
 ## Broken, it keeps blocking (a prop), so the flow fields never change.
 var solid_when_broken: bool = false
+## Looks side by side on the sheet, each whole then broken (one picked per
+## container); the regions give the first.
+var looks: int = 1
+## [x, y, w, h] of the row of pieces it throws; empty: bits of its picture.
+var pieces: Array = []
 
 
 static func from_dict(data: Dictionary) -> ContainerDef:
@@ -58,7 +66,14 @@ func region(broken: bool, pick: int, texture_size: Vector2) -> Rect2:
 	if list.is_empty() or (list[0] as Array).size() != 4:
 		return Rect2(Vector2.ZERO, texture_size)
 	var r: Array = list[posmod(pick, list.size())]
-	return Rect2(r[0], r[1], r[2], r[3])
+	var look: int = posmod(pick, looks)
+	return Rect2(r[0] + look * 2 * r[2], r[1], r[2], r[3])
+
+
+## Where a picture of `size` goes for a footprint of `bounds`: centred on it,
+## bottom edge on bottom edge.
+static func draw_rect(bounds: Rect2, size: Vector2) -> Rect2:
+	return Rect2(bounds.get_center().x - size.x * 0.5, bounds.end.y - size.y, size.x, size.y)
 
 
 ## True if a broken one is still drawn.
@@ -66,7 +81,7 @@ func shows_broken() -> bool:
 	return not broken_regions.is_empty()
 
 
-## Lint: regions are [x, y, w, h] at the footprint's size; a biome sprite
+## Lint: regions are [x, y, w, h], no smaller than the footprint; a biome sprite
 ## carries the token.
 func check() -> PackedStringArray:
 	var problems := PackedStringArray()
@@ -76,8 +91,8 @@ func check() -> PackedStringArray:
 			continue
 		if not r is Array or (r as Array).size() != 4:
 			problems.append("regions must be [x, y, w, h] (got %s)" % [r])
-		elif Vector2(r[2], r[3]) != size:
-			problems.append("region %s is not the footprint's size %s" % [r, size])
+		elif r[2] < size.x or r[3] < size.y:
+			problems.append("region %s is not the footprint's size %s or more" % [r, size])
 	if biome_sprite and not sprite.contains(BIOME_TOKEN):
 		problems.append("a biome sprite needs %s in its path" % BIOME_TOKEN)
 	return problems

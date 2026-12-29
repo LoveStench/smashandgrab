@@ -1,6 +1,7 @@
 {
 	"id": "smg",
 	"display_name": "SMG",
+	"held": "smg",
 	"damage": 9,
 	"fire_rate": 20,
 	"projectile_speed": 620,

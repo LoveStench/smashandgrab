@@ -1,6 +1,16 @@
 # This is what you need to do next
 
-**The endgame is answered (Drafts 73 and 74) but not built** (`docs/plans/endgame.html`). The gear lines are built on `feature/gear-builds` (Draft 77) and wait for a playtest: F9 has MELEE BUILD, FIRE BUILD and DASH BUILD. Next: the owner's answers on the bench mockup (`docs/plans/bench.html`: reroll, inherit, the fabricator), then build it, then the extra hulk for gearing up. Only the free kit on Hard is open.
+**The whole raid is drawn from Blender now (Drafts 78, 80 and 81, 2026-12-29), merged to `main`, and waits for your playtest.** Rollback points: `feature/blender-blood-prizes` (everything but the world), `feature/blender-art` (creatures and player only), then `feature/gear-builds` (the old art). Play from the editor. Not yet run: the unit, e2e and screenshot tests, and the performance probes since the blood changed.
+
+1. **Getting stuck.** Does it still happen? If so, on what?
+2. **The edge that lights up** when you push at a crate, door, vent or gap. Useful, or noise?
+3. **Behind tall things.** Do enemies behind a locker catch you out?
+4. **Blood.** Enough? F3, Feel, `gore_amount`: 1, 2 (now) or 3.
+5. **The howler** runs, then calls a wave. Do you go after it? Is 4 seconds enough?
+6. **The prizes.** Do you know each one from the door?
+7. **Crowds.** Can you still tell creatures apart when 200 are on you?
+
+**The endgame is answered (Drafts 73 and 74) but not built** (`docs/plans/endgame.html`). The gear lines are built and merged (Draft 77) and wait for a playtest: F9 has MELEE BUILD, FIRE BUILD and DASH BUILD. Next: the owner's answers on the bench mockup (`docs/plans/bench.html`: reroll, inherit, the fabricator), then build it, then the extra hulk for gearing up. Only the free kit on Hard is open.
 
 **For balance runs, use a save you have never pressed F9 on.** The run log now records what hurt you, which guns you held and the supplies you used, and skips debug saves.
 

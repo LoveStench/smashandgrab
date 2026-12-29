@@ -4,13 +4,12 @@ extends Node2D
 ## body that arcs up and down over its flight above a floor shadow, and a
 ## fuse light in the blast colour that blinks faster as the burst nears.
 
-const BODY := Color("a8b26c")
-const RIM := Color("15160f")
-const FUSE := Color("e6f0a0")
 const SHADOW := Color(0, 0, 0, 0.35)
 ## Highest point of the throw arc, in pixels.
 const PEAK := 18.0
-const RADIUS := 5.0
+const RADIUS := 6.0
+## How far it tumbles over its flight.
+const SPIN := TAU * 1.5
 ## Fuse blinks per second at the throw and just before the burst.
 const BLINK_SLOW := 4.0
 const BLINK_FAST := 16.0
@@ -38,8 +37,14 @@ func _draw() -> void:
 	for k: int in _drawn:
 		var ground: Vector2 = grenades.positions[k]
 		var body: Vector2 = ground - Vector2(0.0, grenades.height(k, PEAK))
-		draw_circle(ground + Vector2(0, 2), RADIUS - 1.0, SHADOW)
-		draw_circle(body, RADIUS + 1.0, RIM)
-		draw_circle(body, RADIUS, BODY)
+		var part: int = GunView.Part.GRENADE
 		if fuse_lit(grenades.fuse[k], _clock):
-			draw_circle(body + Vector2(0, -RADIUS), 1.5, FUSE)
+			part = GunView.Part.GRENADE_LIT
+		draw_circle(ground + Vector2(0, 2), RADIUS - 1.0, SHADOW)
+		draw_set_transform(body.round(), grenades.fuse[k] * SPIN)
+		draw_texture_rect_region(
+			GunView.GADGETS,
+			Rect2(-GunView.PART_SIZE * 0.5, GunView.PART_SIZE),
+			Rect2(Vector2(part * GunView.PART_SIZE.x, 0), GunView.PART_SIZE),
+		)
+		draw_set_transform(Vector2.ZERO)

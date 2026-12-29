@@ -1,6 +1,7 @@
 {
 	"id": "rail_lance",
 	"display_name": "Rail lance",
+	"held": "rifle",
 	"damage": 95,
 	"fire_rate": 5,
 	"projectile_speed": 1900,

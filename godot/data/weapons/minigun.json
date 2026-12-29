@@ -1,6 +1,7 @@
 {
 	"id": "minigun",
 	"display_name": "Minigun",
+	"held": "heavy",
 	"damage": 9,
 	"fire_rate": 38,
 	"projectile_speed": 720,

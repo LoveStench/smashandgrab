@@ -123,6 +123,38 @@ func heading(world: Vector2, chase_to: Vector2, direct_cells: int) -> Vector2:
 	return _direction_in(world, cell, index)
 
 
+## Heading for an enemy at `world` running from `threat`: to the next cell that
+## is further to walk from the target, the one most directly away if several are.
+## Never through a closed bulkhead. Zero when cornered.
+func heading_away(world: Vector2, threat: Vector2) -> Vector2:
+	var cell: Vector2i = RoomGrid.world_to_cell(world)
+	var here: int = distance(cell)
+	if here == UNREACHABLE:
+		return threat.direction_to(world)
+	var away: Vector2 = threat.direction_to(world)
+	var best: float = -INF
+	var best_cell: Vector2i = cell
+	for step: Vector2i in ORTHOGONALS + DIAGONALS:
+		var next: Vector2i = cell + step
+		var d: int = distance(next)
+		if d == UNREACHABLE or d <= here or _grid.door_cost(next) > 0:
+			continue
+		if step.x != 0 and step.y != 0:
+			if _grid.blocks(cell + Vector2i(step.x, 0), not air):
+				continue
+			if _grid.blocks(cell + Vector2i(0, step.y), not air):
+				continue
+		var score: float = away.dot(Vector2(step).normalized())
+		if score > best:
+			best = score
+			best_cell = next
+	return (
+		Vector2.ZERO
+		if best_cell == cell
+		else world.direction_to(RoomGrid.cell_center(best_cell))
+	)
+
+
 ## Walking distance in pixels from `world` to the target, or INF where the
 ## field has no route (walls in between) or outside the box.
 func path_pixels(world: Vector2) -> float:

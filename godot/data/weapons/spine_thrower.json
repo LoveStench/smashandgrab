@@ -1,6 +1,7 @@
 {
 	"id": "spine_thrower",
 	"display_name": "Spine thrower",
+	"held": "living",
 	"damage": 10,
 	"fire_rate": 12,
 	"projectile_speed": 520,

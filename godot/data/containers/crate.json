@@ -6,5 +6,8 @@
 	"height": 1,
 	"loot": "crate",
 	"debris": 4,
-	"sprite": "res://assets/art/loot/crate.png"
+	"sprite": "res://assets/art/tiles/{biome}/props.png",
+	"biome_sprite": true,
+	"sprite_region": [0, 0, 64, 64],
+	"pieces": [0, 192, 96, 16]
 }

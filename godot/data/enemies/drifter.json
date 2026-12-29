@@ -10,6 +10,7 @@
 	"field": "air",
 	"behaviour": "chase",
 	"variants": 3,
+	"loop_fps": 6,
 	"threat": 0.25,
 	"gibs": 2,
 	"bulkhead_bash": 0.5,

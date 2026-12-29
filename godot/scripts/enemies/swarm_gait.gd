@@ -145,6 +145,11 @@ func swap(i: int, last: int) -> void:
 ## Enemy i comes with a wave: it swings as wide and rushes as hard as `shape`.
 func enlist(i: int, shape: WaveShape) -> void:
 	_enlisted[i] = 1
+	follow(i, shape)
+
+
+## Moves like `shape` without counting as one of the wave being fought.
+func follow(i: int, shape: WaveShape) -> void:
 	_flank[i] *= shape.flank
 	if _small[i] == 1:
 		_rush[i] = shape.rush

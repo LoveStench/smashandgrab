@@ -11,6 +11,12 @@ extends Node2D
 
 const SHIP := preload("res://assets/art/entry/ship.png")
 const WRECK := preload("res://assets/art/entry/wreck.png")
+## The sheet: the ship, nose to the right, then the hole it made.
+const SHIP_WRECK := Rect2(0, 0, 96, 96)
+const BREACH := Rect2(96, 0, 32, 96)
+## How far past the wall tile's middle the ship lies, and the hole behind it.
+const WRECK_IN := 18.0
+const BREACH_AT := Vector2(-34, -48)
 const FADE_SECONDS := 0.08
 const FLY_START := 0.0
 const CRASH_AT := 0.12
@@ -135,9 +141,19 @@ func _draw() -> void:
 			Rect2(wreck_at + _debris[k] * spread - Vector2(2, 2), Vector2(4 + k % 3, 3 + k % 2)),
 			DEBRIS_COLOURS[k % 3],
 		)
-	draw_texture(WRECK, wreck_at - WRECK.get_size() / 2.0)
+	_draw_wreck()
 	if t < 1.0:
 		draw_circle(wreck_at, 20.0 + 50.0 * t, Color(1, 1, 1, 0.6 * (1.0 - t)))
+
+
+## The wreck, nose into the wall. It does not block, so only its tail reaches
+## out over the floor.
+func _draw_wreck() -> void:
+	var inward: Vector2 = (wreck_at - start).normalized()
+	draw_set_transform(wreck_at + inward * WRECK_IN, inward.angle())
+	draw_texture_rect_region(WRECK, Rect2(BREACH_AT, BREACH.size), BREACH)
+	draw_texture_rect_region(WRECK, Rect2(-SHIP_WRECK.size * 0.5, SHIP_WRECK.size), SHIP_WRECK)
+	draw_set_transform(Vector2.ZERO)
 
 
 func _draw_flying() -> void:

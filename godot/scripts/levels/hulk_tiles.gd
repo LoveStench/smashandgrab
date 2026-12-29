@@ -1,10 +1,10 @@
 class_name HulkTiles
 extends RefCounted
 ## The raid's front-facing tile atlas (Draft 47) and which tile each cell
-## shows. tools/gen_tile_recolours.gd lays each biome's recoloured Tech Lab 1
-## sheet out as a regular 32 px atlas (build_atlas):
-##   row 0: floors   plate, inset plate, grate
-##   row 1: faces    plain, screen panel, console, machine
+## shows. Rendered from Blender models (tools/blender/world.py), an atlas a
+## biome (atlas_path):
+##   row 0: floors   plate, inset plate, grate, bolts, marked, hatch
+##   row 1: faces    plain and five with something on them
 ##   row 2: wall tops, column = n*4 + w*2 + e (trim on each side open to floor)
 ## A wall cell with open floor below shows a face; any other wall cell shows a
 ## top. Floors and faces mix their variants by a hash of the cell and the
@@ -15,8 +15,9 @@ const ATLAS_SIZE := Vector2i(8, 3)
 const FLOOR_ROW := 0
 const FACE_ROW := 1
 const TOP_ROW := 2
-const FLOOR_VARIANTS := 3
-const FACE_VARIANTS := 4
+const FLOOR_VARIANTS := 6
+const FACE_VARIANTS := 6
+const ATLAS_PATH := "res://assets/art/tiles/%s/hulk.png"
 ## Source rectangles in the cropped Tech Lab 1 sheet (art bible art_tiles_lab1_src).
 const SRC_FACES: Array[Vector2i] = [
 	Vector2i(32, 0),
@@ -33,6 +34,11 @@ const SRC_TOP_M := 160
 const SRC_TOP_R := 192
 const SRC_TOP_T := 0
 const SRC_TOP_MID := 32
+
+
+## Where a biome's atlas is.
+static func atlas_path(biome: String) -> String:
+	return ATLAS_PATH % biome
 
 
 ## The atlas coords of a wall top with trim on the open sides.
@@ -93,7 +99,8 @@ static func noise(cell: Vector2i, level_seed: int, salt: int) -> float:
 	return float(h) / 4294967296.0
 
 
-## The 32 px atlas from a recoloured Tech Lab 1 sheet (layout above).
+## The atlas before Draft 81, from a recoloured Tech Lab 1 sheet (three floors,
+## four faces). Not drawn in the game any more.
 static func build_atlas(sheet: Image) -> Image:
 	var src: Image = sheet.duplicate()
 	src.convert(Image.FORMAT_RGBA8)

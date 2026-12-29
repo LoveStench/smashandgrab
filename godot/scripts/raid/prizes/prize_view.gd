@@ -5,9 +5,15 @@ extends Node2D
 ## door, the flesh over the ways out, and the F prompt.
 
 const TEXTURE := preload("res://assets/art/raid/prizes.png")
-const FRAME := 64
+const HEART := preload("res://assets/art/raid/heart.png")
+## The machines: a frame each, FOOT down to the middle of their base.
+const FRAME := Vector2(64, 96)
+const FOOT := 69.0
+## The Heart: as its creature is drawn, so nothing jumps when it wakes.
+const HEART_FRAME := 96.0
+const HEART_BEATS := 4
 const TILE := RoomGrid.TILE
-const ROWS := { PrizeDef.CORE: 0, PrizeDef.VAULT: 1, PrizeDef.HEART: 2 }
+const ROWS := { PrizeDef.CORE: 0, PrizeDef.VAULT: 1 }
 const GLOWS := {
 	PrizeDef.CORE: Color("ff8a1f"),
 	PrizeDef.VAULT: Color("7fd4c8"),
@@ -18,6 +24,8 @@ const BEATS_PER_SECOND := 1.4
 
 var prize: RaidPrize
 var player: RaidPlayer
+## Where the part above its tile is drawn again, over the creatures.
+var tops: PropTops
 
 var _time: float = 0.0
 
@@ -37,13 +45,17 @@ func _draw() -> void:
 		return
 	if not prize.is_taken():
 		_draw_glow()
-	var corner: Vector2 = (prize.at - Vector2.ONE * FRAME * 0.5).round()
-	if prize.def.id == PrizeDef.VAULT:
-		_draw_cells(corner)
-	else:
-		_draw_frame(corner, 2 if prize.is_taken() else _beat())
+	var corner: Vector2 = (prize.at - Vector2(FRAME.x * 0.5, FOOT)).round()
+	match prize.def.id:
+		PrizeDef.VAULT:
+			_draw_cells(corner)
+		PrizeDef.HEART:
+			corner = (prize.at - Vector2.ONE * HEART_FRAME * 0.5).round()
+			_draw_heart(corner)
+		_:
+			_draw_frame(corner, 2 if prize.is_taken() else _beat())
 	if not player.state.is_dead() and prize.in_reach(player.position):
-		var foot: Vector2 = prize.at - Vector2(0, FRAME * 0.5 + 4.0)
+		var foot := Vector2(prize.at.x, corner.y - 4.0)
 		WorldTag.draw(self, foot, prize.def.act, UiStyle.BRAND, Settings.key("interact"))
 
 
@@ -61,25 +73,42 @@ func _draw_glow() -> void:
 
 
 func _draw_frame(corner: Vector2, column: int) -> void:
-	var from := Rect2(column * FRAME, ROWS[prize.def.id] * FRAME, FRAME, FRAME)
-	draw_texture_rect_region(TEXTURE, Rect2(corner, Vector2.ONE * FRAME), from)
+	var from := Rect2(Vector2(column, ROWS[prize.def.id]) * FRAME, FRAME)
+	_draw_standing(&"prize", Rect2(corner, FRAME), from)
+
+
+func _draw_standing(id: StringName, rect: Rect2, from: Rect2) -> void:
+	draw_texture_rect_region(TEXTURE, rect, from)
+	if tops != null:
+		tops.put(id, TEXTURE, rect, from, prize.at.y - TILE * 0.5)
+
+
+## Beating, or what is left of it once it is dead.
+func _draw_heart(corner: Vector2) -> void:
+	var size := Vector2.ONE * HEART_FRAME
+	if prize.is_taken():
+		draw_texture_rect_region(TEXTURE, Rect2(corner, size), Rect2(Vector2(0, FRAME.y * 2), size))
+		return
+	var beat: int = int(_time * BEATS_PER_SECOND * HEART_BEATS) % HEART_BEATS
+	draw_texture_rect_region(
+		HEART,
+		Rect2(corner, size),
+		Rect2(Vector2(0, beat * HEART_FRAME), size),
+	)
 
 
 ## Each cell of the vault is a strip of its own: open once taken.
 func _draw_cells(corner: Vector2) -> void:
-	var wide: float = float(FRAME) / CELLS
+	var wide: float = FRAME.x / CELLS
 	for k: int in CELLS:
 		var column: int = 2 if k < prize.used else _beat()
-		var from := Rect2(column * FRAME + k * wide, FRAME, wide, FRAME)
-		draw_texture_rect_region(
-			TEXTURE,
-			Rect2(corner + Vector2(k * wide, 0), Vector2(wide, FRAME)),
-			from,
-		)
+		var from := Rect2(column * FRAME.x + k * wide, FRAME.y, wide, FRAME.y)
+		var rect := Rect2(corner + Vector2(k * wide, 0), Vector2(wide, FRAME.y))
+		_draw_standing(StringName("prize_%d" % k), rect, from)
 
 
 func _draw_gate(cell: Vector2i) -> void:
-	var from := Rect2(3 * FRAME, 2 * FRAME, TILE, TILE)
+	var from := Rect2(HEART_FRAME, 2 * FRAME.y, TILE, TILE)
 	var beat: float = 0.85 + 0.15 * sin(_time * TAU * BEATS_PER_SECOND)
 	var box := Rect2(Vector2(cell) * TILE, Vector2.ONE * TILE)
 	draw_texture_rect_region(TEXTURE, box, from, Color(beat, beat, beat))

@@ -47,7 +47,8 @@ func test_painter_alternative_ids_per_neighbour_and_step() -> void:
 
 func test_painter_is_tile_matches_the_atlas_layout() -> void:
 	assert_bool(HulkTilePainter.is_tile(Vector2i(2, 0))).is_true()
-	assert_bool(HulkTilePainter.is_tile(Vector2i(3, 0))).is_false()
+	assert_bool(HulkTilePainter.is_tile(Vector2i(5, 0))).is_true()
+	assert_bool(HulkTilePainter.is_tile(Vector2i(6, 0))).is_false()
 	assert_bool(HulkTilePainter.is_tile(Vector2i(3, 1))).is_true()
 	assert_bool(HulkTilePainter.is_tile(Vector2i(7, 2))).is_true()
 	assert_bool(HulkTilePainter.is_tile(Vector2i(0, 3))).is_false()
@@ -59,7 +60,9 @@ func test_painter_tile_set_has_a_source_per_biome_and_growth() -> void:
 	assert_bool(tile_set.has_source(1)).is_true()
 	assert_bool(tile_set.has_source(HulkTilePainter.GROWTH_SOURCE)).is_true()
 	var source: TileSetAtlasSource = tile_set.get_source(0)
-	assert_int(source.get_tiles_count()).is_equal(15)
+	assert_int(source.get_tiles_count()).is_equal(
+		HulkTiles.FLOOR_VARIANTS + HulkTiles.FACE_VARIANTS + 8
+	)
 	assert_int(source.get_alternative_tiles_count(Vector2i(0, 0))).is_equal(1 + BiomeBlend.MAX_STEP)
 	var data: TileData = source.get_tile_data(Vector2i(0, 0), HulkTilePainter.alternative(1, 2))
 	assert_object(data.material).is_not_null()
@@ -95,9 +98,25 @@ func test_painter_growth_only_where_flesh_shows() -> void:
 	var growth: TileMapLayer = _paint(_painter(0, 1.0))[1]
 	assert_int(growth.get_cell_source_id(Vector2i(2, 2))).is_equal(-1)
 	assert_int(growth.get_cell_source_id(Vector2i(7, 2))).is_equal(HulkTilePainter.GROWTH_SOURCE)
-	assert_int(growth.get_cell_atlas_coords(Vector2i(7, 1)).y).is_equal(1)
+	assert_int(growth.get_cell_atlas_coords(Vector2i(7, 1)).y).is_equal(
+		HulkTilePainter.GROWTH_FACE_ROW
+	)
 
 
 func test_painter_no_growth_when_the_amount_is_zero() -> void:
 	var growth: TileMapLayer = _paint(_painter(0, 0.0))[1]
 	assert_int(growth.get_used_cells().size()).is_equal(0)
+
+
+func test_painter_growth_cells_show_their_own_part_of_one_patch() -> void:
+	var painter: HulkTilePainter = _painter(0, 1.0)
+	var growth: TileMapLayer = _paint(painter)[1]
+	var patch: int = painter.growth_patch(Vector2i(6, 2), 1.0)
+	for x: int in [6, 7, 8]:
+		assert_vector(growth.get_cell_atlas_coords(Vector2i(x, 2))).is_equal(
+			Vector2i(patch * HulkTilePainter.GROWTH_PATCH + x % 3, 2)
+		)
+
+
+func test_painter_growth_patch_none_at_zero_chance() -> void:
+	assert_int(_painter().growth_patch(Vector2i(6, 2), 0.0)).is_equal(-1)

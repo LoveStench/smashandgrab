@@ -9,7 +9,8 @@ extends RefCounted
 
 const NONE := -1
 const HEART_ID := "the_heart"
-const HEART_SCALE := 1.5
+## Its sheet's loop, a frame for each quarter of a beat.
+const HEART_FPS := 5.6
 const GONE := Vector2i(-1, -1)
 ## Loot from a machine lands in front of it, not in it.
 const FRONT := Vector2(0, 40)
@@ -71,7 +72,7 @@ func extra_creatures(raid: RaidDef, known: Array) -> Array[EnemyDef]:
 func _heart_of(kind: EnemyDef) -> EnemyDef:
 	var big: EnemyDef = kind.copy_as(HEART_ID)
 	big.radius = EnemyDef.SCHEMA["radius"]["max"]
-	big.draw_scale = HEART_SCALE
+	big.loop_fps = HEART_FPS
 	big.max_health *= def.health
 	big.nest_spawn_interval *= 0.75
 	big.nest_spawn_budget *= 2

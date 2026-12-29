@@ -3,24 +3,15 @@
 	"display_name": "Glass locker",
 	"hp": 60,
 	"width": 1,
-	"height": 2,
+	"height": 1,
 	"loot": "glass_locker",
 	"debris": 5,
-	"sprite": "res://assets/art/tiles/{biome}/scifi_objects.png",
+	"sprite": "res://assets/art/tiles/{biome}/props.png",
 	"biome_sprite": true,
-	"sprite_region": [
-		0,
-		32,
-		32,
-		64
-	],
+	"sprite_region": [0, 64, 64, 64],
 	"broken_regions": [
-		[
-			64,
-			32,
-			32,
-			64
-		]
+		[64, 64, 64, 64]
 	],
-	"solid_when_broken": true
+	"solid_when_broken": true,
+	"pieces": [96, 192, 96, 16]
 }

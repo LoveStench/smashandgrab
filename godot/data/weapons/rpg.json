@@ -1,6 +1,7 @@
 {
 	"id": "rpg",
 	"display_name": "RPG",
+	"held": "launcher",
 	"damage": 75,
 	"fire_rate": 10,
 	"volley": 4,

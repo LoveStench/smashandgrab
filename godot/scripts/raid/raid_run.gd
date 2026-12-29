@@ -109,18 +109,23 @@ func spawns_due(delta: float, awake: int) -> int:
 	if is_over():
 		return 0
 	var due: int = 0
-	var cap: int = _crowd_cap(spawner.stream_cap(threat.value))
 	if horde_out():
 		due = spawner.horde(delta, difficulty.spawn_scale)
-		cap = _crowd_cap(def.horde_max_awake) if def.horde_max_awake > 0 else NO_CAP
 	else:
 		due = spawner.stream(delta, threat.value, difficulty.spawn_scale * stream_share)
-	return clampi(due, 0, maxi(cap - awake, 0))
+	return clampi(due, 0, stream_room(awake))
 
 
-## How many more may wake before the stream (and its waves) must hold off.
+## How many more may wake before the stream (and its waves) must hold off; the
+## horde's own cap once a life pod is set off.
 func stream_room(awake: int) -> int:
-	return maxi(_crowd_cap(spawner.stream_cap(threat.value)) - awake, 0)
+	return maxi(_awake_cap() - awake, 0)
+
+
+func _awake_cap() -> int:
+	if not horde_out():
+		return _crowd_cap(spawner.stream_cap(threat.value))
+	return _crowd_cap(def.horde_max_awake) if def.horde_max_awake > 0 else NO_CAP
 
 
 ## An awake cap at this difficulty, never past the swarm budget.

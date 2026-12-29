@@ -1,6 +1,7 @@
 {
 	"id": "harpoon_cannon",
 	"display_name": "Harpoon cannon",
+	"held": "rifle",
 	"damage": 25,
 	"fire_rate": 0.75,
 	"projectile_speed": 520,

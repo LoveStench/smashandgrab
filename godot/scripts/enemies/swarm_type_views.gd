@@ -2,8 +2,9 @@ class_name SwarmTypeViews
 extends Node2D
 ## Draws a mixed swarm: one MultiMesh per creature type (one atlas each, so
 ## one draw per type), filled in a single pass over SwarmSim's arrays. Each
-## atlas holds the creature's looks-only variants left to right; the
-## instance's custom data picks the frame (variant_atlas shader).
+## atlas holds the creature's looks-only variants left to right and its
+## movement loop top to bottom; the creature_atlas shader plays it from the
+## instance's custom data, so animation costs no per-enemy work here.
 ## Flyers draw above walkers and cast a soft shadow on the floor below them.
 ## Anchored creatures (nests, Draft 29) throb when hit (HitThrob) and show a
 ## health bar once damaged, drawn above everything else here.
@@ -26,6 +27,9 @@ var _anchored := PackedByteArray()
 var _bars: Node2D
 var _bar_at := PackedVector2Array()
 var _bar_fill := PackedFloat32Array()
+var _clock: float = 0.0
+## A sleeping nest is still; everything else breathes.
+var _asleep_speed := PackedFloat32Array()
 
 
 ## `textures[t]` is creature type t's sprite (facing +x); quads match its size.
@@ -38,14 +42,14 @@ func setup(swarm: SwarmSim, textures: Array[Texture2D], capacity: int) -> void:
 	for t: int in swarm.type_count():
 		var def: EnemyDef = swarm.def_of_type(t)
 		var flies: bool = def.flies()
-		var view: MultiMeshInstance2D = _batch(textures[t], capacity, def.draw_scale)
+		var view: MultiMeshInstance2D = _batch(textures[t], capacity, def)
 		if def.elite:
 			view.modulate = ELITE_TINT
 		(air_layer if flies else ground_layer).add_child(view)
 		_views.append(view)
 		var shadow: MultiMeshInstance2D = null
 		if flies:
-			shadow = _batch(textures[t], capacity, def.draw_scale)
+			shadow = _batch(textures[t], capacity, def)
 			shadow.modulate = SHADOW_COLOUR
 			shadow_layer.add_child(shadow)
 		_shadows.append(shadow)
@@ -53,6 +57,7 @@ func setup(swarm: SwarmSim, textures: Array[Texture2D], capacity: int) -> void:
 	_anchored.resize(swarm.type_count())
 	for t: int in swarm.type_count():
 		_anchored[t] = 1 if swarm.def_of_type(t).move_speed <= 0.0 else 0
+		_asleep_speed.append(0.0 if _anchored[t] == 1 else SpriteBatch.ASLEEP_SPEED)
 	_bars = Node2D.new()
 	_bars.name = "Bars"
 	add_child(_bars)
@@ -61,6 +66,11 @@ func setup(swarm: SwarmSim, textures: Array[Texture2D], capacity: int) -> void:
 
 func _process(delta: float) -> void:
 	throb.tick(delta)
+	_clock += delta
+	for t: int in _views.size():
+		(_views[t].material as ShaderMaterial).set_shader_parameter("clock", _clock)
+		if _shadows[t] != null:
+			(_shadows[t].material as ShaderMaterial).set_shader_parameter("clock", _clock)
 
 
 ## The whole atlas for creature type t.
@@ -85,7 +95,11 @@ func sync(swarm: SwarmSim) -> void:
 		if _anchored[t] == 1:
 			xf = _anchored_transform(swarm, i, xf)
 		_views[t].multimesh.set_instance_transform_2d(k, xf)
-		var frame := Color(swarm.variants[i], 0, 0, 0)
+		var frame: Color = SpriteBatch.creature_custom(
+			swarm.variants[i],
+			swarm.ids[i],
+			1.0 if swarm.awake[i] == 1 else _asleep_speed[t],
+		)
 		_views[t].multimesh.set_instance_color(
 			k,
 			FLASH_COLOUR if swarm.flash[i] > 0.0 else Color.WHITE,
@@ -133,13 +147,10 @@ func drawn(type: int) -> int:
 	return _counts[type]
 
 
-static func _batch(
-	texture: Texture2D,
-	capacity: int,
-	draw_scale: float = 1.0,
-) -> MultiMeshInstance2D:
+static func _batch(texture: Texture2D, capacity: int, def: EnemyDef) -> MultiMeshInstance2D:
 	var view := MultiMeshInstance2D.new()
 	view.texture = texture
-	view.material = SpriteBatch.variant_material(texture)
-	view.multimesh = SpriteBatch.batch(texture.get_height() * draw_scale, capacity, true)
+	view.material = SpriteBatch.creature_material(texture, def.loop_fps)
+	var side: float = SpriteBatch.creature_frame(texture) * def.draw_scale
+	view.multimesh = SpriteBatch.batch(side, capacity, true)
 	return view
