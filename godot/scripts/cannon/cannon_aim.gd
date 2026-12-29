@@ -60,12 +60,13 @@ func move(relative: Vector2) -> void:
 	aim = aim.limit_length(def.field_radius)
 
 
-## The hulk under the reticle (nearest centre within its radius), or -1.
+## The hulk under the reticle (the nearest one it is on), or -1.
 func hovered() -> int:
 	var best: int = -1
 	var best_dist: float = INF
 	for k: int in positions.size():
-		var dist: float = aim.distance_to(positions[k])
+		var off: Vector2 = positions[k] - aim
+		var dist: float = Vector2(off.x, off.y / def.hover_height).length()
 		if dist <= radii[k] and dist < best_dist:
 			best = k
 			best_dist = dist

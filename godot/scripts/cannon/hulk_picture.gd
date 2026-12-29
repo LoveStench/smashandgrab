@@ -1,48 +1,101 @@
 class_name HulkPicture
 extends RefCounted
-## A hulk as the cannon shows it (placeholder, code-drawn; art bible
-## ui_cannon_hulk): a long dark hull with plates in its biomes' colours, at
-## the hulk's own angle so repeats still vary. Not to scale (DESIGN §2).
-## Shapes come from the hulk's seed, so a hulk always looks the same.
+## A hulk as the cannon and the launch show it (art bible art_hulk_looks): its
+## look, the light of its prize, and what it is infested with swarming round
+## it. Not to scale (DESIGN §2).
 
-const HULL := Color("3a3d46")
-const SPINE := Color("1b1d23")
-const RIM := Color("5a606e")
-const PLATES := 9
+const SHEETS := "res://assets/art/entry/hulks/%s.png"
+const SPECKS := 46
+## How far out the swarm goes, as shares of the picture.
+const SWARM_REACH := Vector2(0.42, 0.34)
+
+var look: HulkLook
+
+var _sheet: Texture2D
+var _light: Color = Color.TRANSPARENT
+var _light_at := Vector2.ZERO
+var _swarm: Color = Color.TRANSPARENT
+## Where each speck starts (radians), how fast it goes round, how far out.
+var _specks := PackedVector3Array()
 
 
-## The plates as [centre, size, colour index] in units of the radius.
-static func plates(seed_value: int, biome_count: int) -> Array[Array]:
+func _init(hulk: HulkDef, content: LevelContent) -> void:
+	look = HulkLook.of(hulk, content.looks)
+	if look == null:
+		look = HulkLook.new()
+		return
+	_sheet = load(SHEETS % look.id)
+	var prize: PrizeDef = content.prizes.prizes.get(hulk.prize)
+	if prize != null:
+		_light = Color(prize.color)
+		_light_at = look.light(prize.biome)
+	var pest: InfestationDef = content.infestations.kinds.get(hulk.infestation)
+	if pest != null:
+		_swarm = Color(pest.color)
+		_make_specks(int(hulk.picture_roll * 100000.0))
+
+
+func shows_prize() -> bool:
+	return _light.a > 0.0
+
+
+func shows_swarm() -> bool:
+	return _swarm.a > 0.0
+
+
+## The part of the sheet to draw at `size_scale`: the picture was rendered at
+## 1x, 2x and 4x, so a hulk close by has its own detail. 4x on top, 2x under
+## it, 1x beside that.
+static func region(size: Vector2, size_scale: float) -> Rect2:
+	if size_scale <= 1.25:
+		return Rect2(Vector2(size.x * 2.0, size.y * 4.0), size)
+	if size_scale <= 2.6:
+		return Rect2(Vector2(0.0, size.y * 4.0), size * 2.0)
+	return Rect2(Vector2.ZERO, size * 4.0)
+
+
+## Draws it with its middle at `at`. `time` moves the light and the swarm.
+func draw(canvas: CanvasItem, at: Vector2, size_scale: float, time: float, inside: bool) -> void:
+	if _sheet == null:
+		return
+	var size: Vector2 = look.size * size_scale
+	var place := Rect2((at - size * 0.5).round(), size.round())
+	canvas.draw_texture_rect_region(_sheet, place, region(look.size, size_scale))
+	if inside and shows_prize():
+		_draw_light(canvas, at + _light_at * size_scale, size_scale, time)
+	if inside and shows_swarm():
+		_draw_swarm(canvas, at, size_scale, time)
+
+
+func _draw_light(canvas: CanvasItem, at: Vector2, size_scale: float, time: float) -> void:
+	var beat: float = 0.5 + 0.5 * sin(time * 3.0)
+	var reach: Vector2 = Vector2.ONE * (3.0 + 5.0 * beat) * size_scale
+	var ring := Rect2((at - reach).round(), (reach * 2.0).round())
+	canvas.draw_rect(ring, Color(_light, 0.75 - 0.5 * beat), false, 2.0 * size_scale)
+	var dot: Vector2 = Vector2.ONE * 2.0 * size_scale
+	canvas.draw_rect(Rect2((at - dot).round(), (dot * 2.0).ceil()), _light)
+
+
+func _draw_swarm(canvas: CanvasItem, at: Vector2, size_scale: float, time: float) -> void:
+	var reach: Vector2 = look.size * SWARM_REACH * size_scale
+	for i: int in _specks.size():
+		var speck: Vector3 = _specks[i]
+		var angle: float = speck.x + time * speck.y
+		var place: Vector2 = at + Vector2(cos(angle), sin(angle)) * reach * speck.z
+		place.y += sin(angle * 3.0 + i) * 6.0 * size_scale
+		var side: float = ceilf((1.0 if i % 3 == 0 else 2.0) * size_scale)
+		canvas.draw_rect(Rect2(place.round(), Vector2(side, side)), _swarm)
+
+
+func _make_specks(seed_value: int) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
-	var out: Array[Array] = []
-	for k: int in PLATES:
-		var centre := Vector2(rng.randf_range(-0.75, 0.75), rng.randf_range(-0.22, 0.22))
-		var size := Vector2(rng.randf_range(0.18, 0.45), rng.randf_range(0.1, 0.2))
-		out.append([centre, size, k % maxi(biome_count, 1)])
-	return out
-
-
-## Draws `hulk` on `canvas` at `at` with `radius`; `colours` are its biomes' tints.
-static func draw(
-	canvas: CanvasItem,
-	hulk: HulkDef,
-	at: Vector2,
-	radius: float,
-	colours: Array[Color],
-	base := Transform2D.IDENTITY,
-) -> void:
-	canvas.draw_set_transform_matrix(base * Transform2D(hulk.picture_angle, at))
-	var hull := PackedVector2Array()
-	for k: int in 12:
-		var angle: float = k * TAU / 12.0
-		hull.append(Vector2(cos(angle) * radius, sin(angle) * radius * 0.42))
-	canvas.draw_colored_polygon(hull, HULL)
-	hull.append(hull[0])
-	canvas.draw_polyline(hull, RIM, 2.0)
-	for plate: Array in plates(hulk.level_seed, colours.size()):
-		var size: Vector2 = plate[1] * radius
-		var colour: Color = colours[plate[2]] if not colours.is_empty() else RIM
-		canvas.draw_rect(Rect2(plate[0] * radius - size * 0.5, size), colour)
-	canvas.draw_rect(Rect2(-radius * 0.9, -2.0, radius * 1.8, 4.0), SPINE)
-	canvas.draw_set_transform_matrix(base)
+	for i: int in SPECKS:
+		var way: float = 1.0 if i % 2 == 0 else -1.0
+		_specks.append(
+			Vector3(
+				rng.randf() * TAU,
+				rng.randf_range(0.25, 0.85) * way,
+				rng.randf_range(0.55, 1.3),
+			)
+		)

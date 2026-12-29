@@ -89,7 +89,9 @@ func _entry(prepare: Callable) -> EntryLevel:
 	hulk.name = "Ninth Lantern"
 	hulk.difficulty = DifficultyDef.of_danger(65)
 	hulk.biomes = PackedStringArray(["industrial", "science", "flesh"])
-	hulk.picture_angle = 0.3
+	hulk.picture_roll = 0.3
+	hulk.prize = "specimen_vault"
+	hulk.infestation = "swarmers"
 	hulk.level_seed = 11
 	entry.hulk = hulk
 	entry.ready.connect(

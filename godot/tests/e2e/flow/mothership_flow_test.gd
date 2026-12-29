@@ -345,6 +345,14 @@ func test_mothership_launch_enter_opens_the_cannon_with_the_offer() -> void:
 	assert_array(_cues).contains([&"cannon_enter"])
 
 
+func test_mothership_cannon_hears_the_rift_a_moment_after_it_opens() -> void:
+	var screen: MothershipScreen = await _start()
+	var cannon: CannonScreen = await _enter(screen)
+	assert_array(_cues).not_contains([&"rift_crackle"])
+	cannon._process(CannonScreen.RIFT_FIRST)
+	assert_array(_cues).contains([&"rift_crackle"])
+
+
 func test_mothership_launch_enter_refused_when_the_cart_is_over_the_pool() -> void:
 	var screen: MothershipScreen = await _start(_profile(0, true))
 	screen.loadout.cart.bits = 1000

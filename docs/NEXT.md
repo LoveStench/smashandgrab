@@ -1,8 +1,13 @@
 # This is what you need to do next
 
-**Order of work (owner, 2026-12-29):** the cannon in Blender, then the insertion the same way, then the room hazards (`docs/plans/stage-hazards-build.html`), then the endgame bench (`docs/plans/bench.html`).
+**Order of work (owner, 2026-12-29):** the room hazards next (`docs/plans/stage-hazards-build.html`), then the endgame bench (`docs/plans/bench.html`).
 
-**Cannon and insertion: mocked up, waits for your answers** (`docs/plans/blender-cannon.html`, four questions at the bottom). Nothing of it is in the game. Branch `feature/blender-cannon`.
+**The cannon and the launch are drawn from Blender now (Draft 83, 2026-12-29), on `feature/cannon-build`, and wait for your playtest.** Rollback point: `feature/blender-cannon` (the mock-up and the playtest fixes, without this). No new game needed. Play from the editor. Its tests are written and have not been run.
+
+1. **The hulks.** Can you tell what is in one before you read its ticket?
+2. **The light and the swarm.** Do you see that a hulk has a prize, or is infested?
+3. **The lamps.** Do they tell you how long to hold?
+4. **The hit.** Do you notice that you go through the hull of the biome you land in?
 
 **Fixes from your playtest (Draft 82) are on `fix/playtest-deck-and-crash`**, not in `main`. Their tests are written and have not been run.
 

@@ -1,0 +1,39 @@
+{
+	"id": "hulk_event_1",
+	"event": true,
+	"biomes": [
+		"flesh",
+		"industrial",
+		"science"
+	],
+	"width": 416,
+	"height": 256,
+	"hits": {
+		"flesh": [
+			-73,
+			28
+		],
+		"industrial": [
+			-29,
+			22
+		],
+		"science": [
+			29,
+			13
+		]
+	},
+	"lights": {
+		"flesh": [
+			73,
+			1
+		],
+		"industrial": [
+			-118,
+			28
+		],
+		"science": [
+			118,
+			-5
+		]
+	}
+}

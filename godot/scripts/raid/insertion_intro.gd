@@ -7,9 +7,9 @@ extends Node2D
 ## shake, debris flying out); it lies there as the wreck, nose first into the room; then your
 ## character jumps out of it to the start (cue `insertion_land` on landing).
 ## The raid (clock, swarm, input) waits until the landing. Placeholder art:
-## art_entry_ship (flying in), art_entry_wreck; trail and debris in code.
+## art_entry_ship_top (flying in), art_entry_wreck; trail and debris in code.
 
-const SHIP := preload("res://assets/art/entry/ship.png")
+const SHIP := preload("res://assets/art/entry/ship_top.png")
 const WRECK := preload("res://assets/art/entry/wreck.png")
 ## The sheet: the ship, nose to the right, then the hole it made.
 const SHIP_WRECK := Rect2(0, 0, 96, 96)
@@ -26,7 +26,6 @@ const DEBRIS_SECONDS := 0.28
 const JUMP_START := 0.18
 const HOLD_SECONDS := 0.4
 const FLY_DISTANCE := 460.0
-const SHIP_SCALE := 2.0
 const HOP_HEIGHT := 26.0
 const SEARCH_CELLS := 5
 const DEBRIS := 14
@@ -170,6 +169,6 @@ func _draw_flying() -> void:
 	var at: Vector2 = ship_position()
 	var heading: Vector2 = (wreck_at - fly_from).normalized()
 	draw_line(at - heading * 90.0, at, TRAIL, 6.0)
-	draw_set_transform(at, heading.angle() + PI / 2.0, Vector2(SHIP_SCALE, SHIP_SCALE))
+	draw_set_transform(at, heading.angle())
 	draw_texture(SHIP, -SHIP.get_size() / 2.0)
 	draw_set_transform(Vector2.ZERO)

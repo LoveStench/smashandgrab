@@ -1,0 +1,30 @@
+{
+	"id": "hulk_is_3",
+	"event": false,
+	"biomes": [
+		"industrial",
+		"science"
+	],
+	"width": 256,
+	"height": 160,
+	"hits": {
+		"industrial": [
+			-5,
+			4
+		],
+		"science": [
+			36,
+			11
+		]
+	},
+	"lights": {
+		"industrial": [
+			-46,
+			-8
+		],
+		"science": [
+			36,
+			5
+		]
+	}
+}

@@ -80,6 +80,18 @@ func test_cannon_hovered_in_empty_space_is_none() -> void:
 	assert_int(aim.hovered()).is_equal(-1)
 
 
+func test_cannon_hovered_above_a_long_hulk_is_none() -> void:
+	var aim: CannonAim = _aim()
+	aim.aim = aim.positions[2] + Vector2(0, 40)
+	assert_int(aim.hovered()).is_equal(-1)
+
+
+func test_cannon_hovered_at_the_end_of_a_long_hulk_is_the_hulk() -> void:
+	var aim: CannonAim = _aim()
+	aim.aim = aim.positions[2] + Vector2(45, 0)
+	assert_int(aim.hovered()).is_equal(2)
+
+
 func test_cannon_press_on_a_hulk_locks_onto_it() -> void:
 	var aim: CannonAim = _aim()
 	aim.aim = aim.positions[1] + Vector2(20, 0)

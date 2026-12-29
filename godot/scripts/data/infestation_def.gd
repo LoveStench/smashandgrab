@@ -9,6 +9,7 @@ const SCHEMA := {
 	"name": { "type": TYPE_STRING },
 	"creature": { "type": TYPE_STRING },
 	"tip": { "type": TYPE_STRING },
+	"color": { "type": TYPE_STRING, "optional": true },
 	"share": { "type": TYPE_FLOAT, "min": 0.01, "max": 0.95 },
 	"sleepers": { "type": TYPE_FLOAT, "min": 0.0, "max": 1.0 },
 	"from_danger": { "type": TYPE_INT, "min": 0.0, "max": 100.0 },
@@ -22,6 +23,8 @@ var id: String = ""
 var name: String = ""
 var tip: String = ""
 var creature: String = ""
+## The specks round the hulk, seen from the cannon.
+var color: String = "d8483e"
 ## Its share of what arrives (0-1), and of what sleeps here.
 var share: float = 0.5
 var sleepers: float = 0.5

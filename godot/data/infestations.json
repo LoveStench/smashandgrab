@@ -3,6 +3,7 @@
 	"kinds": {
 		"swarmers": {
 			"name": "Swarmers",
+			"color": "d8483e",
 			"creature": "swarmer",
 			"tip": "nothing big, but far more of them.",
 			"share": 0.85,
@@ -14,6 +15,7 @@
 		},
 		"drifters": {
 			"name": "Drifters",
+			"color": "8fb8c8",
 			"creature": "drifter",
 			"tip": "they fly, so gaps will not save you.",
 			"share": 0.65,
@@ -25,6 +27,7 @@
 		},
 		"bloaters": {
 			"name": "Bloaters",
+			"color": "9fcf4a",
 			"creature": "bloater",
 			"tip": "one burst sets off the next.",
 			"share": 0.4,
@@ -36,6 +39,7 @@
 		},
 		"spitters": {
 			"name": "Spitters",
+			"color": "b478e0",
 			"creature": "spitter",
 			"tip": "bullets everywhere. Keep the slash ready.",
 			"share": 0.38,
@@ -47,6 +51,7 @@
 		},
 		"lassos": {
 			"name": "Lassos",
+			"color": "e0a070",
 			"creature": "lasso",
 			"tip": "they pull you in. Dash to break free.",
 			"share": 0.2,
@@ -58,6 +63,7 @@
 		},
 		"brutes": {
 			"name": "Brutes",
+			"color": "c79a2a",
 			"creature": "brute",
 			"tip": "fewer, but every one is a wall.",
 			"share": 0.14,

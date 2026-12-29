@@ -1,5 +1,5 @@
 """The launch: hulks, the rift they come through, the cannon's barrel, the drop ship, hull close-ups and the breach.
-Mock-ups for docs/plans/blender-cannon.html. Not in the game yet: render them into a folder of your own.
+Each hulk also writes data/hulk_looks/<id>.json: where the drop ship hits it and where its prize shows.
 A hulk is built of sections, one biome each, so its picture says what is inside. Bow towards +x, up is +z."""
 from kit import *
 import random
@@ -125,16 +125,29 @@ def hulk(biomes,seed,r=.5,sec=1.5,split=None):
     k.use('industrial')
     for _ in range(10): k.plate((rnd.uniform(.05,.14),rnd.uniform(.04,.12),.03),(rnd.uniform(-L/2,L/2),rnd.uniform(-1.7,1.7),rnd.uniform(-1.6,1.6)),rnd.choice(('metal','wall')),rz=rnd.uniform(0,3),ry=rnd.uniform(0,3),bev=.01)
     return k
-# name: biomes stern to bow, seed, radius, section length, split before, yaw, roll, frame at 1x
-HULKS=dict(hulk_a=(['industrial','science','industrial'],4,.64,1.40,None,.42,.12,(256,160)),
-  hulk_b=(['flesh','science','flesh'],11,.64,1.35,None,-.38,-.16,(256,160)),
-  hulk_c=(['industrial','flesh','flesh'],23,.64,1.35,1,.30,-.10,(256,160)),
-  hulk_event=(['industrial','flesh','industrial','science','flesh','science'],7,.92,1.50,3,.36,.14,(416,256)))
-def build_hulk(name,scale,ss):
-    b,seed,r,sec,split,yaw,roll,(w,h)=HULKS[name]; k=hulk(b,seed,r,sec,split); k.turn((-1.02,0,0),(0,yaw,0),(0,0,roll))
+# id: sections stern to bow (industrial, science, flesh), seed, radius, section length, split before, yaw, roll
+HULKS=dict(hulk_fi_1=('iff',23,.64,1.35,1,.30,-.10),hulk_fi_2=('fif',5,.66,1.35,None,-.44,.14),hulk_fi_3=('iif',31,.58,1.45,2,.40,.16),
+  hulk_fs_1=('fsf',11,.64,1.35,None,-.38,-.16),hulk_fs_2=('sfs',8,.60,1.42,None,.36,.10),hulk_fs_3=('ssf',17,.64,1.35,2,-.30,.12),
+  hulk_is_1=('isi',4,.64,1.40,None,.42,.12),hulk_is_2=('sis',14,.60,1.42,1,-.40,-.12),hulk_is_3=('iis',27,.66,1.35,None,.28,-.16),
+  hulk_fis_1=('isf',6,.64,1.38,None,-.34,.16),hulk_fis_2=('fis',19,.62,1.40,2,.40,-.12),hulk_fis_3=('sfi',37,.64,1.38,None,.30,.12),
+  hulk_event_1=('ifisfs',7,.92,1.50,3,.36,.14),hulk_event_2=('sfiifs',12,.92,1.50,3,-.34,-.12))
+def build_hulk(name,out):
+    """One sheet: 4x on top, 2x under it, 1x beside that. The game picks the size nearest to what it draws."""
+    letters,seed,r,sec,split,yaw,roll=HULKS[name]; b=[next(n for n in BIOMES if n[0]==c) for c in letters]; event='event' in name; w,h=(416,256) if event else (256,160)
+    k=hulk(b,seed,r,sec,split); marks=[]
+    for i in range(len(b)): # the front of each section, to find it again on the picture
+        o=bpy.data.objects.new('mark',None); L=len(b)*sec; o.location=(-L/2+sec*(i+.5)+(.45 if split is not None and i>=split else 0)-(.22 if split is not None else 0),-r*.8,.1); k.sc.collection.objects.link(o); marks.append(o)
+    n=len(k.obs); k.obs+=[(o,'void',1) for o in marks]; k.turn((-1.02,0,0),(0,yaw,0),(0,0,roll)); del k.obs[n:]
     bpy.context.view_layer.update(); c=[o.matrix_world@Vector(v) for o,_,_ in k.obs[:-10] for v in o.bound_box] # the ship in the middle, not its loose bits
     mid=[(min(v[i] for v in c)+max(v[i] for v in c))/2 for i in(0,1)]
-    return shot(k,w*scale,h*scale,scale,ss=ss,centre=mid)
+    at=[[round((o.matrix_world.translation.x-mid[0])*32),round((mid[1]-o.matrix_world.translation.y)*32)] for o in marks]
+    order=sorted(range(len(b)),key=lambda i:abs(i-(len(b)-1)/2)); hits={x:at[next(i for i in order if b[i]==x)] for x in sorted(set(b))}
+    lights={x:at[next(i for i in reversed(order) if b[i]==x)] for x in hits}
+    a=np.zeros((h*6,w*4,4),np.float32)
+    for s,x,y in((4,0,0),(2,0,h*4),(1,w*2,h*4)): a[y:y+h*s,x:x+w*s]=shot(k,w*s,h*s,s,ss={1:6,2:4,4:3}[s],centre=mid)
+    data=os.path.join(REPO,'data','hulk_looks') if out else TMP; os.makedirs(data,exist_ok=True)
+    with open(os.path.join(data,name+'.json'),'w',newline='\n') as f: json.dump(dict(id=name,event=event,biomes=sorted(set(b)),width=w,height=h,hits=hits,lights={x:[v[0],v[1]-6] for x,v in lights.items()}),f,indent='\t'); f.write('\n')
+    return a
 # ---------------------------------------------------------------- the barrel, seen from inside
 def barrel(lit):
     k=Ship(); k.use('industrial'); R=2.0; f=750; N=24
@@ -236,6 +249,9 @@ def hullwall(b,hole):
     k.box((14,10,.1),(0,0,-17),'void'); k.box((1.5,1.7,.1),(0,-.5,-16.8),'screen'); k.box((.12,1.7,.1),(0,-.5,-16.7),'void')
     return shot(k,960,540,1.,amb=.10,sun=3.0,light=(-.5,.4,.9),ss=3,clean=True)
 # ---------------------------------------------------------------- small things
+def ship_top():
+    """From above, nose to the right, the size of the wreck it becomes."""
+    k=dropship(1.6,0); return shot(k,128,96,.85,light=(0,0,1),amb=.12,ss=8,outline='0c0c0e')
 def chunks():
     r=[]
     for i,b in enumerate(('industrial','science','flesh','industrial','flesh','industrial')):
@@ -285,10 +301,15 @@ def rift():
     return np.concatenate(out,1)
 def sky():
     """Dark gas in four flat colours, dithered; wraps both ways."""
-    rng=np.random.default_rng(3); H,W=720,960; fy=np.fft.fftfreq(H)[:,None]*H; fx=np.fft.fftfreq(W)[None]*W; q=np.sqrt(fx**2+fy**2); q[0,0]=1
+    rng=np.random.default_rng(3); H,W=736,960; fy=np.fft.fftfreq(H)[:,None]*H; fx=np.fft.fftfreq(W)[None]*W; q=np.sqrt(fx**2+fy**2); q[0,0]=1
     n=np.real(np.fft.ifft2(np.fft.fft2(rng.normal(size=(H,W)))*(q**-1.9)*(q<70))); n=(n-n.min())/(n.max()-n.min())
     B=np.array([[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]])/16; v=np.clip((n-.46)*7+np.tile(B,(H//4,W//4)),0,3).astype(int)
     c=np.array([hx(x) for x in('05060a','080a12','0c0f1b','121428')]); a=np.ones((H,W,4),np.float32); a[...,:3]=c[v]; return a
-JOBS={**{f'{n}_{s}':(lambda n=n,s=s:build_hulk(n,s,{1:6,2:4,4:3}[s])) for n in HULKS for s in(1,2,4)},
-  'barrel_off':lambda:barrel(0),'barrel_on':lambda:barrel(1),'dropship':ship_sheet,'chunks':chunks,'rift':rift,'sky':sky,
-  **{f'hull_{b}':(lambda b=b:hullwall(b,0)) for b in BIOMES},**{f'breach_{b}':(lambda b=b:hullwall(b,1)) for b in BIOMES}}
+def two(a,b): return np.concatenate([pad(a),pad(b)],0)
+JOBS={**{n:(lambda o,n=n:build_hulk(n,o)) for n in HULKS},'barrel':lambda o:two(barrel(0),barrel(1)),'dropship':lambda o:ship_sheet(),'ship_top':lambda o:ship_top(),
+  'chunks':lambda o:chunks(),'rift':lambda o:rift(),'sky':lambda o:sky(),**{f'hull_{b}':(lambda o,b=b:two(hullwall(b,0),hullwall(b,1))) for b in BIOMES}}
+def build(job,out):
+    """Into godot/assets/art/entry when `out` is the game's raid folder, else straight into `out`."""
+    out=os.path.abspath(out); game=os.path.isdir(os.path.join(out,'..','tiles')); a=JOBS[job](game)
+    if game: out=os.path.join(out,'..','entry','hulks' if job in HULKS else ''); os.makedirs(out,exist_ok=True)
+    save(a,os.path.normpath(os.path.join(out,job+'.png'))); print('BUILT',job,a.shape[1],'x',a.shape[0])

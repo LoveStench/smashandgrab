@@ -1,9 +1,9 @@
 class_name CannonScreen
 extends Control
-## The launch cannon (DESIGN §2, Drafts 43-45; Stage 7a plan): a keyhole onto
-## a field of space. The captured mouse swings the cannon; the reticle stays
+## The launch cannon (DESIGN §2, Drafts 43-45 and 83): you look out through its
+## barrel at the hulks and the rift they come through. The captured mouse swings the cannon; the reticle stays
 ## in the middle. A hulk under the reticle shows its readout. Holding fire
-## over a hulk locks onto it, fills the ring and zooms and shakes the view;
+## over a hulk locks onto it, lights the barrel's lamps and zooms and shakes the view;
 ## letting go resets it; a full charge fires (cue cannon_fire, a white flash)
 ## and emits `fired`. Esc (or pause) emits `closed`. The offer is the one it
 ## was opened with, even if a clock rolls over meanwhile (Draft 44).
@@ -11,13 +11,16 @@ extends Control
 signal fired(hulk: HulkDef)
 signal closed
 
-const SPACE := Color("05060a")
-const MASK := Color(0.0, 0.0, 0.0, 0.86)
-const KEYHOLE_RIM := UiStyle.SEAM
-const FIELD_EDGE := Color(UiStyle.PAPER, 0.18)
 const RETICLE := UiStyle.PAPER
 const RETICLE_ON := UiStyle.BRAND
-const RING := UiStyle.BRAND
+## The reticle's corners with nothing under it, and at a full charge.
+const CLOSED := 26.0
+const CORNER := 14.0
+## How far the barrel rushes past you as it fires.
+const FIRE_ZOOM := 2.2
+## The rift is heard a moment after the hatch, then now and again (seconds).
+const RIFT_FIRST := 0.7
+const RIFT_EVERY := 7.0
 const EVENT_ARROW := UiStyle.BRAND
 const QUEST := Rarity.QUEST_COLOR
 
@@ -37,7 +40,9 @@ var capture_mouse: bool = true
 
 var _stars := PackedVector2Array()
 var _star_light := PackedFloat32Array()
-var _colours: Array[Array] = []
+var _pictures: Array[HulkPicture] = []
+var _time: float = 0.0
+var _rift_in: float = RIFT_FIRST
 var _hovered: int = -1
 var _open_left: float = 0.0
 var _flash_left: float = 0.0
@@ -56,7 +61,7 @@ func open(cannon_def: CannonDef, level_content: LevelContent, offer: Array[HulkD
 	aim = CannonAim.new(def, hulks)
 	_open_left = def.open_seconds
 	for hulk: HulkDef in hulks:
-		_colours.append(_biome_colours(hulk))
+		_pictures.append(HulkPicture.new(hulk, content))
 	_make_stars()
 
 
@@ -144,7 +149,9 @@ func _window_to_game() -> float:
 
 
 func _process(delta: float) -> void:
+	_time += delta
 	_open_left = maxf(_open_left - delta, 0.0)
+	_hear_rift(delta)
 	if _fired_hulk != null:
 		_flash_left -= delta
 		if _flash_left <= 0.0:
@@ -164,6 +171,7 @@ func _process(delta: float) -> void:
 
 func _fire() -> void:
 	_fired_hulk = hulks[aim.fired_at]
+	_fired_hulk.seen_at = aim.positions[aim.fired_at]
 	_flash_left = def.fire_flash_seconds
 	CueBus.play(&"cannon_fire", cue_at)
 	if capture_mouse:
@@ -192,12 +200,12 @@ func _update_hover() -> void:
 	)
 
 
-func _biome_colours(hulk: HulkDef) -> Array[Color]:
-	var colours: Array[Color] = []
-	for id: String in hulk.biomes:
-		var biome: BiomeDef = content.biomes.get(id)
-		colours.append(biome.floor_tint if biome != null else HulkPicture.RIM)
-	return colours
+func _hear_rift(delta: float) -> void:
+	_rift_in -= delta
+	if _rift_in > 0.0 or is_firing():
+		return
+	_rift_in = RIFT_EVERY
+	CueBus.play(&"rift_crackle", cue_at)
 
 
 func _make_stars() -> void:
@@ -211,21 +219,32 @@ func _make_stars() -> void:
 
 func _draw() -> void:
 	var centre: Vector2 = size * 0.5
-	draw_rect(Rect2(Vector2.ZERO, size), SPACE)
-	var k: float = aim.charge_fraction()
+	var k: float = 1.0 if is_firing() else aim.charge_fraction()
 	var zoom: float = 1.0 + def.charge_zoom * k
 	if _open_left > 0.0 and def.open_seconds > 0.0:
 		zoom *= lerpf(1.0, 0.7, _open_left / def.open_seconds)
-	var shake: float = def.charge_shake * k * k * Settings.shake()
-	var view: Vector2 = aim.aim + Vector2(_rng.randf_range(-1, 1), _rng.randf_range(-1, 1)) * shake
+	var strength: float = def.charge_shake * k * k * Settings.shake()
+	var shake := Vector2(_rng.randf_range(-1, 1), _rng.randf_range(-1, 1)) * strength
+	SpacePicture.draw_sky(self, aim.aim + shake)
 	var base := Transform2D(0.0, Vector2(zoom, zoom), 0.0, centre)
 	draw_set_transform_matrix(base)
-	_draw_space(view, base)
+	_draw_space(aim.aim + shake, base)
 	draw_set_transform(Vector2.ZERO)
-	_draw_keyhole(centre)
-	_draw_arrows(centre)
-	_draw_reticle(centre, k)
+	var out: float = _fired_share()
+	# A little larger while it shakes, so its edges stay off screen.
+	var barrel: float = 1.0 + 0.02 * k + FIRE_ZOOM * out * out
+	CannonBarrel.draw(self, centre + shake * 0.5, barrel, k)
+	if not is_firing():
+		_draw_arrows(centre)
+		_draw_reticle(centre, k)
 	_draw_fades()
+
+
+## 0 as it fires, 1 when the launch takes over.
+func _fired_share() -> float:
+	if not is_firing() or def.fire_flash_seconds <= 0.0:
+		return 0.0
+	return 1.0 - clampf(_flash_left / def.fire_flash_seconds, 0.0, 1.0)
 
 
 func _draw_space(view: Vector2, base: Transform2D) -> void:
@@ -233,16 +252,19 @@ func _draw_space(view: Vector2, base: Transform2D) -> void:
 	for i: int in _stars.size():
 		var at: Vector2 = _stars[i] - view * 0.9
 		if absf(at.x) < reach and absf(at.y) < reach:
-			draw_rect(Rect2(at.floor(), Vector2.ONE), Color(0.9, 0.9, 1.0, _star_light[i]))
-	draw_arc(-view, def.field_radius, 0.0, TAU, 128, FIELD_EDGE, 2.0)
+			var side: float = 2.0 if _star_light[i] > 0.95 else 1.0
+			var colour := Color(0.9, 0.9, 1.0, _star_light[i])
+			draw_rect(Rect2(at.floor(), Vector2(side, side)), colour)
+	SpacePicture.draw_rift(self, SpacePicture.rift_from(view), 1.0, _time, base)
 	for i: int in hulks.size():
 		var at: Vector2 = aim.positions[i] - view
-		var radius: float = aim.radii[i]
-		if absf(at.x) > reach + radius or absf(at.y) > reach + radius:
+		var half: Vector2 = _pictures[i].look.size * 0.5
+		if absf(at.x) > reach + half.x or absf(at.y) > reach + half.y:
 			continue
-		HulkPicture.draw(self, hulks[i], at, radius, _colours[i], base)
+		at.y += roundf(sin(_time * 0.7 + i * 2.0) * 2.0)
+		_pictures[i].draw(self, at, 1.0, _time, true)
 		if HulkReadout.has_quest(hulks[i], content):
-			_draw_quest_marker(at + Vector2(0, -radius * 0.6 - 6.0))
+			_draw_quest_marker(at + Vector2(0, -half.y * 0.8))
 
 
 func _draw_quest_marker(at: Vector2) -> void:
@@ -252,18 +274,10 @@ func _draw_quest_marker(at: Vector2) -> void:
 	)
 
 
-## Everything outside the keyhole is masked by a thick ring.
-func _draw_keyhole(centre: Vector2) -> void:
-	var outer: float = centre.length() + 4.0
-	var mid: float = (def.keyhole_radius + outer) * 0.5
-	draw_arc(centre, mid, 0.0, TAU, 96, MASK, outer - def.keyhole_radius)
-	draw_arc(centre, def.keyhole_radius + 2.0, 0.0, TAU, 96, KEYHOLE_RIM, 6.0)
-
-
 func _draw_arrows(centre: Vector2) -> void:
 	for i: int in aim.out_of_view():
 		var angle: float = (aim.positions[i] - aim.aim).angle()
-		var tip: Vector2 = centre + Vector2.from_angle(angle) * (def.keyhole_radius - 18.0)
+		var tip: Vector2 = centre + Vector2.from_angle(angle) * (def.keyhole_radius - 32.0)
 		draw_set_transform(tip, angle)
 		var colour: Color = EVENT_ARROW if hulks[i].is_event else RETICLE
 		draw_colored_polygon(
@@ -273,21 +287,28 @@ func _draw_arrows(centre: Vector2) -> void:
 	draw_set_transform(Vector2.ZERO)
 
 
+## Four corners round what you are on; they close in on it as you hold.
 func _draw_reticle(centre: Vector2, charge: float) -> void:
 	var colour: Color = RETICLE_ON if _hovered >= 0 else RETICLE
-	draw_arc(centre, 22.0, 0.0, TAU, 48, colour, 2.0)
-	for dir: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
-		draw_line(centre + dir * 10.0, centre + dir * 30.0, colour, 2.0)
-	if charge > 0.0:
-		draw_arc(centre, 38.0, -PI * 0.5, -PI * 0.5 + charge * TAU, 64, RING, 5.0)
+	var half := Vector2(CLOSED, CLOSED)
+	if _hovered >= 0:
+		half = (_pictures[_hovered].look.size * Vector2(0.5, 0.42)).lerp(half, charge)
+	half = half.round()
+	for side: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+		var corner: Vector2 = centre + half * side
+		draw_polyline(
+			PackedVector2Array(
+				[corner - Vector2(0, CORNER * side.y), corner, corner - Vector2(CORNER * side.x, 0)]
+			),
+			colour,
+			3.0,
+		)
+	draw_rect(Rect2(centre - Vector2(2, 2), Vector2(4, 4)), colour)
 
 
 func _draw_fades() -> void:
 	if _open_left > 0.0 and def.open_seconds > 0.0:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, _open_left / def.open_seconds))
 	if _fired_hulk != null and def.fire_flash_seconds > 0.0:
-		var light: float = clampf(_flash_left / def.fire_flash_seconds, 0.0, 1.0)
-		draw_rect(
-			Rect2(Vector2.ZERO, size),
-			Color(1.0, 0.98, 0.9, (1.0 - light) * Settings.flash()),
-		)
+		var out: float = _fired_share()
+		draw_rect(Rect2(Vector2.ZERO, size), Color(1.0, 0.98, 0.9, out * out * Settings.flash()))

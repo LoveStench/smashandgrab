@@ -1,6 +1,6 @@
 # DESIGN.md (working title: TBD)
 
-Draft 81. Single source of truth for the design. Tags: [DECIDED] (owner said so), [PROPOSED] (Claude's lean, not yet approved), [OPEN] (unanswered; do not build on it).
+Draft 83. Single source of truth for the design. Tags: [DECIDED] (owner said so), [PROPOSED] (Claude's lean, not yet approved), [OPEN] (unanswered; do not build on it).
 
 ## 1. Pillars
 Five pillars [DECIDED, owner, Draft 65: they replace the seven before it, because none of those named a choice the player makes in a raid]:
@@ -31,10 +31,10 @@ The test for a new idea: does it make two raids differ, or two players choose di
 - **The bullet hell is cut.** The cannon still fires, and the drop ship rams straight into the hulk's hull. The owner: it is a fun part of the fantasy, so the effects stay as intense as possible to sell it. About 3-4 s from the cannon to play, counting the raid's dock landing. No input, no pause, no skip, and nothing to lose: dying here is not possible.
 - **Beats** (quick cuts, Draft 36: each lands zoomed in and snaps back), numbers in `data/entry.json` [numbers PROPOSED]:
   1. **Flash** 0.12 s: the cannon's white flash (cue `entry_flight` as it opens).
-  2. **Flight** 1.4 s: a chase view behind the ship, its engine flame flickering; stars streak out from the vanishing point, speeding up; the **target hulk, as the cannon drew it** (same angle, biome plates), grows ahead from a speck to a looming hull. Shake builds to 3 px.
-  3. **Overdrive** 0.7 s: "PREPARE FOR INSERTION" flashes (cue `insertion_warning`); the ship glows white-hot, its flame triples, the stars turn amber and double their speed, the edges pulse red, the hulk fills the view.
-  4. **Rush** 0.35 s: the hull plating zooms up under speed lines as the ship drives into it (cue `entry_overdrive`); 6 px shake.
-  5. **Impact** 0.35 s (0.55 s until 2026-12-24): a frozen negative frame (0.07 s hit-stop), then a white flash over the breach (a jagged hole with a molten rim and glowing cracks), 90 sparks and 18 tumbling hull shards, "IMPACT", a 16 px shake fading (cue `hull_impact`). The raid is built under the frozen frame, so the hit-stop hides it and the cut that follows is instant.
+  2. **Flight** 1.4 s: a chase view behind the ship, its engine flame flickering; stars streak out from the vanishing point, speeding up; the **target hulk, as the cannon drew it**, grows ahead from the size the cannon showed it at, and the ship steers for the section of the biome you will land in. The rift stands where it stood in the cannon, and wreckage flies past. Shake builds to 3 px.
+  3. **Overdrive** 0.7 s: "PREPARE FOR INSERTION" flashes (cue `insertion_warning`); the ship's engines burn blue-white, the stars turn amber and double their speed, the edges pulse red, the hulk fills the view.
+  4. **Rush** 0.35 s: the hull of that biome zooms up under speed lines as the ship drives into it (cue `entry_overdrive`); 6 px shake.
+  5. **Impact** 0.35 s (0.55 s until 2026-12-24): a frozen negative frame (0.07 s hit-stop), then a white flash over the torn hull with its rooms behind the hole, 90 sparks and 18 pieces of hull, a 16 px shake fading (cue `hull_impact`). The raid is built under the frozen frame, so the hit-stop hides it and the cut that follows is instant.
   6. The raid opens on the crash at the dock (D8, Draft 35: the wreck in the wall, the character jumps out, 0.4 s, 0.6 s until 2026-12-24). **The raid music starts on this crash** (cue `insertion_crash`), cutting the entry track [DECIDED, owner, 2026-12-24; it was the hull impact]. From the hull impact to control is under a second [DECIDED, owner, 2026-12-24: "super snappy"].
 - **Parked (owner, Draft 50):** some control during the launch, as an interactive loading screen. Not built; no design yet.
 - **Buffs now come from the raid** (§4): the six whole-raid buffs (D3, below), their 3 slots and 3 stacks (D4) are unchanged.
@@ -332,6 +332,7 @@ The test for a new idea: does it make two raids differ, or two players choose di
 
 ## Changelog
 - [PROPOSED] (2026-12-29) Mock-ups of the cannon and the insertion in Blender (`docs/plans/blender-cannon.html`): hulks built of their biomes, a barrel to look out of, the hull and the hole for each biome. The owner likes the look and added the **rift** the hulks come through (§2). Nothing is built.
+- Draft 83 (2026-12-29, owner): **the hulks come through a rift in space.** The cannon and the launch are drawn from Blender. You look out through the cannon's barrel, whose lamps light as you hold. Each hulk is a wreck whose sections show its biomes: three pictures for each mix of biomes and two for the big hulk. You can see its prize shining and its infestation swarming from outside [DECIDED, owner]. The ship aims for the biome you land in and goes through that biome's hull. The word "IMPACT" is gone; the timing is unchanged [DECIDED, owner] (§2, §3).
 - Draft 82 (2026-12-29, owner's playtest): the two bars under the ship (last run's receipt, quest progress) are gone; a yellow "!" leads to a quest nobody has taken; the ship lies nose first into the dock, not with its nose back out at space (§3, §7).
 - Draft 81 (2026-12-29, owner): the whole raid is drawn from Blender models. **You can always see what stops you**: what blocks fills its tile, stands up and has a dark outline and shadow; what you walk on is flat and dull; gaps look like holes; pushing at a thing lights its edge; you slip round a corner you barely touch. Creatures and the player go behind tall things. One look per kind of gun in hand. Glass locker and terminal are now one tile, the machine two by one; props stand against the wall where they can. Built on `feature/blender-world`.
 - Draft 80 (2026-12-29, owner): the howler runs away and calls a wave instead of adding threat; the bloater is full of green milk that the others feed on, not of young; blood, creature pieces and the three hulk prizes come from Blender. Built on `feature/blender-blood-prizes`.

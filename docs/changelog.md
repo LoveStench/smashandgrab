@@ -2,6 +2,15 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
+## The cannon and the launch from Blender (2026-12-29; Draft 83; on `feature/cannon-build`)
+- `tools/blender/space.py` renders 14 hulks, the barrel, sky, rift, wreckage, the drop ship (behind and above) and each biome's hull, whole and torn. Each hulk also writes `data/hulk_looks/<id>.json` (where the ship hits it, where its prize shines); the lint checks them.
+- `HulkLook` picks a hulk's picture from its biomes and `picture_roll`; `HulkPicture` draws it with its prize light and swarm; `SpacePicture` has the sky, rift and wreckage; `CannonBarrel` the barrel and its lamps.
+- The launch steers to the section you land in (`EntryLevel.landing`) from where the hulk sat in the cannon (`HulkDef.seen_at`).
+- Hulks are long, so the reticle counts as on one inside an ellipse (`hover_height` in `data/cannon.json`).
+- New cue `rift_crackle` (placeholder).
+- Tests changed because the design did: the hulk now starts at the cannon's size, so it grows 2.1x in the flight and not 17x; no "IMPACT" banner. The tests of the old code-drawn plates went with that code.
+- Tests added, not run yet.
+
 ## Playtest fixes (2026-12-29; Draft 82; on `fix/playtest-deck-and-crash`)
 - The deck has no bars under the ship. `RunReport`, `QuestTracker.moved`, `TrackList.followed` and `closest` were only for them and are gone, with their tests.
 - `DeckNews.has_offer`: a yellow "!" on QUESTS (deck) and a yellow dot (room header) while a quest waits to be taken.
