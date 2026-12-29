@@ -14,6 +14,8 @@ var difficulties: Array[DifficultyDef] = []
 ## The prizes a hulk can hold (Draft 68).
 var prizes := PrizeRules.new()
 var infestations := InfestationRules.new()
+## The hulk's machines (Draft 86), by id.
+var machines: Dictionary[String, MachineDef] = { }
 ## The pictures hulks come in (the cannon and the launch).
 var looks: Array[HulkLook] = []
 ## Quests done in the current save (Draft 32): their rooms are no longer
@@ -42,6 +44,10 @@ static func load_from(root: String, errors: PackedStringArray) -> LevelContent:
 	content.infestations = InfestationRules.from_dict(
 		_read_extra(root.path_join("infestations.json"), errors)
 	)
+	if DirAccess.dir_exists_absolute(root.path_join("machines")):
+		for data: Dictionary in _read_folder(root.path_join("machines"), errors):
+			var machine: MachineDef = MachineDef.from_dict(data)
+			content.machines[machine.id] = machine
 	if DirAccess.dir_exists_absolute(root.path_join("hulk_looks")):
 		for data: Dictionary in _read_folder(root.path_join("hulk_looks"), errors):
 			content.looks.append(HulkLook.from_dict(data))

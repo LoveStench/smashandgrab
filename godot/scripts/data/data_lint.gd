@@ -24,6 +24,7 @@ const FOLDER_SCHEMAS := {
 	"dev_profiles": DevProfileDef.SCHEMA,
 	"difficulties": DifficultyDef.SCHEMA,
 	"hulk_looks": HulkLook.SCHEMA,
+	"machines": MachineDef.SCHEMA,
 }
 
 
@@ -174,6 +175,8 @@ static func _lint_file(root: String, path: String, errors: PackedStringArray) ->
 			_add(errors, path, BuffDef.cross_check(data))
 		elif folder == "hulk_looks":
 			_add(errors, path, HulkLook.cross_check(data, _ids(root, "biomes")))
+		elif folder == "machines":
+			_add(errors, path, MachineDef.cross_check(data, _ids(root, "biomes")))
 		if data.get("id", "") != relative.get_file().get_basename():
 			errors.append("%s: id '%s' must match the file name" % [path, data.get("id", "")])
 	else:

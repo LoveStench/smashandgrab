@@ -1,0 +1,12 @@
+{
+	"id": "maw",
+	"name": "Maw",
+	"biome": "flesh",
+	"period": 4.8,
+	"tell": 0.7,
+	"on": 0.16,
+	"radius": 32,
+	"player_damage": 35,
+	"enemy_damage": 150,
+	"shove": 620
+}

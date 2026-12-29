@@ -46,5 +46,8 @@
 		"Brine Regent",
 		"Pale Harrow"
 	],
+	"rooms_per_machine": 6,
+	"machines_fewest": 3,
+	"machines_most": 8,
 	"attempts": 8
 }
