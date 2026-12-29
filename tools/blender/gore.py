@@ -1,7 +1,7 @@
-"""Blood and pieces, for docs/plans/blender-gore-test-2.html (not in the game yet)."""
+"""Blood, the bloater's milk, and what a creature comes apart into (GoreSplats, GibView)."""
 import random
 from kit import *
-BLOOD=['4a060d','6e0b14','84101a','99141f','b8323c']; MELT=['4a5a1a','7c8f2c','b0c044','dde878']
+BLOOD=['4a060d','6e0b14','84101a','99141f','b8323c']; MILK=['4a5a1a','7c8f2c','b0c044','dde878']
 KINDS=['pool','spray','gush','mist','streak','arc','burst','smear','drip']
 CELL=96
 def splat(k,rng,kind):
@@ -56,16 +56,22 @@ def piece(k,n,rng):
     if n==3: k.pipe([(-.2,-.08,.1),(.02,.06,.12),(.2,-.04,.1)],.055,'skin'); k.pipe([(.2,-.04,.1),(.27,-.02,.1)],.03,'bone')
     if n==4: k.ball((.18,.11,.10),(0,0,.1),'skin'); [k.pipe([(-.10+.09*i,-.10,.16),(-.10+.09*i,.10,.16)],.018,'bone') for i in range(3)]
     if n==5: k.ball((.14,.12,.10),(0,0,.1),'wall'); k.ball((.05,.05,.05),(.04,.02,.2),'eye')
-def blood_sheet(kind):
-    """Four of one kind side by side, blood on the top row and the bloater's melt below."""
-    out=np.zeros((CELL*2,CELL*4,4),np.float32)
+def splat_sheet():
+    """A row for each of KINDS: four in blood, then the same four in the bloater's milk."""
+    return np.concatenate([splat_row(kind) for kind in KINDS],0)
+def splat_row(kind):
+    out=np.zeros((CELL,CELL*8,4),np.float32)
     for i in range(4):
         k=Kit(); splat(k,random.Random(40+i*7+KINDS.index(kind)*101),kind); shot=k.shoot(CELL,CELL,view='top',light=(-.8,.9,.8))
-        for row,ramp in enumerate((BLOOD,MELT)):
-            r=ramps(); r['skin']=[hx(c) for c in ramp]; out[row*CELL:row*CELL+CELL,i*CELL:i*CELL+CELL]=pix(shot,r,outline=None,lines=False,gain=.86)
+        for row,ramp in enumerate((BLOOD,MILK)):
+            r=ramps(); r['skin']=[hx(c) for c in ramp]; x=(row*4+i)*CELL; out[:,x:x+CELL]=pix(shot,r,outline=None,lines=False,gain=.86)
     return out
-def piece_sheet(name):
+CREATURES=['swarmer','spitter','drifter','bloater','lasso','howler','brute','follower','nest']
+def piece_sheet():
+    """A row for each creature (GibView.ROWS), six pieces each."""
+    return np.concatenate([piece_row(name) for name in CREATURES],0)
+def piece_row(name):
     import creatures as C
-    out=np.zeros((24,24*6,4),np.float32); r=C.ramps_of(name,0); r['wall']=[hx(c) for c in BLOOD]
-    for i in range(6): k=Kit(); piece(k,i,random.Random(5+i)); out[:,i*24:i*24+24]=pix(k.shoot(24,24,view='top',light=(0,0,1),size=1.0 if name!='brute' else 1.3),r,outline='1c0305')
+    out=np.zeros((24,24*6,4),np.float32); r=C.ramps_of(name,0); r['wall']=[hx(c) for c in (MILK if name=='bloater' else BLOOD)]
+    for i in range(6): k=Kit(); piece(k,i,random.Random(5+i)); out[:,i*24:i*24+24]=pix(k.shoot(24,24,view='top',light=(0,0,1),size=1.3 if name in('brute','nest') else 1.0),r,outline='1c0305')
     return out

@@ -6,13 +6,14 @@ from pixels import *
 SS=8; TMP=tempfile.mkdtemp(prefix='sg_blender_')
 REPO=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','godot','')
 BIO=json.load(open(REPO+'data/tile_recolour.json'))['biomes']
-ROLES=['none','body','metal','wall','core','hazA','hazB','void','skin','plate','eye','accent','claw','armA','armB','suit','visor','gun','trim','flame','skin2','bone','maw','mag','steel']
+ROLES=['none','body','metal','wall','core','hazA','hazB','void','skin','plate','eye','accent','claw','armA','armB','suit','visor','gun','trim','flame','skin2','bone','maw','mag','steel','liquid','thing','glint']
 def hx(c): return tuple(int(c[i:i+2],16)/255 for i in (0,2,4))
 def ramps(biome='industrial'):
     b=BIO[biome]; r={k:b[k] for k in ('body','metal','wall','void','accent')}
     core={'industrial':['8a3208','ff8a1f','ffc24a','fff0b0'],'science':['1a4a40','3aa890','6ff0c4','d8fff4'],'flesh':['4a1420','8a2a34','f08070','ffd0b0']}[biome]
     r.update(core=core,hazA=['8a6a08','c79a0a','ffd60a'],hazB=['14130f','1c1f23'],
-      skin=['2a120e','4a2218','6b3626','87492f','a8653f'],plate=['30353d','4a515c','6c7580','949ea8','c0c8d0'],eye=['ffd23f'],armA=['2c4054','44617b','6488a4','8fb2c9','c4dde9'],armB=['5c5346','857a68','b0a48c','d6cbb2','f1e8d2'],suit=['14171c','20252d','303842'],visor=['1f7f9c','7fe0ff','d8f8ff'],gun=['15171b','2a2e35','454b55','6b737f'],skin2=['2a120e','4a2218','6b3626'],bone=['6a5a48','a8957a','e0d0b0'],maw=['0c0405','1a0a0a','3a1016'],mag=['c21fb8','ff3df2'],steel=['30353d','4a515c','6c7580','949ea8','c0c8d0'],trim=['a8641a','ffae2a'],flame=['ff8a1e','ffcc33','fff6c8'],claw=['6a5a48','a8957a','e0d0b0'])
+      skin=['2a120e','4a2218','6b3626','87492f','a8653f'],plate=['30353d','4a515c','6c7580','949ea8','c0c8d0'],eye=['ffd23f'],armA=['2c4054','44617b','6488a4','8fb2c9','c4dde9'],armB=['5c5346','857a68','b0a48c','d6cbb2','f1e8d2'],suit=['14171c','20252d','303842'],visor=['1f7f9c','7fe0ff','d8f8ff'],gun=['15171b','2a2e35','454b55','6b737f'],skin2=['2a120e','4a2218','6b3626'],bone=['6a5a48','a8957a','e0d0b0'],maw=['0c0405','1a0a0a','3a1016'],mag=['c21fb8','ff3df2'],steel=['30353d','4a515c','6c7580','949ea8','c0c8d0'],trim=['a8641a','ffae2a'],flame=['ff8a1e','ffcc33','fff6c8'],claw=['6a5a48','a8957a','e0d0b0'],
+      liquid=['1f4a48','357a74','5aa89e','7fd4c8'],thing=['1a1020','2c1d2e','4a3350','7a5a7c'],glint=['d8fff6'])
     return {k:[hx(c) for c in v] for k,v in r.items()}
 class Kit:
     def __init__(s):

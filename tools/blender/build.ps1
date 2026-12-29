@@ -4,7 +4,7 @@
 # Needs Blender 5.3; set $env:BLENDER_BIN if it is not in Program Files.
 param([Parameter(ValueFromRemainingArguments = $true)][string[]]$Jobs)
 $ErrorActionPreference = "Stop"
-$all = "swarmer", "spitter", "drifter", "bloater", "lasso", "howler", "brute", "follower", "nest", "player"
+$all = "swarmer", "spitter", "drifter", "bloater", "lasso", "howler", "brute", "follower", "nest", "player", "prizes", "heart", "gore_pieces", "gore_splats"
 if (-not $Jobs) { $Jobs = $all }
 $blender = $env:BLENDER_BIN
 if (-not $blender) {
