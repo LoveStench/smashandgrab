@@ -1,0 +1,30 @@
+{
+	"id": "hulk_fs_2",
+	"event": false,
+	"biomes": [
+		"flesh",
+		"science"
+	],
+	"width": 256,
+	"height": 160,
+	"hits": {
+		"flesh": [
+			-4,
+			10
+		],
+		"science": [
+			-46,
+			14
+		]
+	},
+	"lights": {
+		"flesh": [
+			-4,
+			4
+		],
+		"science": [
+			38,
+			0
+		]
+	}
+}

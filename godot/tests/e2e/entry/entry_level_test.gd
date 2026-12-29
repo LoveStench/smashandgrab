@@ -76,9 +76,9 @@ func test_entry_plays_each_beat_cue_in_order() -> void:
 func test_entry_hulk_grows_through_the_flight() -> void:
 	_open()
 	await _to(EntrySequence.Phase.FLIGHT)
-	var early: float = _entry.backdrop().hulk_radius()
+	var early: float = _entry.backdrop().hulk_scale()
 	await _to(EntrySequence.Phase.WARNING)
-	assert_float(_entry.backdrop().hulk_radius()).is_greater(early * 5.0)
+	assert_float(_entry.backdrop().hulk_scale()).is_greater(early * 2.0)
 
 
 func test_entry_overdrive_speeds_the_stars_and_heats_the_ship() -> void:
@@ -104,7 +104,7 @@ func test_entry_impact_freezes_then_bursts_debris_and_shakes() -> void:
 	assert_int(_entry.overlay().debris.count()).is_equal(_entry.def.sparks + _entry.def.shards)
 	await _ticks(ceili(_entry.def.freeze_seconds * 60.0) + 1)
 	assert_bool(_entry.sequence.frozen()).is_false()
-	assert_str(_entry.overlay().banner()).is_equal("IMPACT")
+	assert_str(_entry.overlay().banner()).is_empty()
 	assert_float(_entry.sequence.shake()).is_greater(_entry.def.rush_shake)
 
 
@@ -123,3 +123,20 @@ func test_entry_seed_comes_from_the_hulk() -> void:
 	_entry.hulk = hulk
 	_runner = scene_runner(_entry)
 	assert_int(_entry.seed_value).is_equal(4242)
+
+
+func test_entry_flight_starts_at_the_size_the_cannon_showed() -> void:
+	_open()
+	assert_float(_entry.backdrop().hulk_scale()).is_equal(1.0)
+
+
+func test_entry_steers_to_the_section_you_land_in() -> void:
+	var hulk := HulkDef.new()
+	hulk.biomes = PackedStringArray(["flesh", "industrial"])
+	_entry = auto_free(ENTRY.instantiate())
+	_entry.hulk = hulk
+	_runner = scene_runner(_entry)
+	await _to(EntrySequence.Phase.WARNING)
+	var backdrop: EntryBackdrop = _entry.backdrop()
+	var hit: Vector2 = _entry.picture.look.hit("flesh") * backdrop.hulk_scale()
+	assert_vector(backdrop.hulk_at() + hit).is_equal_approx(EntryBackdrop.VANISH, Vector2.ONE)

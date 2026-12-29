@@ -53,6 +53,7 @@ static func roll(
 		hulk.difficulty = RitualRules.deepened(rites, hulk.difficulty, profile.ritual_level)
 		hulk.prize = content.prizes.id_for(hulk)
 		content.infestations.settle(hulk)
+	HulkLook.spread(hulks, content.looks)
 	return hulks
 
 
@@ -75,5 +76,5 @@ static func event_hulk(
 	)
 	hulk.is_event = true
 	hulk.air_seconds = def.event_air_seconds
-	hulk.picture_angle = rng.randf() * TAU
+	hulk.picture_roll = rng.randf()
 	return hulk

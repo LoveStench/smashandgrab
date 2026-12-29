@@ -1,0 +1,39 @@
+{
+	"id": "hulk_fis_1",
+	"event": false,
+	"biomes": [
+		"flesh",
+		"industrial",
+		"science"
+	],
+	"width": 256,
+	"height": 160,
+	"hits": {
+		"flesh": [
+			26,
+			6
+		],
+		"industrial": [
+			-56,
+			19
+		],
+		"science": [
+			-15,
+			13
+		]
+	},
+	"lights": {
+		"flesh": [
+			26,
+			0
+		],
+		"industrial": [
+			-56,
+			13
+		],
+		"science": [
+			-15,
+			7
+		]
+	}
+}

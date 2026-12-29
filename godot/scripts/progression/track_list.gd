@@ -2,8 +2,8 @@ class_name TrackList
 extends RefCounted
 ## The recipes and upgrades the player tracks (Draft 70), as many as they like: the
 ## parts it all takes added up, and which of them are still short. A thing no
-## longer to be had is left out. Quests are not picked: every one you took is
-## followed until it is handed in (followed). Pure.
+## longer to be had is left out. Quests are not picked, and
+## the quest board shows how far they are. Pure.
 
 var things: Array[Tracking] = []
 ## Part id -> how many everything tracked takes together.
@@ -16,19 +16,6 @@ static func of(profile: Profile, catalog: ItemCatalog, content: ProgressionConte
 		var thing: Tracking = Tracking.about(id, profile, catalog, content)
 		if thing != null and not thing.is_quest():
 			made.add(thing)
-	return made
-
-
-## What is tracked, and every quest that was taken.
-static func followed(
-	profile: Profile,
-	catalog: ItemCatalog,
-	content: ProgressionContent,
-	stories: Dictionary[String, QuestDef],
-) -> TrackList:
-	var made: TrackList = of(profile, catalog, content)
-	for id: String in profile.quests:
-		made.add(Tracking.about(id, profile, catalog, content, stories))
 	return made
 
 
@@ -65,13 +52,3 @@ func pickup_words(item_id: String, held: int) -> String:
 	)
 	var count: String = "%d of %d" % [mini(held, parts[item_id]), parts[item_id]]
 	return count + (" for " + wants[0].title if wants.size() == 1 else " tracked")
-
-
-## What can be finished soonest first.
-func closest(profile: Profile) -> Array[Tracking]:
-	var order: Array[Tracking] = things.duplicate()
-	order.sort_custom(
-		func(a: Tracking, b: Tracking) -> bool:
-			return a.share(profile) > b.share(profile),
-	)
-	return order

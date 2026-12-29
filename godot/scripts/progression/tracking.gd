@@ -148,13 +148,3 @@ func so_far(profile: Profile) -> Vector2i:
 	if have >= need and bits > 0:
 		return Vector2i(mini(profile.bit_pool.bits, bits), bits)
 	return Vector2i(have, need)
-
-
-## How close it is, 0 to 1, with the parts and the bits counting alike.
-func share(profile: Profile) -> float:
-	var far: Vector2i = so_far(profile)
-	var done_share: float = float(far.x) / maxf(far.y, 1.0)
-	if bits <= 0:
-		return done_share
-	var paid: float = minf(float(profile.bit_pool.bits) / bits, 1.0)
-	return (1.0 if has_parts(profile.stash) else done_share) * 0.5 + paid * 0.5

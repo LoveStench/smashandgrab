@@ -62,8 +62,6 @@ var cue_at := Vector2.ZERO
 var loadout: Loadout
 ## The room shown (RoomList), or DECK. The altar is over the one it was opened from.
 var room: String = DECK
-## The run that just ended, for its receipt; null when there was none.
-var report: RunReport
 var deeds: ShipDeeds
 
 var _cannon: CannonScreen

@@ -3,6 +3,7 @@
 	"prizes": {
 		"reactor_core": {
 			"name": "Reactor core",
+			"color": "ffae2a",
 			"biome": "industrial",
 			"tip": "pull it and it goes dark, air runs out faster and threat never falls.",
 			"act": "PULL THE CORE",
@@ -18,6 +19,7 @@
 		},
 		"specimen_vault": {
 			"name": "Specimen vault",
+			"color": "6ff0c4",
 			"biome": "science",
 			"tip": "four cells. Each one pays, and each one lets out an elite.",
 			"act": "OPEN A CELL",
@@ -31,6 +33,7 @@
 		},
 		"the_heart": {
 			"name": "The Heart",
+			"color": "f08070",
 			"biome": "flesh",
 			"tip": "cut it and you cannot leave the room until it dies.",
 			"act": "CUT THE HEART",

@@ -8,7 +8,7 @@ const SPARK_SPEED := Vector2(380.0, 1100.0)
 const SHARD_SPEED := Vector2(160.0, 520.0)
 const SPARK_LIFE := Vector2(0.18, 0.5)
 const SHARD_LIFE := Vector2(0.35, 0.6)
-const SHARD_SIZE := Vector2(5.0, 16.0)
+const SHARD_SIZE := Vector2(32.0, 72.0)
 ## Speed kept per second (space drag, so the burst reads as a burst).
 const DRAG := 0.08
 

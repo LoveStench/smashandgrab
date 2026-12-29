@@ -15,6 +15,7 @@ const SCHEMA := {
 	"tip": { "type": TYPE_STRING },
 	"act": { "type": TYPE_STRING },
 	"warning": { "type": TYPE_STRING },
+	"color": { "type": TYPE_STRING, "optional": true },
 	"table": { "type": TYPE_STRING },
 	"rolls": { "type": TYPE_INT, "min": 1.0, "max": 12.0 },
 	"quality": { "type": TYPE_FLOAT, "min": 0.0, "max": 100.0 },
@@ -37,6 +38,8 @@ var tip: String = ""
 ## The words after F, and what the HUD says when you do it.
 var act: String = ""
 var warning: String = ""
+## Its light on the hulk, seen from the cannon.
+var color: String = "ffd60a"
 ## What it pays: this many rolls of a loot table, at this much more quality.
 var table: String = ""
 var rolls: int = 1

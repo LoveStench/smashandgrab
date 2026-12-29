@@ -27,8 +27,10 @@ var prize: String = ""
 ## What it is infested with (InfestationDef id, Draft 68), or "". Its
 ## difficulty already has it worked in.
 var infestation: String = ""
-## Picture angle in the cannon (radians), fixed per hulk so repeats vary.
-var picture_angle: float = 0.0
+## Which of the pictures for its biomes it has (0 to 1), the same every launch.
+var picture_roll: float = 0.0
+## Where it sat in the cannon's field, so the launch looks the same way.
+var seen_at := Vector2.ZERO
 
 
 static func make(
@@ -61,7 +63,8 @@ func for_launch(launch: int) -> HulkDef:
 	copy.is_event = is_event
 	copy.called_by = called_by
 	copy.air_seconds = air_seconds
-	copy.picture_angle = picture_angle
+	copy.picture_roll = picture_roll
+	copy.seen_at = seen_at
 	copy.prize = prize
 	copy.infestation = infestation
 	return copy

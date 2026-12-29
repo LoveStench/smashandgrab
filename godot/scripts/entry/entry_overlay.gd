@@ -1,39 +1,47 @@
 class_name EntryOverlay
 extends Node2D
-## Over the backdrop (Draft 50): the drop ship from behind with its engine
-## flame; in the overdrive it glows white-hot, its flame stretches, the edges
-## pulse red and "PREPARE FOR INSERTION" flashes; the hull plating rushes up
-## and past; then the impact: a frozen negative frame, a white flash, the
-## breach with glowing cracks, sparks and hull shards (EntryDebris) and
-## "IMPACT". The raid then opens on the crash at the dock. Drawn in code.
+## Over the backdrop (Drafts 50 and 83): the drop ship from behind, banking as
+## it weaves; in the overdrive its engines burn blue-white, the edges pulse red
+## and "PREPARE FOR INSERTION" flashes; the hull of the biome you land in rushes
+## up; then the impact: a frozen negative frame, a white flash, the hole with
+## its rooms behind it, sparks and pieces of hull (EntryDebris). The raid then
+## opens on the crash at the dock.
 
 const FLASH := Color("fff6c8")
 const WARN := Color("ffb04a")
 const ALARM := Color("ff3b30")
-const FLAME := Color("ff8a2a")
-const FLAME_CORE := Color("fff6c8")
-const PLATE := Color("2a2e38")
-const PLATE_SEAM := Color("15171d")
-const PLATE_LIGHT := Color("444a58")
-const BREACH := Color("05060a")
-const MOLTEN := Color("ff8a2a")
 const SPARK := Color("ffe39a")
-const SHIP_TEXTURE := preload("res://assets/art/entry/ship.png")
-const SHIP_AT := Vector2(480, 420)
-const SHIP_SCALE := 2.0
+const SHIP := preload("res://assets/art/entry/dropship.png")
+## The sheet: banking left, level and right with two flames each; the overdrive
+## in the row below.
+const SHIP_CELL := 128.0
+const FLAME_FPS := 24.0
+const SHIP_AT := Vector2(480, 410)
+## It flies in from below the view.
+const SHIP_FROM := 190.0
+const SHIP_IN := 0.3
+const SWAY := 46.0
+const SWAY_RATE := 4.2
+const HULL := "res://assets/art/entry/hull_%s.png"
+const HULL_BIOMES: Array[String] = ["industrial", "science", "flesh"]
+const SCREEN := Vector2(960, 540)
+## The torn hull, further down the sheet.
+const TORN_Y := 544.0
+const FLESH_CHUNKS: Array[int] = [0, 2, 4, 5]
+const HULL_CHUNKS: Array[int] = [0, 3, 5, 0]
 const IMPACT_AT := Vector2(480, 270)
 const SPLIT := 3.0
 
 var level: EntryLevel
 var debris: EntryDebris
 var _font: Font = UiStyle.font(&"TitleL")
-var _cracks: Array[PackedVector2Array] = []
+var _hull: Texture2D
 
 
 func setup(entry_level: EntryLevel) -> void:
 	level = entry_level
 	debris = EntryDebris.new(level.seed_value)
-	_make_cracks()
+	_hull = load(HULL % hull_biome(level.landing()))
 
 
 func sync(delta: float) -> void:
@@ -47,13 +55,15 @@ func burst() -> void:
 	debris.burst(IMPACT_AT, level.def.sparks, level.def.shards)
 
 
+## The hull to go through; a biome with none of its own gets the first.
+static func hull_biome(biome: String) -> String:
+	return biome if HULL_BIOMES.has(biome) else HULL_BIOMES[0]
+
+
 ## The words shown now ("" for none), for tests.
 func banner() -> String:
-	match level.sequence.phase:
-		EntrySequence.Phase.WARNING:
-			return "PREPARE FOR INSERTION"
-		EntrySequence.Phase.IMPACT:
-			return "" if level.sequence.frozen() else "IMPACT"
+	if level.sequence.phase == EntrySequence.Phase.WARNING:
+		return "PREPARE FOR INSERTION"
 	return ""
 
 
@@ -62,7 +72,7 @@ func heat() -> float:
 	match level.sequence.phase:
 		EntrySequence.Phase.WARNING:
 			return level.sequence.progress()
-		EntrySequence.Phase.RUSH:
+		EntrySequence.Phase.RUSH, EntrySequence.Phase.IMPACT:
 			return 1.0
 	return 0.0
 
@@ -71,12 +81,14 @@ func _draw() -> void:
 	var seq: EntrySequence = level.sequence
 	match seq.phase:
 		EntrySequence.Phase.FLASH:
-			_fill(FLASH, 1.0 - seq.progress())
+			_draw_flight(0.0)
+			_fill(FLASH, Settings.flash())
 		EntrySequence.Phase.FLIGHT:
-			_draw_ship(SHIP_AT, SHIP_SCALE)
+			_draw_flight(seq.time_in)
 			_draw_vignette(0.0)
+			_fill(FLASH, (1.0 - seq.time_in / SHIP_IN) * Settings.flash())
 		EntrySequence.Phase.WARNING:
-			_draw_ship(SHIP_AT, SHIP_SCALE)
+			_draw_ship(SHIP_AT, 1.0, 0.0)
 			_draw_vignette(0.5 + 0.5 * sin(seq.time_in * 40.0))
 			if fmod(seq.time_in, 0.2) < 0.14:
 				_banner(banner(), 120.0, WARN)
@@ -86,70 +98,64 @@ func _draw() -> void:
 			_draw_impact(seq)
 
 
+## The ship comes up from below and weaves, less and less as it lines up.
+func _draw_flight(seconds: float) -> void:
+	var late: float = 1.0 - clampf(seconds / SHIP_IN, 0.0, 1.0)
+	var settle: float = 1.0 - clampf(seconds / level.def.flight_seconds, 0.0, 1.0)
+	var sway: float = sin(seconds * SWAY_RATE) * SWAY * settle
+	_draw_ship(SHIP_AT + Vector2(sway, SHIP_FROM * late), 1.0, cos(seconds * SWAY_RATE) * settle)
+
+
 func _draw_rush(t: float) -> void:
-	_draw_plates(pow(7.0, t * t))
+	_draw_hull(0.0, 1.02 + 1.6 * t * t)
 	_draw_speed_lines(t)
-	var at: Vector2 = SHIP_AT.lerp(IMPACT_AT, t * t)
-	_draw_ship(at, lerpf(SHIP_SCALE, 1.1, t))
+	_draw_ship(SHIP_AT.lerp(IMPACT_AT + Vector2(0, 20), t * t), lerpf(1.0, 0.5, t), 0.0)
 	_draw_vignette(1.0)
 
 
 func _draw_impact(seq: EntrySequence) -> void:
 	if seq.frozen():
 		_fill(Color.WHITE.darkened(0.8 * (1.0 - Settings.flash())), 1.0)
-		_draw_breach(Color.BLACK, Color.BLACK, 1.0)
+		draw_colored_polygon(_burst_points(), Color.BLACK)
 		return
-	_draw_plates(7.0)
 	var t: float = seq.progress()
-	_draw_breach(BREACH, MOLTEN, 1.0 - t * 0.6)
+	_draw_hull(TORN_Y, 1.12 - 0.1 * t)
+	if t < 0.7:
+		_draw_ship(IMPACT_AT + Vector2(0, 10), 0.5 * (1.0 - t * 1.2), 0.0)
 	_draw_debris()
 	_fill(Color.WHITE, 0.85 * (1.0 - t) * (1.0 - t) * Settings.flash())
-	_banner(banner(), 90.0, Color.WHITE)
 
 
-## The ship from behind: flame first (longer and hotter in the overdrive),
-## then the hull, washed white by the heat.
-func _draw_ship(at: Vector2, size_scale: float) -> void:
-	var hot: float = heat()
-	var flicker: float = 0.8 + 0.2 * sin(level.sequence.elapsed * 90.0)
-	var reach: float = (14.0 + 34.0 * hot) * size_scale * flicker
-	var half: float = 5.0 * size_scale
-	var base: Vector2 = at + Vector2(0, 12.0 * size_scale)
-	draw_colored_polygon(
-		PackedVector2Array(
-			[base + Vector2(-half, 0), base + Vector2(half, 0), base + Vector2(0, reach)]
-		),
-		FLAME,
+## `bank` is -1 (right wing down) to 1 (left wing down).
+func _draw_ship(at: Vector2, size_scale: float, bank: float) -> void:
+	var side: float = SHIP_CELL * size_scale
+	draw_texture_rect_region(
+		SHIP,
+		Rect2((at - Vector2(side, side) * 0.5).round(), Vector2(side, side).round()),
+		ship_cell(bank, heat(), level.sequence.elapsed),
 	)
-	draw_colored_polygon(
-		PackedVector2Array(
-			[
-				base + Vector2(-half * 0.45, 0),
-				base + Vector2(half * 0.45, 0),
-				base + Vector2(0, reach * 0.6),
-			]
-		),
-		FLAME_CORE,
+
+
+## The picture of the ship for how it banks, how hot it burns, and the flame.
+static func ship_cell(bank: float, hot: float, seconds: float) -> Rect2:
+	var column: int = 1
+	if bank > 0.3:
+		column = 0
+	elif bank < -0.3:
+		column = 2
+	var flame: int = int(seconds * FLAME_FPS) % 2
+	var row: int = 1 if hot > 0.0 else 0
+	return Rect2((column * 2 + flame) * SHIP_CELL, row * SHIP_CELL, SHIP_CELL, SHIP_CELL)
+
+
+## The hull filling the view, whole (`from_y` 0) or torn open (TORN_Y).
+func _draw_hull(from_y: float, zoom: float) -> void:
+	var size: Vector2 = SCREEN * zoom
+	draw_texture_rect_region(
+		_hull,
+		Rect2((IMPACT_AT - size * 0.5).round(), size.round()),
+		Rect2(Vector2(0.0, from_y), SCREEN),
 	)
-	var size: Vector2 = SHIP_TEXTURE.get_size() * size_scale
-	var tint: Color = Color.WHITE.lerp(Color(2.2, 2.0, 1.6), hot)
-	draw_texture_rect(SHIP_TEXTURE, Rect2(at - size / 2.0, size), false, tint)
-
-
-## Hull plating filling the screen, `zoom` times its 32 px grid, seams
-## running out from the impact point.
-func _draw_plates(zoom: float) -> void:
-	draw_rect(Rect2(0, 0, 960, 540), PLATE)
-	var step: float = 32.0 * zoom
-	var x: float = IMPACT_AT.x - ceilf(IMPACT_AT.x / step) * step
-	while x < 960.0:
-		draw_rect(Rect2(x, 0, maxf(zoom, 1.0), 540), PLATE_SEAM)
-		draw_rect(Rect2(x + maxf(zoom, 1.0), 0, 1, 540), PLATE_LIGHT)
-		x += step
-	var y: float = IMPACT_AT.y - ceilf(IMPACT_AT.y / step) * step
-	while y < 540.0:
-		draw_rect(Rect2(0, y, 960, maxf(zoom, 1.0)), PLATE_SEAM)
-		y += step
 
 
 ## White speed lines streaking out from the impact point over the plating.
@@ -164,56 +170,39 @@ func _draw_speed_lines(t: float) -> void:
 		draw_line(from, from + dir * (40.0 + 140.0 * near), colour, 1.0 + 2.0 * near)
 
 
-## The breach: a jagged hole with a glowing rim and cracks out into the plating.
-func _draw_breach(hole: Color, rim: Color, glow: float) -> void:
-	var lit := rim
-	lit.a = glow
-	for crack: PackedVector2Array in _cracks:
-		draw_polyline(crack, lit, 3.0)
-	var points := _breach_points()
-	draw_colored_polygon(points, hole)
-	points.append(points[0])
-	draw_polyline(points, lit, 4.0)
-
-
-func _breach_points() -> PackedVector2Array:
+## The frozen frame's black star.
+func _burst_points() -> PackedVector2Array:
 	var points := PackedVector2Array()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = level.seed_value
-	for k: int in 14:
-		var reach: float = rng.randf_range(70.0, 120.0)
-		points.append(IMPACT_AT + Vector2.from_angle(k * TAU / 14.0) * Vector2(reach * 1.3, reach))
+	for k: int in 22:
+		var reach: float = rng.randf_range(90.0, 150.0)
+		if k % 2 == 0:
+			reach = rng.randf_range(190.0, 340.0)
+		points.append(IMPACT_AT + Vector2.from_angle(k * TAU / 22.0) * Vector2(reach * 1.35, reach))
 	return points
 
 
-func _make_cracks() -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = level.seed_value + 1
-	for k: int in 9:
-		var dir := Vector2.from_angle(rng.randf() * TAU)
-		var at: Vector2 = IMPACT_AT + dir * Vector2(120.0, 90.0)
-		var crack := PackedVector2Array([at])
-		for j: int in 5:
-			at += dir.rotated(rng.randf_range(-0.6, 0.6)) * rng.randf_range(24.0, 60.0)
-			crack.append(at)
-		_cracks.append(crack)
-
-
 func _draw_debris() -> void:
+	var kinds: Array[int] = FLESH_CHUNKS if level.landing() == "flesh" else HULL_CHUNKS
 	for i: int in debris.count():
 		var at: Vector2 = debris.positions[i]
 		var fade: float = debris.fade(i)
 		if debris.sizes[i] <= 0.0:
-			var c := SPARK
-			c.a = fade
-			draw_line(at, at - debris.velocities[i] * 0.03, c, 2.0)
+			draw_line(at, at - debris.velocities[i] * 0.03, Color(SPARK, fade), 2.0)
 			continue
-		var c2 := PLATE_LIGHT
-		c2.a = fade
-		var size: float = debris.sizes[i]
-		draw_set_transform(at, debris.ages[i] * debris.spins[i])
-		draw_rect(Rect2(-size / 2.0, -size / 3.0, size, size / 1.5), c2)
-		draw_set_transform(Vector2.ZERO)
+		# Coming at you, so it grows.
+		var side: float = debris.sizes[i] * (1.0 + 1.6 * (1.0 - fade))
+		var turn: float = debris.ages[i] * debris.spins[i]
+		SpacePicture.draw_chunk(
+			self,
+			kinds[i % kinds.size()],
+			at,
+			side,
+			turn,
+			minf(fade * 3.0, 1.0),
+		)
+	draw_set_transform(Vector2.ZERO)
 
 
 ## Darkened edges; `alarm` (0 to 1) pulses them red.

@@ -1,5 +1,16 @@
 # This is what you need to do next
 
+**Order of work (owner, 2026-12-29):** the room hazards next (`docs/plans/stage-hazards-build.html`), then the endgame bench (`docs/plans/bench.html`).
+
+**The cannon and the launch are drawn from Blender now (Draft 83, 2026-12-29), on `feature/cannon-build`, and wait for your playtest.** Rollback point: `feature/blender-cannon` (the mock-up and the playtest fixes, without this). No new game needed. Play from the editor. Its tests are written and have not been run.
+
+1. **The hulks.** Can you tell what is in one before you read its ticket?
+2. **The light and the swarm.** Do you see that a hulk has a prize, or is infested?
+3. **The lamps.** Do they tell you how long to hold?
+4. **The hit.** Do you notice that you go through the hull of the biome you land in?
+
+**Fixes from your playtest (Draft 82) are on `fix/playtest-deck-and-crash`**, not in `main`. Their tests are written and have not been run.
+
 **The whole raid is drawn from Blender now (Drafts 78, 80 and 81, 2026-12-29), merged to `main`, and waits for your playtest.** Rollback points: `feature/blender-blood-prizes` (everything but the world), `feature/blender-art` (creatures and player only), then `feature/gear-builds` (the old art). Play from the editor. All tests and performance probes were run on `main` on 2026-12-29 and pass (`docs/changelog.md`).
 
 1. **Getting stuck.** Does it still happen? If so, on what?

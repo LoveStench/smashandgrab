@@ -21,6 +21,8 @@ var hulk: HulkDef
 var def: EntryDef
 var sequence: EntrySequence
 var seed_value: int = 1
+## The target as the cannon drew it.
+var picture: HulkPicture
 
 var _sent: bool = false
 ## Frames drawn since the impact; -1 before it and once `struck` is out.
@@ -36,6 +38,7 @@ func _ready() -> void:
 		hulk = HulkDef.new()
 	seed_value = hulk.level_seed
 	sequence = EntrySequence.new(def)
+	picture = HulkPicture.new(hulk, Session.level_content())
 	_shake_rng.seed = seed_value
 	_backdrop = _add(EntryBackdrop.new(), "Backdrop")
 	_overlay = _add(EntryOverlay.new(), "Overlay")
@@ -50,16 +53,10 @@ func overlay() -> EntryOverlay:
 	return _overlay
 
 
-## The target hulk's biome colours, as the cannon draws it.
-func biome_colours() -> Array[Color]:
-	var colours: Array[Color] = []
-	if hulk.biomes.is_empty():
-		return colours
-	var content: LevelContent = Session.level_content()
-	for id: String in hulk.biomes:
-		var biome: BiomeDef = content.biomes.get(id)
-		colours.append(biome.floor_tint if biome != null else HulkPicture.RIM)
-	return colours
+## The biome you land in: the ship hits a section of it, through its hull. A
+## level's first biome is always the one round the dock (LevelPlanner).
+func landing() -> String:
+	return hulk.biomes[0] if not hulk.biomes.is_empty() else ""
 
 
 func _physics_process(delta: float) -> void:

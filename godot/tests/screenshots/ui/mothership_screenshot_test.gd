@@ -51,14 +51,13 @@ func _profile(parts: int, recorder: bool) -> Profile:
 
 
 ## The screen over its own audio pool; `prepare` runs once it is ready.
-func _screen(profile: Profile, prepare: Callable, report: RunReport = null) -> Control:
+func _screen(profile: Profile, prepare: Callable) -> Control:
 	Session.reset()
 	Session.offer_seed = 4242
 	Session.clock_override = 1_000_000
 	Session.use_profile(profile)
 	var screen: MothershipScreen = SCREEN.instantiate()
 	screen.profile = profile
-	screen.report = report
 	screen.catalog = GameData.catalog()
 	screen.content = Session.level_content()
 	screen.mothership_def = GameData.mothership()
@@ -112,11 +111,7 @@ func test_mothership_extra_screenshots_saved() -> void:
 	for state: String in extras:
 		var path: String = _out("mothership_%s_1080p.png" % state)
 		var pair: Array = extras[state]
-		await _capture(
-			SIZES["1080p"],
-			_screen(pair[0], pair[1], pair[2] if pair.size() > 2 else null),
-			path,
-		)
+		await _capture(SIZES["1080p"], _screen(pair[0], pair[1]), path)
 		assert_bool(FileAccess.file_exists(path)).is_true()
 
 
@@ -127,8 +122,8 @@ func _extras() -> Dictionary:
 	states.merge(_cannon_extras())
 	var as_is: Callable = func(_s: MothershipScreen) -> void:
 		pass
-	states["deck_after_raid"] = [_tracking_profile(), as_is, _report(true)]
-	states["deck_after_death"] = [_all_profile(), as_is, _report(false)]
+	states["deck_after_raid"] = [_tracking_profile(), as_is]
+	states["deck_after_death"] = [_all_profile(), as_is]
 	states["deck_new_game"] = [_new_profile(), as_is]
 	states["deck_stash_full"] = [_full_profile(), as_is]
 	states["settings"] = [
@@ -234,24 +229,6 @@ func _picked_state(s: MothershipScreen, count: int) -> void:
 	_to_bay(s)
 	for k: int in count:
 		s.load_up().stash.grid().slot_clicked.emit(s.profile.stash.slots[3 + k].uid, count > 1)
-
-
-## A good run, or a bad one.
-func _report(extracted: bool) -> RunReport:
-	var report := RunReport.new()
-	report.extracted = extracted
-	report.cause = "" if extracted else "spitter"
-	report.seconds = 503
-	report.kills = 412
-	report.rank = "S"
-	report.best_rank = "S"
-	report.bits = 1480
-	report.things = 14
-	if extracted:
-		report.item_ids = PackedStringArray(PARTS + ["rail_lance", "helmet_epic"])
-	else:
-		report.item_ids = ["shotgun", "scorcher", "rifle", "helmet_rare"]
-	return report
 
 
 ## Saving up for something with the most parts.

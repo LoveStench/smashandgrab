@@ -289,6 +289,20 @@ func _recipes() -> Dictionary:
 				_mix(_noise(0.9, 0.3, 0.9), _sweep(0.9, 90, 30, 0.5)),
 				_delay(_whoosh(0.8, 0.9, 0.1), 0.05),
 			),
+		"rift_crackle": func() -> PackedFloat32Array:
+			return _mix(
+				_mix(_sweep(1.6, 70, 38, 0.7), _whoosh(1.6, 0.25, 0.05)),
+				_concat(
+					[
+						_silence(0.12),
+						_noise(0.05, 0.012, 0.35),
+						_silence(0.09),
+						_noise(0.03, 0.008, 0.25),
+						_silence(0.31),
+						_noise(0.08, 0.02, 0.3),
+					]
+				),
+			),
 		"part_drop": func() -> PackedFloat32Array:
 			return _mix(_sweep(0.45, 70, 48, 0.2), _delay(_square(0.3, 311, 0.16), 0.05)),
 		"altar_open": func() -> PackedFloat32Array:

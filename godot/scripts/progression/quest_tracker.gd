@@ -94,16 +94,6 @@ func summary(extracted: bool) -> PackedStringArray:
 	return lines
 
 
-## [quest name, "+4"] for each quest this run moved, for the receipt.
-func moved(extracted: bool) -> Array[PackedStringArray]:
-	var rows: Array[PackedStringArray] = []
-	for quest: SideQuestDef in _quests:
-		var gained: int = _kept(quest, extracted) - _at_launch[quest.id]
-		if gained > 0:
-			rows.append(PackedStringArray([quest.name, "+%d" % gained]))
-	return rows
-
-
 ## The progress that outlives the run.
 func _kept(quest: SideQuestDef, extracted: bool) -> int:
 	var held: int = _progress[quest.id]

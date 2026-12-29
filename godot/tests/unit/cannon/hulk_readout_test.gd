@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
-## HulkReadout and HulkPicture (DESIGN §2, Drafts 43-44): the readout text,
-## the quest marker, the clocks, and pictures that stay the same per hulk.
+## HulkReadout (DESIGN §2, Drafts 43-44): the readout text, the quest marker
+## and the clocks.
 
 var _content: LevelContent
 
@@ -78,20 +78,6 @@ func test_readout_no_quest_marker_without_the_biome() -> void:
 			return b != quest.biome,
 	)
 	assert_bool(HulkReadout.has_quest(_hulk(others), _content)).is_false()
-
-
-func test_picture_plates_are_the_same_for_the_same_hulk() -> void:
-	assert_array(HulkPicture.plates(42, 3)).is_equal(HulkPicture.plates(42, 3))
-
-
-func test_picture_plates_use_only_the_hulks_biome_colours() -> void:
-	for plate: Array in HulkPicture.plates(42, 2):
-		assert_int(plate[2]).is_between(0, 1)
-
-
-func test_picture_plates_with_no_biomes_use_the_first_colour() -> void:
-	for plate: Array in HulkPicture.plates(42, 0):
-		assert_int(plate[2]).is_equal(0)
 
 
 ## Stage 8: the lines the Spacers sell.

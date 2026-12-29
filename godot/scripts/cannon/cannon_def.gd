@@ -15,6 +15,7 @@ const SCHEMA := {
 	"charge_shake": { "type": TYPE_FLOAT, "min": 0.0, "max": 40.0 },
 	"event_radius": { "type": TYPE_FLOAT, "min": 10.0, "max": 400.0 },
 	"small_radius": { "type": TYPE_FLOAT, "min": 10.0, "max": 400.0 },
+	"hover_height": { "type": TYPE_FLOAT, "min": 0.1, "max": 1.0 },
 	"small_orbit_min": { "type": TYPE_FLOAT, "min": 0.1, "max": 1.0 },
 	"small_orbit_max": { "type": TYPE_FLOAT, "min": 0.1, "max": 1.0 },
 	"stars": { "type": TYPE_INT, "min": 0.0, "max": 5000.0 },
@@ -32,9 +33,11 @@ var lock_speed: float = 12.0
 ## Extra zoom and shake (pixels) at a full charge.
 var charge_zoom: float = 0.12
 var charge_shake: float = 6.0
-## Hulk sizes on screen (the pictures are not to scale; size is in the readout).
-var event_radius: float = 110.0
-var small_radius: float = 56.0
+## How far to each side of a hulk the reticle still counts as on it. Hulks are
+## long, so above and below it is this share of that.
+var event_radius: float = 150.0
+var small_radius: float = 90.0
+var hover_height: float = 0.55
 ## Small hulks sit this share of the field radius from the centre.
 var small_orbit_min: float = 0.45
 var small_orbit_max: float = 0.85

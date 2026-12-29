@@ -78,6 +78,20 @@ func can_hand_in(npc: String) -> bool:
 	return side != null and SideQuestRules.is_ready(_profile, side)
 
 
+## `npc` has a quest nobody has taken.
+func can_take(npc: String) -> bool:
+	var story: QuestDef = story_of(npc)
+	if story != null and QuestRules.state_of(_profile, story) != QuestRules.DONE:
+		return QuestRules.is_available(_profile, story)
+	var side: SideQuestDef = side_of(npc)
+	return side != null and SideQuestRules.state_of(_profile, side) == QuestRules.AVAILABLE
+
+
+## A quest waits to be taken in `room`: the yellow mark that leads you there.
+func has_offer(room: String) -> bool:
+	return room == "quests" and givers().any(can_take)
+
+
 ## Blueprints to learn and tracked recipes with every part there.
 func at_bench() -> int:
 	if not BenchRules.is_open(_profile, _content):

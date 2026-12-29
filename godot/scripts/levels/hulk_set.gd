@@ -25,7 +25,7 @@ static func offer(content: LevelContent, offer_seed: int, odds: Dictionary = { }
 	for k: int in COUNT:
 		var difficulty: DifficultyDef = DifficultyDef.pick(content.difficulties, rng, odds)
 		var hulk: HulkDef = _hulk(rng, content.gen, names[k], dealt[k], difficulty)
-		hulk.picture_angle = rng.randf() * TAU
+		hulk.picture_roll = rng.randf()
 		hulks.append(hulk)
 	return hulks
 
@@ -42,7 +42,7 @@ static func summoned(content: LevelContent, summon: HulkSummon) -> HulkDef:
 		summon.biomes,
 		DifficultyDef.find(content.difficulties, summon.difficulty),
 	)
-	hulk.picture_angle = rng.randf() * TAU
+	hulk.picture_roll = rng.randf()
 	hulk.called_by = summon.by
 	return hulk
 

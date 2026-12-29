@@ -186,8 +186,8 @@ func test_bench_is_bought_in_its_own_room() -> void:
 	assert_bool(_disk().unlocks.has(node.id)).is_true()
 
 
-## Draft 70: as many as you like, on the deck and in the stash, each until it is made.
-func test_track_many_shows_on_the_deck_until_each_is_made() -> void:
+## Draft 70: as many as you like, each until it is made.
+func test_track_many_stay_until_each_is_made() -> void:
 	var gun: ItemDef = GameData.catalog().item("shotgun")
 	var node: UpgradeNode = Session.progression().tree_of(LEE).nodes[0]
 	var profile: Profile = TestProgress.profile(0, gun.recipe)
@@ -198,8 +198,6 @@ func test_track_many_shows_on_the_deck_until_each_is_made() -> void:
 	screen.deeds.track(node.id)
 	assert_array(_cues).contains([&"track_on"])
 	assert_array(_disk().tracked).is_equal(["shotgun", node.id])
-	assert_int(screen.deck().shown().size()).is_equal(2)
-	assert_str(screen.deck().shown()[0].id).is_equal("shotgun")
 	screen.go("bench")
 	screen.bench().pick("shotgun")
 	screen.bench().act_button().pressed.emit()
