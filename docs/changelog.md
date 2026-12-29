@@ -2,6 +2,15 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
+## The hulk's machines (2026-12-29; Draft 86; `feature/room-hazards`)
+- Hauler, fire pipe, arc coil and maw, to `docs/plans/stage-hazards-build.html`. Numbers in `data/machines/`, one file each, so F3 can tune them (the plan had one file); how many in `data/generator.json`.
+- `MachineSpot` places them after the prize from its own random stream. `RaidMachines` steps them (`MachineRun`, `MachineClock`), `MachineFloorView` and `MachineView` draw them. The coil is a wall in the flow fields from the start.
+- `ProjectileSim.number_for` gives a machine its own kill source, `machine_<id>` (a gun is called the Maw too). `stop_in` ends shots that meet the hauler.
+- Not built from the plan: keeping blood out of the coil's ring. Their floor is drawn over the blood instead, so the ring always shows.
+- The run log has `machines`, `machine_kills` and `machine_damage`; a log with the old columns is renamed aside. Eight placeholder cues.
+- On 40 hulks: 3 to 9 machines each, 26 with a hauler (rails of 14 to 46 tiles), none sealed off.
+- Tests written, not run yet.
+
 ## Free supplies with your own kit (2026-12-29; Draft 85)
 - `Quartermaster.issued` and `total`: one free stim and one free grenade with your own kit, apart from what is bought, so they are never sold, refunded or remembered for the next cart. Numbers in `data/mothership.json`. New unit and e2e tests, not run yet.
 - The LAST KIT button is gone, and with it the rebuild code. `LastKit` now only holds the supplies bought, which still fill the cart.
