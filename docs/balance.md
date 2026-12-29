@@ -15,7 +15,7 @@ The same data always gives the same answer. It prints what a run brings in on ea
 
 The date is the first day to read. The data must be the data those runs were played with: check out that commit first.
 
-**What is fitted and what is a guess.** Kills a second (6 on the freebie, 9 in full epic) and how much is picked up match 14 real runs from 13 to 28 December: modelled kills are 0.95-0.98 of the real ones and loot 0.92-0.93, though single runs differ by up to three times. Still guesses: 12 raids an hour, 110 s before the pod, a room every 18 s, how often each difficulty is picked, how fast your kit gets better, and **survival** (24 runs are far too few). Some of the epic runs were probably debug profiles. The model wastes nothing, so read its hours as "no sooner than".
+**What is fitted and what is a guess.** Kills a second (6 on the freebie, 9 in full epic) and how much is picked up match real runs from 13 to 28 December. On starting kits (9 runs) modelled kills are 0.93 of the real ones and loot 0.90, though single runs differ by up to two and a half times. **The epic half rests on one run**: the other four were played on a debug profile (the owner confirmed it), and the fit leaves such runs out. Still guesses: 12 raids an hour, 110 s before the pod, a room every 18 s, how often each difficulty is picked, how fast your kit gets better, and **survival** (24 runs are far too few). The model wastes nothing, so read its hours as "no sooner than".
 
 **Not covered:** whether fights are fun or fair, how hard each difficulty is to survive, how a gun feels, bullet patterns, picks and buffs.
 
@@ -75,4 +75,4 @@ The old model was fitted to a log from before the waves. Real Easy runs on the f
 
 ## What would make it better
 - **More runs, played on real careers**, not debug profiles: about 10 a difficulty before survival means anything. Then run the fit above.
-- **What the run log does not record:** which guns were used, damage taken and from what, stims and grenades used, the second S was reached, and whether a debug profile was loaded. Without them guns, difficulty and healing cannot be balanced from data.
+- **The run log now records** (since Draft 72) damage taken by cause, seconds each gun was in hand, the second S was reached, stims and grenades used, and whether the debug panel ever changed the save (F9 marks it for good, and the fit skips it). Play balance runs on a save you have never used F9 on.

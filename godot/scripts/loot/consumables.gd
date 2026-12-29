@@ -8,6 +8,9 @@ var stims: int = 0
 var grenades: int = 0
 var max_stims: int = 5
 var max_grenades: int = 5
+## Used so far this raid (the run log).
+var stims_used: int = 0
+var grenades_used: int = 0
 
 
 func _init(stim_cap: int = 5, grenade_cap: int = 5) -> void:
@@ -32,6 +35,7 @@ func use_stim() -> bool:
 	if stims <= 0:
 		return false
 	stims -= 1
+	stims_used += 1
 	return true
 
 
@@ -39,4 +43,5 @@ func use_grenade() -> bool:
 	if grenades <= 0:
 		return false
 	grenades -= 1
+	grenades_used += 1
 	return true

@@ -9,6 +9,7 @@ extends RefCounted
 
 const FOLDER := "user://"
 const REPLAYS := 8
+const FEW_UPGRADES := 10
 
 var _raids: RefCounted
 
@@ -19,7 +20,7 @@ func report(since: String) -> void:
 	var sums: Dictionary[String, PackedFloat32Array] = { }
 	print("when              difficulty kit  secs |  kills  model |   loot  model")
 	for row: Dictionary in _rows():
-		if str(row["finished_at"]) >= since:
+		if str(row["finished_at"]) >= since and not _is_debug(row):
 			_survival(sums, row)
 			if row["outcome"] == "extracted" and float(row["run_s"]) >= 45.0:
 				_replay(sums, row)
@@ -72,6 +73,14 @@ func _survival(sums: Dictionary[String, PackedFloat32Array], row: Dictionary) ->
 	var name: String = "epic kit" if _kit(row) >= 1.0 else "starting kit"
 	var lived: float = 1.0 if row["outcome"] == "extracted" else 0.0
 	_add(sums, "survived %s, %s" % [_difficulty(row).id, name], lived)
+
+
+## Played on a save the debug panel had changed. Logs from before Draft 71 do
+## not say, but nobody owns a full epic kit with next to no upgrades.
+func _is_debug(row: Dictionary) -> bool:
+	if row.has("debug"):
+		return row["debug"] == "true"
+	return _kit(row) >= 1.0 and str(row.get("upgrades", "0")).to_int() < FEW_UPGRADES
 
 
 ## 1 for a kit with at least four epic pieces, else 0.

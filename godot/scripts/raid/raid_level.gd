@@ -227,6 +227,7 @@ var _sim_accum_usec: int = 0
 var _tick_usecs := PackedInt32Array()
 var _toggle_requested: bool = false
 var _last_hurt: String = "swarm"
+var _tally := RunTally.new()
 var _ended: bool = false
 var _greeted: bool = false
 var _dev_weapons: Array[WeaponDef] = []
@@ -474,6 +475,7 @@ func _physics_process(delta: float) -> void:
 	_step_prize(delta)
 	_blast_containers()
 	_hurt(run.tick(delta, player.position), "oxygen")
+	_tally.tick(delta, player.armament.current().id, run.threat.rank())
 	_spawn_arrivals(delta)
 	_call_stalker()
 	_top_up_debug()
@@ -1217,6 +1219,7 @@ func _hurt(amount: float, cause: String) -> void:
 	if cause == "oxygen":
 		CueBus.play(&"oxygen_damage", player.position)
 	var taken: float = player.take_hit(gear.soften(amount, cause), cause == "swarm", cause)
+	_tally.took(taken, cause)
 	if taken > 0.0 and not player.state.is_dead():
 		gear.on_hurt(cause)
 	if gear.just_revived:
@@ -1775,6 +1778,7 @@ func _log_row() -> Dictionary:
 	row["picks"] = " ".join(picks.held.labels())
 	row["prize"] = prize.def.id if prize != null else ""
 	row["prize_taken"] = prize.used if prize != null else 0
+	row.merge(_tally.row(consumables), true)
 	row["parts"] = _haul_at_end.count_of_kind("monster_part", loot.catalog)
 	if level != null:
 		row["level"] = level.hulk.name

@@ -82,6 +82,8 @@ var tracked: Array[String] = []
 ## The hulk launched at last, by its own seed (HulkDef.level_seed on offer), so
 ## the mothership can point at it again. 0 for none.
 var last_hulk: int = 0
+## The debug panel (F9) has changed this save: its runs say nothing about balance.
+var debug: bool = false
 var saved_at: String = ""
 
 

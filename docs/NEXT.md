@@ -1,5 +1,9 @@
 # This is what you need to do next
 
+**Answer seven questions about the endgame:** open `docs/plans/endgame.html` (perfect gear, super hulks, the first run). Nothing is built from it yet.
+
+**For balance runs, use a save you have never pressed F9 on.** The run log now records what hurt you, which guns you held and the supplies you used, and skips debug saves.
+
 **A speculative balance pass is on `balance/speculative-pass` (Draft 71, 2026-12-29), not merged.** Data only, so an old save works. Rollback point: `main`. Reasons and numbers: `docs/balance.md`.
 
 1. **Does a raid still rain loot?** Creatures drop much less. This is the biggest risk.

@@ -2,6 +2,10 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
+## Run log for balancing (2026-12-29; on `balance/speculative-pass`)
+- New columns: `damage_taken` (by cause), `gun_seconds`, `s_at`, `stims_used`, `grenades_used`, `debug`. A save changed with F9 is marked for good. The old log is set aside by itself, as before.
+- Tests written (`run_tally_test.gd`, two in `save_codec_test.gd`, one in `kit_test.gd`) but **not run**. The project imports without errors.
+
 ## Speculative balance pass (2026-12-29; Draft 71; on `balance/speculative-pass`, not merged)
 - The balance model plays waves, infestations and prizes, and `-- fit <date>` checks it against the real run logs. It also runs in 12 s rather than 107 (it read a file for every kill).
 - Creatures drop much less, difficulty matters more to loot quality, upgrades from tier 3 cost more. Numbers and reasons: `docs/balance.md`.
