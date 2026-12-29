@@ -27,8 +27,10 @@ func test_item_card_says_nothing_of_need_have_or_flavour() -> void:
 			continue
 		card.show_item(PodSlot.make(1, item.id, 1), _catalog)
 		assert_str(card.text()).contains(item.name)
+		# "Raw spare heart" is a name, not a word about you.
+		var about: String = card.text().replace(item.name, "")
 		for word: String in ["you have", "For the", "spare"]:
-			assert_str(card.text()).not_contains(word)
+			assert_str(about).not_contains(word)
 		if not item.flavour.is_empty():
 			assert_str(card.text()).not_contains(item.flavour)
 

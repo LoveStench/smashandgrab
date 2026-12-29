@@ -183,9 +183,9 @@ lies_flat = true
 [node name="Homecoming" type="Label" parent="."]
 layout_mode = 0
 offset_left = 16.0
-offset_top = 484.0
+offset_top = 481.0
 offset_right = 500.0
-offset_bottom = 504.0
+offset_bottom = 501.0
 clip_text = true
 text_overrun_behavior = 3
 

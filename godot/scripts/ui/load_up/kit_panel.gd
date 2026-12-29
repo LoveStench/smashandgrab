@@ -253,7 +253,8 @@ func cells() -> Array[LoadoutCell]:
 func refresh() -> void:
 	var freebie: bool = screen.loadout.freebie
 	var last: LastKit = screen.profile.last_kit
-	_switch[2].visible = not freebie and last != null and last.differs(screen.profile)
+	# On the freebie too: after a death that is where you are, with a kit to rebuild.
+	_switch[2].visible = last != null and last.differs(screen.profile)
 	var count: int = 3 if _switch[2].visible else 2
 	for k: int in _switch.size():
 		_switch[k].size.x = SWITCH.size.x / count

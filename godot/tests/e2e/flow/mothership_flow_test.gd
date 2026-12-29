@@ -383,7 +383,9 @@ func test_mothership_cannon_reticle_on_a_hulk_shows_its_readout() -> void:
 func test_mothership_cannon_real_mouse_motion_moves_the_aim() -> void:
 	var screen: MothershipScreen = await _start()
 	var cannon: CannonScreen = await _enter(screen)
-	# It opens facing a hulk, not at zero.
+	# It opens facing a hulk, which can be near the edge of the field, where the aim
+	# stops. A headless window is tiny, so this move is a long one: start in the middle.
+	cannon.aim.aim = Vector2.ZERO
 	var from: Vector2 = cannon.aim.aim
 	var motion := InputEventMouseMotion.new()
 	motion.relative = Vector2(40, -10)

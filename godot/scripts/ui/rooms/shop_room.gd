@@ -255,6 +255,7 @@ func _tick() -> void:
 	if _left <= 0:
 		screen.play(&"shop_restock")
 		screen.changed(false)
+		_left = ShopRules.seconds_left(screen.profile, screen.shop_def, now)
 
 # --- Spares ---
 

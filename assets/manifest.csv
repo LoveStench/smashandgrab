@@ -234,5 +234,5 @@ font_jacquard_24,res://assets/fonts/jacquard_24.res,font,https://fonts.google.co
 art_raid_pick,res://assets/art/raid/picks.png,icon,tools/gen_pick_art.gd,in-house (generated),project,2026-12-28,placeholder,"Pick one of three in the raid: 8 icons of 16x16, drawn on a code-drawn price card (PickView)"
 art_raid_prizes,res://assets/art/raid/prizes.png,sprite,tools/gen_prize_art.gd,in-house (generated),project,2026-12-28,placeholder,"The prize a hulk holds: reactor core, specimen vault, the Heart and its gates, 64x64 frames (PrizeView)"
 art_raid_heart,res://assets/art/raid/heart.png,sprite,tools/gen_prize_art.gd,in-house (generated),project,2026-12-28,placeholder,"The Heart as a creature: 3 variants of 64x64, laid out like nest.png (SwarmTypeViews)"
-art_deck,res://assets/art/ui/deck.png,sprite,tools/gen_deck_art.gd,in-house (generated),project,2026-12-28,placeholder,The launch deck: the home picture of the mothership (Deck)
+art_deck,res://assets/art/ui/deck.png,backdrop,tools/gen_deck_art.gd,in-house (generated),project,2026-12-28,placeholder,The launch deck: the home picture of the mothership (Deck)
 art_ui_icons,res://assets/art/ui/ui_icons.png,icon,tools/gen_deck_art.gd,in-house (generated),project,2026-12-28,placeholder,Small interface icons on the mothership and pod screens (UiIcons; Ink)

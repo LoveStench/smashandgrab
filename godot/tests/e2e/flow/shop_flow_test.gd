@@ -162,16 +162,17 @@ func test_shop_spares_ask_first_and_esc_sells_nothing() -> void:
 
 
 ## Draft 70: what you track is never a spare.
+## No upgrade past tier 1 takes scrap, so this looks at servo motors.
 func test_shop_spares_leave_what_is_tracked() -> void:
-	var shop: ShopRoom = await _open(0, { "scrap_plating": 500 })
+	var shop: ShopRoom = await _open(0, { "servo_motor": 500 })
 	var node: UpgradeNode
 	for tree: TreeDef in Session.progression().trees:
 		for each: UpgradeNode in tree.nodes:
-			if each.tier > 1 and each.parts.has("scrap_plating"):
+			if each.tier > 1 and each.parts.has("servo_motor"):
 				node = each
-	var before: int = int(shop.screen.deeds.spares()["scrap_plating"])
+	var before: int = int(shop.screen.deeds.spares()["servo_motor"])
 	shop.screen.deeds.track(node.id)
-	assert_int(int(shop.screen.deeds.spares()["scrap_plating"])).is_less(before)
+	assert_int(int(shop.screen.deeds.spares()["servo_motor"])).is_less(before)
 
 
 func test_shop_with_nothing_spare_has_no_sell_button() -> void:

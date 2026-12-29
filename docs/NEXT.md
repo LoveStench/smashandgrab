@@ -1,6 +1,6 @@
 # This is what you need to do next
 
-**The mothership is by function now (Draft 70, 2026-12-28), on `redesign/mothership-by-function`, not merged, and waits for your playtest.** Rollback point: commit `cc0f980`. Play from the editor. **Its tests are written but have not been run**: run the unit, e2e and screenshot suites before merging. Where older entries here say LOAD UP, CREW, COMMS, HOME AGAIN, the ship or the rooms, they mean the places on the deck.
+**The mothership is by function now (Draft 70, 2026-12-28), merged to `main` on 2026-12-29, and waits for your playtest.** Rollback point: commit `cc0f980`. Play from the editor. Its tests were run on 2026-12-29 and what they found is fixed (`docs/changelog.md`). Where older entries here say LOAD UP, CREW, COMMS, HOME AGAIN, the ship or the rooms, they mean the places on the deck.
 
 1. **The deck.** Do you know where to click without reading?
 2. **UPGRADES.** Does the console read as "pick any of these"? Can you tell what you can buy?
