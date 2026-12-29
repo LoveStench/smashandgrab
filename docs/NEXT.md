@@ -1,6 +1,6 @@
 # This is what you need to do next
 
-**Answer seven questions about the endgame:** open `docs/plans/endgame.html` (perfect gear, super hulks, the first run). Nothing is built from it yet.
+**The endgame is answered (Draft 73) but not built** (`docs/plans/endgame.html`). Still to settle: the list of attributes and builds, the free kit on Hard, and what happens when your gear is gone at a high ritual level.
 
 **For balance runs, use a save you have never pressed F9 on.** The run log now records what hurt you, which guns you held and the supplies you used, and skips debug saves.
 
