@@ -194,6 +194,7 @@ func log_row(loot_value: int = 0, bits_spent: int = 0, loot_lost: int = 0) -> Di
 		"machines": "",
 		"machine_kills": 0,
 		"machine_damage": 0,
+		"captains": 0,
 		"damage_taken": "",
 		"gun_seconds": "",
 		"s_at": "",

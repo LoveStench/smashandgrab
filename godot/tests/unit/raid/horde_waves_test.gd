@@ -191,3 +191,83 @@ func test_horde_waves_called_wave_respects_the_awake_cap() -> void:
 	assert_int(waves.coming()).is_equal(3)
 	waves.call_extra(run, _swarm, _grid, _field, VIEW)
 	assert_int(waves.coming()).is_equal(3)
+
+
+func test_horde_waves_shield_only_at_rank_s_on_hulks_with_brutes() -> void:
+	var shield: WaveShape = GameData.waves().shape("shield")
+	assert_bool(shield.fits(1, 3, 70)).is_true()
+	assert_bool(shield.fits(1, 2, 100)).is_false()
+	assert_bool(shield.fits(1, 3, 50)).is_false()
+
+
+func test_horde_waves_shield_brutes_come_first_then_spitters() -> void:
+	var waves: HordeWaves = _waves()
+	var shield: WaveShape = waves.def.shape("shield")
+	var came := PackedStringArray()
+	for k: int in shield.front + shield.back + 1:
+		came.append(waves.next_body(GameData.enemy("swarmer"), shield))
+	assert_int(came.count("brute")).is_equal(shield.front)
+	assert_int(came.count("spitter")).is_equal(shield.back)
+	assert_str(came[0]).is_equal("brute")
+	assert_str(came[came.size() - 1]).is_equal("swarmer")
+
+
+func test_horde_waves_rank_s_throws_two_different_shapes() -> void:
+	var waves: HordeWaves = _waves()
+	waves.def.double_from_rank = 3
+	var doubles: int = 0
+	for k: int in 12:
+		waves = HordeWaves.new(GameData.waves(), k)
+		_play(waves, _run_at(100.0), 0.2)
+		if waves.beside != null:
+			doubles += 1
+			assert_str(waves.beside.id).is_not_equal(waves.shape.id)
+	assert_int(doubles).is_greater(6)
+
+
+func test_horde_waves_rank_a_throws_one_shape_and_no_captain() -> void:
+	var waves: HordeWaves = _waves()
+	_play(waves, _run_at(70.0), 1.5)
+	assert_object(waves.beside).is_null()
+	assert_bool(waves.captain_due).is_false()
+
+
+func test_horde_waves_rank_s_wants_a_captain() -> void:
+	var waves: HordeWaves = _waves()
+	_play(waves, _run_at(100.0), 1.5)
+	assert_bool(waves.captain_due).is_true()
+
+
+func test_horde_waves_two_shapes_leave_a_way_out() -> void:
+	var ways: Array[WaveWay] = []
+	for k: int in 3:
+		ways.append(WaveWay.new())
+	var pair: Array[WaveWay] = [ways[0], ways[1]]
+	var other: Array[WaveWay] = [ways[2]]
+	assert_array(HordeWaves._ways_beside(pair, other, 3)).is_equal(pair)
+	assert_array(HordeWaves._ways_beside(pair, other, 4)).is_equal(other)
+
+
+func test_horde_waves_rank_s_holds_bodies_back_for_the_bullets() -> void:
+	var waves: HordeWaves = _waves()
+	waves.troop = ShooterTroop.new(GameData.patterns(), 2)
+	_play(waves, _run_at(100.0), 1.5)
+	assert_int(waves._late).is_greater(0)
+	waves.troop.phase = ShooterTroop.Phase.TELL
+	_play(waves, _run_at(100.0), 0.1)
+	assert_int(waves._late).is_equal(0)
+
+
+func test_horde_waves_overlap_of_zero_holds_nobody_back() -> void:
+	var waves: HordeWaves = _waves()
+	waves.def.overlap_share = 0.0
+	waves.troop = ShooterTroop.new(GameData.patterns(), 2)
+	_play(waves, _run_at(100.0), 1.5)
+	assert_int(waves._late).is_equal(0)
+
+
+func test_wave_def_cross_check_wants_a_kind_for_a_front() -> void:
+	var data: Dictionary = { "shapes": { "ram": { "front": 3, "back_kind": "ghost" } } }
+	var problems: String = "\n".join(WaveDef.cross_check(data, ["swarmer"]))
+	assert_str(problems).contains("needs both front and front_kind")
+	assert_str(problems).contains("back_kind has no enemy file")

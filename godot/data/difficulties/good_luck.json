@@ -33,5 +33,7 @@
 	"elite_share": 0.15,
 	"color": "ff5a5a",
 	"part_rarity": "prismatic",
-	"hearts": true
+	"hearts": true,
+	"captain": "brute",
+	"captain_health": 1000
 }

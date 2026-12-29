@@ -28,5 +28,7 @@
 		"howler"
 	],
 	"color": "ffcc33",
-	"part_rarity": "epic"
+	"part_rarity": "epic",
+	"captain": "lasso",
+	"captain_health": 420
 }

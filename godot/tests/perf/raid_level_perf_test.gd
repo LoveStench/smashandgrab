@@ -71,6 +71,8 @@ func test_raid_level_waves_landing_within_frame_budget() -> void:
 	await _measure("raid_level_waves_landing")
 	CueBus.cue.disconnect(count_wave)
 	print("PERF raid_level_waves_landing waves=%d" % landed[0])
+	# Draft 87: at rank S that is two shapes at once, with a captain.
+	assert_object(_level.waves.shape).is_not_null()
 	assert_int(landed[0]).is_greater_equal(1)
 
 

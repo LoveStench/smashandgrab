@@ -670,6 +670,16 @@ func _recipes() -> Dictionary:
 			),
 		"infested": func() -> PackedFloat32Array:
 			return _mix(_patter(1.2, 40, 0.8), _squelch(1.2, 0.6, 0.35, 11.0)),
+		"captain_comes": func() -> PackedFloat32Array:
+			return _mix(
+				_concat([_square(0.28, 147, 0.2), _square(0.28, 147, 0.2), _square(0.7, 98, 0.5)]),
+				_sweep(1.26, 60, 40, 0.8),
+			),
+		"captain_dies": func() -> PackedFloat32Array:
+			return _mix(
+				_mix(_noise(0.3, 0.06, 0.9), _sweep(0.9, 180, 30, 0.4)),
+				_delay(_mix(_sweep(0.8, 500, 1900, 0.4), _patter(0.8, 30, 0.7)), 0.12),
+			),
 		"wave_breath": func() -> PackedFloat32Array:
 			return _whoosh(1.1, 0.25, 0.12),
 		"low_health_heartbeat": func() -> PackedFloat32Array:

@@ -54,6 +54,8 @@ var death_sources := PackedByteArray()
 var death_hows := PackedByteArray()
 ## The stable id each entry in deaths had.
 var death_ids := PackedInt32Array()
+## The ids of those that burst on the player: nobody killed them.
+var own_bursts := PackedInt32Array()
 ## Set by whoever deals damage, for the kill quests: the gun's number
 ## (ProjectileSim.guns), 0 for anything else.
 var hit_source: int = 0
@@ -322,6 +324,7 @@ func clear_deaths() -> void:
 	death_sources.clear()
 	death_hows.clear()
 	death_ids.clear()
+	own_bursts.clear()
 
 
 ## Returns true if this hit killed the enemy. `direction` is the way the hit
@@ -636,6 +639,7 @@ func _attack_one(i: int, def: EnemyDef, delta: float, in_reach: bool, grid: Room
 	if in_reach:
 		if def.bursts():
 			health[i] = 0.0
+			own_bursts.append(ids[i])
 			return 0.0
 		_attack_timer[i] = def.attack_cooldown
 		if def.bite_recoil > 0.0:

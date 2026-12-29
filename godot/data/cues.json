@@ -191,6 +191,18 @@
 		"max_voices": 4,
 		"min_interval": 0
 	},
+	"captain_comes": {
+		"stream": "res://assets/audio/raid/captain_comes.wav",
+		"volume_db": -3,
+		"max_voices": 1,
+		"min_interval": 1
+	},
+	"captain_dies": {
+		"stream": "res://assets/audio/raid/captain_dies.wav",
+		"volume_db": -1,
+		"max_voices": 1,
+		"min_interval": 0
+	},
 	"wave_breath": {
 		"stream": "res://assets/audio/raid/wave_breath.wav",
 		"volume_db": -7,

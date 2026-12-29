@@ -316,3 +316,5 @@ sfx_coil_charge,res://assets/audio/raid/coil_charge.wav,sfx,tools/gen_placeholde
 sfx_coil_zap,res://assets/audio/raid/coil_zap.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-29,placeholder,Cue 'coil_zap' (data/cues.json): the arc coil fires
 sfx_maw_tell,res://assets/audio/raid/maw_tell.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-29,placeholder,"Cue 'maw_tell' (data/cues.json): the maw's teeth shake, 0.7 s before it bites"
 sfx_maw_bite,res://assets/audio/raid/maw_bite.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-29,placeholder,Cue 'maw_bite' (data/cues.json): the maw shuts
+sfx_captain_comes,res://assets/audio/raid/captain_comes.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-29,placeholder,Cue 'captain_comes' (data/cues.json): a rank S wave's captain walks in
+sfx_captain_dies,res://assets/audio/raid/captain_dies.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-29,placeholder,Cue 'captain_dies' (data/cues.json): the captain is killed and every bullet turns into bits

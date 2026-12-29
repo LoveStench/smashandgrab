@@ -25,5 +25,7 @@
 		"bloater"
 	],
 	"color": "7fe0ff",
-	"part_rarity": "rare"
+	"part_rarity": "rare",
+	"captain": "bloater",
+	"captain_health": 260
 }
