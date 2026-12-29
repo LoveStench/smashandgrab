@@ -1,4 +1,4 @@
-"""The launch: hulks, the cannon's barrel, the drop ship, hull close-ups and the breach.
+"""The launch: hulks, the rift they come through, the cannon's barrel, the drop ship, hull close-ups and the breach.
 Mock-ups for docs/plans/blender-cannon.html. Not in the game yet: render them into a folder of your own.
 A hulk is built of sections, one biome each, so its picture says what is inside. Bow towards +x, up is +z."""
 from kit import *
@@ -246,11 +246,43 @@ def chunks():
         else: [k.ball((rnd.uniform(.2,.5),)*3,(rnd.uniform(-.4,.4),rnd.uniform(-.4,.4),0),rnd.choice(('red','meat'))) for _ in range(6)]; k.pipe([(-.7,0,.3),(0,.2,.5),(.7,-.1,.2)],.07,'bone'); k.ball((.14,)*3,(.2,.2,.45),'pus')
         k.turn((.6,.5,i)); r.append(shot(k,64,64,1.1,amb=.10,ss=8))
     return np.concatenate(r,1)
-def planet():
-    k=Ship(); k.use('industrial'); k.ball((2.6,2.6,2.6),(0,0,0),'thing')
-    for z,r in((.9,.10),(.35,.16),(-.5,.12),(-1.1,.2)): R=math.sqrt(max(2.61**2-z*z,0)); k.ring(R-r*.75,r,(0,0,z),'thing')
-    for R,t in((3.5,.10),(3.85,.16),(4.3,.07)): o=k.ring(R,t,(0,0,0),'thing' if t<.12 else 'armB'); o.scale=(1,1,.12)
-    k.turn((-1.25,0,0),(0,0,.35)); return shot(k,320,256,1.,light=(-.9,.35,.25),amb=.015,lines=False)
+RIFT=(384,544,6)
+def rift():
+    """The tear the hulks come through: a hot torn edge, and light that keeps pouring outwards. Six frames, looping."""
+    W,H,F=RIFT; rng=np.random.default_rng(9); y,x=np.mgrid[0:H,0:W].astype(float); cy=(y-H/2)/(H*.46); cx=x-W/2
+    def noise(p,cut):
+        fy=np.fft.fftfreq(H)[:,None]*H; fx=np.fft.fftfreq(W)[None]*W; q=np.sqrt(fx**2+fy**2); q[0,0]=1
+        n=np.real(np.fft.ifft2(np.fft.fft2(rng.normal(size=(H,W)))*(q**-p)*(q<cut))); return (n-n.mean())/n.std()
+    def jag(step,amp): # corners joined by straight lines, one value a row
+        n=H//step+2; return np.interp(np.arange(H),np.arange(n)*step,rng.uniform(-amp,amp,n))[:,None]
+    mid=jag(58,26)+jag(17,6); wide=lambda:np.maximum(92*np.clip(1-np.abs(cy),0,1)**.85*(1+jag(31,.30)+jag(9,.13)),0)
+    L,R=mid-wide(),mid+wide(); half=np.maximum((R-L)/2,.01); d=np.abs(cx-(L+R)/2)/half; inside=(cx>L)&(cx<R)&(R-L>1.5)
+    edge=np.minimum(cx-L,R-cx); swirl=noise(1.6,14); fine=noise(1.1,40); fog=noise(1.7,30)
+    tone=[hx(c) for c in('150a26','2a1450','46228a','7040c8','a878f0','dcc4ff','fbf4ff')]; halo=[hx(c) for c in('0e0a20','1a1038','2c1858')]
+    B=np.tile(np.array([[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]])/16,(H//4,W//4))
+    cracks=[] # thin tears running off the edge
+    for k in range(16):
+        row=rng.integers(int(H*.10),int(H*.90)); s=rng.choice((-1,1)); q=[float((R if s>0 else L)[row,0]+W/2),float(row)]; path=[tuple(q)]
+        for _ in range(rng.integers(3,7)): q=[q[0]+s*rng.uniform(6,19),q[1]+rng.uniform(-15,15)]; path.append(tuple(q))
+        cracks.append(path)
+    out=[]
+    for f in range(F):
+        a=np.zeros((H,W,4),np.float32); ph=f/F
+        away=np.maximum(np.maximum(L-cx,cx-R),0)+np.maximum(np.abs(cy)-.93,0)*230; g=1.25-away/62+fog*.16+.06*math.sin(ph*math.tau); lv=np.clip(np.floor(g*3+B-.5),0,3).astype(int)
+        for n in range(3): a[(lv==n+1)&~inside]=(*halo[n],1)
+        flow=(np.log(d*.95+.09)*.85+swirl*.20+fine*.05-ph)%1. # rings that travel from the middle to the edge
+        v=np.select([flow<.10,flow<.24,flow<.48,flow<.74],[4,3,2,1],0)+(d<.16+.05*swirl)*2
+        for n in range(7): a[inside&(np.clip(v,0,6)==n)]=(*tone[n],1)
+        for w,n in((9+2.5*fine,4),(5.5+1.5*fine,5),(2.5,6)): a[inside&(edge<w)]=(*tone[n],1)
+        for k,path in enumerate(cracks):
+            if (k+f)%F==0: continue # each one goes out for a frame
+            for u in range(len(path)-1):
+                (x0,y0),(x1,y1)=path[u],path[u+1]; n=int(max(abs(x1-x0),abs(y1-y0)))+1
+                for t in range(n):
+                    X,Y=int(x0+(x1-x0)*t/n),int(y0+(y1-y0)*t/n); th=2 if u<2 else 1
+                    if 0<=X<W-2 and 0<=Y<H-2: a[Y:Y+th,X:X+th]=(*tone[6 if u<1 else 5 if u<3 else 3],1)
+        out.append(a)
+    return np.concatenate(out,1)
 def sky():
     """Dark gas in four flat colours, dithered; wraps both ways."""
     rng=np.random.default_rng(3); H,W=720,960; fy=np.fft.fftfreq(H)[:,None]*H; fx=np.fft.fftfreq(W)[None]*W; q=np.sqrt(fx**2+fy**2); q[0,0]=1
@@ -258,5 +290,5 @@ def sky():
     B=np.array([[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]])/16; v=np.clip((n-.46)*7+np.tile(B,(H//4,W//4)),0,3).astype(int)
     c=np.array([hx(x) for x in('05060a','080a12','0c0f1b','121428')]); a=np.ones((H,W,4),np.float32); a[...,:3]=c[v]; return a
 JOBS={**{f'{n}_{s}':(lambda n=n,s=s:build_hulk(n,s,{1:6,2:4,4:3}[s])) for n in HULKS for s in(1,2,4)},
-  'barrel_off':lambda:barrel(0),'barrel_on':lambda:barrel(1),'dropship':ship_sheet,'chunks':chunks,'planet':planet,'sky':sky,
+  'barrel_off':lambda:barrel(0),'barrel_on':lambda:barrel(1),'dropship':ship_sheet,'chunks':chunks,'rift':rift,'sky':sky,
   **{f'hull_{b}':(lambda b=b:hullwall(b,0)) for b in BIOMES},**{f'breach_{b}':(lambda b=b:hullwall(b,1)) for b in BIOMES}}
