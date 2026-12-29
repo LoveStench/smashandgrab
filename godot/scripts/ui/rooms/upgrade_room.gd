@@ -3,14 +3,15 @@ extends Room
 ## The upgrades (Draft 70): a console that takes a cartridge for each, a shelf for
 ## each tier, in three tabs. Anything on an open shelf can be bought in any order;
 ## quests open the next shelf. Pointing at a cartridge shows it on the panel,
-## clicking keeps it there, and BUY pushes it in. Rules: UpgradeRules, UpgradeLook.
+## clicking keeps it there, and BUY pushes it in. The console and the cartridges
+## are pictures (tools/blender). Rules: UpgradeRules, UpgradeLook.
 
 const TABS: Array[Rect2] = [Rect2(656, 56, 93, 44), Rect2(749, 56, 93, 44), Rect2(842, 56, 94, 44)]
-const CASE := Rect2(80, 62, 520, 466)
-const CASE_FILL := UiStyle.BUTTON_HOVER
-const CASE_LIT := Color("8d949c")
-const CASE_DARK := Color("2a2f33")
-const RIDGE := Color("5b646c")
+const CONSOLE: Texture2D = preload("res://assets/art/ui/upgrades.png")
+## A cartridge in or ready to buy, one you cannot buy yet, and one on a shelf
+## that is not open.
+const CARTS: Texture2D = preload("res://assets/art/ui/carts.png")
+const SHUT_SHELF := Color(0.13, 0.15, 0.17, 0.8)
 const SHELF_X := 96.0
 const SHELF_Y := 96.0
 const SHELF := Vector2(488, 80)
@@ -211,24 +212,17 @@ func _open_tier() -> int:
 
 
 func _draw_case() -> void:
-	draw_rect(CASE, CASE_FILL)
-	Ink.edge(self, CASE, CASE_DARK, 4.0)
-	draw_rect(Rect2(CASE.position, Vector2(CASE.size.x, 4)), CASE_LIT)
-	draw_rect(Rect2(CASE.position, Vector2(4, CASE.size.y)), CASE_LIT)
-	draw_rect(Rect2(96, 72, 440, 16), UiStyle.INK)
+	draw_texture(CONSOLE, Vector2.ZERO)
 	# The bar is how much of this tab you own.
 	var share: float = float(UpgradeRules.owned_in(screen.profile, tree())) / tree().nodes.size()
 	draw_rect(Rect2(104, 78, roundf(424.0 * share), 4), UiStyle.QUEST)
-	draw_rect(Rect2(552, 72, 32, 16), UiStyle.DANGER)
 
 
 func _draw_shelf(tier: int) -> void:
 	var top: float = _shelf_top(tier)
 	var open: bool = tier <= _open_tier()
-	var fill: Color = Color("0a0d10") if open else Color("23272b")
-	draw_rect(Rect2(SHELF_X, top, SHELF.x, LEDGE_Y), fill)
-	draw_rect(Rect2(SHELF_X, top + LEDGE_Y, SHELF.x, 4), UiStyle.INK)
 	if not open:
+		draw_rect(Rect2(SHELF_X, top, SHELF.x, LEDGE_Y), SHUT_SHELF)
 		Ink.icon(self, "lock", Vector2(SHELF_X + 26, top + 35))
 	for node: UpgradeNode in tree().nodes:
 		if node.tier == tier and screen.profile.unlocks.has(node.id):
@@ -246,15 +240,11 @@ func _draw_cart(it: FaceButton, node: UpgradeNode) -> void:
 		down = PUSHED - (_out if node.id == _pushing else 0.0)
 	# A cartridge that is in goes behind the front of its shelf.
 	var seen: float = minf(CART.y, LEDGE_Y - 2.0 - down)
-	var body: Color = CASE_LIT if owned or result == UpgradeRules.Verdict.OK else RIDGE
-	if shut:
-		body = Color("2f3539")
-	it.draw_rect(Rect2(0, down, CART.x, seen), body)
-	for k: int in 8:
-		var stripe := Rect2(k * 8.0, down, 4, 8)
-		it.draw_rect(stripe, UiStyle.SEAM if shut or body == RIDGE else RIDGE)
-	var label := Rect2(6, down + 12, CART.x - 12, minf(42.0, seen - 12.0))
-	it.draw_rect(label, colour if owned else Color("14181c"))
+	var frame: float = 0.0 if owned or result == UpgradeRules.Verdict.OK else 1.0
+	var from := Rect2(CART.x * (2.0 if shut else frame), 0, CART.x, seen)
+	it.draw_texture_rect_region(CARTS, Rect2(0, down, CART.x, seen), from)
+	if owned:
+		it.draw_rect(Rect2(6, down + 12, CART.x - 12, minf(42.0, seen - 12.0)), colour)
 	var icon: String = UpgradeLook.icon_of(node)
 	var zoom: float = 3.0 if UiIcons.has(icon) else 2.0
 	var middle := Vector2(CART.x * 0.5, down + 33)
@@ -283,9 +273,8 @@ func _draw_panel() -> void:
 	var node: UpgradeNode = shown()
 	var result: UpgradeRules.Verdict = _verdict(node)
 	var owned: bool = result == UpgradeRules.Verdict.OWNED
-	draw_rect(PANEL, UiStyle.SHADOW)
-	var edge: Color = UiStyle.BRAND if result == UpgradeRules.Verdict.OK else RIDGE
-	Ink.edge(self, PANEL, UiStyle.QUEST if owned else edge)
+	if owned or result == UpgradeRules.Verdict.OK:
+		Ink.edge(self, PANEL, UiStyle.QUEST if owned else UiStyle.BRAND)
 	var left: float = PANEL.position.x + 18.0
 	draw_rect(Rect2(left, 128, 244, 76), UiStyle.PLATE)
 	var icon: String = UpgradeLook.icon_of(node)
@@ -322,7 +311,6 @@ func _draw_goal() -> void:
 	var next: int = _open_tier() + 1
 	if next > UpgradeNode.TIERS:
 		return
-	draw_rect(GOAL, UiStyle.PLATE)
 	var quest: SideQuestDef = SideQuestRules.current(screen.profile, screen.progression, tree().npc)
 	var at: Vector2 = GOAL.position
 	Ink.icon(self, "lock", at + Vector2(26, 27))

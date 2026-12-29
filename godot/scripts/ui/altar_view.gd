@@ -3,7 +3,8 @@ extends Control
 ## The altar's pentagram (Draft 59; art bible ui_altar): five points on a ring,
 ## the ritual's slots on the first of them, parts lying in the slots. Once the
 ## Deepening begins the middle falls away into a pit, one step deeper each time.
-## Clicking a laid part lifts it. Code-drawn.
+## Clicking a laid part lifts it. Code-drawn, on the slab of the altar's picture
+## (tools/blender).
 
 signal slot_clicked(index: int)
 
@@ -53,8 +54,6 @@ func _point(k: int) -> Vector2:
 
 func _draw() -> void:
 	var centre: Vector2 = size * 0.5
-	draw_circle(centre, RADIUS + SLAB, STONE)
-	draw_arc(centre, RADIUS + SLAB, 0.0, TAU, 72, STONE_EDGE, 3.0)
 	if depth > 0:
 		_draw_pit(centre)
 	var line: Color = BLOOD_DIM.lerp(BLOOD, _lit()).lerp(HOT, charge)

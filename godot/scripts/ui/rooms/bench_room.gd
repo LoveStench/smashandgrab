@@ -5,6 +5,9 @@ extends Room
 ## takes, and CRAFT or LEARN; before the bench is bought it sells the bench.
 ## Rules: BenchRules, ShipDeeds.
 
+const BENCH: Texture2D = preload("res://assets/art/ui/bench.png")
+## The plate a recipe hangs on, then a blueprint's sheet.
+const PLATES: Texture2D = preload("res://assets/art/ui/bench_tiles.png")
 const BENCH_NODE := "bench"
 const FILTERS: Array[String] = ["all", "ready", "weapon", "mod", "gear", "implant"]
 const FILTER_ICONS: Array[String] = [
@@ -16,8 +19,7 @@ const FILTER_ICONS: Array[String] = [
 	"heart_common",
 ]
 const COLUMNS := 6
-const ROWS := 5
-const GRID := Rect2(24, 114, 590, 412)
+const GRID := Rect2(24, 114, 590, 336)
 const TILE := Vector2(91, 76)
 const STEP := Vector2(99, 84)
 const PANEL := Rect2(638, 62, 298, 392)
@@ -231,8 +233,9 @@ func _draw_tile(it: FaceButton, k: int) -> void:
 	var on: bool = item.id == _picked
 	var plan: bool = item.kind == "blueprint"
 	var ready: bool = plan or BenchRules.can_craft(screen.profile, item, screen.catalog)
-	var fill: Color = PAPER_FILL if plan else UiStyle.PLATE
-	it.draw_rect(it.area(), fill.lightened(0.1) if on or it.is_hovered() else fill)
+	var light: Color = Color(1.25, 1.25, 1.25) if on or it.is_hovered() else Color.WHITE
+	var plate := Rect2(Vector2(TILE.x if plan else 0.0, 0), TILE)
+	it.draw_texture_rect_region(PLATES, it.area(), plate, light)
 	Ink.item(it, item, screen.catalog, TILE * 0.5, 3.0, 1.0 if ready and is_open() else 0.5)
 	if screen.profile.tracked.has(item.id):
 		Ink.corner(it, Vector2.ZERO)
@@ -245,8 +248,7 @@ func _draw_tile(it: FaceButton, k: int) -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(0, TOP, 960, 494), UiStyle.HULL)
-	draw_rect(PANEL, UiStyle.WELL)
+	draw_texture(BENCH, Vector2.ZERO)
 	if not is_open():
 		_draw_shut()
 	elif picked() != null:

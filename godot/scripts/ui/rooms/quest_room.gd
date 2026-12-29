@@ -4,6 +4,11 @@ extends Room
 ## in their hand, what it brings, and the one button it needs now: TAKE or HAND IN.
 ## A quest that was taken is followed by itself. Rules: QuestNotice, ShipDeeds.
 
+const BOARD: Texture2D = preload("res://assets/art/ui/quests.png")
+## A quest on offer, then one you took; the paper starts at PAPER_AT in each.
+const SHEETS: Texture2D = preload("res://assets/art/ui/papers.png")
+const SHEET := Vector2(304, 240)
+const PAPER_AT := Vector2(8, 10)
 const SPOTS: Array[Vector2] = [
 	Vector2(24, 64),
 	Vector2(336, 64),
@@ -12,10 +17,6 @@ const SPOTS: Array[Vector2] = [
 	Vector2(336, 304),
 	Vector2(648, 304),
 ]
-const PAPER := Vector2(288, 216)
-const CORK := Color("8a5a34")
-const FRAME := Color("6b4327")
-const PAPER_SHADE := Color("4a2c18")
 const HAND_INK := Color("23335c")
 const TEAL_LEDGE := Color("1b7a60")
 const WIDE := 256.0
@@ -81,31 +82,15 @@ func confirm() -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(0, TOP, 960, 494), FRAME)
-	draw_rect(Rect2(10, TOP + 10, 940, 474), CORK)
-	for k: int in SPOTS.size():
-		if k < _notices.size():
-			_draw_paper(SPOTS[k], _notices[k])
-		else:
-			_draw_gap(Rect2(SPOTS[k], PAPER))
-
-
-func _draw_gap(box: Rect2) -> void:
-	var ends: Array[Vector2] = [
-		box.position,
-		Vector2(box.end.x, box.position.y),
-		box.end,
-		Vector2(box.position.x, box.end.y),
-	]
-	for k: int in 4:
-		draw_dashed_line(ends[k], ends[(k + 1) % 4], FRAME, 2.0, 6.0)
+	draw_texture(BOARD, Vector2.ZERO)
+	for k: int in mini(SPOTS.size(), _notices.size()):
+		_draw_paper(SPOTS[k], _notices[k])
 
 
 func _draw_paper(at: Vector2, notice: QuestNotice) -> void:
 	var offer: bool = notice.state == QuestNotice.State.OFFER
-	draw_rect(Rect2(at + Vector2(4, 4), PAPER), PAPER_SHADE)
-	draw_rect(Rect2(at, PAPER), UiStyle.TAPE if offer else UiStyle.PAPER)
-	draw_rect(Rect2(at + Vector2(138, -6), Vector2(12, 12)), UiStyle.DANGER)
+	var sheet := Rect2(Vector2(0.0 if offer else SHEET.x, 0), SHEET)
+	draw_texture_rect_region(SHEETS, Rect2(at - PAPER_AT, SHEET), sheet)
 	draw_rect(Rect2(at + Vector2(16, 18), Vector2(44, 44)), UiStyle.PLATE)
 	Ink.icon(self, notice.icon, at + Vector2(38, 40))
 	var beside := Rect2(at + Vector2(70, 14), Vector2(206, 20))

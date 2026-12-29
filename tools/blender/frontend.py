@@ -217,7 +217,101 @@ def bay():
     for o in k.sc.objects:
         if o.type=='LIGHT' and o.data.type=='POINT': o.location.z-=D
     return shot(k,960,540,persp=F,light=(-.4,.6,.9),amb=.10,sun=1.7,ss=3,clean=True)
-JOBS=dict(deck=deck,mothership=mothership,logo=logo,hulks_small=thumbs,shop=lambda:shop(0),shop_shut=lambda:shop(1),launch_bay=bay)
+def finish(k,light,sun,amb=.10):
+    """Pushes the room back to where Px measures from, and renders it."""
+    for o in k.obs: o[0].location.z-=D
+    for o in k.sc.objects:
+        if o.type=='LIGHT' and o.data.type=='POINT': o.location.z-=D
+    return shot(k,960,540,persp=F,light=light,amb=amb,sun=sun,ss=3,clean=True)
+def quests():
+    """The quest board: planks in a steel frame, and what is left of old papers in the gaps between the six new ones."""
+    k=Ship(); k.use('industrial'); p=Px(k); rnd=random.Random(5); p.box(-120,0,1200,640,-2.4,.1,'gun',.0)
+    y=52
+    while y<540: # planks, no two quite level
+        h=rnd.choice((44,52,60)); x=-20
+        while x<980: w=rnd.choice((220,300,380)); p.box(x,y,w-2,h-2,-.02-rnd.random()*.05,.2,'wood',.02); [p.box(x+q,y+h/2-1,3,3,.02,.05,'gun',.0) for q in(6,w-12)]; x+=w
+        y+=h
+    p.box(-20,40,1000,14,.5,.9,'steel',.05); p.box(-20,530,1000,40,.5,.9,'steel',.05); p.box(-20,40,30,520,.5,.9,'steel',.05); p.box(950,40,30,520,.5,.9,'steel',.05)
+    rivets(p,30,950,47,.5,46,'gun'); [p.box(3,70+i*46,4,4,.56,.08,'gun',.01) for i in range(10)]; [p.box(953,70+i*46,4,4,.56,.08,'gun',.01) for i in range(10)]
+    for x,y,w,h,t in((318,150,34,46,.12),(626,96,38,50,-.10),(622,380,40,52,.09),(312,420,36,44,-.14),(130,282,70,26,.03),(500,284,60,24,-.05)): paper(p,x,y,w,h,rnd,.10,t)
+    p.pipe([(330,160,.24),(500,292,.22),(640,110,.24)],1.2,'red'); p.pipe([(640,392,.24),(500,292,.22),(322,430,.24)],1.2,'red')
+    for i in range(14): X,Y=rnd.choice((rnd.randint(20,940),rnd.randint(20,940))),rnd.choice((58,290,296,524)); p.ball(X,Y,3,.12,rnd.choice(('red','yellow','steel')))
+    for x in(180,480,780): lamp(k,*p.at(x,120),2.4,70)
+    return finish(k,(-.3,.6,.9),1.5)
+def papers():
+    """A quest nobody took yet (yellowed) and one you did: pinned, with a corner that curls."""
+    r=[]
+    for f in range(2):
+        k=Ship(); k.use('industrial'); p=Px(k,152,120); role='sign' if f else 'armB'; p.box(12,14,288,216,-.25,.02,'char',.0)
+        p.box(8,10,288,216,.0,.02,role,.0)
+        a,b=p.at(296,226); k.plate((.55,.55,.02),(a-.03,b+.03,.03),'armB' if f else 'wood',rz=math.pi/4,bev=.0); k.plate((.62,.62,.03),(a+.14,b-.14,.05),'char',rz=math.pi/4,bev=.0)
+        if not f: p.box(8,10,288,3,.03,.02,'wood',.0); [p.box(8+i*24+9*(i%2),224,10,3,.03,.02,'wood',.0) for i in range(11)]
+        p.ball(152,13,7,.2,'red'); p.ball(152,13,3,.42,'red'); r.append(shot(k,304,240,1.,light=(-.3,.6,.9),amb=.25,sun=2.2,ss=4,clean=True))
+    return np.concatenate(r,1)
+def bench():
+    """The bench: tools on hooks above, a table along the bottom, and the steel cabinet the plans open on."""
+    k=Ship(); k.use('industrial'); p=Px(k); rnd=random.Random(3); p.box(-120,0,1200,640,-2.4,.1,'gun',.0)
+    p.box(-20,40,652,430,-.5,.2,'suit',.03)
+    for a in range(40):
+        for b in range(25): p.box(6+a*16,58+b*16,4,4,-.48,.03,'void',.0)
+    p.box(-20,40,652,14,.1,.6,'steel',.04)
+    p.box(-20,500,660,14,.8,2.4,'wood',.03); [p.box(-10+i*108,500,104,14,.83,.1,'wood',.02) for i in range(7)]; p.box(-20,514,660,60,.6,.6,'gun',.02); [p.box(20+i*156,520,140,30,.66,.1,'suit',.02) for i in range(4)]; [p.box(74+i*156,524,32,4,.72,.2,'yellow',.0) for i in range(4)]
+    b=500 # what lies on it
+    p.box(30,b-16,60,16,.3,.8,'steel'); p.box(40,b-34,16,20,.3,.6,'steel'); p.box(70,b-34,16,20,.3,.6,'steel'); p.rod(63,b-26,3,14,.5,'gun') # the vise
+    p.dial(150,b-19,19,.25,.3,'steel',28); p.dial(150,b-19,10,.35,.3,'yellow'); p.dial(150,b-19,4,.45,.3,'void'); p.box(196,b-26,58,26,.3,.9,'red',.04); p.box(196,b-17,58,4,.34,.9,'gun',.0); p.box(216,b-32,18,8,.2,.3,'steel',.02)
+    p.box(286,b-6,54,6,.4,.5,'gun',.01); p.rod(296,b-24,5,18,.4,'green'); p.rod(312,b-20,5,14,.4,'yellow'); p.rod(328,b-26,4,20,.4,'steel')
+    p.dial(384,b-13,13,.3,.3,'steel',10); p.dial(384,b-13,5,.4,.3,'void'); p.dial(408,b-9,9,.3,.4,'steel',8); p.dial(408,b-9,3,.4,.4,'void')
+    p.box(440,b-22,76,22,.3,.9,'yellow',.04); p.box(440,b-14,76,3,.34,.9,'hazB',.0); p.box(466,b-28,24,7,.2,.3,'hazB',.02)
+    p.pipe([(566,b,.2),(590,b-30,.3),(560,b-44,.6)],2.4,'gun'); p.ball(556,b-41,10,.6,'gun',.7); p.ball(553,b-36,5,.65,'sign')
+    p.box(630,46,340,520,.0,1.2,'plate',.07); p.box(634,58,306,400,.06,.1,'gun',.03); p.box(638,62,298,392,.10,.08,'void',.0); p.box(634,462,306,64,.06,.1,'gun',.02); p.box(944,80,10,180,.3,.3,'steel',.03); [p.box(938+0,y,18,10,.2,.3,'steel',.02) for y in(74,256)]
+    rivets(p,640,936,52,.0,48,'gun'); lamp(k,*p.at(555,b-20),1.6,26); lamp(k,*p.at(200,110),2.2,60); lamp(k,*p.at(470,110),2.2,60)
+    return finish(k,(-.3,.6,.9),1.5)
+def bench_tiles():
+    """The plate a recipe hangs on, and a blueprint's sheet."""
+    r=[]
+    for f in range(2):
+        k=Ship(); k.use('industrial'); p=Px(k,45.5,38)
+        if f: p.box(1,1,89,74,0,.05,'ship2',.0); [p.box(6+i*16,5,1,66,.04,.02,'ship',.0) for i in range(6)]; [p.box(5,6+i*16,81,1,.04,.02,'ship',.0) for i in range(5)]
+        else: p.box(1,1,89,74,0,.3,'gun',.05); p.box(6,6,79,64,.03,.1,'suit',.0); [p.box(x,y,3,3,.08,.1,'steel',.0) for x in(2.5,85.5) for y in(2.5,70.5)]
+        r.append(shot(k,91,76,1.,light=(-.3,.6,.9),amb=.12,sun=1.9,ss=4,clean=True))
+    return np.concatenate(r,1)
+def upgrades():
+    """The console that takes a cartridge for each upgrade, five open shelves of slots, and the monitor beside it."""
+    k=Ship(); k.use('industrial'); p=Px(k); rnd=random.Random(6); p.box(-120,0,1200,640,-2.4,.1,'gun',.0); [p.box(i*120-56,-20,112,640,-2.3,.06,'suit',.02) for i in range(10)]
+    for q,(x,r) in enumerate(((18,'red'),(34,'suit'),(50,'yellow'))): p.pipe([(x,30,-1.2),(x,200+q*60,-1.2),(90,230+q*60,-.6)],4,r)
+    p.box(74,56,532,480,-.05,1.8,'plate',.10); p.box(88,66,504,28,.02,.1,'gun',.02); p.box(96,72,440,16,.06,.08,'void',.0); p.box(552,72,32,16,.08,.1,'gun',.02); p.ball(568,80,6,.16,'lampR')
+    for r in range(5):
+        y=96+86*r; p.box(90,y-3,500,70,.0,.1,'gun',.02); p.box(96,y,488,62,.04,.06,'void',.0); p.box(92,y+62,496,9,.30,.4,'steel',.03); [p.box(96+i*20,y+73,12,3,.03,.1,'gun',.0) for i in range(24)]
+        [p.box(x,y+4,5,5,.10,.1,'steel',.01) for x in(100,575)]
+    for y in(120,300,470): p.box(66,y,12,34,-.3,.6,'steel',.03); p.box(602,y,12,34,-.3,.6,'steel',.03)
+    p.pipe([(606,150,-.4),(630,160,-.4),(650,190,-.4)],5,'suit'); p.pipe([(606,330,-.4),(632,350,-.4),(650,330,-.4)],4,'red')
+    p.box(644,50,304,56,-.05,.8,'gun',.04); p.box(642,102,308,316,.0,1.2,'plate',.09); p.box(651,105,290,310,.06,.1,'gun',.03); p.box(656,110,280,300,.10,.08,'void',.0); p.box(648,420,296,96,-.02,.7,'gun',.04); p.box(656,426,280,82,.04,.1,'suit',.0)
+    [p.dial(x,527,4,.1,.0,'steel') for x in(670,922)]; p.box(690,516,212,30,-.6,.6,'suit',.04)
+    lamp(k,*p.at(340,120),2.4,60); lamp(k,*p.at(790,60),1.6,40)
+    return finish(k,(-.4,.6,.9),1.6)
+def carts():
+    """A cartridge you own or can buy, one you cannot yet, and one on a shelf that is not open."""
+    r=[]
+    for body,edge in(('plate','gun'),('gun','suit'),('suit','gun')):
+        k=Ship(); k.use('industrial'); p=Px(k,30,29); p.box(0,0,60,60,0,.4,body,.05); [p.box(3+i*7,1,4,8,.05,.1,edge,.0) for i in range(8)]
+        p.box(5,11,50,44,.03,.05,edge,.0); p.box(6,12,48,42,.06,.05,'void',.0); r.append(shot(k,60,58,1.,light=(-.3,.6,.9),amb=.12,sun=2.0,ss=4,clean=True))
+    return np.concatenate(r,1)
+def altar():
+    """The vault: rough blocks, the round slab the ritual is done on, candles round its foot."""
+    k=Ship(); k.use('flesh'); p=Px(k); rnd=random.Random(9); p.box(-120,0,1200,640,-2.0,.1,'void',.0)
+    for r in range(13):
+        x=-60-(r%2)*50
+        while x<1000: w=rnd.choice((78,96,120)); p.box(x,30+r*44,w-2,42,-1.2-rnd.random()*.12,.4,'mould',.05); x+=w
+    p.dial(224,250,196,.4,-.5,'mould',64); p.dial(224,250,186,.4,-.2,'thing',64); p.dial(224,250,178,.1,.0,'mould',64)
+    for i in range(24): a=i*math.pi/12; p.dial(224+math.cos(a)*182,250+math.sin(a)*182,3.2,.1,.02,'bone' if i%2 else 'red')
+    p.box(-20,524,470,40,.3,1.2,'thing',.06); p.box(430,40,12,520,.0,.9,'thing',.05); p.box(944,40,30,520,.0,.9,'thing',.05); p.box(430,528,540,30,.1,.9,'thing',.05)
+    for x,h in((14,46),(30,28),(46,60),(62,20),(384,24),(400,52),(416,34),(12,22),(372,14)): p.rod(x,524-h,6,h,.4,'bone'); p.ball(x,524-h-7,4,.4,'flame',1.9); p.ball(x+3,524-h+4,4,.55,'bone',2.)
+    for x,y in((26,64),(412,64)): p.box(x-9,y+30,18,5,.2,.5,'thing',.02); p.rod(x,y+8,5,22,.2,'bone'); p.ball(x,y+2,3.6,.2,'flame',1.9)
+    for x,y,s in((92,516,1),(348,518,.8)): p.ball(x,y,11*s,.5,'bone',.85); p.box(x-6*s,y+5*s,12*s,8*s,.6,.4,'bone',.02); [p.ball(x+q*4*s,y+1,2.6*s,.84,'void') for q in(-1,1)] # they came here to pray too
+    for x,y,e in((36,440,34),(400,440,30),(26,70,14),(412,70,14),(224,250,20)): lamp(k,*p.at(x,y),1.6,e)
+    lamp(k,*p.at(690,80),3.,26)
+    return finish(k,(-.3,.6,.9),.9,.05)
+JOBS=dict(quests=quests,papers=papers,bench=bench,bench_tiles=bench_tiles,upgrades=upgrades,carts=carts,altar=altar,deck=deck,mothership=mothership,logo=logo,hulks_small=thumbs,shop=lambda:shop(0),shop_shut=lambda:shop(1),launch_bay=bay)
 def build(job,out):
     a=JOBS[job](); out=os.path.abspath(out); out=os.path.join(out,'..','ui') if os.path.isdir(os.path.join(out,'..','tiles')) else out
     save(a,os.path.normpath(os.path.join(out,job+'.png'))); print('BUILT',job,a.shape[1],'x',a.shape[0])

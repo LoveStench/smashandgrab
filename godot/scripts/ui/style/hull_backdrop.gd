@@ -21,6 +21,11 @@ const RIVET := 6.0
 	set(value):
 		pattern = value
 		queue_redraw()
+## Drawn instead of a pattern, for a room with a picture of its own.
+@export var picture: Texture2D:
+	set(value):
+		picture = value
+		queue_redraw()
 @export var accent: Color = UiStyle.SEAM:
 	set(value):
 		accent = value
@@ -32,6 +37,9 @@ func _init() -> void:
 
 
 func _draw() -> void:
+	if picture != null:
+		draw_texture(picture, Vector2.ZERO)
+		return
 	var stone: bool = pattern == Pattern.STONE
 	draw_rect(Rect2(Vector2.ZERO, size), UiStyle.VAULT if stone else UiStyle.HULL)
 	match pattern:
