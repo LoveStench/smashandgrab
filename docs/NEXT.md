@@ -1,6 +1,11 @@
 # This is what you need to do next
 
-**Order of work (owner, 2026-12-29):** the endgame bench next (`docs/plans/bench.html`; answered 2026-12-30, Draft 88, not built, waits for your go-ahead).
+**The bench is built (Draft 89, 2026-12-30)** on `feature/bench-fabricator`, not merged. Its tests are written but not run. Rollback point: `claude/affectionate-babbage-370v4g` (`b08a666`, the answered plan without the build). Play from the editor: F9, FULL RACK, then BENCH.
+
+1. **TUNE.** Do you know what to press without reading?
+2. **The price.** Is a reroll cheap enough to do often, and a copy dear enough to matter?
+3. **The rack.** After a death, is one press and launch quick enough?
+4. **SELL SPARES** keeps the parts for one copy of each locked piece. Right amount?
 
 **Rank S, the extra hulk and the last four rooms are built (Draft 87, 2026-12-29)** and merged to `main`; all tests and performance probes pass. Rollback point: `main` at `85b0373`.
 
@@ -45,7 +50,7 @@
 6. **The prizes.** Do you know each one from the door?
 7. **Crowds.** Can you still tell creatures apart when 200 are on you?
 
-**The endgame is answered (Drafts 73 and 74) but not built** (`docs/plans/endgame.html`). The gear lines are built and merged (Draft 77) and wait for a playtest: F9 has MELEE BUILD, FIRE BUILD and DASH BUILD. The bench mockup is answered too (Draft 88, `docs/plans/bench.html`: reroll, inherit, the fabricator). Next: build it. The extra hulk for gearing up is built (Draft 87). Only the free kit on Hard is open.
+**The endgame is answered (Drafts 73 and 74) but not built** (`docs/plans/endgame.html`). The gear lines are built and merged (Draft 77) and wait for a playtest: F9 has MELEE BUILD, FIRE BUILD and DASH BUILD. The bench is built too (Draft 89: reroll, inherit, the fabricator). The extra hulk for gearing up is built (Draft 87). Only the free kit on Hard is open.
 
 **For balance runs, use a save you have never pressed F9 on.** The run log now records what hurt you, which guns you held and the supplies you used, and skips debug saves.
 

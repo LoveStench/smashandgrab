@@ -12,6 +12,8 @@ const DEALS := {
 }
 
 var screen: MothershipScreen
+## What a reroll comes up with.
+var rng := RandomNumberGenerator.new()
 ## What the last deed did, or why it did not, for the screen to show.
 var news: String = ""
 
@@ -85,6 +87,70 @@ func craft(item_id: String) -> bool:
 	var kept: bool = screen.profile.claims.size() <= waiting
 	var words: String = "%s made" if kept else "%s made. It waits for stash room"
 	return _did(&"craft_done", words % item.name, true)
+
+
+## Pays to reroll line `k` of `piece` and gives `shown` the new line, which goes on
+## the piece only through take_line().
+func reroll(piece: PodSlot, k: int, shown: Callable) -> bool:
+	var line: GearLine = GearTuning.reroll(
+		screen.profile,
+		piece,
+		k,
+		screen.catalog,
+		screen.progression.bench,
+		rng,
+	)
+	if line == null:
+		return _refused(DEALS[ShopRules.Deal.SHORT])
+	shown.call(line)
+	return _did(&"gear_reroll", "", false)
+
+
+func take_line(piece: PodSlot, k: int, line: GearLine) -> bool:
+	GearTuning.put_line(piece, k, line)
+	return _did(&"gear_line_set", "", true)
+
+
+## Uses `donor` up for its line `k`.
+func inherit(piece: PodSlot, donor: PodSlot, k: int) -> bool:
+	if not GearTuning.inherit(
+		screen.profile,
+		piece,
+		donor,
+		k,
+		screen.catalog,
+		screen.progression.bench,
+	):
+		return _refused(DEALS[ShopRules.Deal.SHORT])
+	var used: String = screen.catalog.item(donor.item_id).name
+	screen.settle_claims()
+	return _did(&"gear_inherit", "%s used up" % used, true)
+
+
+func lock_in(bay: int, piece: PodSlot) -> bool:
+	if not Fabricator.lock_in(screen.profile, bay, piece.uid, screen.catalog):
+		return _refused("It does not fit.")
+	screen.settle_claims()
+	var name: String = screen.catalog.item(piece.item_id).name
+	return _did(&"rack_lock", "%s locked in" % name, true)
+
+
+func take_out(bay: int) -> bool:
+	if not Fabricator.take_out(screen.profile, bay):
+		return _refused(DEALS[ShopRules.Deal.FULL])
+	return _did(&"rack_lock", "In the stash", true)
+
+
+## Copies the piece in each bay, straight onto you where nothing is worn.
+func fabricate(bays: Array[int]) -> bool:
+	var waiting: int = screen.profile.claims.size()
+	var places: int = LoadoutEdit.gear_places(screen.catalog, screen.upgrades)
+	if not Fabricator.make(screen.profile, bays, screen.catalog, screen.progression.bench, places):
+		return _refused("Not enough parts or bits.")
+	var words: String = "%d copies made" % bays.size() if bays.size() > 1 else "Copy made"
+	if screen.profile.claims.size() > waiting:
+		words += ". Some wait for stash room"
+	return _did(&"gear_copy", words, true)
 
 
 ## Buys the upgrade `id`, whichever tree it is on.
@@ -196,7 +262,8 @@ func _sold(words: String) -> bool:
 
 func _did(cue: StringName, words: String, stash_moved: bool) -> bool:
 	news = words
-	screen.say(news)
+	if not news.is_empty():
+		screen.say(news)
 	screen.play(cue)
 	screen.changed(stash_moved)
 	return true

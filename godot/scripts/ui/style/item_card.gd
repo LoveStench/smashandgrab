@@ -53,10 +53,14 @@ func show_item(thing: PodSlot, catalog: ItemCatalog, worn: PodSlot = null, worth
 func text() -> String:
 	if shown == null:
 		return ""
-	var words := PackedStringArray([_item.name, ItemStats.type_line(_item), _line])
+	var words := PackedStringArray([_item.name, _kind_line(), _line])
 	for row: ItemStats.Row in _rows:
 		words.append("%s %s" % [row.name, row.words])
 	return "\n".join(words)
+
+
+func _kind_line() -> String:
+	return ItemStats.type_line(_item) + (" copy" if shown.is_copy else "")
 
 
 func _tall() -> float:
@@ -110,7 +114,7 @@ func _draw_head(box: Rect2, tint: Color) -> void:
 	var top := Rect2(box.position, Vector2(box.size.x, 28))
 	Ink.say(self, title, top, &"LargeText" if large else &"TitleS")
 	var under := Rect2(box.position + Vector2(0, 28), Vector2(box.size.x, 18))
-	Ink.say(self, ItemStats.type_line(_item), under, &"Label", tint)
+	Ink.say(self, _kind_line(), under, &"Label", tint)
 	if _worth > 0:
 		var words: String = MothershipScreen.group(_worth)
 		Ink.bits(self, words, under, false, UiStyle.BITS, Ink.RIGHT)

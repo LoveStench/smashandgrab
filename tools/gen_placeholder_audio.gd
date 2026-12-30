@@ -378,6 +378,34 @@ func _recipes() -> Dictionary:
 					_mix(_sweep(0.3, 220, 110, 0.12), _square(0.3, 660, 0.12)),
 				]
 			),
+		"gear_reroll": func() -> PackedFloat32Array:
+			return _concat(
+				[
+					_mix(_noise(0.05, 0.015, 0.9), _square(0.05, 700, 0.02)),
+					_mix(_noise(0.05, 0.015, 0.9), _square(0.05, 900, 0.02)),
+					_mix(_noise(0.05, 0.015, 0.9), _square(0.05, 1100, 0.02)),
+					_square(0.16, 1400, 0.08),
+				]
+			),
+		"gear_line_set": func() -> PackedFloat32Array:
+			return _mix(_sweep(0.16, 260, 130, 0.07), _delay(_square(0.18, 1050, 0.09), 0.04)),
+		"gear_inherit": func() -> PackedFloat32Array:
+			return _mix(
+				_noise(0.3, 0.1, 0.6),
+				_delay(_mix(_sweep(0.35, 160, 480, 0.3), _square(0.35, 740, 0.14)), 0.2),
+			),
+		"rack_lock": func() -> PackedFloat32Array:
+			return _concat(
+				[
+					_mix(_noise(0.08, 0.03, 0.7), _sweep(0.1, 180, 80, 0.06)),
+					_square(0.07, 520, 0.03),
+				]
+			),
+		"gear_copy": func() -> PackedFloat32Array:
+			return _mix(
+				_whoosh(0.35, 0.3, 0.4),
+				_delay(_mix(_sweep(0.25, 200, 100, 0.12), _square(0.25, 880, 0.12)), 0.3),
+			),
 		"shop_buy": func() -> PackedFloat32Array:
 			return _mix(_noise(0.03, 0.008, 0.9), _delay(_square(0.15, 2100, 0.04), 0.02)),
 		"shop_sell": func() -> PackedFloat32Array:

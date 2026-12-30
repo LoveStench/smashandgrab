@@ -12,6 +12,8 @@ const TITLES := {
 	"upgrades": "UPGRADES",
 	"altar": "ALTAR",
 	"launch": "LAUNCH BAY",
+	"tune": "TUNE",
+	"rack": "FABRICATOR",
 }
 const ICONS := {
 	"shop": "shop",
@@ -37,6 +39,16 @@ const HOW := {
 		["Find a blueprint and learn it here", "blueprint"],
 		["Bring back the parts it needs", "servo_motor"],
 		["Craft it as often as you like", "bench"],
+	],
+	"tune": [
+		["Pick a piece, then one of its lines", "gauntlets_rare"],
+		["Reroll it for bits and keep either one", "bits"],
+		["Use up another piece to carry a line over", "helmet_epic"],
+	],
+	"rack": [
+		["Lock in your best pieces", "lock"],
+		["Copies cost the full recipe and some bits", "servo_motor"],
+		["Lose a copy, then make it again", "tick"],
 	],
 	"upgrades": [
 		["Quests open the tiers", "lock"],

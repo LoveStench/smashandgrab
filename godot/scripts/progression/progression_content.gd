@@ -6,6 +6,7 @@ extends RefCounted
 ## component is wanted by some upgrade.
 
 var def := ProgressionDef.new()
+var bench := BenchDef.new()
 var trees: Array[TreeDef] = []
 var side_quests: Array[SideQuestDef] = []
 var radiants: Array[RadiantDef] = []
@@ -19,6 +20,7 @@ static func load_from(root: String, errors: PackedStringArray) -> ProgressionCon
 	content.def = ProgressionDef.from_dict(
 		GameData.read_json(root.path_join("progression.json"), errors)
 	)
+	content.bench = BenchDef.from_dict(GameData.read_json(root.path_join("bench.json"), errors))
 	for data: Dictionary in _read(root, "trees", errors):
 		content.trees.append(TreeDef.from_dict(data))
 	content.trees.sort_custom(

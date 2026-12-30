@@ -21,23 +21,35 @@ static func apply_preset(
 	profile.claims.clear()
 	profile.bit_pool.bits = preset.bits
 	profile.guns = [null, null]
-	profile.gear = Profile.bare()
+	profile.gear = _pieces(profile, preset.gear, preset.gear_lines, catalog)
+	profile.rack = _pieces(profile, preset.rack, preset.rack_lines, catalog)
 	if not preset.gun.is_empty():
 		profile.guns[0] = PodSlot.make(profile.take_uid(), preset.gun, 1)
 	if not preset.gun.is_empty() and not preset.second_gun.is_empty():
 		profile.guns[1] = PodSlot.make(profile.take_uid(), preset.second_gun, 1)
 	for item_id: String in preset.items:
 		add_item(profile, item_id, int(preset.items[item_id]), catalog)
-	for k: int in preset.gear.size():
-		var piece: PodSlot = PodSlot.make(profile.take_uid(), str(preset.gear[k]), 1)
-		if k < preset.gear_lines.size():
-			piece.buffs = PackedStringArray(preset.gear_lines[k])
+	for quest_id: String in preset.quests:
+		profile.quests[quest_id] = str(preset.quests[quest_id])
+
+
+## A piece for each worn place, with `lines` at the top grade or rolled ones.
+static func _pieces(
+	profile: Profile,
+	ids: Array,
+	lines: Array,
+	catalog: ItemCatalog,
+) -> Array[PodSlot]:
+	var places: Array[PodSlot] = Profile.bare()
+	for k: int in ids.size():
+		var piece: PodSlot = PodSlot.make(profile.take_uid(), str(ids[k]), 1)
+		if k < lines.size():
+			piece.buffs = PackedStringArray(lines[k])
 			piece.grades.resize(piece.buffs.size())
 			piece.grades.fill(GearRules.GRADES - 1)
 		GearRolls.fill([piece], catalog, profile.offer_seed)
-		profile.gear[k] = piece
-	for quest_id: String in preset.quests:
-		profile.quests[quest_id] = str(preset.quests[quest_id])
+		places[k] = piece
+	return places
 
 
 ## Upgrades, learned blueprints and side quests back to a new game's.
