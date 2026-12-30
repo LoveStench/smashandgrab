@@ -61,8 +61,10 @@ func _states() -> Dictionary:
 	return {
 		"flash": [EntrySequence.Phase.FLASH, 0.04],
 		"flight_early": [EntrySequence.Phase.FLIGHT, 0.3],
-		"flight_late": [EntrySequence.Phase.FLIGHT, 1.3],
-		"warning": [EntrySequence.Phase.WARNING, 0.5],
+		"flight_late": [EntrySequence.Phase.FLIGHT, 0.9],
+		"burners_catch": [EntrySequence.Phase.WARNING, 0.05],
+		"warning": [EntrySequence.Phase.WARNING, 0.35],
+		"rush_early": [EntrySequence.Phase.RUSH, 0.12],
 		"rush": [EntrySequence.Phase.RUSH, 0.25],
 		"impact_freeze": [EntrySequence.Phase.IMPACT, 0.03],
 		"impact": [EntrySequence.Phase.IMPACT, 0.15],
@@ -80,6 +82,8 @@ func _at_phase(entry: EntryLevel, phase: EntrySequence.Phase, seconds: float) ->
 	entry.overlay().debris.step(maxf(seconds - entry.def.freeze_seconds, 0.0))
 	entry.set_process(false)
 	entry.overlay().queue_redraw()
+	for layer: Node2D in [entry.hull(), entry.blur(), entry.burner()]:
+		layer.call("sync", 0.0)
 
 
 ## An entry with its physics stopped once `prepare` has set it up.

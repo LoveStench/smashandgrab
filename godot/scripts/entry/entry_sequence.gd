@@ -14,6 +14,9 @@ enum Phase {
 	DONE,
 }
 
+## How long the afterburners' kick shakes the view.
+const KICK_SECONDS := 0.2
+
 var def: EntryDef
 var phase: Phase = Phase.FLASH
 ## Seconds spent in the current phase.
@@ -50,6 +53,45 @@ func progress() -> float:
 	return clampf(time_in / span, 0.0, 1.0) if span > 0.0 else 1.0
 
 
+## How far along the way to the hull, 0 as the ship leaves the cannon to 1 as it
+## hits. Runs on through the flight, the overdrive and the rush without a break,
+## so whatever grows with it moves as one shot (Draft 90).
+func approach() -> float:
+	var gone: float = time_in
+	match phase:
+		Phase.FLASH:
+			return 0.0
+		Phase.WARNING:
+			gone += def.flight_seconds
+		Phase.RUSH:
+			gone += def.flight_seconds + def.warning_seconds
+		Phase.IMPACT, Phase.DONE:
+			return 1.0
+	return minf(gone / (def.flight_seconds + def.warning_seconds + def.rush_seconds), 1.0)
+
+
+## Seconds since the afterburners caught, at the start of the overdrive (Draft 91).
+func boost_seconds() -> float:
+	match phase:
+		Phase.WARNING:
+			return time_in
+		Phase.RUSH:
+			return def.warning_seconds + time_in
+		Phase.IMPACT, Phase.DONE:
+			return def.warning_seconds + def.rush_seconds
+	return 0.0
+
+
+## How far from there to the hull, 0 to 1.
+func boost() -> float:
+	return minf(boost_seconds() / (def.warning_seconds + def.rush_seconds), 1.0)
+
+
+## The share of approach() before they catch.
+func cruise_share() -> float:
+	return def.flight_seconds / (def.flight_seconds + def.warning_seconds + def.rush_seconds)
+
+
 ## A phase's length in seconds (0 for DONE).
 func length(of: Phase) -> float:
 	match of:
@@ -78,7 +120,9 @@ func shake() -> float:
 		Phase.FLIGHT:
 			return def.flight_shake * progress() * progress()
 		Phase.WARNING:
-			return lerpf(def.flight_shake, def.rush_shake, progress())
+			var kick: float = 1.0 - minf(time_in / KICK_SECONDS, 1.0)
+			var steady: float = lerpf(def.flight_shake, def.rush_shake, progress())
+			return maxf(steady, def.burn_shake * kick)
 		Phase.RUSH:
 			return def.rush_shake
 		Phase.IMPACT:

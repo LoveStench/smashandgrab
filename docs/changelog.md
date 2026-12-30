@@ -2,6 +2,12 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
+## A snappier launch (2026-12-30; Drafts 90 and 91; merged to `main`)
+- `EntrySequence.approach()` runs from the cannon to the hit, and the hulk, rift and hull all follow it. Before, the zoom stopped at each beat and the hulk was cut away for a flat hull.
+- `EntryHull` draws the hull as part of the hulk, spreading from where the ship will hit, until it fills the view. After the hit you fly on into the hole. `EntryBlur` (`speed_blur.gdshader`) is thickest while it comes out.
+- `EntryBurner`: the afterburners, with the new placeholder cue `afterburner`. `burn_shake` in `data/entry.json` is their kick.
+- The launch takes 2.2 s (it was 2.92). `test_entry_def_defaults_take_about_two_seconds` replaces the three-second one. New unit, e2e and screenshot tests, not run yet; every other frame was looked at for all three hulls.
+
 ## The bench: reroll, inherit, fabricator (2026-12-30; Draft 89; merged to `main`)
 - `BenchRoom` has three pages: CRAFT (as before), TUNE (`TunePage`) and FABRICATOR (`RackPage`). Rules in `GearTuning` and `Fabricator`, prices in `data/bench.json` (`BenchDef`).
 - Save version 7: `items.rack`, and `copy` on a piece. SELL SPARES keeps the parts of a copy of each racked piece.

@@ -1,6 +1,6 @@
 # DESIGN.md (working title: TBD)
 
-Draft 89. Single source of truth for the design. Tags: [DECIDED] (owner said so), [PROPOSED] (Claude's lean, not yet approved), [OPEN] (unanswered; do not build on it).
+Draft 91. Single source of truth for the design. Tags: [DECIDED] (owner said so), [PROPOSED] (Claude's lean, not yet approved), [OPEN] (unanswered; do not build on it).
 
 ## 1. Pillars
 Five pillars [DECIDED, owner, Draft 65: they replace the seven before it, because none of those named a choice the player makes in a raid]:
@@ -28,13 +28,14 @@ The test for a new idea: does it make two raids differ, or two players choose di
 - No exit flight and no free-flight ship section. The inertia dogfighting pitch is dropped. [DECIDED]
 
 ## 3. Entry (the launch) [DECIDED, owner, Draft 50]
-- **The bullet hell is cut.** The cannon still fires, and the drop ship rams straight into the hulk's hull. The owner: it is a fun part of the fantasy, so the effects stay as intense as possible to sell it. About 3-4 s from the cannon to play, counting the raid's dock landing. No input, no pause, no skip, and nothing to lose: dying here is not possible.
-- **Beats** (quick cuts, Draft 36: each lands zoomed in and snaps back), numbers in `data/entry.json` [numbers PROPOSED]:
-  1. **Flash** 0.12 s: the cannon's white flash (cue `entry_flight` as it opens).
-  2. **Flight** 1.4 s: a chase view behind the ship, its engine flame flickering; stars streak out from the vanishing point, speeding up; the **target hulk, as the cannon drew it**, grows ahead from the size the cannon showed it at, and the ship steers for the section of the biome you will land in. The rift stands where it stood in the cannon, and wreckage flies past. Shake builds to 3 px.
-  3. **Overdrive** 0.7 s: "PREPARE FOR INSERTION" flashes (cue `insertion_warning`); the ship's engines burn blue-white, the stars turn amber and double their speed, the edges pulse red, the hulk fills the view.
-  4. **Rush** 0.35 s: the hull of that biome zooms up under speed lines as the ship drives into it (cue `entry_overdrive`); 6 px shake.
-  5. **Impact** 0.35 s (0.55 s until 2026-12-24): a frozen negative frame (0.07 s hit-stop), then a white flash over the torn hull with its rooms behind the hole, 90 sparks and 18 pieces of hull, a 16 px shake fading (cue `hull_impact`). The raid is built under the frozen frame, so the hit-stop hides it and the cut that follows is instant.
+- **The bullet hell is cut.** The cannon still fires, and the drop ship rams straight into the hulk's hull. The owner: it is a fun part of the fantasy, so the effects stay as intense as possible to sell it. About 2.6 s from the cannon to play, counting the raid's dock landing. No input, no pause, no skip, and nothing to lose: dying here is not possible.
+- **From the cannon to the hull is one shot** (Draft 90, owner, 2026-12-30: snappier, and no visible swap of pictures): the hulk grows by one curve that only gets faster, and the hull comes out of the section you hit and grows with it. Only the flight's start and the impact still land zoomed in and snap back (Draft 36).
+- **Beats**, numbers in `data/entry.json` [numbers PROPOSED]:
+  1. **Flash** 0.1 s: the cannon's white flash (cue `entry_flight` as it opens).
+  2. **Flight** 1.0 s: a chase view behind the ship, its engine flame flickering; stars streak out from the vanishing point, speeding up; the **target hulk, as the cannon drew it**, grows ahead from the size the cannon showed it at, and the ship steers for the section of the biome you will land in. The rift stands where it stood in the cannon, and wreckage flies past. Shake builds to 3 px.
+  3. **Overdrive** 0.5 s: "PREPARE FOR INSERTION" flashes (cue `insertion_warning`) and the **afterburners catch** (cue `afterburner`; Draft 91, owner): a flash, a ring and a 9 px kick, the ship drops back and then surges at the hull on two long blue-white flames that grow until the hit, the view blurs away from where it is heading, the stars turn amber and double their speed, the edges pulse red, the hulk fills the view.
+  4. **Rush** 0.3 s: the hull of that biome comes out of the blur where the ship will hit and fills the view under speed lines as the ship drives into it (cue `entry_overdrive`); 6 px shake.
+  5. **Impact** 0.3 s: a frozen negative frame (0.07 s hit-stop), then a white flash over the torn hull with its rooms behind the hole, which you fly on into, 90 sparks and 18 pieces of hull, a 16 px shake fading (cue `hull_impact`). The raid is built under the frozen frame, so the hit-stop hides it and the cut that follows is instant.
   6. The raid opens on the crash at the dock (D8, Draft 35: the wreck in the wall, the character jumps out, 0.4 s, 0.6 s until 2026-12-24). **The raid music starts on this crash** (cue `insertion_crash`), cutting the entry track [DECIDED, owner, 2026-12-24; it was the hull impact]. From the hull impact to control is under a second [DECIDED, owner, 2026-12-24: "super snappy"].
 - **Parked (owner, Draft 50):** some control during the launch, as an interactive loading screen. Not built; no design yet.
 - **Buffs now come from the raid** (§4): the six whole-raid buffs (D3, below), their 3 slots and 3 stacks (D4) are unchanged.
@@ -339,6 +340,8 @@ The test for a new idea: does it make two raids differ, or two players choose di
 - Consumable caps; bulkhead HP and bash timings; tags for buff matching (the starter buff list is set in §3 D3, Draft 34); palette and lighting.
 
 ## Changelog
+- Draft 91 (2026-12-30, owner: as seamless as possible, with afterburners as it speeds up to insert): the ship's afterburners catch at the overdrive and the hulk rushes up much faster from there; a speed blur covers the hull coming out of the hulk (§3).
+- Draft 90 (2026-12-30, owner: make the launch snappier and hide the swap from hulk to hull): the flight to the hull is one shot, and the launch takes 2.2 s, not 2.9 (§3).
 - Draft 89 (2026-12-30): the bench is built (§7): rerolling, inheriting and the fabricator. Owner: a copy costs the full recipe and a premium in bits, and never changes with the piece. Proposed: rerolling and inheriting open with the bench, and all prices.
 - Draft 88 (2026-12-30, owner's answers to `docs/plans/bench.html`): the fabricator is a rack of eight that keeps the piece you slot in, copies cannot be used up to inherit, a reroll lets you keep either line and never drops the grade, and the fabricator opens after the third Major ritual (§7). Prices stay proposed. Nothing is built.
 - Draft 87 (2026-12-29, owner's go-ahead to build): **rank S of the horde** (step 3 of `docs/plans/the-horde.html`, §4): two shapes at once, the shield, overlapping patterns and a captain. **The extra small hulk** for gearing up is on offer from the third Major ritual (§7, §8). The quest board, bench, upgrades and altar are drawn from Blender; how the bench works has not changed. Developer keys and text are left out of release builds.

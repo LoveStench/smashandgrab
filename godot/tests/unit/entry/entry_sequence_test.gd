@@ -76,5 +76,45 @@ func test_entry_sequence_shake_builds_through_the_flight() -> void:
 	assert_float(sequence.shake()).is_greater(early)
 
 
+## Draft 90: one move from the cannon to the hull, with no jump between beats.
+func test_entry_sequence_approach_never_jumps_or_stops() -> void:
+	var sequence: EntrySequence = _sequence()
+	_run_until(sequence, EntrySequence.Phase.FLIGHT)
+	var last: float = sequence.approach()
+	assert_float(last).is_equal(0.0)
+	while sequence.phase < EntrySequence.Phase.IMPACT:
+		var changed: bool = sequence.advance(TICK)
+		var step: float = sequence.approach() - last
+		assert_float(step).is_less(0.03)
+		# The time left over at a change of beat is dropped, so that tick may stand.
+		assert_float(step).is_greater(-0.0001 if changed else 0.0)
+		last = sequence.approach()
+	assert_float(last).is_equal(1.0)
+
+
+func test_entry_sequence_approach_is_none_on_the_flash() -> void:
+	assert_float(_sequence().approach()).is_equal(0.0)
+
+
+## Draft 91: the burn runs from the overdrive to the hull.
+func test_entry_sequence_boost_starts_with_the_overdrive_and_ends_at_the_hit() -> void:
+	var sequence: EntrySequence = _sequence()
+	_run_until(sequence, EntrySequence.Phase.FLIGHT)
+	sequence.advance(sequence.def.flight_seconds * 0.9)
+	assert_float(sequence.boost()).is_equal(0.0)
+	_run_until(sequence, EntrySequence.Phase.RUSH)
+	assert_float(sequence.boost()).is_between(0.4, 0.9)
+	_run_until(sequence, EntrySequence.Phase.IMPACT)
+	assert_float(sequence.boost()).is_equal(1.0)
+
+
+func test_entry_sequence_afterburners_kick_the_view() -> void:
+	var sequence: EntrySequence = _sequence()
+	_run_until(sequence, EntrySequence.Phase.WARNING)
+	assert_float(sequence.shake()).is_equal_approx(sequence.def.burn_shake, 0.001)
+	sequence.advance(EntrySequence.KICK_SECONDS + 0.01)
+	assert_float(sequence.shake()).is_less(sequence.def.rush_shake)
+
+
 func test_entry_sequence_no_shake_on_the_flash() -> void:
 	assert_float(_sequence().shake()).is_equal(0.0)
