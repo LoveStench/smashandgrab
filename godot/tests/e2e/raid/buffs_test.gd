@@ -78,4 +78,4 @@ func test_buffs_oxygen_adds_seconds() -> void:
 
 func test_buffs_hud_lists_them_oldest_first() -> void:
 	var level: RaidLevel = _raid(["oxygen_up", "damage_up"])
-	assert_str(level.hud().buffs_text()).is_equal("BUFFS  OXYGEN +20 s  DMG +10%")
+	assert_str(level.hud().buffs_text()).is_equal("OXYGEN +20 s   DMG +10%")

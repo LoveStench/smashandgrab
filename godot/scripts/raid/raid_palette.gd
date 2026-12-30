@@ -35,9 +35,20 @@ const HURT_FLASH := Color("ff2020")
 const STIM_FLASH := Color("3aa0ff")
 const HEALTH := Color("d83a3a")
 const HEALTH_LAG := Color("ffffff")
-const HEALTH_BACK := Color("1a1c22")
-## Threat ranks C, B, A and S (Draft 40).
-const RANKS: Array[Color] = [Color("d8dce6"), Color("8fe388"), Color("ffcc33"), Color("ff8a1e")]
+## The horde's fire at ranks C, B, A and S, cool to hot (Draft 91): the bar and the
+## flames, the words beside them, the darkest and the brightest of each.
+const RANKS: Array[Color] = [Color("3f86d8"), Color("3fb861"), Color("f0701a"), Color("ee2230")]
+const RANK_TEXT: Array[Color] = [Color("9fd4ff"), Color("a4ee8e"), Color("ffb648"), Color("ff6a3a")]
+const RANK_DARK: Array[Color] = [Color("23488c"), Color("1c6b3c"), Color("a03410"), Color("9a0a1c")]
+const RANK_LIGHT: Array[Color] = [
+	Color("eaf8ff"),
+	Color("f2ffe0"),
+	Color("fff0b8"),
+	Color("ffe9b0"),
+]
+## Where the next wave comes from; between blinks it is dark, never gone.
+const WAVE := Color("ff3b30")
+const WAVE_DARK := Color("8f2622")
 ## Amber: the howler's scream.
 const WARNING := Color("ffb04a")
 const OXYGEN := Color("7fe0ff")

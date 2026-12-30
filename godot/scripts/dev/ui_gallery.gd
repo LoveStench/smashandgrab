@@ -65,8 +65,8 @@ func _paper() -> void:
 	]
 	receipt.print_sum(rows, "+39", SaleLines.FOOT)
 	var rank := PriceBurst.new()
-	rank.big = "RANK A"
-	rank.small = "All loot x2"
+	rank.big = "48"
+	rank.small = "bits"
 	rank.points = 16
 	_put(rank, Rect2(436, 272, 248, 108))
 	UiMotion.stamp(rank)

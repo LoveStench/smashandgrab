@@ -66,10 +66,9 @@ func _labels() -> void:
 	_label(&"BitsTitle", "bungee", UiStyle.TITLE_M, UiStyle.BITS)
 	_hud_label(&"HudText", "jersey_10", UiStyle.SMALL, UiStyle.PAPER)
 	_hud_label(&"HudMute", "jersey_10", UiStyle.SMALL, UiStyle.MUTE)
-	_hud_label(&"HudTitle", "bungee", UiStyle.TITLE_S, UiStyle.PAPER)
-	_hud_label(&"HudCount", "bungee", UiStyle.TITLE_XL, RaidPalette.OXYGEN)
-	_label(&"AlarmText", "bungee", UiStyle.TITLE_M, Color.WHITE)
-	_theme.set_stylebox(&"normal", &"AlarmText", _flat(UiStyle.DANGER, 8.0, 2.0))
+	_hud_label(&"HudTitle", "jersey_10", UiStyle.SMALL * 2, UiStyle.PAPER)
+	_hud_label(&"HudCount", "jersey_10", UiStyle.SMALL * 3, RaidPalette.OXYGEN)
+	_label(&"HudBits", "jersey_10", UiStyle.SMALL * 2, UiStyle.BITS)
 	_label(&"StoneText", "jersey_10", UiStyle.SMALL, UiStyle.WAX)
 	_label(&"StoneLarge", "jersey_15", UiStyle.LARGE, UiStyle.WAX)
 
@@ -307,8 +306,24 @@ func _panels() -> void:
 	ticket.corner_detail = 1
 	_panel(&"TicketPanel", ticket)
 	_panel(&"ReceiptPanel", _paper())
-	_panel(&"InkPanel", _flat(UiStyle.INK, 8.0, 6.0))
+	_theme.set_type_variation(&"HudPlate", &"Panel")
+	_theme.set_stylebox(&"panel", &"HudPlate", _hud_plate())
 	_panel(&"StonePanel", _cut(UiStyle.STONE, UiStyle.STONE_EDGE))
+
+
+## The raid's plate: dark, in a black edge and a thin steel frame, lit from the
+## top left.
+func _hud_plate() -> StyleBoxTexture:
+	var image: Image = Image.create_empty(8, 8, false, Image.FORMAT_RGBA8)
+	image.fill(UiStyle.INK)
+	image.fill_rect(Rect2i(1, 1, 6, 6), HudParts.STEEL_DARK)
+	image.fill_rect(Rect2i(1, 1, 6, 1), HudParts.STEEL_LIGHT)
+	image.fill_rect(Rect2i(1, 1, 1, 6), HudParts.STEEL_LIGHT)
+	image.fill_rect(Rect2i(2, 2, 4, 4), Color("141218"))
+	var box := StyleBoxTexture.new()
+	box.texture = ImageTexture.create_from_image(image)
+	box.set_texture_margin_all(2.0)
+	return box
 
 
 func _paper() -> StyleBoxFlat:
