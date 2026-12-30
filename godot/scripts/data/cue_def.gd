@@ -53,7 +53,7 @@ static func check(data: Dictionary) -> PackedStringArray:
 		if path != "" and not ResourceLoader.exists(path):
 			problems.append("%s %s does not exist" % [field, path])
 	if data.has("hold") != (data.has("loop") or data.has("tail")):
-		problems.append("'hold' goes with a 'loop' or a 'tail'")
+		problems.append("has 'hold' without a 'loop' or 'tail', or the other way round")
 	return problems
 
 

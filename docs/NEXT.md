@@ -1,6 +1,6 @@
 # This is what you need to do next
 
-**Beefy guns (Draft 92, 2026-12-30)** are built on `feature/gun-sounds`, not merged. Tests written, not run. Rollback point: `main` at `68fd6ba`.
+**Beefy guns (Draft 92, 2026-12-30)** are merged to `main`, tests pass. Rollback point: `68fd6ba`.
 
 1. **Hold the trigger** with each gun. Heavy enough? More bass is one number: `bass_db` in `godot/data/gun_bus.json`.
 2. **Rank S with the minigun.** Can you still hear yourself get hit, and the wave warnings? If not, turn the `Guns` `volume_db` down in the same file.

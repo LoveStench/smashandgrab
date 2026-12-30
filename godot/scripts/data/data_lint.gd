@@ -398,7 +398,8 @@ static func _lint_cues(path: String, data: Dictionary, errors: PackedStringArray
 			errors.append("%s: cue '%s' must be an object" % [path, cue_id])
 			continue
 		_add(errors, "%s: cue '%s'" % [path, cue_id], DataSchema.validate(entry, CueDef.SCHEMA))
-		_add(errors, "%s: cue '%s'" % [path, cue_id], CueDef.check(entry))
+		for problem: String in CueDef.check(entry):
+			errors.append("%s: cue '%s' %s" % [path, cue_id, problem])
 		var stops: String = str(entry.get("stops", ""))
 		if stops != "" and not data.has(stops):
 			errors.append("%s: cue '%s' stops '%s', which is not a cue" % [path, cue_id, stops])
