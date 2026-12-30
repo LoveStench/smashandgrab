@@ -19,7 +19,7 @@ table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:9px 14px
 @media(min-width:1990px){main{max-width:1920px}canvas{width:1920px;max-width:none}#moods{width:960px}}
 </style></head><body><main>
 <h1>Raid HUD: the horde is angry</h1>
-<p>The more you anger the horde, the better the loot. Plain plates and bars everywhere, and one thing with a face: the skull on the horde's bar. The fight behind it is a real screenshot; the HUD is drawn by this page.</p>
+<p>The more you anger the horde, the better the loot. Plain plates and bars everywhere, and one icon with a mood: the skull on the horde's bar. The fight behind it is a real screenshot; the HUD is drawn by this page.</p>
 <h2>In a raid</h2>
 <div class="row"><label>Anger <input type="range" id="lvl" min="0" max="100" value="20"><output id="out">20%</output></label></div>
 <div class="row"><button id="play">Play a whole raid</button><button data-l="12">Asleep</button><button data-l="42">Awake</button><button data-l="70">Angry</button><button data-l="93">Furious</button></div>
@@ -31,8 +31,8 @@ table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:9px 14px
 <canvas id="moods" width="480" height="432"></canvas>
 <h2>What changes</h2>
 <table><tr><th>Thing</th><th>Now</th><th>Proposed</th></tr>
-<tr><td>Meter</td><td>A lit tube with bulbs, sparks and glow rings</td><td>A plain steel bar with an alien skull burning on top of it</td></tr>
-<tr><td>Rank</td><td>A big coloured letter under the tube</td><td>The skull: eyes, jaw, horns and cracks. The fire goes blue, green, orange, red. Small letters mark where each rank starts</td></tr>
+<tr><td>Meter</td><td>A lit tube with bulbs, sparks and glow rings</td><td>A plain steel bar with a flat icon on top: an alien skull on fire</td></tr>
+<tr><td>Rank</td><td>A big coloured letter under the tube</td><td>The skull: its eyes, jaw and horns. The fire goes blue, green, orange, red. Small letters mark where each rank starts</td></tr>
 <tr><td>Loot</td><td>Small, at the bottom</td><td>Bigger, beside the skull, in the colour of the fire</td></tr>
 <tr><td>Rank up</td><td>Yellow price star, chime</td><td>A plain plate: what the horde is, and what loot is worth. The skull does the shouting</td></tr>
 <tr><td>Wave arrows</td><td>Yellow triangles, no backing</td><td>Red arrows on a dark plate, so they read on any floor</td></tr>
@@ -55,7 +55,7 @@ function word(s,size,fam,col,out=1){const key=[s,size,fam,col,out].join();if(TC[
 function say(g,s,x,y,size,fam,col,al='l',out=1){const k=word(s,size,fam,col,out);g.drawImage(k.c,Math.round(al=='r'?x-k.w:al=='c'?x-k.w/2:x)-4,Math.round(y-size-2))}
 const PAPER='#f1e8d2',MUTE='#8b8577';
 // ---- the meter: a bar, and an alien skull on fire on top of it ----
-const MW=92,MH=404,CX=46,SY=62,TOP=112,BOT=386,YS=[.3,.6,.85],yAt=f=>Math.round(BOT-(BOT-TOP)*f);
+const MW=92,MH=404,CX=46,SY=72,TOP=112,BOT=386,YS=[.3,.6,.85],yAt=f=>Math.round(BOT-(BOT-TOP)*f);
 const NAMES=['ASLEEP','AWAKE','ANGRY','FURIOUS'],LOOT=['1','1.5','2','3'],RL=['C','B','A','S'];
 const rankOf=l=>l>=.85?3:l>=.6?2:l>=.3?1:0;
 const hx=s=>s.split(' ').map(h=>[0,2,4].map(i=>parseInt(h.substr(i,2),16)));
@@ -66,37 +66,30 @@ const css=c=>'rgb('+c.map(Math.round).join()+')';
 const BONE=hx('2e262e 62545a 9a8878 cdb996 f1e5c6'),ST=[126,132,142],SD=[58,62,70],SH=[176,182,192],INK=[10,8,11];
 let TICK=0,sd=12345;const rn=()=>{sd^=sd<<13;sd^=sd>>>17;sd^=sd<<5;return(sd>>>0)/4294967296};
 const lerpPts=(p,y)=>{for(let i=1;i<p.length;i++)if(y<=p[i][0]){const a=p[i-1],b=p[i];return a[1]+(b[1]-a[1])*(y-a[0])/(b[0]-a[0])}return-1};
-const HEAD=[[-27,5],[-25,12],[-21,17],[-14,20.5],[-6,21],[0,18.5],[4,20],[8,16.5],[11,12],[14,10]],JAW=[[13,13.5],[17,12.5],[21,9],[25,5]];
+const HEAD=[[-22,7],[-20,12],[-16,17],[-10,19],[-3,18],[2,15],[6,10],[8,8],[12,8]],JAW=[[13,8],[16,7],[19,4]];
 const mg=mk(MW,MH),mi=mg.createImageData(MW,MH),sk=new Uint8ClampedArray(MW*MH*4);
+// a flat icon: one bone colour, cut-out eyes and teeth. m picks the pose, so it changes in steps
 function skull(m,s,R){sk.fill(0);const set=(x,y,c)=>{x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=MW||y>=MH)return;const i=(y*MW+x)*4;sk[i]=c[0];sk[i+1]=c[1];sk[i+2]=c[2];sk[i+3]=255};
- const sc=s.scream||0,rage=cl(m-2),jx=(rage*1.4+sc*1.5)*Math.sin(s.t*47),jy=(rage*.9+sc)*Math.cos(s.t*39),cx=CX+Math.round(jx),cy=SY+Math.round(jy);
- const jo=at([0,1,6,11],m)*(1-.6*(s.held||0))+sc*3+rage*Math.sin(s.t*11)*1.2;
- const tone=(n,k)=>BONE[Math.max(0,Math.min(4,Math.round(k-Math.abs(n+.35)*2.6)))];
- // horns grow with the anger
- const hl=at([2,6,12,17],m);for(const q of[-1,1])for(let i=0;i<hl;i+=.5){const u=i/hl,w=(1-u)*3.2,x=cx+q*(16+i*.62-u*u*2),y=cy-15-i*.35-u*u*hl*.5;for(let j=-w;j<=w;j++)set(x,y+j,j<-w*.2?BONE[3]:BONE[1])}
- // jaw
- for(let y=8;y<=13+jo;y++)for(let a=11.5;a<=15;a++)for(const q of[-1,1])set(cx+q*a,cy+y,BONE[q<0&&a<13?2:1]);
- for(let y=11;y<14+jo+3;y++)for(let x=-11;x<=11;x++)set(cx+x,cy+y,mix(INK,R[1],rage*.5));
- for(let y=13;y<=25;y++){const w=lerpPts(JAW,y);for(let x=-Math.floor(w);x<=w;x++)set(cx+x,cy+y+jo,tone(x/w,3.6-(y-13)*.12))}
- for(let x=-9;x<=9;x++){const z=((x+12)%5+5)%5,h=(2.6-Math.abs(z-2))*at([.6,1,1.7,2.4],m);for(let j=0;j<h;j++)set(cx+x,cy+13+jo-j,BONE[j<1?3:4])}
- const tk=at([3,5,8,11],m);for(const q of[-1,1])for(let i=0;i<tk;i+=.5){const u=i/tk,w=(1-u)*2;for(let j=-w;j<=w;j++)set(cx+q*(13+Math.sin(u*2.4)*4)+j*.6,cy+16+jo+i-j*.4,BONE[j<0?3:1])}
- // skull
- for(let y=-27;y<=14;y++){const w=lerpPts(HEAD,y);for(let x=-Math.floor(w);x<=w;x++){const n=x/w,a=Math.abs(x);let c=tone(n,4.4-(y>4?.8:0)-(y<-22?.4:0));
-   const rg=7.5+Math.sin((y+27)*.13)*3;if(y<-9&&(a<1||Math.abs(a-rg)<.8))c=BONE[Math.max(0,BONE.indexOf(c)-1)];if(Math.abs(n)>.84)c=mix(c,R[2],.4);
-   const an=at([.22,.32,.5,.66],m),dx=a-9.5,dy=y+1.5,u=dx*Math.cos(an)-dy*Math.sin(an),v=dx*Math.sin(an)+dy*Math.cos(an),ry=at([4.2,4.8,5.4,6],m),e=Math.hypot(u/7.4,v/ry),brow=v<-ry+at([1,1.2,2.4,3.4],m);
-   if(e<1.28&&e>=1||(e<1&&brow))c=BONE[brow?1:0];else if(e<1){c=INK;const gl=at([1.1,2.2,3.2,4.4],m)*(s.held>.5?.6:1),d=Math.hypot(u*.7,v-.6);if(d<gl)c=d<gl*.45?R[4]:R[3];else if(d<gl+1.5)c=R[1]}
-   if(y>4&&y<10&&a>1&&a<1.8+(y-4)*.45)c=INK;
-   set(cx+x,cy+y,c)}}
- for(let x=-10;x<=10;x++){const a=Math.abs(x),z=((x+12)%4+4)%4,f=a>6&&a<10?at([5,6,8,10],m)*(1-Math.abs(a-8)/2.2):(2.2-Math.abs(z-2))*at([1.2,1.6,2.2,2.6],m);for(let j=0;j<f;j++)set(cx+x,cy+14+j,BONE[j<1?2:4])}
- // cracks the fire shows through
- if(m>1.4){const L=cl((m-1.4)/1.6)*17;for(let i=0;i<L;i++){set(cx+5+Math.round(Math.sin(i*1.9)*1.6)+i*.25,cy-26+i,R[3]);if(m>2.2)set(cx-11-Math.round(Math.sin(i*2.3)*1.3),cy-21+i*.7,R[2])}}
- return{cx,cy,jo}}
-const crown=x=>{let y=-27;while(y<4&&lerpPts(HEAD,y)<Math.abs(x))y++;return y};
-function tongue(set,x,y,h,w,sway,R){for(const[k,c]of[[1,1],[.66,2],[.36,3]])for(let j=0;j<h*k;j++){const u=j/(h*k),W=w*(.45+.55*k)*Math.pow(1-u,.65)*(1+.25*Math.sin(u*3))*Math.min(1,(j+1.5)/6),X=x+sway*Math.pow(j/h,1.6);for(let i=-Math.round(W);i<=Math.round(W);i++)set(X+i,y-j,R[c])}}
-function fire(set,p,m,t,s,R){const H=at([8,14,21,30],m)*(1-(s.held||0)*.45)*(1+(s.kick||0)*.2)+(s.scream||0)*5,W=at([3.4,4.2,5,6],m),sp=at([2.2,4,7,11],m),n=9;
- for(const back of[1,0])for(let k=0;k<n;k++)if((k%2)==back){const q=(k-(n-1)/2)/((n-1)/2),x=q*22,edge=Math.abs(q)>.8,h=H*(edge?1.15:.72+.28*Math.cos(q*1.6))*(.72+.28*Math.sin(t*sp*(1+hash(k,3)*.4)+k*2.3));
-  tongue(set,p.cx+x,p.cy+(edge?12:crown(x)+9),h+(edge?14:9),W,Math.sin(t*sp*.6+k*1.7)*at([1,2,3.5,5],m),R)}
- if(m>1.4)for(let k=0;k<4;k++){const u=(t*at([1,1,1.1,1.8],m)+k/4)%1;if(u<.85){const x=p.cx+(hash(k,Math.floor(t*at([1,1,1.1,1.8],m)+k/4))-.5)*44;for(let i=0;i<2;i++)for(let j=0;j<2;j++)set(x+i+Math.sin(u*6+k)*2,p.cy-30-u*24+j,R[u<.5?3:2])}}}
+ const k=Math.round(m),B=[241,232,210],D=[16,13,17],cx=CX+(k==3&&!s.held?Math.round(Math.sin(s.t*40)*.7):0),cy=SY,jo=[0,0,3,7][k]+Math.round((s.scream||0)*3);
+ const horn=[0,0,8,13][k];for(const q of[-1,1])for(let i=0;i<horn;i++)for(let j=0;j<=Math.round((1-i/horn)*3);j++){set(cx+q*(13+i*.45+j),cy-13-i+j*.6,B);set(cx+q*(13+i*.45+j),cy-12-i+j*.6,B)}
+ if(jo)for(let y=12;y<=13+jo;y++)for(let x=-7;x<=7;x++)set(cx+x,cy+y,k==3?R[1]:D);
+ for(let y=13;y<=19;y++){const w=Math.round(lerpPts(JAW,y));for(let x=-w;x<=w;x++)set(cx+x,cy+y+jo,B)}
+ for(let y=-22;y<=12;y++){const w=Math.round(lerpPts(HEAD,y));for(let x=-w;x<=w;x++)set(cx+x,cy+y,B)}
+ for(const x of[-5,-2,2,5]){for(let y=8;y<=12;y++)set(cx+x,cy+y,D);if(jo)for(let y=13;y<=15;y++)set(cx+x,cy+y+jo,D)}
+ if(!jo)for(let x=-8;x<=8;x++)set(cx+x,cy+13,D);
+ for(const q of[-1,1]){set(cx+q*1.6,cy+5,D);set(cx+q*1.6,cy+4,D)}
+ const an=[.42,.45,.58,.68][k],ry=s.held>.5?1.7:[1.1,3.6,5,6][k],cutb=[9,9,2.2,2.6][k];
+ for(const q of[-1,1])for(let y=-15;y<=7;y++)for(let a=1;a<=18;a++){const dx=a-9,dy=y+3,u=dx*Math.cos(an)-dy*Math.sin(an),v=dx*Math.sin(an)+dy*Math.cos(an);if(v<-cutb)continue;const e=Math.hypot(u/7.8,v/ry);if(e<1){const f=Math.hypot(u/5.9,v/Math.max(.1,ry-1.7));set(cx+q*a,cy+y,k&&f<1&&v>-cutb+1.2?R[3]:D)}}
+ return{cx:CX,cy,jo}}
+const crown=x=>{let y=-22;while(y<4&&lerpPts(HEAD,y)<Math.abs(x))y++;return y};
+function tongue(set,x,y,h,w,sway,A){A.forEach(([k,c])=>{for(let j=0;j<h*k;j++){const u=j/(h*k),W=w*(.4+.6*k)*Math.pow(1-u,.7)*Math.min(1,(j+2)/5),X=x+sway*Math.pow(j/h,1.5);for(let i=-Math.round(W);i<=Math.round(W);i++)set(X+i,y-j,c)}})}
+// flat flames in two tones with one black edge, moving in steps like an icon
+const fm=new Uint8Array(MW*MH);
+function fire(set,p,m,t,s,R){fm.fill(0);const T=Math.floor(t*at([5,7,10,13],m))/at([5,7,10,13],m),sp=at([2,3.5,6,9],m),H=at([7,13,20,29],m)*(1-(s.held||0)*.45)*(1+(s.kick||0)*.2)+(s.scream||0)*4,W=at([4,5,6,7],m),n=7;
+ const grow=at([2,3,4,5],m);for(let y=-23;y<=11;y++){const w=lerpPts(HEAD,Math.max(-22,y))+grow*Math.min(1,(12-y)/9)+Math.sin(y*.7+T*sp*1.5)*.7;for(let x=-Math.round(w);x<=w;x++)fm[(p.cy+y)*MW+p.cx+x]=1}
+ for(const tone of[1,2])for(let k=0;k<n;k++){const q=(k-3)/3,edge=Math.abs(q)>.9;if(tone==2&&(edge||m<.5))continue;const x=q*(edge?19:18),h=H*[.75,.8,.95,1.15,.95,.8,.75][k]*(.76+.24*Math.sin(T*sp+k*2.3))+(edge?10:9);
+  tongue((X,Y,c)=>{X=Math.round(X);Y=Math.round(Y);if(X>=0&&X<MW&&Y>=0&&Y<MH)fm[Y*MW+X]=c},p.cx+x,p.cy+(edge?-4:crown(x)+8),h,W,Math.sin(T*sp*.6+k*1.7)*at([1,1.5,2.5,3.5],m)+(edge?Math.sign(q)*1.5:0),[[tone==1?1:.6,tone]])}
+ for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){const i=y*MW+x;if(fm[i])set(x,y,R[fm[i]+1]);else if(fm[i-1]||fm[i+1]||fm[i-MW]||fm[i+MW])set(x,y,INK)}}
 function meter(s){const a=mi.data;a.fill(0);const m=s.m,t=s.t,R=ramp(m),lv=yAt(cl(s.lvl)),hold=s.held||0,kick=s.kick||0,sc=s.scream||0;
  const set=(x,y,c)=>{x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=MW||y>=MH)return;const i=(y*MW+x)*4;a[i]=c[0];a[i+1]=c[1];a[i+2]=c[2];a[i+3]=255},box=(x,y,w,h,c)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)set(x+i,y+j,c)};
  const p=skull(m,s,R);
@@ -105,15 +98,13 @@ function meter(s){const a=mi.data;a.fill(0);const m=s.m,t=s.t,R=ramp(m),lv=yAt(c
  box(CX-12,TOP-4,24,BOT-TOP+8,INK);box(CX-11,TOP-3,22,BOT-TOP+6,ST);box(CX-11,TOP-3,2,BOT-TOP+6,SH);box(CX+9,TOP-3,2,BOT-TOP+6,SD);box(CX-9,TOP-1,18,BOT-TOP+2,INK);
  for(let y=TOP;y<BOT;y++)for(let x=-8;x<8;x++){if(y>=lv){let c=mix(R[2],R[1],cl((y-lv)/220)*.5);if(x<-5)c=mix(c,[255,255,255],.25);if(x>4)c=mix(c,INK,.25);if(y-lv<2)c=R[4];set(CX+x,y,kick?mix(c,R[4],kick*.45):c)}
   else set(CX+x,y,[17,15,20])}
- for(let k=0;k<3;k++){const h=Math.min(lv-TOP-1,at([2,4,7,11],m)*(.7+.3*Math.sin(t*(4+m*3)+k*2)));if(h>1)tongue((x,y,c)=>{if(Math.abs(Math.round(x)-CX)<8)set(x,y,c)},CX-5+k*5,lv,h,2.4,Math.sin(t*5+k),R)}
  YS.forEach((f,k)=>{const y=yAt(f),on=s.lvl>=f;box(CX-15,y-2,30,4,INK);box(CX-14,y-1,30-2,2,on?R[4]:ST)});
  // clamps
  if(s.lock){const o=(1-s.lock)*22,y=cl(lv,TOP+10,BOT-10)-9;for(const q of[-1,1]){const x=q<0?CX-22-o:CX+1+o;box(x-1,y-1,23,20,INK);box(x,y,21,3,SH);box(x,y+3,21,11,ST);box(x,y+14,21,4,SD);for(const r of[3,15]){box(x+r,y+6,3,3,SD);set(x+r,y+6,SH)}}
   if(s.lock>=1){box(CX-6,y+3,12,12,INK);box(CX-5,y+4,10,10,SD);box(CX-4,y+5,8,3,SH);box(CX-1,y+8,2,4,INK)}}
  // skull over it all, with a black edge; then fire out of the eyes
  for(let y=0;y<170;y++)for(let x=0;x<MW;x++){const i=(y*MW+x)*4;if(sk[i+3]){set(x,y,[sk[i],sk[i+1],sk[i+2]]);continue}
-  if((x&&sk[i-1])||(x<MW-1&&sk[i+7])||(y&&sk[i-MW*4+3])||sk[i+MW*4+3])set(x,y,INK)}
- if(m>1.6)for(const q of[-1,1])for(let k=0;k<9;k++){const u=(t*2.2+k/9+q*.2)%1,len=at([0,0,9,17],m),x=p.cx+q*(10+u*6)+Math.sin(t*13+k*2)*1.6,y=p.cy-3-u*len,w=(1-u)*2.6;for(let j=-w;j<=w;j++)for(let i=-w;i<=w;i++)if(i*i+j*j<=w*w)set(x+i,y+j,R[u<.25?4:u<.6?3:2])}
+  if((()=>{for(let v=-2;v<=2;v++)for(let u=-2;u<=2;u++)if(Math.abs(u)+Math.abs(v)<3&&y+v>=0&&x+u>=0&&x+u<MW&&sk[i+(v*MW+u)*4+3])return 1})())set(x,y,INK)}
  mg.putImageData(mi,0,0);return mg.canvas}
 const css2=c=>'#'+c.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
 // meter plus the words that belong to it; x is the middle of the bar
