@@ -13,5 +13,9 @@
 	"opens": "One step closer to the Deepening",
 	"line_open": "Give it three, and mean it.",
 	"line_ready": "You were always going to be able to.",
-	"line_done": "You meant it. I could tell."
+	"line_done": "You meant it. I could tell.",
+	"talk": [
+		"You were always going to be able to.",
+		"Each time, they hear us a little better."
+	]
 }

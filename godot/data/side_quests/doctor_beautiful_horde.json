@@ -11,5 +11,9 @@
 	},
 	"line_open": "When the horde comes, don't run. Well, run.",
 	"line_ready": "You stayed. You actually stayed. Magnificent.",
-	"line_done": "I replay it in my head, you know. The horde."
+	"line_done": "I replay it in my head, you know. The horde.",
+	"talk": [
+		"You stayed. You actually stayed. Magnificent.",
+		"It is her, you know. Under the mask. I would so like to keep a piece."
+	]
 }

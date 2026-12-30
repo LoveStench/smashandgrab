@@ -149,13 +149,13 @@ func _done(place: LoadoutPlace) -> void:
 	}
 	screen.play(cues.get(place.kind, &"equip"))
 	if screen.loadout.freebie:
-		_use_own()
+		use_own()
 	if selected != null and not why_shut(selected).is_empty():
 		selected = null
 	screen.changed(true)
 
 
-func _use_own() -> void:
+func use_own() -> void:
 	screen.loadout.set_freebie(false)
 	screen.loadout.cart.refill(screen.profile.last_kit)
 
@@ -164,7 +164,7 @@ func set_freebie(on: bool) -> void:
 	if on:
 		screen.loadout.set_freebie(true)
 	else:
-		_use_own()
+		use_own()
 	screen.play(&"ui_select")
 	clear_selection()
 

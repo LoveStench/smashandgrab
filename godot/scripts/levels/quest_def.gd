@@ -23,6 +23,7 @@ const SCHEMA := {
 	"line_open": { "type": TYPE_STRING, "optional": true },
 	"line_ready": { "type": TYPE_STRING, "optional": true },
 	"line_done": { "type": TYPE_STRING, "optional": true },
+	"talk": { "type": TYPE_ARRAY, "min_items": 1, "optional": true },
 	"room": { "type": TYPE_STRING, "optional": true },
 }
 
@@ -44,6 +45,8 @@ var line_available: String = ""
 var line_open: String = ""
 var line_ready: String = ""
 var line_done: String = ""
+## What they say at the hand-in, a line at a time (Draft 94); none uses line_ready.
+var talk: Array = []
 ## What the quest room is called on the quest card ("black-box room").
 var room: String = ""
 

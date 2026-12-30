@@ -65,6 +65,9 @@ func take_work(npc: String) -> bool:
 	var side: SideQuestDef = news_of_deck().side_of(npc)
 	if side == null or not SideQuestRules.accept(screen.profile, side):
 		return _refused("No work to take.")
+	SideQuestRules.give_start(screen.profile, side, screen.catalog)
+	if not side.gives_items.is_empty():
+		return _did(&"quest_accept", "Yours: %s." % side.name, true)
 	return _did(&"quest_accept", "Yours: %s." % side.name, false)
 
 
@@ -84,6 +87,7 @@ func craft(item_id: String) -> bool:
 	):
 		return _refused("Not enough parts.")
 	Tracking.done(screen.profile, item_id)
+	SideQuestRules.count_craft(screen.profile, screen.progression)
 	var kept: bool = screen.profile.claims.size() <= waiting
 	var words: String = "%s made" if kept else "%s made. It waits for stash room"
 	return _did(&"craft_done", words % item.name, true)

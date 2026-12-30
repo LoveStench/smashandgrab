@@ -39,7 +39,7 @@ const WORDS: Dictionary[String, String] = {
 	"gear": "gear",
 	"implant": "implant",
 	"blueprint": "blueprint",
-	"quest_story": "story item",
+	"quest_story": "bounty item",
 	"supply": "supply",
 	"mod": "weapon mod",
 	"monster_part": "monster part",

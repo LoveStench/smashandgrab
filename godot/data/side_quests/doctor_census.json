@@ -11,5 +11,9 @@
 	},
 	"line_open": "Watch how they come apart. It's quite lovely.",
 	"line_ready": "And you counted every one. How dear.",
-	"line_done": "The census is complete. The population is, regrettably, lower."
+	"line_done": "The census is complete. The population is, regrettably, lower.",
+	"talk": [
+		"And you counted every one. How dear.",
+		"There is something in the blood. I have seen it before. On this ship!"
+	]
 }

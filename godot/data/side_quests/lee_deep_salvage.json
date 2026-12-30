@@ -13,5 +13,9 @@
 	"line_open": "The easy wrecks are picked clean. Go somewhere that bites.",
 	"line_ready": "It bit, then. You've got the look.",
 	"line_done": "You went deep and came up. Not many do.",
-	"note": "Hard hulks are rare until a Major ritual"
+	"note": "Hard hulks are rare until a Major ritual",
+	"talk": [
+		"Deep, and hard, and you came back up.",
+		"See a salvage hull in there? Old, two engines? She was mine."
+	]
 }

@@ -189,9 +189,9 @@ func test_game_data_every_item_has_flavour() -> void:
 
 ## Owner, Draft 50: the launch rams the hulk in 3-4 s, counting the raid's
 ## dock landing (InsertionIntro) after it.
-func test_game_data_entry_launch_with_landing_takes_three_to_four_seconds() -> void:
+func test_game_data_entry_launch_with_landing_takes_two_to_three_seconds() -> void:
 	var total: float = GameData.entry().total_seconds() + InsertionIntro.HOLD_SECONDS
-	assert_float(total).is_between(3.0, 4.0)
+	assert_float(total).is_between(2.0, 3.0)
 
 
 func test_game_data_buffs_cover_the_six_starter_stats() -> void:

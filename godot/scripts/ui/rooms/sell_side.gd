@@ -2,7 +2,7 @@ class_name SellSide
 extends Control
 ## The SELL tab of the shop (Draft 70): the whole stash, best first. Each click
 ## picks a thing or puts it back, a drag picks a block, and the yellow button says
-## what it all brings. A story item stays while its quest is open.
+## what it all brings. A story item stays while its bounty is open.
 ## Rules: PodSort, ShopRules.
 
 const GRID := Vector2(52, 108)
@@ -84,6 +84,11 @@ func picked() -> Array[PodSlot]:
 	return sort.selected_in(PodSort.POD)
 
 
+## The same as a click on it.
+func pick(uid: int) -> void:
+	_on_clicked(uid, false)
+
+
 func clear_pick() -> void:
 	sort.clear_selection()
 	_show()
@@ -95,7 +100,7 @@ func sell() -> void:
 
 func _on_clicked(uid: int, _more: bool) -> void:
 	if sort.is_quest(sort.slot(uid)):
-		room.screen.say("That one is for a quest")
+		room.screen.say("That one is for a bounty")
 		room.screen.play(&"shop_refuse")
 		return
 	sort.toggle(uid)

@@ -17,7 +17,7 @@ const KINDS := {
 	"Quest": "quest_story",
 	"Ritual": "monster_part",
 }
-const NAMES := { "Components": "Parts", "Ritual": "Monster parts" }
+const NAMES := { "Components": "Parts", "Ritual": "Monster parts", "Quest": "Bounty" }
 const SHAPE := 20
 
 

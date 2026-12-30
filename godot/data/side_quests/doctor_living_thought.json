@@ -12,5 +12,9 @@
 	},
 	"line_open": "And you, intact. The second part matters less to me.",
 	"line_ready": "And you as well. A pleasant surprise.",
-	"line_done": "They hum when you walk past. I shouldn't read into it."
+	"line_done": "They hum when you walk past. I shouldn't read into it.",
+	"talk": [
+		"And you as well. A pleasant surprise.",
+		"They all listen to one voice. It sounds like somebody we know."
+	]
 }

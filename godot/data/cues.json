@@ -557,6 +557,24 @@
 		"max_voices": 1,
 		"min_interval": 0.5
 	},
+	"talk_line": {
+		"stream": "res://assets/audio/raid/talk_line.wav",
+		"volume_db": -14.0,
+		"max_voices": 1,
+		"min_interval": 0.1
+	},
+	"lesson": {
+		"stream": "res://assets/audio/raid/lesson.wav",
+		"volume_db": -8.0,
+		"max_voices": 1,
+		"min_interval": 0.2
+	},
+	"mess_murmur": {
+		"stream": "res://assets/audio/raid/mess_murmur.wav",
+		"volume_db": -14.0,
+		"max_voices": 1,
+		"min_interval": 1.0
+	},
 	"rift_crackle": {
 		"stream": "res://assets/audio/raid/rift_crackle.wav",
 		"volume_db": -14,

@@ -1,7 +1,7 @@
 {
 	"id": "mabel_close_work",
 	"npc": "mabel_brasswell",
-	"order": 2,
+	"order": 3,
 	"name": "Close work",
 	"text": "Kill 30 spitters with a shotgun",
 	"objective": {
@@ -12,5 +12,10 @@
 	},
 	"line_open": "Up close, where they can't aim. You'll see why I love it.",
 	"line_ready": "Told you. Nothing else sounds like it.",
-	"line_done": "Thirty spitters. That's a proper day's work."
+	"line_done": "Thirty spitters. That's a proper day's work.",
+	"talk": [
+		"Told you. Nothing else sounds like it.",
+		"There's one gun on my bench that has no sound yet. Mum left it half made.",
+		"I've copied her plans for years. Her last page is blank."
+	]
 }

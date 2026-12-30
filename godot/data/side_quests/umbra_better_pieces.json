@@ -13,5 +13,9 @@
 	"opens": "Opens Major rituals",
 	"line_open": "Those first ones were scraps, dear. Finer, now.",
 	"line_ready": "Oh, these are lovely.",
-	"line_done": "Finer pieces. Finer company."
+	"line_done": "Finer pieces. Finer company.",
+	"talk": [
+		"Oh, these are lovely.",
+		"Now we can call something larger."
+	]
 }

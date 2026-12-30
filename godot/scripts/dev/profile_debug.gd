@@ -52,6 +52,22 @@ static func _pieces(
 	return places
 
 
+## A new game with the first run's lessons on, in the same slot.
+static func start_first_run(
+	profile: Profile,
+	catalog: ItemCatalog,
+	progression: ProgressionContent,
+) -> void:
+	for preset: DevProfileDef in GameData.dev_profiles():
+		if preset.id == "fresh":
+			apply_preset(profile, preset, catalog, progression)
+	profile.last_kit = null
+	profile.runs = 0
+	profile.extracted = 0
+	profile.died = 0
+	FirstRun.begin(profile, true)
+
+
 ## Upgrades, learned blueprints and side quests back to a new game's.
 static func _clear_progress(profile: Profile, progression: ProgressionContent) -> void:
 	for id: String in profile.quests.keys():
@@ -60,6 +76,11 @@ static func _clear_progress(profile: Profile, progression: ProgressionContent) -
 	if progression != null:
 		for quest: SideQuestDef in progression.side_quests:
 			profile.quests.erase(quest.id)
+	profile.lessons_on = false
+	profile.umbra_here = true
+	profile.crew_round = false
+	profile.crew.clear()
+	profile.crew_home = 0
 	profile.unlocks.clear()
 	profile.quest_progress.clear()
 	profile.radiant_done.clear()

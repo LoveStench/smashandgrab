@@ -1,12 +1,28 @@
 # This is what you need to do next
 
-**The launch is one shot now and quicker (Drafts 90 and 91, 2026-12-30)**, merged to `main`. Its tests are written but not run. Rollback point: `main` at `c997dab`.
+**The mess hall, the first run and the crew who come one by one are built (Drafts 94 and 95, 2026-12-30)** merged to `main` from `stage/15-mess-hall-first-run`. Unit, e2e and screenshot tests pass; the perf probes were not run (they need a real graphics card). Rollback point: `main` at `062c63f`. Play from the editor: start a new game, or F9, FIRST RUN, START IT.
+
+1. **The first run.** Do you ever not know what to press? Is any step too much?
+2. **The four pauses in the raid.** Do they come at the right time?
+3. **The hall.** Do you find the person you look for? Is the "!" enough?
+4. **The talk.** Rewrite any line: `talk` in `godot/data/side_quests/` and `line_idle`, `line_next` in `godot/data/npcs/`.
+5. **Umbra** comes with a monster part, after Lee. Does it feel like an arrival?
+6. **One new person each trip home.** Too slow, too fast? F9, FIRST RUN, NEXT PERSON brings the next one.
+7. **The first bounties.** One or two runs each? Counts are in `godot/data/side_quests/`.
+
+Still to design from the story: Gideon's own bounties against hulks, his talk after the third Major ritual, and the endings of the three side stories. The super hulk plan has the old last boss: Umbra replaces Ma Gullet.
+
+**The biomes come before the super hulks (owner, 2026-12-30).** The biomes plan is in a local branch on the owner's PC and is not pushed yet: read it before designing anything new for Church, Biodome, Cryolab or Mycelium. The super hulks may use them, so look at that plan again afterwards.
+
+**The super hulks have a draft plan, not built (Draft 92, 2026-12-30)**, on `plan/super-hulks`. Open `docs/plans/super-hulks.html`, pick keep, change or drop for each idea, answer the six questions and paste the answers back.
+
+**The launch is one shot now and quicker (Drafts 90 and 91, 2026-12-30)**, merged to `main`. Its tests pass. Rollback point: `main` at `c997dab`.
 
 1. **The hulk and its hull.** Do you still see one picture change to the other?
 2. **The afterburners.** Do they sell the speed? And the new sound?
 3. **2.2 seconds.** Still enough of a show? Times are in `godot/data/entry.json`.
 
-**The bench is built (Draft 89, 2026-12-30)** and merged to `main`. Its tests are written but not run. Rollback point: `main` at `44b5b35`. Play from the editor: F9, FULL RACK, then BENCH.
+**The bench is built (Draft 89, 2026-12-30)** and merged to `main`. Its tests pass. Rollback point: `main` at `44b5b35`. Play from the editor: F9, FULL RACK, then BENCH.
 
 1. **TUNE.** Do you know what to press without reading?
 2. **The price.** Is a reroll cheap enough to do often, and a copy dear enough to matter?

@@ -178,11 +178,50 @@ func _kit_extras() -> Dictionary:
 	}
 
 
+## Home for the first time: Gideon alone has come aboard.
+func _first_home_profile() -> Profile:
+	var profile: Profile = _first_run_profile()
+	profile.extracted = 1
+	profile.lessons_on = false
+	return profile
+
+
+func _first_run_profile() -> Profile:
+	var profile: Profile = _new_profile()
+	FirstRun.begin(profile, true)
+	return profile
+
+
 func _room_extras() -> Dictionary:
 	return {
 		"quests_new_game": [_new_profile(), _in_room.bind("quests")],
 		"quests_radiant": [_all_profile(), _in_room.bind("quests")],
 		"quests_claims": [_claims_profile(), _in_room.bind("quests")],
+		"quests_board": [
+			_all_profile(),
+			func(s: MothershipScreen) -> void:
+				_in_room(s, "quests")
+				s.quests().open_board(),
+		],
+		"quests_talk": [
+			_all_profile(),
+			func(s: MothershipScreen) -> void:
+				_in_room(s, "quests")
+				s.quests().talk_to("mabel_brasswell")
+				s.quests().talk().finish_line(),
+		],
+		"quests_first_home": [_first_home_profile(), _in_room.bind("quests")],
+		"first_run_deck": [
+			_first_run_profile(),
+			func(s: MothershipScreen) -> void:
+				s.guide().look(),
+		],
+		"first_run_bay": [
+			_first_run_profile(),
+			func(s: MothershipScreen) -> void:
+				_in_room(s, "launch")
+				s.guide().look(),
+		],
 		"bench_shut": [_new_profile(), _in_room.bind("bench")],
 		"bench_all": [_all_profile(), _in_room.bind("bench")],
 		"bench_tune": [_rack_profile(), _at_page.bind(BenchRoom.TUNE)],

@@ -11,5 +11,9 @@
 	},
 	"line_open": "Still glistening, if you can manage it.",
 	"line_ready": "Oh, they're still warm. Wonderful.",
-	"line_done": "The samples are settling in nicely. Two have names."
+	"line_done": "The samples are settling in nicely. Two have names.",
+	"talk": [
+		"Oh, they're still warm. Wonderful.",
+		"One of them keeps turning to face the same wall. How curious."
+	]
 }

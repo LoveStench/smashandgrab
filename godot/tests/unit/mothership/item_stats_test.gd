@@ -40,7 +40,7 @@ func test_item_stats_every_gear_piece_shows_something() -> void:
 
 func test_item_stats_type_line_names_rarity_and_kind() -> void:
 	assert_str(ItemStats.type_line(_catalog.item("shotgun"))).is_equal("Rare gun")
-	assert_str(ItemStats.type_line(_catalog.item("flight_recorder"))).is_equal("Quest Item")
+	assert_str(ItemStats.type_line(_catalog.item("flight_recorder"))).is_equal("Bounty Item")
 
 
 func test_item_stats_worn_for_gear_is_the_same_slot() -> void:

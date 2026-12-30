@@ -11,6 +11,8 @@ const STATE_PATH := "user://debug_profile.json"
 const BIT_STEP := 1000
 const COMPONENTS := 5
 const PARTS := 3
+## Room for the longest title of a line.
+const TITLE_WIDE := 140.0
 
 ## Where the quick save goes (tests point it at a scratch folder).
 var state_path: String = STATE_PATH
@@ -91,6 +93,41 @@ func _build_profiles() -> void:
 	row = _row("SNAPSHOT")
 	_button(row, "QUICK SAVE", _quick_save)
 	_button(row, "QUICK LOAD", _quick_load)
+	_build_first_run()
+
+
+## The first run from the start (an empty new game), or its lessons off.
+func _build_first_run() -> void:
+	var row: HFlowContainer = _row("FIRST RUN")
+	_button(
+		row,
+		"START IT",
+		func() -> void:
+			ProfileDebug.start_first_run(_profile, _catalog, Session.progression())
+			_done("A new game with the lessons"),
+	)
+	_button(
+		row,
+		"LESSONS: %s" % ("ON" if _profile.lessons_on else "OFF"),
+		func() -> void:
+			_profile.lessons_on = not _profile.lessons_on
+			_done("Lessons %s" % ("on" if _profile.lessons_on else "off")),
+	)
+	_button(
+		row,
+		"UMBRA: %s" % ("ABOARD" if _profile.umbra_here else "AWAY"),
+		func() -> void:
+			_profile.umbra_here = not _profile.umbra_here
+			_done("Mother Umbra is %s" % ("aboard" if _profile.umbra_here else "away")),
+	)
+	var crew: String = "%d/5" % _profile.crew.size() if _profile.crew_round else "ALL"
+	_button(
+		row,
+		"NEXT PERSON: %s" % crew,
+		func() -> void:
+			var came: bool = _profile.crew_round and Arrivals.bring_next(_profile, _catalog)
+			_done("%s came aboard" % _profile.crew.back() if came else "Nobody can come now"),
+	)
 
 
 func _build_quests() -> void:
@@ -105,20 +142,20 @@ func _build_quests() -> void:
 		)
 		_button(
 			row,
-			"GIVE QUEST ITEM",
+			"GIVE BOUNTY ITEM",
 			func() -> void:
 				ProfileDebug.add_item(_profile, quest.item, 1, _catalog)
-				_done("Quest item in the stash"),
+				_done("Bounty item in the stash"),
 		)
 
 
 func _build_items() -> void:
 	_button(
-		_row("SIDE QUESTS"),
+		_row("SIDE BOUNTIES"),
 		"MEET ACCEPTED",
 		func() -> void:
 			var met: int = ProfileDebug.meet_quests(_profile, Session.progression())
-			_done("%d side quests ready to hand in" % met),
+			_done("%d side bounties ready to hand in" % met),
 	)
 	var row: HFlowContainer = _row("BITS AND ITEMS")
 	_button(
@@ -209,10 +246,18 @@ func _label(text: String) -> Label:
 	return label
 
 
+## A line of buttons with its title on the left, so every line fits the screen.
 func _row(title: String) -> HFlowContainer:
-	_label(title).modulate = Color("ffb04a")
+	var line := HBoxContainer.new()
+	_box.add_child(line)
+	var label := Label.new()
+	label.text = title
+	label.modulate = Color("ffb04a")
+	label.custom_minimum_size.x = TITLE_WIDE
+	line.add_child(label)
 	var row := HFlowContainer.new()
-	_box.add_child(row)
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.add_child(row)
 	return row
 
 
