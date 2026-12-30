@@ -271,3 +271,25 @@ func test_wave_def_cross_check_wants_a_kind_for_a_front() -> void:
 	var problems: String = "\n".join(WaveDef.cross_check(data, ["swarmer"]))
 	assert_str(problems).contains("needs both front and front_kind")
 	assert_str(problems).contains("back_kind has no enemy file")
+
+
+## Bug (Draft 91 perf run): the next wave was warned of while the second shape of
+## the last one was still coming in, so its bodies had no shape and could not spawn.
+func test_horde_waves_bodies_keep_their_shape_when_the_next_wave_is_warned_of() -> void:
+	var waves: HordeWaves = _waves()
+	var run: RaidRun = _run_at(100.0)
+	for k: int in 600:
+		if waves._beside.size() > 0 and waves._pour.size() > 0:
+			break
+		waves.tick(0.1, run, _swarm, _grid, _field, VIEW)
+	assert_int(waves._beside.size()).is_greater(0)
+	var nowhere: Array[WaveWay] = []
+	waves._warn(run, nowhere, _field)
+	assert_object(waves.beside).is_null()
+	var came: int = 0
+	for k: int in 60:
+		waves.tick(0.1, run, _swarm, _grid, _field, VIEW)
+		came += waves.due.size() + waves.beside_due.size()
+		assert_bool(waves.due.is_empty() or waves.due_shape != null).is_true()
+		assert_bool(waves.beside_due.is_empty() or waves.beside_due_shape != null).is_true()
+	assert_int(came).is_greater(0)

@@ -23,9 +23,12 @@ var clock: WaveClock
 var shape: WaveShape
 ## Where bodies appear this tick (INF: anywhere off screen).
 var due := PackedVector2Array()
+## Their shape. `shape` may already be the next wave's, or none.
+var due_shape: WaveShape
 ## The second shape of a rank S wave (null: none), and its bodies.
 var beside: WaveShape
 var beside_due := PackedVector2Array()
+var beside_due_shape: WaveShape
 ## A captain must be placed now (the caller clears it).
 var captain_due: bool = false
 ## The same for a wave a howler called, and its shape.
@@ -103,8 +106,10 @@ func tick(
 		_late = 0
 	if _pour.size() > 0:
 		due = _pour.tick(delta, grid, view)
+		due_shape = _pour.shape
 	if _beside.size() > 0:
 		beside_due = _beside.tick(delta, grid, view)
+		beside_due_shape = _beside.shape
 
 
 ## The shooters glow or fire, or none are left to wait for.

@@ -1411,10 +1411,10 @@ func _roll_arrival() -> String:
 func _spawn_wave(delta: float) -> void:
 	var screen: Rect2i = _screen_cells()
 	waves.tick(delta, run, swarm, grid, fields.ground, screen)
-	for i: int in _land_wave(waves.due, waves.shape, screen):
-		swarm.gait.enlist(i, waves.shape)
-	for i: int in _land_wave(waves.beside_due, waves.beside, screen):
-		swarm.gait.enlist(i, waves.beside)
+	for i: int in _land_wave(waves.due, waves.due_shape, screen):
+		swarm.gait.enlist(i, waves.due_shape)
+	for i: int in _land_wave(waves.beside_due, waves.beside_due_shape, screen):
+		swarm.gait.enlist(i, waves.beside_due_shape)
 	if waves.captain_due:
 		waves.captain_due = false
 		_place_captain(screen)
