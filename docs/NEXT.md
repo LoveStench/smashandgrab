@@ -1,6 +1,6 @@
 # This is what you need to do next
 
-**The new look, steps 1 to 3 (Draft 89, 2026-12-30)**, is built on `feature/look-and-story`, not merged. Its tests are written but not run. Rollback point: `main` at `6946f46`. The raid HUD (the horde's anger in place of the casino) has a plan that waits for your approval.
+**The new look, steps 1 to 3 (Draft 89, 2026-12-30)**, is built and merged to `main`, with the OVER / HAUL title (Draft 90). Its tests are written but not run: the owner runs them all once the raid HUD is in `main` too. Rollback point: `main` at `6946f46`. The raid HUD (the horde's anger in place of the casino) has a plan that waits for your approval.
 
 1. **The title** (now OVER / HAUL, Draft 90). Does it make you think of the game now? The name is taken on Steam, so it needs a final pick; it is one line in `tools/blender/frontend.py`.
 2. **The deck.** Is the launch bay still the first thing you see, and is anything too dark to find?
