@@ -43,6 +43,7 @@ const WARNING_DISTANCE := 260.0
 const MAX_STAINS := 16384
 const POPULATION_STEP := 50
 const SPAWNS_PER_TICK := 8
+const MASK_ROWS := 5
 const CREATURE_ART := "res://assets/art/raid/%s.png"
 ## Every creature this level can hold; type index = position here.
 const CREATURES: Array[String] = [
@@ -273,6 +274,11 @@ var _staged: bool = false
 ## Pictures to load before that, whatever the hulk, and those that are.
 var _to_warm := PackedStringArray()
 var _warmed: Array[Resource] = []
+## Things the arrows still need a search for.
+var _to_search := PackedVector2Array()
+## Where blood may land, filled in MASK_ROWS at a time.
+var _gore_mask: Image
+var _masked: int = 0
 
 @onready var player: RaidPlayer = $Player
 @onready var _floor: TileMapLayer = $Floor
@@ -319,18 +325,24 @@ func _building() -> Array[Callable]:
 		_build_swarm,
 		_build_things,
 		_build_rules,
+		_build_fields,
 		_setup_views,
 		_connect_player,
 		_setup_player,
 		_setup_loot,
+		_limit_loot,
+		_setup_parts,
 		_setup_kit,
 		_setup_buffs,
 		_setup_level_views,
 		_place_quest_items,
 		_setup_feel,
+		_mask_gore,
 		_setup_gore,
 		_setup_space,
 		_place_creatures,
+		_setup_pointers,
+		_search_routes,
 		_setup_guides,
 		_finish_setup,
 	]
@@ -423,10 +435,23 @@ func _finish_setup() -> void:
 		_start_insertion()
 
 
-## The arrows and the minimap.
-func _setup_guides() -> void:
+## The arrows: a search of the level for each thing they may lead to.
+func _setup_pointers() -> void:
 	pointers = RaidPointers.new(self, RouteGuide.new(grid, map.open, bit_doors))
-	# The first searches belong to the loading, not to the first second of the raid.
+	_to_search = pointers.things()
+
+
+## One of them; comes round again until they are done.
+func _search_routes() -> void:
+	if _to_search.is_empty():
+		return
+	pointers.guide.prepare(_to_search[0])
+	_to_search.remove_at(0)
+	_to_build.push_front(_search_routes)
+
+
+## The arrows' first look and the minimap.
+func _setup_guides() -> void:
 	pointers.look()
 	_hud.minimap().map = map
 	_hud.minimap().show_view(Settings.values.map_view as Minimap.View)
@@ -855,6 +880,9 @@ func _build_rules() -> void:
 	waves.troop = troop
 	hunters = HunterCall.new(raid_def)
 	stalker = StalkerCall.new(difficulty.stalker, raid_def.stalker_after_seconds)
+
+
+func _build_fields() -> void:
 	fields = FieldPair.new(grid, raid_def.field_box())
 	fields.build_now(RoomGrid.world_to_cell(layout.player_start))
 
@@ -1135,6 +1163,10 @@ func _setup_loot() -> void:
 		TrackList.of(Session.profile, Session.catalog(), Session.progression()),
 		Session.stash,
 	)
+
+
+## What cannot drop in this raid.
+func _limit_loot() -> void:
 	loot.exclude_learned(BenchRules.known_ids(Session.profile, Session.catalog()))
 	if run_kit == null or run_kit.upgrades == null or not run_kit.upgrades.has("flesh_blueprints"):
 		loot.exclude_flesh(
@@ -1144,6 +1176,9 @@ func _setup_loot() -> void:
 	if _tracker() != null:
 		loot.allow_wanted(_tracker())
 	loot.limit_to(run.difficulty)
+
+
+func _setup_parts() -> void:
 	parts = PartDrops.new(
 		Session.rituals(),
 		loot.catalog,
@@ -1265,10 +1300,21 @@ func _setup_feel() -> void:
 	_effects.blast_radius = swarm.def_of_type(_type_of["bloater"]).burst_radius
 
 
+## A few rows of the blood's mask; comes round again until it is done.
+func _mask_gore() -> void:
+	if _gore_mask == null:
+		_gore_mask = GORE_STAINS.blank_mask(grid)
+	GORE_STAINS.mask_rows(_gore_mask, grid, _stands_on_floor, _masked, _masked + MASK_ROWS)
+	_masked += MASK_ROWS
+	if _masked < grid.height:
+		_to_build.push_front(_mask_gore)
+
+
 func _setup_gore() -> void:
 	gore = GoreSim.new(feel, MAX_DROPLETS, MAX_STAINS, rng_seed)
 	gore.grid = grid
-	_gore_stains.setup(grid.size_pixels(), GORE_STAINS.mask_of(grid, _stands_on_floor))
+	_gore_stains.setup(grid.size_pixels(), ImageTexture.create_from_image(_gore_mask))
+	_gore_mask = null
 	_gore_droplets.setup(MAX_DROPLETS)
 	var gib_textures: Array[Texture2D] = []
 	for t: int in swarm.type_count():
