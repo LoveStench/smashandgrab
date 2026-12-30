@@ -2,7 +2,7 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
-## A snappier launch (2026-12-30; Drafts 90 and 91; on `fix/launch-snappier`)
+## A snappier launch (2026-12-30; Drafts 90 and 91; merged to `main`)
 - `EntrySequence.approach()` runs from the cannon to the hit, and the hulk, rift and hull all follow it. Before, the zoom stopped at each beat and the hulk was cut away for a flat hull.
 - `EntryHull` draws the hull as part of the hulk, spreading from where the ship will hit, until it fills the view. After the hit you fly on into the hole. `EntryBlur` (`speed_blur.gdshader`) is thickest while it comes out.
 - `EntryBurner`: the afterburners, with the new placeholder cue `afterburner`. `burn_shake` in `data/entry.json` is their kick.

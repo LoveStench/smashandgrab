@@ -1,6 +1,6 @@
 # This is what you need to do next
 
-**The launch is one shot now and quicker (Drafts 90 and 91, 2026-12-30)**, on `fix/launch-snappier`, not merged. Its tests are written but not run. Rollback point: `main` at `c997dab`.
+**The launch is one shot now and quicker (Drafts 90 and 91, 2026-12-30)**, merged to `main`. Its tests are written but not run. Rollback point: `main` at `c997dab`.
 
 1. **The hulk and its hull.** Do you still see one picture change to the other?
 2. **The afterburners.** Do they sell the speed? And the new sound?
