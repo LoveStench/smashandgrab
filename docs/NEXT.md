@@ -7,6 +7,18 @@
 - Watch for the plates in the corners, the horde's bar at the right (from x 800), the minimap and the wave arrows.
 - When built, update DESIGN.md section 4, `docs/ui-style.md` and the three arrow rows in the art bible.
 
+**Second tomorrow: Gideon's hint comes too early (owner playtest, 2026-12-30).** He said to go to the launch bay for a monster part while the owner still had upgrades and other things to do. The hints (`ShipGuide._holds_between_jobs`) look only at bounties.
+
+- Proposed: no hint to launch while any other place has a teal number (`DeckNews.count`), and point at that place instead.
+- The lessons that light the launch bay and block everything else (`doctor_go`, `lee_go`, `umbra_go`, `hall_done`, `to_work`) have the same fault: check them too.
+
+**Third tomorrow: no monster part in 5 or 6 raids, and it holds up the first run (owner playtest, 2026-12-30).** The run log agrees: 5 extractions in a row on slot 1 (3 Easy, 2 Medium), 3,867 kills, 0 parts. The other four first bounties are done, so only Mother Umbra is left and she needs a part.
+
+- The drops work (other runs in the log have parts). Ordinary creatures never leave one. A nest does half the time, a howler 15%, a brute 5%, a lasso 3%, an elite 4% (`godot/data/rituals.json`).
+- `pity` does not help here: it makes a rarity the next Major needs likelier, never the drop itself (`PartDrops.roll`).
+- Nothing tells the player that nests are the place to look. The run log does not count nests broken, so we cannot tell if few were broken or the luck was bad.
+- Proposed: while Umbra is waiting for a part, the first nest you break always leaves one; Gideon's hint and the NEXT BOUNTY paper say to break a nest; the run log counts nests. For everybody else, let `pity` raise the drop chance too (a balance change: ask first).
+
 **The first run's gaps, calm arrows and the mess hall's door (Draft 105, 2026-12-30)** are built on `fix/first-run-gaps-calm-arrows`, not merged. **No tests, lint or screenshots were run: they wait for the owner's go.** Rollback point: `main` at `74b7139`.
 
 1. **After each bounty.** Do you always know where to go? Is the hint on the deck enough, or too much?
