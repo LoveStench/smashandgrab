@@ -2,14 +2,14 @@ class_name EntryDef
 extends RefCounted
 ## The launch from data/entry.json (DESIGN §2-§3, Draft 50): the cannon fires
 ## and the drop ship rams straight into the hulk's hull. No bullet hell. The
-## beats are hard cuts (owner, Draft 36): the launch flash, the flight with
-## the hulk growing ahead, "PREPARE FOR INSERTION" with the overdrive, the
-## hull plating rushing up, the impact. The raid's dock landing follows.
+## beats run into each other with no cut or flash (owner, Draft 104): clear of
+## the barrel, the flight with the hulk growing ahead, "PREPARE FOR INSERTION"
+## with the overdrive, the hull plating rushing up, the impact. The raid's dock landing follows.
 ## Shake is in screen pixels at full strength; debris counts are the
 ## impact's sparks and hull shards.
 
 const SCHEMA := {
-	"flash_seconds": { "type": TYPE_FLOAT, "min": 0.05, "max": 3.0 },
+	"clear_seconds": { "type": TYPE_FLOAT, "min": 0.05, "max": 3.0 },
 	"flight_seconds": { "type": TYPE_FLOAT, "min": 0.1, "max": 10.0 },
 	"warning_seconds": { "type": TYPE_FLOAT, "min": 0.1, "max": 5.0 },
 	"rush_seconds": { "type": TYPE_FLOAT, "min": 0.1, "max": 5.0 },
@@ -23,13 +23,14 @@ const SCHEMA := {
 	"shards": { "type": TYPE_INT, "min": 0.0, "max": 100.0 },
 }
 
-var flash_seconds: float = 0.1
+## Out of the barrel, on the view the cannon left.
+var clear_seconds: float = 0.05
 var flight_seconds: float = 1.0
 var warning_seconds: float = 0.5
 var rush_seconds: float = 0.3
 var impact_seconds: float = 0.3
-## The first moment of the impact holds still in negative (a hit-stop).
-var freeze_seconds: float = 0.07
+## The first moment of the impact holds still (a hit-stop).
+var freeze_seconds: float = 0.04
 ## Shake at the end of the flight (it builds from nothing).
 var flight_shake: float = 3.0
 ## Shake as the afterburners catch, gone in a moment.
@@ -48,6 +49,6 @@ static func from_dict(data: Dictionary) -> EntryDef:
 	return def
 
 
-## The whole launch, from the cannon's flash to the impact's end.
+## The whole launch, from the barrel to the impact's end.
 func total_seconds() -> float:
-	return flash_seconds + flight_seconds + warning_seconds + rush_seconds + impact_seconds
+	return clear_seconds + flight_seconds + warning_seconds + rush_seconds + impact_seconds

@@ -38,9 +38,14 @@ var make_raid: Callable = _default_raid
 
 ## The launch is drawn over the raid that is being made ready under it.
 const ENTRY_LAYER := 100
+## The time a frame of the launch gives to building the raid, in microseconds.
+const BUILD_USEC := 4000
+## A frame of the launch this long (ms) is written to the log.
+const SLOW_FRAME := 25.0
 
 var _raid: RaidLevel
-## The next raid, built during the launch's impact and waiting to be shown.
+## The next raid: made as the cannon opens, built bit by bit during the launch,
+## then waiting to be shown.
 var _staged_raid: RaidLevel
 var _entry: EntryLevel
 ## Whether the last run came in through the launch, for the run log:
@@ -69,6 +74,18 @@ func _ready() -> void:
 	flow.changed.connect(_show)
 	if raid_scene != null:
 		flow.start(start_at_title)
+
+
+func _process(delta: float) -> void:
+	if _entry != null:
+		var beat: String = EntrySequence.Phase.keys()[_entry.sequence.phase]
+		SlowLog.note_msec("launch frame, " + beat, delta * 1000.0, SLOW_FRAME)
+	if _staged_raid == null:
+		return
+	if _entry == null:
+		_staged_raid.warm_step()
+	elif Session.is_prebuilt():
+		_build_ahead()
 
 
 func raid() -> RaidLevel:
@@ -127,6 +144,7 @@ func _show(state: GameFlow.State) -> void:
 
 
 func _show_title() -> void:
+	_staged_raid = null # Freed with the screen before.
 	_title = load("res://scenes/ui/title_screen.tscn").instantiate()
 	_title.store = store
 	_title.catalog = catalog
@@ -186,6 +204,7 @@ func _on_play(profile: Profile) -> void:
 ## The mothership screen (Draft 67): its places change the profile
 ## and each change is saved (S1); LAUNCH takes the chosen hulk and loadout.
 func _show_mothership() -> void:
+	_staged_raid = null # Freed with the screen before.
 	_mothership = load("res://scenes/ui/mothership_screen.tscn").instantiate()
 	_mothership.profile = Session.profile
 	_mothership.catalog = catalog
@@ -204,6 +223,7 @@ func _show_mothership() -> void:
 	Session.stash.capacity = _mothership.pod_def.stash_capacity
 	_mothership.profile_changed.connect(_save)
 	_mothership.launch_requested.connect(_on_launch_requested)
+	_mothership.cannon_opening.connect(_on_cannon_opening)
 	_mothership.back_requested.connect(
 		func() -> void:
 			flow.quit_to_title(),
@@ -231,10 +251,19 @@ func _on_debug_profile(changed: Profile, note: String) -> void:
 ## The cannon fired at `hulk` (Stage 7a): a new part of it, then the launch
 ## write (S2); its level starts building while the entry plays.
 func _on_launch_requested(loadout: Loadout, hulk: HulkDef) -> void:
+	var from: int = Time.get_ticks_usec()
 	Session.choose_hulk(hulk)
 	Session.prebuild_level()
 	if not launch(loadout):
 		Session.drop_prebuild()
+	SlowLog.note("the cut from the cannon", from)
+
+
+## The scene of the next raid takes long to make, so it is made while the view
+## is black. Backing out of the cannon keeps it for the next time.
+func _on_cannon_opening() -> void:
+	if play_entry and _staged_raid == null:
+		_make_staged_raid()
 
 
 ## S2: the loadout leaves the profile and the run starts. False (and no
@@ -278,7 +307,7 @@ func _new_tracker(kit: RunKit) -> QuestTracker:
 func _show_entry() -> void:
 	_entry = load("res://scenes/entry/entry_level.tscn").instantiate()
 	_entry.hulk = Session.hulk
-	_entry.struck.connect(_stage_raid)
+	_entry.struck.connect(_finish_raid)
 	_entry.finished.connect(_on_entry_finished)
 	var front := CanvasLayer.new()
 	front.layer = ENTRY_LAYER
@@ -287,16 +316,39 @@ func _show_entry() -> void:
 	cover.size = Vector2(GameScreen.SOURCE_SIZE)
 	front.add_child(cover)
 	front.add_child(_entry)
-	_game_screen.show_content(_menu_host(front))
+	_game_screen.show_content(_menu_host(front), _staged_raid)
+	_stage_raid()
 
 
-## Builds the raid under the launch while the impact's frozen frame shows, so
-## the cut to it is instant.
+## Puts the raid under the launch, still to be built: all of it at once held
+## the launch up for over half a second (Draft 104).
 func _stage_raid() -> void:
 	_insert_next = true
-	_staged_raid = _new_raid()
+	if _staged_raid == null:
+		_make_staged_raid()
+	_send_out(_staged_raid)
+
+
+func _make_staged_raid() -> void:
+	var from: int = Time.get_ticks_usec()
+	_staged_raid = make_raid.call()
 	_staged_raid.stage()
 	_game_screen.stage_content(_staged_raid)
+	SlowLog.note("making the raid's scene", from)
+
+
+## A few milliseconds of building each frame, once the level itself is done.
+func _build_ahead() -> void:
+	var from: int = Time.get_ticks_usec()
+	while not _staged_raid.build_step():
+		if Time.get_ticks_usec() - from >= BUILD_USEC:
+			return
+
+
+## The hull is hit: the raid is drawn for the first time under it, and whatever
+## a slow PC has not built yet is built now.
+func _finish_raid() -> void:
+	_staged_raid.finish_build()
 
 
 ## The launch is over: the raid opens on the crash at the dock.
@@ -325,6 +377,12 @@ func _show_raid(source: int = -1) -> void:
 ## The next raid with this run's kit, not in the tree yet.
 func _new_raid(source: int = -1) -> RaidLevel:
 	var fresh: RaidLevel = make_raid.call()
+	_send_out(fresh, source)
+	return fresh
+
+
+## Gives a raid that is not built yet this run's kit.
+func _send_out(fresh: RaidLevel, source: int = -1) -> void:
 	fresh.run_kit = run_kit
 	fresh.mothership_def = mothership_def
 	fresh.insertion = _insert_next and source < 0
@@ -333,7 +391,6 @@ func _new_raid(source: int = -1) -> RaidLevel:
 	fresh.driven = true
 	fresh.finished.connect(_on_raid_finished)
 	fresh.switch_requested.connect(_on_switch_requested)
-	return fresh
 
 
 func _default_raid() -> RaidLevel:

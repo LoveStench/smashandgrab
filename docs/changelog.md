@@ -2,6 +2,15 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
+## A launch with no flash and no freeze (2026-12-30; Draft 104; `fix/launch-smooth`, merged to `main`)
+- Tests, 2026-12-30: 2593 unit, 486 e2e, all screenshot tests and the data lint pass. The frame probes are no slower than `main`, but both are over some budgets (`docs/performance.md`).
+- From the owner's video: a cream flash as the cannon fires, a white one with a black star at the hit, and the star held for about 0.6 s, not 0.07, while the whole raid was built in one frame.
+- `CannonScreen` fires with no flash and ends still on the hulk; `HulkDef.seen_zoom` and `seen_time` start the flight on that picture. The zoom punches are gone. The impact is a glow and goes dark, and `InsertionIntro` fades in from black.
+- `RaidLevel` builds in steps (`build_step`). `Main` stages it as the launch starts and gives it 4 ms a frame; it is hidden and silent (`AudioPool.muted`) until it is shown. What is not built by the hit is built there, as before.
+- After the owner's second video (0.4 s still on leaving the cannon, 0.17 s in the flight): the raid's scene is made while the view is black as the cannon opens (`cannon_opening`) and kept if you back out; its pictures load while you aim; the tile set is built a biome at a time and the minimap's shape on the worker. `EntryLevel` starts its clock after its first frames and never jumps ahead after a slow one.
+- `SlowLog` (dev builds) writes `SLOW ...` lines to the game's log for whatever held up a frame of the launch. The first log named the blood's mask (52 ms) and the arrows' searches (62 ms); both now go a piece at a time, as does setting up the loot (20 ms).
+- Data: `fire_flash_seconds` is `fire_seconds` in `cannon.json`, `flash_seconds` is `clear_seconds` in `entry.json`.
+
 ## The first run after its second playtest (2026-12-30; Draft 103)
 - RETURN HOME on the pod screen. The talk box is taller when it shows a reward, so three lines of thanks stay clear of it.
 - UPGRADES: only a click picks (yellow line); pointing gives a white line. The yellow line on everything you can buy is gone; those stand bright and the rest are dim.

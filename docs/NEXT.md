@@ -1,5 +1,14 @@
 # This is what you need to do next
 
+**Next: a performance audit (owner, 2026-12-30).** Go through everything and find low-hanging fruit to clean up. Start with clean probe numbers on an idle PC; what is over budget now is at the end of `docs/performance.md`.
+
+**The launch has no white flash and no freeze (Draft 104, 2026-12-30)**, merged to `main` from `fix/launch-smooth`. Rollback point: `main` at `ac6d38d`. Unit, e2e and screenshot tests pass. The performance probes are no slower than `main`, but `main` itself is over some of its budgets (end of `docs/performance.md`).
+
+1. **Leaving the cannon.** Do you see any jump as the barrel is gone and the flight starts?
+2. **The hit.** Does it still hit hard with only the glow, the sparks and the shake?
+3. **Any hitch in the flight?** The raid is built during it now (`BUILD_USEC` in `main.gd`). The game's log has a `SLOW` line for each thing that held a frame up.
+4. **Opening the cannon.** Is the black moment too long now?
+
 **Both PCs' work is together on `main` (Draft 100, 2026-12-30).** Rollback point: `backup/main-before-merge-2026-12-30` (this PC alone) or `54ee8bd` (the other). One bench was kept of the two; see the changelog.
 
 **The mess hall, the first run and the crew who come one by one are built (Drafts 94 and 95, 2026-12-30)** merged to `main` from `stage/15-mess-hall-first-run`. Unit, e2e and screenshot tests pass; the perf probes were not run (they need a real graphics card). Rollback point: `main` at `062c63f`. Play from the editor: start a new game, or F9, FIRST RUN, START IT.

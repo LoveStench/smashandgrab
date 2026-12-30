@@ -4,7 +4,7 @@ extends GdUnitTestSuite
 
 func test_entry_def_total_is_the_sum_of_the_beats() -> void:
 	var def := EntryDef.new()
-	def.flash_seconds = 0.1
+	def.clear_seconds = 0.1
 	def.flight_seconds = 1.0
 	def.warning_seconds = 0.5
 	def.rush_seconds = 0.25

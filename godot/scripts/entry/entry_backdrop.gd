@@ -17,10 +17,9 @@ const TIP_SHARE := 0.3
 ## Speed in depth units a second: flight start, flight end, overdrive end.
 const SPEED := Vector3(0.6, 1.4, 5.5)
 const NEAR := 0.03
-## The hulk's size: as in the cannon, as the afterburners catch, and as the ship
-## hits it. It grows by one curve all the way (Draft 90), always faster, and much
+## The hulk's size as the afterburners catch, and as the ship hits it. It starts
+## at the size the cannon showed (HulkDef.seen_zoom). It grows by one curve all the way (Draft 90), always faster, and much
 ## faster once they burn (Draft 91), so nothing stalls or jumps.
-const HULK_FROM := 1.0
 const HULK_CRUISE := 2.1
 const HULK_TO := 22.0
 ## How much nearer the rift comes on the way.
@@ -30,6 +29,8 @@ const INSIDE_UNTIL := 2.0
 const JUNK := 9
 const JUNK_REACH := Vector2(26, 20)
 const JUNK_FAR := 0.7
+## The streaks and the wreckage come up out of the cannon's still view.
+const COME_UP_SECONDS := 0.3
 
 var level: EntryLevel
 ## Depth travelled since the launch.
@@ -44,6 +45,7 @@ var _time: float = 0.0
 
 func setup(entry_level: EntryLevel) -> void:
 	level = entry_level
+	_time = level.hulk.seen_time
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	for k: int in STARS:
@@ -63,7 +65,7 @@ func sync(delta: float) -> void:
 func speed() -> float:
 	var seq: EntrySequence = level.sequence
 	match seq.phase:
-		EntrySequence.Phase.FLASH:
+		EntrySequence.Phase.CLEAR:
 			return SPEED.x
 		EntrySequence.Phase.FLIGHT:
 			return lerpf(SPEED.x, SPEED.y, seq.progress() * seq.progress())
@@ -74,9 +76,10 @@ func speed() -> float:
 func hulk_scale() -> float:
 	var caught: float = level.sequence.cruise_share()
 	var gone: float = level.sequence.approach() / caught
-	var cruise: float = log(HULK_CRUISE / HULK_FROM)
+	var first: float = level.hulk.seen_zoom
+	var cruise: float = log(HULK_CRUISE / first)
 	if gone <= 1.0:
-		return HULK_FROM * exp(cruise * gone * gone)
+		return first * exp(cruise * gone * gone)
 	# On at the speed it had, and the burn on top of that.
 	var coast: float = 2.0 * cruise * (1.0 / caught - 1.0)
 	var burn: float = log(HULK_TO / HULK_CRUISE) - coast
@@ -86,10 +89,10 @@ func hulk_scale() -> float:
 
 func vanish() -> Vector2:
 	match level.sequence.phase:
-		EntrySequence.Phase.FLASH:
+		EntrySequence.Phase.CLEAR:
 			return VANISH_FROM
 		EntrySequence.Phase.FLIGHT:
-			return VANISH_FROM.lerp(VANISH, minf(level.sequence.progress() / TIP_SHARE, 1.0))
+			return VANISH_FROM.lerp(VANISH, smoothstep(0.0, TIP_SHARE, level.sequence.progress()))
 		EntrySequence.Phase.RUSH:
 			var late: float = level.sequence.progress() * level.sequence.progress()
 			return VANISH.lerp(EntryOverlay.IMPACT_AT, late)
@@ -100,11 +103,16 @@ func vanish() -> Vector2:
 func hulk_at() -> Vector2:
 	var steered: float = 1.0
 	match level.sequence.phase:
-		EntrySequence.Phase.FLASH:
+		EntrySequence.Phase.CLEAR:
 			steered = 0.0
 		EntrySequence.Phase.FLIGHT:
-			steered = level.sequence.progress()
+			steered = smoothstep(0.0, 1.0, level.sequence.progress())
 	return vanish() - level.picture.look.hit(level.landing()) * hulk_scale() * steered
+
+
+## How much of the streaks and the wreckage shows, 0 to 1.
+func come_up() -> float:
+	return smoothstep(0.0, COME_UP_SECONDS, level.sequence.elapsed)
 
 
 func _draw() -> void:
@@ -118,7 +126,8 @@ func _draw() -> void:
 
 
 func _draw_rift() -> void:
-	var near: float = 1.0 + RIFT_NEARER * pow(level.sequence.approach(), 2.0)
+	var nearer: float = 1.0 + RIFT_NEARER * pow(level.sequence.approach(), 2.0)
+	var near: float = level.hulk.seen_zoom * nearer
 	var from: Vector2 = SpacePicture.rift_from(level.hulk.seen_at) * near
 	SpacePicture.draw_rift(self, vanish() + from, near, _time)
 
@@ -129,7 +138,7 @@ func _draw_junk() -> void:
 		if depth > JUNK_FAR:
 			continue
 		var at: Vector2 = vanish() + Vector2.from_angle(_junk[k].x) * JUNK_REACH / depth
-		SpacePicture.draw_chunk(self, k, at, 6.4 / depth, _junk[k].z + _time * 2.0, 1.0)
+		SpacePicture.draw_chunk(self, k, at, 6.4 / depth, _junk[k].z + _time * 2.0, come_up())
 	draw_set_transform(Vector2.ZERO)
 
 
@@ -146,5 +155,5 @@ func _draw_stars() -> void:
 		var head: Vector2 = vanish() + dir * (16.0 / depth)
 		var tail: Vector2 = vanish() + dir * (16.0 / (depth + stretch))
 		var colour: Color = STAR_COOL.lerp(STAR_HOT, hot)
-		colour.a = clampf(1.2 - depth, 0.2, 1.0)
+		colour.a = clampf(1.2 - depth, 0.2, 1.0) * come_up()
 		draw_line(tail, head, colour, 2.0 if depth < 0.25 else 1.0)

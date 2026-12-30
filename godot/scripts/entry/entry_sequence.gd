@@ -1,12 +1,12 @@
 class_name EntrySequence
 extends RefCounted
-## The launch's beats (DESIGN §2-§3, Draft 50): the cannon's flash, the
-## flight with the hulk growing ahead, "PREPARE FOR INSERTION" as the ship
+## The launch's beats (DESIGN §2-§3, Draft 50): clear of the
+## barrel, the flight with the hulk growing ahead, "PREPARE FOR INSERTION" as the ship
 ## goes into overdrive, the hull plating rushing up, the impact. Every beat
 ## is timed; there is no input and nothing to wait for.
 
 enum Phase {
-	FLASH,
+	CLEAR,
 	FLIGHT,
 	WARNING,
 	RUSH,
@@ -18,7 +18,7 @@ enum Phase {
 const KICK_SECONDS := 0.2
 
 var def: EntryDef
-var phase: Phase = Phase.FLASH
+var phase: Phase = Phase.CLEAR
 ## Seconds spent in the current phase.
 var time_in: float = 0.0
 ## Seconds since the launch.
@@ -59,7 +59,7 @@ func progress() -> float:
 func approach() -> float:
 	var gone: float = time_in
 	match phase:
-		Phase.FLASH:
+		Phase.CLEAR:
 			return 0.0
 		Phase.WARNING:
 			gone += def.flight_seconds
@@ -95,8 +95,8 @@ func cruise_share() -> float:
 ## A phase's length in seconds (0 for DONE).
 func length(of: Phase) -> float:
 	match of:
-		Phase.FLASH:
-			return def.flash_seconds
+		Phase.CLEAR:
+			return def.clear_seconds
 		Phase.FLIGHT:
 			return def.flight_seconds
 		Phase.WARNING:

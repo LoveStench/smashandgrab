@@ -58,6 +58,11 @@ func freshen() -> void:
 		_field(target)
 
 
+## Does the search for the thing at `to` ahead of the first way() to it.
+func prepare(to: Vector2) -> void:
+	_field(RoomGrid.world_to_cell(to))
+
+
 func way(from: Vector2, to: Vector2) -> Way:
 	var found := Way.new()
 	var straight: float = from.distance_to(to)

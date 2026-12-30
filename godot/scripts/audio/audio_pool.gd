@@ -7,6 +7,9 @@ signal sound_started(id: StringName)
 
 const MAX_DISTANCE := 900.0
 
+## Deaf to every cue: a raid being built under the launch, which has its own pool.
+var muted: bool = false
+
 var _cues: Dictionary[String, CueDef] = { }
 ## By path.
 var _streams: Dictionary[String, AudioStream] = { }
@@ -22,7 +25,7 @@ var _clock: float = 0.0
 
 
 func _ready() -> void:
-	_cues = CueDef.load_all()
+	_cues = CueDef.shared().duplicate()
 	for id: String in _cues:
 		for path: String in [_cues[id].stream, _cues[id].loop, _cues[id].tail]:
 			if path != "":
@@ -40,7 +43,7 @@ func _exit_tree() -> void:
 
 func _on_cue(id: StringName, at: Vector2, _direction: Vector2) -> void:
 	var key := String(id)
-	if not _cues.has(key):
+	if muted or not _cues.has(key):
 		return
 	var cue: CueDef = _cues[key]
 	if _voices.has(cue.stops):

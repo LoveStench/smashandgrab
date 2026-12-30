@@ -1,5 +1,5 @@
 {
-	"flash_seconds": 0.12,
+	"clear_seconds": 0.12,
 	"flight_seconds": 1.4,
 	"warning_seconds": 0.7,
 	"rush_seconds": 0.35,

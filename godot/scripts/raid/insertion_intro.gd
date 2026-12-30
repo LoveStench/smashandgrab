@@ -2,7 +2,7 @@ class_name InsertionIntro
 extends Node2D
 ## The raid's opening after the entry's impact (D8, Draft 34; owner playtest,
 ## Draft 35: show the ship crash in and the character jump out). The screen
-## fades in from white at the dock; your ship streaks in from beyond the
+## fades in from the dark at the dock; your ship streaks in from beyond the
 ## nearest hull wall and crashes into it (cue `insertion_crash`, a big
 ## shake, debris flying out); it lies there as the wreck, nose first into the room; then your
 ## character jumps out of it to the start (cue `insertion_land` on landing).
@@ -121,7 +121,7 @@ func _add_fade() -> void:
 	layer.layer = 5
 	add_child(layer)
 	_fade = ColorRect.new()
-	_fade.color = Color.WHITE
+	_fade.color = Color.BLACK
 	_fade.size = Vector2(GameScreen.SOURCE_SIZE)
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(_fade)

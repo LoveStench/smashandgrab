@@ -108,12 +108,26 @@ func test_entry_impact_freezes_then_bursts_debris_and_shakes() -> void:
 	assert_float(_entry.sequence.shake()).is_greater(_entry.def.rush_shake)
 
 
-func test_entry_cuts_punch_in_then_snap_back() -> void:
-	_open()
-	await _to(EntrySequence.Phase.FLIGHT)
-	assert_float(_entry.punch_zoom()).is_greater(0.0)
-	await _ticks(10)
-	assert_float(_entry.punch_zoom()).is_equal(0.0)
+## Draft 104: no cut lands zoomed in, so the view is the cannon's as it opens.
+func test_entry_opens_on_the_view_the_cannon_left() -> void:
+	var hulk := HulkDef.new()
+	hulk.seen_zoom = 1.12
+	hulk.seen_time = 3.0
+	_entry = auto_free(ENTRY.instantiate())
+	_entry.hulk = hulk
+	_entry.ready.connect(_entry.set_physics_process.bind(false))
+	_runner = scene_runner(_entry)
+	assert_float(_entry.backdrop().hulk_scale()).is_equal_approx(1.12, 0.0001)
+	assert_vector(_entry.backdrop().hulk_at()).is_equal(EntryLevel.SCREEN / 2.0)
+	assert_float(_entry.backdrop().come_up()).is_equal(0.0)
+	assert_vector(_entry.scale).is_equal(Vector2.ONE)
+
+
+## Draft 104: the impact ends dark, and the raid opens out of the dark.
+func test_entry_impact_goes_dark_only_at_its_end() -> void:
+	assert_float(EntryOverlay.dark(0.0)).is_equal(0.0)
+	assert_float(EntryOverlay.dark(EntryOverlay.DARK_FROM)).is_equal(0.0)
+	assert_float(EntryOverlay.dark(1.0)).is_equal(1.0)
 
 
 ## Draft 90: the hull comes out of the hulk and grows with it, in one shot.
@@ -123,7 +137,6 @@ func test_entry_hull_comes_out_of_the_hulk_and_fills_the_view() -> void:
 	assert_float(_entry.hull().shown()).is_equal(0.0)
 	await _to(EntrySequence.Phase.RUSH)
 	assert_float(_entry.hull().shown()).is_less(0.6)
-	assert_float(_entry.punch_zoom()).is_equal(0.0)
 	await _to(EntrySequence.Phase.IMPACT)
 	assert_float(_entry.hull().shown()).is_equal(1.0)
 	assert_float(_entry.hull().zoom()).is_equal_approx(EntryHull.HIT, 0.001)
@@ -203,3 +216,17 @@ func test_entry_steers_to_the_section_you_land_in() -> void:
 	var backdrop: EntryBackdrop = _entry.backdrop()
 	var hit: Vector2 = _entry.picture.look.hit("flesh") * backdrop.hulk_scale()
 	assert_vector(backdrop.hulk_at() + hit).is_equal_approx(EntryBackdrop.VANISH, Vector2.ONE)
+
+
+## Draft 104: a slow frame runs several ticks at once; the flight must not jump.
+func test_entry_does_not_jump_ahead_after_a_slow_frame() -> void:
+	_open()
+	await _to(EntrySequence.Phase.FLIGHT)
+	_entry.set_physics_process(false)
+	_entry.set_process(false)
+	_entry._process(1.0 / 60.0)
+	var before: float = _entry.sequence.elapsed
+	for k: int in 8:
+		_entry._physics_process(1.0 / 60.0)
+	var most: float = EntryLevel.TICKS_A_FRAME / 60.0
+	assert_float(_entry.sequence.elapsed - before).is_equal_approx(most, 0.0001)

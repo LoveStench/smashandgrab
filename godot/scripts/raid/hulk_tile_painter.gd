@@ -22,6 +22,8 @@ var biomes := PackedStringArray()
 var blend: BiomeBlend
 var level_seed: int = 0
 var _grid: RoomGrid
+var _tiles: TileSet
+var _atlases: Array[Texture2D] = []
 
 
 func _init(
@@ -54,15 +56,23 @@ static func is_tile(coords: Vector2i) -> bool:
 
 
 func tile_set() -> TileSet:
-	var tiles := TileSet.new()
-	tiles.tile_size = Vector2i(HulkTiles.TILE, HulkTiles.TILE)
-	var textures: Array[Texture2D] = []
-	for id: String in biomes:
-		textures.append(load(HulkTiles.atlas_path(id)))
 	for i: int in biomes.size():
-		tiles.add_source(_atlas_source(i, textures), i)
-	tiles.add_source(_growth_source(), GROWTH_SOURCE)
-	return tiles
+		add_biome(i)
+	if not _tiles.has_source(GROWTH_SOURCE):
+		_tiles.add_source(_growth_source(), GROWTH_SOURCE)
+	return _tiles
+
+
+## Biome `i`'s part of tile_set(), ahead of it: all of them at once is too much
+## for one frame of the launch. Does nothing for one there is not, or twice.
+func add_biome(i: int) -> void:
+	if _tiles == null:
+		_tiles = TileSet.new()
+		_tiles.tile_size = Vector2i(HulkTiles.TILE, HulkTiles.TILE)
+		for id: String in biomes:
+			_atlases.append(load(HulkTiles.atlas_path(id)))
+	if i < biomes.size() and not _tiles.has_source(i):
+		_tiles.add_source(_atlas_source(i, _atlases), i)
 
 
 ## Paints every non-gap cell of `grid` on `layer`, and flesh on `growth`.

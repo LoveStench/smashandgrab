@@ -97,3 +97,14 @@ func test_route_reaches_a_thing_that_is_solid() -> void:
 		BitDoors.new(layout.grid, layout.bit_doors, 0),
 	)
 	assert_float(guide.way(_at(5, 1), _at(9, 1)).walk).is_less(INF)
+
+
+## Draft 104: the searches are done ahead, one a frame.
+func test_route_prepared_ahead_is_not_searched_again() -> void:
+	var guide: RouteGuide = _guide(HALLS)
+	guide.prepare(_at(9, 1))
+	guide.prepare(Vector2(-500, -500))
+	assert_int(guide._fields.size()).is_equal(1)
+	var walk: float = guide.way(_at(5, 1), _at(9, 1)).walk
+	assert_int(guide._fields.size()).is_equal(1)
+	assert_float(walk).is_equal(_guide(HALLS).way(_at(5, 1), _at(9, 1)).walk)

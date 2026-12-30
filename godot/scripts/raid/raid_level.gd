@@ -43,6 +43,8 @@ const WARNING_DISTANCE := 260.0
 const MAX_STAINS := 16384
 const POPULATION_STEP := 50
 const SPAWNS_PER_TICK := 8
+const MASK_ROWS := 5
+const CREATURE_ART := "res://assets/art/raid/%s.png"
 ## Every creature this level can hold; type index = position here.
 const CREATURES: Array[String] = [
 	"swarmer",
@@ -265,6 +267,18 @@ var map: LevelMap
 var hulk_tiles: TileMapLayer
 var hulk_growth: TileMapLayer
 var _floor_plan: FloorPlan
+## What is left to build (see _building).
+var _to_build: Array[Callable] = []
+## Built a step at a time by whoever staged it, not all at once in _ready.
+var _staged: bool = false
+## Pictures to load before that, whatever the hulk, and those that are.
+var _to_warm := PackedStringArray()
+var _warmed: Array[Resource] = []
+## Things the arrows still need a search for.
+var _to_search := PackedVector2Array()
+## Where blood may land, filled in MASK_ROWS at a time.
+var _gore_mask: Image
+var _masked: int = 0
 
 @onready var player: RaidPlayer = $Player
 @onready var _floor: TileMapLayer = $Floor
@@ -290,39 +304,154 @@ var _vending_view: VendingView
 
 func _ready() -> void:
 	raid_def = GameData.raid()
-	_load_level()
+	_to_warm = _pictures()
+	_to_build = _building()
+	if _staged:
+		_show_all(false)
+	else:
+		finish_build()
+
+
+## What building the raid takes, in order. Each goes in a frame of its own
+## under the launch (Draft 104), so keep every one of them short.
+func _building() -> Array[Callable]:
+	return [
+		_load_level,
+		_map_level,
+		_add_tiles.bind(0),
+		_add_tiles.bind(1),
+		_add_tiles.bind(2),
+		_paint_floor,
+		_build_swarm,
+		_build_things,
+		_build_rules,
+		_build_fields,
+		_setup_views,
+		_connect_player,
+		_setup_player,
+		_setup_loot,
+		_limit_loot,
+		_setup_parts,
+		_setup_kit,
+		_setup_buffs,
+		_setup_level_views,
+		_place_quest_items,
+		_setup_feel,
+		_mask_gore,
+		_setup_gore,
+		_setup_space,
+		_place_creatures,
+		_setup_pointers,
+		_search_routes,
+		_setup_guides,
+		_finish_setup,
+	]
+
+
+## The big sheets that any hulk may need, and the hull the launch flies into.
+func _pictures() -> PackedStringArray:
+	var paths := PackedStringArray()
+	for id: String in CREATURES:
+		paths.append(CREATURE_ART % id)
+	for biome: String in EntryHull.BIOMES:
+		paths.append(EntryHull.SHEET % biome)
+		if ResourceLoader.exists(HulkTiles.atlas_path(biome)):
+			paths.append(HulkTiles.atlas_path(biome))
+	return paths
+
+
+## Loads one of them and keeps it. Can go on before the hulk is chosen.
+func warm_step() -> void:
+	if _to_warm.is_empty():
+		return
+	_warmed.append(load(_to_warm[0]))
+	_to_warm.remove_at(0)
+
+
+## Does the next thing there is to build. True once all of it is.
+func build_step() -> bool:
+	var from: int = Time.get_ticks_usec()
+	if not _to_warm.is_empty():
+		warm_step()
+		SlowLog.note("raid picture", from)
+	elif not _to_build.is_empty():
+		var next: Callable = _to_build.pop_front()
+		next.call()
+		SlowLog.note("raid build " + next.get_method(), from)
+	return _to_build.is_empty()
+
+
+func is_built() -> bool:
+	return _to_build.is_empty()
+
+
+## Builds what is left, now, and shows it.
+func finish_build() -> void:
+	while not build_step():
+		pass
+	_show_all(true)
+
+
+## Hidden while it is half built, so that nothing draws what is not there yet.
+func _show_all(shown: bool) -> void:
+	visible = shown
+	_hud.visible = shown
+
+
+func _map_level() -> void:
 	_rng.seed = rng_seed
 	grid = layout.grid
-	map = LevelMap.of(layout, level)
-	_paint_floor()
-	_build_sims()
+	if map == null:
+		map = LevelMap.of(layout, level)
+
+
+## The tiles of the hulk's biome `i`, if it has that many (_paint_floor uses them).
+func _add_tiles(i: int) -> void:
+	_floor_plan.painter.add_biome(i)
+
+
+func _setup_views() -> void:
 	_wire_swarm()
 	_add_over_views()
 	_container_view.setup(containers, _biome_of_cell)
-	_connect_player()
+
+
+func _setup_player() -> void:
 	player.setup(GameData.player(), layout.player_start, rng_seed)
 	player.last_chance = _last_chance
-	_setup_loot()
-	_setup_buffs()
-	_setup_level_views()
-	_place_quest_items()
-	_setup_feel()
-	tuning.fill_on_open(_add_tuning_sources)
-	_setup_space()
+
+
+func _place_creatures() -> void:
 	if place_sleepers:
 		_place_sleepers()
 		_place_packs()
-	_setup_guides()
+
+
+func _finish_setup() -> void:
+	tuning.fill_on_open(_add_tuning_sources)
 	_update_hud()
 	lessons = RaidLessons.of(self)
 	if insertion:
 		_start_insertion()
 
 
-## The arrows and the minimap.
-func _setup_guides() -> void:
+## The arrows: a search of the level for each thing they may lead to.
+func _setup_pointers() -> void:
 	pointers = RaidPointers.new(self, RouteGuide.new(grid, map.open, bit_doors))
-	# The first searches belong to the loading, not to the first second of the raid.
+	_to_search = pointers.things()
+
+
+## One of them; comes round again until they are done.
+func _search_routes() -> void:
+	if _to_search.is_empty():
+		return
+	pointers.guide.prepare(_to_search[0])
+	_to_search.remove_at(0)
+	_to_build.push_front(_search_routes)
+
+
+## The arrows' first look and the minimap.
+func _setup_guides() -> void:
 	pointers.look()
 	_hud.minimap().map = map
 	_hud.minimap().show_view(Settings.values.map_view as Minimap.View)
@@ -355,15 +484,20 @@ func _next_map_view() -> void:
 	CueBus.play(&"ui_select", player.position)
 
 
-## Call before adding to the tree: the raid is built but stands still, with
-## its camera off, under whatever is showing, until reveal().
+## Call before adding to the tree: the raid is not built yet (call build_step
+## until it is) and stands still, silent, hidden and with its camera off, under
+## whatever is showing, until reveal().
 func stage() -> void:
+	_staged = true
+	$AudioPool.set("muted", true)
 	process_mode = Node.PROCESS_MODE_DISABLED
 	($Player/Camera as Camera2D).enabled = false
 
 
 ## Starts a staged raid.
 func reveal() -> void:
+	finish_build()
+	$AudioPool.set("muted", false)
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	player.camera.enabled = true
 	player.camera.make_current()
@@ -386,6 +520,7 @@ func _load_level() -> void:
 			rng_seed = level.hulk.level_seed
 			layout = build.layout
 			_floor_plan = build.floor_plan
+			map = build.map
 			return
 		push_error("level for %s failed: %s" % [built.hulk.name, built.problems])
 	layout = LevelLayout.parse(rows)
@@ -693,7 +828,7 @@ func _dev_input(event: InputEvent) -> void:
 		debug_population = maxi(debug_population - POPULATION_STEP, 0)
 
 
-func _build_sims() -> void:
+func _build_swarm() -> void:
 	swarm = SwarmSim.new(GameData.enemy(CREATURES[0]), MAX_ENEMIES, grid.size_pixels())
 	swarm.variant_seed = rng_seed
 	swarm.gait = SwarmGait.new(MAX_ENEMIES, rng_seed)
@@ -710,6 +845,9 @@ func _build_sims() -> void:
 	_make_prize(textures)
 	_make_machines()
 	_swarm_view.setup(swarm, textures, MAX_ENEMIES)
+
+
+func _build_things() -> void:
 	projectiles = ProjectileSim.new(MAX_PROJECTILES)
 	rig = GunRig.new(projectiles, rng_seed)
 	player.rig = rig
@@ -725,11 +863,15 @@ func _build_sims() -> void:
 	for problem: String in vending.problems:
 		push_warning("vending: " + problem)
 	bit_doors = BitDoors.new(grid, layout.bit_doors, Session.level_content().gen.bit_door_price)
+
+
+func _build_rules() -> void:
+	var difficulty: DifficultyDef = _difficulty()
 	run = RaidRun.new(
 		raid_def,
 		layout.pods,
 		rng_seed,
-		_difficulty(),
+		difficulty,
 		layout.pod_facings,
 		level.hulk.air_seconds if level != null else 0.0,
 	)
@@ -738,6 +880,9 @@ func _build_sims() -> void:
 	waves.troop = troop
 	hunters = HunterCall.new(raid_def)
 	stalker = StalkerCall.new(difficulty.stalker, raid_def.stalker_after_seconds)
+
+
+func _build_fields() -> void:
 	fields = FieldPair.new(grid, raid_def.field_box())
 	fields.build_now(RoomGrid.world_to_cell(layout.player_start))
 
@@ -1018,6 +1163,10 @@ func _setup_loot() -> void:
 		TrackList.of(Session.profile, Session.catalog(), Session.progression()),
 		Session.stash,
 	)
+
+
+## What cannot drop in this raid.
+func _limit_loot() -> void:
 	loot.exclude_learned(BenchRules.known_ids(Session.profile, Session.catalog()))
 	if run_kit == null or run_kit.upgrades == null or not run_kit.upgrades.has("flesh_blueprints"):
 		loot.exclude_flesh(
@@ -1027,6 +1176,9 @@ func _setup_loot() -> void:
 	if _tracker() != null:
 		loot.allow_wanted(_tracker())
 	loot.limit_to(run.difficulty)
+
+
+func _setup_parts() -> void:
 	parts = PartDrops.new(
 		Session.rituals(),
 		loot.catalog,
@@ -1035,6 +1187,10 @@ func _setup_loot() -> void:
 		run_kit.part_misses if run_kit != null else 0,
 		rng_seed,
 	)
+
+
+## What you brought and wear, and the views of supplies and vending machines.
+func _setup_kit() -> void:
 	kit = RaidKit.new(GameData.kit(), player.state.def)
 	consumables = kit.consumables
 	_apply_run_kit()
@@ -1057,7 +1213,7 @@ func _setup_loot() -> void:
 
 
 static func _creature_texture(id: String) -> Texture2D:
-	return load("res://assets/art/raid/%s.png" % id)
+	return load(CREATURE_ART % id)
 
 
 ## Puts the planned floor (FloorPlan) on its layers: gaps keep the
@@ -1142,9 +1298,23 @@ func _setup_feel() -> void:
 		_effects.marked_radius = marked.radius
 	_effects.set_lifetime(&"spitter_windup", swarm.def_of_type(_type_of["spitter"]).windup)
 	_effects.blast_radius = swarm.def_of_type(_type_of["bloater"]).burst_radius
+
+
+## A few rows of the blood's mask; comes round again until it is done.
+func _mask_gore() -> void:
+	if _gore_mask == null:
+		_gore_mask = GORE_STAINS.blank_mask(grid)
+	GORE_STAINS.mask_rows(_gore_mask, grid, _stands_on_floor, _masked, _masked + MASK_ROWS)
+	_masked += MASK_ROWS
+	if _masked < grid.height:
+		_to_build.push_front(_mask_gore)
+
+
+func _setup_gore() -> void:
 	gore = GoreSim.new(feel, MAX_DROPLETS, MAX_STAINS, rng_seed)
 	gore.grid = grid
-	_gore_stains.setup(grid.size_pixels(), GORE_STAINS.mask_of(grid, _stands_on_floor))
+	_gore_stains.setup(grid.size_pixels(), ImageTexture.create_from_image(_gore_mask))
+	_gore_mask = null
 	_gore_droplets.setup(MAX_DROPLETS)
 	var gib_textures: Array[Texture2D] = []
 	for t: int in swarm.type_count():

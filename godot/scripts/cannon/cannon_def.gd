@@ -20,7 +20,7 @@ const SCHEMA := {
 	"small_orbit_max": { "type": TYPE_FLOAT, "min": 0.1, "max": 1.0 },
 	"stars": { "type": TYPE_INT, "min": 0.0, "max": 5000.0 },
 	"open_seconds": { "type": TYPE_FLOAT, "min": 0.0, "max": 3.0 },
-	"fire_flash_seconds": { "type": TYPE_FLOAT, "min": 0.0, "max": 3.0 },
+	"fire_seconds": { "type": TYPE_FLOAT, "min": 0.0, "max": 3.0 },
 }
 
 var field_radius: float = 1500.0
@@ -42,9 +42,9 @@ var hover_height: float = 0.55
 var small_orbit_min: float = 0.45
 var small_orbit_max: float = 0.85
 var stars: int = 900
-## The fade in, and the white flash before the entry.
+## The fade in, and how long the barrel takes to rush past.
 var open_seconds: float = 0.3
-var fire_flash_seconds: float = 0.35
+var fire_seconds: float = 0.35
 
 
 static func from_dict(data: Dictionary) -> CannonDef:

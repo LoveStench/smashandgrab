@@ -24,10 +24,11 @@ func _ready() -> void:
 
 ## Replaces whatever the game viewport shows with `content`. The container
 ## and its viewport always run (a paused container stops passing input on, so
-## the pause menu could never be closed); the content pauses as usual.
-func show_content(content: Node) -> void:
+## the pause menu could never be closed); the content pauses as usual. `keep`,
+## if given, is staged content that stays for the next time.
+func show_content(content: Node, keep: Node = null) -> void:
 	for child: Node in _viewport.get_children():
-		if child != content:
+		if child != content and child != keep:
 			child.queue_free()
 	if content.process_mode == Node.PROCESS_MODE_INHERIT:
 		content.process_mode = Node.PROCESS_MODE_PAUSABLE

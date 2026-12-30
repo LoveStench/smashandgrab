@@ -4,8 +4,9 @@ extends Control
 ## barrel at the hulks and the rift they come through. The captured mouse swings the cannon; the reticle stays
 ## in the middle. A hulk under the reticle shows its readout. Holding fire
 ## over a hulk locks onto it, lights the barrel's lamps and zooms and shakes the view;
-## letting go resets it; a full charge fires (cue cannon_fire, a white flash)
-## and emits `fired`. Esc (or pause) emits `closed`. The offer is the one it
+## letting go resets it; a full charge fires (cue cannon_fire): the barrel
+## rushes past and leaves the view the launch starts on (Draft 104), and
+## `fired` goes out. Esc (or pause) emits `closed`. The offer is the one it
 ## was opened with, even if a clock rolls over meanwhile (Draft 44).
 
 signal fired(hulk: HulkDef)
@@ -18,6 +19,12 @@ const CLOSED := 26.0
 const CORNER := 14.0
 ## How far the barrel rushes past you as it fires.
 const FIRE_ZOOM := 2.2
+## Any other hulk in view slides this far out of it as you leave.
+const PASS_BY := 700.0
+## How much faster than the barrel the sign, the ticket and the hint go.
+const SIGNS_OUT := 2.5
+## The most of the opening a frame can use up: the first one is a slow one.
+const MOST_STEP := 1.0 / 30.0
 ## The rift is heard a moment after the hatch, then now and again (seconds).
 const RIFT_FIRST := 0.7
 const RIFT_EVERY := 7.0
@@ -47,7 +54,7 @@ var _time: float = 0.0
 var _rift_in: float = RIFT_FIRST
 var _hovered: int = -1
 var _open_left: float = 0.0
-var _flash_left: float = 0.0
+var _fire_left: float = 0.0
 var _fired_hulk: HulkDef
 var _mouse_before: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
 var _rng := RandomNumberGenerator.new()
@@ -156,15 +163,14 @@ func _window_to_game() -> float:
 
 func _process(delta: float) -> void:
 	_time += delta
-	_open_left = maxf(_open_left - delta, 0.0)
+	_open_left = maxf(_open_left - minf(delta, MOST_STEP), 0.0)
 	_hear_rift(delta)
 	if _fired_hulk != null:
-		_flash_left -= delta
-		if _flash_left <= 0.0:
-			var hulk: HulkDef = _fired_hulk
-			set_process(false)
-			fired.emit(hulk)
+		_fire_left -= delta
+		_fade_signs()
 		queue_redraw()
+		if _fire_left <= 0.0:
+			_let_go()
 		return
 	var was_charging: bool = aim.charge > 0.0
 	if aim.step(delta):
@@ -178,13 +184,26 @@ func _process(delta: float) -> void:
 func _fire() -> void:
 	_fired_hulk = hulks[aim.fired_at]
 	_fired_hulk.seen_at = aim.positions[aim.fired_at]
-	_flash_left = def.fire_flash_seconds
+	_fire_left = def.fire_seconds
 	CueBus.play(&"cannon_fire", cue_at)
 	if capture_mouse:
 		Input.mouse_mode = _mouse_before
-	if _flash_left <= 0.0:
-		set_process(false)
-		fired.emit(_fired_hulk)
+	if _fire_left <= 0.0:
+		_let_go()
+
+
+## The launch takes over, on the view the cannon ends on.
+func _let_go() -> void:
+	set_process(false)
+	_fired_hulk.seen_zoom = 1.0 + def.charge_zoom
+	_fired_hulk.seen_time = _time
+	fired.emit(_fired_hulk)
+
+
+func _fade_signs() -> void:
+	for part: Node in get_children():
+		if part is CanvasItem:
+			(part as CanvasItem).modulate.a = maxf(1.0 - _fired_share() * SIGNS_OUT, 0.0)
 
 
 func _update_hover() -> void:
@@ -229,14 +248,18 @@ func _draw() -> void:
 	var zoom: float = 1.0 + def.charge_zoom * k
 	if _open_left > 0.0 and def.open_seconds > 0.0:
 		zoom *= lerpf(1.0, 0.7, _open_left / def.open_seconds)
-	var strength: float = def.charge_shake * k * k * Settings.shake()
+	var out: float = _fired_share()
+	var strength: float = def.charge_shake * k * k * Settings.shake() * (1.0 - out)
 	var shake := Vector2(_rng.randf_range(-1, 1), _rng.randf_range(-1, 1)) * strength
-	SpacePicture.draw_sky(self, aim.aim + shake)
+	# It ends dead on the hulk and still, as the launch starts.
+	var view: Vector2 = aim.aim + shake
+	if is_firing():
+		view = view.lerp(_fired_hulk.seen_at, out)
+	SpacePicture.draw_sky(self, view)
 	var base := Transform2D(0.0, Vector2(zoom, zoom), 0.0, centre)
 	draw_set_transform_matrix(base)
-	_draw_space(aim.aim + shake, base)
+	_draw_space(view, base, out)
 	draw_set_transform(Vector2.ZERO)
-	var out: float = _fired_share()
 	# A little larger while it shakes, so its edges stay off screen.
 	var barrel: float = 1.0 + 0.02 * k + FIRE_ZOOM * out * out
 	CannonBarrel.draw(self, centre + shake * 0.5, barrel, k)
@@ -248,18 +271,19 @@ func _draw() -> void:
 
 ## 0 as it fires, 1 when the launch takes over.
 func _fired_share() -> float:
-	if not is_firing() or def.fire_flash_seconds <= 0.0:
+	if not is_firing() or def.fire_seconds <= 0.0:
 		return 0.0
-	return 1.0 - clampf(_flash_left / def.fire_flash_seconds, 0.0, 1.0)
+	return 1.0 - clampf(_fire_left / def.fire_seconds, 0.0, 1.0)
 
 
-func _draw_space(view: Vector2, base: Transform2D) -> void:
+## `out` is how far you are out of the barrel, 0 to 1.
+func _draw_space(view: Vector2, base: Transform2D, out: float) -> void:
 	var reach: float = def.keyhole_radius + 40.0
 	for i: int in _stars.size():
 		var at: Vector2 = _stars[i] - view * 0.9
 		if absf(at.x) < reach and absf(at.y) < reach:
 			var side: float = 2.0 if _star_light[i] > 0.95 else 1.0
-			var colour := Color(0.9, 0.9, 1.0, _star_light[i])
+			var colour := Color(0.9, 0.9, 1.0, _star_light[i] * (1.0 - out))
 			draw_rect(Rect2(at.floor(), Vector2(side, side)), colour)
 	SpacePicture.draw_rift(self, SpacePicture.rift_from(view), 1.0, _time, base)
 	for i: int in hulks.size():
@@ -267,9 +291,11 @@ func _draw_space(view: Vector2, base: Transform2D) -> void:
 		var half: Vector2 = _pictures[i].look.size * 0.5
 		if absf(at.x) > reach + half.x or absf(at.y) > reach + half.y:
 			continue
-		at.y += roundf(sin(_time * 0.7 + i * 2.0) * 2.0)
+		if is_firing() and hulks[i] != _fired_hulk:
+			at += at.normalized() * PASS_BY * out * out
+		at.y += roundf(sin(_time * 0.7 + i * 2.0) * 2.0 * (1.0 - out))
 		_pictures[i].draw(self, at, 1.0, _time, true)
-		if HulkReadout.has_quest(hulks[i], content):
+		if not is_firing() and HulkReadout.has_quest(hulks[i], content):
 			_draw_quest_marker(at + Vector2(0, -half.y * 0.8))
 
 
@@ -315,6 +341,3 @@ func _draw_reticle(centre: Vector2, charge: float) -> void:
 func _draw_fades() -> void:
 	if _open_left > 0.0 and def.open_seconds > 0.0:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, _open_left / def.open_seconds))
-	if _fired_hulk != null and def.fire_flash_seconds > 0.0:
-		var out: float = _fired_share()
-		draw_rect(Rect2(Vector2.ZERO, size), Color(1.0, 0.98, 0.9, out * out * Settings.flash()))

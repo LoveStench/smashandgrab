@@ -29,6 +29,17 @@ func step(delta: float) -> void:
 	look()
 
 
+## Everything look() would search for at the start of a raid.
+func things() -> PackedVector2Array:
+	var found := PackedVector2Array(_level.run.pods.positions)
+	if _level.prize != null:
+		found.append(_level.prize.at)
+	var spots: PackedVector2Array = QuestGlow.spots_of(_level.loot.ground)
+	if not spots.is_empty():
+		found.append(_nearest(spots))
+	return found
+
+
 func look() -> void:
 	guide.freshen()
 	_to_pod()
@@ -88,12 +99,17 @@ func _to_quest() -> void:
 	if _is_leaving() or spots.is_empty():
 		_level.hud().hide_quest_arrow()
 		return
+	var nearest: Vector2 = _nearest(spots)
+	_level.hud().point_to_quest(_offset(nearest), "BOUNTY", _way(nearest))
+
+
+func _nearest(spots: PackedVector2Array) -> Vector2:
 	var from: Vector2 = _level.player.position
 	var nearest: Vector2 = spots[0]
 	for at: Vector2 in spots:
 		if at.distance_to(from) < nearest.distance_to(from):
 			nearest = at
-	_level.hud().point_to_quest(_offset(nearest), "BOUNTY", _way(nearest))
+	return nearest
 
 
 func _is_leaving() -> bool:

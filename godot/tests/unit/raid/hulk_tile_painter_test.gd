@@ -120,3 +120,16 @@ func test_painter_growth_cells_show_their_own_part_of_one_patch() -> void:
 
 func test_painter_growth_patch_none_at_zero_chance() -> void:
 	assert_int(_painter().growth_patch(Vector2i(6, 2), 0.0)).is_equal(-1)
+
+
+func test_painter_tile_set_made_a_biome_at_a_time_is_the_same() -> void:
+	var whole: TileSet = _painter().tile_set()
+	var painter: HulkTilePainter = _painter()
+	for i: int in painter.biomes.size() + 1:
+		painter.add_biome(i)
+		painter.add_biome(i)
+	var parts: TileSet = painter.tile_set()
+	assert_int(parts.get_source_count()).is_equal(whole.get_source_count())
+	for i: int in painter.biomes.size():
+		var tiles: TileSetSource = parts.get_source(i)
+		assert_int(tiles.get_tiles_count()).is_equal(whole.get_source(i).get_tiles_count())

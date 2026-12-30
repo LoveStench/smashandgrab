@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## Saves PNGs of the launch (Draft 50) to out/screenshots/: each beat of the
-## ram at 1080p and 1440p (flash, early and late flight, the overdrive
+## ram at 1080p and 1440p (clear of the barrel, early and late flight, the overdrive
 ## warning, the hull rush, the frozen hit, the impact burst); and at 1080p
 ## the raid's insertion intro (the ship flying in, the crash, the jump out).
 ## Each state is set up with physics stopped, so the picture holds still.
@@ -59,7 +59,7 @@ func _hold_insertion(level: RaidLevel, seconds: float) -> void:
 ## State name -> [phase, seconds into it].
 func _states() -> Dictionary:
 	return {
-		"flash": [EntrySequence.Phase.FLASH, 0.04],
+		"clear": [EntrySequence.Phase.CLEAR, 0.04],
 		"flight_early": [EntrySequence.Phase.FLIGHT, 0.3],
 		"flight_late": [EntrySequence.Phase.FLIGHT, 0.9],
 		"burners_catch": [EntrySequence.Phase.WARNING, 0.05],

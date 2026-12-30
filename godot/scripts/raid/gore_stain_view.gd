@@ -76,8 +76,18 @@ func _add_brush(paint: Callable) -> Node2D:
 ## A texel for each tile of `grid`: white where blood may land. That is floor,
 ## things that stand on it (`stands` takes a cell) and walls whose front we see.
 static func mask_of(grid: RoomGrid, stands: Callable) -> ImageTexture:
-	var image := Image.create(grid.width, grid.height, false, Image.FORMAT_L8)
-	for y: int in grid.height:
+	var image: Image = blank_mask(grid)
+	mask_rows(image, grid, stands, 0, grid.height)
+	return ImageTexture.create_from_image(image)
+
+
+static func blank_mask(grid: RoomGrid) -> Image:
+	return Image.create(grid.width, grid.height, false, Image.FORMAT_L8)
+
+
+## Rows `from` up to `to` of mask_of, for doing it a few at a time.
+static func mask_rows(image: Image, grid: RoomGrid, stands: Callable, from: int, to: int) -> void:
+	for y: int in range(from, mini(to, grid.height)):
 		for x: int in grid.width:
 			var cell := Vector2i(x, y)
 			if grid.is_gap(cell):
@@ -87,7 +97,6 @@ static func mask_of(grid: RoomGrid, stands: Callable) -> ImageTexture:
 			var front: bool = not grid.is_solid(below) and not grid.is_gap(below)
 			if open or front:
 				image.set_pixel(x, y, Color.WHITE)
-	return ImageTexture.create_from_image(image)
 
 
 func sync(gore: GoreSim) -> void:

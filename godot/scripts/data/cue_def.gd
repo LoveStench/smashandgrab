@@ -37,6 +37,8 @@ var loop: String = ""
 var tail: String = ""
 var hold: float = 0.0
 
+static var _shared: Dictionary[String, CueDef] = { }
+
 
 static func from_dict(cue_id: String, data: Dictionary) -> CueDef:
 	var def := CueDef.new()
@@ -55,6 +57,14 @@ static func check(data: Dictionary) -> PackedStringArray:
 	if data.has("hold") != (data.has("loop") or data.has("tail")):
 		problems.append("has 'hold' without a 'loop' or 'tail', or the other way round")
 	return problems
+
+
+## The table as it was first read: each audio pool needs it, and one is made at
+## every change of screen.
+static func shared() -> Dictionary[String, CueDef]:
+	if _shared.is_empty():
+		_shared = load_all()
+	return _shared
 
 
 ## Loads every cue from data/cues.json, keyed by id.
