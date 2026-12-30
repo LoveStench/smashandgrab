@@ -2,6 +2,12 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
+## The title says OVER / HAUL (2026-12-30; Draft 90; on `feature/look-and-story`)
+- To the top picture in `docs/plans/title-overhaul.html`. `frontend.py` draws `logo` straight from the font's outlines (`NAME`, `letter`, `row`), and `title` and `title_hulk` lose the rift's light and the AISLE 5 sign.
+- `TitleBackdrop` shows a piece of the running rift behind the O (`o_box`, `o_region`) and none in the ring. The small far hulk is gone from the window; its sheet stays but nothing shows it.
+- `project.godot` keeps its old name: Godot names the save folder after it, so a new name would hide every save.
+- Three new unit tests, not run yet.
+
 ## The altar title, steel headers and the deck by candlelight (2026-12-30; Draft 89; on `feature/look-and-story`)
 - To `docs/plans/title-and-deck-look.html`, steps 1 to 3. The raid HUD is next and has its own plan.
 - `frontend.py` renders `title` and `title_hulk` and new `logo`, `deck`, `mothership`, `launch_bay`, `shop` and `shop_shut`. `glow` and `dim` lay stepped light over a finished picture; the `worn` ramp in `kit.py` is old yellow paint.

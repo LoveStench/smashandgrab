@@ -1,24 +1,28 @@
 class_name TitleBackdrop
 extends Control
-## Behind the title (Draft 89): the altar room. The ritual's ring is a hole in the
-## picture, and through it hangs the rift with a hulk coming out of it. The room,
-## the hulk and the name are made in tools/blender/frontend.py; the name is typed
-## there, so a new one is one line.
+## Behind the title (Drafts 89 and 90): the altar room. The ritual's ring is a hole
+## in the picture with a hulk hanging in the dark behind it. The only rift is in the
+## O of the name, which is a hole too. The room, the hulk and the name are made in
+## tools/blender/frontend.py; the name is typed there, so a new one is one line.
 
 const ROOM: Texture2D = preload("res://assets/art/ui/title.png")
 const HULK: Texture2D = preload("res://assets/art/ui/title_hulk.png")
 const HULKS: Texture2D = preload("res://assets/art/ui/hulks_small.png")
 const LOGO: Texture2D = preload("res://assets/art/ui/logo.png")
-## One small picture of a hulk, and the one far off behind the big one.
+## One small picture of a hulk on HULKS. Not on the title since Draft 90.
 const HULK_SIZE := Vector2(128, 64)
-const FAR_HULK := 2
-const FAR_AT := Vector2(262, 112)
-const FAR_DRIFT := 16.0
-const LOGO_AT := Vector2(462, 62)
+## As LOGO_AT and RIFT_O in frontend.py.
+const LOGO_AT := Vector2(464, 0)
+const O_AT := Vector2(530, 57)
+## The square of rift behind the O: small enough that the ring hides its corners.
+const O_BOX := 68.0
+## The part of a rift frame it shows.
+const O_RIFT := Rect2(80, 88, 204, 204)
+## Brighter than in the sky: it is the only violet on the screen.
+const O_LIGHT := Color(1.6, 1.35, 2.0)
 ## The middle of the ring, where you fly in.
 const RING := Vector2(224, 250)
 const RING_BOX := Rect2(44, 70, 360, 360)
-const RIFT_AT := Vector2(218, 250)
 const HULK_AT := Vector2(34, 22)
 ## How far the hulk drifts, and how fast.
 const DRIFT := Vector2(12, 5)
@@ -60,14 +64,22 @@ func _draw() -> void:
 	var view: Transform2D = view_at(push)
 	draw_set_transform_matrix(view)
 	SpacePicture.draw_sky(self, Vector2(time * 12.0, 0.0), RING_BOX)
-	SpacePicture.draw_rift(self, RIFT_AT, 1.0, time, view)
-	var far: Vector2 = FAR_AT + Vector2(sin(time * 0.08) * FAR_DRIFT, 0.0)
-	draw_texture_rect_region(HULKS, Rect2(far.round(), HULK_SIZE), hulk_region(FAR_HULK))
 	draw_texture(HULK, hulk_at(time))
 	draw_texture(ROOM, Vector2.ZERO)
 	for at: Vector2 in CANDLES:
 		flicker(self, at, time)
+	draw_texture_rect_region(SpacePicture.RIFT, o_box(), o_region(time), O_LIGHT)
 	draw_texture(LOGO, LOGO_AT)
+
+
+## Where the rift shows behind the O.
+static func o_box() -> Rect2:
+	return Rect2(O_AT - Vector2.ONE * O_BOX * 0.5, Vector2.ONE * O_BOX)
+
+
+static func o_region(now: float) -> Rect2:
+	var from := Vector2(SpacePicture.rift_frame(now) * SpacePicture.RIFT_SIZE.x, 0.0)
+	return Rect2(O_RIFT.position + from, O_RIFT.size)
 
 
 static func hulk_at(now: float) -> Vector2:

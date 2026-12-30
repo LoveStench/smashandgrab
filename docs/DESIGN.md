@@ -1,6 +1,6 @@
-# DESIGN.md (working title: TBD)
+# DESIGN.md (working title: OVERHAUL, not final)
 
-Draft 89. Single source of truth for the design. Tags: [DECIDED] (owner said so), [PROPOSED] (Claude's lean, not yet approved), [OPEN] (unanswered; do not build on it).
+Draft 90. Single source of truth for the design. Tags: [DECIDED] (owner said so), [PROPOSED] (Claude's lean, not yet approved), [OPEN] (unanswered; do not build on it).
 
 ## 1. Pillars
 Five pillars [DECIDED, owner, Draft 65: they replace the seven before it, because none of those named a choice the player makes in a raid]:
@@ -343,6 +343,7 @@ The test for a new idea: does it make two raids differ, or two players choose di
 
 ## Changelog
 - Draft 88 (2026-12-30, owner approved every pick in `docs/plans/bench.html`): **the bench** tunes and copies gear (§7): reroll a line, inherit one, and the fabricator, a rack of eight that opens after the third Major ritual. An inherited line cannot be carried on again (owner). The save is version 7; older saves still load.
+- Draft 90 (2026-12-30, owner): **the title says OVER / HAUL** in hull plate, picked in `docs/plans/title-overhaul.html`. The O is the hole you punch in a hull and holds the only rift on the title; the ritual's ring there shows a hulk in the dark, and candles light the room (an exception to "the rift lights every space scene"). The name is **not final** [OPEN]: a 2022 roguelite on Steam is already called Overhaul. The project's own name in `project.godot` is unchanged, because Godot names the save folder after it.
 - Draft 89 (2026-12-30, owner's direction): **the story** (§7): an old shop, the looters who took it over, and the cult that moved in. The owner wants Bargain Brethren as a background joke and thinks casino lights beyond the threat meter go too far. Mother Umbra finds out what you are doing when the first super hulk is destroyed. The new look is a mockup, `docs/plans/title-and-deck-look.html`: the owner picked **title B, the altar**. Steps 1 to 3 (the title, the shared headers and tabs, the deck and the ship) are built; the raid HUD waits for its own plan. The threat meter's casino goes (§5), and Mother Umbra's aim is set (§7).
 - Draft 87 (2026-12-29, owner's go-ahead to build): **rank S of the horde** (step 3 of `docs/plans/the-horde.html`, §4): two shapes at once, the shield, overlapping patterns and a captain. **The extra small hulk** for gearing up is on offer from the third Major ritual (§7, §8). The quest board, bench, upgrades and altar are drawn from Blender; how the bench works has not changed. Developer keys and text are left out of release builds.
 - Draft 86 (2026-12-29, owner): **the hulk's machines** are in (§8): hauler, fire pipe, arc coil and maw, drawn from Blender. The hull window, press and cleaner wait for a playtest of these.

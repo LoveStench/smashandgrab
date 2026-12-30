@@ -73,7 +73,7 @@ Pixels only: no smoothing. The two Jersey fonts have one true size each; any oth
 - The page is 960x540 with a 12 px edge. Gaps: 4 inside a group, 8 between items, 16 between groups.
 - Whole pixels only. Square corners; paper may have cut corners.
 - **Slant only the company's signs**, always the same way (10 px). Lists, grids and buttons are square and level. Only tape is rotated, by 4 degrees at most.
-- **Light** [Draft 89]: in space scenes the rift lights things violet; on the ship candles light them orange. Both are stepped and dithered, baked into the picture by `glow` in `tools/blender/frontend.py`.
+- **Light** [Draft 89]: in space scenes the rift lights things violet (on the title only the O of the name does, Draft 90); on the ship candles light them orange. Both are stepped and dithered, baked into the picture by `glow` in `tools/blender/frontend.py`.
 - Reading order on every menu: the sign at the top left says where you are, the work is in the middle, the main button is at the lower or middle right. On the mothership the header names the place and the foot has the yellow button.
 - The player's bits are always top right, in `BITS`.
 

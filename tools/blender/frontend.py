@@ -192,23 +192,54 @@ def mothership():
         k.plate((.8,.42,.5),(4.4,-2.95,.9),'steel',bev=.03); [k.box((.04,.44,.52),(4.05+i*.17,-2.95,.9),'gun') for i in range(5)]; [k.ball((.07,.07,.07),(4.1+i*.55,-3.25,1.1),'gun') for i in range(2)]
         k.turn((0,-.34,0),(.16,0,0),(0,0,.05)); frames.append(shot(k,640,288,1.02,amb=.07,sun=3.2,ss=4,phase=f*.8,centre=(.1,.25),clean=True))
     return np.concatenate(frames,0)
+NAME=('OVER','HAUL') # the whole name is typed here
+LOGO_AT=(464,0); RIFT_O=(530,57,49) # where the logo sits on the title, and its first O: middle and outer radius
+def letter(ch,high,x,y):
+    """One Bungee capital as a mask on the 960x540 screen: its left edge at x, its foot at y. Returns the mask and its width."""
+    c=bpy.data.curves.new('l','FONT'); c.body=ch; c.font=bpy.data.fonts.load(os.path.abspath(FONT)); c.size=10; o=bpy.data.objects.new('l',c); me=o.to_mesh(); me.calc_loop_triangles()
+    v=np.array([q.co[:2] for q in me.vertices]); v-=v.min(0); v*=high/v[:,1].max(); m=np.zeros((540,960),bool)
+    for t in me.loop_triangles:
+        q=v[list(t.vertices)]*(1,-1)+(x,y); a,b=np.floor(q.min(0)).astype(int),np.ceil(q.max(0)).astype(int); Y,X=np.mgrid[a[1]:b[1]+1,a[0]:b[0]+1]; X=X+.5; Y=Y+.5
+        d=[(q[(n+1)%3][0]-q[n][0])*(Y-q[n][1])-(q[(n+1)%3][1]-q[n][1])*(X-q[n][0]) for n in range(3)]; m[a[1]:b[1]+1,a[0]:b[0]+1]|=((d[0]>=0)&(d[1]>=0)&(d[2]>=0))|((d[0]<=0)&(d[1]<=0)&(d[2]<=0))
+    return m,v[:,0].max()
+def poly(m,pts,on):
+    """Fills a corner-to-corner shape in the mask with `on`."""
+    y,x=np.mgrid[0:m.shape[0],0:m.shape[1]]; q=np.zeros(m.shape,bool); x=x+.5; y=y+.5
+    for (x0,y0),(x1,y1) in zip(pts,pts[1:]+pts[:1]):
+        if y0!=y1: q^=((y0>y)!=(y1>y))&(x<(x1-x0)*(y-y0)/(y1-y0)+x0)
+    m[q]=on
+def shift(m,x,y): return np.roll(np.roll(m,y,0),x,1)
+def row(m,word,x,foot,high,wide):
+    """A word spread over `wide` px. A first O is a true ring, RIFT_O."""
+    ring=word[0]=='O'; one=[letter(c,high,0,foot)[1] for c in word]; one[0]=RIFT_O[2]*2 if ring else one[0]; gap=(wide-sum(one))/(len(word)-1)
+    for n,c in enumerate(word):
+        if n or not ring: m|=letter(c,high,x,foot)[0]
+        x+=one[n]+gap
 def logo():
-    """The name, cut from old bone and iron, with candlelight down its right side. The whole name is typed here."""
-    k=Ship(); k.use('industrial')
-    for t,x,y in(('SMASH',-1.35,.98),('& GRAB',.62,-1.02)):
-        words(k,t,1.55,(x,y,0),'armB',.30); o=k.obs[-1][0]; o.data.bevel_depth=.05; o.data.bevel_resolution=0
-    k.turn((0,0,0),(-.20,0,0)); a=shot(k,352,160,1.,amb=.12,sun=2.6,ss=6,light=(-.25,.75,.7),outline='09070d',clean=True)
-    solid=(a[...,3]>0)&(a[...,:3].sum(-1)>.15); rnd=random.Random(5); h,w=solid.shape
-    face=solid&(a[...,:3].mean(-1)>.6); _,y,d=grid(a); t=np.where(y<82,y-24,y-88)/50*3.4+d*.9-.5; bone=np.array([hx(c) for c in('e2d6bd','c2ae8e','94795f','6a4a40')])
-    a[face,:3]=bone[np.clip(np.floor(t),0,3).astype(int)][face] # pale at the top, stained at the foot
-    right=solid&~np.roll(solid,-1,1); right|=np.roll(right,-1,1)&solid; a[right,:3]=hx('ff9a3c')
-    for x in range(w): # rust runs down from inside the letters
-        if rnd.random()<.16:
-            y=rnd.choice((44,52,60,108,116,124))+rnd.randint(0,8); m=solid[y:y+rnd.randint(8,18),x]; a[y:y+len(m),x,:3][m]=hx('6a4a40')
-    return a
+    """The name cut from hull plate. The O is the hole you punch in a hull: open, so the game shows the rift behind it."""
+    m=np.zeros((540,960),bool); rnd=random.Random(11); high=86; top=14; cx,cy,r=RIFT_O; inside=r*.68; yy,xx=np.mgrid[0:540,0:960]; far=np.hypot(xx+.5-cx,yy+.5-cy)
+    row(m,NAME[0],cx-r,top+high,high,394); row(m,NAME[1],cx-r+6,top+12+high*2,high,384)
+    for _ in range(30): # shot holes and bitten edges, clear of the O
+        x,y,q=590+rnd.random()*290 if rnd.random()<.6 else 484+rnd.random()*390,top+rnd.random()*184,2+rnd.random()*6
+        if math.hypot(x-cx,y-cy)>r+8: poly(m,[(x-q,y),(x,y-q*.8),(x+q*1.2,y+q*.3),(x-q*.2,y+q)],False)
+    m|=(far<r)&(far>=inside)
+    for n in range(13): # plate torn inwards
+        a=n/13*math.tau+rnd.random()*.3; l=inside*(.08+rnd.random()*.26); poly(m,[(cx+math.cos(a+d)*w,cy+math.sin(a+d)*w) for d,w in((-.12,inside+2),(0,inside-l),(.12,inside+2))],True)
+    out=np.zeros((540,960,4),np.float32); body=np.zeros_like(m); edge=np.zeros_like(m)
+    for y in range(-2,10):
+        for x in(-2,0,2): body|=shift(m,x,y)
+    for y in range(1,7): edge|=shift(m,0,y)
+    out[body]=(*hx('09070d'),1); out[edge]=(*hx('342a42'),1)
+    _,_,d=grid(out); lines=np.array([.7 if rnd.random()>.82 else 0 for _ in range(540)])[:,None]; t=(yy-top)/(high*2+12)*3.4+lines+d*.68
+    steel=np.array([hx(c) for c in('c8ccd6','9a9fae','737888','555868')])[np.clip(np.floor(t),0,3).astype(int)]; out[m]=np.concatenate((steel,np.ones((540,960,1))),2)[m]
+    for x in range(960): # rust runs down from halfway
+        f=rnd.random()
+        if f>.9: y=int(top+high*.95+f*22); out[y:,x,:3][m[y:,x]]=hx('683e2c')
+    for where,c in((m&~(shift(m,0,1)&shift(m,0,2)),'eee8f4'),(m&~(shift(m,-1,0)&shift(m,-2,0)),'b78cff'),(m&~shift(m,0,-1),'3c3248')): out[where,:3]=hx(c)
+    glow(out,cx,cy,115,'8a4dff',.5); x,y=LOGO_AT; return out[y:y+224,x:x+448]
 def title():
-    """The altar room from the front. The ritual's ring is cut out: the rift, and a hulk coming through it, are drawn behind.
-    All that is left of the shop is a sign for an aisle."""
+    """The altar room from the front. The ritual's ring is cut out: a hulk in the dark is drawn behind.
+    Candles are the only light, but for a little violet where the name's O lets the rift in."""
     k=Ship(); k.use('flesh'); p=Px(k); rnd=random.Random(9); p.box(-120,-60,1200,700,-2.0,.1,'void',.0); blocks(p,rnd,-14,14)
     p.dial(224,250,196,.4,-.5,'mould',64); p.dial(224,250,189,.4,-.2,'thing',64)
     for i in range(24): a=i*math.pi/12; p.dial(224+math.cos(a)*183,250+math.sin(a)*183,3.2,.1,.02,'bone' if i%2 else 'red')
@@ -216,20 +247,18 @@ def title():
     for x,h in((14,46),(30,28),(46,60),(62,20),(384,24),(400,52),(416,34),(12,22),(372,14)): candle(p,x,524,h)
     for x,y in((26,64),(412,64)): p.box(x-9,y+30,18,5,.2,.5,'thing',.02); p.rod(x,y+8,5,22,.2,'bone'); p.ball(x,y+2,3.6,.2,'flame',1.9)
     skull(p,92,516,1); skull(p,348,518,.8)
-    k.use('industrial'); [p.box(x,-10,2,50,.0,.05,'gun',.0) for x in(806,894)]; p.box(790,34,122,42,.1,.12,'worn',.02); p.box(793,37,116,36,.12,.1,'worn',.0)
-    words(k,'AISLE 5',.40,(*p.at(851,48),.14),'char',.01); words(k,'SEASONAL',.27,(*p.at(851,65),.14),'char',.01)
     for x,y,e in((36,440,34),(400,440,30),(26,70,14),(412,70,14),(224,250,20)): lamp(k,*p.at(x,y),1.6,e)
     lamp(k,*p.at(690,110),3.,40)
     a=finish(k,(-.3,.6,.9),.9,.05); a[...,3]=1
-    glow(a,224,250,430,'7a45e0',.45)
+    glow(a,*RIFT_O[:2],115,'8a4dff',.5)
     for l in((26,64,90,'ff9a3c',.9),(412,64,90,'ff9a3c',.9),(34,470,150,'ff8a2c',.8),(398,478,140,'ff8a2c',.8),(700,120,330,'7a3a2c',.8)): glow(a,*l)
     x,y,_=grid(a); r=np.hypot(x-224,y-250); a[(r>=177)&(r<180),:3]=hx('09050c'); a[r<177]=0
     return a
 def title_hulk():
-    """The big hulk seen against the rift: dark towards us, violet round its edge. Made from the cannon's own picture of it."""
+    """The big hulk in the dark: a cold thin light along its top. Made from the cannon's own picture of it."""
     a=load(REPO+'assets/art/entry/hulks/hulk_event_1.png')[1070:1430,40:800].copy(); on=a[...,3]>.15; r,g,b=(a[...,i] for i in range(3))
-    lit=((g>.78)&(r<.59))|((r>.9)&(g>.5)&(b<.47)); red=(r>.47)&(g<.27); m=np.where(lit,1,np.where(red,.9,.6))[...,None]; a[...,:3]=np.clip(a[...,:3]*m+np.array(hx('3a1d6e'))*.16,0,1)
-    top=on&~np.roll(on,1,0); top|=np.roll(top,1,0)&on; a[top,:3]=hx('c9a7ff'); a[~on]=0; a[on,3]=1; return a
+    lit=((g>.78)&(r<.59))|((r>.9)&(g>.5)&(b<.47)); red=(r>.47)&(g<.27); m=np.where(lit,1,np.where(red,1.,.72))[...,None]; a[...,:3]=np.clip(a[...,:3]*m+np.array(hx('1c2436'))*.16,0,1)
+    top=on&~np.roll(on,1,0); top|=np.roll(top,1,0)&on; a[top,:3]=hx('8f9bb5'); a[~on]=0; a[on,3]=1; return a
 # ---------------------------------------------------------------- rooms
 def thumbs():
     r=[]
