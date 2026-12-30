@@ -7,7 +7,7 @@ extends RefCounted
 const IDS: Array[String] = ["shop", "quests", "bench", "upgrades", "altar", "launch"]
 const TITLES := {
 	"shop": "SHOP",
-	"quests": "QUESTS",
+	"quests": "MESS HALL",
 	"bench": "BENCH",
 	"upgrades": "UPGRADES",
 	"altar": "ALTAR",
@@ -31,8 +31,8 @@ const HOW := {
 		["Sell what you do not need", "scrap_plating"],
 	],
 	"quests": [
-		["Take a quest, then do it in a raid", "quest"],
-		["Hand it in here to get paid", "bits"],
+		["Take a bounty, then do it in a raid", "quest"],
+		["Hand it in to the one who gave it", "bits"],
 		["It opens the next tier of upgrades", "lock"],
 	],
 	"bench": [
@@ -51,7 +51,7 @@ const HOW := {
 		["Lose a copy, then make it again", "tick"],
 	],
 	"upgrades": [
-		["Quests open the tiers", "lock"],
+		["Bounties open the tiers", "lock"],
 		["Pay with bits and parts, in any order", "scrap_plating"],
 		["Upgrades are yours for good", "tick"],
 	],

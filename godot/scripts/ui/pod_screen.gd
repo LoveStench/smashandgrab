@@ -82,6 +82,10 @@ func _ready() -> void:
 	refresh()
 
 
+func launch_button() -> Button:
+	return _launch
+
+
 func _connect_buttons() -> void:
 	_send.pressed.connect(move_selected.bind(PodSort.POD))
 	_clear.pressed.connect(clear_selection)
@@ -322,7 +326,7 @@ func _on_dragged(uids: Array[int]) -> void:
 
 func _moved(tried: int, refused: int) -> void:
 	if refused > 0:
-		say("Quest items can't be recycled")
+		say("Bounty items can't be recycled")
 		_play(&"kit_deny")
 	if tried > refused:
 		_play(&"pod_move")

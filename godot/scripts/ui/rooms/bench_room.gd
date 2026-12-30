@@ -125,6 +125,16 @@ func is_open() -> bool:
 	return BenchRules.is_open(screen.profile, screen.progression)
 
 
+## Whether you have a piece of gear with lines, worn or not (the first run).
+func has_lines() -> bool:
+	return (
+		screen.profile.gear + screen.profile.stash.slots
+	).any(
+		func(piece: PodSlot) -> bool:
+			return piece != null and not piece.buffs.is_empty(),
+	)
+
+
 func shown() -> Array[ItemDef]:
 	return _shown
 
@@ -219,7 +229,7 @@ func _refresh_buttons() -> void:
 	_go.text = "CRAFT"
 	if not is_open():
 		_go.text = "BUY"
-		_go.disabled = not _can_buy_bench()
+		_go.disabled = not can_buy_bench()
 	elif plan:
 		_go.text = "LEARN"
 		_go.disabled = false
@@ -292,7 +302,7 @@ func _bench_node() -> UpgradeNode:
 	return null
 
 
-func _can_buy_bench() -> bool:
+func can_buy_bench() -> bool:
 	var node: UpgradeNode = _bench_node()
 	return screen.profile.bit_pool.bits >= node.bits and screen.profile.stash.has_all(node.parts)
 

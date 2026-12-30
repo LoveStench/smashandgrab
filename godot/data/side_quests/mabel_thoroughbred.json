@@ -13,5 +13,9 @@
 	"line_open": "Take something beautiful into something ugly.",
 	"line_ready": "Not a scratch on it. Well. Four scratches.",
 	"line_done": "She came home. That's all I ask.",
-	"note": "Hard hulks are rare until a Major ritual"
+	"note": "Hard hulks are rare until a Major ritual",
+	"talk": [
+		"Not a scratch on it. Well. Four scratches.",
+		"So I've stopped copying. I'll finish her gun my own way."
+	]
 }

@@ -6,7 +6,7 @@ extends RefCounted
 ## guessed at). Items and unlocks are separate sections: an item id among the
 ## unlocks, or an unknown id among the items, fails the decode. No file access.
 
-const VERSION := 7
+const VERSION := 8
 ## The two weapon slots in the loadout section.
 const LOADOUT_KEYS: Array[String] = ["primary", "secondary"]
 ## Worn gear, and the fabricator's bays, by GearRules place.
@@ -94,6 +94,11 @@ static func encode(profile: Profile) -> Dictionary:
 		"tracked": profile.tracked,
 		"last_hulk": profile.last_hulk,
 		"debug": profile.debug,
+		"first_run": {
+			"on": profile.lessons_on,
+			"seen": profile.lessons.duplicate(),
+			"umbra_here": profile.umbra_here,
+		},
 		"shops": { "window": profile.shop_window, "lots": profile.shop_lots.duplicate(true) },
 	}
 
@@ -123,6 +128,7 @@ func decode(data: Dictionary) -> Profile:
 	if not _read_counts(upgraded.get("radiant_level", { }), profile.radiant_level, "radiant_level"):
 		return null
 	_read_plain(upgraded, profile)
+	_read_first_run(upgraded, profile)
 	_fresh_lines(profile)
 	_read_rituals(upgraded, profile)
 	_read_shops(upgraded, profile)
@@ -153,7 +159,8 @@ func upgrade(data: Dictionary) -> Dictionary:
 ## (Stage 9) no mods or pairs. Version 4 (Stage 10) has rerolls and no rituals:
 ## it starts at ritual level 0. Version 5 (Stage 11) has no shops, which stock
 ## themselves the first time they are looked at. Version 6 (Stage 12) has no
-## fabricator: its rack is empty.
+## fabricator: its rack is empty. Version 7 (to Draft 93) has no first run: it is
+## over, and Mother Umbra is aboard.
 static func _upgrade_step(from_version: int, data: Dictionary) -> Dictionary:
 	if from_version == 0:
 		data["items"] = { "stash": data.get("stash", []), "loadout": { }, "claims": [] }
@@ -164,6 +171,14 @@ static func _upgrade_step(from_version: int, data: Dictionary) -> Dictionary:
 		data["quest_progress"] = { }
 		data["radiant_done"] = { }
 	return data
+
+
+func _read_first_run(data: Dictionary, profile: Profile) -> void:
+	var held: Dictionary = data["first_run"] if data.get("first_run") is Dictionary else { }
+	profile.lessons_on = bool(held.get("on", false))
+	profile.umbra_here = bool(held.get("umbra_here", true))
+	for id: Variant in held.get("seen", []) if held.get("seen") is Array else []:
+		profile.lessons.append(str(id))
 
 
 func _read_items(items: Variant, profile: Profile) -> bool:

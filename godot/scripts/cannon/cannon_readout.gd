@@ -23,7 +23,7 @@ func _ready() -> void:
 	add_child(box)
 	var head: HBoxContainer = ScreenParts.row(box)
 	_title = ScreenParts.styled(head, "", &"PaperTitleM")
-	_quest = ScreenParts.chip(head, "QUEST", UiStyle.QUEST)
+	_quest = ScreenParts.chip(head, "BOUNTY", UiStyle.QUEST)
 	for k: int in ROWS:
 		_rows.append(ScreenParts.styled(box, "", &"PaperText"))
 	for k: int in TIPS:

@@ -1,6 +1,6 @@
 class_name QuestNotice
 extends RefCounted
-## One paper on the quest board (Draft 70): the quest a giver has for you now, how
+## One paper on the bounty board (Draft 70): the quest a giver has for you now, how
 ## far it is and what it brings, for the board to draw. Pure.
 
 enum State {
@@ -24,6 +24,9 @@ var title: String = ""
 var goal: String = ""
 ## What the giver wrote.
 var line: String = ""
+## What they say when you hand it in, a line at a time, and after.
+var talk := PackedStringArray()
+var line_done: String = ""
 var icon: String = ""
 var state: State = State.OFFER
 var have: int = 0
@@ -64,6 +67,7 @@ static func _story(quest: QuestDef, profile: Profile, content: LevelContent) -> 
 	made.bits = quest.reward_bits
 	made.items = quest.reward_items
 	made.line = quest.line_open
+	made._hears(quest.talk, quest.line_ready, quest.line_done)
 	if QuestRules.is_available(profile, quest):
 		made.line = quest.line_available if not quest.line_available.is_empty() else quest.line_open
 	elif QuestRules.can_hand_in(profile, quest):
@@ -82,6 +86,7 @@ static func _side(quest: SideQuestDef, profile: Profile, catalog: ItemCatalog) -
 	made.title = quest.name
 	made.goal = quest.text
 	made.line = quest.line_open
+	made._hears(quest.talk, quest.line_ready, quest.line_done)
 	made.icon = icon_for(quest.objective, catalog)
 	made.bits = quest.reward_bits
 	made.items = quest.reward_items
@@ -97,6 +102,11 @@ static func _side(quest: SideQuestDef, profile: Profile, catalog: ItemCatalog) -
 		var tier: int = quest.order if quest.npc == RitualDef.KEEPER else quest.order + 1
 		made.opens = "%s %d" % [category(quest.npc), tier]
 	return made
+
+
+func _hears(lines: Array, ready: String, done: String) -> void:
+	talk = PackedStringArray(lines) if not lines.is_empty() else PackedStringArray([ready])
+	line_done = done
 
 
 static func category(giver: String) -> String:

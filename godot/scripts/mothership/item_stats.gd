@@ -130,7 +130,12 @@ static func line(thing: PodSlot, catalog: ItemCatalog) -> String:
 
 ## "Rare gun", "Epic helmet", "Uncommon part".
 static func type_line(item: ItemDef) -> String:
-	var words := { "weapon": "gun", "component": "part", "mod": "mod", "quest_story": "quest item" }
+	var words := {
+		"weapon": "gun",
+		"component": "part",
+		"mod": "mod",
+		"quest_story": "bounty item",
+	}
 	var word: String = words.get(ItemLook.category(item), ItemLook.word(item))
 	return (
 		word.capitalize()

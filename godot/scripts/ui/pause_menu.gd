@@ -1,7 +1,7 @@
 class_name PauseMenu
 extends Control
 ## The raid's pause menu (Drafts 30 and 67): pausing freezes the game and shows
-## RESUME, SETTINGS and QUIT, and beside them what you track and the quests on
+## RESUME, SETTINGS and QUIT, and beside them what you track and the bounties on
 ## this hulk, so this is where you look up what you came for. Quitting asks
 ## first ("counts as a death"), then the raid ends as a death with cause
 ## "abandoned". Keys: Esc resumes (or backs out), Up and Down move, Enter picks;
@@ -9,6 +9,7 @@ extends Control
 
 signal resumed
 signal quit_confirmed
+signal lessons_skipped
 
 enum Mode {
 	PAUSED,
@@ -16,6 +17,7 @@ enum Mode {
 }
 
 const SETTINGS := preload("res://scenes/ui/settings_screen.tscn")
+const SKIP := Rect2(60, 404, 280, 40)
 const MOST_HERE := 4
 const MOST_PARTS := 4
 const MOST_ELSEWHERE := 2
@@ -26,6 +28,8 @@ var focus: int = 0
 ## Your gun's name for the confirm ("" with the freebie kit).
 var gun_name: String = ""
 var notes := PauseNotes.new()
+## The first run is on: SKIP THE LESSONS is there too.
+var has_lessons: bool = false
 ## Where the cues play (the camera).
 var cue_at := Vector2.ZERO
 var _settings: SettingsScreen
@@ -40,6 +44,11 @@ var _settings: SettingsScreen
 
 func _ready() -> void:
 	visible = false
+	var skip: Button = Button.new()
+	add_child(skip)
+	skip.position = SKIP.position
+	skip.size = SKIP.size
+	_buttons.append(skip)
 	for k: int in _buttons.size():
 		_buttons[k].pressed.connect(_pick.bind(k))
 	_show()
@@ -131,7 +140,9 @@ func notes_text() -> String:
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible or _settings != null:
 		return
-	var count: int = 3 if mode == Mode.PAUSED else 2
+	var count: int = 2
+	if mode == Mode.PAUSED:
+		count = 4 if has_lessons else 3
 	if event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel"):
 		if mode == Mode.CONFIRM:
 			back()
@@ -162,6 +173,16 @@ func _pick(index: int) -> void:
 			open_settings()
 		2:
 			ask_quit()
+		3:
+			skip_lessons()
+
+
+func skip_lessons() -> void:
+	_cue(&"ui_select")
+	has_lessons = false
+	focus = 0
+	lessons_skipped.emit()
+	_show()
 
 
 func _close() -> void:
@@ -172,14 +193,16 @@ func _close() -> void:
 func _show() -> void:
 	if _title == null:
 		return
-	var words: Array[String] = ["RESUME", "SETTINGS", "QUIT AND LOSE IT ALL"]
+	var words: Array[String] = ["RESUME", "SETTINGS", "QUIT AND LOSE IT ALL", ""]
+	if has_lessons:
+		words[3] = "SKIP THE LESSONS"
 	var asks: bool = mode == Mode.CONFIRM
 	_title.text = "QUIT THIS RUN?" if asks else "PAUSED"
 	_title.theme_type_variation = &"TitleL" if asks else &"TitleXL"
 	_note.theme_type_variation = &"WarnText" if asks else &"MuteText"
 	_note.text = "Oxygen and the swarm are frozen."
 	if asks:
-		words = ["QUIT, IT'S LOST", "BACK", ""]
+		words = ["QUIT, IT'S LOST", "BACK", "", ""]
 		var what: String = "your %s, your supplies and " % gun_name if not gun_name.is_empty() else ""
 		_note.text = "This counts as a death. You lose %severything you carry." % what
 	for k: int in _buttons.size():
@@ -214,7 +237,7 @@ func _show_notes() -> void:
 			word.custom_minimum_size.x = [150, 200, 90][k]
 	if notes.enough:
 		ScreenParts.styled(_tracking, PauseNotes.ENOUGH, &"PaperText")
-	_add_quests("QUESTS ON THIS HULK", notes.here, MOST_HERE, UiStyle.QUEST)
+	_add_quests("BOUNTIES ON THIS HULK", notes.here, MOST_HERE, UiStyle.QUEST)
 	if not notes.elsewhere.is_empty():
 		_add_quests("ELSEWHERE", notes.elsewhere, MOST_ELSEWHERE, UiStyle.MUTE)
 

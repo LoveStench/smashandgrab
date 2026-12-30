@@ -12,5 +12,9 @@
 	"opens": "One step closer to Major rituals",
 	"line_open": "Calmer, or nastier. It listens.",
 	"line_ready": "You asked, and it came, and you went.",
-	"line_done": "You asked so nicely."
+	"line_done": "You asked so nicely.",
+	"talk": [
+		"You asked, and it came, and you went.",
+		"They will all come, if you know how to ask."
+	]
 }

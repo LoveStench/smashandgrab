@@ -11,5 +11,9 @@
 	},
 	"line_open": "Any one. Don't fold it.",
 	"line_ready": "Oh, that's lovely drafting. Keep it.",
-	"line_done": "I still think about that drafting."
+	"line_done": "I still think about that drafting.",
+	"talk": [
+		"Oh, that's lovely drafting. Keep it.",
+		"I've copied Mum's plans for years. Her last page is blank."
+	]
 }

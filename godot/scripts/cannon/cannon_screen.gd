@@ -28,6 +28,8 @@ var def: CannonDef
 var content: LevelContent
 var hulks: Array[HulkDef] = []
 var aim: CannonAim
+## The only hulk that can be fired at (the first run), or -1 for any.
+var only: int = -1
 ## Seconds the event hulk has left when the cannon opened.
 var event_seconds_left: int = 0
 ## The readout says what the Spacers sold you (Draft 51).
@@ -137,7 +139,9 @@ func _input(event: InputEvent) -> void:
 
 
 func _fire_button(down: bool) -> void:
-	if down:
+	if down and only >= 0 and aim.hovered() >= 0 and aim.hovered() != only:
+		CueBus.play(&"kit_deny", cue_at)
+	elif down:
 		aim.press()
 	elif aim.release():
 		CueBus.play(&"cannon_release", cue_at)

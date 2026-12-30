@@ -138,6 +138,16 @@ func pick_lean(lean: int) -> void:
 	refresh()
 
 
+## Whether FILL would lay anything.
+func can_fill() -> bool:
+	return not _fill.disabled and not state.held().is_empty()
+
+
+## The stone with the pentagram on it, on the screen.
+func slab() -> Rect2:
+	return _view.get_global_rect()
+
+
 func lay(item_id: String) -> void:
 	var done: bool = state.lay(item_id)
 	screen.play(&"altar_place" if done else &"kit_deny")
@@ -305,7 +315,7 @@ func refresh() -> void:
 		_do.text = "PRESS AGAIN" if _asked else "MINOR RITUAL"
 	_message.text = _news
 	if _news.is_empty() and not state.is_taught(state.mode):
-		_message.text = "Mother Umbra has a quest for you first"
+		_message.text = "Mother Umbra has a bounty for you first"
 	_page.queue_redraw()
 
 

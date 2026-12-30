@@ -34,10 +34,12 @@ func _init(
 	_quests = quests
 
 
-## Everyone who gives quests, in the order of the board.
+## Everyone aboard who gives bounties, in the order of the board.
 func givers() -> Array[String]:
 	var ids: Array[String] = [STORY_GIVER]
-	ids.append_array(_content.npcs())
+	for id: String in _content.npcs():
+		if id != RitualDef.KEEPER or _profile.umbra_here:
+			ids.append(id)
 	ids.sort_custom(comes_first)
 	return ids
 

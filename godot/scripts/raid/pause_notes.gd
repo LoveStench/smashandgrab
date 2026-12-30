@@ -38,7 +38,7 @@ static func of(
 		if profile.stash.count_of(quest.item) == 0:
 			var found: bool = haul.items.get(quest.item, 0) > 0
 			var way: String = "You have it. Get out alive." if found else "not found yet"
-			var room: String = quest.room if not quest.room.is_empty() else "quest room"
+			var room: String = quest.room if not quest.room.is_empty() else "bounty room"
 			var where: String = room.left(1).to_upper() + room.substr(1)
 			var line: String = way if found else "%s, %s." % [where, way]
 			made.here.append(PackedStringArray([quest.name, line]))

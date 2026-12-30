@@ -1,6 +1,6 @@
 {
 	"id": "quest_ready",
-	"name": "QUEST READY",
+	"name": "BOUNTY READY",
 	"bits": 500,
 	"gun": "smg",
 	"items": {

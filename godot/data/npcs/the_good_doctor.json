@@ -3,8 +3,9 @@
 	"name": "The Good Doctor",
 	"title": "Bioengineering",
 	"portrait": "ui_portrait_doctor",
-	"line_idle": "No errands today. Do try to come back in one piece. Or several, labelled.",
+	"line_idle": "Nobody sits here. More room for the jar!",
 	"line_claims": "Your parcel is waiting. Clear some stash space, would you?",
 	"line_talk": "Ah. My favourite specimen, still in one piece. A pity, in a way. Come, let us make you a little more... durable.",
-	"line_shop": "So fresh. It was thinking only this morning. I also accept donations, for a modest fee."
+	"line_shop": "So fresh. It was thinking only this morning. I also accept donations, for a modest fee.",
+	"line_next": "I have pinned up another. Do hurry, things spoil."
 }

@@ -20,12 +20,12 @@ func setup(owner_desk: LoadUp) -> void:
 	desk = owner_desk
 
 
-## Each hulk as "Long Vigil Medium quest" (tests).
+## Each hulk as "Long Vigil Medium bounty" (tests).
 func text() -> String:
 	var lines := PackedStringArray()
 	for hulk: HulkDef in desk.screen.hulks():
 		var words: String = "%s %s" % [hulk.name, hulk.difficulty.name]
-		lines.append(words + (" quest" if has_quest(hulk) else ""))
+		lines.append(words + (" bounty" if has_quest(hulk) else ""))
 	return "\n".join(lines)
 
 

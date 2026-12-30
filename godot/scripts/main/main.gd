@@ -380,6 +380,7 @@ func _show_pod_screen(result: RaidResult) -> void:
 	_pod_screen.refund_line = Homecoming.refund_line(run_kit, result.kit_left, mothership_def)
 	_pod_screen.launched.connect(_on_pod_launched.bind(result))
 	_game_screen.show_content(_menu_host(_pod_screen))
+	PodLesson.add_to(_pod_screen, Session.profile)
 
 
 ## S3 for an extraction: the pod screen has stored the kept slots and bits;

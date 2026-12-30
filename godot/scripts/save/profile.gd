@@ -84,6 +84,13 @@ var tracked: Array[String] = []
 ## The hulk launched at last, by its own seed (HulkDef.level_seed on offer), so
 ## the mothership can point at it again. 0 for none.
 var last_hulk: int = 0
+## The first run (FirstRun, Draft 94): whether its lessons still show, and the ids
+## of the ones seen. Only a new game from the title turns them on.
+var lessons_on: bool = false
+var lessons: Array[String] = []
+## Mother Umbra has come aboard (Arrivals). A new game from the title starts
+## without her.
+var umbra_here: bool = true
 ## The debug panel (F9) has changed this save: its runs say nothing about balance.
 var debug: bool = false
 var saved_at: String = ""

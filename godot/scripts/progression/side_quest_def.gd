@@ -17,6 +17,7 @@ const SCHEMA := {
 	"line_open": { "type": TYPE_STRING },
 	"line_ready": { "type": TYPE_STRING },
 	"line_done": { "type": TYPE_STRING },
+	"talk": { "type": TYPE_ARRAY, "min_items": 1, "optional": true },
 }
 
 var id: String = ""
@@ -35,6 +36,8 @@ var note: String = ""
 var line_open: String = ""
 var line_ready: String = ""
 var line_done: String = ""
+## What they say at the hand-in, a line at a time (Draft 94); none uses line_ready.
+var talk: Array = []
 ## Radiant quests pay; the side line pays by opening a tier.
 var reward_bits: int = 0
 var reward_items: Dictionary = { }

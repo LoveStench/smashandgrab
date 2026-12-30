@@ -21,15 +21,17 @@ static func starting_quests(content: LevelContent) -> PackedStringArray:
 
 
 ## A new game in `slot`, written; null if the write failed. `force` only
-## after the player confirmed replacing a damaged slot.
+## after the player confirmed replacing a damaged slot. `lessons` for the first run.
 static func new_game(
 	store: SaveStore,
 	slot: int,
 	quests: PackedStringArray,
 	seed_value: int,
 	force: bool = false,
+	lessons: bool = false,
 ) -> Profile:
 	var profile: Profile = Profile.new_game(slot, quests, seed_value)
+	FirstRun.begin(profile, lessons)
 	if not store.write(profile, force):
 		return null
 	return profile
