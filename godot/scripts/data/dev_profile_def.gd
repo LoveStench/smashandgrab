@@ -15,6 +15,7 @@ const SCHEMA := {
 	"items": { "type": TYPE_DICTIONARY },
 	"quests": { "type": TYPE_DICTIONARY },
 	"all_upgrades": { "type": TYPE_BOOL, "optional": true },
+	"upgrades": { "type": TYPE_ARRAY, "optional": true },
 	"ritual_level": { "type": TYPE_INT, "min": 0.0, "max": 20.0, "optional": true },
 }
 
@@ -35,6 +36,8 @@ var items: Dictionary = { }
 var quests: Dictionary = { }
 ## Every upgrade owned, every side quest done and every blueprint learned.
 var all_upgrades: bool = false
+## Single upgrades owned, by node id, when it is not all of them.
+var upgrades: Array = []
 var ritual_level: int = 0
 
 

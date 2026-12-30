@@ -35,6 +35,26 @@ func test_debug_every_preset_names_real_items_guns_and_quest_states() -> void:
 			assert_array(ProfileDebug.QUEST_ORDER).contains([preset.quests[quest_id]])
 
 
+## BENCH START: the fabricator has just opened, and its rack is still empty.
+func test_debug_bench_start_can_use_the_bench_at_once() -> void:
+	var progression: ProgressionContent = GameData.progression()
+	var nodes := PackedStringArray()
+	for tree: TreeDef in progression.trees:
+		for node: UpgradeNode in tree.nodes:
+			nodes.append(node.id)
+	for preset: DevProfileDef in GameData.dev_profiles():
+		for id: String in preset.upgrades:
+			assert_bool(nodes.has(id)).override_failure_message(id).is_true()
+		if preset.id != "bench_start":
+			continue
+		var profile: Profile = _profile()
+		ProfileDebug.apply_preset(profile, preset, _catalog, progression)
+		assert_bool(BenchRules.is_open(profile, progression)).is_true()
+		assert_int(profile.ritual_level).is_equal(_catalog.gear.fabricator_from_level)
+		assert_int(Wardrobe.worn_count(profile.rack)).is_equal(0)
+		assert_bool(GearTune.can_reroll(profile, profile.gear[0], 1, _catalog)).is_true()
+
+
 func test_debug_preset_replaces_the_profile_and_keeps_the_slot() -> void:
 	var profile: Profile = _profile()
 	ProfileDebug.add_item(profile, "smg", 1, _catalog)
@@ -88,7 +108,7 @@ func test_debug_build_presets_wear_real_lines_at_the_top_grade() -> void:
 	for preset: DevProfileDef in GameData.dev_profiles():
 		if preset.gear_lines.is_empty():
 			continue
-		builds += 1
+		builds += 1 if preset.id.begins_with("build_") else 0
 		var profile := Profile.new()
 		ProfileDebug.apply_preset(profile, preset, _catalog)
 		for piece: PodSlot in profile.gear:

@@ -17,6 +17,8 @@ static func apply_preset(
 	set_ritual_level(profile, preset.ritual_level)
 	if preset.all_upgrades and progression != null:
 		_own_everything(profile, progression, catalog)
+	for id: String in preset.upgrades:
+		profile.unlocks[id] = 1
 	profile.stash.clear()
 	profile.claims.clear()
 	profile.bit_pool.bits = preset.bits

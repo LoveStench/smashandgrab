@@ -9,6 +9,7 @@ Milestone history. Design changes are in the DESIGN.md changelog.
 - The deck counts a lost set you can pay for. An item's ticket says when it is a copy.
 - The save is version 7 (`items.rack`); version 6 saves load with an empty rack.
 - F9 has a BENCH profile: a full set in the fabricator, copies of it worn, parts and pieces to use up.
+- F9 also has BENCH START: the moment the fabricator opens. Ritual level 3, upgrades to tier 3, mixed gear with random lines, an empty rack. A debug profile can list single `upgrades`.
 - Three placeholder cues: `gear_reroll`, `gear_inherit`, `gear_copy`.
 - Different from the mockup: copies go straight on, a new line's buttons ignore clicks for 0.35 s (REROLL and TAKE NEW LINE share a place), and long lines use their short names on the fabricator.
 - New unit, e2e and screenshot tests, not run yet.
