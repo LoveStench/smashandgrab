@@ -36,6 +36,19 @@ static func holds_easy(profile: Profile) -> bool:
 	return profile.lessons_on and profile.extracted == 0
 
 
+## Gideon's first bounty (the recorder) is not handed in yet: the hulk he sends you
+## to is easy too, so the first job you are given is one you can do.
+static func holds_easy_bounty(profile: Profile, quests: Dictionary[String, QuestDef]) -> bool:
+	if not profile.lessons_on or not profile.crew_round or profile.extracted == 0:
+		return false
+	return not Arrivals.is_first_done(
+		profile,
+		DeckNews.STORY_GIVER,
+		ProgressionContent.new(),
+		quests,
+	)
+
+
 ## The walk through the ship after the first raid is not over yet.
 static func is_walking(profile: Profile, def: FirstRunDef) -> bool:
 	return profile.lessons_on and not has_seen(profile, def.last_of_the_first)

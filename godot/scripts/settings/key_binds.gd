@@ -18,6 +18,7 @@ const ROWS: Array[Array] = [
 	["Stim", "stim"],
 	["Grenade", "grenade"],
 	["Use", "interact"],
+	["Map", "map"],
 	["Pause", "pause"],
 ]
 const MOUSE := {

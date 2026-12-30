@@ -187,7 +187,7 @@ func _search(start: int) -> void:
 	var queue: PackedInt32Array = _queue
 	_queue = PackedInt32Array()
 	dist.fill(UNREACHABLE)
-	var costs: PackedByteArray = _grid.field_costs(not air)
+	var costs: PackedByteArray = _costs()
 	_pending_cell.clear()
 	_pending_dist.clear()
 	var pending: int = 0
@@ -270,6 +270,11 @@ func _search(start: int) -> void:
 					pending += 1
 	_distance = dist
 	_queue = queue
+
+
+## What a step onto each cell costs, 0 where nothing can go (RouteField has its own).
+func _costs() -> PackedByteArray:
+	return _grid.field_costs(not air)
 
 
 func _nearest_pending() -> int:

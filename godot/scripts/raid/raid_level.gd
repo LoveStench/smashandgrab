@@ -257,6 +257,9 @@ var _bit_door_view: BitDoorView
 var _prop_tops: PropTops
 var _block_hint: BlockHint
 var _gloom: PrizeGloom
+## The arrows on the HUD, and the shape of the level for the minimap (Draft 102).
+var pointers: RaidPointers
+var map: LevelMap
 
 ## The front-facing tiles and the Flesh growth over them (_paint_floor).
 var hulk_tiles: TileMapLayer
@@ -290,6 +293,7 @@ func _ready() -> void:
 	_load_level()
 	_rng.seed = rng_seed
 	grid = layout.grid
+	map = LevelMap.of(layout, level)
 	_paint_floor()
 	_build_sims()
 	_wire_swarm()
@@ -308,10 +312,47 @@ func _ready() -> void:
 	if place_sleepers:
 		_place_sleepers()
 		_place_packs()
+	_setup_guides()
 	_update_hud()
 	lessons = RaidLessons.of(self)
 	if insertion:
 		_start_insertion()
+
+
+## The arrows and the minimap.
+func _setup_guides() -> void:
+	pointers = RaidPointers.new(self, RouteGuide.new(grid, map.open, bit_doors))
+	# The first searches belong to the loading, not to the first second of the raid.
+	pointers.look()
+	_hud.minimap().map = map
+	_hud.minimap().show_view(Settings.values.map_view as Minimap.View)
+	_show_shut_doors()
+
+
+## Bars across what is shut now, in tiles.
+func _show_shut_doors() -> void:
+	var shut: Array[Rect2] = []
+	var tile: float = 1.0 / RoomGrid.TILE
+	for i: int in bulkheads.count():
+		if bulkheads.states[i] == Bulkheads.State.CLOSED:
+			var box: Rect2 = bulkheads.bounds(i)
+			shut.append(Rect2(box.position * tile, box.size * tile))
+	for i: int in bit_doors.count():
+		if not bit_doors.is_open(i):
+			var box: Rect2 = bit_doors.bounds(i)
+			shut.append(Rect2(box.position * tile, box.size * tile))
+	_hud.minimap().shut = shut
+
+
+func is_ended() -> bool:
+	return _ended
+
+
+## Corner, over the fight, off; the game remembers which.
+func _next_map_view() -> void:
+	Settings.values.map_view = _hud.minimap().next_view()
+	Settings.changed()
+	CueBus.play(&"ui_select", player.position)
 
 
 ## Call before adding to the tree: the raid is built but stands still, with
@@ -608,6 +649,12 @@ func _process(delta: float) -> void:
 	_tick_usecs = PackedInt32Array()
 	profiler.lap("view_loot")
 	_update_hud()
+	pointers.step(delta)
+	_hud.minimap().follow(
+		player.position,
+		player.aim,
+		not _ended and (intro == null or not intro.holding()),
+	)
 	if lessons != null and not _ended and (intro == null or not intro.holding()):
 		lessons.step(delta)
 
@@ -620,6 +667,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		leave()
 	elif event.is_action_pressed("interact"):
 		_interact()
+	elif event.is_action_pressed("map") and not _ended:
+		_next_map_view()
 	elif DevTools.on:
 		_dev_input(event)
 
@@ -884,8 +933,7 @@ func _setup_picks() -> void:
 
 func _on_pick_taken(pick: PickDef) -> void:
 	player.melee.cut_bonus = picks.effects.cut_bonus()
-	_hud.set_picks(picks.held.labels())
-	_hud.show_message(pick.name, 1.2)
+	_hud.show_picks(picks.held)
 
 
 ## The picked power-ups at work: after the guns, before their blasts land.
@@ -904,10 +952,9 @@ func _step_picks(delta: float) -> void:
 			_hud.show_message("NOTHING TO LOSE", 1.2)
 
 
-func _on_buff_taken(id: String, _result: RunBuffs.Added) -> void:
+## Its row on the HUD lights up; nothing is written over the fight (Draft 101).
+func _on_buff_taken(_id: String, _result: RunBuffs.Added) -> void:
 	refresh_buffs()
-	var def: BuffDef = buffs.buff_def(id)
-	_hud.show_message("%s %s" % [def.short, def.bonus_text(1)], 1.2)
 
 
 ## Sets every buffed stat from the buffs held (D3: each lasts the raid). A
@@ -931,7 +978,7 @@ func refresh_buffs() -> void:
 	if air > _buff_air:
 		run.oxygen.enlarge(air - _buff_air)
 		_buff_air = air
-	_hud.set_buffs(buffs.labels())
+	_hud.show_buffs(buffs)
 	var bought: RunBuffs = _start_buffs()
 	_hud.set_start_buffs(bought.labels() if bought != null else PackedStringArray())
 	player.refresh_status()
@@ -1289,6 +1336,10 @@ func _tick_bulkheads() -> void:
 	if _toggle_requested:
 		_toggle_requested = false
 		bulkheads.toggle_nearest(player.position, swarm, player.position, player.state.def.radius)
+	if bit_doors.changed:
+		pointers.guide.forget()
+	if bulkheads.changed or bit_doors.changed:
+		_show_shut_doors()
 	if bulkheads.changed or containers.changed or bit_doors.changed:
 		bulkheads.changed = false
 		containers.changed = false
@@ -1780,7 +1831,7 @@ func _open_containers() -> void:
 		loot.drop_from(def.loot, at, run.loot_quality(), run.loot_amount())
 		run.on_container_broken()
 		if lessons != null:
-			lessons.crate_broken(at)
+			lessons.crate_broken()
 		gore.debris(at, containers.broken_directions[k], def.debris, _debris_source(i))
 	containers.clear_events()
 
@@ -1904,8 +1955,6 @@ func _update_hud() -> void:
 		consumables.grenades >= consumables.max_grenades,
 	)
 	_hud.set_threat(run.threat)
-	_point_to_pod()
-	_point_to_prize()
 	_hud.set_oxygen(run.oxygen.seconds_left, run.oxygen.is_low(), run.oxygen.fraction())
 	_hud.set_life_pod(null if _ended else run.pods)
 	if DevTools.on:
@@ -1924,25 +1973,6 @@ func _show_debug() -> void:
 			debug_population,
 		]
 	)
-
-
-## The HUD's arrow to the pod, from the middle of the screen.
-func _point_to_pod() -> void:
-	var i: int = run.pods.pointed(player.position)
-	if _ended or i == PodSet.NONE:
-		_hud.hide_pod_arrow()
-		return
-	var centre: Vector2 = player.camera.get_screen_center_position()
-	_hud.point_to_pod(run.pods.positions[i] - centre, run.pods.alarm_active())
-
-
-## And to the prize, until it is taken or a life pod is set off.
-func _point_to_prize() -> void:
-	if _ended or prize == null or prize.is_taken() or run.pods.alarm_active():
-		_hud.hide_prize_arrow()
-		return
-	var centre: Vector2 = player.camera.get_screen_center_position()
-	_hud.point_to_prize(prize.at - centre, prize.def.name)
 
 
 func _step_gore(delta: float) -> void:
@@ -1971,6 +2001,7 @@ func _check_end() -> void:
 	_hud.set_life_pod(null)
 	_hud.hide_pod_arrow()
 	_hud.hide_prize_arrow()
+	_hud.hide_quest_arrow()
 	if run.outcome == "extracted" or _haul_at_end == null:
 		_haul_at_end = loot.haul.snapshot()
 	var worth: int = _haul_at_end.item_value(loot.catalog)

@@ -66,6 +66,16 @@ func spot(id: String) -> FaceButton:
 	return _spots[id]
 
 
+## The machine and its name together, on the screen (the first run lights it).
+func lit_box(id: String) -> Rect2:
+	var box: Rect2 = _spots[id].get_global_rect()
+	if id == "launch":
+		return box
+	var plate: Rect2 = _plate(id)
+	plate.position += box.position
+	return box.merge(plate)
+
+
 func count(id: String) -> int:
 	return _news.count(id)
 
@@ -115,10 +125,9 @@ func _draw_spot(it: FaceButton, id: String) -> void:
 	var words: String = RoomList.TITLES[id]
 	var ready: int = _news.count(id) if _news != null else 0
 	var shut: bool = id == "altar" and not screen.altar_is_open()
-	var wide: float = Ink.wide(words, &"TitleS") + 16.0
+	var wide: float = _name_wide(id)
 	var offer: bool = _news != null and _news.has_offer(id)
-	var full: float = wide + (28.0 if ready > 0 or shut else 0.0) + (24.0 if offer else 0.0)
-	var plate := Rect2(roundf((it.size.x - full) * 0.5), -34, full, 26)
+	var plate: Rect2 = _plate(id)
 	it.draw_rect(plate, UiStyle.SHADOW)
 	Ink.say(it, words, Rect2(plate.position + Vector2(8, 0), Vector2(wide, 26)), &"TitleS")
 	var badge := Rect2(plate.position + Vector2(wide + 4.0, 3), Vector2(20, 20))
@@ -131,6 +140,19 @@ func _draw_spot(it: FaceButton, id: String) -> void:
 		Ink.say(it, str(ready), badge, &"Label", UiStyle.INK, Ink.CENTRE)
 	elif shut:
 		Ink.icon(it, "lock", Vector2(plate.end.x - 16, -21), 1.0)
+
+
+func _name_wide(id: String) -> float:
+	return Ink.wide(RoomList.TITLES[id], &"TitleS") + 16.0
+
+
+## The plate over a machine, from the machine's own corner, with room for its marks.
+func _plate(id: String) -> Rect2:
+	var has_mark: bool = _news != null and _news.count(id) > 0
+	has_mark = has_mark or (id == "altar" and not screen.altar_is_open())
+	var offer: bool = _news != null and _news.has_offer(id)
+	var full: float = _name_wide(id) + (28.0 if has_mark else 0.0) + (24.0 if offer else 0.0)
+	return Rect2(roundf((SPOTS[id].size.x - full) * 0.5), -34, full, 26)
 
 
 ## The biggest name on the deck, lit from below by the rift.

@@ -9,8 +9,9 @@ extends CanvasLayer
 const RUN_END_FONT := "res://assets/fonts/bungee.res"
 const SCREEN_HEIGHT := 540.0
 const OXYGEN_BLINK_HZ := 2.0
-const BUFF_COLOUR := UiStyle.BITS
-const START_BUFF_COLOUR := UiStyle.PAPER
+const BUFFS_AT := Vector2(12, 80)
+## Round the words and the skull of the horde's meter.
+const METER_ROOM := 4.0
 ## Between the plates of the two guns.
 const GUN_GAP := 6.0
 ## A weapon just taken in hand is lit this long.
@@ -42,7 +43,8 @@ signal heartbeat
 @onready var _oxygen_count: Label = $OxygenCount
 @onready var _rank: RankBadge = $Rank
 @onready var _pod_arrow: PodArrow = $PodArrow
-@onready var _prize_arrow: PodArrow = _make_prize_arrow()
+@onready var _prize_arrow: PodArrow = _make_arrow("PrizeArrow", UiStyle.BRAND)
+@onready var _quest_arrow: PodArrow = _make_arrow("QuestArrow", UiStyle.QUEST)
 @onready var _wave_arrows: WaveArrows = $WaveArrows
 
 var _message_time: float = 0.0
@@ -54,12 +56,10 @@ var _callouts: RaidCallouts
 var _last_rank: int = -1
 var _kit_text: String = ""
 var _hurt := HurtFeedback.new(GameData.feel())
-## Raid buffs from the entry (Stage 6), under the kit line; made in code.
-var _buffs: Label
-## The run-start buffs bought at the cannon, on a line of their own.
-var _start_buffs: Label
-## The power-ups picked this raid (Draft 68), under both.
-var _picks: Label
+## Buffs found and bought, and power-ups picked, under the status plate.
+var _rows := BuffRows.new()
+## Under every plate, over the fight.
+var _minimap := Minimap.new()
 var _in_hand: int = 0
 var _swap_flash: float = 0.0
 
@@ -67,23 +67,15 @@ var _swap_flash: float = 0.0
 func _ready() -> void:
 	_health.feedback = _hurt
 	_run_end_text.minimum_size_changed.connect(_fit_run_end)
-	_buffs = _buff_line("Buffs", 76.0, BUFF_COLOUR)
-	_start_buffs = _buff_line("StartBuffs", 94.0, START_BUFF_COLOUR)
-	_picks = _buff_line("Picks", 112.0, UiStyle.BRAND)
+	add_child(_minimap)
+	move_child(_minimap, ($StatusPlate as Panel).get_index())
+	_rows.name = "Buffs"
+	_rows.position = BUFFS_AT
+	add_child(_rows)
+	move_child(_rows, _pod_arrow.get_index())
 	var catalog: ItemCatalog = GameData.catalog()
 	($Kit/StimsIcon as TextureRect).texture = GunLooks.picture(catalog.item("stim"))
 	($Kit/GrenadesIcon as TextureRect).texture = GunLooks.picture(catalog.item("grenade"))
-
-
-func _buff_line(line_name: String, top: float, colour: Color) -> Label:
-	var line := Label.new()
-	line.name = line_name
-	line.theme_type_variation = &"HudText"
-	line.position = Vector2(10, top)
-	line.size = Vector2(420, 22)
-	line.add_theme_color_override("font_color", colour)
-	add_child(line)
-	return line
 
 
 ## The level's callouts (RaidCallouts).
@@ -206,31 +198,52 @@ func show_toast(
 	_callouts.show_loot(item_name.to_upper(), words, colour, picture)
 
 
-## The raid buffs line ("DMG +10%  MAGNET +25%"), empty with none.
+## The buffs found in the raid, a row each ("DMG +20%" and its pips).
+func show_buffs(held: RunBuffs) -> void:
+	_rows.show_rows(BuffRows.Group.FOUND, BuffRows.of_buffs(held))
+
+
+## The same from words alone.
 func set_buffs(labels: PackedStringArray) -> void:
-	_buffs.text = "" if labels.is_empty() else "   ".join(labels)
+	_rows.show_rows(BuffRows.Group.FOUND, BuffRows.of_words(labels, UiStyle.BITS))
 
 
-## The run-start buffs line ("RUN START  DMG +10%"), empty with none.
+## The run-start buffs, under a RUN START of their own.
 func set_start_buffs(labels: PackedStringArray) -> void:
-	_start_buffs.text = "" if labels.is_empty() else "RUN START  " + "  ".join(labels)
+	_rows.show_rows(BuffRows.Group.BOUGHT, BuffRows.of_words(labels, UiStyle.PAPER))
 
 
-## The picked power-ups ("HOT HEELS   LIVE WIRE +"), empty with none.
-func set_picks(labels: PackedStringArray) -> void:
-	_picks.text = "   ".join(labels)
+## The picked power-ups: two pips for one held twice.
+func show_picks(held: RunPicks) -> void:
+	_rows.show_rows(BuffRows.Group.PICKED, BuffRows.of_picks(held))
+
+
+func minimap() -> Minimap:
+	return _minimap
+
+
+func buff_rows() -> BuffRows:
+	return _rows
 
 
 func picks_text() -> String:
-	return _picks.text
+	return _words_of(BuffRows.Group.PICKED)
 
 
 func start_buffs_text() -> String:
-	return _start_buffs.text
+	var words: String = _words_of(BuffRows.Group.BOUGHT)
+	return "" if words.is_empty() else BuffRows.BOUGHT_HEAD + "  " + words
 
 
 func buffs_text() -> String:
-	return _buffs.text
+	return _words_of(BuffRows.Group.FOUND)
+
+
+func _words_of(group: BuffRows.Group) -> String:
+	var lines := PackedStringArray()
+	for row: BuffRows.Row in _rows.rows(group):
+		lines.append(row.words)
+	return "   ".join(lines)
 
 
 ## The last pickup shouted about.
@@ -276,14 +289,22 @@ func set_threat(meter: ThreatMeter) -> void:
 	_last_rank = meter.rank()
 
 
+## All of the horde's meter: the skull, the bar and its letters, LOOT and what it is
+## worth, and HORDE under it.
+func meter_box() -> Rect2:
+	return (
+		_gauge.area().merge(_rank.area()).merge(_threat_label.get_global_rect()).grow(METER_ROOM)
+	)
+
+
 ## "S x3", with LOCKED once a life pod is set off.
 func rank_text() -> String:
 	return _rank.text() if _rank.visible else ""
 
 
 ## The way from the screen's centre to the life pod, in pixels.
-func point_to_pod(offset: Vector2, urgent: bool) -> void:
-	_pod_arrow.point(offset, urgent)
+func point_to_pod(offset: Vector2, urgent: bool, way: RouteGuide.Way = null) -> void:
+	_pod_arrow.point(offset, urgent, way)
 
 
 func hide_pod_arrow() -> void:
@@ -291,9 +312,9 @@ func hide_pod_arrow() -> void:
 
 
 ## The same to the hulk's prize (Draft 68), out of the pod arrow's way.
-func point_to_prize(offset: Vector2, title: String) -> void:
+func point_to_prize(offset: Vector2, title: String, way: RouteGuide.Way = null) -> void:
 	_prize_arrow.title = title.to_upper()
-	_prize_arrow.point(offset, false)
+	_prize_arrow.point(offset, false, way)
 	_prize_arrow.step_aside_for(_pod_arrow)
 
 
@@ -305,10 +326,25 @@ func prize_arrow() -> PodArrow:
 	return _prize_arrow
 
 
-func _make_prize_arrow() -> PodArrow:
+## And to a bounty's item on the floor, out of the way of both.
+func point_to_quest(offset: Vector2, title: String, way: RouteGuide.Way = null) -> void:
+	_quest_arrow.title = title.to_upper()
+	_quest_arrow.point(offset, false, way)
+	_quest_arrow.step_aside_for_all([_pod_arrow, _prize_arrow])
+
+
+func hide_quest_arrow() -> void:
+	_quest_arrow.visible = false
+
+
+func quest_arrow() -> PodArrow:
+	return _quest_arrow
+
+
+func _make_arrow(arrow_name: String, colour: Color) -> PodArrow:
 	var arrow := PodArrow.new()
-	arrow.name = "PrizeArrow"
-	arrow.colour = UiStyle.BRAND
+	arrow.name = arrow_name
+	arrow.colour = colour
 	arrow.visible = false
 	arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(arrow)

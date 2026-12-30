@@ -383,6 +383,7 @@ func _open_cannon() -> void:
 	_cannon.face(hulk())
 	if FirstRun.holds_easy(profile):
 		_cannon.only = HulkOffer.EASY_AT
+	if HulkOffer.has_easy(content, profile):
 		_cannon.face(_cannon.hulks[HulkOffer.EASY_AT])
 	_cannon.progression = progression
 	_cannon.upgrades = upgrades

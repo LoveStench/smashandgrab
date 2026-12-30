@@ -35,9 +35,9 @@ title = "SETTINGS"
 [node name="Help" type="Label" parent="."]
 layout_mode = 0
 offset_left = 24.0
-offset_top = 372.0
+offset_top = 396.0
 offset_right = 464.0
-offset_bottom = 392.0
+offset_bottom = 416.0
 theme_type_variation = &"MuteText"
 
 [node name="Back" type="Button" parent="."]

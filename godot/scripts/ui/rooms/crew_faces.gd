@@ -29,19 +29,37 @@ const PLACES: Dictionary[String, Rect2] = {
 	"mabel_brasswell": Rect2(88, 252, 88, 120),
 	"the_good_doctor": Rect2(788, 298, 64, 90),
 }
-## The face alone, for a small box.
-const FACE := Vector2(118, 112)
-const FACE_AT := Vector2(53, 18)
-const UMBRA_FACE_AT := Vector2(53, 62)
+## For a small box: the whole head, cut under the chin (or the beard) at this row
+## of the portrait. What does not fit in the box stands out over its top.
+const CHINS: Dictionary[String, float] = {
+	"bay_boss_gideon": 168.0,
+	"mother_umbra": 168.0,
+	"chief_engineer_lee": 196.0,
+	"mabel_brasswell": 174.0,
+	"the_good_doctor": 162.0,
+}
+## The part of the portrait's width that is inside the box; horns above it are not cut.
+const HEAD_X := 42.0
+const HEAD_WIDE := 138.0
 
 
 static func portrait(npc: String) -> Rect2:
 	return Rect2(Vector2(PORTRAIT.x * maxi(ORDER.find(npc), 0), 0), PORTRAIT)
 
 
-static func face(npc: String) -> Rect2:
-	var from: Vector2 = UMBRA_FACE_AT if npc == RitualDef.KEEPER else FACE_AT
-	return Rect2(portrait(npc).position + from, FACE)
+## The part of the head that stands inside a box `tall` high.
+static func head_inside(npc: String, tall: float) -> Rect2:
+	var top: float = _chin(npc) - tall
+	return Rect2(portrait(npc).position + Vector2(HEAD_X, top), Vector2(HEAD_WIDE, tall))
+
+
+## The rest of it, over the box: the full width, so nothing is cut at the sides.
+static func head_above(npc: String, tall: float) -> Rect2:
+	return Rect2(portrait(npc).position, Vector2(PORTRAIT.x, _chin(npc) - tall))
+
+
+static func _chin(npc: String) -> float:
+	return CHINS.get(npc, 168.0)
 
 
 ## The shade of `npc` in mess_who.png, 0 to 1.

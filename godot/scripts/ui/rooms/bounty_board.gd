@@ -20,6 +20,7 @@ const SPOTS: Array[Vector2] = [
 	Vector2(336, 304),
 	Vector2(648, 304),
 ]
+const PAPER := Vector2(288, 214)
 const HAND_INK := Color("23335c")
 const TEAL_LEDGE := Color("1b7a60")
 const WIDE := 256.0
@@ -52,6 +53,14 @@ func button_of(npc: String) -> FaceButton:
 		if _notices[k].npc == npc:
 			return _buttons[k]
 	return null
+
+
+## Where the paper of `npc` hangs on the screen; empty with none.
+func paper_box(npc: String) -> Rect2:
+	for k: int in _notices.size():
+		if _notices[k].npc == npc:
+			return Rect2(global_position + SPOTS[k], PAPER)
+	return Rect2()
 
 
 func refresh() -> void:

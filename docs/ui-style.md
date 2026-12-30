@@ -115,7 +115,7 @@ Pixels only: no smoothing. The two Jersey fonts have one true size each; any oth
 
 **A person talks** (`TalkBox`, Draft 94): close-up at the left, paper with their name and one or two short lines, one yellow button. You never pick an answer.
 
-**A lesson** (`LessonMask`, Draft 94): dark over everything but one part, a yellow line round it, a small box with a face. One lesson, one press. Never put two in a row on the same part.
+**A lesson** (`LessonMask`, Draft 94): dark over everything but one part, a yellow line round it, a small box with a face. One lesson, one press. Never put two in a row on the same part. It uses the real control (a double-click where the game wants one), the whole head shows, and it leads on to the next step until the thing is done (Draft 101).
 
 ## 6. Departments
 
@@ -136,11 +136,13 @@ Approved from `docs/plans/raid-hud.html` (Draft 98). Everything is one of three 
 
 - **Plate** (theme type `HudPlate`): dark, in a black edge and a thin steel frame. Health and oxygen, bits and haul, the guns, messages, the life pod.
 - **Bar:** health, oxygen, the pod's countdown. The horde's bar is the same thing standing up.
-- **Arrow:** one bold notched shape with a black edge, never in a box. Red for a wave (three together), cyan for the pod, yellow for a prize. The pod and prize keep plain coloured words beside them.
+- **Arrow:** one bold notched shape with a black edge, never in a box. Red for a wave (three together), cyan for the pod, yellow for a prize, teal for a bounty's item. The pod, prize and bounty keep plain coloured words beside them.
 
-One font: Jersey 10 at 16, 32 and 48 px. Shape and fill first, digits second. Nothing covers the middle of the screen. The company has no place here: no yellow star, no lights, no paper.
+One font: Jersey 10 at 16, 32 and 48 px. Shape and fill first, digits second. Nothing covers the middle of the screen. The one thing laid over it is the minimap, if the player asks for it with Tab: a see-through line and no plate (`Minimap`, Draft 102). The company has no place here: no yellow star, no lights, no paper.
 
 **One thing has a face:** the flat icon of a burning alien skull on the horde's bar. Its fire runs from cool to hot, and it is angrier at each rank. The bar, the letter of the rank you are in, LOOT X2 and the messages all take the fire's colour (`RaidPalette.RANKS`, `RANK_TEXT`). Only the skull burns.
+
+**Buffs** (`BuffRows`, Draft 101) are a column under the status plate: the total, and a pip for each one held. Taking one lights its row; it is never written across the middle.
 
 There are two messages: THE HORDE IS ANGRY with ALL LOOT X2, at the top centre, and rare or better loot, to the right of it. Each lasts under a second, never stops play and never takes input. They never show at once: the later one waits, and loot gives way to the horde. **Enemy fire always draws on top** [PROPOSED].
 

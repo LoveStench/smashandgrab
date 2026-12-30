@@ -2,6 +2,18 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
+## A minimap, and arrows that lead you (2026-12-30; Draft 102)
+- `LevelMap` traces the outline of each room as you enter it (marching squares); `Minimap` draws it once per change and slides it. Tab is the new action `map`; the view is kept in the settings file.
+- `RouteGuide` leads the pod's, the prize's and the bounty's arrows along the walk: one search per thing (about 4 ms on the biggest hulk, during loading), then a lookup. A bit door opening redoes one search each tenth of a second. `RaidPointers` took the arrows out of `raid_level.gd`.
+
+## The first run after its first playtest (2026-12-30; Draft 101; on `fix/first-run-playtest`)
+- `LessonMask`: the whole head shows, the box moves off the lit part, the yellow line stays on the screen, and with nothing lit it is a talk. `Deck.lit_box` and `Hud.meter_box` light what is really drawn; the old box round the threat meter was still at its place from before Draft 98.
+- Gideon's welcome, BEST GEAR (`BestGear`), and lessons for each step from a bounty's paper to the launch and back (`board:`, `paper:` and `done:` in `first_run.json`).
+- `RaidLessons` checks line of sight and the walk there; the crate step comes before the first crate breaks.
+- `HulkOffer.has_easy`: the recorder's hulk is easy until it is handed in, unless a ritual called one to that place.
+- `BuffRows` replaces three lines of text and the message in the middle; `QuestGlow` and an arrow mark a bounty's item.
+- New tests are written and not run yet.
+
 ## Two PCs' work put together (2026-12-30; Draft 100)
 - Merged `origin/main` (the launch, the mess hall, the first run) with this PC's (the look, the raid HUD, gun sounds). Drafts 89 to 92 of this PC are now 96 to 99.
 - Both had a bench. `GearTune`, `Fabricator` and prices in `data/gear.json` are kept; `GearTuning`, `BenchDef`, `GearLine`, `BenchPage`, `LineFace` and `data/bench.json` are gone, and FULL RACK on F9 with them (BENCH and BENCH START do its job). Its tests that covered something new were moved over.

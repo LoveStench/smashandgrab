@@ -62,18 +62,28 @@ static func roll(
 		hulk.difficulty = RitualRules.deepened(rites, hulk.difficulty, profile.ritual_level)
 		hulk.prize = content.prizes.id_for(hulk)
 		content.infestations.settle(hulk)
-	if FirstRun.holds_easy(profile):
+	if has_easy(content, profile):
 		_put_easy(hulks, content, profile)
 	HulkLook.spread(hulks, content.looks)
 	return hulks
 
 
-## The one Gideon sends you to until you come home once (Draft 94): easy, with no
-## prize and nothing infesting it, and the same whatever the clock says. Another
-## hulk with its name takes the name of the one it replaces.
+## Whether the hulk at EASY_AT is the one Gideon sends you to: before your first
+## haul, and until his recorder is handed in (Draft 101). It never takes the place
+## of one that a ritual called.
+static func has_easy(content: LevelContent, profile: Profile) -> bool:
+	if FirstRun.holds_easy(profile):
+		return true
+	var is_called: bool = not profile.summons.is_empty() and profile.summons[EASY_AT - 1] != null
+	return not is_called and FirstRun.holds_easy_bounty(profile, content.quests)
+
+
+## The one Gideon sends you to (Draft 94): easy, with no prize and nothing infesting
+## it, and the same whatever the clock says until you bring something home; then
+## another. Another hulk with its name takes the name of the one it replaces.
 static func _put_easy(hulks: Array[HulkDef], content: LevelContent, profile: Profile) -> void:
 	var called: HulkSummon = HulkSummon.make(
-		profile.offer_seed + EASY_STEP,
+		profile.offer_seed + EASY_STEP * (profile.extracted + 1),
 		"easy",
 		PackedStringArray([EASY_BIOME]),
 		"",

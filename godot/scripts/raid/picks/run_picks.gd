@@ -49,7 +49,15 @@ func offer() -> Array[PickDef]:
 	return out
 
 
-## For the HUD and the run log: "HOT HEELS", or "HOT HEELS +" for two.
+## The different ones held, in the order they were taken.
+func taken() -> Array[PickDef]:
+	var out: Array[PickDef] = []
+	for pick_id: String in _held:
+		out.append(rules.pick(pick_id))
+	return out
+
+
+## For the run log: "HOT HEELS", or "HOT HEELS +" for two.
 func labels() -> PackedStringArray:
 	var out := PackedStringArray()
 	for pick_id: String in _held:

@@ -186,6 +186,14 @@ func _first_home_profile() -> Profile:
 	return profile
 
 
+## Gideon has said his piece.
+func _welcomed_profile() -> Profile:
+	var profile: Profile = _first_run_profile()
+	for id: String in ["welcome", "rich", "job", "odds"]:
+		FirstRun.see(profile, id)
+	return profile
+
+
 func _first_run_profile() -> Profile:
 	var profile: Profile = _new_profile()
 	FirstRun.begin(profile, true)
@@ -211,8 +219,13 @@ func _room_extras() -> Dictionary:
 				s.quests().talk().finish_line(),
 		],
 		"quests_first_home": [_first_home_profile(), _in_room.bind("quests")],
-		"first_run_deck": [
+		"first_run_welcome": [
 			_first_run_profile(),
+			func(s: MothershipScreen) -> void:
+				s.guide().look(),
+		],
+		"first_run_deck": [
+			_welcomed_profile(),
 			func(s: MothershipScreen) -> void:
 				s.guide().look(),
 		],

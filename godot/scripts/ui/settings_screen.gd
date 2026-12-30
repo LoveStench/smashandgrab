@@ -12,6 +12,7 @@ const LEVEL_ROWS: Array[Array] = [
 	["music", "Music", 130],
 	["effects", "Effects", 162],
 	["shake", "Screen shake", 286],
+	["map", "Map", 354],
 ]
 const HELP := "Changes apply at once and are kept for every save slot."
 const WAITING := "Esc cancels. A key in use swaps places."
@@ -73,7 +74,7 @@ func _choice(title: String, words: Array[String], y: float, does: Callable) -> v
 
 func _add_key(index: int) -> void:
 	var plate := Panel.new()
-	plate.position = Vector2(480, 94 + index * 32)
+	plate.position = Vector2(480, 94 + index * 31)
 	plate.size = Vector2(456, 28)
 	add_child(plate)
 	ScreenParts.label(plate, KeyBinds.ROWS[index][0]).position = Vector2(12, 4)

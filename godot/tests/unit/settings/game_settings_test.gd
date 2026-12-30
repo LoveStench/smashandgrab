@@ -61,3 +61,22 @@ func test_settings_reduced_flashes_are_dimmer_but_there() -> void:
 	var values := GameSettings.new()
 	values.full_flashes = false
 	assert_float(values.flash()).is_between(0.01, 0.99)
+
+
+func test_settings_map_view_is_remembered() -> void:
+	var values := GameSettings.new()
+	assert_int(values.map_view).is_equal(Minimap.View.CORNER)
+	values.map_view = Minimap.View.OVER
+	values.save_to(_path)
+	var back := GameSettings.new()
+	back.load_from(_path)
+	assert_int(back.map_view).is_equal(Minimap.View.OVER)
+
+
+func test_settings_bad_map_view_falls_back() -> void:
+	var file := ConfigFile.new()
+	file.set_value("picture", "map_view", "big")
+	file.save(_path)
+	var values := GameSettings.new()
+	values.load_from(_path)
+	assert_int(values.map_view).is_equal(0)

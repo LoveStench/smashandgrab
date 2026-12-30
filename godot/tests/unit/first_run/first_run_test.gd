@@ -207,3 +207,74 @@ func test_lint_catches_a_lesson_after_one_that_is_not_there() -> void:
 	var worse: Callable = func(data: Dictionary) -> void:
 		data["lessons"][0]["after"] = "b"
 	assert_int(_lint(worse).size()).is_equal(1)
+
+
+func _recorder(state: String) -> Profile:
+	var profile: Profile = Profile.new_game(1, PackedStringArray(["recover_flight_recorder"]), 7)
+	FirstRun.begin(profile, true)
+	profile.extracted = 1
+	profile.quests["recover_flight_recorder"] = state
+	return profile
+
+
+func test_recorder_bounty_waits_on_an_easy_hulk() -> void:
+	var hulk: HulkDef = _offer(_recorder(QuestRules.ACTIVE))[HulkOffer.EASY_AT]
+	assert_str(hulk.difficulty.id).is_equal("easy")
+	assert_bool(hulk.has_biome(HulkOffer.EASY_BIOME)).is_true()
+	assert_str(hulk.prize + hulk.infestation).is_empty()
+
+
+func test_recorder_handed_in_ends_the_easy_hulk() -> void:
+	var content: LevelContent = Session.level_content()
+	assert_bool(HulkOffer.has_easy(content, _recorder(QuestRules.ACTIVE))).is_true()
+	assert_bool(HulkOffer.has_easy(content, _recorder(QuestRules.DONE))).is_false()
+
+
+func test_recorder_hulk_never_replaces_one_a_ritual_called() -> void:
+	var profile: Profile = _recorder(QuestRules.ACTIVE)
+	profile.summons[HulkOffer.EASY_AT - 1] = HulkSummon.make(
+		5,
+		"hard",
+		PackedStringArray(["flesh"]),
+		"",
+	)
+	assert_str(_offer(profile)[HulkOffer.EASY_AT].difficulty.id).is_equal("hard")
+
+
+func test_recorder_hulk_without_the_lessons_is_not_easy() -> void:
+	var profile: Profile = _recorder(QuestRules.ACTIVE)
+	FirstRun.skip(profile)
+	assert_bool(HulkOffer.has_easy(Session.level_content(), profile)).is_false()
+
+
+func test_mask_keeps_its_line_on_the_screen() -> void:
+	var screen := Vector2(GameScreen.SOURCE_SIZE)
+	var hole: Rect2 = LessonMask.hole_for(Rect2(846, 0, 200, 600), screen)
+	var line: Rect2 = hole.grow(LessonMask.EDGE + LessonMask.BREATH)
+	assert_bool(Rect2(Vector2.ZERO, screen).encloses(line)).is_true()
+
+
+func test_mask_box_moves_off_the_lit_part() -> void:
+	var lesson: LessonDef = _def.lesson("meet")
+	var area := Rect2(lesson.at, Vector2(140, 100))
+	var place: Vector2 = LessonMask.clear_place(lesson, area)
+	assert_bool(Rect2(place, LessonMask.BOX).intersects(area)).is_false()
+
+
+func test_mask_box_stays_where_nothing_is_in_its_way() -> void:
+	var lesson: LessonDef = _def.lesson("meet")
+	assert_vector(LessonMask.clear_place(lesson, Rect2(900, 20, 20, 20))).is_equal(lesson.at)
+
+
+func test_mask_with_nothing_lit_is_a_talk() -> void:
+	var talk: LessonMask = auto_free(LessonMask.make(_def.lesson("welcome"), Rect2()))
+	var lit: LessonMask = auto_free(LessonMask.make(_def.lesson("meet"), Rect2(5, 5, 50, 50)))
+	assert_array([talk.is_talk(), lit.is_talk()]).is_equal([true, false])
+
+
+func test_faces_show_the_whole_head_in_two_parts_that_meet() -> void:
+	for npc: String in CrewFaces.ORDER:
+		var inside: Rect2 = CrewFaces.head_inside(npc, LessonMask.BOX.y)
+		var above: Rect2 = CrewFaces.head_above(npc, LessonMask.BOX.y)
+		assert_float(above.end.y).is_equal(inside.position.y)
+		assert_bool(CrewFaces.portrait(npc).encloses(inside)).is_true()

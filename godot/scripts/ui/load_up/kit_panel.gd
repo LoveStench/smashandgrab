@@ -1,13 +1,14 @@
 class_name KitPanel
 extends Control
 ## Your kit down the left of the LAUNCH BAY (Drafts 58 and 70): your character and
-## what is worn, the switch between MY KIT and the FREEBIE, and two guns with
-## their mods. Click a box and what fits it opens over the stash; or drag.
+## what is worn, the switch between MY KIT and the FREEBIE, BEST GEAR, and two guns
+## with their mods. Click a box and what fits it opens over the stash; or drag.
 ## Changes swap with the stash and autosave.
 ## Rules: Loadout, LoadoutEdit.
 
 const LOCKED := "The freebie takes nothing extra"
-const SWITCH := Rect2(16, 296, 240, 32)
+const SWITCH := Rect2(16, 296, 152, 32)
+const BEST := Rect2(172, 296, 84, 32)
 const SWITCH_PX := 12
 
 var screen: MothershipScreen
@@ -16,6 +17,7 @@ var desk: LoadUp
 var selected: LoadoutPlace
 
 var _switch: Array[FaceButton] = []
+var _best: FaceButton
 
 @onready var body: BodyPanel = $Body
 @onready var guns: Array[GunPanel] = [$First, $Second]
@@ -30,8 +32,31 @@ func setup(owner_desk: LoadUp) -> void:
 		var at: Vector2 = SWITCH.position + Vector2(SWITCH.size.x * k / 2.0, 0.0)
 		var half := Rect2(at, SWITCH.size * Vector2(0.5, 1.0))
 		_switch.append(FaceButton.make(self, half, does[k], _draw_switch.bind(k)))
+	_best = FaceButton.make(self, BEST, put_on_best, _draw_best)
 	for k: int in guns.size():
 		guns[k].setup(self, k)
+
+
+func best_button() -> Button:
+	return _best
+
+
+## Grey while nothing in the stash is better than what you wear.
+func _draw_best(it: FaceButton) -> void:
+	var fill: Color = UiStyle.BUTTON_HOVER if it.is_hovered() else UiStyle.BUTTON
+	it.draw_rect(it.area(), UiStyle.WELL if it.disabled else fill)
+	var ink: Color = UiStyle.BLOCKED_TEXT if it.disabled else UiStyle.PAPER
+	Ink.say(it, "BEST GEAR", it.area(), &"TitleS", ink, Ink.CENTRE, SWITCH_PX)
+
+
+func put_on_best() -> void:
+	desk.stash.clear_pick()
+	var count: int = BestGear.put_on(screen.profile, screen.catalog, screen.upgrades)
+	if count == 0:
+		screen.play(&"kit_deny")
+		return
+	desk.say("%d on" % count)
+	_done(LoadoutPlace.gun(0))
 
 
 func my_kit_button() -> Button:
@@ -227,6 +252,8 @@ func cells() -> Array[LoadoutCell]:
 func refresh() -> void:
 	for face: FaceButton in _switch:
 		face.queue_redraw()
+	_best.disabled = BestGear.next(screen.profile, screen.catalog, screen.upgrades) == null
+	_best.queue_redraw()
 	body.refresh()
 	for panel: GunPanel in guns:
 		panel.refresh()
