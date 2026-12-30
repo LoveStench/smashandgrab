@@ -1,6 +1,6 @@
 # This is what you need to do next
 
-**The mess hall, the first run and the crew who come one by one are built (Drafts 94 and 95, 2026-12-30)** on `stage/15-mess-hall-first-run`, not merged. The tests are written but not run. Rollback point: `plan/story-first-run`. Play from the editor: start a new game, or F9, FIRST RUN, START IT.
+**The mess hall, the first run and the crew who come one by one are built (Drafts 94 and 95, 2026-12-30)** merged to `main` from `stage/15-mess-hall-first-run`. Unit, e2e and screenshot tests pass; the perf probes were not run (they need a real graphics card). Rollback point: `main` at `062c63f`. Play from the editor: start a new game, or F9, FIRST RUN, START IT.
 
 1. **The first run.** Do you ever not know what to press? Is any step too much?
 2. **The four pauses in the raid.** Do they come at the right time?
@@ -16,13 +16,13 @@ Still to design from the story: Gideon's own bounties against hulks, his talk af
 
 **The super hulks have a draft plan, not built (Draft 92, 2026-12-30)**, on `plan/super-hulks`. Open `docs/plans/super-hulks.html`, pick keep, change or drop for each idea, answer the six questions and paste the answers back.
 
-**The launch is one shot now and quicker (Drafts 90 and 91, 2026-12-30)**, merged to `main`. Its tests are written but not run. Rollback point: `main` at `c997dab`.
+**The launch is one shot now and quicker (Drafts 90 and 91, 2026-12-30)**, merged to `main`. Its tests pass. Rollback point: `main` at `c997dab`.
 
 1. **The hulk and its hull.** Do you still see one picture change to the other?
 2. **The afterburners.** Do they sell the speed? And the new sound?
 3. **2.2 seconds.** Still enough of a show? Times are in `godot/data/entry.json`.
 
-**The bench is built (Draft 89, 2026-12-30)** and merged to `main`. Its tests are written but not run. Rollback point: `main` at `44b5b35`. Play from the editor: F9, FULL RACK, then BENCH.
+**The bench is built (Draft 89, 2026-12-30)** and merged to `main`. Its tests pass. Rollback point: `main` at `44b5b35`. Play from the editor: F9, FULL RACK, then BENCH.
 
 1. **TUNE.** Do you know what to press without reading?
 2. **The price.** Is a reroll cheap enough to do often, and a copy dear enough to matter?
