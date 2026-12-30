@@ -1,6 +1,8 @@
 # This is what you need to do next
 
-**The super hulks are designed, not built (Draft 92, 2026-12-30)**, on `plan/super-hulks`. Open `docs/plans/super-hulks.html`, pick keep, change or drop for each idea, answer the six questions and paste the answers back.
+**The biomes come before the super hulks (owner, 2026-12-30).** The biomes plan is in a local branch on the owner's PC and is not pushed yet: read it before designing anything new for Church, Biodome, Cryolab or Mycelium. The super hulks may use them, so look at that plan again afterwards.
+
+**The super hulks have a draft plan, not built (Draft 92, 2026-12-30)**, on `plan/super-hulks`. Open `docs/plans/super-hulks.html`, pick keep, change or drop for each idea, answer the six questions and paste the answers back.
 
 **The launch is one shot now and quicker (Drafts 90 and 91, 2026-12-30)**, merged to `main`. Its tests are written but not run. Rollback point: `main` at `c997dab`.
 
