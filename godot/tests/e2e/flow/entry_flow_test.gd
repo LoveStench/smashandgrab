@@ -78,7 +78,7 @@ func _launch() -> EntryLevel:
 	await _ticks(2)
 	var entry: EntryLevel = _main.entry()
 	var def: EntryDef = entry.def
-	def.flash_seconds = 0.05
+	def.clear_seconds = 0.05
 	def.flight_seconds = 0.4
 	def.warning_seconds = 0.05
 	def.rush_seconds = 0.05
@@ -153,7 +153,7 @@ func test_entry_flow_raid_music_starts_on_the_insertion_crash_frame() -> void:
 
 
 ## Owner, 2026-12-24: play starts at once after the hit. The raid is built
-## under the launch during the impact, standing still, then only shown.
+## under the launch, standing still, then only shown.
 func test_entry_flow_raid_is_ready_under_the_launch_before_the_cut() -> void:
 	await _start()
 	var entry: EntryLevel = await _launch()
@@ -170,3 +170,34 @@ func test_entry_flow_raid_is_ready_under_the_launch_before_the_cut() -> void:
 	assert_object(_main.raid()).is_same(staged)
 	assert_bool(staged.player.camera.is_current()).is_true()
 	assert_float(staged.intro.time).is_greater(0.0)
+
+
+## Draft 104: building it all at the impact held the launch up for half a second.
+func test_entry_flow_raid_is_built_before_the_hit_and_hidden_till_then() -> void:
+	await _start()
+	var entry: EntryLevel = await _launch()
+	entry.def.flight_seconds = 3.0
+	var staged: RaidLevel = _main._staged_raid
+	for k: int in 120:
+		if staged.is_built():
+			break
+		await get_tree().process_frame
+	assert_bool(staged.is_built()).is_true()
+	assert_int(entry.sequence.phase).is_less(EntrySequence.Phase.IMPACT)
+	assert_bool(staged.visible).is_false()
+	assert_bool(staged.hud().visible).is_false()
+	entry.def.flight_seconds = 0.05
+	await entry.struck
+	assert_bool(staged.visible).is_true()
+	assert_bool(staged.hud().visible).is_true()
+
+
+## The raid waiting underneath has sounds of its own; only the launch's play.
+func test_entry_flow_staged_raid_is_silent_until_it_is_shown() -> void:
+	await _start()
+	var entry: EntryLevel = await _launch()
+	var pool: Node = _main._staged_raid.get_node("AudioPool")
+	assert_bool(pool.get("muted")).is_true()
+	await entry.finished
+	await _ticks(2)
+	assert_bool(pool.get("muted")).is_false()

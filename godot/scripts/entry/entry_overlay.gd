@@ -2,11 +2,11 @@ class_name EntryOverlay
 extends Node2D
 ## Over the backdrop (Drafts 50 and 83): the drop ship from behind, banking as
 ## it weaves, then surging at the hull on its afterburners (EntryBurner), with
-## speed lines, red edges and "PREPARE FOR INSERTION"; then the impact: a frozen
-## negative frame, a white flash, sparks and pieces of hull (EntryDebris) out of
-## the hole (EntryHull). The raid then opens on the crash at the dock.
+## speed lines, red edges and "PREPARE FOR INSERTION"; then the impact: a
+## glow, sparks and pieces of hull (EntryDebris) out of the hole (EntryHull), and
+## the dark inside, which the raid opens out of. Nothing whites out the view
+## (owner, Draft 104).
 
-const FLASH := Color("fff6c8")
 const WARN := Color("ffb04a")
 const ALARM := Color("ff3b30")
 const SPARK := Color("ffe39a")
@@ -32,6 +32,13 @@ const FLESH_CHUNKS: Array[int] = [0, 2, 4, 5]
 const HULL_CHUNKS: Array[int] = [0, 3, 5, 0]
 const IMPACT_AT := Vector2(480, 270)
 const SPLIT := 3.0
+## The dark edges come up over this long.
+const EDGES_SECONDS := 0.4
+## The glow of the hit: how far it reaches at first, and how bright.
+const GLOW_REACH := 260.0
+const GLOW := 0.8
+## The share of the impact after which it goes dark.
+const DARK_FROM := 0.55
 
 var level: EntryLevel
 var debris: EntryDebris
@@ -85,13 +92,11 @@ func heat() -> float:
 func _draw() -> void:
 	var seq: EntrySequence = level.sequence
 	match seq.phase:
-		EntrySequence.Phase.FLASH:
+		EntrySequence.Phase.CLEAR:
 			_draw_flight(0.0)
-			_fill(FLASH, Settings.flash())
 		EntrySequence.Phase.FLIGHT:
 			_draw_flight(seq.time_in)
-			_draw_vignette(0.0)
-			_fill(FLASH, (1.0 - seq.time_in / SHIP_IN) * Settings.flash())
+			_draw_vignette(0.0, smoothstep(0.0, EDGES_SECONDS, seq.time_in))
 		EntrySequence.Phase.WARNING:
 			_draw_speed_lines(seq.boost())
 			_draw_ship(ship_at(), ship_size(), 0.0)
@@ -103,7 +108,9 @@ func _draw() -> void:
 			_draw_ship(ship_at(), ship_size(), 0.0)
 			_draw_vignette(1.0)
 		EntrySequence.Phase.IMPACT:
-			_draw_impact(seq)
+			_draw_impact(seq.progress())
+		EntrySequence.Phase.DONE:
+			_fill(Color.BLACK, 1.0)
 
 
 ## The ship comes up from below and weaves, less and less as it lines up.
@@ -111,19 +118,26 @@ func _draw_flight(seconds: float) -> void:
 	var late: float = 1.0 - clampf(seconds / SHIP_IN, 0.0, 1.0)
 	var settle: float = 1.0 - clampf(seconds / level.def.flight_seconds, 0.0, 1.0)
 	var sway: float = sin(seconds * SWAY_RATE) * SWAY * settle
-	_draw_ship(SHIP_AT + Vector2(sway, SHIP_FROM * late), 1.0, cos(seconds * SWAY_RATE) * settle)
+	_draw_ship(
+		SHIP_AT + Vector2(sway, SHIP_FROM * late * late),
+		1.0,
+		cos(seconds * SWAY_RATE) * settle,
+	)
 
 
-func _draw_impact(seq: EntrySequence) -> void:
-	if seq.frozen():
-		_fill(Color.WHITE.darkened(0.8 * (1.0 - Settings.flash())), 1.0)
-		draw_colored_polygon(_burst_points(), Color.BLACK)
-		return
-	var t: float = seq.progress()
+## `t` is how far through the impact, 0 to 1. The ship goes on into the hole.
+func _draw_impact(t: float) -> void:
 	if t < 0.7:
-		_draw_ship(IMPACT_AT + Vector2(0, 10), SHIP_HIT * (1.0 - t * 1.2), 0.0)
+		_draw_ship(SHIP_RAM.lerp(IMPACT_AT, t), SHIP_HIT * (1.0 - t * 1.2), 0.0)
+	var bright: float = GLOW * (1.0 - t) * (1.0 - t) * Settings.flash()
+	EntryBurner.draw_disc(self, IMPACT_AT, GLOW_REACH * (1.0 + t), Color(SPARK, bright))
 	_draw_debris()
-	_fill(Color.WHITE, 0.85 * (1.0 - t) * (1.0 - t) * Settings.flash())
+	_fill(Color.BLACK, dark(t))
+
+
+## How dark it is `t` through the impact: all black as the raid takes over.
+static func dark(t: float) -> float:
+	return smoothstep(DARK_FROM, 1.0, t)
 
 
 ## `bank` is -1 (right wing down) to 1 (left wing down).
@@ -160,19 +174,6 @@ func _draw_speed_lines(t: float) -> void:
 		draw_line(from, from + dir * (40.0 + 140.0 * near), colour, 1.0 + 2.0 * near)
 
 
-## The frozen frame's black star.
-func _burst_points() -> PackedVector2Array:
-	var points := PackedVector2Array()
-	var rng := RandomNumberGenerator.new()
-	rng.seed = level.seed_value
-	for k: int in 22:
-		var reach: float = rng.randf_range(90.0, 150.0)
-		if k % 2 == 0:
-			reach = rng.randf_range(190.0, 340.0)
-		points.append(IMPACT_AT + Vector2.from_angle(k * TAU / 22.0) * Vector2(reach * 1.35, reach))
-	return points
-
-
 func _draw_debris() -> void:
 	var kinds: Array[int] = FLESH_CHUNKS if level.landing() == "flesh" else HULL_CHUNKS
 	for i: int in debris.count():
@@ -195,9 +196,10 @@ func _draw_debris() -> void:
 	draw_set_transform(Vector2.ZERO)
 
 
-## Darkened edges; `alarm` (0 to 1) pulses them red.
-func _draw_vignette(alarm: float) -> void:
+## Darkened edges; `alarm` (0 to 1) pulses them red. `strength` is 1 once they are up.
+func _draw_vignette(alarm: float, strength: float = 1.0) -> void:
 	var edge := Color(0, 0, 0, 0.55).lerp(Color(ALARM, 0.5), alarm)
+	edge.a *= strength
 	for band: int in 4:
 		var c := edge
 		c.a *= 1.0 - band / 4.0

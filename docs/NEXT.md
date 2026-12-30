@@ -1,5 +1,11 @@
 # This is what you need to do next
 
+**The launch has no white flash and no freeze (Draft 104, 2026-12-30)**, on `fix/launch-smooth`, not merged. **Its tests have not been run and it has not been played yet**: run the unit, e2e and screenshot tests first.
+
+1. **Leaving the cannon.** Do you see any jump as the barrel is gone and the flight starts?
+2. **The hit.** Does it still hit hard with only the glow, the sparks and the shake?
+3. **Any hitch in the flight?** The raid is built during it now (`BUILD_USEC` in `main.gd`).
+
 **Both PCs' work is together on `main` (Draft 100, 2026-12-30).** Rollback point: `backup/main-before-merge-2026-12-30` (this PC alone) or `54ee8bd` (the other). One bench was kept of the two; see the changelog.
 
 **The mess hall, the first run and the crew who come one by one are built (Drafts 94 and 95, 2026-12-30)** merged to `main` from `stage/15-mess-hall-first-run`. Unit, e2e and screenshot tests pass; the perf probes were not run (they need a real graphics card). Rollback point: `main` at `062c63f`. Play from the editor: start a new game, or F9, FIRST RUN, START IT.

@@ -59,11 +59,15 @@ func test_look_hulks_on_offer_together_all_look_different() -> void:
 func test_look_of_a_later_launch_is_the_same() -> void:
 	var hulk: HulkDef = _hulk(["flesh", "science"], false, 0.7)
 	hulk.seen_at = Vector2(700, -90)
+	hulk.seen_zoom = 1.12
+	hulk.seen_time = 4.5
 	var launched: HulkDef = hulk.for_launch(4)
 	assert_str(HulkLook.of(launched, _content.looks).id).is_equal(
 		HulkLook.of(hulk, _content.looks).id
 	)
 	assert_vector(launched.seen_at).is_equal(hulk.seen_at)
+	assert_float(launched.seen_zoom).is_equal(hulk.seen_zoom)
+	assert_float(launched.seen_time).is_equal(hulk.seen_time)
 
 
 func test_look_a_hulk_with_an_unknown_biome_still_gets_one() -> void:

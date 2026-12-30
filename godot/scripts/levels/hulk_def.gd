@@ -34,6 +34,10 @@ var infestation: String = ""
 var picture_roll: float = 0.0
 ## Where it sat in the cannon's field, so the launch looks the same way.
 var seen_at := Vector2.ZERO
+## How large the cannon showed it as it fired, and that view's clock: the launch
+## starts on the same picture.
+var seen_zoom: float = 1.0
+var seen_time: float = 0.0
 
 
 static func make(
@@ -74,6 +78,8 @@ func for_launch(launch: int) -> HulkDef:
 	copy.air_seconds = air_seconds
 	copy.picture_roll = picture_roll
 	copy.seen_at = seen_at
+	copy.seen_zoom = seen_zoom
+	copy.seen_time = seen_time
 	copy.prize = prize
 	copy.infestation = infestation
 	return copy

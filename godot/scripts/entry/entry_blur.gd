@@ -25,9 +25,9 @@ func setup(entry_level: EntryLevel) -> void:
 
 func sync(_delta: float) -> void:
 	var now: float = amount()
-	# Drawn once under the launch flash too, clear, so the shader is ready and does
+	# Drawn once as the ship leaves the barrel too, clear, so the shader is ready and does
 	# not hold up the flight when it is first needed.
-	visible = now > 0.005 or level.sequence.phase == EntrySequence.Phase.FLASH
+	visible = now > 0.005 or level.sequence.phase == EntrySequence.Phase.CLEAR
 	var smear: ShaderMaterial = material
 	smear.set_shader_parameter("amount", now)
 	smear.set_shader_parameter("centre", level.backdrop().vanish() / EntryLevel.SCREEN)

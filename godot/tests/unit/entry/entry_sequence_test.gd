@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## EntrySequence (Draft 50): flash, flight, warning, rush, impact, done, all
+## EntrySequence (Draft 50): clear of the barrel, flight, warning, rush, impact, done, all
 ## on the clock; the impact's freeze and the shake curve.
 
 const TICK := 1.0 / 60.0
@@ -17,8 +17,8 @@ func _run_until(sequence: EntrySequence, phase: EntrySequence.Phase) -> int:
 	return -1
 
 
-func test_entry_sequence_starts_on_the_flash() -> void:
-	assert_int(_sequence().phase).is_equal(EntrySequence.Phase.FLASH)
+func test_entry_sequence_starts_clear_of_the_barrel() -> void:
+	assert_int(_sequence().phase).is_equal(EntrySequence.Phase.CLEAR)
 
 
 func test_entry_sequence_beats_come_in_order() -> void:
@@ -92,7 +92,7 @@ func test_entry_sequence_approach_never_jumps_or_stops() -> void:
 	assert_float(last).is_equal(1.0)
 
 
-func test_entry_sequence_approach_is_none_on_the_flash() -> void:
+func test_entry_sequence_approach_is_none_at_the_start() -> void:
 	assert_float(_sequence().approach()).is_equal(0.0)
 
 
@@ -116,5 +116,5 @@ func test_entry_sequence_afterburners_kick_the_view() -> void:
 	assert_float(sequence.shake()).is_less(sequence.def.rush_shake)
 
 
-func test_entry_sequence_no_shake_on_the_flash() -> void:
+func test_entry_sequence_no_shake_at_the_start() -> void:
 	assert_float(_sequence().shake()).is_equal(0.0)

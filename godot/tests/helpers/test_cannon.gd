@@ -9,7 +9,7 @@ static func quick(screen: MothershipScreen) -> void:
 	screen.capture_cannon_mouse = false
 	screen.cannon_def.open_seconds = 0.0
 	screen.cannon_def.hold_seconds = 0.05
-	screen.cannon_def.fire_flash_seconds = 0.0
+	screen.cannon_def.fire_seconds = 0.0
 
 
 ## The LAUNCH BAY, Enter, aim at hulk `index` of the offer, hold fire until it goes.

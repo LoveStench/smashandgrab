@@ -143,6 +143,11 @@ func prebuild_level() -> void:
 	_prebuild.start(level_content(), hulk, GameData.hulk_tiles())
 
 
+## Whether take_build() would not have to wait for the worker.
+func is_prebuilt() -> bool:
+	return _prebuild == null or _prebuild.is_done()
+
+
 ## The level for the current hulk: the prebuilt one if it is for this hulk,
 ## otherwise built now.
 func take_level() -> GeneratedLevel:

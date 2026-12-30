@@ -265,6 +265,11 @@ var map: LevelMap
 var hulk_tiles: TileMapLayer
 var hulk_growth: TileMapLayer
 var _floor_plan: FloorPlan
+## What is left to build (see _building).
+var _to_build: Array[Callable] = []
+## Built a step at a time by whoever staged it, not all at once in _ready.
+var _staged: bool = false
+var _pictures: Array[Texture2D] = []
 
 @onready var player: RaidPlayer = $Player
 @onready var _floor: TileMapLayer = $Floor
@@ -290,29 +295,98 @@ var _vending_view: VendingView
 
 func _ready() -> void:
 	raid_def = GameData.raid()
-	_load_level()
+	_to_build = _building()
+	if _staged:
+		_show_all(false)
+	else:
+		finish_build()
+
+
+## What building the raid takes, in order. Each goes in a frame of its own
+## under the launch (Draft 104), so keep every one of them short.
+func _building() -> Array[Callable]:
+	var steps: Array[Callable] = []
+	for id: String in CREATURES:
+		steps.append(_warm.bind(id))
+	var rest: Array[Callable] = [
+		_load_level,
+		_map_level,
+		_paint_floor,
+		_build_swarm,
+		_build_things,
+		_build_rules,
+		_setup_views,
+		_connect_player,
+		_setup_player,
+		_setup_loot,
+		_setup_buffs,
+		_setup_level_views,
+		_place_quest_items,
+		_setup_feel,
+		_setup_space,
+		_place_creatures,
+		_setup_guides,
+		_finish_setup,
+	]
+	steps.append_array(rest)
+	return steps
+
+
+## Does the next thing there is to build. True once all of it is.
+func build_step() -> bool:
+	if not _to_build.is_empty():
+		var next: Callable = _to_build.pop_front()
+		next.call()
+	return _to_build.is_empty()
+
+
+func is_built() -> bool:
+	return _to_build.is_empty()
+
+
+## Builds what is left, now, and shows it.
+func finish_build() -> void:
+	while not build_step():
+		pass
+	_show_all(true)
+
+
+## Hidden while it is half built, so that nothing draws what is not there yet.
+func _show_all(shown: bool) -> void:
+	visible = shown
+	_hud.visible = shown
+
+
+## Loads a creature's picture and keeps it, ready for _build_swarm.
+func _warm(id: String) -> void:
+	_pictures.append(_creature_texture(id))
+
+
+func _map_level() -> void:
 	_rng.seed = rng_seed
 	grid = layout.grid
 	map = LevelMap.of(layout, level)
-	_paint_floor()
-	_build_sims()
+
+
+func _setup_views() -> void:
 	_wire_swarm()
 	_add_over_views()
 	_container_view.setup(containers, _biome_of_cell)
-	_connect_player()
+
+
+func _setup_player() -> void:
 	player.setup(GameData.player(), layout.player_start, rng_seed)
 	player.last_chance = _last_chance
-	_setup_loot()
-	_setup_buffs()
-	_setup_level_views()
-	_place_quest_items()
-	_setup_feel()
-	tuning.fill_on_open(_add_tuning_sources)
-	_setup_space()
+
+
+func _place_creatures() -> void:
 	if place_sleepers:
 		_place_sleepers()
 		_place_packs()
-	_setup_guides()
+
+
+func _finish_setup() -> void:
+	tuning.fill_on_open(_add_tuning_sources)
 	_update_hud()
 	lessons = RaidLessons.of(self)
 	if insertion:
@@ -355,15 +429,20 @@ func _next_map_view() -> void:
 	CueBus.play(&"ui_select", player.position)
 
 
-## Call before adding to the tree: the raid is built but stands still, with
-## its camera off, under whatever is showing, until reveal().
+## Call before adding to the tree: the raid is not built yet (call build_step
+## until it is) and stands still, silent, hidden and with its camera off, under
+## whatever is showing, until reveal().
 func stage() -> void:
+	_staged = true
+	$AudioPool.set("muted", true)
 	process_mode = Node.PROCESS_MODE_DISABLED
 	($Player/Camera as Camera2D).enabled = false
 
 
 ## Starts a staged raid.
 func reveal() -> void:
+	finish_build()
+	$AudioPool.set("muted", false)
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	player.camera.enabled = true
 	player.camera.make_current()
@@ -693,7 +772,7 @@ func _dev_input(event: InputEvent) -> void:
 		debug_population = maxi(debug_population - POPULATION_STEP, 0)
 
 
-func _build_sims() -> void:
+func _build_swarm() -> void:
 	swarm = SwarmSim.new(GameData.enemy(CREATURES[0]), MAX_ENEMIES, grid.size_pixels())
 	swarm.variant_seed = rng_seed
 	swarm.gait = SwarmGait.new(MAX_ENEMIES, rng_seed)
@@ -710,6 +789,9 @@ func _build_sims() -> void:
 	_make_prize(textures)
 	_make_machines()
 	_swarm_view.setup(swarm, textures, MAX_ENEMIES)
+
+
+func _build_things() -> void:
 	projectiles = ProjectileSim.new(MAX_PROJECTILES)
 	rig = GunRig.new(projectiles, rng_seed)
 	player.rig = rig
@@ -725,11 +807,15 @@ func _build_sims() -> void:
 	for problem: String in vending.problems:
 		push_warning("vending: " + problem)
 	bit_doors = BitDoors.new(grid, layout.bit_doors, Session.level_content().gen.bit_door_price)
+
+
+func _build_rules() -> void:
+	var difficulty: DifficultyDef = _difficulty()
 	run = RaidRun.new(
 		raid_def,
 		layout.pods,
 		rng_seed,
-		_difficulty(),
+		difficulty,
 		layout.pod_facings,
 		level.hulk.air_seconds if level != null else 0.0,
 	)

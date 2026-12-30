@@ -108,8 +108,12 @@ func _draw_catch(at: Vector2, seconds: float) -> void:
 		draw_set_transform(Vector2.ZERO)
 
 
-## Light round `at`, gone at `reach`.
 func _draw_disc(at: Vector2, reach: float, colour: Color) -> void:
+	draw_disc(self, at, reach, colour)
+
+
+## Light round `at`, gone at `reach`.
+static func draw_disc(canvas: CanvasItem, at: Vector2, reach: float, colour: Color) -> void:
 	var points := PackedVector2Array([at])
 	var colours := PackedColorArray([colour])
 	var faces := PackedInt32Array()
@@ -117,4 +121,4 @@ func _draw_disc(at: Vector2, reach: float, colour: Color) -> void:
 		points.append(at + Vector2.from_angle(k * TAU / SIDES) * reach)
 		colours.append(Color(colour, 0.0))
 		faces.append_array([0, 1 + k, 1 + (k + 1) % SIDES])
-	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), faces, points, colours)
+	RenderingServer.canvas_item_add_triangle_array(canvas.get_canvas_item(), faces, points, colours)

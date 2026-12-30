@@ -7,20 +7,11 @@ extends Node2D
 ## not possible and the launch costs nothing. Emits `finished` once.
 
 signal finished
-## The hull is hit and its frozen frame is on screen: whatever takes a moment
-## to build (the raid) goes here, where a held frame reads as the hit-stop.
+## The hull is hit and its frozen frame is on screen: what is left to do for the
+## raid goes here, where a held frame reads as the hit-stop.
 signal struck
 
 const SCREEN := Vector2(960, 540)
-## Each cut lands zoomed in and snaps back (owner, Draft 36). From the flight to
-## the hull is one shot (Draft 90), so only the flight's start and the hit do.
-const CUTS: Array[EntrySequence.Phase] = [
-	EntrySequence.Phase.FLASH,
-	EntrySequence.Phase.FLIGHT,
-	EntrySequence.Phase.IMPACT,
-]
-const PUNCH_ZOOM := 0.16
-const PUNCH_SECONDS := 0.1
 
 ## The hulk the ship flies at (its picture and seed); null in tests.
 var hulk: HulkDef
@@ -94,9 +85,7 @@ func _physics_process(delta: float) -> void:
 func _process(delta: float) -> void:
 	for layer: Node2D in [_backdrop, _hull, _blur, _overlay, _burner]:
 		layer.call("sync", delta)
-	var zoom: float = punch_zoom()
-	scale = Vector2.ONE * (1.0 + zoom)
-	position = _shake() - SCREEN / 2.0 * zoom
+	position = _shake()
 	_announce_strike()
 
 
@@ -131,14 +120,6 @@ func _send() -> void:
 		return
 	_sent = true
 	finished.emit()
-
-
-## Extra zoom now: full on a cut, gone PUNCH_SECONDS later.
-func punch_zoom() -> float:
-	if not CUTS.has(sequence.phase) or sequence.frozen():
-		return 0.0
-	var left: float = 1.0 - clampf(sequence.time_in / PUNCH_SECONDS, 0.0, 1.0)
-	return PUNCH_ZOOM * left * left
 
 
 func _shake() -> Vector2:

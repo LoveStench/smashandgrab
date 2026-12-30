@@ -38,9 +38,11 @@ var make_raid: Callable = _default_raid
 
 ## The launch is drawn over the raid that is being made ready under it.
 const ENTRY_LAYER := 100
+## The time a frame of the launch gives to building the raid, in microseconds.
+const BUILD_USEC := 4000
 
 var _raid: RaidLevel
-## The next raid, built during the launch's impact and waiting to be shown.
+## The next raid, built bit by bit during the launch and waiting to be shown.
 var _staged_raid: RaidLevel
 var _entry: EntryLevel
 ## Whether the last run came in through the launch, for the run log:
@@ -69,6 +71,11 @@ func _ready() -> void:
 	flow.changed.connect(_show)
 	if raid_scene != null:
 		flow.start(start_at_title)
+
+
+func _process(_delta: float) -> void:
+	if _entry != null and _staged_raid != null and Session.is_prebuilt():
+		_build_ahead()
 
 
 func raid() -> RaidLevel:
@@ -278,7 +285,7 @@ func _new_tracker(kit: RunKit) -> QuestTracker:
 func _show_entry() -> void:
 	_entry = load("res://scenes/entry/entry_level.tscn").instantiate()
 	_entry.hulk = Session.hulk
-	_entry.struck.connect(_stage_raid)
+	_entry.struck.connect(_finish_raid)
 	_entry.finished.connect(_on_entry_finished)
 	var front := CanvasLayer.new()
 	front.layer = ENTRY_LAYER
@@ -288,15 +295,30 @@ func _show_entry() -> void:
 	front.add_child(cover)
 	front.add_child(_entry)
 	_game_screen.show_content(_menu_host(front))
+	_stage_raid()
 
 
-## Builds the raid under the launch while the impact's frozen frame shows, so
-## the cut to it is instant.
+## Puts the raid under the launch, still to be built: all of it at once held
+## the launch up for over half a second (Draft 104).
 func _stage_raid() -> void:
 	_insert_next = true
 	_staged_raid = _new_raid()
 	_staged_raid.stage()
 	_game_screen.stage_content(_staged_raid)
+
+
+## A few milliseconds of building each frame, once the level itself is done.
+func _build_ahead() -> void:
+	var from: int = Time.get_ticks_usec()
+	while not _staged_raid.build_step():
+		if Time.get_ticks_usec() - from >= BUILD_USEC:
+			return
+
+
+## The hull is hit: the raid is drawn for the first time under it, and whatever
+## a slow PC has not built yet is built now.
+func _finish_raid() -> void:
+	_staged_raid.finish_build()
 
 
 ## The launch is over: the raid opens on the crash at the dock.
