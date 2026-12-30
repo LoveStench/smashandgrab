@@ -207,13 +207,12 @@ func test_raid_level_interact_at_a_pod_sets_it_off() -> void:
 	_level.run.threat.add(62.0)
 	_level.player.position = _level.layout.pods[0]
 	await _ticks(2)
-	assert_bool(_level.hud().banner_visible()).is_false()
+	assert_str(_level.hud().pod_text()).is_empty()
 	await _press("interact")
 	await _frames(2)
 	assert_array(_cues).contains([&"pod_alarm_start", &"threat_lock", &"horde_angered"])
 	assert_bool(_level.run.threat.locked).is_true()
-	assert_str(_level.hud().banner_text()).is_equal("EMERGENCY LIFE POD ACTIVE")
-	assert_str(_level.hud().pod_text()).starts_with("READY IN")
+	assert_str(_level.hud().pod_text()).starts_with("LIFE POD READY IN")
 	assert_str(_level.hud().rank_text()).ends_with("LOCKED")
 	assert_bool(_level.hud().vignette_active()).is_true()
 	var before: int = _level.swarm.count
@@ -301,7 +300,7 @@ func test_raid_level_pod_counts_down_then_boards_with_cues() -> void:
 	await _ticks(90)
 	await _frames(2)
 	assert_array(_cues).contains([&"pod_alarm_start", &"pod_alarm_tick", &"pod_ready"])
-	assert_str(_level.hud().banner_text()).is_equal("LIFE POD READY")
+	assert_str(_level.hud().pod_text()).is_equal("LIFE POD READY")
 	assert_array(ended).is_empty()
 	_level.player.position = _level.layout.pods[0]
 	await _ticks(45)

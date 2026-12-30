@@ -17,9 +17,9 @@ func test_raid_callouts_quiet_until_told() -> void:
 
 func test_raid_callouts_burst_shows_then_leaves() -> void:
 	var callouts: RaidCallouts = _callouts()
-	callouts.shout("RANK A", "ALL LOOT X2")
+	callouts.shout("THE HORDE IS ANGRY", "ALL LOOT X2", 2)
 	callouts._process(0.01)
-	assert_str(callouts.words()).is_equal("RANK A\nALL LOOT X2")
+	assert_str(callouts.words()).is_equal("THE HORDE IS ANGRY\nALL LOOT X2")
 	callouts._process(UiStyle.CALLOUT)
 	assert_str(callouts.words()).is_empty()
 
@@ -56,6 +56,13 @@ func test_raid_callouts_burst_area_only_while_it_shows() -> void:
 	assert_vector(callouts.burst_area().position).is_equal(RaidCallouts.BURST.position)
 	callouts._process(UiStyle.CALLOUT)
 	assert_bool(callouts.burst_area().has_area()).is_false()
+
+
+func test_raid_callouts_longest_message_fits_its_area() -> void:
+	for mood: String in ThreatMeter.MOODS:
+		var wide: float = HudParts.wide("THE HORDE IS " + mood, RaidCallouts.BIG_SIZE)
+		var room: float = RaidCallouts.BURST.size.x - RaidCallouts.Message.EDGE * 2.0
+		assert_float(wide).is_less_equal(room)
 
 
 func test_raid_callouts_clear_drops_everything() -> void:

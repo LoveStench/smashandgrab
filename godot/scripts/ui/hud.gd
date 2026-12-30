@@ -1,18 +1,15 @@
 extends CanvasLayer
 ## Raid HUD (look: docs/ui-style.md §7): health, oxygen and supplies on a plate
-## top left, bits and haul top right, the two guns bottom left, the threat meter
-## and rank down the right edge, a centre message and a debug line; and the
-## arrow to the nearest life pod, the life pod banner, countdown and vignette,
-## and the run end receipt. Damage feedback (Draft 29): a health bar whose lost
+## top left, bits and haul top right, the two guns bottom left, the horde's anger
+## down the right edge, a centre message and a debug line; and the arrow to the
+## nearest life pod, the life pod's plate and vignette, and the run end receipt. Damage feedback (Draft 29): a health bar whose lost
 ## chunk lingers, a red hit flash and a low-health heartbeat and grey pulse
-## (HurtFeedback). It is plain on purpose; only RaidCallouts shouts.
+## (HurtFeedback). Everything is a plate, a bar or an arrow (HudParts).
 
 const RUN_END_FONT := "res://assets/fonts/bungee.res"
 const SCREEN_HEIGHT := 540.0
 const OXYGEN_BLINK_HZ := 2.0
 const BUFF_COLOUR := UiStyle.BITS
-## The weapon not in hand is this faint.
-const IDLE_WEAPON_ALPHA := 0.45
 const START_BUFF_COLOUR := UiStyle.PAPER
 ## A weapon just taken in hand is lit this long.
 const SWAP_FLASH_SECONDS := 0.3
@@ -20,13 +17,6 @@ const SWAP_FLASH_COLOUR := Color(1.6, 1.4, 0.6)
 
 ## A low-health heartbeat is due (the level plays the cue at the player).
 signal heartbeat
-
-## What the burst last said about the life pod.
-enum PodSaid {
-	NOTHING,
-	ACTIVE,
-	READY,
-}
 
 @onready var _health: HealthBar = $Health
 @onready var _hit_flash: ColorRect = $HitFlash
@@ -38,8 +28,7 @@ enum PodSaid {
 @onready var _gauge: ThreatGauge = $ThreatGauge
 @onready var _threat_label: Label = $ThreatLabel
 @onready var _oxygen: Label = $Oxygen
-@onready var _pod: Label = $Pod
-@onready var _banner: Label = $Banner
+@onready var _pod: PodPlate = $PodPlate
 @onready var _vignette: AngeredVignette = $Vignette
 @onready var _run_end: PanelContainer = $RunEnd
 @onready var _run_end_text: RichTextLabel = $RunEnd/Box/Text
@@ -58,10 +47,9 @@ var _message_time: float = 0.0
 var _oxygen_low: bool = false
 var _time: float = 0.0
 var _toast: String = ""
-## Where rank ups, rare loot and the life pod are shouted; null in the sandbox.
+## Where rank ups and rare loot are shouted; null in the sandbox.
 var _callouts: RaidCallouts
 var _last_rank: int = -1
-var _pod_told: int = PodSaid.NOTHING
 var _kit_text: String = ""
 var _hurt := HurtFeedback.new(GameData.feel())
 ## Raid buffs from the entry (Stage 6), under the kit line; made in code.
@@ -77,9 +65,9 @@ var _swap_flash: float = 0.0
 func _ready() -> void:
 	_health.feedback = _hurt
 	_run_end_text.minimum_size_changed.connect(_fit_run_end)
-	_buffs = _buff_line("Buffs", 74.0, BUFF_COLOUR)
-	_start_buffs = _buff_line("StartBuffs", 92.0, START_BUFF_COLOUR)
-	_picks = _buff_line("Picks", 110.0, UiStyle.BRAND)
+	_buffs = _buff_line("Buffs", 76.0, BUFF_COLOUR)
+	_start_buffs = _buff_line("StartBuffs", 94.0, START_BUFF_COLOUR)
+	_picks = _buff_line("Picks", 112.0, UiStyle.BRAND)
 	var catalog: ItemCatalog = GameData.catalog()
 	($Kit/StimsIcon as TextureRect).texture = GunLooks.picture(catalog.item("stim"))
 	($Kit/GrenadesIcon as TextureRect).texture = GunLooks.picture(catalog.item("grenade"))
@@ -89,7 +77,7 @@ func _buff_line(line_name: String, top: float, colour: Color) -> Label:
 	var line := Label.new()
 	line.name = line_name
 	line.theme_type_variation = &"HudText"
-	line.position = Vector2(12, top)
+	line.position = Vector2(10, top)
 	line.size = Vector2(420, 22)
 	line.add_theme_color_override("font_color", colour)
 	add_child(line)
@@ -156,7 +144,8 @@ func set_weapon(
 		slots[slot].visible = not names[slot].is_empty()
 		slots[slot].text = "%d  %s" % [slot + 1, names[slot].to_upper()]
 		slots[slot].picture = GunLooks.gun(ids[slot], 2) if slot < ids.size() else null
-		slots[slot].modulate = Color(1, 1, 1, 1.0 if slot == active else IDLE_WEAPON_ALPHA)
+		slots[slot].in_hand = slot == active
+		slots[slot].modulate = Color.WHITE
 	_in_hand = active
 
 
@@ -214,9 +203,9 @@ func show_toast(
 	_callouts.show_loot(item_name.to_upper(), words, colour, picture)
 
 
-## The raid buffs line ("BUFFS  DMG +10%  MAGNET +25%"), empty with none.
+## The raid buffs line ("DMG +10%  MAGNET +25%"), empty with none.
 func set_buffs(labels: PackedStringArray) -> void:
-	_buffs.text = "" if labels.is_empty() else "BUFFS  " + "  ".join(labels)
+	_buffs.text = "" if labels.is_empty() else "   ".join(labels)
 
 
 ## The run-start buffs line ("RUN START  DMG +10%"), empty with none.
@@ -269,7 +258,7 @@ func show_message(text: String, seconds: float) -> void:
 	_message_time = seconds
 
 
-## The threat meter and the rank under it.
+## The horde's anger, and what it is worth.
 func set_threat(meter: ThreatMeter) -> void:
 	_gauge.visible = true
 	_threat_label.visible = true
@@ -277,8 +266,9 @@ func set_threat(meter: ThreatMeter) -> void:
 	_rank.show_rank(meter)
 	if _callouts != null and _last_rank >= 0 and meter.rank() > _last_rank:
 		_callouts.shout(
-			"RANK %s" % ThreatMeter.RANKS[meter.rank()],
+			"THE HORDE IS %s" % ThreatMeter.MOODS[meter.rank()],
 			"ALL LOOT X%s" % _rank.amount_text(),
+			meter.rank(),
 		)
 	_last_rank = meter.rank()
 
@@ -353,31 +343,15 @@ func oxygen_count_text() -> String:
 	return _oxygen_count.text if _oxygen_count.visible else ""
 
 
-## The banner, countdown and vignette of the life pod set off; nothing while
+## The plate, countdown and vignette of the life pod set off; nothing while
 ## none is (or with null, once the raid is over).
 func set_life_pod(pods: PodSet) -> void:
 	var on: bool = pods != null and pods.alarm_active()
-	_banner.visible = on
-	_pod.visible = on
 	_vignette.set_active(on)
-	if not on:
-		_pod_told = PodSaid.NOTHING
-		return
-	_shout_pod(pods)
-	_banner.text = "LIFE POD READY" if pods.ready else "EMERGENCY LIFE POD ACTIVE"
-	if not pods.ready:
-		_pod.text = "READY IN %d" % ceili(pods.seconds_left())
+	if on:
+		_pod.show_pod(pods)
 	else:
-		_pod.text = "BOARDING" if pods.is_boarding() else "GET TO THE POD TO LEAVE"
-
-
-func _shout_pod(pods: PodSet) -> void:
-	var now: PodSaid = PodSaid.READY if pods.ready else PodSaid.ACTIVE
-	if now == _pod_told or _callouts == null:
-		return
-	_pod_told = now
-	var words: String = "READY IN %d" % ceili(pods.seconds_left())
-	_callouts.shout("LIFE POD", "READY. GET IN." if pods.ready else words)
+		_pod.visible = false
 
 
 ## `text` may carry BBCode (the LOST line is red); its first line is the title.
@@ -405,14 +379,6 @@ func _fit_run_end() -> void:
 
 func hide_run_end() -> void:
 	_run_end.visible = false
-
-
-func banner_visible() -> bool:
-	return _banner.visible
-
-
-func banner_text() -> String:
-	return _banner.text if _banner.visible else ""
 
 
 func vignette_active() -> bool:
@@ -477,4 +443,3 @@ func _show_hurt(delta: float) -> void:
 func _blink_oxygen() -> void:
 	var dim: bool = _oxygen_low and fmod(_time * OXYGEN_BLINK_HZ, 1.0) < 0.5
 	_oxygen.modulate = Color(1, 1, 1, 0.35) if dim else Color.WHITE
-	_banner.modulate.a = 0.85 + 0.15 * sin(_time * TAU * AngeredVignette.PULSE_HZ)

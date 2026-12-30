@@ -18,10 +18,7 @@ func set_oxygen(share: float, is_low: bool) -> void:
 func _draw() -> void:
 	var bar: Vector2 = HealthBar.BAR
 	var box := Rect2(Vector2(0, roundf((size.y - bar.y) * 0.5)), bar)
-	draw_rect(box.grow(1.0), Color.BLACK)
-	draw_rect(box, RaidPalette.HEALTH_BACK)
-	var fill: Color = RaidPalette.VIGNETTE if low else RaidPalette.OXYGEN
-	draw_rect(Rect2(box.position, Vector2(bar.x * fraction, bar.y)), fill)
+	HudParts.bar(self, box, fraction, RaidPalette.VIGNETTE if low else RaidPalette.OXYGEN)
 	for percent: int in OxygenTank.CALLOUTS:
 		var x: float = roundf(bar.x * percent / 100.0)
 		draw_rect(Rect2(box.position + Vector2(x, 0), Vector2(1, bar.y)), Color.BLACK)

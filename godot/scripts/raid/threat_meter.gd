@@ -7,6 +7,8 @@ extends RefCounted
 
 const FULL := 100.0
 const RANKS: Array[String] = ["C", "B", "A", "S"]
+## What the horde is at each rank.
+const MOODS: Array[String] = ["ASLEEP", "AWAKE", "ANGRY", "FURIOUS"]
 const NONE := -1
 
 var def: RaidDef

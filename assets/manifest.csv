@@ -244,6 +244,7 @@ art_raid_prizes,res://assets/art/raid/prizes.png,sprite,tools/blender/build.ps1,
 art_raid_heart,res://assets/art/raid/heart.png,sprite,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,"The Heart, beating: before it is cut and as a creature (PrizeView, SwarmTypeViews)"
 art_deck,res://assets/art/ui/deck.png,backdrop,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,"The mothership cut open (Deck): a machine for each place, the launch bay open to space"
 art_ui_icons,res://assets/art/ui/ui_icons.png,icon,tools/gen_ui_icons.gd,in-house (generated),project,2026-12-28,placeholder,Small interface icons on the mothership and pod screens (UiIcons; Ink)
+art_horde_skull,res://assets/art/ui/horde_skull.png,icon,tools/gen_horde_art.gd,in-house (generated),project,2026-12-30,placeholder,The burning skull on the horde's bar in the raid HUD (ThreatGauge; HordeSkull)
 art_gore_splats,res://assets/art/raid/gore_splats.png,sprite,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,Blood and milk stains of a kill (GoreSplats)
 art_gore_pieces,res://assets/art/raid/gore_pieces.png,sprite,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,What each creature comes apart into (GibView)
 art_hulk_industrial,res://assets/art/tiles/industrial/hulk.png,tileset,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,"Raid walls and floors, Industrial biome (HulkTiles atlas)"

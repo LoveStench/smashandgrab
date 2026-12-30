@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1"]
 [ext_resource type="Shader" path="res://resources/shaders/low_health.gdshader" id="2"]
@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://scripts/ui/rank_badge.gd" id="8"]
 [ext_resource type="Script" path="res://scripts/ui/pod_arrow.gd" id="9"]
 [ext_resource type="Script" path="res://scripts/ui/wave_arrows.gd" id="wave_arrows"]
+[ext_resource type="Script" path="res://scripts/ui/pod_plate.gd" id="pod_plate"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_low_health"]
 shader = ExtResource("2")
@@ -53,14 +54,14 @@ mouse_filter = 2
 
 [node name="StatusPlate" type="Panel" parent="."]
 layout_mode = 0
-offset_right = 200.0
-offset_bottom = 72.0
-theme_type_variation = &"InkPanel"
+offset_right = 202.0
+offset_bottom = 74.0
+theme_type_variation = &"HudPlate"
 mouse_filter = 2
 
 [node name="Health" type="Control" parent="."]
 layout_mode = 0
-offset_left = 12.0
+offset_left = 10.0
 offset_top = 6.0
 offset_right = 190.0
 offset_bottom = 24.0
@@ -70,29 +71,29 @@ mouse_filter = 2
 [node name="OxygenBar" type="Control" parent="."]
 visible = false
 layout_mode = 0
-offset_left = 12.0
-offset_top = 26.0
-offset_right = 144.0
-offset_bottom = 44.0
+offset_left = 10.0
+offset_top = 25.0
+offset_right = 150.0
+offset_bottom = 43.0
 script = ExtResource("5")
 mouse_filter = 2
 
 [node name="Oxygen" type="Label" parent="."]
 visible = false
 layout_mode = 0
-offset_left = 152.0
-offset_top = 25.0
-offset_right = 198.0
-offset_bottom = 45.0
+offset_left = 158.0
+offset_top = 24.0
+offset_right = 200.0
+offset_bottom = 44.0
 text = "3:30"
 
 [node name="Kit" type="HBoxContainer" parent="."]
 visible = false
 layout_mode = 0
 offset_left = 12.0
-offset_top = 48.0
+offset_top = 49.0
 offset_right = 196.0
-offset_bottom = 68.0
+offset_bottom = 69.0
 mouse_filter = 2
 theme_override_constants/separation = 5
 
@@ -133,12 +134,12 @@ layout_mode = 0
 offset_left = 806.0
 offset_right = 960.0
 offset_bottom = 54.0
-theme_type_variation = &"InkPanel"
+theme_type_variation = &"HudPlate"
 mouse_filter = 2
 
 [node name="BitsHead" type="Label" parent="LootPlate"]
 layout_mode = 0
-offset_left = 12.0
+offset_left = 10.0
 offset_top = 6.0
 offset_right = 60.0
 offset_bottom = 24.0
@@ -146,7 +147,7 @@ text = "BITS"
 
 [node name="HaulHead" type="Label" parent="LootPlate"]
 layout_mode = 0
-offset_left = 12.0
+offset_left = 10.0
 offset_top = 30.0
 offset_right = 60.0
 offset_bottom = 48.0
@@ -155,10 +156,10 @@ text = "HAUL"
 [node name="Bits" type="Label" parent="LootPlate"]
 layout_mode = 0
 offset_left = 56.0
-offset_top = 2.0
-offset_right = 142.0
+offset_top = -4.0
+offset_right = 144.0
 offset_bottom = 26.0
-theme_type_variation = &"BitsTitle"
+theme_type_variation = &"HudBits"
 text = "0"
 horizontal_alignment = 2
 
@@ -166,27 +167,26 @@ horizontal_alignment = 2
 layout_mode = 0
 offset_left = 56.0
 offset_top = 30.0
-offset_right = 142.0
+offset_right = 144.0
 offset_bottom = 50.0
-theme_type_variation = &"TitleS"
 text = "0"
 horizontal_alignment = 2
 
 [node name="Weapon" type="Control" parent="."]
 layout_mode = 0
-offset_left = 14.0
-offset_top = 454.0
-offset_right = 134.0
-offset_bottom = 508.0
+offset_left = 10.0
+offset_top = 446.0
+offset_right = 130.0
+offset_bottom = 504.0
 script = ExtResource("6")
 mouse_filter = 2
 
 [node name="SecondWeapon" type="Control" parent="."]
 layout_mode = 0
-offset_left = 144.0
-offset_top = 454.0
-offset_right = 264.0
-offset_bottom = 508.0
+offset_left = 136.0
+offset_top = 446.0
+offset_right = 256.0
+offset_bottom = 504.0
 script = ExtResource("6")
 mouse_filter = 2
 
@@ -203,65 +203,53 @@ text = ""
 visible = false
 layout_mode = 0
 offset_left = 280.0
-offset_top = 196.0
+offset_top = 208.0
 offset_right = 680.0
-offset_bottom = 224.0
+offset_bottom = 240.0
+grow_horizontal = 2
 theme_type_variation = &"HudTitle"
 horizontal_alignment = 1
 
 [node name="ThreatLabel" type="Label" parent="."]
 visible = false
 layout_mode = 0
-offset_left = 900.0
-offset_top = 57.0
+offset_left = 880.0
+offset_top = 448.0
 offset_right = 960.0
-offset_bottom = 75.0
+offset_bottom = 466.0
 theme_type_variation = &"HudText"
-text = "THREAT"
+text = "HORDE"
 horizontal_alignment = 1
 
 [node name="ThreatGauge" type="Control" parent="."]
 visible = false
 layout_mode = 0
-offset_left = 924.0
-offset_top = 80.0
-offset_right = 940.0
-offset_bottom = 436.0
+offset_left = 912.0
+offset_top = 166.0
+offset_right = 928.0
+offset_bottom = 440.0
 script = ExtResource("7")
 mouse_filter = 2
 
 [node name="Rank" type="Control" parent="."]
 visible = false
 layout_mode = 0
-offset_left = 850.0
-offset_top = 444.0
+offset_left = 800.0
+offset_top = 94.0
 offset_right = 960.0
-offset_bottom = 512.0
+offset_bottom = 484.0
 script = ExtResource("8")
 mouse_filter = 2
 
-[node name="Banner" type="Label" parent="."]
+[node name="PodPlate" type="Control" parent="."]
 visible = false
 layout_mode = 0
-offset_left = 290.0
+offset_left = 360.0
 offset_top = 6.0
-offset_right = 670.0
-offset_bottom = 34.0
-theme_type_variation = &"AlarmText"
-text = "EMERGENCY LIFE POD ACTIVE"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Pod" type="Label" parent="."]
-visible = false
-layout_mode = 0
-offset_left = 290.0
-offset_top = 37.0
-offset_right = 670.0
-offset_bottom = 59.0
-theme_type_variation = &"HudTitle"
-text = "READY IN 30"
-horizontal_alignment = 1
+offset_right = 600.0
+offset_bottom = 48.0
+script = ExtResource("pod_plate")
+mouse_filter = 2
 
 [node name="OxygenCount" type="Label" parent="."]
 visible = false

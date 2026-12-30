@@ -726,17 +726,11 @@ func _recipes() -> Dictionary:
 		"oxygen_gain": func() -> PackedFloat32Array:
 			return _mix(_whoosh(0.5, 0.2, 0.6), _sweep(0.5, 400, 900, 0.25)),
 		"style_b": func() -> PackedFloat32Array:
-			return _concat([_sweep(0.07, 440, 440, 0.06), _sweep(0.16, 587, 587, 0.1)]),
+			return _growl(0.45, 88, 0.2),
 		"style_a": func() -> PackedFloat32Array:
-			return _concat([_sweep(0.07, 587, 587, 0.06), _sweep(0.18, 784, 784, 0.12)]),
+			return _growl(0.7, 112, 0.35),
 		"style_s": func() -> PackedFloat32Array:
-			return _concat(
-				[
-					_sweep(0.07, 784, 784, 0.06),
-					_sweep(0.07, 988, 988, 0.06),
-					_mix(_sweep(0.4, 1175, 1175, 0.2), _sweep(0.4, 587, 587, 0.2)),
-				]
-			),
+			return _mix(_growl(1.1, 150, 0.6), _delay(_growl(0.9, 225, 0.4), 0.08)),
 		"oxygen_damage": func() -> PackedFloat32Array:
 			return _mix(_whoosh(0.4, 0.1, 0.3), _sweep(0.4, 160, 110, 0.2)),
 		"pod_alarm_start": func() -> PackedFloat32Array:
@@ -883,6 +877,15 @@ func _patter(length: float, drops: int, brightness: float) -> PackedFloat32Array
 			if start + j < out.size():
 				out[start + j] += blip[j] * gain
 	return out
+
+
+## The horde's voice: rough low tones that swell and fall. Higher and longer is
+## angrier.
+func _growl(length: float, pitch: float, decay: float) -> PackedFloat32Array:
+	return _mix(
+		_mix(_sweep(length, pitch, pitch * 0.6, decay), _sweep(length, pitch * 2.1, pitch, decay)),
+		_squelch(length, decay, 0.35, 18.0),
+	)
 
 
 func _delay(samples: PackedFloat32Array, seconds: float) -> PackedFloat32Array:

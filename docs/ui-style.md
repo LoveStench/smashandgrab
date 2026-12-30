@@ -26,7 +26,7 @@ Values live in `UiStyle` (`godot/scripts/ui/style/ui_style.gd`). Use the constan
 
 | Constant | Hex | Only for |
 |---|---|---|
-| `BRAND` | `ffd60a` | The main button and the picked item. Until the raid HUD's retheme, the raid's big events too |
+| `BRAND` | `ffd60a` | The main button and the picked item. |
 | `STEEL` | `5b6068` | The plate a screen's name stands on (`Steel.plate`), with `PAPER` letters |
 | `BONE` | `d8cdb4` | The open tab, with `INK` letters |
 | `INK` | `14120f` | Text on yellow, paper, tape and accents |
@@ -44,7 +44,7 @@ Values live in `UiStyle` (`godot/scripts/ui/style/ui_style.gd`). Use the constan
 - **The track corner.** A part the player is saving up for has a yellow corner on its slot (Draft 67), and nothing else has one.
 - **Yellow is scarce.** On a menu: one main button and the picked items. Where many buttons do the same thing (TAKE on the quest board), only the one you point at is yellow. If a screen has more, something is shouting for no reason.
 - **A second way out is grey** (`ActionButton.quiet`, note in the theme type `QuietNote`), so the main button keeps the yellow. A note that warns turns red (`ActionButton.warns`), and the button still works.
-- **In the raid, yellow belongs to the player's bullets.** The brand shows only on the events in §7.
+- **In the raid, yellow belongs to the player's bullets** and to the prize you are after. The brand does not show there.
 - Rarity comes only from `Rarity.color()`, and magenta is only enemy fire.
 - **Never colour alone** [DECIDED]: add a shape, word, mark or pattern.
 - Text needs 4.5:1 contrast. The unit test holds the pairs to it.
@@ -87,7 +87,7 @@ Pixels only: no smoothing. The two Jersey fonts have one true size each; any oth
 | `DangerButton` | Destroys something | Hazard stripes. Always asks first, names what is lost, and defaults to CANCEL |
 | `TabButton` | Tabs and filters | The open one is bone |
 | `TabSmall` | Small switches: page buttons, - and +, key buttons | `TabButton` in plain text with a low height |
-| `PriceBurst` | A price, or a big event | One on a menu |
+| `PriceBurst` | A price. No screen uses it now | One on a menu |
 | `TapeNote` | The crew | §1 |
 | `TicketPanel` | The paper an item ticket is on | It covers nothing you are choosing between |
 | `ReceiptPanel` | A sum the player is about to agree to | Rows, a line, then the total in `TitleL` |
@@ -128,11 +128,19 @@ The mothership is places, not people (Draft 70). A character's accent marks what
 
 ## 7. Raid HUD
 
-Plain: bars, numbers and black outlines. Shape and fill first, digits second. Nothing covers the middle of the screen.
+Approved from `docs/plans/raid-hud.html` (Draft 91). Everything is one of three plain parts, from `HudParts`:
 
-The company shouts only for: a rank up, rare or better loot, and the life pod. A rank up is a burst at the top centre, at most 250x110; loot is a small ticket on the right. Each lasts under a second, never stops play and never takes input. Two events never show at once: the later one waits, and a loot ticket gives way to a rank up. **Enemy fire always draws on top** [PROPOSED].
+- **Plate** (theme type `HudPlate`): dark, in a black edge and a thin steel frame. Health and oxygen, bits and haul, the guns, messages, the life pod.
+- **Bar:** health, oxygen, the pod's countdown. The horde's bar is the same thing standing up.
+- **Arrow:** one bold notched shape with a black edge, never in a box. Red for a wave (three together), cyan for the pod, yellow for a prize. The pod and prize keep plain coloured words beside them.
 
-The horde's arrival stays red, and is not a joke.
+One font: Jersey 10 at 16, 32 and 48 px. Shape and fill first, digits second. Nothing covers the middle of the screen. The company has no place here: no yellow star, no lights, no paper.
+
+**One thing has a face:** the flat icon of a burning alien skull on the horde's bar. Its fire runs from cool to hot, and it is angrier at each rank. The bar, the letter of the rank you are in, LOOT X2 and the messages all take the fire's colour (`RaidPalette.RANKS`, `RANK_TEXT`). Only the skull burns.
+
+There are two messages: THE HORDE IS ANGRY with ALL LOOT X2, at the top centre, and rare or better loot, to the right of it. Each lasts under a second, never stops play and never takes input. They never show at once: the later one waits, and loot gives way to the horde. **Enemy fire always draws on top** [PROPOSED].
+
+The red edge of the screen only ever means a pod is set off.
 
 ## 8. Movement
 
