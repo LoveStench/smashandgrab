@@ -16,17 +16,37 @@ const ROOM: Array[String] = [
 	"####################",
 ]
 
+## The same with a wall between you and the nest.
+const WALLED: Array[String] = [
+	"####################",
+	"#.....#............#",
+	"#..P..#...N........#",
+	"#.....#............#",
+	"#.....#..........O.#",
+	"####################",
+]
+const CRATE: Array[String] = [
+	"####################",
+	"#..................#",
+	"#..P..C............#",
+	"#..................#",
+	"#................O.#",
+	"####################",
+]
+
 var _cues: Array[StringName] = []
 var _runner: GdUnitSceneRunner
 var _main: Main
 var _root: String
 ## The nest in ROOM is there only with this on.
 var _has_nest: bool = false
+var _rows: Array[String] = ROOM
 
 
 func before_test() -> void:
 	_cues.clear()
 	_has_nest = false
+	_rows = ROOM
 	Session.reset()
 	Session.offer_seed = 4242
 	_root = SaveScratch.make()
@@ -51,7 +71,7 @@ func _frames(count: int) -> void:
 
 func _raid() -> RaidLevel:
 	var level: RaidLevel = LEVEL.instantiate()
-	level.rows_override = PackedStringArray(ROOM)
+	level.rows_override = PackedStringArray(_rows)
 	level.place_sleepers = _has_nest
 	level.write_run_log = false
 	return level
@@ -86,12 +106,23 @@ func _lesson(screen: MothershipScreen) -> String:
 func test_first_run_goes_from_the_deck_to_the_cannon() -> void:
 	var screen: MothershipScreen = await _start(_new_merc())
 	TestCannon.quick(screen)
+	for id: String in ["welcome", "rich", "job", "odds"]:
+		assert_str(_lesson(screen)).is_equal(id)
+		assert_bool(screen.guide().mask().is_talk()).is_true()
+		screen.guide().mask().press()
+		assert_str(screen.room).is_equal(MothershipScreen.DECK)
 	assert_str(_lesson(screen)).is_equal("meet")
 	assert_array(_cues).contains([&"lesson"])
 	screen.guide().mask().press()
 	assert_str(_lesson(screen)).is_equal("wear")
+	assert_bool(screen.guide().mask().needs_double).is_true()
 	screen.guide().mask().press()
 	assert_str(Session.profile.guns[0].item_id).is_equal("smg")
+	assert_int(Wardrobe.worn_count(Session.profile.gear)).is_equal(0)
+	assert_str(_lesson(screen)).is_equal("best")
+	screen.guide().mask().press()
+	assert_int(Wardrobe.worn_count(Session.profile.gear)).is_equal(4)
+	assert_array(_cues).contains([&"equip"])
 	assert_bool(screen.loadout.freebie).is_false()
 	assert_str(_lesson(screen)).is_equal("go")
 	screen.guide().mask().press()
@@ -265,3 +296,87 @@ func test_mess_hall_without_umbra_has_no_seat_for_her() -> void:
 	var screen: MothershipScreen = await _start(profile)
 	screen.go("quests")
 	assert_bool(screen.quests().seat(RitualDef.KEEPER).visible).is_false()
+
+
+## From the board to the cannon with nothing left to find (Draft 101).
+func test_first_bounty_is_guided_to_the_cannon() -> void:
+	var profile: Profile = _new_merc()
+	profile.extracted = 1
+	profile.crew.assign([DeckNews.STORY_GIVER])
+	profile.crew_home = 1
+	for id: String in ["loop", "to_hall"]:
+		FirstRun.see(profile, id)
+	var screen: MothershipScreen = await _start(profile)
+	TestCannon.quick(screen)
+	ProfileDebug.add_item(profile, "smg", 1, GameData.catalog())
+	BestGear.put_on(profile, GameData.catalog(), Upgrades.new())
+	screen.go("quests")
+	for id: String in ["board", "take", "to_launch", "launch_again"]:
+		assert_str(_lesson(screen)).is_equal(id)
+		screen.guide().mask().press()
+	assert_str(profile.quests["recover_flight_recorder"]).is_equal(QuestRules.ACTIVE)
+	assert_object(screen.cannon()).is_not_null()
+	assert_int(screen.cannon().only).is_equal(-1)
+
+
+func test_recorder_home_is_guided_to_gideon() -> void:
+	var profile: Profile = _new_merc()
+	profile.extracted = 2
+	profile.crew.assign([DeckNews.STORY_GIVER])
+	profile.crew_home = 2
+	profile.quests["recover_flight_recorder"] = QuestRules.ACTIVE
+	for id: String in ["loop", "to_hall", "board", "take", "to_launch"]:
+		FirstRun.see(profile, id)
+	ProfileDebug.add_item(profile, "flight_recorder", 1, GameData.catalog())
+	var screen: MothershipScreen = await _start(profile)
+	for id: String in ["recorder", "hand_in"]:
+		assert_str(_lesson(screen)).is_equal(id)
+		screen.guide().mask().press()
+	assert_bool(screen.quests().talk().is_open()).is_true()
+
+
+func test_raid_nest_behind_a_wall_says_nothing() -> void:
+	_has_nest = true
+	_rows = WALLED
+	var screen: MothershipScreen = await _start(_new_merc())
+	screen.guide().set_process(false)
+	await TestCannon.fire(_runner, screen)
+	var level: RaidLevel = _main.raid()
+	level.lessons.step(10.0)
+	assert_object(level.lessons.mask()).is_null()
+
+
+func test_raid_crate_step_comes_before_you_break_one() -> void:
+	_rows = CRATE
+	var screen: MothershipScreen = await _start(_new_merc())
+	screen.guide().set_process(false)
+	await TestCannon.fire(_runner, screen)
+	var level: RaidLevel = _main.raid()
+	level.lessons.step(10.0)
+	assert_str(level.lessons.mask().lesson_def().id).is_equal("pick_ups")
+	assert_bool(level.containers.is_broken(0)).is_false()
+
+
+func test_raid_crate_broken_first_ends_that_step() -> void:
+	_rows = CRATE
+	var screen: MothershipScreen = await _start(_new_merc())
+	screen.guide().set_process(false)
+	await TestCannon.fire(_runner, screen)
+	var level: RaidLevel = _main.raid()
+	level.lessons.crate_broken()
+	level.lessons.step(10.0)
+	assert_object(level.lessons.mask()).is_null()
+	assert_bool(FirstRun.has_seen(Session.profile, "pick_ups")).is_true()
+
+
+func test_raid_meter_box_holds_the_words_and_stays_on_screen() -> void:
+	var screen: MothershipScreen = await _start(_new_merc())
+	screen.guide().set_process(false)
+	await TestCannon.fire(_runner, screen)
+	var level: RaidLevel = _main.raid()
+	level.lessons.rank_reached()
+	level.lessons.step(10.0)
+	var lit: Rect2 = level.lessons.mask().lit
+	assert_bool(lit.has_point(Vector2(860, 125))).is_true()
+	assert_bool(lit.has_point(Vector2(920, 455))).is_true()
+	assert_float(lit.end.x).is_less(960.0)

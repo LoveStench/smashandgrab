@@ -7,6 +7,7 @@ extends Node2D
 
 var loot: RaidLoot
 var _view: GroundLootView
+var _glow: QuestGlow
 var _grain_view: BitGrainView
 ## Microseconds the last sync() spent drawing bit pixels (perf probes).
 var grain_view_usec: int = 0
@@ -21,6 +22,9 @@ func setup(raid_loot: RaidLoot, hud: Node) -> void:
 	_grain_view.name = "Bits"
 	add_child(_grain_view)
 	_grain_view.setup(raid_loot.ground.grains.capacity, raid_loot.rules)
+	_glow = QuestGlow.new()
+	_glow.name = "QuestGlow"
+	add_child(_glow)
 	_view = GroundLootView.new()
 	_view.name = "Ground"
 	add_child(_view)
@@ -70,6 +74,7 @@ func sync(delta: float, player_pos: Vector2 = Vector2.INF) -> void:
 	_grain_view.sync(loot.ground.grains)
 	grain_view_usec = Time.get_ticks_usec() - grain_start
 	_view.sync(loot.ground, delta)
+	_glow.sync(loot.ground, delta)
 	_full_tags.sync(loot.ground, player_pos)
 	_hud.set_haul(loot.haul.bits, loot.haul.item_value(loot.catalog))
 

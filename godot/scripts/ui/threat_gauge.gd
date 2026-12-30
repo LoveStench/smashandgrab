@@ -11,6 +11,8 @@ const SKULL: Texture2D = preload(HordeSkull.SHEET)
 const WELL := Color("110f14")
 ## The middle of the skull's head, above the bar.
 const SKULL_UP := 40.0
+## The skull and its fire, without the empty edges of its cell.
+const SKULL_AREA := Vector2(56, 64)
 const KICK_SECONDS := 0.18
 const POP_SECONDS := 0.14
 const POP_GROWTH := 0.7
@@ -53,6 +55,14 @@ func show_threat(meter: ThreatMeter) -> void:
 
 func fill_colour() -> Color:
 	return RaidPalette.RANKS[rank]
+
+
+## Everything it draws, on the screen: the skull, the bar and the letters.
+func area() -> Rect2:
+	var skull := Rect2(Vector2(size.x * 0.5, -SKULL_UP) - SKULL_AREA * 0.5, SKULL_AREA)
+	var letters := Rect2(LETTER_EDGE - HudParts.wide("S", LETTER_SIZES[3]), 0, 1, size.y)
+	var box: Rect2 = Rect2(Vector2.ZERO, size).grow(4.0).merge(skull).merge(letters)
+	return Rect2(global_position + box.position, box.size)
 
 
 func mood() -> HordeSkull.Mood:

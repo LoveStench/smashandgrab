@@ -3,7 +3,7 @@ extends Control
 ## The HUD's pointer to the nearest life pod (Draft 40; the one set off, once
 ## there is one): an arrow inside the screen edge with the distance in metres
 ## (one tile each). Hidden while the pod is on screen. The hulk's prize has one
-## too, in another colour (Draft 68). Code-drawn
+## too, in another colour (Draft 68), and so has a bounty's item (Draft 101). Code-drawn
 ## (art bible hud_pod_arrow).
 
 ## Where the arrow may sit, clear of the HUD in the corners.
@@ -50,11 +50,21 @@ func spot() -> Vector2:
 ## Gives way to `other` where both point the same way: below it, or above it
 ## in the lower half.
 func step_aside_for(other: PodArrow) -> void:
+	step_aside_for_all([other])
+
+
+## The same for several. It keeps to one way, so clearing one never puts it back on
+## another.
+func step_aside_for_all(others: Array[PodArrow]) -> void:
 	_aside = Vector2.ZERO
-	if not other.visible or spot().distance_to(other.spot()) >= APART:
-		return
-	var down: float = 1.0 if other.spot().y < CENTRE.y else -1.0
-	_aside = Vector2(0, other.spot().y + down * APART - spot().y)
+	var down: float = 0.0
+	for turn: int in others.size():
+		for other: PodArrow in others:
+			if not other.visible or spot().distance_to(other.spot()) >= APART:
+				continue
+			if down == 0.0:
+				down = 1.0 if other.spot().y < CENTRE.y else -1.0
+			_aside.y += other.spot().y + down * APART - spot().y
 
 
 ## The middle of the distance label: behind the arrow, further back when the

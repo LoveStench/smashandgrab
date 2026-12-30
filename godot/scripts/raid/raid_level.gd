@@ -884,8 +884,7 @@ func _setup_picks() -> void:
 
 func _on_pick_taken(pick: PickDef) -> void:
 	player.melee.cut_bonus = picks.effects.cut_bonus()
-	_hud.set_picks(picks.held.labels())
-	_hud.show_message(pick.name, 1.2)
+	_hud.show_picks(picks.held)
 
 
 ## The picked power-ups at work: after the guns, before their blasts land.
@@ -904,10 +903,9 @@ func _step_picks(delta: float) -> void:
 			_hud.show_message("NOTHING TO LOSE", 1.2)
 
 
-func _on_buff_taken(id: String, _result: RunBuffs.Added) -> void:
+## Its row on the HUD lights up; nothing is written over the fight (Draft 101).
+func _on_buff_taken(_id: String, _result: RunBuffs.Added) -> void:
 	refresh_buffs()
-	var def: BuffDef = buffs.buff_def(id)
-	_hud.show_message("%s %s" % [def.short, def.bonus_text(1)], 1.2)
 
 
 ## Sets every buffed stat from the buffs held (D3: each lasts the raid). A
@@ -931,7 +929,7 @@ func refresh_buffs() -> void:
 	if air > _buff_air:
 		run.oxygen.enlarge(air - _buff_air)
 		_buff_air = air
-	_hud.set_buffs(buffs.labels())
+	_hud.show_buffs(buffs)
 	var bought: RunBuffs = _start_buffs()
 	_hud.set_start_buffs(bought.labels() if bought != null else PackedStringArray())
 	player.refresh_status()
@@ -1780,7 +1778,7 @@ func _open_containers() -> void:
 		loot.drop_from(def.loot, at, run.loot_quality(), run.loot_amount())
 		run.on_container_broken()
 		if lessons != null:
-			lessons.crate_broken(at)
+			lessons.crate_broken()
 		gore.debris(at, containers.broken_directions[k], def.debris, _debris_source(i))
 	containers.clear_events()
 
@@ -1906,6 +1904,7 @@ func _update_hud() -> void:
 	_hud.set_threat(run.threat)
 	_point_to_pod()
 	_point_to_prize()
+	_point_to_quest()
 	_hud.set_oxygen(run.oxygen.seconds_left, run.oxygen.is_low(), run.oxygen.fraction())
 	_hud.set_life_pod(null if _ended else run.pods)
 	if DevTools.on:
@@ -1945,6 +1944,20 @@ func _point_to_prize() -> void:
 	_hud.point_to_prize(prize.at - centre, prize.def.name)
 
 
+## And to the nearest bounty item on the floor, on the same terms.
+func _point_to_quest() -> void:
+	var spots: PackedVector2Array = QuestGlow.spots_of(loot.ground)
+	if _ended or spots.is_empty() or run.pods.alarm_active():
+		_hud.hide_quest_arrow()
+		return
+	var nearest: Vector2 = spots[0]
+	for at: Vector2 in spots:
+		if at.distance_to(player.position) < nearest.distance_to(player.position):
+			nearest = at
+	var centre: Vector2 = player.camera.get_screen_center_position()
+	_hud.point_to_quest(nearest - centre, "BOUNTY")
+
+
 func _step_gore(delta: float) -> void:
 	gore.step(delta, grid)
 	profiler.lap("view_gore_step")
@@ -1971,6 +1984,7 @@ func _check_end() -> void:
 	_hud.set_life_pod(null)
 	_hud.hide_pod_arrow()
 	_hud.hide_prize_arrow()
+	_hud.hide_quest_arrow()
 	if run.outcome == "extracted" or _haul_at_end == null:
 		_haul_at_end = loot.haul.snapshot()
 	var worth: int = _haul_at_end.item_value(loot.catalog)

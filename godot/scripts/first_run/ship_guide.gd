@@ -10,6 +10,8 @@ class Light:
 	extends RefCounted
 	var box := Rect2()
 	var does: Callable
+	## It takes a double-click, as the real thing does.
+	var is_double: bool = false
 
 
 	static func make(at: Rect2, on_press: Callable) -> Light:
@@ -25,9 +27,15 @@ const PEOPLE := {
 	"lee": "chief_engineer_lee",
 	"mabel": DeckNews.SMITH,
 }
+## The same people, and the other two, for "board:", "paper:" and "done:".
+const GIVERS := {
+	"gideon": DeckNews.STORY_GIVER,
+	"doctor": "the_good_doctor",
+	"lee": "chief_engineer_lee",
+	"umbra": RitualDef.KEEPER,
+	"mabel": DeckNews.SMITH,
+}
 const LOOK_EVERY := 0.1
-## The name plate over a machine on the deck.
-const PLATE := 36.0
 
 var screen: MothershipScreen
 var def: FirstRunDef
@@ -71,10 +79,12 @@ func look() -> void:
 		return
 	if next.id == "upgrade":
 		screen.upgrade_room().pick(def.upgrade)
-	var light: Light = _light(next.light)
+	var light: Light = Light.new() if next.light.is_empty() else _light(next.light)
 	if light == null:
 		return
 	_mask = LessonMask.make(next, light.box)
+	_mask.press_anywhere = _mask.is_talk()
+	_mask.needs_double = light.is_double
 	_mask.pressed.connect(_on_pressed.bind(light.does))
 	_mask.skip_asked.connect(ask_skip)
 	add_child(_mask)
@@ -101,10 +111,22 @@ func _is_busy() -> bool:
 
 
 func _on_pressed(does: Callable) -> void:
+	var was_talk: bool = _mask.is_talk()
 	FirstRun.see(screen.profile, _mask.lesson_def().id)
 	_drop()
+	if was_talk:
+		_talk_on()
+		return
 	does.call()
 	screen.profile_changed.emit()
+
+
+## The next line at once, with no blink between them.
+func _talk_on() -> void:
+	screen.profile_changed.emit()
+	look()
+	if _mask != null:
+		_mask.skip_fade()
 
 
 func _drop() -> void:
@@ -175,6 +197,8 @@ func _holds(when: String) -> bool:
 			return profile.extracted == 0 and profile.died > 0
 		"undressed":
 			return _is_undressed()
+		"has_better":
+			return FirstRun.holds_easy(profile) and _has_better()
 		"dressed":
 			return FirstRun.holds_easy(profile) and profile.guns[0] != null
 		"first_hulk":
@@ -201,9 +225,28 @@ func _holds_later(when: String) -> bool:
 			return screen.altar_is_open()
 		"altar_parts":
 			return screen.altar_is_open() and screen.altar().can_fill()
+	if when.contains(":"):
+		return _holds_with(when.get_slice(":", 0), GIVERS[when.get_slice(":", 1)])
 	if PEOPLE.has(when):
 		return profile.crew_round and screen.deeds.news_of_deck().can_take(PEOPLE[when])
 	return _holds_in_round(when)
+
+
+## The way through the mess hall with `npc`: their paper waits and the board is
+## shut, the board is open, or what they asked for is done.
+func _holds_with(step: String, npc: String) -> bool:
+	if not screen.profile.crew_round or not Arrivals.is_here(screen.profile, npc):
+		return false
+	var news: DeckNews = screen.deeds.news_of_deck()
+	var on_board: bool = screen.quests().board().visible
+	match step:
+		"board":
+			return news.can_take(npc) and not on_board
+		"paper":
+			return news.can_take(npc) and on_board
+		"done":
+			return news.can_hand_in(npc) and not on_board
+	return false
 
 
 ## The first round of bounties (Arrivals).
@@ -211,6 +254,8 @@ func _holds_in_round(when: String) -> bool:
 	match when:
 		"bounty":
 			return _has_wreck()
+		"bounty_ready":
+			return _has_wreck() and screen.profile.guns[0] != null
 		"tier":
 			return (
 				not screen.quests().board().visible
@@ -279,6 +324,10 @@ func _is_undressed() -> bool:
 	return FirstRun.holds_easy(screen.profile) and screen.profile.guns[0] == null
 
 
+func _has_better() -> bool:
+	return BestGear.next(screen.profile, screen.catalog, screen.upgrades) != null
+
+
 ## Lee gives what the first upgrade still lacks.
 func _can_upgrade() -> bool:
 	if FirstRun.has_seen(screen.profile, "upgrade"):
@@ -297,17 +346,16 @@ func _light(id: String) -> Light:
 	var parts: PackedStringArray = id.split(":")
 	match parts[0]:
 		"deck":
-			var spot: Button = screen.deck().spot(parts[1])
-			var box: Rect2 = spot.get_global_rect()
-			if parts[1] != "launch":
-				box = box.grow_side(SIDE_TOP, PLATE)
-			return Light.make(box, spot.pressed.emit)
+			var press: Callable = screen.deck().spot(parts[1]).pressed.emit
+			return Light.make(screen.deck().lit_box(parts[1]), press)
 		"header":
 			return _on_button(screen.header().room_button(parts[1]))
 		"bench":
 			return _on_button(screen.bench().tab_button(parts[1]))
-		"kit":
-			return _kit_light()
+		"kit_gun":
+			return _gun_light()
+		"best_gear":
+			return _on_button(screen.load_up().kit.best_button())
 		"launch":
 			return Light.make(
 				screen.load_up().launch_button().get_global_rect(),
@@ -325,28 +373,37 @@ func _light(id: String) -> Light:
 			return _on_button(screen.bench().act_button())
 		"board":
 			return _on_button(screen.quests().board_button())
+		"paper":
+			return _paper_light(GIVERS[parts[1]])
+		"seat":
+			return _on_button(screen.quests().seat(GIVERS[parts[1]]))
 		"altar":
 			return Light.make(screen.altar().slab(), screen.altar().fill)
 	return null
+
+
+## The whole paper of `npc`, so you can read it; a press takes it.
+func _paper_light(npc: String) -> Light:
+	var board: BountyBoard = screen.quests().board()
+	return Light.make(board.paper_box(npc), board.button_of(npc).pressed.emit)
 
 
 static func _on_button(button: Button) -> Light:
 	return Light.make(button.get_global_rect(), button.pressed.emit)
 
 
-## The grey gear in the stash; a press puts all of it on.
-func _kit_light() -> Light:
-	var uids: Array[int] = []
-	for piece: PodSlot in FirstRun.loose_kit(screen.profile, def):
-		uids.append(piece.uid)
-	return Light.make(_cells(screen.load_up().stash.grid(), uids), _dress)
-
-
-func _dress() -> void:
-	FirstRun.dress(screen.profile, def, screen.catalog)
-	screen.load_up().kit.use_own()
-	screen.play(&"equip")
-	screen.changed(true)
+## The gun of the kit, in the stash. A double-click puts it on, as it always does.
+func _gun_light() -> Light:
+	var loose: Array[PodSlot] = FirstRun.loose_kit(screen.profile, def)
+	if loose.is_empty():
+		return null
+	var uid: int = loose[0].uid
+	var made := Light.make(
+		_cells(screen.load_up().stash.grid(), [uid]),
+		screen.load_up().put_on_uid.bind(uid),
+	)
+	made.is_double = true
+	return made
 
 
 func _sale_light() -> Light:

@@ -31,6 +31,13 @@ func text() -> String:
 	return ("%s x%s %s" % [ThreatMeter.RANKS[rank], amount_text(), state_text()]).strip_edges()
 
 
+## LOOT and its number, on the screen.
+func area() -> Rect2:
+	var wide: float = maxf(HudParts.wide("LOOT"), HudParts.wide("X" + amount_text(), AMOUNT_SIZE))
+	var top: float = LOOT_AT.y - UiStyle.SMALL
+	return Rect2(global_position + Vector2(LOOT_AT.x - wide, top), Vector2(wide, AMOUNT_AT.y - top))
+
+
 func state_text() -> String:
 	if locked:
 		return "LOCKED"

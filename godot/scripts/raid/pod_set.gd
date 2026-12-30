@@ -9,6 +9,9 @@ extends RefCounted
 const NONE := -1
 ## From a pod's cell centre back to the wall it is set into.
 const TO_WALL := 16.0
+## How far the hatch goes back from there: seen from the front, and any other way.
+const HATCH_TALL := 64.0
+const HATCH_DEEP := 32.0
 
 var positions: Array[Vector2] = []
 ## The way out from the wall, per pod (ZERO: no wall beside it, so its zone is
@@ -67,6 +70,22 @@ func start(i: int) -> bool:
 ## The middle of pod `i`'s boarding zone: where it meets the wall.
 func zone_origin(i: int) -> Vector2:
 	return positions[i] - facings[i] * TO_WALL
+
+
+## All of pod `i` that is drawn: the hatch in its wall and the zone in front.
+func area(i: int) -> Rect2:
+	var at: Vector2 = zone_origin(i)
+	var out: Vector2 = facings[i]
+	var reach: float = _def.pod_radius
+	var box := Rect2(at - Vector2.ONE * reach, Vector2.ONE * reach * 2.0)
+	if out == Vector2.ZERO:
+		return box
+	var half: Vector2 = Vector2(absf(out.y), absf(out.x)) * reach
+	var wall: Vector2 = at - out * (HATCH_TALL if out.y > 0.5 else HATCH_DEEP)
+	var far: Vector2 = at + out * reach
+	return Rect2(wall - half, Vector2.ZERO).expand(wall + half).expand(far - half).expand(
+		far + half
+	)
 
 
 func in_zone(i: int, at: Vector2) -> bool:

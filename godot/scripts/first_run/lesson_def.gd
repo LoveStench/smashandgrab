@@ -20,6 +20,7 @@ const WHEN: Array[String] = [
 	"new",
 	"died",
 	"undressed",
+	"has_better",
 	"dressed",
 	"first_hulk",
 	"crate",
@@ -33,6 +34,7 @@ const WHEN: Array[String] = [
 	"picked",
 	"can_upgrade",
 	"bounty",
+	"bounty_ready",
 	"doctor",
 	"lee",
 	"mabel",
@@ -45,6 +47,19 @@ const WHEN: Array[String] = [
 	"made",
 	"tier",
 	"everyone",
+	"board:doctor",
+	"board:lee",
+	"board:mabel",
+	"paper:gideon",
+	"paper:doctor",
+	"paper:lee",
+	"paper:umbra",
+	"paper:mabel",
+	"done:gideon",
+	"done:doctor",
+	"done:lee",
+	"done:umbra",
+	"done:mabel",
 	"craft",
 	"tune",
 	"rack",
@@ -67,7 +82,8 @@ var where: String = ""
 var when: String = ""
 ## The lesson that has to be seen first, or "".
 var after: String = ""
-## The part left lit ("deck:shop"); "" for one that is found in the raid.
+## The part left lit ("deck:shop"); "" for one that is found in the raid, and on
+## the ship for one where somebody only talks.
 var light: String = ""
 var who: String = ""
 ## "{interact}" stands for the key it is on (LessonMask).
