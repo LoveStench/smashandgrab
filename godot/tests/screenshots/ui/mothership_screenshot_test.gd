@@ -186,6 +186,28 @@ func _room_extras() -> Dictionary:
 		"bench_shut": [_new_profile(), _in_room.bind("bench")],
 		"bench_all": [_all_profile(), _in_room.bind("bench")],
 		"bench_tracking": [_tracking_profile(), _in_room.bind("bench")],
+		"bench_tune": [_bench_profile(), _in_bench.bind(BenchRoom.TUNE)],
+		"bench_tune_offer": [
+			_bench_profile(),
+			func(s: MothershipScreen) -> void:
+				_in_bench(s, BenchRoom.TUNE)
+				s.bench().tune.act(),
+		],
+		"bench_inherit": [_bench_profile(), _to_inherit],
+		"bench_inherit_ask": [
+			_bench_profile(),
+			func(s: MothershipScreen) -> void:
+				_to_inherit(s)
+				s.bench().tune.act(),
+		],
+		"bench_rack": [_bench_profile(), _in_bench.bind(BenchRoom.RACK)],
+		"bench_rack_lost": [_bench_profile(true), _in_bench.bind(BenchRoom.RACK)],
+		"bench_rack_empty_bay": [
+			_bench_profile(),
+			func(s: MothershipScreen) -> void:
+				_in_bench(s, BenchRoom.RACK)
+				s.bench().rack.take_out(),
+		],
 		"upgrades_new_game": [_new_profile(), _in_room.bind("upgrades")],
 		"upgrades_all": [_all_profile(), _in_room.bind("upgrades")],
 		"shop_ticket": [
@@ -338,6 +360,31 @@ func _all_profile() -> Profile:
 		if preset.all_upgrades:
 			ProfileDebug.apply_preset(profile, preset, GameData.catalog(), Session.progression())
 	return profile
+
+
+## The BENCH debug profile; `lost` is just after a death in the whole set.
+func _bench_profile(lost: bool = false) -> Profile:
+	var profile: Profile = _profile(10, false)
+	for preset: DevProfileDef in GameData.dev_profiles():
+		if preset.id == "bench":
+			ProfileDebug.apply_preset(profile, preset, GameData.catalog(), Session.progression())
+	if lost:
+		profile.gear = Profile.bare()
+	return profile
+
+
+func _in_bench(s: MothershipScreen, tab: String) -> void:
+	s.show_room("bench")
+	s.bench().open_tab(tab)
+
+
+## A piece picked to be used up for the worn helmet's third line.
+func _to_inherit(s: MothershipScreen) -> void:
+	_in_bench(s, BenchRoom.TUNE)
+	s.bench().tune.pick_line(2)
+	for piece: PodSlot in s.profile.stash.slots:
+		if piece.item_id == "gauntlets_epic":
+			s.bench().tune.pick_piece(piece.uid)
 
 
 ## The cannon (Stage 7a) open with the reticle on hulk `index` (-1: empty

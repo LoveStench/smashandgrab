@@ -76,6 +76,10 @@ const SCHEMA := {
 	"grade_weights": { "type": TYPE_ARRAY, "min_items": GRADES },
 	"rarity_scale": { "type": TYPE_ARRAY, "min_items": TIERS },
 	"most_alike": { "type": TYPE_INT, "min": 1.0, "max": 24.0 },
+	"reroll_bits": { "type": TYPE_ARRAY, "min_items": TIERS },
+	"inherit_bits": { "type": TYPE_ARRAY, "min_items": TIERS },
+	"copy_bits": { "type": TYPE_ARRAY, "min_items": TIERS },
+	"fabricator_from_level": { "type": TYPE_INT, "min": 0.0, "max": 100.0 },
 	"builds": { "type": TYPE_DICTIONARY },
 	"buffs": { "type": TYPE_DICTIONARY },
 }
@@ -95,6 +99,13 @@ var grade_weights: Array = [50, 35, 15]
 var rarity_scale: Array = [0.35, 0.5, 0.75, 1.0]
 ## Only this many of the same line count, the best ones.
 var most_alike: int = 4
+## The bench's prices in bits, by the rarity of the piece worked on (Draft 88):
+## a new line, a line carried over, and a copy (which costs its parts too).
+var reroll_bits: Array = [30, 50, 90, 150]
+var inherit_bits: Array = [80, 140, 250, 400]
+var copy_bits: Array = [40, 80, 160, 300]
+## The fabricator opens at this ritual level.
+var fabricator_from_level: int = 3
 ## Build -> what wearing any line of it adds once, by stat.
 var builds: Dictionary = { }
 ## Stat -> { "values": an epic piece's, one per grade, "slots": the gear slots it
@@ -134,7 +145,15 @@ static func cross_check(data: Dictionary) -> PackedStringArray:
 		for stat: Variant in data["builds"][build]:
 			if not BUILDS.has(build) or not pool.has(stat):
 				problems.append("build '%s' adds an unknown '%s'" % [build, stat])
+	for key: String in ["reroll_bits", "inherit_bits", "copy_bits"]:
+		var prices: Variant = data.get(key, [])
+		if prices is Array and (prices as Array).any(_is_no_price):
+			problems.append("%s must be numbers of 0 or more" % key)
 	return problems
+
+
+static func _is_no_price(value: Variant) -> bool:
+	return not (value is float or value is int) or float(value) < 0.0
 
 
 ## How many build lines, or stat lines, `slot` can roll.

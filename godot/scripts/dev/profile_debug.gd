@@ -17,11 +17,14 @@ static func apply_preset(
 	set_ritual_level(profile, preset.ritual_level)
 	if preset.all_upgrades and progression != null:
 		_own_everything(profile, progression, catalog)
+	for id: String in preset.upgrades:
+		profile.unlocks[id] = 1
 	profile.stash.clear()
 	profile.claims.clear()
 	profile.bit_pool.bits = preset.bits
 	profile.guns = [null, null]
 	profile.gear = Profile.bare()
+	profile.rack = Profile.bare()
 	if not preset.gun.is_empty():
 		profile.guns[0] = PodSlot.make(profile.take_uid(), preset.gun, 1)
 	if not preset.gun.is_empty() and not preset.second_gun.is_empty():
@@ -36,6 +39,11 @@ static func apply_preset(
 			piece.grades.fill(GearRules.GRADES - 1)
 		GearRolls.fill([piece], catalog, profile.offer_seed)
 		profile.gear[k] = piece
+		if preset.rack:
+			profile.rack[k] = piece
+			profile.gear[k] = piece.copy()
+			profile.gear[k].uid = profile.take_uid()
+			profile.gear[k].is_copy = true
 	for quest_id: String in preset.quests:
 		profile.quests[quest_id] = str(preset.quests[quest_id])
 

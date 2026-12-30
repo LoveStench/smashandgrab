@@ -18,6 +18,8 @@ var place: Place = Place.POD
 var buffs := PackedStringArray()
 ## The grade of each line in `buffs`, 0 to GearRules.GRADES - 1.
 var grades := PackedInt32Array()
+## Made by the fabricator (Draft 88): it can never be used up to inherit.
+var is_copy: bool = false
 ## Guns only (Draft 58): the mod item in each slot, in ModDef.SLOTS order ("" or
 ## missing for none), and the matching gun carried with it as a pair.
 var mods := PackedStringArray()
@@ -37,6 +39,7 @@ func copy() -> PodSlot:
 	var same: PodSlot = make(uid, item_id, count)
 	same.buffs = buffs.duplicate()
 	same.grades = grades.duplicate()
+	same.is_copy = is_copy
 	same.mods = mods.duplicate()
 	same.off_hand = off_hand.copy() if off_hand != null else null
 	return same

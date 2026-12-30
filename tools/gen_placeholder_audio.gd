@@ -378,6 +378,24 @@ func _recipes() -> Dictionary:
 					_mix(_sweep(0.3, 220, 110, 0.12), _square(0.3, 660, 0.12)),
 				]
 			),
+		"gear_reroll": func() -> PackedFloat32Array:
+			return _mix(
+				_patter(0.28, 9, 0.7),
+				_delay(_concat([_square(0.05, 740, 0.03), _square(0.16, 1109, 0.09)]), 0.26),
+			),
+		"gear_inherit": func() -> PackedFloat32Array:
+			return _mix(
+				_mix(_noise(0.3, 0.09, 0.8), _sweep(0.4, 180, 50, 0.16)),
+				_delay(_mix(_square(0.4, 587, 0.2), _square(0.4, 880, 0.2)), 0.3),
+			),
+		"gear_copy": func() -> PackedFloat32Array:
+			return _concat(
+				[
+					_mix(_whoosh(0.3, 0.3, 0.4), _sweep(0.3, 90, 240, 0.3)),
+					_mix(_sweep(0.2, 160, 80, 0.08), _noise(0.08, 0.02, 0.8)),
+					_square(0.2, 784, 0.12),
+				]
+			),
 		"shop_buy": func() -> PackedFloat32Array:
 			return _mix(_noise(0.03, 0.008, 0.9), _delay(_square(0.15, 2100, 0.04), 0.02)),
 		"shop_sell": func() -> PackedFloat32Array:
