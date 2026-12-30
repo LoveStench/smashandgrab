@@ -1,6 +1,6 @@
 class_name SlotCard
 extends Panel
-## One save slot on the title screen (Drafts 31 and 84): its bits, its runs and
+## One save slot on the title screen (Drafts 31 and 89): its bits, its runs and
 ## when it was played, a note ("Last run lost"), or a message for an empty,
 ## damaged or newer-build slot, and up to two buttons from the slot's actions. A save is a paper ticket; an empty slot is bare plate.
 
@@ -70,14 +70,14 @@ func button_text(button: int) -> String:
 	return _buttons[button].text
 
 
-## Highlights the card (and `button` on it) when `on`: a thick yellow edge.
+## Highlights the card (and `button` on it) when `on`: a yellow edge down its left side.
 func set_focus(on: bool, button: int) -> void:
 	var empty: bool = summary != null and summary.state == SaveStore.State.EMPTY
 	var box := StyleBoxFlat.new()
 	box.anti_aliasing = false
 	box.bg_color = UiStyle.PLATE if empty else UiStyle.PAPER
 	box.border_color = UiStyle.BRAND if on else box.bg_color
-	box.set_border_width_all(EDGE_WIDTH)
+	box.border_width_left = EDGE_WIDTH
 	box.shadow_color = UiStyle.SHADOW
 	box.shadow_size = 1
 	box.shadow_offset = Vector2(3, 3)

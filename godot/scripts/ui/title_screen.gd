@@ -1,13 +1,13 @@
 class_name TitleScreen
 extends Control
-## The title screen (Stage 5 step 4, Drafts 31 and 84): your ship in front of the
-## rift (TitleBackdrop) and three save slots. Empty:
+## The title screen (Stage 5 step 4, Drafts 31 and 89): the altar room with a hulk
+## in the ritual's ring (TitleBackdrop) and three save slots in a column. Empty:
 ## NEW GAME. Saved: CONTINUE, or DELETE behind a confirm naming what goes. A
 ## damaged slot: NEW GAME HERE or DELETE, each behind a confirm. A slot from
 ## a newer build: no buttons. Continuing a slot whose run was lost at close
-## shows "Last run lost" first. SETTINGS, LICENCES and QUIT below. Keys: 1-3 or
-## Left/Right pick a slot, Up/Down a button, Enter presses, Del deletes, Esc
-## backs out of a dialog. Look:
+## shows "Last run lost" first. SETTINGS, LICENCES and QUIT below. Keys: 1-3
+## pick a slot, Up/Down go through every button, Left/Right along the bottom
+## row, Enter presses, Del deletes, Esc backs out of a dialog. Look:
 ## docs/ui-style.md.
 
 signal play(profile: Profile)
@@ -43,7 +43,6 @@ var dialog_focus: int = 1
 
 var _dialog_slot: int = 0
 var _lost_profile: Profile
-var _last_card: int = 0
 
 @onready var _backdrop: TitleBackdrop = $Background
 @onready var _cards: Array[SlotCard] = [$Cards/Slot1, $Cards/Slot2, $Cards/Slot3]
@@ -85,7 +84,6 @@ func open() -> void:
 	for k: int in _cards.size():
 		_cards[k].show_summary(summaries[k])
 	slot_focus = default_slot(summaries)
-	_last_card = slot_focus
 	button_focus = 0
 	_close_dialog()
 
@@ -269,8 +267,6 @@ func _slot_input(event: InputEvent) -> void:
 		var step: int = -1 if event.is_action_pressed("ui_left") else 1
 		if slot_focus == FOOTER:
 			_move_to(FOOTER, clampi(button_focus + step, 0, _footer.size() - 1))
-		else:
-			_move_to(clampi(slot_focus + step, 0, 2), button_focus)
 	elif event.is_action_pressed("ui_up") or event.is_action_pressed("ui_down"):
 		_move_vertical(1 if event.is_action_pressed("ui_down") else -1)
 	else:
@@ -278,16 +274,17 @@ func _slot_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
+## Down the buttons of a card, on to the next card, and at last the bottom row.
 func _move_vertical(step: int) -> void:
-	if slot_focus == FOOTER:
-		if step < 0:
-			_move_to(_last_card, maxi(_cards[_last_card].button_count() - 1, 0))
-		return
 	var next: int = button_focus + step
-	if next >= _cards[slot_focus].button_count():
-		_move_to(FOOTER, 0)
-	else:
-		_move_to(slot_focus, maxi(next, 0))
+	if slot_focus != FOOTER and next >= 0 and next < _cards[slot_focus].button_count():
+		_move_to(slot_focus, next)
+		return
+	var card_next: int = slot_focus + step
+	if card_next < 0 or card_next > FOOTER:
+		return
+	var last: int = _cards[card_next].button_count() - 1 if step < 0 else 0
+	_move_to(card_next, maxi(last, 0))
 
 
 func _move_to(index: int, button: int) -> void:
@@ -298,7 +295,6 @@ func _move_to(index: int, button: int) -> void:
 func _set_focus(index: int, button: int) -> void:
 	slot_focus = index
 	if index != FOOTER:
-		_last_card = index
 		button = clampi(button, 0, maxi(_cards[index].button_count() - 1, 0))
 	button_focus = button
 	_paint()

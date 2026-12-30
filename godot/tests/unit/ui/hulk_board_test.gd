@@ -19,7 +19,7 @@ func before_test() -> void:
 func test_hulk_board_small_pictures_cover_every_look() -> void:
 	var sheet := Rect2(Vector2.ZERO, TitleBackdrop.HULKS.get_size())
 	var looks: int = _screen.content.looks.size()
-	assert_int(int(sheet.size.x / TitleBackdrop.HULK.x)).is_equal(looks)
+	assert_int(int(sheet.size.x / TitleBackdrop.HULK_SIZE.x)).is_equal(looks)
 	assert_bool(sheet.encloses(TitleBackdrop.hulk_region(looks - 1))).is_true()
 
 

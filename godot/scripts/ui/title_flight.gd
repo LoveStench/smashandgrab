@@ -1,6 +1,6 @@
 class_name TitleFlight
 extends TitleBackdrop
-## CONTINUE and NEW GAME: the title flies into the ship's side and fades to the
+## CONTINUE and NEW GAME: the title flies into the ritual's ring and fades to the
 ## deck, which is already there and live underneath. It frees itself.
 
 const SECONDS := 0.55
