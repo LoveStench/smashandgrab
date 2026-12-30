@@ -1,5 +1,10 @@
 # This is what you need to do next
 
+**The launch is one shot now and quicker (Draft 90, 2026-12-30)**, on `fix/launch-snappier`, not merged. Its tests are written but not run. Rollback point: `main` at `c997dab`.
+
+1. **The hulk and its hull.** Do you still see one picture change to the other?
+2. **2.2 seconds.** Still enough of a show? Times are in `godot/data/entry.json`.
+
 **The bench is built (Draft 89, 2026-12-30)** and merged to `main`. Its tests are written but not run. Rollback point: `main` at `44b5b35`. Play from the editor: F9, FULL RACK, then BENCH.
 
 1. **TUNE.** Do you know what to press without reading?

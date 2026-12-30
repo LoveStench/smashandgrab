@@ -61,8 +61,9 @@ func _states() -> Dictionary:
 	return {
 		"flash": [EntrySequence.Phase.FLASH, 0.04],
 		"flight_early": [EntrySequence.Phase.FLIGHT, 0.3],
-		"flight_late": [EntrySequence.Phase.FLIGHT, 1.3],
-		"warning": [EntrySequence.Phase.WARNING, 0.5],
+		"flight_late": [EntrySequence.Phase.FLIGHT, 0.9],
+		"warning": [EntrySequence.Phase.WARNING, 0.35],
+		"rush_early": [EntrySequence.Phase.RUSH, 0.12],
 		"rush": [EntrySequence.Phase.RUSH, 0.25],
 		"impact_freeze": [EntrySequence.Phase.IMPACT, 0.03],
 		"impact": [EntrySequence.Phase.IMPACT, 0.15],

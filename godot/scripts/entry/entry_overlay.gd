@@ -2,9 +2,9 @@ class_name EntryOverlay
 extends Node2D
 ## Over the backdrop (Drafts 50 and 83): the drop ship from behind, banking as
 ## it weaves; in the overdrive its engines burn blue-white, the edges pulse red
-## and "PREPARE FOR INSERTION" flashes; the hull of the biome you land in rushes
-## up; then the impact: a frozen negative frame, a white flash, the hole with
-## its rooms behind it, sparks and pieces of hull (EntryDebris). The raid then
+## and "PREPARE FOR INSERTION" flashes; the hull of the biome you land in comes
+## out of the hulk and rushes up; then the impact: a frozen negative frame, a white flash, the hole with
+## its rooms behind it as you fly in, sparks and pieces of hull (EntryDebris). The raid then
 ## opens on the crash at the dock.
 
 const FLASH := Color("fff6c8")
@@ -30,7 +30,52 @@ const TORN_Y := 544.0
 const FLESH_CHUNKS: Array[int] = [0, 2, 4, 5]
 const HULL_CHUNKS: Array[int] = [0, 3, 5, 0]
 const IMPACT_AT := Vector2(480, 270)
+## The hull's size as the ship hits it. Before that it is part of the hulk and
+## grows with it (Draft 90), coming out of the picture between these two sizes.
+const HULL_HIT := 1.12
+const HULL_SHOWS := Vector2(0.3, 0.8)
+## In the distance it is as dark as the hulk. Only its middle is solid until its
+## edges are out of the view.
+const HULL_FAR := Color(0.5, 0.5, 0.56)
+const HULL_CORE := 0.35
+## Then you fly on in through the hole.
+const HOLE_ZOOM := 2.6
 const SPLIT := 3.0
+
+## Two triangles for the hull's solid middle, eight for the soft edge round it:
+## corners 0 to 3 are the middle's, 4 to 7 the outside's.
+const HULL_FACES: PackedInt32Array = [
+	0,
+	1,
+	2,
+	0,
+	2,
+	3,
+	0,
+	4,
+	1,
+	1,
+	4,
+	5,
+	1,
+	5,
+	2,
+	2,
+	5,
+	6,
+	2,
+	6,
+	3,
+	3,
+	6,
+	7,
+	3,
+	7,
+	0,
+	0,
+	7,
+	4,
+]
 
 var level: EntryLevel
 var debris: EntryDebris
@@ -88,6 +133,7 @@ func _draw() -> void:
 			_draw_vignette(0.0)
 			_fill(FLASH, (1.0 - seq.time_in / SHIP_IN) * Settings.flash())
 		EntrySequence.Phase.WARNING:
+			_draw_near_hull()
 			_draw_ship(SHIP_AT, 1.0, 0.0)
 			_draw_vignette(0.5 + 0.5 * sin(seq.time_in * 40.0))
 			if fmod(seq.time_in, 0.2) < 0.14:
@@ -107,7 +153,7 @@ func _draw_flight(seconds: float) -> void:
 
 
 func _draw_rush(t: float) -> void:
-	_draw_hull(0.0, 1.02 + 1.6 * t * t)
+	_draw_near_hull()
 	_draw_speed_lines(t)
 	_draw_ship(SHIP_AT.lerp(IMPACT_AT + Vector2(0, 20), t * t), lerpf(1.0, 0.5, t), 0.0)
 	_draw_vignette(1.0)
@@ -119,7 +165,7 @@ func _draw_impact(seq: EntrySequence) -> void:
 		draw_colored_polygon(_burst_points(), Color.BLACK)
 		return
 	var t: float = seq.progress()
-	_draw_hull(TORN_Y, 1.12 - 0.1 * t)
+	_draw_torn_hull(HULL_HIT * pow(HOLE_ZOOM / HULL_HIT, t * t))
 	if t < 0.7:
 		_draw_ship(IMPACT_AT + Vector2(0, 10), 0.5 * (1.0 - t * 1.2), 0.0)
 	_draw_debris()
@@ -148,13 +194,51 @@ static func ship_cell(bank: float, hot: float, seconds: float) -> Rect2:
 	return Rect2((column * 2 + flame) * SHIP_CELL, row * SHIP_CELL, SHIP_CELL, SHIP_CELL)
 
 
-## The hull filling the view, whole (`from_y` 0) or torn open (TORN_Y).
-func _draw_hull(from_y: float, zoom: float) -> void:
+## The hull's size now, 1 filling the view: always the same share of the hulk's.
+func hull_zoom() -> float:
+	return HULL_HIT * level.backdrop().hulk_scale() / EntryBackdrop.HULK_TO
+
+
+## How much of the hull shows over the hulk, 0 to 1.
+func hull_shown() -> float:
+	return smoothstep(HULL_SHOWS.x, HULL_SHOWS.y, hull_zoom())
+
+
+## The hull where the ship will hit, its edges melting into the hulk round it.
+func _draw_near_hull() -> void:
+	var shown: float = hull_shown()
+	if shown <= 0.0:
+		return
+	var middle: Vector2 = level.backdrop().vanish()
+	var half: Vector2 = SCREEN * hull_zoom() * 0.5
+	var core: float = lerpf(HULL_CORE, 1.0, smoothstep(HULL_SHOWS.x, 1.0, hull_zoom()))
+	var points := PackedVector2Array()
+	var uvs := PackedVector2Array()
+	var colours := PackedColorArray()
+	var solid := Color(HULL_FAR.lerp(Color.WHITE, shown), shown)
+	for reach: float in [core, 1.0]:
+		for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+			points.append(middle + corner * half * reach)
+			uvs.append((corner * reach + Vector2.ONE) * 0.5 * SCREEN / _hull.get_size())
+			colours.append(solid if reach == core else Color(solid, 0.0 if core < 1.0 else shown))
+	RenderingServer.canvas_item_add_triangle_array(
+		get_canvas_item(),
+		HULL_FACES,
+		points,
+		colours,
+		uvs,
+		PackedInt32Array(),
+		PackedFloat32Array(),
+		_hull.get_rid(),
+	)
+
+
+func _draw_torn_hull(zoom: float) -> void:
 	var size: Vector2 = SCREEN * zoom
 	draw_texture_rect_region(
 		_hull,
 		Rect2((IMPACT_AT - size * 0.5).round(), size.round()),
-		Rect2(Vector2(0.0, from_y), SCREEN),
+		Rect2(Vector2(0.0, TORN_Y), SCREEN),
 	)
 
 

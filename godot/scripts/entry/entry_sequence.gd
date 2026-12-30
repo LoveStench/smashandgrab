@@ -50,6 +50,23 @@ func progress() -> float:
 	return clampf(time_in / span, 0.0, 1.0) if span > 0.0 else 1.0
 
 
+## How far along the way to the hull, 0 as the ship leaves the cannon to 1 as it
+## hits. Runs on through the flight, the overdrive and the rush without a break,
+## so whatever grows with it moves as one shot (Draft 90).
+func approach() -> float:
+	var gone: float = time_in
+	match phase:
+		Phase.FLASH:
+			return 0.0
+		Phase.WARNING:
+			gone += def.flight_seconds
+		Phase.RUSH:
+			gone += def.flight_seconds + def.warning_seconds
+		Phase.IMPACT, Phase.DONE:
+			return 1.0
+	return minf(gone / (def.flight_seconds + def.warning_seconds + def.rush_seconds), 1.0)
+
+
 ## A phase's length in seconds (0 for DONE).
 func length(of: Phase) -> float:
 	match of:

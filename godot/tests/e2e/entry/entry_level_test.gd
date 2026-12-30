@@ -116,6 +116,19 @@ func test_entry_cuts_punch_in_then_snap_back() -> void:
 	assert_float(_entry.punch_zoom()).is_equal(0.0)
 
 
+## Draft 90: the hull comes out of the hulk and grows with it, in one shot.
+func test_entry_hull_comes_out_of_the_hulk_and_fills_the_view() -> void:
+	_open()
+	await _to(EntrySequence.Phase.FLIGHT)
+	assert_float(_entry.overlay().hull_shown()).is_equal(0.0)
+	await _to(EntrySequence.Phase.RUSH)
+	assert_float(_entry.overlay().hull_shown()).is_less(0.6)
+	assert_float(_entry.punch_zoom()).is_equal(0.0)
+	await _to(EntrySequence.Phase.IMPACT)
+	assert_float(_entry.overlay().hull_shown()).is_equal(1.0)
+	assert_float(_entry.overlay().hull_zoom()).is_equal_approx(EntryOverlay.HULL_HIT, 0.001)
+
+
 func test_entry_seed_comes_from_the_hulk() -> void:
 	var hulk := HulkDef.new()
 	hulk.level_seed = 4242

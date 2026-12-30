@@ -3,7 +3,7 @@ extends Node2D
 ## Behind the launch (Drafts 50 and 83): the sky and the rift, stars streaking
 ## out from the vanishing point as the ship accelerates, wreckage flying past,
 ## and the target hulk just as the cannon showed it, growing until the section
-## the ship hits fills the view. The overdrive ("PREPARE FOR INSERTION")
+## the ship hits fills the view (its hull is EntryOverlay's). The overdrive ("PREPARE FOR INSERTION")
 ## doubles the speed and turns the streaks hot. Seeded, so screenshots match.
 
 const STAR_COOL := Color("c9d6ea")
@@ -17,10 +17,13 @@ const TIP_SHARE := 0.3
 ## Speed in depth units a second: flight start, flight end, overdrive end.
 const SPEED := Vector3(0.6, 1.6, 4.0)
 const NEAR := 0.03
-## The hulk's size: as in the cannon, at the flight's end, the overdrive's end.
+## The hulk's size: as in the cannon, and as the ship hits it. It grows by one
+## curve all the way (Draft 90), always faster, so nothing stalls or jumps.
 const HULK_FROM := 1.0
-const HULK_TO := 2.1
-const HULK_FULL := 8.0
+const HULK_TO := 22.0
+const HULK_CURVE := 2.1
+## How much nearer the rift comes on the way.
+const RIFT_NEARER := 0.8
 ## The hulk's light and swarm are drawn until it is this close.
 const INSIDE_UNTIL := 2.0
 const JUNK := 9
@@ -66,18 +69,9 @@ func speed() -> float:
 	return lerpf(SPEED.y, SPEED.z, seq.progress()) if seq.phase == EntrySequence.Phase.WARNING else SPEED.z
 
 
-## The hulk's size now: the cannon's at launch, filling the view by the rush.
+## The hulk's size now: the cannon's at launch, far past the view at the hit.
 func hulk_scale() -> float:
-	var seq: EntrySequence = level.sequence
-	var eased: float = seq.progress() * seq.progress()
-	match seq.phase:
-		EntrySequence.Phase.FLASH:
-			return HULK_FROM
-		EntrySequence.Phase.FLIGHT:
-			return HULK_FROM * pow(HULK_TO / HULK_FROM, eased)
-		EntrySequence.Phase.WARNING:
-			return HULK_TO * pow(HULK_FULL / HULK_TO, eased)
-	return HULK_FULL
+	return HULK_FROM * pow(HULK_TO / HULK_FROM, pow(level.sequence.approach(), HULK_CURVE))
 
 
 func vanish() -> Vector2:
@@ -86,6 +80,9 @@ func vanish() -> Vector2:
 			return VANISH_FROM
 		EntrySequence.Phase.FLIGHT:
 			return VANISH_FROM.lerp(VANISH, minf(level.sequence.progress() / TIP_SHARE, 1.0))
+		EntrySequence.Phase.RUSH:
+			var late: float = level.sequence.progress() * level.sequence.progress()
+			return VANISH.lerp(EntryOverlay.IMPACT_AT, late)
 	return VANISH
 
 
@@ -101,7 +98,7 @@ func hulk_at() -> Vector2:
 
 
 func _draw() -> void:
-	if level.sequence.phase >= EntrySequence.Phase.RUSH:
+	if level.sequence.phase >= EntrySequence.Phase.IMPACT:
 		return
 	SpacePicture.draw_sky(self, level.hulk.seen_at)
 	_draw_stars()
@@ -111,12 +108,7 @@ func _draw() -> void:
 
 
 func _draw_rift() -> void:
-	var seq: EntrySequence = level.sequence
-	var near: float = 1.0
-	if seq.phase == EntrySequence.Phase.FLIGHT:
-		near = 1.0 + 0.25 * seq.progress() * seq.progress()
-	elif seq.phase == EntrySequence.Phase.WARNING:
-		near = 1.25 + 0.5 * seq.progress() * seq.progress()
+	var near: float = 1.0 + RIFT_NEARER * pow(level.sequence.approach(), 2.0)
 	var from: Vector2 = SpacePicture.rift_from(level.hulk.seen_at) * near
 	SpacePicture.draw_rift(self, vanish() + from, near, _time)
 
@@ -135,6 +127,8 @@ func _draw_stars() -> void:
 	var hot: float = 0.0
 	if level.sequence.phase == EntrySequence.Phase.WARNING:
 		hot = level.sequence.progress()
+	elif level.sequence.phase == EntrySequence.Phase.RUSH:
+		hot = 1.0
 	var stretch: float = 0.02 + 0.03 * speed()
 	for k: int in STARS:
 		var depth: float = fposmod(_depths[k] - travel, 1.0) + NEAR
