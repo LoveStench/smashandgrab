@@ -82,3 +82,12 @@ func test_news_givers_stand_in_the_order_of_the_board() -> void:
 
 func test_news_story_giver_has_no_side_quest() -> void:
 	assert_object(_news(TestProgress.profile()).side_of(DeckNews.STORY_GIVER)).is_null()
+
+
+func test_news_quest_is_under_way_until_it_can_be_handed_in() -> void:
+	var profile: Profile = Profile.new_game(1, PackedStringArray([STORY]), 7)
+	assert_bool(_news(profile).is_under_way(DeckNews.STORY_GIVER)).is_false()
+	profile.quests[STORY] = QuestRules.ACTIVE
+	assert_bool(_news(profile).is_under_way(DeckNews.STORY_GIVER)).is_true()
+	ProfileDebug.add_item(profile, "flight_recorder", 1, _catalog)
+	assert_bool(_news(profile).is_under_way(DeckNews.STORY_GIVER)).is_false()

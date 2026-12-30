@@ -1,6 +1,6 @@
 class_name RaidPointers
 extends RefCounted
-## The HUD's three arrows (Draft 102): to a life pod, the hulk's prize and a bounty's
+## The HUD's three small arrows (Drafts 102 and 105): to a life pod, the hulk's prize and a bounty's
 ## item. Each points the way to walk, not through the walls, and counts the walk in
 ## metres (RouteGuide). It looks again ten times a second.
 

@@ -448,3 +448,69 @@ func test_raid_meter_box_holds_the_words_and_stays_on_screen() -> void:
 	assert_bool(lit.has_point(Vector2(860, 125))).is_true()
 	assert_bool(lit.has_point(Vector2(920, 455))).is_true()
 	assert_float(lit.end.x).is_less(960.0)
+
+# --- Never left without a next step (Draft 105) ---
+
+
+## Home twice, Gideon's job done, the Doctor's bounty in `state`.
+func _with_the_doctor(state: String) -> MothershipScreen:
+	var profile: Profile = _new_merc()
+	profile.extracted = 2
+	profile.crew_home = 2
+	profile.crew.assign([DeckNews.STORY_GIVER, "the_good_doctor"])
+	profile.quests["recover_flight_recorder"] = QuestRules.DONE
+	if not state.is_empty():
+		profile.quests["doctor_fresh_samples"] = state
+	for id: String in ["loop", "to_hall", "board", "take", "to_launch", "recorder", "hand_in"]:
+		FirstRun.see(profile, id)
+	return await _start(profile)
+
+
+func test_doctor_bounty_taken_sends_you_to_the_launch_bay() -> void:
+	var screen: MothershipScreen = await _with_the_doctor("")
+	for id: String in ["doctor", "doctor_board", "doctor_paper"]:
+		assert_str(_lesson(screen)).is_equal(id)
+		screen.guide().mask().press()
+	assert_bool(screen.quests().board().is_just_taken("the_good_doctor")).is_true()
+	assert_str(_lesson(screen)).is_equal("doctor_go")
+	screen.guide().mask().press()
+	assert_str(screen.room).is_equal("launch")
+
+
+## The samples were in the stash all along: it is done as you take it.
+func test_doctor_bounty_you_can_do_at_once_is_handed_in() -> void:
+	var screen: MothershipScreen = await _with_the_doctor("")
+	ProfileDebug.add_item(Session.profile, "tissue_sample", 10, GameData.catalog())
+	for id: String in ["doctor", "doctor_board", "doctor_paper", "doctor_have"]:
+		assert_str(_lesson(screen)).is_equal(id)
+		screen.guide().mask().press()
+	assert_bool(screen.quests().talk().is_open()).is_true()
+
+
+func test_doctor_bounty_done_calls_you_from_the_deck() -> void:
+	var screen: MothershipScreen = await _with_the_doctor(QuestRules.ACTIVE)
+	Session.profile.quest_progress["doctor_fresh_samples"] = 10
+	for id: String in ["doctor_home", "doctor_done"]:
+		assert_str(_lesson(screen)).is_equal(id)
+		screen.guide().mask().press()
+	assert_bool(screen.quests().talk().is_open()).is_true()
+
+
+func test_deck_with_a_job_under_way_hints_at_the_launch_bay() -> void:
+	var screen: MothershipScreen = await _with_the_doctor(QuestRules.ACTIVE)
+	assert_str(_lesson(screen)).is_empty()
+	assert_str(screen.guide().hint_mask().lesson_def().id).is_equal("out_job")
+	screen.deck().spot("shop").pressed.emit()
+	assert_str(screen.room).is_equal("shop")
+	screen.guide().look()
+	assert_object(screen.guide().hint_mask()).is_null()
+
+
+func test_board_with_nothing_to_take_says_what_brings_the_next() -> void:
+	var screen: MothershipScreen = await _with_the_doctor("")
+	screen.go("quests")
+	assert_array(screen.quests().board().next_note()).is_empty()
+	Session.profile.quests["doctor_fresh_samples"] = QuestRules.ACTIVE
+	screen.quests().refresh()
+	var note: Array = screen.quests().board().next_note()
+	assert_array(note).is_equal(BountyBoard.NEXT[Arrivals.Wait.RUN])

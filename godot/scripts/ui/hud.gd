@@ -1,8 +1,8 @@
 extends CanvasLayer
 ## Raid HUD (look: docs/ui-style.md §7): health, oxygen and supplies on a plate
 ## top left, bits and haul top right, the two guns bottom left, the horde's anger
-## down the right edge, a centre message and a debug line; and the arrow to the
-## nearest life pod, the life pod's plate and vignette, and the run end receipt. Damage feedback (Draft 29): a health bar whose lost
+## down the right edge, a centre message and a debug line; and beside the status
+## plate the ways to a life pod, the prize and a bounty's item, the life pod's plate and vignette, and the run end receipt. Damage feedback (Draft 29): a health bar whose lost
 ## chunk lingers, a red hit flash and a low-health heartbeat and grey pulse
 ## (HurtFeedback). Everything is a plate, a bar or an arrow (HudParts).
 
@@ -43,8 +43,8 @@ signal heartbeat
 @onready var _oxygen_count: Label = $OxygenCount
 @onready var _rank: RankBadge = $Rank
 @onready var _pod_arrow: PodArrow = $PodArrow
-@onready var _prize_arrow: PodArrow = _make_arrow("PrizeArrow", UiStyle.BRAND)
-@onready var _quest_arrow: PodArrow = _make_arrow("QuestArrow", UiStyle.QUEST)
+@onready var _prize_arrow: PodArrow = _make_arrow("PrizeArrow", UiStyle.BRAND, 1)
+@onready var _quest_arrow: PodArrow = _make_arrow("QuestArrow", UiStyle.QUEST, 2)
 @onready var _wave_arrows: WaveArrows = $WaveArrows
 
 var _message_time: float = 0.0
@@ -311,11 +311,10 @@ func hide_pod_arrow() -> void:
 	_pod_arrow.visible = false
 
 
-## The same to the hulk's prize (Draft 68), out of the pod arrow's way.
+## The same to the hulk's prize (Draft 68), on the line below.
 func point_to_prize(offset: Vector2, title: String, way: RouteGuide.Way = null) -> void:
 	_prize_arrow.title = title.to_upper()
 	_prize_arrow.point(offset, false, way)
-	_prize_arrow.step_aside_for(_pod_arrow)
 
 
 func hide_prize_arrow() -> void:
@@ -326,11 +325,10 @@ func prize_arrow() -> PodArrow:
 	return _prize_arrow
 
 
-## And to a bounty's item on the floor, out of the way of both.
+## And to a bounty's item on the floor, below both.
 func point_to_quest(offset: Vector2, title: String, way: RouteGuide.Way = null) -> void:
 	_quest_arrow.title = title.to_upper()
 	_quest_arrow.point(offset, false, way)
-	_quest_arrow.step_aside_for_all([_pod_arrow, _prize_arrow])
 
 
 func hide_quest_arrow() -> void:
@@ -341,10 +339,11 @@ func quest_arrow() -> PodArrow:
 	return _quest_arrow
 
 
-func _make_arrow(arrow_name: String, colour: Color) -> PodArrow:
+func _make_arrow(arrow_name: String, colour: Color, line: int) -> PodArrow:
 	var arrow := PodArrow.new()
 	arrow.name = arrow_name
 	arrow.colour = colour
+	arrow.line = line
 	arrow.visible = false
 	arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(arrow)

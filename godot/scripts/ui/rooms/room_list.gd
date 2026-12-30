@@ -17,7 +17,7 @@ const TITLES := {
 }
 const ICONS := {
 	"shop": "shop",
-	"quests": "quest",
+	"quests": "mess",
 	"bench": "bench",
 	"upgrades": "up",
 	"altar": "altar",

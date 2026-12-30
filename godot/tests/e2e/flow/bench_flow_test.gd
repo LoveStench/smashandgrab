@@ -100,6 +100,10 @@ func test_inherit_asks_first_then_uses_the_piece_up() -> void:
 	tune.pick_piece(donor.uid)
 	tune.act_button().pressed.emit()
 	assert_bool(screen.is_modal_open()).is_true()
+	await get_tree().process_frame
+	var yes := tune.confirm_box().find_child("Yes", true, false) as Button
+	var view := Rect2(Vector2.ZERO, Vector2(GameScreen.SOURCE_SIZE))
+	assert_bool(view.encloses(yes.get_global_rect())).is_true()
 	tune.confirm()
 	assert_int(screen.profile.stash.count_of("gauntlets_epic")).is_equal(1)
 	tune.confirm_box().confirmed.emit()

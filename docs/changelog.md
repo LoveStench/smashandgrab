@@ -2,6 +2,14 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
+## The first run's gaps, calm arrows and the mess hall's door (2026-12-30; Draft 105; on `fix/first-run-gaps-calm-arrows`)
+- **Tests not run yet** (owner's word). All changed scripts compile and the import is clean.
+- `ConfirmBox` made in code had no size, so the bench's inherit question was centred on the top left corner. It fills the screen itself now; the bench test checks its button is in view.
+- First run: only Gideon's bounty had a step after TAKE. New lessons for the Doctor, Lee and Umbra (`taken:`, `have:`, `done:` on the deck), the ways on from the hall and the console, and **hints** (`"hint": true`, `FirstRun.hint`), which stop nothing and come back while they are true. Umbra's and Mabel's hall lessons no longer need their lesson on the deck to have been seen.
+- `Arrivals.waits_for` says what the next person waits for; `BountyBoard` shows it on a NEXT BOUNTY paper.
+- `PodArrow` is a line of a list beside the status plate; its frame, nudge, swing and stepping aside are gone, and so are the tests of those.
+- `frontend.py` draws the mess hall's door on the deck; the header's icon is a bowl of soup (`mess` in `UiIcons`).
+
 ## A launch with no flash and no freeze (2026-12-30; Draft 104; `fix/launch-smooth`, merged to `main`)
 - Tests, 2026-12-30: 2593 unit, 486 e2e, all screenshot tests and the data lint pass. The frame probes are no slower than `main`, but both are over some budgets (`docs/performance.md`).
 - From the owner's video: a cream flash as the cannon fires, a white one with a black star at the hit, and the star held for about 0.6 s, not 0.07, while the whole raid was built in one frame.

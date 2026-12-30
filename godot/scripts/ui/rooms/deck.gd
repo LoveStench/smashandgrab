@@ -2,7 +2,9 @@ class_name Deck
 extends Room
 ## The deck, where you always start (Draft 70): the ship cut open, each machine a
 ## place, with how many things can be finished there on its name. The launch bay is
-## the biggest, because that is how you play, and the rift outside lights it. A yellow "!" is a quest nobody has taken.
+## the biggest, because that is how you play, and the rift outside lights it. The mess
+## hall is a door slid open on the crew at their soup. A yellow "!" is a quest nobody
+## has taken.
 
 const PICTURE: Texture2D = preload("res://assets/art/ui/deck.png")
 ## The ship hangs this far down the screen.

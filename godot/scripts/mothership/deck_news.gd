@@ -100,6 +100,26 @@ func can_take(npc: String) -> bool:
 	return side != null and SideQuestRules.state_of(_profile, side) == QuestRules.AVAILABLE
 
 
+## You took `npc`'s quest and have not done it yet.
+func is_under_way(npc: String) -> bool:
+	if can_hand_in(npc):
+		return false
+	var story: QuestDef = story_of(npc)
+	if story != null and QuestRules.is_open(_profile, story):
+		return true
+	var side: SideQuestDef = side_of(npc)
+	return side != null and SideQuestRules.state_of(_profile, side) == QuestRules.ACTIVE
+
+
+## Nothing to take from the board and nothing to hand in: the next step is a raid.
+func is_board_done() -> bool:
+	return not has_offer("quests") and count("quests") == 0
+
+
+func arrival_waits_for() -> Arrivals.Wait:
+	return Arrivals.waits_for(_profile, _catalog, _content, _quests)
+
+
 ## A quest waits to be taken in `room`: the yellow mark that leads you there.
 func has_offer(room: String) -> bool:
 	return room == "quests" and givers().any(can_take)

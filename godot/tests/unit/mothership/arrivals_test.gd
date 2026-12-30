@@ -191,3 +191,39 @@ func test_count_craft_moves_only_a_bounty_you_took() -> void:
 	SideQuestRules.count_craft(profile, _content)
 	assert_int(int(profile.quest_progress[_first_piece().id])).is_equal(1)
 	assert_bool(SideQuestRules.is_ready(profile, _first_piece())).is_true()
+
+# --- What the next one waits for ---
+
+
+func _waits(profile: Profile) -> Arrivals.Wait:
+	return Arrivals.waits_for(profile, _catalog, _content, Session.level_content().quests)
+
+
+func test_waits_for_new_game_a_first_haul() -> void:
+	assert_int(_waits(_profile())).is_equal(Arrivals.Wait.HAUL)
+
+
+func test_waits_for_two_open_a_job() -> void:
+	var profile: Profile = _profile()
+	_home(profile)
+	assert_int(_waits(profile)).is_equal(Arrivals.Wait.RUN)
+	_home(profile)
+	assert_int(_waits(profile)).is_equal(Arrivals.Wait.JOB)
+
+
+func test_waits_for_only_umbra_left_a_monster_part() -> void:
+	var profile: Profile = _profile()
+	profile.extracted = 4
+	profile.crew.assign([GIDEON, DOCTOR, LEE, MABEL])
+	for npc: String in profile.crew:
+		_finish(profile, npc)
+	assert_int(_waits(profile)).is_equal(Arrivals.Wait.PART)
+	ProfileDebug.add_item(profile, PART, 1, _catalog)
+	assert_int(_waits(profile)).is_equal(Arrivals.Wait.RUN)
+
+
+func test_waits_for_everybody_here_nothing() -> void:
+	var profile: Profile = _profile()
+	profile.crew_round = false
+	profile.umbra_here = true
+	assert_int(_waits(profile)).is_equal(Arrivals.Wait.NOTHING)

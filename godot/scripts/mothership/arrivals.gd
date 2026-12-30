@@ -7,6 +7,20 @@ extends RefCounted
 ## over and everybody has everything. Mother Umbra always waits for the first monster
 ## part; in the first round for Lee as well. Pure.
 
+## What has to happen before somebody new comes aboard.
+enum Wait {
+	## Everybody is here.
+	NOTHING,
+	## Bring something home for the first time.
+	HAUL,
+	## Hand in one of the two first bounties that are open.
+	JOB,
+	## Come home from one more raid.
+	RUN,
+	## Bring home a monster part.
+	PART,
+}
+
 const ORDER: Array[String] = [
 	"bay_boss_gideon",
 	"the_good_doctor",
@@ -65,6 +79,28 @@ static func bring_next(profile: Profile, catalog: ItemCatalog) -> bool:
 			profile.umbra_here = true
 		return true
 	return false
+
+
+## What the next one to come is waiting for.
+static func waits_for(
+	profile: Profile,
+	catalog: ItemCatalog,
+	content: ProgressionContent,
+	quests: Dictionary[String, QuestDef],
+) -> Wait:
+	if not profile.crew_round:
+		return Wait.NOTHING if profile.umbra_here else Wait.PART
+	if profile.crew.size() >= ORDER.size():
+		return Wait.NOTHING
+	if profile.extracted == 0:
+		return Wait.HAUL
+	if open_firsts(profile, content, quests) >= MOST_OPEN:
+		return Wait.JOB
+	var can_come: bool = ORDER.any(
+		func(npc: String) -> bool:
+			return not profile.crew.has(npc) and _can_come(profile, npc, catalog),
+	)
+	return Wait.RUN if can_come else Wait.PART
 
 
 ## How many of those aboard still wait for their first bounty.

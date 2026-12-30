@@ -309,3 +309,19 @@ func test_new_upgrade_prefers_one_you_can_pay_for() -> void:
 	for part: String in dearest.parts:
 		ProfileDebug.add_item(profile, part, int(dearest.parts[part]), GameData.catalog())
 	assert_str(FirstRun.new_upgrade(profile, Session.progression()).id).is_equal(dearest.id)
+
+
+func test_hint_is_never_a_lesson_and_waits_for_the_one_before() -> void:
+	var profile: Profile = _profile()
+	assert_object(FirstRun.hint(profile, _def, "deck", _always)).is_null()
+	for lesson: LessonDef in _def.lessons:
+		if not lesson.hint:
+			FirstRun.see(profile, lesson.id)
+	assert_object(FirstRun.next(profile, _def, "deck", _always)).is_null()
+	assert_bool(FirstRun.hint(profile, _def, "deck", _always).hint).is_true()
+
+
+func test_hint_lessons_off_gives_none() -> void:
+	var profile: Profile = _profile(false)
+	FirstRun.see(profile, "board")
+	assert_object(FirstRun.hint(profile, _def, "deck", _always)).is_null()

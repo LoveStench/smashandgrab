@@ -50,14 +50,27 @@ const WHEN: Array[String] = [
 	"new_can_buy",
 	"new_short",
 	"everyone",
+	"jobs_up",
+	"nothing_up",
+	"job_out",
+	"bench_job",
+	"no_jobs",
+	"needs_part",
 	"board:doctor",
 	"board:lee",
+	"board:umbra",
 	"board:mabel",
 	"paper:gideon",
 	"paper:doctor",
 	"paper:lee",
 	"paper:umbra",
 	"paper:mabel",
+	"have:doctor",
+	"have:lee",
+	"have:umbra",
+	"taken:doctor",
+	"taken:lee",
+	"taken:umbra",
 	"done:gideon",
 	"done:doctor",
 	"done:lee",
@@ -73,6 +86,7 @@ const SCHEMA := {
 	"when": { "type": TYPE_STRING, "values": WHEN },
 	"after": { "type": TYPE_STRING, "optional": true },
 	"light": { "type": TYPE_STRING, "optional": true },
+	"hint": { "type": TYPE_BOOL, "optional": true },
 	"who": { "type": TYPE_STRING },
 	"words": { "type": TYPE_STRING },
 	"at": { "type": TYPE_ARRAY, "min_items": 2 },
@@ -88,6 +102,9 @@ var after: String = ""
 ## The part left lit ("deck:shop"); "" for one that is found in the raid, and on
 ## the ship for one where somebody only talks.
 var light: String = ""
+## It only stands there while it is true, and stops nothing (FirstRun.hint). It comes
+## back as often as it is true.
+var hint: bool = false
 var who: String = ""
 ## "{interact}" stands for the key it is on (LessonMask).
 var words: String = ""

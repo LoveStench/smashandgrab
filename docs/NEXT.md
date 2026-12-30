@@ -1,5 +1,13 @@
 # This is what you need to do next
 
+**The first run's gaps, calm arrows and the mess hall's door (Draft 105, 2026-12-30)** are built on `fix/first-run-gaps-calm-arrows`, not merged. **No tests, lint or screenshots were run: they wait for the owner's go.** Rollback point: `main` at `74b7139`.
+
+1. **After each bounty.** Do you always know where to go? Is the hint on the deck enough, or too much?
+2. **The NEXT BOUNTY paper.** Does it answer the question?
+3. **The arrows** beside the health plate. Still enough to find your way? Too quiet?
+4. **The door.** Do you know it is the mess hall without its name?
+5. **Inherit.** The question is in the middle now.
+
 **Next: a performance audit (owner, 2026-12-30).** Go through everything and find low-hanging fruit to clean up. Start with clean probe numbers on an idle PC; what is over budget now is at the end of `docs/performance.md`.
 
 **The launch has no white flash and no freeze (Draft 104, 2026-12-30)**, merged to `main` from `fix/launch-smooth`. Rollback point: `main` at `ac6d38d`. Unit, e2e and screenshot tests pass. The performance probes are no slower than `main`, but `main` itself is over some of its budgets (end of `docs/performance.md`).
