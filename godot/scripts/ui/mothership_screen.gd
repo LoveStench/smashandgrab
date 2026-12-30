@@ -1,7 +1,7 @@
 class_name MothershipScreen
 extends Control
 ## The mothership (DESIGN §7, Draft 70). You are on the deck, and each machine on it
-## is a place: the shop, the quest board, the bench, the upgrades, the altar and
+## is a place: the shop, the mess hall, the bench, the upgrades, the altar and
 ## the launch bay. In a place, the header has the way back and an icon for each
 ## of the others. The rooms are scripts/ui/rooms; the launch bay is LoadUp.
 ## Keys: 1 to 6 open a place from anywhere, the arrows move a frame over anything
@@ -67,6 +67,7 @@ var deeds: ShipDeeds
 var _cannon: CannonScreen
 var _altar: AltarScreen
 var _pushing: bool = false
+var _guide: ShipGuide
 ## What claims moved in, until a room with a header is open.
 var _waiting: String = ""
 ## The last click changed what is on screen (is_stray_click).
@@ -94,6 +95,7 @@ func _ready() -> void:
 	_base_mothership = mothership_def
 	_base_player = player_def
 	_base_pod = pod_def
+	var welcomed: bool = _welcome()
 	loadout = Loadout.default_for(profile, mothership_def, player_def)
 	_apply_upgrades()
 	deeds = ShipDeeds.new(self)
@@ -110,9 +112,22 @@ func _ready() -> void:
 		pane.call("setup", self)
 	_note_claims(moved)
 	var counted: bool = SideQuestRules.count_home(profile, progression, catalog)
-	if _stock_shops() or tidied or counted or not moved.is_empty():
+	if _stock_shops() or welcomed or tidied or counted or not moved.is_empty():
 		profile_changed.emit()
 	show_room(DECK)
+	if profile.lessons_on:
+		_guide = ShipGuide.new()
+		add_child(_guide)
+		_guide.setup(self, GameData.first_run())
+
+
+## Who came aboard, and Gideon's grey gear after a first run that went wrong
+## (Draft 94). True if anything changed.
+func _welcome() -> bool:
+	var came: bool = Arrivals.settle(profile, catalog, progression, content.quests)
+	if not FirstRun.holds_easy(profile):
+		return came
+	return FirstRun.start_again(profile, GameData.first_run(), catalog) or came
 
 
 ## New shop stock if its time has come (Draft 60). True if so.
@@ -143,8 +158,8 @@ func shop() -> ShopRoom:
 	return _panes["shop"] as ShopRoom
 
 
-func quests() -> QuestRoom:
-	return _panes["quests"] as QuestRoom
+func quests() -> MessHall:
+	return _panes["quests"] as MessHall
 
 
 func bench() -> BenchRoom:
@@ -157,6 +172,11 @@ func upgrade_room() -> UpgradeRoom:
 
 func header() -> RoomHeader:
 	return _header
+
+
+## The first run's lessons, or null when this save has none.
+func guide() -> ShipGuide:
+	return _guide
 
 
 func how_to() -> HowTo:
@@ -251,6 +271,7 @@ func changed(stash_moved: bool = false) -> void:
 	if stash_moved:
 		load_up().rebuild()
 	_stock_shops()
+	Arrivals.settle(profile, catalog, progression, content.quests)
 	SideQuestRules.count_home(profile, progression, catalog)
 	profile_changed.emit()
 	_apply_upgrades()
@@ -360,6 +381,9 @@ func _open_cannon() -> void:
 	_cannon.cue_at = cue_at
 	_cannon.open(cannon_def, content, offer_source.call())
 	_cannon.face(hulk())
+	if FirstRun.holds_easy(profile):
+		_cannon.only = HulkOffer.EASY_AT
+		_cannon.face(_cannon.hulks[HulkOffer.EASY_AT])
 	_cannon.progression = progression
 	_cannon.upgrades = upgrades
 	_cannon.event_seconds_left = OfferRules.event_seconds_left(profile, offer_def, now())
@@ -395,16 +419,19 @@ func _on_cannon_fired(at: HulkDef) -> void:
 
 
 ## THE ALTAR: over the mothership, or kit_deny before Mother Umbra has
-## opened it; her quest is on the board.
+## opened it; her bounty is on the board.
 func open_altar() -> void:
 	if is_modal_open():
 		return
 	if not altar_is_open():
 		play(&"kit_deny")
-		# The deck has no header to say it in, and the board is where her quest is.
+		if not profile.umbra_here:
+			say("Nothing happens")
+			return
+		# The deck has no header to say it in, and the board is where her bounty is.
 		if room == DECK:
 			show_room("quests")
-		say("Mother Umbra has a quest for you first")
+		say("Mother Umbra has a bounty for you first")
 		return
 	play(&"altar_open")
 	_altar = (load(ALTAR_SCENE) as PackedScene).instantiate()

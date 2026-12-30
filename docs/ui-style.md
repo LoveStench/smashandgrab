@@ -113,9 +113,13 @@ Pixels only: no smoothing. The two Jersey fonts have one true size each; any oth
 
 **Buttons** stand 4 px off the screen and drop 4 px when pressed.
 
+**A person talks** (`TalkBox`, Draft 94): close-up at the left, paper with their name and one or two short lines, one yellow button. You never pick an answer.
+
+**A lesson** (`LessonMask`, Draft 94): dark over everything but one part, a yellow line round it, a small box with a face. One lesson, one press. Never put two in a row on the same part.
+
 ## 6. Departments
 
-The mothership is places, not people (Draft 70). A character's accent marks what is theirs: their department in the SHOP and their paper on the quest board. The sign, texture and tape below are for art that shows them later; no screen uses them now.
+The mothership is places, not people (Draft 70). A character's accent marks what is theirs: their department in the SHOP and their paper on the bounty board. The sign, texture and tape below are for art that shows them later; no screen uses them now.
 
 | Character | Sign | Accent | Texture | Tape |
 |---|---|---|---|---|

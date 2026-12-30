@@ -20,6 +20,7 @@ enum Dialog {
 	DELETE,
 	NEW_HERE,
 	LOST,
+	FIRST_RUN,
 }
 
 const FOOTER := 3
@@ -42,6 +43,8 @@ var dialog: Dialog = Dialog.NONE
 var dialog_focus: int = 1
 
 var _dialog_slot: int = 0
+## The new game waiting for an answer replaces a damaged slot.
+var _forced: bool = false
 var _lost_profile: Profile
 
 @onready var _backdrop: TitleBackdrop = $Background
@@ -136,7 +139,7 @@ func press(index: int, button: int) -> void:
 	_cue(&"ui_select")
 	match _cards[index].action_at(button):
 		SlotSummary.Action.NEW_GAME:
-			_new_game(index, false)
+			_ask_first_run(index, false)
 		SlotSummary.Action.CONTINUE:
 			_continue(index)
 		SlotSummary.Action.DELETE:
@@ -155,6 +158,9 @@ func dialog_pick(button: int) -> void:
 		return
 	_cue(&"ui_select")
 	_close_dialog()
+	if which == Dialog.FIRST_RUN:
+		_new_game(slot, _forced, button == 0)
+		return
 	if button != 0:
 		return
 	if which == Dialog.DELETE:
@@ -162,17 +168,35 @@ func dialog_pick(button: int) -> void:
 		open()
 		_set_focus(slot, 0)
 	elif which == Dialog.NEW_HERE:
-		_new_game(slot, true)
+		_ask_first_run(slot, true)
 
 
-func _new_game(index: int, force: bool) -> void:
+## The first save on this PC simply starts with the lessons; with another one here
+## you have most likely seen them, so it asks.
+func _ask_first_run(index: int, force: bool) -> void:
+	_forced = force
+	for k: int in summaries.size():
+		if k != index and summaries[k].profile != null:
+			_open_dialog(Dialog.FIRST_RUN, index)
+			return
+	_new_game(index, force, true)
+
+
+func _new_game(index: int, force: bool, lessons: bool) -> void:
 	var seed_value: int = (
 		new_game_seed
 		if new_game_seed != 0
 		else int(Time.get_unix_time_from_system()) % 1000000 + 1
 	)
 	var quests: PackedStringArray = SlotActions.starting_quests(content) if content != null else PackedStringArray()
-	var profile: Profile = SlotActions.new_game(store, index + 1, quests, seed_value, force)
+	var profile: Profile = SlotActions.new_game(
+		store,
+		index + 1,
+		quests,
+		seed_value,
+		force,
+		lessons,
+	)
 	if profile == null:
 		_cue(&"kit_deny")
 		return
@@ -198,7 +222,12 @@ func _open_dialog(which: Dialog, index: int, notice: String = "") -> void:
 	dialog = which
 	_dialog_slot = index
 	dialog_focus = 0 if which == Dialog.LOST else 1
+	_dialog_buttons[1].text = "SKIP" if which == Dialog.FIRST_RUN else "CANCEL  [Esc]"
 	match which:
+		Dialog.FIRST_RUN:
+			_dialog_title.text = "SHOW THE FIRST RUN?"
+			_dialog_text.text = "Gideon shows you round, one step at a time."
+			_dialog_buttons[0].text = "SHOW ME"
 		Dialog.DELETE:
 			_dialog_title.text = "DELETE SLOT %d?" % (index + 1)
 			_dialog_text.text = "%s\nThis can't be undone." % summaries[index].delete_text(catalog)
@@ -235,7 +264,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _dialog_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
-		dialog_pick(0 if dialog == Dialog.LOST else 1)
+		if dialog == Dialog.FIRST_RUN:
+			_cue(&"ui_select")
+			_close_dialog()
+		else:
+			dialog_pick(0 if dialog == Dialog.LOST else 1)
 	elif event.is_action_pressed("ui_accept"):
 		dialog_pick(dialog_focus)
 	elif _is_move(event):
@@ -323,7 +356,7 @@ func _paint() -> void:
 			_dialog_buttons[k],
 			text,
 			k == dialog_focus,
-			k == 0 and dialog != Dialog.LOST,
+			k == 0 and dialog in [Dialog.DELETE, Dialog.NEW_HERE],
 		)
 
 

@@ -228,7 +228,7 @@ func test_raid_level_pod_screen_stash_full_screenshot_saved() -> void:
 		_pod_level(
 			0,
 			func(screen: PodScreen) -> void:
-				screen.say("Quest items can't be recycled"),
+				screen.say("Bounty items can't be recycled"),
 		),
 		path,
 	)

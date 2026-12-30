@@ -10,5 +10,9 @@
 	},
 	"line_open": "Do that and I'll trust you with the good gear.",
 	"line_ready": "Five for five. Alright. Come round the back.",
-	"line_done": "You're still here. Good."
+	"line_done": "You're still here. Good.",
+	"talk": [
+		"Five trips, and all your fingers.",
+		"My crew did more than that. Then one day they left without me."
+	]
 }

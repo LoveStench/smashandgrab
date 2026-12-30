@@ -119,6 +119,7 @@ func offer() -> Array[HulkDef]:
 		profile.event_window,
 		profile.rituals_done,
 		profile.ritual_level,
+		FirstRun.holds_easy(profile),
 	]
 	if hulk_offer.is_empty() or key != _offer_key:
 		hulk_offer = HulkOffer.roll(level_content(), offer_def(), rituals(), profile)

@@ -2,6 +2,12 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
+## Two PCs' work put together (2026-12-30; Draft 100)
+- Merged `origin/main` (the launch, the mess hall, the first run) with this PC's (the look, the raid HUD, gun sounds). Drafts 89 to 92 of this PC are now 96 to 99.
+- Both had a bench. `GearTune`, `Fabricator` and prices in `data/gear.json` are kept; `GearTuning`, `BenchDef`, `GearLine`, `BenchPage`, `LineFace` and `data/bench.json` are gone, and FULL RACK on F9 with them (BENCH and BENCH START do its job). Its tests that covered something new were moved over.
+- Kept from the other bench: cues `gear_line_set` and `rack_lock`, and the parts SELL SPARES holds back.
+- The bounty board's TAKE is dark until pointed at, as on the quest board it replaces.
+
 ## Beefy guns (Draft 99, merged from `feature/gun-sounds`)
 - 14 guns, bullet hits, creature bursts, crates, hull and blasts remixed from CC0 and CC-BY recordings (`tools/gun_sounds/`), the owner's picks from an audition page. The synthesised versions and their recipes are gone.
 - Audio pool: cues can `steal` the oldest voice, loop while held and ring out after (`CueSustain`), and run on game time, not the wall clock. Guns and impacts each have a bus with a bass shelf and a limiter (`GunBus`); Master has a hard limiter.
@@ -28,6 +34,26 @@ Milestone history. Design changes are in the DESIGN.md changelog.
 - `Steel` draws the plate for `RoomHeader` and `CompanySign`, so every room and screen changed at once, the bench's TUNE and FABRICATOR too. Open tabs are `UiStyle.BONE`.
 - TAKE on the quest board is dark until pointed at. The launch bay's sign has no bulbs.
 - New and changed unit and e2e tests, not run yet.
+
+## The crew come one by one (2026-12-30; Draft 95; on `stage/15-mess-hall-first-run`)
+- `Arrivals` has the first round: the order, who can come, when it is over. `Profile` keeps `crew_round`, `crew` and `crew_home`, in the `first_run` part of save version 8. `DeckNews` counts only people who are aboard.
+- Side quests can have `gives_upgrade` and `gives_items` (when taken) and `reward_items` (when handed in). A new objective kind, `craft`. `mabel_first_piece` is new, `mabel_paper_treasure` is gone.
+- Ten new lessons in `data/first_run.json`. `mess_empty.png` replaces `mess_late.png`; `CrewFaces.PLACES` says which part of `mess.png` belongs to whom.
+- F9 has NEXT PERSON. New unit, e2e and screenshot tests; unit, e2e and screenshot suites pass (perf probes not run).
+- The run also put right old tests of the fabricator (a bench shared between tests) and of the launch time (now 2 to 3 seconds). The F9 panel fits the screen again.
+
+## The mess hall and the first run (2026-12-30; Draft 94; on `stage/15-mess-hall-first-run`)
+- `MessHall` replaces `QuestRoom` in the same pane (the room id stays `quests`); `BountyBoard` has the papers, `TalkBox` the close-ups and lines, `CrewFaces` the seats and pictures. Talk lines: `talk` on a quest, `line_idle` and `line_next` on an NPC.
+- `data/first_run.json` has the lessons and the grey kit. `FirstRun` has the rules; `ShipGuide`, `RaidLessons` and `PodLesson` show a lesson with `LessonMask`. `HulkOffer` holds the easy hulk, `CannonScreen.only` locks the cannon to it.
+- `Arrivals` brings Mother Umbra aboard. Save version 8: `first_run`. An older save loads with the first run over and her aboard.
+- F9 has START IT, LESSONS and UMBRA. Three placeholder cues: `lesson`, `talk_line`, `mess_murmur`.
+- New unit, e2e and screenshot tests, run with Draft 95. A scratch script clicked through the whole first run in the real game, with a death in it.
+
+## A snappier launch (2026-12-30; Drafts 90 and 91; merged to `main`)
+- `EntrySequence.approach()` runs from the cannon to the hit, and the hulk, rift and hull all follow it. Before, the zoom stopped at each beat and the hulk was cut away for a flat hull.
+- `EntryHull` draws the hull as part of the hulk, spreading from where the ship will hit, until it fills the view. After the hit you fly on into the hole. `EntryBlur` (`speed_blur.gdshader`) is thickest while it comes out.
+- `EntryBurner`: the afterburners, with the new placeholder cue `afterburner`. `burn_shake` in `data/entry.json` is their kick.
+- The launch takes 2.2 s (it was 2.92). `test_entry_def_defaults_take_about_two_seconds` replaces the three-second one. New unit, e2e and screenshot tests, not run yet; every other frame was looked at for all three hulls.
 
 ## The bench: reroll, inherit and the fabricator (2026-12-30; Draft 88; merged to `main`)
 - `GearTune` (reroll and inherit) and `Fabricator` (the rack) hold the rules; prices and the opening level are in `data/gear.json`. `PodSlot.is_copy` marks a copy.

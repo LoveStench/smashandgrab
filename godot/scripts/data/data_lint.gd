@@ -125,6 +125,9 @@ static func _lint_file(root: String, path: String, errors: PackedStringArray) ->
 		_add(errors, path, DataSchema.validate(data, EntryDef.SCHEMA))
 	elif relative == "gear.json":
 		_add(errors, path, GearRules.cross_check(data))
+	elif relative == "first_run.json":
+		_add(errors, path, DataSchema.validate(data, FirstRunDef.SCHEMA))
+		_add(errors, path, FirstRunDef.cross_check(data, _ids(root, "npcs"), _ids(root, "items")))
 	elif relative == "crafting.json":
 		_add(errors, path, DataSchema.validate(data, ItemCatalog.CRAFTING_SCHEMA))
 	elif relative == "cues.json":

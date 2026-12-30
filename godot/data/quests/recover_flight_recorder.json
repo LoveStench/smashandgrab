@@ -13,5 +13,9 @@
 	"line_available": "Another launcher gone. Go and see why.",
 	"line_open": "Bring it back in one piece. That'd make one of us.",
 	"line_ready": "That the recorder? Put it down. Gently.",
-	"line_done": "Recorder checks out. Bits are in your pool and the rifle's yours. Now go break another of my ships."
+	"line_done": "Recorder checks out. Bits are in your pool and the rifle's yours. Now go break another of my ships.",
+	"talk": [
+		"That the recorder? Put it down. Gently.",
+		"I built the ship it came from. I build all of them."
+	]
 }

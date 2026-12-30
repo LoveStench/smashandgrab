@@ -350,6 +350,30 @@ func test_codec_gear_from_before_grades_gets_new_lines() -> void:
 	assert_bool(piece.buffs.has("melee")).is_false()
 
 
+## Draft 88: the fabricator's rack, and the mark on a copy.
+func test_codec_rack_and_copies_round_trip() -> void:
+	var profile := Profile.new()
+	profile.rack[0] = TestGear.piece(profile.take_uid(), "helmet_epic", ["oxygen", "pop"], [2, 1])
+	profile.gear[0] = profile.rack[0].copy()
+	profile.gear[0].uid = profile.take_uid()
+	profile.gear[0].is_copy = true
+	var text: String = JSON.stringify(SaveCodec.encode(profile))
+	var back: Profile = SaveCodec.new(GameData.catalog()).decode(JSON.parse_string(text))
+	assert_array(Array(back.rack[0].buffs)).is_equal(["oxygen", "pop"])
+	assert_array(Array(back.rack[0].grades)).is_equal([2, 1])
+	assert_bool(back.rack[0].is_copy).is_false()
+	assert_bool(back.gear[0].is_copy).is_true()
+	assert_object(back.rack[1]).is_null()
+
+
+func test_codec_save_from_before_the_rack_has_an_empty_one() -> void:
+	var data: Dictionary = SaveCodec.encode(Profile.new())
+	data["version"] = 6
+	(data["items"] as Dictionary).erase("rack")
+	var back: Profile = SaveCodec.new(GameData.catalog()).decode(data)
+	assert_int(Wardrobe.worn_count(back.rack)).is_equal(0)
+
+
 func test_codec_version_2_save_loads_with_no_gear() -> void:
 	var data: Dictionary = SaveCodec.encode(Profile.new())
 	data["version"] = 2
@@ -363,6 +387,14 @@ func test_codec_worn_gear_gets_its_own_uid() -> void:
 	profile.stash.store([PodSlot.make(1, "smg", 1)])
 	profile.separate_uids()
 	assert_int(profile.stash.slots[0].uid).is_not_equal(profile.gear[0].uid)
+
+
+func test_codec_racked_gear_gets_its_own_uid() -> void:
+	var profile := Profile.new()
+	profile.rack[0] = PodSlot.make(1, "helmet_rare", 1)
+	profile.stash.store([PodSlot.make(1, "smg", 1)])
+	profile.separate_uids()
+	assert_int(profile.stash.slots[0].uid).is_not_equal(profile.rack[0].uid)
 
 
 ## Draft 58: a pair and every mod on both guns come back.

@@ -1,5 +1,29 @@
 # This is what you need to do next
 
+**Both PCs' work is together on `main` (Draft 100, 2026-12-30).** Rollback point: `backup/main-before-merge-2026-12-30` (this PC alone) or `54ee8bd` (the other). One bench was kept of the two; see the changelog.
+
+**The mess hall, the first run and the crew who come one by one are built (Drafts 94 and 95, 2026-12-30)** merged to `main` from `stage/15-mess-hall-first-run`. Unit, e2e and screenshot tests pass; the perf probes were not run (they need a real graphics card). Rollback point: `main` at `062c63f`. Play from the editor: start a new game, or F9, FIRST RUN, START IT.
+
+1. **The first run.** Do you ever not know what to press? Is any step too much?
+2. **The four pauses in the raid.** Do they come at the right time?
+3. **The hall.** Do you find the person you look for? Is the "!" enough?
+4. **The talk.** Rewrite any line: `talk` in `godot/data/side_quests/` and `line_idle`, `line_next` in `godot/data/npcs/`.
+5. **Umbra** comes with a monster part, after Lee. Does it feel like an arrival?
+6. **One new person each trip home.** Too slow, too fast? F9, FIRST RUN, NEXT PERSON brings the next one.
+7. **The first bounties.** One or two runs each? Counts are in `godot/data/side_quests/`.
+
+Still to design from the story: Gideon's own bounties against hulks, his talk after the third Major ritual, and the endings of the three side stories. The super hulk plan has the old last boss: Umbra replaces Ma Gullet.
+
+**The biomes come before the super hulks (owner, 2026-12-30).** The plan is `docs/plans/biomes.html`, not built and waiting for the owner's answers: read it before designing anything new for Church, Biodome, Cryolab or Mycelium. The super hulks may use them, so look at that plan again afterwards.
+
+**The super hulks have a draft plan, not built (Draft 92, 2026-12-30)**, on `plan/super-hulks`. Open `docs/plans/super-hulks.html`, pick keep, change or drop for each idea, answer the six questions and paste the answers back.
+
+**The launch is one shot now and quicker (Drafts 90 and 91, 2026-12-30)**, merged to `main`. Its tests pass. Rollback point: `main` at `c997dab`.
+
+1. **The hulk and its hull.** Do you still see one picture change to the other?
+2. **The afterburners.** Do they sell the speed? And the new sound?
+3. **2.2 seconds.** Still enough of a show? Times are in `godot/data/entry.json`.
+
 **Beefy guns (Draft 99, 2026-12-30)** are merged to `main`, tests pass. Rollback point: `68fd6ba`.
 
 1. **Hold the trigger** with each gun. Heavy enough? More bass is one number: `bass_db` in `godot/data/gun_bus.json`.
@@ -19,13 +43,12 @@
 2. **The deck.** Is the launch bay still the first thing you see, and is anything too dark to find?
 3. **The headers.** Is the main button easier to spot now that it is the only yellow?
 
-**Order of work (owner, 2026-12-29):** the endgame bench is built. What comes next is your call; of the endgame plan, the super hulks and the free kit on Hard are left.
-
-**The bench is built (Draft 88, 2026-12-30)** and merged to `main`. Its tests are written but not run: run them all with the next piece of work. Rollback point: `main` at `44b5b35`. Your save still works. To try it, press F9 on the mothership and load BENCH START (the fabricator has just opened) or BENCH (a finished set); to try a rebuild, die in a raid with the set on.
+**The bench is built (Draft 88, 2026-12-30)** and merged to `main`. Its tests pass. Rollback point: `main` at `44b5b35`. Your save still works. To try it, press F9 on the mothership and load BENCH START (the fabricator has just opened) or BENCH (a finished set); to try a rebuild, die in a raid with the set on.
 
 1. **TUNE.** Is it clear that you keep either line? Are 150 bits a try on an epic too much, or too little?
 2. **Inherit.** Do you know what you lose before you press USE IT UP?
 3. **The fabricator.** After a death, is REBUILD the first thing you go for?
+4. **SELL SPARES** keeps the parts for one copy of each racked piece. Right amount?
 
 **Rank S, the extra hulk and the last four rooms are built (Draft 87, 2026-12-29)** and merged to `main`; all tests and performance probes pass. Rollback point: `main` at `85b0373`.
 

@@ -335,10 +335,19 @@ func _recipes() -> Dictionary:
 				_patter(0.28, 9, 0.7),
 				_delay(_concat([_square(0.05, 740, 0.03), _square(0.16, 1109, 0.09)]), 0.26),
 			),
+		"gear_line_set": func() -> PackedFloat32Array:
+			return _mix(_sweep(0.16, 260, 130, 0.07), _delay(_square(0.18, 1050, 0.09), 0.04)),
 		"gear_inherit": func() -> PackedFloat32Array:
 			return _mix(
 				_mix(_noise(0.3, 0.09, 0.8), _sweep(0.4, 180, 50, 0.16)),
 				_delay(_mix(_square(0.4, 587, 0.2), _square(0.4, 880, 0.2)), 0.3),
+			),
+		"rack_lock": func() -> PackedFloat32Array:
+			return _concat(
+				[
+					_mix(_noise(0.08, 0.03, 0.7), _sweep(0.1, 180, 80, 0.06)),
+					_square(0.07, 520, 0.03),
+				]
 			),
 		"gear_copy": func() -> PackedFloat32Array:
 			return _concat(
@@ -383,6 +392,20 @@ func _recipes() -> Dictionary:
 			),
 		"quest_progress": func() -> PackedFloat32Array:
 			return _concat([_square(0.07, 659, 0.05), _silence(0.03), _square(0.2, 988, 0.12)]),
+		"talk_line": func() -> PackedFloat32Array:
+			return _concat(
+				[_sweep(0.05, 190, 150, 0.03), _silence(0.02), _sweep(0.07, 165, 120, 0.04)]
+			),
+		"lesson": func() -> PackedFloat32Array:
+			return _concat([_square(0.06, 440, 0.03), _silence(0.02), _square(0.14, 660, 0.08)]),
+		"mess_murmur": func() -> PackedFloat32Array:
+			return _mix(
+				_mix(_whoosh(2.2, 0.06, 0.03), _patter(2.2, 26, 0.12)),
+				_delay(
+					_concat([_square(0.03, 2100, 0.02), _silence(0.5), _noise(0.03, 0.01, 0.4)]),
+					0.6,
+				),
+			),
 		"track_on": func() -> PackedFloat32Array:
 			return _concat([_square(0.05, 988, 0.03), _silence(0.02), _square(0.16, 1319, 0.1)]),
 		"start_buff_pick": func() -> PackedFloat32Array:
@@ -402,6 +425,11 @@ func _recipes() -> Dictionary:
 			return _concat([_square(0.06, 988, 0.04), _square(0.1, 784, 0.06)]),
 		"entry_flight": func() -> PackedFloat32Array:
 			return _whoosh(0.65, 0.3, 0.95),
+		"afterburner": func() -> PackedFloat32Array:
+			return _mix(
+				_mix(_noise(0.25, 0.06, 0.55), _sweep(0.3, 150, 45, 0.12)),
+				_delay(_mix(_whoosh(0.78, 0.2, 0.8), _sweep(0.78, 55, 190, 0.7)), 0.04),
+			),
 		"entry_overdrive": func() -> PackedFloat32Array:
 			return _mix(
 				_mix(_sweep(0.5, 60, 140, 0.3), _whoosh(0.5, 0.25, 0.95)),

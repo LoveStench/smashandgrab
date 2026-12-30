@@ -10,7 +10,7 @@ const PLURALS := {
 	"mod": "Mods",
 	"implant": "Implants",
 	"blueprint": "Blueprints",
-	"quest_story": "Quest items",
+	"quest_story": "Bounty items",
 	"monster_part": "Monster parts",
 }
 const FOOT := "No refunds. No survivors. Keep this receipt."

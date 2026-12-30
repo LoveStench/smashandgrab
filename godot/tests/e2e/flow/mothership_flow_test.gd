@@ -284,10 +284,10 @@ func test_launch_bay_board_names_four_hulks_and_picks_none() -> void:
 
 func test_launch_bay_board_marks_the_quest_until_its_item_is_held() -> void:
 	var screen: MothershipScreen = await _start_bay()
-	assert_str(screen.load_up().hulks.text()).contains("quest")
+	assert_str(screen.load_up().hulks.text()).contains("bounty")
 	ProfileDebug.add_item(Session.profile, "flight_recorder", 1, GameData.catalog())
 	screen.load_up().refresh()
-	assert_str(screen.load_up().hulks.text()).not_contains("quest")
+	assert_str(screen.load_up().hulks.text()).not_contains("bounty")
 
 
 ## Drafts 68 and 69: the cannon names the prize and says what it does.
@@ -880,11 +880,11 @@ func test_deck_counts_a_hand_in_that_is_ready() -> void:
 	assert_bool(ready.header().has_dot("quests")).is_true()
 
 
-func test_quest_board_hand_in_pays_and_saves() -> void:
+func test_mess_hall_hand_in_pays_and_saves() -> void:
 	var screen: MothershipScreen = await _start(_profile(40, false, ["flight_recorder"]))
 	screen.go("quests")
 	assert_int(_paper(screen).state).is_equal(QuestNotice.State.READY)
-	screen.quests().button_of(DeckNews.STORY_GIVER).pressed.emit()
+	TestMess.hand_in(screen, DeckNews.STORY_GIVER)
 	assert_int(Session.profile.bit_pool.bits).is_equal(290)
 	assert_int(Session.profile.stash.count_of("rifle")).is_equal(1)
 	assert_int(Session.profile.stash.count_of("flight_recorder")).is_equal(0)

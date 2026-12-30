@@ -12,5 +12,9 @@
 	"opens": "Opens the Deepening",
 	"line_open": "The altar has a floor, dear, and something under it.",
 	"line_ready": "Listen to it. We can go down now.",
-	"line_done": "It is open. It was always going to be open."
+	"line_done": "It is open. It was always going to be open.",
+	"talk": [
+		"Listen to it. We can go down now.",
+		"Don't tell the old man, dear. He worries."
+	]
 }

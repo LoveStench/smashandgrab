@@ -23,6 +23,17 @@ func test_tuning_panel_key_only_works_with_dev_tools() -> void:
 	panel.toggle()
 
 
+func test_profile_panel_fits_the_screen() -> void:
+	var panel: ProfileDebugPanel = auto_free(ProfileDebugPanel.new())
+	panel.setup(Session.profile, GameData.catalog(), Session.level_content().quests)
+	add_child(panel)
+	panel.open("")
+	for frame: int in 3:
+		await get_tree().process_frame
+	var box: PanelContainer = panel.find_children("*", "PanelContainer", true, false)[0]
+	assert_float(box.get_rect().end.y).is_less_equal(float(GameScreen.SOURCE_SIZE.y))
+
+
 func test_profile_panel_key_only_works_with_dev_tools() -> void:
 	var panel: ProfileDebugPanel = auto_free(ProfileDebugPanel.new())
 	panel.setup(Session.profile, GameData.catalog(), Session.level_content().quests)

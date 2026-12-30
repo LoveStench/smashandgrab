@@ -63,6 +63,28 @@ static func accept(profile: Profile, quest: SideQuestDef) -> bool:
 	return true
 
 
+## What the giver hands you with the bounty: an upgrade, and things for the stash. A
+## blueprint you know already is left out.
+static func give_start(profile: Profile, quest: SideQuestDef, catalog: ItemCatalog) -> void:
+	if not quest.gives_upgrade.is_empty():
+		profile.unlocks[quest.gives_upgrade] = 1
+	var things: Dictionary = quest.gives_items.duplicate()
+	for id: String in quest.gives_items:
+		if catalog.item(id).kind == "blueprint" and BenchRules.knows(profile, id, catalog):
+			things.erase(id)
+	QuestRules.give_items(profile, things, catalog)
+
+
+## Something was made at the bench: every "craft" bounty you took moves by one.
+static func count_craft(profile: Profile, content: ProgressionContent) -> void:
+	for quest: SideQuestDef in accepted(profile, content):
+		if quest.objective.kind == "craft":
+			profile.quest_progress[quest.id] = mini(
+				progress(profile, quest) + 1,
+				quest.objective.count,
+			)
+
+
 ## "Bring me": what is in the stash counts for a line quest, however it got there,
 ## and stays counted. Not for one that is about a raid survived, nor for radiant
 ## quests: you keep the things, so the same ones would pay again and again. True

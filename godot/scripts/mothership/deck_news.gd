@@ -8,6 +8,8 @@ extends RefCounted
 
 ## The giver of the story quests, who has no upgrades and no line of quests.
 const STORY_GIVER := "bay_boss_gideon"
+## Whose bench it is.
+const SMITH := "mabel_brasswell"
 ## The order of the board and of the upgrade tabs. Anyone new goes last.
 const ORDER: Array[String] = [
 	"chief_engineer_lee",
@@ -35,10 +37,15 @@ func _init(
 	_quests = quests
 
 
-## Everyone who gives quests, in the order of the board.
+## Everyone aboard who gives bounties, in the order of the board.
 func givers() -> Array[String]:
 	var ids: Array[String] = [STORY_GIVER]
-	ids.append_array(_content.npcs())
+	for id: String in _content.npcs():
+		ids.append(id)
+	ids = ids.filter(
+		func(id: String) -> bool:
+			return Arrivals.is_here(_profile, id),
+	)
 	ids.sort_custom(comes_first)
 	return ids
 
@@ -67,8 +74,13 @@ func story_of(npc: String) -> QuestDef:
 	return done
 
 
+## In the first round (Arrivals) nobody has a second bounty.
 func side_of(npc: String) -> SideQuestDef:
-	return SideQuestRules.current(_profile, _content, npc) if npc != STORY_GIVER else null
+	if npc == STORY_GIVER or not Arrivals.is_here(_profile, npc):
+		return null
+	if _profile.crew_round and Arrivals.is_first_done(_profile, npc, _content, _quests):
+		return null
+	return SideQuestRules.current(_profile, _content, npc)
 
 
 func can_hand_in(npc: String) -> bool:
@@ -96,7 +108,7 @@ func has_offer(room: String) -> bool:
 ## Blueprints to learn, tracked recipes with every part there, and a set the
 ## fabricator can rebuild now.
 func at_bench() -> int:
-	if not BenchRules.is_open(_profile, _content):
+	if not BenchRules.is_open(_profile, _content) or not Arrivals.is_here(_profile, SMITH):
 		return 0
 	var made: int = BenchRules.learnable(_profile, _catalog).size()
 	for id: String in _profile.tracked:
@@ -117,5 +129,6 @@ func count(room: String) -> int:
 			sum = at_bench()
 		"upgrades":
 			for tree: TreeDef in _content.trees:
-				sum += UpgradeRules.buyable(_profile, _content, tree)
+				if Arrivals.is_here(_profile, tree.npc):
+					sum += UpgradeRules.buyable(_profile, _content, tree)
 	return sum

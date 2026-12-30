@@ -12,6 +12,8 @@ const DEALS := {
 }
 
 var screen: MothershipScreen
+## What a reroll comes up with.
+var rng := RandomNumberGenerator.new()
 ## What the last deed did, or why it did not, for the screen to show.
 var news: String = ""
 
@@ -63,6 +65,9 @@ func take_work(npc: String) -> bool:
 	var side: SideQuestDef = news_of_deck().side_of(npc)
 	if side == null or not SideQuestRules.accept(screen.profile, side):
 		return _refused("No work to take.")
+	SideQuestRules.give_start(screen.profile, side, screen.catalog)
+	if not side.gives_items.is_empty():
+		return _did(&"quest_accept", "Yours: %s." % side.name, true)
 	return _did(&"quest_accept", "Yours: %s." % side.name, false)
 
 
@@ -82,6 +87,7 @@ func craft(item_id: String) -> bool:
 	):
 		return _refused("Not enough parts.")
 	Tracking.done(screen.profile, item_id)
+	SideQuestRules.count_craft(screen.profile, screen.progression)
 	var kept: bool = screen.profile.claims.size() <= waiting
 	var words: String = "%s made" if kept else "%s made. It waits for stash room"
 	return _did(&"craft_done", words % item.name, true)
@@ -100,7 +106,7 @@ func reroll(piece: PodSlot, line: int, rng: RandomNumberGenerator) -> GearTune.L
 
 func take_line(piece: PodSlot, line: int, made: GearTune.Line) -> bool:
 	GearTune.take_line(piece, line, made)
-	return _did(&"equip", "New line on %s" % screen.catalog.item(piece.item_id).name, true)
+	return _did(&"gear_line_set", "New line on %s" % screen.catalog.item(piece.item_id).name, true)
 
 
 func inherit(piece: PodSlot, donor: PodSlot, line: int) -> bool:
@@ -127,13 +133,13 @@ func rack_in(bay: int, uid: int) -> bool:
 		return _refused("That does not fit.")
 	screen.settle_claims()
 	var name: String = screen.catalog.item(screen.profile.rack[bay].item_id).name
-	return _did(&"equip", "%s is safe" % name, true)
+	return _did(&"rack_lock", "%s is safe" % name, true)
 
 
 func rack_out(bay: int) -> bool:
 	if not Fabricator.take_out(screen.profile, bay):
 		return _refused(DEALS[ShopRules.Deal.FULL])
-	return _did(&"equip", "Back in the stash", true)
+	return _did(&"rack_lock", "Back in the stash", true)
 
 
 ## Buys the upgrade `id`, whichever tree it is on.
@@ -245,7 +251,8 @@ func _sold(words: String) -> bool:
 
 func _did(cue: StringName, words: String, stash_moved: bool) -> bool:
 	news = words
-	screen.say(news)
+	if not news.is_empty():
+		screen.say(news)
 	screen.play(cue)
 	screen.changed(stash_moved)
 	return true

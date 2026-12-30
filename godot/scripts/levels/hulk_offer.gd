@@ -12,6 +12,10 @@ extends RefCounted
 const SMALL_STEP := 7919
 const EVENT_STEP := 15485863
 const GEAR_STEP := 104729
+const EASY_STEP := 32452843
+## Where the first run's easy hulk is: the first of the small ones.
+const EASY_AT := 1
+const EASY_BIOME := "industrial"
 
 
 ## The window `now` (Unix seconds) falls in, for windows `length` seconds long.
@@ -58,8 +62,27 @@ static func roll(
 		hulk.difficulty = RitualRules.deepened(rites, hulk.difficulty, profile.ritual_level)
 		hulk.prize = content.prizes.id_for(hulk)
 		content.infestations.settle(hulk)
+	if FirstRun.holds_easy(profile):
+		_put_easy(hulks, content, profile)
 	HulkLook.spread(hulks, content.looks)
 	return hulks
+
+
+## The one Gideon sends you to until you come home once (Draft 94): easy, with no
+## prize and nothing infesting it, and the same whatever the clock says. Another
+## hulk with its name takes the name of the one it replaces.
+static func _put_easy(hulks: Array[HulkDef], content: LevelContent, profile: Profile) -> void:
+	var called: HulkSummon = HulkSummon.make(
+		profile.offer_seed + EASY_STEP,
+		"easy",
+		PackedStringArray([EASY_BIOME]),
+		"",
+	)
+	var easy: HulkDef = HulkSet.summoned(content, called)
+	for other: HulkDef in hulks:
+		if other.name == easy.name:
+			other.name = hulks[EASY_AT].name
+	hulks[EASY_AT] = easy
 
 
 ## The big hulk: every implemented biome, the event size and air.

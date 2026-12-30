@@ -113,3 +113,38 @@ func test_inherit_an_inherited_line_is_refused() -> void:
 	assert_int(profile.bit_pool.bits).is_equal(1000)
 	assert_int(profile.stash.used()).is_equal(2)
 	assert_bool(GearTune.inherit(profile, piece, donor, 1, _catalog)).is_true()
+
+
+func test_owned_gear_is_worn_and_stashed_but_not_racked() -> void:
+	var profile: Profile = _profile(0, [TestGear.piece(1, "gauntlets_epic")])
+	profile.gear[0] = TestGear.piece(3, "helmet_epic")
+	profile.rack[1] = TestGear.piece(4, "armour_epic")
+	var uids: Array = GearTune.owned(profile, _catalog).map(
+		func(piece: PodSlot) -> int:
+			return piece.uid,
+	)
+	assert_array(uids).is_equal([3, 1])
+
+
+func test_taken_line_on_a_piece_without_grades_keeps_its_old_ones_at_the_top() -> void:
+	var piece: PodSlot = TestGear.piece(1, "gauntlets_epic", ["damage", "light"], [])
+	var line := GearTune.Line.new()
+	line.stat = "pop"
+	GearTune.take_line(piece, 2, line)
+	assert_array(Array(piece.buffs)).is_equal(["damage", "light", "pop"])
+	assert_array(Array(piece.grades)).is_equal([GearRules.GRADES - 1, GearRules.GRADES - 1, 0])
+
+
+func test_inherit_from_itself_is_refused() -> void:
+	var piece: PodSlot = TestGear.piece(1, "gauntlets_epic")
+	assert_bool(GearTune.can_donate(piece, piece, _catalog)).is_false()
+
+
+func test_inherit_a_line_the_donor_has_not_got_changes_nothing() -> void:
+	var piece: PodSlot = TestGear.piece(1, "gauntlets_epic")
+	var donor: PodSlot = TestGear.piece(2, "nerve_epic")
+	var profile: Profile = _profile(1000, [piece, donor])
+	assert_bool(GearTune.inherit(profile, piece, donor, 2, _catalog)).is_false()
+	assert_bool(GearTune.inherit(profile, piece, donor, -1, _catalog)).is_false()
+	assert_int(profile.bit_pool.bits).is_equal(1000)
+	assert_int(profile.stash.slots.size()).is_equal(2)

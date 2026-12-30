@@ -12,8 +12,9 @@ func test_entry_def_total_is_the_sum_of_the_beats() -> void:
 	assert_float(def.total_seconds()).is_equal_approx(2.35, 0.0001)
 
 
-func test_entry_def_defaults_take_about_three_seconds() -> void:
-	assert_float(EntryDef.new().total_seconds()).is_between(2.5, 3.5)
+## Draft 90: snappier (it was 2.5 to 3.5).
+func test_entry_def_defaults_take_about_two_seconds() -> void:
+	assert_float(EntryDef.new().total_seconds()).is_between(1.8, 2.5)
 
 
 func test_entry_def_data_file_matches_the_defaults() -> void:

@@ -101,7 +101,7 @@ func test_kill_meets_a_quest_in_the_raid_and_says_so() -> void:
 	await _ticks(20)
 	assert_int(kit.tracker.progress_of(quest)).is_equal(1)
 	assert_array(_cues).contains([&"quest_progress"])
-	assert_str(level.hud().message_text()).contains("QUEST READY")
+	assert_str(level.hud().message_text()).contains("BOUNTY DONE")
 
 
 func test_wheel_switches_weapon_once_per_flick() -> void:

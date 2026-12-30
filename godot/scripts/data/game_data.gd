@@ -135,6 +135,11 @@ static func npc(id: String) -> NpcDef:
 	return NpcDef.from_dict(load_checked("npcs/%s.json" % id, NpcDef.SCHEMA))
 
 
+## The first run's lessons and kit (Draft 94).
+static func first_run() -> FirstRunDef:
+	return FirstRunDef.from_dict(load_checked("first_run.json", FirstRunDef.SCHEMA))
+
+
 ## The ready-made debug profiles (data/dev_profiles, F9), by file name.
 static func dev_profiles() -> Array[DevProfileDef]:
 	var found: Array[DevProfileDef] = []

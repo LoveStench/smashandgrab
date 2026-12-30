@@ -166,5 +166,5 @@ func test_overlay_ship_cell_banks_and_burns() -> void:
 
 
 func test_overlay_hull_of_a_biome_without_one_is_industrial() -> void:
-	assert_str(EntryOverlay.hull_biome("flesh")).is_equal("flesh")
-	assert_str(EntryOverlay.hull_biome("church")).is_equal("industrial")
+	assert_str(EntryHull.biome_of("flesh")).is_equal("flesh")
+	assert_str(EntryHull.biome_of("church")).is_equal("industrial")

@@ -537,6 +537,12 @@
 		"max_voices": 1,
 		"min_interval": 0.5
 	},
+	"afterburner": {
+		"stream": "res://assets/audio/raid/afterburner.wav",
+		"volume_db": -2,
+		"max_voices": 1,
+		"min_interval": 0.1
+	},
 	"entry_overdrive": {
 		"stream": "res://assets/audio/raid/entry_overdrive.wav",
 		"volume_db": -2,
@@ -578,6 +584,24 @@
 		"volume_db": -8,
 		"max_voices": 1,
 		"min_interval": 0.5
+	},
+	"talk_line": {
+		"stream": "res://assets/audio/raid/talk_line.wav",
+		"volume_db": -14.0,
+		"max_voices": 1,
+		"min_interval": 0.1
+	},
+	"lesson": {
+		"stream": "res://assets/audio/raid/lesson.wav",
+		"volume_db": -8.0,
+		"max_voices": 1,
+		"min_interval": 0.2
+	},
+	"mess_murmur": {
+		"stream": "res://assets/audio/raid/mess_murmur.wav",
+		"volume_db": -14.0,
+		"max_voices": 1,
+		"min_interval": 1.0
 	},
 	"rift_crackle": {
 		"stream": "res://assets/audio/raid/rift_crackle.wav",
@@ -647,11 +671,23 @@
 		"max_voices": 1,
 		"min_interval": 0.1
 	},
+	"gear_line_set": {
+		"stream": "res://assets/audio/raid/gear_line_set.wav",
+		"volume_db": -6,
+		"max_voices": 1,
+		"min_interval": 0.1
+	},
 	"gear_inherit": {
 		"stream": "res://assets/audio/raid/gear_inherit.wav",
 		"volume_db": -5,
 		"max_voices": 1,
 		"min_interval": 0.2
+	},
+	"rack_lock": {
+		"stream": "res://assets/audio/raid/rack_lock.wav",
+		"volume_db": -6,
+		"max_voices": 1,
+		"min_interval": 0.1
 	},
 	"gear_copy": {
 		"stream": "res://assets/audio/raid/gear_copy.wav",

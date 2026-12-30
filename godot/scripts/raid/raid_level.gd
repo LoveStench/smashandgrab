@@ -151,6 +151,8 @@ var run_kit: RunKit
 ## (D8, Stage 6) at the dock, and waits for it.
 var insertion: bool = false
 var intro: InsertionIntro
+## The first run's steps, or null when this save has none (Draft 94).
+var lessons: RaidLessons
 ## Tests can swap in a small level (same legend as TestLevel.ROWS).
 @export var rows_override: PackedStringArray = PackedStringArray()
 ## Build the level from the session's hulk (the game sets this; tests and
@@ -307,6 +309,7 @@ func _ready() -> void:
 		_place_sleepers()
 		_place_packs()
 	_update_hud()
+	lessons = RaidLessons.of(self)
 	if insertion:
 		_start_insertion()
 
@@ -605,6 +608,8 @@ func _process(delta: float) -> void:
 	_tick_usecs = PackedInt32Array()
 	profiler.lap("view_loot")
 	_update_hud()
+	if lessons != null and not _ended and (intro == null or not intro.holding()):
+		lessons.step(delta)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -627,7 +632,7 @@ func _dev_input(event: InputEvent) -> void:
 			_restart_with(not generated)
 	elif event.is_action_pressed("debug_quest_item") and not _ended:
 		loot.haul.add_item(DEV_QUEST_ITEM, 1)
-		_hud.show_message("DEV: FLIGHT RECORDER ADDED (QUEST ITEM)", 1.5)
+		_hud.show_message("DEV: FLIGHT RECORDER ADDED (BOUNTY ITEM)", 1.5)
 	elif event.is_action_pressed("debug_empty_stash"):
 		Session.stash.clear()
 		_hud.show_message("DEV: STASH EMPTIED", 1.5)
@@ -1654,7 +1659,7 @@ func _count_kill(def: EnemyDef, source: int) -> void:
 		return
 	tracker.on_kill(def.kill_id(), run.threat.value, projectiles.guns[source], run.horde_out())
 	for quest: SideQuestDef in tracker.reached:
-		_hud.show_message("QUEST READY: %s" % quest.name.to_upper(), 2.5)
+		_hud.show_message("BOUNTY DONE: %s" % quest.name.to_upper(), 2.5)
 		CueBus.play(&"quest_progress", player.position)
 	tracker.reached.clear()
 
@@ -1774,6 +1779,8 @@ func _open_containers() -> void:
 		var at: Vector2 = containers.centre(i)
 		loot.drop_from(def.loot, at, run.loot_quality(), run.loot_amount())
 		run.on_container_broken()
+		if lessons != null:
+			lessons.crate_broken(at)
 		gore.debris(at, containers.broken_directions[k], def.debris, _debris_source(i))
 	containers.clear_events()
 
@@ -1832,6 +1839,8 @@ func _emit_raid_cues() -> void:
 		CueBus.play(&"threat_lock", player.position)
 		CueBus.play(&"horde_angered", player.position)
 	if run.threat.just_reached != ThreatMeter.NONE:
+		if lessons != null:
+			lessons.rank_reached()
 		CueBus.play(RANK_CUES[run.threat.just_reached], player.position)
 		run.threat.just_reached = ThreatMeter.NONE
 	_emit_oxygen_cues(run.oxygen)
@@ -2041,9 +2050,11 @@ func open_pause_menu() -> PauseMenu:
 	if _pause_menu == null:
 		_pause_menu = PAUSE_MENU.instantiate()
 		_pause_menu.quit_confirmed.connect(abandon)
+		_pause_menu.lessons_skipped.connect(FirstRun.skip.bind(Session.profile))
 		_hud.add_child(_pause_menu)
 	_pause_menu.gun_name = _gun_at_risk()
 	_pause_menu.notes = _pause_notes()
+	_pause_menu.has_lessons = Session.profile.lessons_on
 	_pause_menu.cue_at = player.position
 	_pause_menu.open()
 	return _pause_menu

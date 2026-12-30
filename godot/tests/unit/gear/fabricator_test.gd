@@ -145,3 +145,62 @@ func test_pod_slot_copy_keeps_the_mark() -> void:
 	var piece: PodSlot = _piece("helmet_epic", 1, ["max_health", "light"])
 	piece.is_copy = true
 	assert_bool(piece.copy().is_copy).is_true()
+
+
+func test_slot_in_a_taken_bay_changes_nothing() -> void:
+	var profile: Profile = _profile()
+	var kept: int = profile.rack[0].uid
+	var spare: PodSlot = _piece("helmet_rare", profile.take_uid(), ["max_health", "light"])
+	profile.stash.slots.append(spare)
+	assert_bool(Fabricator.slot_in(profile, 0, spare.uid, _catalog)).is_false()
+	assert_int(profile.rack[0].uid).is_equal(kept)
+	assert_bool(profile.stash.slots.has(spare)).is_true()
+
+
+func test_fitting_is_best_rarity_first() -> void:
+	var profile: Profile = _profile()
+	for id: String in ["helmet_common", "helmet_epic", "boots_epic", "helmet_rare"]:
+		profile.stash.slots.append(_piece(id, profile.take_uid(), ["max_health", "light"]))
+	var ids: Array = Fabricator.fitting(profile, 0, _catalog).map(
+		func(piece: PodSlot) -> String:
+			return piece.item_id,
+	)
+	assert_array(ids).is_equal(["helmet_epic", "helmet_rare", "helmet_common"])
+
+
+func test_take_out_of_an_empty_bay_does_nothing() -> void:
+	var profile: Profile = _profile()
+	var used: int = profile.stash.used()
+	assert_bool(Fabricator.take_out(profile, 1)).is_false()
+	assert_int(profile.stash.used()).is_equal(used)
+
+
+func test_make_nothing_or_an_empty_bay_is_refused() -> void:
+	var profile: Profile = _profile()
+	assert_bool(Fabricator.make(profile, [], _catalog, PLACES)).is_false()
+	assert_bool(Fabricator.make(profile, [0, 1], _catalog, PLACES)).is_false()
+	assert_int(Wardrobe.worn_count(profile.gear)).is_equal(0)
+
+
+func test_make_needs_no_blueprint() -> void:
+	var profile: Profile = _profile()
+	for id: String in profile.unlocks.keys():
+		assert_bool(id.begins_with(BenchRules.PREFIX)).is_false()
+	assert_bool(Fabricator.make(profile, [0], _catalog, PLACES)).is_true()
+
+
+func test_a_copy_never_changes_with_the_piece() -> void:
+	var profile: Profile = _profile()
+	Fabricator.make(profile, [0], _catalog, PLACES)
+	profile.rack[0].buffs[0] = "damage"
+	assert_str(profile.gear[0].buffs[0]).is_equal("max_health")
+
+
+func test_matches_needs_the_same_item_lines_and_grades() -> void:
+	var piece: PodSlot = _piece("helmet_epic", 1, ["max_health", "light"])
+	assert_bool(Fabricator.matches(piece, piece.copy())).is_true()
+	assert_bool(Fabricator.matches(piece, _piece("helmet_rare", 2, ["max_health", "light"]))).is_false()
+	assert_bool(Fabricator.matches(piece, _piece("helmet_epic", 2, ["max_health", "pop"]))).is_false()
+	var worse: PodSlot = piece.copy()
+	worse.grades[0] = 0
+	assert_bool(Fabricator.matches(piece, worse)).is_false()

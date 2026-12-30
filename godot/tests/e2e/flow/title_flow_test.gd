@@ -116,6 +116,33 @@ func test_title_new_game_writes_and_opens_mothership() -> void:
 	assert_object(_main.mothership_screen()).is_not_null()
 
 
+func test_title_first_save_starts_with_the_lessons() -> void:
+	await _open()
+	await _press("ui_accept")
+	var disk: Profile = _store.load_profile(1)
+	assert_array([disk.lessons_on, disk.umbra_here]).is_equal([true, false])
+	assert_object(_main.mothership_screen().guide()).is_not_null()
+
+
+func test_title_second_save_asks_and_skip_starts_without_lessons() -> void:
+	_saved(1, 10)
+	var title: TitleScreen = await _open()
+	title.press(1, 0)
+	assert_int(title.dialog).is_equal(TitleScreen.Dialog.FIRST_RUN)
+	title.dialog_pick(1)
+	await _ticks(2)
+	assert_bool(_store.load_profile(2).lessons_on).is_false()
+
+
+func test_title_first_run_question_esc_starts_nothing() -> void:
+	_saved(1, 10)
+	var title: TitleScreen = await _open()
+	title.press(1, 0)
+	await _press("ui_cancel")
+	assert_int(title.dialog).is_equal(TitleScreen.Dialog.NONE)
+	assert_int(_store.state(2)).is_equal(SaveStore.State.EMPTY)
+
+
 func test_title_continue_loads_the_slot() -> void:
 	_saved(3, 450, true)
 	await _open()
@@ -264,6 +291,7 @@ func test_flow_full_loop_persists_through_the_title() -> void:
 	var title: TitleScreen = await _open()
 	title.new_game_seed = 3
 	await _press("ui_accept")
+	_main.mothership_screen().guide().skip()
 	await TestCannon.fire(_runner, _main.mothership_screen())
 	var raid: RaidLevel = _main.raid()
 	TestRaids.leave(raid)

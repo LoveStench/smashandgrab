@@ -23,29 +23,64 @@ static func apply_preset(
 	profile.claims.clear()
 	profile.bit_pool.bits = preset.bits
 	profile.guns = [null, null]
-	profile.gear = Profile.bare()
+	profile.gear = _pieces(profile, preset.gear, preset.gear_lines, catalog)
 	profile.rack = Profile.bare()
+	if preset.rack:
+		_rack_the_worn(profile)
 	if not preset.gun.is_empty():
 		profile.guns[0] = PodSlot.make(profile.take_uid(), preset.gun, 1)
 	if not preset.gun.is_empty() and not preset.second_gun.is_empty():
 		profile.guns[1] = PodSlot.make(profile.take_uid(), preset.second_gun, 1)
 	for item_id: String in preset.items:
 		add_item(profile, item_id, int(preset.items[item_id]), catalog)
-	for k: int in preset.gear.size():
-		var piece: PodSlot = PodSlot.make(profile.take_uid(), str(preset.gear[k]), 1)
-		if k < preset.gear_lines.size():
-			piece.buffs = PackedStringArray(preset.gear_lines[k])
+	for quest_id: String in preset.quests:
+		profile.quests[quest_id] = str(preset.quests[quest_id])
+
+
+## A piece for each worn place, with `lines` at the top grade or rolled ones.
+static func _pieces(
+	profile: Profile,
+	ids: Array,
+	lines: Array,
+	catalog: ItemCatalog,
+) -> Array[PodSlot]:
+	var places: Array[PodSlot] = Profile.bare()
+	for k: int in ids.size():
+		var piece: PodSlot = PodSlot.make(profile.take_uid(), str(ids[k]), 1)
+		if k < lines.size():
+			piece.buffs = PackedStringArray(lines[k])
 			piece.grades.resize(piece.buffs.size())
 			piece.grades.fill(GearRules.GRADES - 1)
 		GearRolls.fill([piece], catalog, profile.offer_seed)
-		profile.gear[k] = piece
-		if preset.rack:
-			profile.rack[k] = piece
-			profile.gear[k] = piece.copy()
-			profile.gear[k].uid = profile.take_uid()
-			profile.gear[k].is_copy = true
-	for quest_id: String in preset.quests:
-		profile.quests[quest_id] = str(preset.quests[quest_id])
+		places[k] = piece
+	return places
+
+
+## Puts what is worn in the fabricator, and copies of it on you.
+static func _rack_the_worn(profile: Profile) -> void:
+	for k: int in profile.gear.size():
+		if profile.gear[k] == null:
+			continue
+		profile.rack[k] = profile.gear[k]
+		profile.gear[k] = profile.rack[k].copy()
+		profile.gear[k].uid = profile.take_uid()
+		profile.gear[k].is_copy = true
+
+
+## A new game with the first run's lessons on, in the same slot.
+static func start_first_run(
+	profile: Profile,
+	catalog: ItemCatalog,
+	progression: ProgressionContent,
+) -> void:
+	for preset: DevProfileDef in GameData.dev_profiles():
+		if preset.id == "fresh":
+			apply_preset(profile, preset, catalog, progression)
+	profile.last_kit = null
+	profile.runs = 0
+	profile.extracted = 0
+	profile.died = 0
+	FirstRun.begin(profile, true)
 
 
 ## Upgrades, learned blueprints and side quests back to a new game's.
@@ -56,6 +91,11 @@ static func _clear_progress(profile: Profile, progression: ProgressionContent) -
 	if progression != null:
 		for quest: SideQuestDef in progression.side_quests:
 			profile.quests.erase(quest.id)
+	profile.lessons_on = false
+	profile.umbra_here = true
+	profile.crew_round = false
+	profile.crew.clear()
+	profile.crew_home = 0
 	profile.unlocks.clear()
 	profile.quest_progress.clear()
 	profile.radiant_done.clear()

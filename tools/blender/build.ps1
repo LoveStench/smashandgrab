@@ -8,7 +8,7 @@ $all = "swarmer", "spitter", "drifter", "bloater", "lasso", "howler", "brute", "
 	"tiles_industrial", "tiles_science", "tiles_flesh", "props_industrial", "props_science", "props_flesh", "growth", "doors", "pods", "vending", "small", "hauler", "fire", "coil", "maw",
 	"hulk_fi_1", "hulk_fi_2", "hulk_fi_3", "hulk_fs_1", "hulk_fs_2", "hulk_fs_3", "hulk_is_1", "hulk_is_2", "hulk_is_3", "hulk_fis_1", "hulk_fis_2", "hulk_fis_3", "hulk_event_1", "hulk_event_2",
 	"barrel", "rift", "sky", "chunks", "dropship", "ship_top", "hull_industrial", "hull_science", "hull_flesh",
-	"deck", "mothership", "logo", "title", "title_hulk", "hulks_small", "shop", "shop_shut", "quests", "papers", "bench", "bench_tiles", "upgrades", "carts", "altar", "launch_bay", "body",
+	"deck", "mothership", "logo", "title", "title_hulk", "hulks_small", "shop", "shop_shut", "quests", "papers", "bench", "bench_tiles", "upgrades", "carts", "altar", "launch_bay", "body", "mess", "mess_empty", "portraits",
 	"icons_16", "icons_32", "icons_48", "icons_64", "guns_1", "guns_2", "guns_3", "guns_4"
 if (-not $Jobs) { $Jobs = $all }
 $blender = $env:BLENDER_BIN

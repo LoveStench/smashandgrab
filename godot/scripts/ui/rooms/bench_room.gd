@@ -79,7 +79,7 @@ func build() -> void:
 
 ## Goes to a page of the bench. The fabricator says why while it is shut.
 func open_tab(to: String) -> void:
-	if to == RACK and not Fabricator.is_open(screen.profile, screen.catalog):
+	if to == RACK and not is_rack_open():
 		screen.play(&"kit_deny")
 		screen.say("Opens at ritual level %d" % screen.catalog.gear.fabricator_from_level)
 		return
@@ -121,6 +121,18 @@ func is_open() -> bool:
 	return BenchRules.is_open(screen.profile, screen.progression)
 
 
+func is_rack_open() -> bool:
+	return Fabricator.is_open(screen.profile, screen.catalog)
+
+
+## Whether you have a piece of gear with lines, worn or not (the first run).
+func has_lines() -> bool:
+	return GearTune.owned(screen.profile, screen.catalog).any(
+		func(piece: PodSlot) -> bool:
+			return not piece.buffs.is_empty(),
+	)
+
+
 func shown() -> Array[ItemDef]:
 	return _shown
 
@@ -151,8 +163,9 @@ func set_filter(to: String) -> void:
 	refresh()
 
 
-## Shows `id` on the panel, whatever the filter.
+## Shows `id` on the panel, whatever the page and the filter.
 func pick(id: String) -> void:
+	tab = CRAFT
 	_picked = id
 	if not _found().any(
 		func(item: ItemDef) -> bool:
@@ -170,7 +183,7 @@ func _on_tile(k: int) -> void:
 
 func refresh() -> void:
 	# A debug profile can shut the bench, or the fabricator, under an open page.
-	if not is_open() or (tab == RACK and not Fabricator.is_open(screen.profile, screen.catalog)):
+	if not is_open() or (tab == RACK and not is_rack_open()):
 		tab = CRAFT
 	tune.visible = tab == TUNE
 	rack.visible = tab == RACK
@@ -307,7 +320,7 @@ func _draw_tab(it: FaceButton, k: int) -> void:
 	var on: bool = tab == TABS[k]
 	var plain: Color = UiStyle.PLATE_HOVER if it.is_hovered() else UiStyle.PLATE
 	it.draw_rect(it.area(), UiStyle.BONE if on else plain)
-	var shut: bool = TABS[k] == RACK and not Fabricator.is_open(screen.profile, screen.catalog)
+	var shut: bool = TABS[k] == RACK and not is_rack_open()
 	var ink: Color = UiStyle.INK if on else UiStyle.MUTE if shut else UiStyle.PAPER
 	var words := Rect2(Vector2.ZERO, it.size - Vector2(24 if shut else 0, 0))
 	Ink.say(it, TAB_NAMES[k], words, &"TitleS", ink, Ink.CENTRE)

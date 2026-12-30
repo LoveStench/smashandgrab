@@ -12,5 +12,9 @@
 	},
 	"line_open": "I want to see what a full pod looks like.",
 	"line_ready": "Would you look at that. It barely shuts.",
-	"line_done": "Best haul on the board. For now."
+	"line_done": "Best haul on the board. For now.",
+	"talk": [
+		"Would you look at that. It barely shuts.",
+		"My crew used to talk about a haul like this. I'd like to ask them why they left."
+	]
 }

@@ -16,21 +16,24 @@ const SCHEMA := {
 	"impact_seconds": { "type": TYPE_FLOAT, "min": 0.1, "max": 5.0 },
 	"freeze_seconds": { "type": TYPE_FLOAT, "min": 0.0, "max": 0.5 },
 	"flight_shake": { "type": TYPE_FLOAT, "min": 0.0, "max": 32.0 },
+	"burn_shake": { "type": TYPE_FLOAT, "min": 0.0, "max": 32.0 },
 	"rush_shake": { "type": TYPE_FLOAT, "min": 0.0, "max": 32.0 },
 	"impact_shake": { "type": TYPE_FLOAT, "min": 0.0, "max": 48.0 },
 	"sparks": { "type": TYPE_INT, "min": 0.0, "max": 400.0 },
 	"shards": { "type": TYPE_INT, "min": 0.0, "max": 100.0 },
 }
 
-var flash_seconds: float = 0.12
-var flight_seconds: float = 1.4
-var warning_seconds: float = 0.7
-var rush_seconds: float = 0.35
-var impact_seconds: float = 0.35
+var flash_seconds: float = 0.1
+var flight_seconds: float = 1.0
+var warning_seconds: float = 0.5
+var rush_seconds: float = 0.3
+var impact_seconds: float = 0.3
 ## The first moment of the impact holds still in negative (a hit-stop).
 var freeze_seconds: float = 0.07
 ## Shake at the end of the flight (it builds from nothing).
 var flight_shake: float = 3.0
+## Shake as the afterburners catch, gone in a moment.
+var burn_shake: float = 9.0
 ## Shake through the overdrive and the hull rush.
 var rush_shake: float = 6.0
 ## Shake as the ship hits, fading out over the impact.

@@ -17,6 +17,10 @@ const SCHEMA := {
 	"line_open": { "type": TYPE_STRING },
 	"line_ready": { "type": TYPE_STRING },
 	"line_done": { "type": TYPE_STRING },
+	"talk": { "type": TYPE_ARRAY, "min_items": 1, "optional": true },
+	"gives_upgrade": { "type": TYPE_STRING, "optional": true },
+	"gives_items": { "type": TYPE_DICTIONARY, "optional": true },
+	"reward_items": { "type": TYPE_DICTIONARY, "optional": true },
 }
 
 var id: String = ""
@@ -35,7 +39,12 @@ var note: String = ""
 var line_open: String = ""
 var line_ready: String = ""
 var line_done: String = ""
-## Radiant quests pay; the side line pays by opening a tier.
+## What they say at the hand-in, a line at a time (Draft 94); none uses line_ready.
+var talk: Array = []
+## What you get when you take it: an upgrade's id, and item id -> count.
+var gives_upgrade: String = ""
+var gives_items: Dictionary = { }
+## Radiant quests pay; the side line pays by opening a tier, and may add things.
 var reward_bits: int = 0
 var reward_items: Dictionary = { }
 

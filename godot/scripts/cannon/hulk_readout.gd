@@ -100,7 +100,7 @@ static func lines(
 		out.append("Prize: %s" % prize.name)
 	out.append(best_loot(hulk))
 	if hulk.for_gear:
-		out.append("No quests here")
+		out.append("No bounties here")
 	return out
 
 

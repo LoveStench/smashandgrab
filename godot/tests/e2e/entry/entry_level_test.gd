@@ -116,6 +116,69 @@ func test_entry_cuts_punch_in_then_snap_back() -> void:
 	assert_float(_entry.punch_zoom()).is_equal(0.0)
 
 
+## Draft 90: the hull comes out of the hulk and grows with it, in one shot.
+func test_entry_hull_comes_out_of_the_hulk_and_fills_the_view() -> void:
+	_open()
+	await _to(EntrySequence.Phase.FLIGHT)
+	assert_float(_entry.hull().shown()).is_equal(0.0)
+	await _to(EntrySequence.Phase.RUSH)
+	assert_float(_entry.hull().shown()).is_less(0.6)
+	assert_float(_entry.punch_zoom()).is_equal(0.0)
+	await _to(EntrySequence.Phase.IMPACT)
+	assert_float(_entry.hull().shown()).is_equal(1.0)
+	assert_float(_entry.hull().zoom()).is_equal_approx(EntryHull.HIT, 0.001)
+
+
+## Draft 91: the afterburners catch as the ship speeds up to ram.
+func test_entry_afterburners_light_with_the_overdrive() -> void:
+	_open()
+	await _to(EntrySequence.Phase.FLIGHT)
+	assert_bool(_entry.burner().is_lit()).is_false()
+	assert_bool(_cues.has(&"afterburner")).is_false()
+	await _to(EntrySequence.Phase.WARNING)
+	assert_array(_cues).contains([&"afterburner"])
+	await _ticks(8)
+	assert_bool(_entry.burner().is_lit()).is_true()
+	var early: float = _entry.burner().length()
+	await _to(EntrySequence.Phase.RUSH)
+	assert_float(_entry.burner().length()).is_greater(early)
+	assert_float(_entry.overlay().ship_size()).is_less(1.0)
+	await _to(EntrySequence.Phase.IMPACT)
+	assert_bool(_entry.burner().is_lit()).is_false()
+
+
+## The hull comes out of the hulk while the blur is thick; the hit itself is clear.
+func test_entry_blur_hides_the_hull_coming_out_and_clears_for_the_hit() -> void:
+	_open()
+	await _to(EntrySequence.Phase.FLIGHT)
+	assert_float(_entry.blur().amount()).is_equal(0.0)
+	await _to(EntrySequence.Phase.RUSH)
+	var thickest: float = 0.0
+	for k: int in 60:
+		if _entry.sequence.phase != EntrySequence.Phase.RUSH:
+			break
+		thickest = maxf(thickest, _entry.blur().amount())
+		await _ticks(1)
+	assert_float(thickest).is_greater(EntryBlur.MOST * 0.8)
+	assert_float(_entry.blur().amount()).is_equal(0.0)
+
+
+## The hulk never jumps or shrinks on the way in, and grows faster once they burn.
+func test_entry_hulk_grows_without_a_jump() -> void:
+	_open()
+	await _to(EntrySequence.Phase.FLIGHT)
+	_entry.set_physics_process(false)
+	var last: float = _entry.backdrop().hulk_scale()
+	var growth: float = 0.0
+	while _entry.sequence.phase < EntrySequence.Phase.RUSH:
+		_entry.sequence.advance(1.0 / 60.0)
+		var now: float = _entry.backdrop().hulk_scale()
+		assert_float(now / last).is_between(0.9999, 1.2)
+		growth = maxf(growth, now / last)
+		last = now
+	assert_float(growth).is_greater(1.03)
+
+
 func test_entry_seed_comes_from_the_hulk() -> void:
 	var hulk := HulkDef.new()
 	hulk.level_seed = 4242

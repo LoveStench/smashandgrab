@@ -2,8 +2,8 @@ class_name PartNeeds
 extends RefCounted
 ## How many of each crafting part to hold on to (Drafts 64 and 70), and from that
 ## how many are spare: enough for every recipe you know, every upgrade in an open
-## tier and everything you track. Parts only: guns, gear, mods and monster parts
-## are never called spare. Pure.
+## tier, everything you track and a new copy of each piece in the fabricator. Parts
+## only: guns, gear, mods and monster parts are never called spare. Pure.
 
 var _catalog: ItemCatalog
 ## Part id -> how many everything that wants it now takes together.
@@ -26,6 +26,9 @@ static func of(profile: Profile, catalog: ItemCatalog, content: ProgressionConte
 	# A recipe that is tracked is one you know, so it is counted here.
 	for item: ItemDef in BenchRules.craftable(profile, catalog):
 		made._want(item.recipe)
+	for piece: PodSlot in profile.rack:
+		if piece != null:
+			made._want(catalog.item(piece.item_id).recipe)
 	for item: ItemDef in catalog.items.values():
 		made._keep(item.recipe)
 	return made
