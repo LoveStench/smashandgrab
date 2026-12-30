@@ -1,6 +1,6 @@
 # This is what you need to do next
 
-**The bench is built (Draft 89, 2026-12-30)** on `feature/bench-fabricator`, not merged. Its tests are written but not run. Rollback point: `claude/affectionate-babbage-370v4g` (`b08a666`, the answered plan without the build). Play from the editor: F9, FULL RACK, then BENCH.
+**The bench is built (Draft 89, 2026-12-30)** and merged to `main`. Its tests are written but not run. Rollback point: `main` at `44b5b35`. Play from the editor: F9, FULL RACK, then BENCH.
 
 1. **TUNE.** Do you know what to press without reading?
 2. **The price.** Is a reroll cheap enough to do often, and a copy dear enough to matter?

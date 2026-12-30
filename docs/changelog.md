@@ -2,7 +2,7 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
-## The bench: reroll, inherit, fabricator (2026-12-30; Draft 89; on `feature/bench-fabricator`)
+## The bench: reroll, inherit, fabricator (2026-12-30; Draft 89; merged to `main`)
 - `BenchRoom` has three pages: CRAFT (as before), TUNE (`TunePage`) and FABRICATOR (`RackPage`). Rules in `GearTuning` and `Fabricator`, prices in `data/bench.json` (`BenchDef`).
 - Save version 7: `items.rack`, and `copy` on a piece. SELL SPARES keeps the parts of a copy of each racked piece.
 - F9 has FULL RACK: a full set locked in, nothing worn, parts for one rebuild. Five placeholder cues.
