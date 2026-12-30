@@ -306,7 +306,7 @@ func _track_picked() -> void:
 func _draw_tab(it: FaceButton, k: int) -> void:
 	var on: bool = tab == TABS[k]
 	var plain: Color = UiStyle.PLATE_HOVER if it.is_hovered() else UiStyle.PLATE
-	it.draw_rect(it.area(), UiStyle.BRAND if on else plain)
+	it.draw_rect(it.area(), UiStyle.BONE if on else plain)
 	var shut: bool = TABS[k] == RACK and not Fabricator.is_open(screen.profile, screen.catalog)
 	var ink: Color = UiStyle.INK if on else UiStyle.MUTE if shut else UiStyle.PAPER
 	var words := Rect2(Vector2.ZERO, it.size - Vector2(24 if shut else 0, 0))
@@ -323,7 +323,7 @@ func _draw_filter(it: FaceButton, k: int) -> void:
 	it.draw_rect(it.area(), UiStyle.SEAM if on else plain)
 	Ink.icon(it, FILTER_ICONS[k], it.size * 0.5)
 	if on:
-		it.draw_rect(Rect2(0, it.size.y - 4, it.size.x, 4), UiStyle.BRAND)
+		it.draw_rect(Rect2(0, it.size.y - 4, it.size.x, 4), UiStyle.BONE)
 
 
 func _draw_tile(it: FaceButton, k: int) -> void:

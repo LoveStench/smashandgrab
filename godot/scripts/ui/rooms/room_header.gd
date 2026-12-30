@@ -1,7 +1,7 @@
 class_name RoomHeader
 extends Control
-## The strip along the top of every room (Draft 70): back, the room's name on the
-## company's yellow, "i", an icon for each other room with a teal dot when
+## The strip along the top of every room (Draft 70): back, the room's name on a
+## steel plate, "i", an icon for each other room with a teal dot when
 ## something can be finished there and a yellow one when a quest waits to be taken, and your bits. A short reason or result shows
 ## between them for a moment.
 
@@ -108,19 +108,9 @@ func _draw() -> void:
 		var box := Rect2(TITLE_X + 14.0, 0, end, TALL)
 		Ink.say(self, "Altar", box, &"AltarTitle", UiStyle.WAX)
 	elif not room.is_empty():
-		draw_colored_polygon(
-			PackedVector2Array(
-				[
-					Vector2(TITLE_X, 0),
-					Vector2(end, 0),
-					Vector2(end - SLANT, TALL),
-					Vector2(TITLE_X, TALL),
-				]
-			),
-			UiStyle.BRAND,
-		)
+		Steel.plate(self, Rect2(TITLE_X, 0, end - TITLE_X, TALL), 0.0, SLANT)
 		var words := Rect2(TITLE_X + 14.0, 0, end, TALL)
-		Ink.say(self, RoomList.TITLES[room], words, &"TitleL", UiStyle.INK)
+		Ink.say(self, RoomList.TITLES[room], words, &"TitleL", UiStyle.PAPER)
 	Ink.bits(self, _bits, Rect2(FIRST + 276.0, 0, 94, TALL), true, UiStyle.BITS, Ink.RIGHT)
 	if _left > 0.0:
 		var from: float = _info.position.x + 40.0

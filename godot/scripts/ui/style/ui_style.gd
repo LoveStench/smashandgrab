@@ -4,7 +4,7 @@ extends RefCounted
 ## type sizes, spacing and times. tools/gen_ui_theme.gd builds the theme from
 ## them. Rarity colours stay in Rarity, fight colours in RaidPalette.
 
-## The company: actions, prices and big events.
+## The main button and whatever is picked, and nothing else (Draft 89).
 const BRAND := Color("ffd60a")
 const BRAND_HOVER := Color("fff07a")
 const BRAND_LEDGE := Color("c79a00")
@@ -13,6 +13,10 @@ const INK := Color("14120f")
 const PAPER := Color("f1e8d2")
 const PAPER_MUTE := Color("4a453a")
 const TAPE := Color("cdbd92")
+## The open tab, and a button on paper that is not the main one.
+const BONE := Color("d8cdb4")
+## The lightest band of the plate a screen's name stands on (Steel).
+const STEEL := Color("5b6068")
 const HULL := Color("1b1e21")
 const PLATE := Color("262a2e")
 const PLATE_HOVER := Color("3a4045")

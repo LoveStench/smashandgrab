@@ -154,8 +154,18 @@ func _draw_button(it: FaceButton, k: int) -> void:
 		return
 	var notice: QuestNotice = _notices[k]
 	var offer: bool = notice.state == QuestNotice.State.OFFER
-	var fill: Color = UiStyle.BRAND if offer else UiStyle.QUEST
-	it.draw_rect(it.area(), UiStyle.BRAND_LEDGE if offer else TEAL_LEDGE)
 	var face := Rect2(Vector2.ZERO, it.size - Vector2(0, 4))
-	it.draw_rect(face, fill.lightened(0.3) if it.is_hovered() else fill)
-	Ink.say(it, "TAKE" if offer else "HAND IN", face, &"TitleS", UiStyle.INK, Ink.CENTRE)
+	if offer:
+		_draw_take(it, face)
+		return
+	it.draw_rect(it.area(), TEAL_LEDGE)
+	it.draw_rect(face, UiStyle.QUEST.lightened(0.3) if it.is_hovered() else UiStyle.QUEST)
+	Ink.say(it, "HAND IN", face, &"TitleS", UiStyle.INK, Ink.CENTRE)
+
+
+## Up to six of these hang here at once, so only the one you point at is yellow.
+func _draw_take(it: FaceButton, face: Rect2) -> void:
+	var on: bool = it.is_hovered()
+	it.draw_rect(it.area(), UiStyle.BRAND_LEDGE if on else UiStyle.SHADOW)
+	it.draw_rect(face, UiStyle.BRAND if on else UiStyle.BUTTON)
+	Ink.say(it, "TAKE", face, &"TitleS", UiStyle.INK if on else UiStyle.PAPER, Ink.CENTRE)

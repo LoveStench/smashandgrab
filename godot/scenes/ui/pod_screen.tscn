@@ -43,7 +43,7 @@ offset_left = 136.0
 offset_top = 3.0
 offset_right = 250.0
 offset_bottom = 22.0
-theme_type_variation = &"PaperTitleS"
+theme_type_variation = &"TitleS"
 text = "THANK YOU FOR"
 
 [node name="Shopping" type="Label" parent="."]
@@ -52,7 +52,7 @@ offset_left = 136.0
 offset_top = 21.0
 offset_right = 250.0
 offset_bottom = 40.0
-theme_type_variation = &"PaperTitleS"
+theme_type_variation = &"TitleS"
 text = "SHOPPING"
 
 [node name="Strike" type="ColorRect" parent="."]
@@ -62,7 +62,7 @@ offset_top = 31.0
 offset_right = 228.0
 offset_bottom = 33.0
 mouse_filter = 2
-color = Color(0.078, 0.086, 0.094, 1)
+color = Color(0.945, 0.91, 0.824, 1)
 
 [node name="Tape" type="Control" parent="."]
 layout_mode = 0
