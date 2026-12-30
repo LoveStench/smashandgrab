@@ -84,6 +84,10 @@ func keep_button() -> Button:
 	return _keep
 
 
+func donor_line_button(k: int) -> Button:
+	return _donor_lines[k]
+
+
 func confirm_box() -> ConfirmBox:
 	return _ask
 
@@ -270,6 +274,9 @@ func _refresh_buttons() -> void:
 		_lines[k].visible = on != null
 		_lines[k].disabled = offered != null
 		_donor_lines[k].visible = from != null and k < from.buffs.size()
+		var able: bool = from != null and GearTune.can_carry(from, k, screen.catalog)
+		_donor_lines[k].disabled = not able
+		_donor_lines[k].modulate.a = 1.0 if able else 0.35
 	if on == null:
 		return
 	if offered != null:

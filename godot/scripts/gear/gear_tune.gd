@@ -112,6 +112,12 @@ static func can_donate(piece: PodSlot, donor: PodSlot, catalog: ItemCatalog) -> 
 	)
 
 
+## Line `line` of a piece can be carried over: only a rolled one. An inherited line
+## stays where it is, or copies could spread one line piece by piece.
+static func can_carry(donor: PodSlot, line: int, catalog: ItemCatalog) -> bool:
+	return line >= 0 and line < mini(catalog.gear.buff_count, donor.buffs.size())
+
+
 ## Carries line `line` of `donor` over as the piece's third, in place of the one
 ## there, and uses `donor` up. False, and no change, if it cannot.
 static func inherit(
@@ -124,7 +130,7 @@ static func inherit(
 	var price: int = inherit_cost(piece, catalog)
 	if not can_donate(piece, donor, catalog) or profile.bit_pool.bits < price:
 		return false
-	if line < 0 or line >= donor.buffs.size() or not _remove(profile, donor):
+	if not can_carry(donor, line, catalog) or not _remove(profile, donor):
 		return false
 	profile.bit_pool.bits -= price
 	var carried := Line.new()

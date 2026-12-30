@@ -103,3 +103,13 @@ func test_inherit_from_a_copy_or_a_plainer_piece_is_refused() -> void:
 		assert_bool(GearTune.inherit(profile, piece, donor, 0, _catalog)).is_false()
 	assert_int(profile.bit_pool.bits).is_equal(1000)
 	assert_int(profile.stash.used()).is_equal(3)
+
+
+func test_inherit_an_inherited_line_is_refused() -> void:
+	var piece: PodSlot = _piece("helmet_epic", 1, ["max_health", "light"], [2, 2])
+	var donor: PodSlot = _piece("boots_epic", 2, ["oxygen", "trail", "hot"], [2, 2, 2])
+	var profile: Profile = _profile(1000, [piece, donor])
+	assert_bool(GearTune.inherit(profile, piece, donor, 2, _catalog)).is_false()
+	assert_int(profile.bit_pool.bits).is_equal(1000)
+	assert_int(profile.stash.used()).is_equal(2)
+	assert_bool(GearTune.inherit(profile, piece, donor, 1, _catalog)).is_true()

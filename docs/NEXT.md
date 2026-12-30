@@ -7,7 +7,6 @@
 1. **TUNE.** Is it clear that you keep either line? Are 150 bits a try on an epic too much, or too little?
 2. **Inherit.** Do you know what you lose before you press USE IT UP?
 3. **The fabricator.** After a death, is REBUILD the first thing you go for?
-4. **Your call:** a line you inherited can be carried on again, so one perfect line can still spread: copy A, use A up on B, copy B, and so on, at 700 bits and the parts each time. I would stop inherited lines from being carried again.
 
 **Rank S, the extra hulk and the last four rooms are built (Draft 87, 2026-12-29)** and merged to `main`; all tests and performance probes pass. Rollback point: `main` at `85b0373`.
 

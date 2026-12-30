@@ -143,3 +143,17 @@ func test_fabricator_is_shut_before_its_ritual_level() -> void:
 	screen.bench().tab_button(BenchRoom.RACK).pressed.emit()
 	assert_str(screen.bench().tab).is_equal(BenchRoom.CRAFT)
 	assert_array(_cues).contains([&"kit_deny"])
+
+
+func test_inherited_line_of_a_used_up_piece_cannot_be_picked() -> void:
+	var profile: Profile = _profile()
+	var donor: PodSlot = profile.rack[3].copy()
+	donor.uid = profile.take_uid()
+	profile.stash.slots.append(donor)
+	var screen: MothershipScreen = await _start(profile)
+	screen.bench().open_tab(BenchRoom.TUNE)
+	var tune: TunePage = screen.bench().tune
+	tune.pick_line(2)
+	tune.pick_piece(donor.uid)
+	assert_bool(tune.donor_line_button(1).disabled).is_false()
+	assert_bool(tune.donor_line_button(2).disabled).is_true()
