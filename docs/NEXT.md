@@ -1,12 +1,14 @@
 # This is what you need to do next
 
-**The mess hall and the first run are built (Draft 94, 2026-12-30)** on `stage/15-mess-hall-first-run`, not merged. The tests are written but not run. Rollback point: `plan/story-first-run`. Play from the editor: start a new game, or F9, FIRST RUN, START IT.
+**The mess hall, the first run and the crew who come one by one are built (Drafts 94 and 95, 2026-12-30)** on `stage/15-mess-hall-first-run`, not merged. The tests are written but not run. Rollback point: `plan/story-first-run`. Play from the editor: start a new game, or F9, FIRST RUN, START IT.
 
 1. **The first run.** Do you ever not know what to press? Is any step too much?
 2. **The four pauses in the raid.** Do they come at the right time?
 3. **The hall.** Do you find the person you look for? Is the "!" enough?
 4. **The talk.** Rewrite any line: `talk` in `godot/data/side_quests/` and `line_idle`, `line_next` in `godot/data/npcs/`.
-5. **Umbra** comes with your first monster part. Does it feel like an arrival?
+5. **Umbra** comes with a monster part, after Lee. Does it feel like an arrival?
+6. **One new person each trip home.** Too slow, too fast? F9, FIRST RUN, NEXT PERSON brings the next one.
+7. **The first bounties.** One or two runs each? Counts are in `godot/data/side_quests/`.
 
 Still to design from the story: Gideon's own bounties against hulks, his talk after the third Major ritual, and the endings of the three side stories. The super hulk plan has the old last boss: Umbra replaces Ma Gullet.
 

@@ -2,6 +2,12 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
+## The crew come one by one (2026-12-30; Draft 95; on `stage/15-mess-hall-first-run`)
+- `Arrivals` has the first round: the order, who can come, when it is over. `Profile` keeps `crew_round`, `crew` and `crew_home`, in the `first_run` part of save version 8. `DeckNews` counts only people who are aboard.
+- Side quests can have `gives_upgrade` and `gives_items` (when taken) and `reward_items` (when handed in). A new objective kind, `craft`. `mabel_first_piece` is new, `mabel_paper_treasure` is gone.
+- Ten new lessons in `data/first_run.json`. `mess_empty.png` replaces `mess_late.png`; `CrewFaces.PLACES` says which part of `mess.png` belongs to whom.
+- F9 has NEXT PERSON. New unit, e2e and screenshot tests, not run yet; a scratch script clicked through the whole round in the real game.
+
 ## The mess hall and the first run (2026-12-30; Draft 94; on `stage/15-mess-hall-first-run`)
 - `MessHall` replaces `QuestRoom` in the same pane (the room id stays `quests`); `BountyBoard` has the papers, `TalkBox` the close-ups and lines, `CrewFaces` the seats and pictures. Talk lines: `talk` on a quest, `line_idle` and `line_next` on an NPC.
 - `data/first_run.json` has the lessons and the grey kit. `FirstRun` has the rules; `ShipGuide`, `RaidLessons` and `PodLesson` show a lesson with `LessonMask`. `HulkOffer` holds the easy hulk, `CannonScreen.only` locks the cannon to it.
