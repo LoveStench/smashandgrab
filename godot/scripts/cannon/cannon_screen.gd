@@ -82,6 +82,8 @@ func _ready() -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	get_tree().root.window_input.connect(_on_window_input)
 	_readout.hide()
+	if only >= 0:
+		($Hint as Label).text = "HOLD FIRE to launch   ESC go back"
 
 
 func _exit_tree() -> void:

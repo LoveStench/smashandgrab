@@ -94,6 +94,7 @@ func test_first_run_goes_from_the_deck_to_the_cannon() -> void:
 	screen.guide().mask().press()
 	assert_object(screen.cannon()).is_not_null()
 	assert_int(screen.cannon().only).is_equal(HulkOffer.EASY_AT)
+	assert_str((screen.cannon().get_node("Hint") as Label).text).not_contains("another")
 
 
 func test_first_run_keys_do_nothing_else() -> void:
