@@ -17,6 +17,10 @@
 - The drops work (other runs in the log have parts). Ordinary creatures never leave one. A nest does half the time, a howler 15%, a brute 5%, a lasso 3%, an elite 4% (`godot/data/rituals.json`).
 - `pity` does not help here: it makes a rarity the next Major needs likelier, never the drop itself (`PartDrops.roll`).
 - Nothing tells the player that nests are the place to look. The run log does not count nests broken, so we cannot tell if few were broken or the luck was bad.
+- **The owner says they have not seen a single nest** (same night). So "first nest always leaves a part" is not enough: they must be found first. By the rules an Easy hulk (danger 10) asks for 2 nests, put at random at least 3 rooms from the dock, and nothing points to them. Check first, before any design:
+  - Generate the owner's five hulks again (seeds in `run_log.csv`, slot 1, 2026-12-30 from 22:19) and look at how many nests they have and how far they are from the dock, the pods and the prize.
+  - Check that a nest really appears in the raid. The save has the lesson `nest` ("A nest. Kill it. You get air back.") as seen: find out if a nest was on the screen then, or if the lesson was only marked. If it was on the screen, it does not read as a nest.
+- Proposed as well: while Umbra waits, one nest on the way between the dock and the nearest pod, or an arrow to it.
 - Proposed: while Umbra is waiting for a part, the first nest you break always leaves one; Gideon's hint and the NEXT BOUNTY paper say to break a nest; the run log counts nests. For everybody else, let `pity` raise the drop chance too (a balance change: ask first).
 
 **The first run's gaps, calm arrows and the mess hall's door (Draft 105, 2026-12-30)** are built on `fix/first-run-gaps-calm-arrows`, not merged. **No tests, lint or screenshots were run: they wait for the owner's go.** Rollback point: `main` at `74b7139`.
