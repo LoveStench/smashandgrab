@@ -597,14 +597,7 @@ func _recipes() -> Dictionary:
 				_mix(_noise(0.2, 0.05, 0.4), _sweep(1.5, 95, 55, 0.8)),
 			),
 		"coil_charge": func() -> PackedFloat32Array:
-			return _concat(
-				[
-					_square(0.5, 330, 0.12),
-					_square(0.5, 440, 0.12),
-					_square(0.5, 554, 0.12),
-					_square(0.5, 740, 0.3),
-				]
-			),
+			return _concat([_coil_tick(), _coil_tick(), _coil_tick(), _coil_tick()]),
 		"coil_zap": func() -> PackedFloat32Array:
 			return _mix(
 				_mix(_noise(0.5, 0.05, 1.0), _patter(0.5, 18, 1.0)),
@@ -817,6 +810,11 @@ func _growl(length: float, pitch: float, decay: float) -> PackedFloat32Array:
 		_mix(_sweep(length, pitch, pitch * 0.6, decay), _sweep(length, pitch * 2.1, pitch, decay)),
 		_squelch(length, decay, 0.35, 18.0),
 	)
+
+
+## One corner of an arc coil lighting: a dry crackle over a low mains hum.
+func _coil_tick() -> PackedFloat32Array:
+	return _mix(_mix(_noise(0.5, 0.012, 0.8), _patter(0.5, 5, 0.7)), _sweep(0.5, 100, 100, 0.2))
 
 
 func _delay(samples: PackedFloat32Array, seconds: float) -> PackedFloat32Array:

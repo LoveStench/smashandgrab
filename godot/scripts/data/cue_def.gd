@@ -9,8 +9,9 @@ const SCHEMA := {
 	"max_voices": { "type": TYPE_INT, "min": 1.0, "max": 16.0 },
 	"min_interval": { "type": TYPE_FLOAT, "min": 0.0, "max": 5.0 },
 	"stops": { "type": TYPE_STRING, "optional": true },
-	"bus": { "type": TYPE_STRING, "values": ["Guns"], "optional": true },
+	"bus": { "type": TYPE_STRING, "values": ["Guns", "Impacts"], "optional": true },
 	"steal": { "type": TYPE_BOOL, "optional": true },
+	"reach": { "type": TYPE_FLOAT, "min": 50.0, "max": 2000.0, "optional": true },
 	"loop": { "type": TYPE_STRING, "optional": true },
 	"tail": { "type": TYPE_STRING, "optional": true },
 	"hold": { "type": TYPE_FLOAT, "min": 0.02, "max": 2.0, "optional": true },
@@ -28,6 +29,8 @@ var stops: String = ""
 var bus: String = ""
 ## With every voice busy, cut the oldest off instead of staying silent.
 var steal: bool = false
+## How far off it can be heard, in pixels (0 for the pool's usual reach).
+var reach: float = 0.0
 ## Held fire (CueSustain): what loops through it, what rings out after it, and
 ## the longest gap between shots, in seconds, that still counts as held.
 var loop: String = ""

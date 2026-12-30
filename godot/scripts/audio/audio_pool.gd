@@ -113,7 +113,7 @@ func _player(cue: CueDef, stream: String) -> AudioStreamPlayer2D:
 	var player := AudioStreamPlayer2D.new()
 	player.stream = _streams[stream]
 	player.volume_db = cue.volume_db
-	player.max_distance = MAX_DISTANCE
+	player.max_distance = cue.reach if cue.reach > 0.0 else MAX_DISTANCE
 	player.bus = StringName(cue.bus) if cue.bus != "" else Settings.EFFECTS
 	add_child(player)
 	return player

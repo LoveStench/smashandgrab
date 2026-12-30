@@ -3,7 +3,7 @@
 **Beefy guns (Draft 92, 2026-12-30)** are built on `feature/gun-sounds`, not merged. Tests written, not run. Rollback point: `main` at `68fd6ba`.
 
 1. **Hold the trigger** with each gun. Heavy enough? More bass is one number: `bass_db` in `godot/data/gun_bus.json`.
-2. **Rank S with the minigun.** Can you still hear yourself get hit, and the wave warnings? If not, turn `volume_db` down in the same file.
+2. **Rank S with the minigun.** Can you still hear yourself get hit, and the wave warnings? If not, turn the `Guns` `volume_db` down in the same file.
 3. **Then the other 15 guns:** the flesh guns, saw launcher, tar gun and the rest still have the old sounds.
 
 **The raid HUD (Draft 91, 2026-12-30)** is built and merged to `main`. Rollback point: `main` at `16f67b4`.

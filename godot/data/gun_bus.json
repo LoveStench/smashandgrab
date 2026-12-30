@@ -1,9 +1,20 @@
 {
-	"bass_hz": 120,
-	"bass_db": 12,
-	"limit_db": -13,
-	"limit_ratio": 14,
-	"attack_ms": 2,
-	"release_ms": 90,
-	"volume_db": 5
+	"Guns": {
+		"bass_hz": 120,
+		"bass_db": 12,
+		"limit_db": -8,
+		"limit_ratio": 6,
+		"attack_ms": 8,
+		"release_ms": 90,
+		"volume_db": 5
+	},
+	"Impacts": {
+		"bass_hz": 120,
+		"bass_db": 12,
+		"limit_db": -13,
+		"limit_ratio": 14,
+		"attack_ms": 2,
+		"release_ms": 90,
+		"volume_db": 5
+	}
 }

@@ -39,3 +39,9 @@ func test_audio_pool_every_shot_of_a_busy_gun_sounds() -> void:
 	assert_int(heard.size()).is_equal(20)
 	assert_int(pool._voices["shotgun_shot"].size()) \
 			.is_less_equal(pool._cues["shotgun_shot"].max_voices)
+
+
+func test_audio_pool_arc_coil_is_only_heard_close_by() -> void:
+	var pool: Node2D = _pool()
+	CueBus.play(&"coil_charge", Vector2.ZERO)
+	assert_float(pool._voices["coil_charge"][0].max_distance).is_equal(260.0)

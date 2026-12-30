@@ -161,7 +161,8 @@ def do_gun(gun):
         save(gun + '_loop', lp); y = np.tile(lp, 2); more['loop'] = True
     if rate > 2.5:  # slower guns ring out inside each shot
         save(gun + '_tail', tail(GUNS[gun][7], s) * .55); more['tail'] = True
-    note(gun + '_shot', 5, y, **more)
+    # Single big shots sit louder than a stream of small ones (owner, 2026-12-30).
+    note(gun + '_shot', 5, y, 10 ** ((2.5 if rate <= 2.5 else -3) / 20), **more)
 FLAME = {'Furnace': [(0, .8, 0, 0, 1), (3, .6, 900, 0, 1)], 'Afterburner': [(1, 1., 0, 0, 1), (3, .5, 500, 0, 1.4)], 'Napalm': [(3, 1.3, 0, 0, 1), (4, 1., 0, 1500, .5)], 'Dragon': [(2, .55, 0, 0, 1.2), (1, .5, 400, 0, 1.2)]}
 def do_flame():
     n = int(3 * SR); o = np.zeros(n)
@@ -169,7 +170,7 @@ def do_flame():
     o = np.tanh(o / np.abs(o).max() * 3); o *= .92 / np.abs(o).max(); save('flamethrower_loop', o)
     m = int(.35 * SR); save('flamethrower_shot_0', o[:m] * .5 * np.cos(np.linspace(0, np.pi / 2, m)))  # the puff as it lights
     m = int(.6 * SR); save('flamethrower_tail', flt(o[:m] * np.exp(-np.arange(m) / SR / .16), 0, 2500) * .55)
-    note('flamethrower_shot', 1, o, loop=True, tail=True)
+    note('flamethrower_shot', 1, o, 10 ** (-3 / 20), loop=True, tail=True)
 IMP = {
  'hit': (12, .16, [('Butcher', [('punchM', 1, 1), ('squish', .8, 1, 0, 0, .03, .05)], (150, 70, .015, .03, .5), 2), ('Wet slap', [('splat', 1, 1.1, 0, 0, .04, .05), ('punchM', .6, .9)], (140, 70, .015, .03, .4), 2),
    ('Bone crack', [('crack', 1, 1.1, 0, 0, .03, .05), ('punchH', .8, 1.2)], (160, 75, .015, .03, .4), 2.5), ('Body blow', [('punchH', 1, .95), ('dull', .5, 1.2)], (130, 55, .02, .04, .8), 2.5), ('Shredder', [('splat', .9, .85, 0, 0, .04, .05), ('simp', .8, 1), ('crack', .5, 1.3, 0, 800)], (150, 65, .015, .03, .6), 5)], 'enemy_hit'),

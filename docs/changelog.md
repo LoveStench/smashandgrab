@@ -4,7 +4,8 @@ Milestone history. Design changes are in the DESIGN.md changelog.
 
 ## Beefy guns (Draft 92, branch `feature/gun-sounds`)
 - 14 guns, bullet hits, creature bursts, crates, hull and blasts remixed from CC0 and CC-BY recordings (`tools/gun_sounds/`), the owner's picks from an audition page. The synthesised versions and their recipes are gone.
-- Audio pool: cues can `steal` the oldest voice, loop while held and ring out after (`CueSustain`), and run on game time, not the wall clock. Guns share a bus with a bass shelf and a limiter (`GunBus`).
+- Audio pool: cues can `steal` the oldest voice, loop while held and ring out after (`CueSustain`), and run on game time, not the wall clock. Guns and impacts each have a bus with a bass shelf and a limiter (`GunBus`); Master has a hard limiter.
+- After the first playtest: slow guns louder, the minigun shakes the screen less (`punch` 0.7 to 0.25), and the arc coil crackles instead of beeping and is only heard close by (cues can set `reach`).
 - `enemy_death` is 10 dB quieter, so the new burst carries the kill.
 
 ## The raid HUD: the horde is angry (2026-12-30; Draft 91; merged to `main`)

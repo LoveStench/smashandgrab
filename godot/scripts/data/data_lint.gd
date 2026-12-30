@@ -89,6 +89,7 @@ static func _lint_file(root: String, path: String, errors: PackedStringArray) ->
 		_add(errors, path, GenDef.cross_check(data))
 	elif relative == "gun_bus.json":
 		_add(errors, path, DataSchema.validate(data, GunBus.SCHEMA))
+		_add(errors, path, GunBus.check(data))
 	elif relative == "music.json":
 		_add(errors, path, DataSchema.validate(data, MusicDef.SCHEMA))
 		_add(errors, path, MusicDef.cross_check(data, MusicDef.flow_state_names(), _cue_ids(root)))
