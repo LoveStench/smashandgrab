@@ -1,6 +1,6 @@
 # This is what you need to do next
 
-**The launch has no white flash and no freeze (Draft 104, 2026-12-30)**, on `fix/launch-smooth`, not merged. **Its tests have not been run**: run the unit, e2e and screenshot tests first.
+**The launch has no white flash and no freeze (Draft 104, 2026-12-30)**, on `fix/launch-smooth`, not merged. Unit, e2e and screenshot tests pass. The performance probes are no slower than `main`, but `main` itself is over some of its budgets (end of `docs/performance.md`).
 
 1. **Leaving the cannon.** Do you see any jump as the barrel is gone and the flight starts?
 2. **The hit.** Does it still hit hard with only the glow, the sparks and the shake?

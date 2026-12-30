@@ -2,7 +2,8 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
-## A launch with no flash and no freeze (2026-12-30; Draft 104; on `fix/launch-smooth`, tests not run)
+## A launch with no flash and no freeze (2026-12-30; Draft 104; on `fix/launch-smooth`)
+- Tests, 2026-12-30: 2593 unit, 486 e2e, all screenshot tests and the data lint pass. The frame probes are no slower than `main`, but both are over some budgets (`docs/performance.md`).
 - From the owner's video: a cream flash as the cannon fires, a white one with a black star at the hit, and the star held for about 0.6 s, not 0.07, while the whole raid was built in one frame.
 - `CannonScreen` fires with no flash and ends still on the hulk; `HulkDef.seen_zoom` and `seen_time` start the flight on that picture. The zoom punches are gone. The impact is a glow and goes dark, and `InsertionIntro` fades in from black.
 - `RaidLevel` builds in steps (`build_step`). `Main` stages it as the launch starts and gives it 4 ms a frame; it is hidden and silent (`AudioPool.muted`) until it is shown. What is not built by the hit is built there, as before.
