@@ -108,15 +108,12 @@ function meter(s){const a=mi.data;a.fill(0);const m=s.m,t=s.t,R=ramp(m),lv=yAt(c
  mg.putImageData(mi,0,0);return mg.canvas}
 const css2=c=>'#'+c.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
 // meter plus the words that belong to it; x is the middle of the bar
-// the letter of the rank you are in amps up with the fire: B big, A big and burning, S bigger, burning harder and shaking
+// the letter of the rank you are in amps up with the fire: B and A big, S bigger and shaking
 function letter(g,s,k,r,right,y){if(k!=r){say(g,RL[k],right-5,y+6,16,'J10',r>k?css2(RAMP[k][2]):MUTE,'c');return}
- const R=RAMP[k],size=[0,32,32,48][k],w=word(RL[k],size,'J10',css2(R[3])).w,cap=Math.round(size*.62),x=right-w/2,base=y+Math.round(cap/2),t=s.t,T=Math.floor(t*12)/12;
+ const R=RAMP[k],size=[0,32,32,48][k],w=word(RL[k],size,'J10',css2(R[3])).w,cap=Math.round(size*.62),x=right-w/2,base=y+Math.round(cap/2),t=s.t;
  const age=t-(s.pop??-9),z=age>=0&&age<.14?1.7-.7*age/.14:1,jx=k==3&&!(s.held>.5)?Math.round(Math.sin(t*43)*.7):0;
  g.save();g.translate(Math.round(x)+jx,y);g.scale(z,z);g.translate(-Math.round(x),-y);
- const H=[0,0,9,17][k]*(1-(s.held||0)*.5)+(s.kick||0)*3;if(H>0){const n=k==3?4:3,put=(X,Y,c)=>{g.fillStyle=css(c);g.fillRect(Math.round(X),Math.round(Y),1,1)};
-  for(const pass of[0,1,2])for(let i=0;i<n;i++){const q=n>1?i/(n-1)*2-1:0,h=cap+H*(1.05-.35*Math.abs(q))*(.75+.25*Math.sin(T*(k==3?9:6)+i*2.3)),X=x+q*(w/2-1),W=k==3?7.5:5.5,sw=Math.sin(T*5+i*1.7)*(k==3?3:1.6);
-   if(pass==0)tongue(put,X,base+3,h+4,W+2,sw,[[1,INK]]);else tongue(put,X,base+2,h,W,sw,[[pass==1?1:.7,R[pass==1?2:3]]])}}
- say(g,RL[k],x,base+1,size,'J10',css2(k>1?R[4]:R[3]),'c');g.restore()}
+ say(g,RL[k],x,base+1,size,'J10',css2(R[3]),'c');g.restore()}
 function hordeAt(g,s,x,y,o={}){const r=rankOf(s.lvl);g.drawImage(meter(s),x-CX,y);
  if(o.letters==1)YS.forEach((f,k)=>say(g,RL[k+1],x-24,y+yAt(f)+6,16,'J10',r>k?PAPER:MUTE,'c'));
  if(o.letters==2){if(s.lr!==r){s.pop=r>(s.lr??r)?s.t:-9;s.lr=r}YS.forEach((f,k)=>letter(g,s,k+1,r,x-19,y+yAt(f)))}
