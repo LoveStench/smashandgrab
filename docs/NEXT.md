@@ -1,10 +1,17 @@
 # This is what you need to do next
 
+**First tomorrow: the arrows again (owner playtest, 2026-12-30).** Beside the health plate they are now too far out of the way. The owner: "I think I want them on the sides of the screen still, just more like the outer 15% and I just dont want them to move as much." Not built yet.
+
+- The outer 15% is 144 px at the left and right, 81 px at the top and bottom. Before Draft 105 they ran on a 760x280 frame, well inside that.
+- Keep from Draft 105: eight directions, turning only when the way has clearly changed, no nudge, distance in steps of 5 m.
+- Watch for the plates in the corners, the horde's bar at the right (from x 800), the minimap and the wave arrows.
+- When built, update DESIGN.md section 4, `docs/ui-style.md` and the three arrow rows in the art bible.
+
 **The first run's gaps, calm arrows and the mess hall's door (Draft 105, 2026-12-30)** are built on `fix/first-run-gaps-calm-arrows`, not merged. **No tests, lint or screenshots were run: they wait for the owner's go.** Rollback point: `main` at `74b7139`.
 
 1. **After each bounty.** Do you always know where to go? Is the hint on the deck enough, or too much?
 2. **The NEXT BOUNTY paper.** Does it answer the question?
-3. **The arrows** beside the health plate. Still enough to find your way? Too quiet?
+3. **The arrows:** answered, see above.
 4. **The door.** Do you know it is the mess hall without its name?
 5. **Inherit.** The question is in the middle now.
 
