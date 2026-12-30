@@ -218,7 +218,8 @@ func say(words: String) -> void:
 func ask_how() -> void:
 	play(&"ui_select")
 	_focus.clear()
-	_how.open("altar" if _altar != null else room)
+	var about: String = bench().how() if room == "bench" else room
+	_how.open("altar" if _altar != null else about)
 
 
 func close_how() -> void:

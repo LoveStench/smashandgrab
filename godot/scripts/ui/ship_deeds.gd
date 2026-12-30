@@ -87,6 +87,55 @@ func craft(item_id: String) -> bool:
 	return _did(&"craft_done", words % item.name, true)
 
 
+## Pays for a new line on `piece`, which take_line puts on; null if refused.
+func reroll(piece: PodSlot, line: int, rng: RandomNumberGenerator) -> GearTune.Line:
+	var made: GearTune.Line = GearTune.reroll(screen.profile, piece, line, screen.catalog, rng)
+	if made == null:
+		_refused(DEALS[ShopRules.Deal.SHORT])
+		return null
+	screen.play(&"gear_reroll")
+	screen.changed(false)
+	return made
+
+
+func take_line(piece: PodSlot, line: int, made: GearTune.Line) -> bool:
+	GearTune.take_line(piece, line, made)
+	return _did(&"equip", "New line on %s" % screen.catalog.item(piece.item_id).name, true)
+
+
+func inherit(piece: PodSlot, donor: PodSlot, line: int) -> bool:
+	if donor == null or not GearTune.inherit(screen.profile, piece, donor, line, screen.catalog):
+		return _refused("That piece can't be used up.")
+	screen.settle_claims()
+	return _did(&"gear_inherit", "%s used up" % screen.catalog.item(donor.item_id).name, true)
+
+
+## One copy from each of `bays` of the fabricator.
+func fabricate(bays: Array[int]) -> bool:
+	var places: int = LoadoutEdit.gear_places(screen.catalog, screen.upgrades)
+	var waiting: int = screen.profile.claims.size()
+	if not Fabricator.make(screen.profile, bays, screen.catalog, places):
+		return _refused("Not enough parts or bits.")
+	var words: String = "%d copied" % bays.size()
+	if screen.profile.claims.size() > waiting:
+		words += ". Some wait for stash room"
+	return _did(&"gear_copy", words, true)
+
+
+func rack_in(bay: int, uid: int) -> bool:
+	if not Fabricator.slot_in(screen.profile, bay, uid, screen.catalog):
+		return _refused("That does not fit.")
+	screen.settle_claims()
+	var name: String = screen.catalog.item(screen.profile.rack[bay].item_id).name
+	return _did(&"equip", "%s is safe" % name, true)
+
+
+func rack_out(bay: int) -> bool:
+	if not Fabricator.take_out(screen.profile, bay):
+		return _refused(DEALS[ShopRules.Deal.FULL])
+	return _did(&"equip", "Back in the stash", true)
+
+
 ## Buys the upgrade `id`, whichever tree it is on.
 func buy_upgrade(id: String) -> bool:
 	for tree: TreeDef in screen.progression.trees:

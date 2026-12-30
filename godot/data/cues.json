@@ -613,6 +613,24 @@
 		"max_voices": 1,
 		"min_interval": 0.2
 	},
+	"gear_reroll": {
+		"stream": "res://assets/audio/raid/gear_reroll.wav",
+		"volume_db": -6,
+		"max_voices": 1,
+		"min_interval": 0.1
+	},
+	"gear_inherit": {
+		"stream": "res://assets/audio/raid/gear_inherit.wav",
+		"volume_db": -5,
+		"max_voices": 1,
+		"min_interval": 0.2
+	},
+	"gear_copy": {
+		"stream": "res://assets/audio/raid/gear_copy.wav",
+		"volume_db": -5,
+		"max_voices": 1,
+		"min_interval": 0.2
+	},
 	"shop_buy": {
 		"stream": "res://assets/audio/raid/shop_buy.wav",
 		"volume_db": -6,

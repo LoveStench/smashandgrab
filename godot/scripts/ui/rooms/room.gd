@@ -58,6 +58,34 @@ func yellow(words: String, box: Rect2, does: Callable, px: int = UiStyle.TITLE_M
 	return made
 
 
+## A plain button in the title font.
+func grey_button(words: String, box: Rect2, does: Callable) -> FaceButton:
+	return FaceButton.make(self, box, does, _draw_grey.bind(words))
+
+
+func _draw_grey(it: FaceButton, words: String) -> void:
+	it.draw_rect(it.area(), UiStyle.SHADOW)
+	var face := Rect2(Vector2.ZERO, it.size - Vector2(0, 4))
+	it.draw_rect(face, UiStyle.BUTTON_HOVER if it.is_hovered() else UiStyle.BUTTON)
+	Ink.say(it, words, face, &"TitleS", UiStyle.PAPER, Ink.CENTRE)
+
+
+## What a thing takes, side by side, centred on `y` in the panel at the right:
+## each part with how many you have of how many it needs.
+func draw_parts(parts: Dictionary, y: float) -> void:
+	var step: float = 266.0 / maxi(parts.size(), 1)
+	var x: float = 654.0
+	for part: String in parts:
+		var have: int = screen.profile.stash.count_of(part)
+		var need: int = int(parts[part])
+		var at := Vector2(x + step * 0.5, y)
+		Ink.item(self, screen.catalog.item(part), screen.catalog, at, 3.0)
+		var ink: Color = UiStyle.PAPER if have >= need else UiStyle.WARN_TEXT
+		var under := Rect2(x, y + 34, step, 28)
+		Ink.say(self, "%d/%d" % [have, need], under, &"LargeText", ink, Ink.CENTRE)
+		x += step
+
+
 ## TRACK, with the yellow corner while `is_on` says so.
 func track_button(box: Rect2, does: Callable, is_on: Callable) -> FaceButton:
 	return FaceButton.make(
@@ -65,11 +93,7 @@ func track_button(box: Rect2, does: Callable, is_on: Callable) -> FaceButton:
 		box,
 		does,
 		func(it: FaceButton) -> void:
-			it.draw_rect(it.area(), UiStyle.SHADOW)
-			var face := Rect2(Vector2.ZERO, it.size - Vector2(0, 4))
-			var lit: bool = it.is_hovered()
-			it.draw_rect(face, UiStyle.BUTTON_HOVER if lit else UiStyle.BUTTON)
+			_draw_grey(it, "TRACK")
 			if is_on.call():
-				Ink.corner(it, Vector2.ZERO)
-			Ink.say(it, "TRACK", face, &"TitleS", UiStyle.PAPER, Ink.CENTRE),
+				Ink.corner(it, Vector2.ZERO),
 	)

@@ -1,14 +1,25 @@
 class_name BenchRoom
 extends Room
-## The crafting bench (Draft 70): blueprints to learn first, then every recipe you
-## know, bright when you have the parts. The panel shows the one picked, what it
-## takes, and CRAFT or LEARN; before the bench is bought it sells the bench.
-## Rules: BenchRules, ShipDeeds.
+## The bench, in three pages (Drafts 70 and 88). CRAFT is this script: blueprints
+## to learn first, then every recipe you know, bright when you have the parts. The
+## panel shows the one picked, what it takes, and CRAFT or LEARN; before the bench
+## is bought it sells the bench. TUNE is TunePage and FABRICATOR is RackPage, shut
+## until its ritual level. Rules: BenchRules, ShipDeeds.
 
 const BENCH: Texture2D = preload("res://assets/art/ui/bench.png")
 ## The plate a recipe hangs on, then a blueprint's sheet.
 const PLATES: Texture2D = preload("res://assets/art/ui/bench_tiles.png")
 const BENCH_NODE := "bench"
+const CRAFT := "craft"
+const TUNE := "tune"
+const RACK := "rack"
+const TABS: Array[String] = [CRAFT, TUNE, RACK]
+const TAB_NAMES: Array[String] = ["CRAFT", "TUNE", "FABRICATOR"]
+const TAB_BOXES: Array[Rect2] = [
+	Rect2(24, 62, 84, 40),
+	Rect2(112, 62, 76, 40),
+	Rect2(192, 62, 148, 40),
+]
 const FILTERS: Array[String] = ["all", "ready", "weapon", "mod", "gear", "implant"]
 const FILTER_ICONS: Array[String] = [
 	"bench",
@@ -25,7 +36,11 @@ const STEP := Vector2(99, 84)
 const PANEL := Rect2(638, 62, 298, 392)
 const PAPER_FILL := Color("1d2f52")
 
+var tab: String = CRAFT
+var tune: TunePage
+var rack: RackPage
 var filter: String = "all"
+var _tabs: Array[FaceButton] = []
 var _shown: Array[ItemDef] = []
 var _picked: String = ""
 var _filters: Array[FaceButton] = []
@@ -38,7 +53,7 @@ var _track: FaceButton
 
 func build() -> void:
 	for k: int in FILTERS.size():
-		var box := Rect2(24 + 56 * k, 62, 52, 40)
+		var box := Rect2(352 + 44 * k, 62, 40, 40)
 		var does: Callable = set_filter.bind(FILTERS[k])
 		_filters.append(FaceButton.make(self, box, does, _draw_filter.bind(k)))
 	_scroll = ScrollContainer.new()
@@ -50,6 +65,56 @@ func build() -> void:
 	_scroll.add_child(_grid)
 	_go = yellow("CRAFT", Rect2(638, 466, 182, 56), act, 24)
 	_track = track_button(Rect2(828, 466, 108, 56), _track_picked, _is_tracked)
+	tune = TunePage.new()
+	rack = RackPage.new()
+	for page: Room in [tune, rack]:
+		page.hide()
+		add_child(page)
+		page.setup(screen)
+	# Last, so they lie over the pages.
+	for k: int in TABS.size():
+		var opens: Callable = open_tab.bind(TABS[k])
+		_tabs.append(FaceButton.make(self, TAB_BOXES[k], opens, _draw_tab.bind(k)))
+
+
+## Goes to a page of the bench. The fabricator says why while it is shut.
+func open_tab(to: String) -> void:
+	if to == RACK and not Fabricator.is_open(screen.profile, screen.catalog):
+		screen.play(&"kit_deny")
+		screen.say("Opens at ritual level %d" % screen.catalog.gear.fabricator_from_level)
+		return
+	screen.play(&"ui_select")
+	tab = to
+	if tab == RACK:
+		rack.open()
+	refresh()
+
+
+## The page over the crafting one, or null.
+func page() -> Room:
+	match tab:
+		TUNE:
+			return tune
+		RACK:
+			return rack
+	return null
+
+
+## Which pictures the "i" shows (RoomList.HOW).
+func how() -> String:
+	return "bench" if page() == null else "bench_" + tab
+
+
+func tab_button(id: String) -> Button:
+	return _tabs[TABS.find(id)]
+
+
+func is_modal_open() -> bool:
+	return page() != null and page().is_modal_open()
+
+
+func step_back() -> bool:
+	return page() != null and page().step_back()
 
 
 func is_open() -> bool:
@@ -104,6 +169,26 @@ func _on_tile(k: int) -> void:
 
 
 func refresh() -> void:
+	# A debug profile can shut the bench, or the fabricator, under an open page.
+	if not is_open() or (tab == RACK and not Fabricator.is_open(screen.profile, screen.catalog)):
+		tab = CRAFT
+	tune.visible = tab == TUNE
+	rack.visible = tab == RACK
+	for button: FaceButton in _tabs:
+		button.visible = is_open()
+	for button: FaceButton in _filters:
+		button.visible = tab == CRAFT
+	_scroll.visible = tab == CRAFT
+	if page() == null:
+		_refresh_craft()
+	else:
+		_go.hide()
+		_track.hide()
+		page().refresh()
+	redraw_faces()
+
+
+func _refresh_craft() -> void:
 	_shown = _found()
 	if not _shown.has(picked()):
 		_picked = _shown[0].id if not _shown.is_empty() else ""
@@ -117,7 +202,6 @@ func refresh() -> void:
 	var rows: int = ceili(float(_shown.size()) / COLUMNS)
 	_grid.custom_minimum_size = Vector2(GRID.size.x, STEP.y * rows)
 	_refresh_buttons()
-	redraw_faces()
 
 
 func _refresh_buttons() -> void:
@@ -186,7 +270,9 @@ func act() -> void:
 
 
 func confirm() -> void:
-	if _go.visible and not _go.disabled:
+	if page() != null:
+		page().confirm()
+	elif _go.visible and not _go.disabled:
 		act()
 
 
@@ -215,6 +301,20 @@ func _track_picked() -> void:
 	screen.deeds.track(_wanted())
 
 # --- Drawing ---
+
+
+func _draw_tab(it: FaceButton, k: int) -> void:
+	var on: bool = tab == TABS[k]
+	var plain: Color = UiStyle.PLATE_HOVER if it.is_hovered() else UiStyle.PLATE
+	it.draw_rect(it.area(), UiStyle.BRAND if on else plain)
+	var shut: bool = TABS[k] == RACK and not Fabricator.is_open(screen.profile, screen.catalog)
+	var ink: Color = UiStyle.INK if on else UiStyle.MUTE if shut else UiStyle.PAPER
+	var words := Rect2(Vector2.ZERO, it.size - Vector2(24 if shut else 0, 0))
+	Ink.say(it, TAB_NAMES[k], words, &"TitleS", ink, Ink.CENTRE)
+	if shut:
+		Ink.icon(it, "lock", Vector2(it.size.x - 14.0, it.size.y * 0.5), 1.0)
+	elif TABS[k] == RACK and not on and not Fabricator.missing(screen.profile).is_empty():
+		it.draw_rect(Rect2(it.size.x - 12.0, 4, 8, 8), UiStyle.DANGER)
 
 
 func _draw_filter(it: FaceButton, k: int) -> void:
@@ -251,7 +351,7 @@ func _draw() -> void:
 	draw_texture(BENCH, Vector2.ZERO)
 	if not is_open():
 		_draw_shut()
-	elif picked() != null:
+	elif page() == null and picked() != null:
 		_draw_picked()
 
 
@@ -266,7 +366,7 @@ func _draw_shut() -> void:
 	var poor: bool = node.bits > screen.profile.bit_pool.bits
 	var ink: Color = UiStyle.WARN_TEXT if poor else UiStyle.BITS
 	Ink.bits(self, bits, Rect2(654, 226, 266, 28), true, ink)
-	_draw_parts(node.parts, 330.0)
+	draw_parts(node.parts, 330.0)
 
 
 func _draw_picked() -> void:
@@ -284,7 +384,7 @@ func _draw_picked() -> void:
 	var y: float = 226.0
 	y += Ink.wrap(self, made.flavour, Rect2(654, y, 266, 34), &"Label", UiStyle.TAPE)
 	y = _draw_stats(made, y + 4.0)
-	_draw_parts(made.recipe, maxf(y + 34.0, 350.0))
+	draw_parts(made.recipe, maxf(y + 34.0, 350.0))
 
 
 ## Bars, or what a mod does. Returns where they end.
@@ -298,17 +398,3 @@ func _draw_stats(item: ItemDef, y: float) -> float:
 	if not line.is_empty():
 		y += Ink.wrap(self, line, Rect2(654, y, 266, 40), &"Label", UiStyle.PAPER, Ink.LEFT, 3)
 	return y
-
-
-func _draw_parts(parts: Dictionary, y: float) -> void:
-	var step: float = 266.0 / maxi(parts.size(), 1)
-	var x: float = 654.0
-	for part: String in parts:
-		var have: int = screen.profile.stash.count_of(part)
-		var need: int = int(parts[part])
-		var at := Vector2(x + step * 0.5, y)
-		Ink.item(self, screen.catalog.item(part), screen.catalog, at, 3.0)
-		var ink: Color = UiStyle.PAPER if have >= need else UiStyle.WARN_TEXT
-		var under := Rect2(x, y + 34, step, 28)
-		Ink.say(self, "%d/%d" % [have, need], under, &"LargeText", ink, Ink.CENTRE)
-		x += step

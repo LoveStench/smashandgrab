@@ -2,7 +2,8 @@ class_name DeckNews
 extends RefCounted
 ## What each place on the deck has for you (Draft 70): how many things can be
 ## finished there right now, which is what the numbers count: a quest to hand in,
-## an upgrade you can pay for, a blueprint to learn or a tracked thing to craft.
+## an upgrade you can pay for, a blueprint to learn, a tracked thing to craft or
+## lost gear to rebuild.
 ## Pure.
 
 ## The giver of the story quests, who has no upgrades and no line of quests.
@@ -92,13 +93,16 @@ func has_offer(room: String) -> bool:
 	return room == "quests" and givers().any(can_take)
 
 
-## Blueprints to learn and tracked recipes with every part there.
+## Blueprints to learn, tracked recipes with every part there, and a set the
+## fabricator can rebuild now.
 func at_bench() -> int:
 	if not BenchRules.is_open(_profile, _content):
 		return 0
 	var made: int = BenchRules.learnable(_profile, _catalog).size()
 	for id: String in _profile.tracked:
 		made += 1 if BenchRules.can_craft(_profile, _catalog.item(id), _catalog) else 0
+	var lost: Array[int] = Fabricator.missing(_profile)
+	made += 1 if Fabricator.can_make(_profile, lost, _catalog) else 0
 	return made
 
 

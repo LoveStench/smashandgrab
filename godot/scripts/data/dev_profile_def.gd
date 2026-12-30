@@ -11,6 +11,7 @@ const SCHEMA := {
 	"second_gun": { "type": TYPE_STRING, "optional": true },
 	"gear": { "type": TYPE_ARRAY, "optional": true },
 	"gear_lines": { "type": TYPE_ARRAY, "optional": true },
+	"rack": { "type": TYPE_BOOL, "optional": true },
 	"items": { "type": TYPE_DICTIONARY },
 	"quests": { "type": TYPE_DICTIONARY },
 	"all_upgrades": { "type": TYPE_BOOL, "optional": true },
@@ -27,6 +28,8 @@ var second_gun: String = ""
 var gear: Array = []
 ## Each worn piece's lines at the top grade, or none to roll them.
 var gear_lines: Array = []
+## The gear stands in the fabricator, and what you wear are copies of it.
+var rack: bool = false
 ## Item id to amount, and quest id to state.
 var items: Dictionary = { }
 var quests: Dictionary = { }

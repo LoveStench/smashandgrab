@@ -1,6 +1,13 @@
 # This is what you need to do next
 
-**Order of work (owner, 2026-12-29):** the endgame bench next (`docs/plans/bench.html`, waits for your answers).
+**Order of work (owner, 2026-12-29):** the endgame bench is built. What comes next is your call; of the endgame plan, the super hulks and the free kit on Hard are left.
+
+**The bench is built (Draft 88, 2026-12-30)** on `feature/bench`. Its tests are written but not run. Rollback point: `main` at `44b5b35`. Your save still works. To try it, press F9 on the mothership and load BENCH; to try a rebuild, die in a raid with the set on.
+
+1. **TUNE.** Is it clear that you keep either line? Are 150 bits a try on an epic too much, or too little?
+2. **Inherit.** Do you know what you lose before you press USE IT UP?
+3. **The fabricator.** After a death, is REBUILD the first thing you go for?
+4. **Your call:** a line you inherited can be carried on again, so one perfect line can still spread: copy A, use A up on B, copy B, and so on, at 700 bits and the parts each time. I would stop inherited lines from being carried again.
 
 **Rank S, the extra hulk and the last four rooms are built (Draft 87, 2026-12-29)** and merged to `main`; all tests and performance probes pass. Rollback point: `main` at `85b0373`.
 
@@ -45,7 +52,7 @@
 6. **The prizes.** Do you know each one from the door?
 7. **Crowds.** Can you still tell creatures apart when 200 are on you?
 
-**The endgame is answered (Drafts 73 and 74) but not built** (`docs/plans/endgame.html`). The gear lines are built and merged (Draft 77) and wait for a playtest: F9 has MELEE BUILD, FIRE BUILD and DASH BUILD. Next: the owner's answers on the bench mockup (`docs/plans/bench.html`: reroll, inherit, the fabricator), then build it, then the extra hulk for gearing up. Only the free kit on Hard is open.
+**The endgame is answered (Drafts 73 and 74) but not built** (`docs/plans/endgame.html`). The gear lines are built and merged (Draft 77) and wait for a playtest: F9 has MELEE BUILD, FIRE BUILD and DASH BUILD. The bench and the extra hulk for gearing up are built too. Only the free kit on Hard is open.
 
 **For balance runs, use a save you have never pressed F9 on.** The run log now records what hurt you, which guns you held and the supplies you used, and skips debug saves.
 
