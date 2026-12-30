@@ -94,3 +94,16 @@ func test_cue_table_covers_mod_and_pair_cues() -> void:
 	var cues: Dictionary[String, CueDef] = CueDef.load_all()
 	for id: String in ["mod_fit", "gun_pair", "crit_shot", "motherlode", "kickback"]:
 		assert_bool(cues.has(id)).override_failure_message(id).is_true()
+
+
+func test_cue_check_missing_loop_file_and_lone_hold_are_problems() -> void:
+	var good: String = "res://assets/audio/guns/rifle_shot.res"
+	assert_array(CueDef.check({ "stream": good })).is_empty()
+	assert_array(CueDef.check({ "stream": good, "hold": 0.1 })).has_size(1)
+	assert_array(CueDef.check({ "stream": good, "loop": "res://no.res", "hold": 0.1 })).has_size(1)
+
+
+func test_cue_table_every_cue_passes_its_check() -> void:
+	var table: Dictionary = GameData.read_json("res://data/cues.json", PackedStringArray())
+	for id: String in table:
+		assert_array(CueDef.check(table[id])).override_failure_message(id).is_empty()

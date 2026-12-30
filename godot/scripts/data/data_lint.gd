@@ -87,6 +87,9 @@ static func _lint_file(root: String, path: String, errors: PackedStringArray) ->
 	elif relative == "generator.json":
 		_add(errors, path, DataSchema.validate(data, GenDef.SCHEMA))
 		_add(errors, path, GenDef.cross_check(data))
+	elif relative == "gun_bus.json":
+		_add(errors, path, DataSchema.validate(data, GunBus.SCHEMA))
+		_add(errors, path, GunBus.check(data))
 	elif relative == "music.json":
 		_add(errors, path, DataSchema.validate(data, MusicDef.SCHEMA))
 		_add(errors, path, MusicDef.cross_check(data, MusicDef.flow_state_names(), _cue_ids(root)))
@@ -395,9 +398,8 @@ static func _lint_cues(path: String, data: Dictionary, errors: PackedStringArray
 			errors.append("%s: cue '%s' must be an object" % [path, cue_id])
 			continue
 		_add(errors, "%s: cue '%s'" % [path, cue_id], DataSchema.validate(entry, CueDef.SCHEMA))
-		var stream: String = entry.get("stream", "")
-		if stream != "" and not ResourceLoader.exists(stream):
-			errors.append("%s: cue '%s' stream %s does not exist" % [path, cue_id, stream])
+		for problem: String in CueDef.check(entry):
+			errors.append("%s: cue '%s' %s" % [path, cue_id, problem])
 		var stops: String = str(entry.get("stops", ""))
 		if stops != "" and not data.has(stops):
 			errors.append("%s: cue '%s' stops '%s', which is not a cue" % [path, cue_id, stops])

@@ -7,7 +7,7 @@ var _last_played: Dictionary[String, float] = { }
 
 
 func allow(cue: CueDef, now: float, active_voices: int) -> bool:
-	if active_voices >= cue.max_voices:
+	if active_voices >= cue.max_voices and not cue.steal:
 		return false
 	if now - _last_played.get(cue.id, -INF) < cue.min_interval:
 		return false

@@ -90,6 +90,10 @@ static func loot_rules() -> LootRulesDef:
 	return LootRulesDef.from_dict(load_checked("loot_rules.json", LootRulesDef.SCHEMA))
 
 
+static func gun_bus() -> Dictionary:
+	return load_checked("gun_bus.json", GunBus.SCHEMA)
+
+
 static func music() -> MusicDef:
 	return MusicDef.from_dict(load_checked("music.json", MusicDef.SCHEMA))
 

@@ -1,0 +1,19 @@
+Gun and impact sounds (godot/assets/audio/guns/)
+Changed: every sound is cut, layered, re-pitched and distorted from the recordings below
+by tools/gun_sounds/build.py.
+
+"Chaingun, pistol, rifle, shotgun shots" by Michel Baradari
+https://opengameart.org/content/chaingun-pistol-rifle-shotgun-shots
+CC-BY 3.0, https://creativecommons.org/licenses/by/3.0/
+Used in: rifle, shotgun, RPG, bouncing grenade launcher, and every blast.
+
+All of these are CC0 1.0:
+"The Free Firearm Sound Library", https://opengameart.org/content/the-free-firearm-sound-library
+"Sci-Fi Sounds" by Kenney, https://opengameart.org/content/sci-fi-sounds
+"150 Combat Sound Effects" by untamedpixels (sounds by Cosmo Myzrail Gorynych, Kenney and others), https://opengameart.org/node/195932
+"25 CC0 bang / firework SFX" by rubberduck, https://opengameart.org/content/25-cc0-bang-firework-sfx
+"100 CC0 SFX" by rubberduck, https://opengameart.org/content/100-cc0-sfx
+"50 CC0 Sci-Fi SFX" by rubberduck, https://opengameart.org/content/50-cc0-sci-fi-sfx
+"8 wet squish, slurp impacts" by Independent.nu, https://opengameart.org/node/2547
+"2 wooden squish splatter sequences" by Independent.nu, https://opengameart.org/content/2-wooden-squish-splatter-sequences
+"Dull explosion" by qubodup, https://opengameart.org/content/dull-explosion

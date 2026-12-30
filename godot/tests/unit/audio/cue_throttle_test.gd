@@ -32,3 +32,11 @@ func test_allow_different_cues_do_not_block_each_other() -> void:
 	var throttle := CueThrottle.new()
 	throttle.allow(_cue("a", 2, 1.0), 1.0, 0)
 	assert_bool(throttle.allow(_cue("b", 2, 1.0), 1.0, 0)).is_true()
+
+
+func test_allow_stealing_cue_plays_with_every_voice_busy() -> void:
+	var cue: CueDef = _cue("a", 2, 0.1)
+	cue.steal = true
+	var throttle := CueThrottle.new()
+	assert_bool(throttle.allow(cue, 1.0, 2)).is_true()
+	assert_bool(throttle.allow(cue, 1.05, 2)).is_false()

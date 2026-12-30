@@ -53,3 +53,16 @@ func test_screen_shake_same_seed_same_offsets() -> void:
 	a.add(1.0)
 	b.add(1.0)
 	assert_vector(a.offset(8.0)).is_equal(b.offset(8.0))
+
+
+## Playtest 2026-12-30: at full rev, with kills on top, it sat at full shake.
+func test_screen_shake_minigun_at_full_rev_stays_calm() -> void:
+	var feel: FeelDef = GameData.feel()
+	var gun: WeaponDef = GameData.weapon("minigun")
+	var shake := ScreenShake.new()
+	var kills_a_second: float = 25.0
+	for _tick: int in 180:
+		shake.add(feel.shake_fire * gun.punch * gun.fire_rate / 60.0)
+		shake.add(feel.shake_kill * kills_a_second / 60.0)
+		shake.tick(1.0 / 60.0, feel.shake_decay)
+	assert_float(shake.trauma).is_less(0.3)
