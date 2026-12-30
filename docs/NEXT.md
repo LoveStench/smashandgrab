@@ -1,6 +1,6 @@
 # This is what you need to do next
 
-**Order of work (owner, 2026-12-29):** the endgame bench next (`docs/plans/bench.html`, waits for your answers).
+**Order of work (owner, 2026-12-29):** the endgame bench next (`docs/plans/bench.html`; answered 2026-12-30, Draft 88, not built, waits for your go-ahead).
 
 **Rank S, the extra hulk and the last four rooms are built (Draft 87, 2026-12-29)** and merged to `main`; all tests and performance probes pass. Rollback point: `main` at `85b0373`.
 
@@ -45,7 +45,7 @@
 6. **The prizes.** Do you know each one from the door?
 7. **Crowds.** Can you still tell creatures apart when 200 are on you?
 
-**The endgame is answered (Drafts 73 and 74) but not built** (`docs/plans/endgame.html`). The gear lines are built and merged (Draft 77) and wait for a playtest: F9 has MELEE BUILD, FIRE BUILD and DASH BUILD. Next: the owner's answers on the bench mockup (`docs/plans/bench.html`: reroll, inherit, the fabricator), then build it, then the extra hulk for gearing up. Only the free kit on Hard is open.
+**The endgame is answered (Drafts 73 and 74) but not built** (`docs/plans/endgame.html`). The gear lines are built and merged (Draft 77) and wait for a playtest: F9 has MELEE BUILD, FIRE BUILD and DASH BUILD. The bench mockup is answered too (Draft 88, `docs/plans/bench.html`: reroll, inherit, the fabricator). Next: build it. The extra hulk for gearing up is built (Draft 87). Only the free kit on Hard is open.
 
 **For balance runs, use a save you have never pressed F9 on.** The run log now records what hurt you, which guns you held and the supplies you used, and skips debug saves.
 
