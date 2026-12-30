@@ -24,7 +24,7 @@ table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:9px 14px
 <div class="row"><label>Anger <input type="range" id="lvl" min="0" max="100" value="20"><output id="out">20%</output></label></div>
 <div class="row"><button id="play">Play a whole raid</button><button data-l="12">Asleep</button><button data-l="42">Awake</button><button data-l="70">Angry</button><button data-l="93">Furious</button></div>
 <div class="row"><button id="kill">Fast kills</button><button id="wave">Wave coming</button><button id="loot">Rare loot</button><button id="held" aria-pressed="false">Breath between waves</button><button id="lock" aria-pressed="false">Pod set off</button></div>
-<div class="row"><button id="now" aria-pressed="false">Show it as it is now</button><button id="letters" aria-pressed="true">Letters</button><button id="grey" aria-pressed="false">Greyscale</button><button id="red" aria-pressed="false">Red room</button><button id="pause" aria-pressed="false">Pause</button></div>
+<div class="row"><button id="now" aria-pressed="false">Show it as it is now</button><button id="letters">Letters: amp up</button><button id="grey" aria-pressed="false">Greyscale</button><button id="red" aria-pressed="false">Red room</button><button id="pause" aria-pressed="false">Pause</button></div>
 <canvas id="raid" width="960" height="540"></canvas>
 <h2>The four moods</h2>
 <p>Asleep, awake, angry, furious. The fire goes from cool to hot, and burns harder each time.</p>
@@ -32,7 +32,7 @@ table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:9px 14px
 <h2>What changes</h2>
 <table><tr><th>Thing</th><th>Now</th><th>Proposed</th></tr>
 <tr><td>Meter</td><td>A lit tube with bulbs, sparks and glow rings</td><td>A plain steel bar with a flat icon on top: an alien skull on fire</td></tr>
-<tr><td>Rank</td><td>A big coloured letter under the tube</td><td>The skull: its eyes, jaw and horns. The fire goes blue, green, orange, red. Small letters mark where each rank starts</td></tr>
+<tr><td>Rank</td><td>A big coloured letter under the tube</td><td>The skull: its eyes, jaw and horns. The fire goes blue, green, orange, red. The letter of the rank you are in amps up too; the button above shows it small, or gone</td></tr>
 <tr><td>Loot</td><td>Small, at the bottom</td><td>Bigger, beside the skull, in the colour of the fire</td></tr>
 <tr><td>Rank up</td><td>Yellow price star, chime</td><td>A plain plate: what the horde is, and what loot is worth. The skull does the shouting</td></tr>
 <tr><td>Wave arrows</td><td>Yellow triangles, no backing</td><td>Bigger red arrows with a black edge, no box</td></tr>
@@ -108,8 +108,18 @@ function meter(s){const a=mi.data;a.fill(0);const m=s.m,t=s.t,R=ramp(m),lv=yAt(c
  mg.putImageData(mi,0,0);return mg.canvas}
 const css2=c=>'#'+c.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
 // meter plus the words that belong to it; x is the middle of the bar
+// the letter of the rank you are in amps up with the fire: B big, A big and burning, S bigger, burning harder and shaking
+function letter(g,s,k,r,right,y){if(k!=r){say(g,RL[k],right-5,y+6,16,'J10',r>k?css2(RAMP[k][2]):MUTE,'c');return}
+ const R=RAMP[k],size=[0,32,32,48][k],w=word(RL[k],size,'J10',css2(R[3])).w,cap=Math.round(size*.62),x=right-w/2,base=y+Math.round(cap/2),t=s.t,T=Math.floor(t*12)/12;
+ const age=t-(s.pop??-9),z=age>=0&&age<.14?1.7-.7*age/.14:1,jx=k==3&&!(s.held>.5)?Math.round(Math.sin(t*43)*.7):0;
+ g.save();g.translate(Math.round(x)+jx,y);g.scale(z,z);g.translate(-Math.round(x),-y);
+ const H=[0,0,9,17][k]*(1-(s.held||0)*.5)+(s.kick||0)*3;if(H>0){const n=k==3?4:3,put=(X,Y,c)=>{g.fillStyle=css(c);g.fillRect(Math.round(X),Math.round(Y),1,1)};
+  for(const pass of[0,1,2])for(let i=0;i<n;i++){const q=n>1?i/(n-1)*2-1:0,h=cap+H*(1.05-.35*Math.abs(q))*(.75+.25*Math.sin(T*(k==3?9:6)+i*2.3)),X=x+q*(w/2-1),W=k==3?7.5:5.5,sw=Math.sin(T*5+i*1.7)*(k==3?3:1.6);
+   if(pass==0)tongue(put,X,base+3,h+4,W+2,sw,[[1,INK]]);else tongue(put,X,base+2,h,W,sw,[[pass==1?1:.7,R[pass==1?2:3]]])}}
+ say(g,RL[k],x,base+1,size,'J10',css2(k>1?R[4]:R[3]),'c');g.restore()}
 function hordeAt(g,s,x,y,o={}){const r=rankOf(s.lvl);g.drawImage(meter(s),x-CX,y);
- if(o.letters)YS.forEach((f,k)=>say(g,RL[k+1],x-24,y+yAt(f)+6,16,'J10',r>k?PAPER:MUTE,'c'));
+ if(o.letters==1)YS.forEach((f,k)=>say(g,RL[k+1],x-24,y+yAt(f)+6,16,'J10',r>k?PAPER:MUTE,'c'));
+ if(o.letters==2){if(s.lr!==r){s.pop=r>(s.lr??r)?s.t:-9;s.lr=r}YS.forEach((f,k)=>letter(g,s,k+1,r,x-19,y+yAt(f)))}
  const px=x-40;say(g,'LOOT',px,y+58,16,'J10',PAPER,'r');say(g,'X'+LOOT[r],px,y+84,32,'J10',css2(RAMP[r][3]),'r');
  say(g,'HORDE',x,y+408,16,'J10',PAPER,'c');if(s.lock>=1)say(g,'LOCKED',x,y+424,16,'J10',PAPER,'c');else if(s.held>.5)say(g,'HELD',x,y+424,16,'J10',PAPER,'c')}
 // ---- the raid behind it: a real screenshot with the old meter, star and arrows painted out ----
@@ -147,7 +157,7 @@ function corners(g){const pod=F.lock,ox=pod?.94:.03;plate(g,0,0,202,74);bar(g,10
  if(pod){const left=Math.max(0,26-S.lockT);plate(g,360,6,240,44);say(g,left?'LIFE POD READY IN '+Math.ceil(left):'LIFE POD READY',480,22,16,'J10',PAPER,'c',0);bar(g,370,29,220,12,1-left/30,left?RED:CYAN);marker(g,'POD 55 m',826,284,'r',846,279,0,CYAN)}
  else{say(g,'7',480,206,48,'J10',CYAN,'c');marker(g,'POD 32 m',328,407,'c',302,430,2.5,CYAN)}}
 // ---- state ----
-const S={lvl:.2,m:0,t:0,kick:0,scream:0,held:0,lock:0,ban:9,banR:1,wave:0,last:0,loot:0,lockT:0},F={now:0,letters:1,grey:0,red:0,pause:0,held:0,lock:0};let play=-1;
+const S={lvl:.2,m:0,t:0,kick:0,scream:0,held:0,lock:0,ban:9,banR:1,wave:0,last:0,loot:0,lockT:0},F={now:0,letters:2,grey:0,red:0,pause:0,held:0,lock:0};let play=-1;
 function raise(l,quiet){S.lvl=cl(l);const r=rankOf(S.lvl);if(r>S.last&&!quiet){S.ban=0;S.banR=r;S.scream=1}S.last=r;$('lvl').value=Math.round(S.lvl*100);$('out').value=Math.round(S.lvl*100)+'%'}
 function flag(k,v){F[k]=v;if($(k))$(k).setAttribute('aria-pressed',!!v);if(k=='grey')$('raid').className=v?'grey':'';if(k=='now')$('now').textContent=v?'Show the new one':'Show it as it is now'}
 function step(dt){S.t+=dt;S.m+=(rankOf(S.lvl)-S.m)*Math.min(1,dt*7);S.kick=Math.max(0,S.kick-dt*6);S.scream=Math.max(0,S.scream-dt*1.4);S.held=cl(S.held+(F.held?dt:-dt)*4);S.lock=F.lock?Math.min(1,S.lock+dt*6):0;S.ban+=dt;S.wave=Math.max(0,S.wave-dt);S.loot=Math.max(0,S.loot-dt);S.lockT=F.lock?S.lockT+dt:0;
@@ -163,12 +173,13 @@ function drawRaid(){const g=$('raid').getContext('2d');g.imageSmoothingEnabled=f
  for(const[x,y]of[[523,147],[408,86]]){g.fillStyle='#ff3df2';g.fillRect(x-4,y-2,8,4);g.fillRect(x-2,y-4,4,8);g.fillRect(x-3,y-3,6,6);g.fillStyle='#fff';g.fillRect(x-1,y-1,3,3)}
  hordeAt(g,S,920,54,{letters:F.letters})}
 const MOODS=[.14,.46,.72,.95].map((l,k)=>({lvl:l,m:k,base:l,t:0,held:0,lock:0}));
-function drawMoods(){const g=$('moods').getContext('2d');g.fillStyle='#17181c';g.fillRect(0,0,480,432);MOODS.forEach((o,k)=>{o.t=S.t+k*3;o.lvl=o.base+Math.sin(S.t*.8+k)*.015;hordeAt(g,o,78+k*117,8,{letters:1})})}
+function drawMoods(){const g=$('moods').getContext('2d');g.fillStyle='#17181c';g.fillRect(0,0,480,432);MOODS.forEach((o,k)=>{o.t=S.t+k*3;o.lvl=o.base+Math.sin(S.t*.8+k)*.015;hordeAt(g,o,78+k*117,8,{letters:F.letters})})}
 const draw=()=>{drawRaid();drawMoods()};
 $('lvl').oninput=e=>{play=-1;raise(e.target.value/100)};
 document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{play=-1;const l=b.dataset.l/100;S.last=Math.min(S.last,rankOf(l)-1);raise(l)});
 $('kill').onclick=()=>{S.kick=1;raise(S.lvl+.03)};$('wave').onclick=()=>{S.wave=1.5};$('loot').onclick=()=>{S.loot=.9;S.ban=9};
-for(const k of['held','lock','now','letters','grey','red','pause'])$(k).onclick=()=>{flag(k,F[k]?0:1);if(!F.now&&k=='lock'&&F.lock&&S.lvl<.3)raise(.88)};
+$('letters').onclick=()=>{F.letters=(F.letters+2)%3;$('letters').textContent='Letters: '+['none','small','amp up'][F.letters]};
+for(const k of['held','lock','now','grey','red','pause'])$(k).onclick=()=>{flag(k,F[k]?0:1);if(!F.now&&k=='lock'&&F.lock&&S.lvl<.3)raise(.88)};
 $('play').onclick=()=>{if(play>=0){play=-1;$('play').textContent='Play a whole raid';return}flag('lock',0);flag('now',0);flag('pause',0);play=0;S.last=0;raise(.04,1);$('play').textContent='Stop'};
 (async()=>{await Promise.all(Object.entries(SRC).map(([k,v])=>new Promise(r=>{const i=new Image;i.onload=r;i.src=v;I[k]=i})));await Promise.all(['Bungee','J10'].map(f=>document.fonts.load('20px '+f)));
  crowd=I.fight;floor=mk(64,64);for(const x of[0,32])for(const y of[0,32])floor.drawImage(I.fight,480*2,317*2,64,64,x,y,32,32);BG={fight:backdrop(I.fight,0),pod:backdrop(I.pod,1)};
