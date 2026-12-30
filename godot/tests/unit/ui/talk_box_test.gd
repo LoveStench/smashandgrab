@@ -6,7 +6,7 @@ extends GdUnitTestSuite
 ## Everything anybody says over a reward.
 func _thanks() -> PackedStringArray:
 	var lines := PackedStringArray()
-	for quest: QuestDef in Session.quests().values():
+	for quest: QuestDef in Session.level_content().quests.values():
 		lines.append(quest.line_done)
 	for quest: SideQuestDef in Session.progression().side_quests:
 		lines.append(quest.line_done)

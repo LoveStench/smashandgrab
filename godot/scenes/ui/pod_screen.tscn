@@ -282,7 +282,7 @@ autowrap_mode = 3
 
 [node name="Launch" type="Button" parent="."]
 layout_mode = 0
-offset_left = 784.0
+offset_left = 768.0
 offset_top = 440.0
 offset_right = 944.0
 offset_bottom = 514.0

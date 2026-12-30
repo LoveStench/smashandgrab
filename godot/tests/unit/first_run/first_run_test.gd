@@ -39,6 +39,8 @@ func test_next_gives_the_first_lesson_of_the_place() -> void:
 func test_next_seen_lesson_never_shows_again() -> void:
 	var profile: Profile = _profile()
 	FirstRun.see(profile, "wear")
+	assert_str(FirstRun.next(profile, _def, "launch", _always).id).is_equal("best")
+	FirstRun.see(profile, "best")
 	assert_str(FirstRun.next(profile, _def, "launch", _always).id).is_equal("go")
 
 

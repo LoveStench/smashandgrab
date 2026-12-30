@@ -12,7 +12,7 @@ const LEVEL_ROWS: Array[Array] = [
 	["music", "Music", 130],
 	["effects", "Effects", 162],
 	["shake", "Screen shake", 286],
-	["map", "Map", 354],
+	["map", "Map", 356],
 ]
 const HELP := "Changes apply at once and are kept for every save slot."
 const WAITING := "Esc cancels. A key in use swaps places."
