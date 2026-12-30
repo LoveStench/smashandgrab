@@ -6,6 +6,8 @@ Milestone history. Design changes are in the DESIGN.md changelog.
 - From the owner's video: a cream flash as the cannon fires, a white one with a black star at the hit, and the star held for about 0.6 s, not 0.07, while the whole raid was built in one frame.
 - `CannonScreen` fires with no flash and ends still on the hulk; `HulkDef.seen_zoom` and `seen_time` start the flight on that picture. The zoom punches are gone. The impact is a glow and goes dark, and `InsertionIntro` fades in from black.
 - `RaidLevel` builds in steps (`build_step`). `Main` stages it as the launch starts and gives it 4 ms a frame; it is hidden and silent (`AudioPool.muted`) until it is shown. What is not built by the hit is built there, as before.
+- After the owner's second video (0.4 s still on leaving the cannon, 0.17 s in the flight): the raid's scene is made while the view is black as the cannon opens (`cannon_opening`) and kept if you back out; its pictures load while you aim; the tile set is built a biome at a time and the minimap's shape on the worker. `EntryLevel` starts its clock after its first frames and never jumps ahead after a slow one.
+- `SlowLog` (dev builds) writes `SLOW ...` lines to the game's log for whatever held up a frame of the launch.
 - Data: `fire_flash_seconds` is `fire_seconds` in `cannon.json`, `flash_seconds` is `clear_seconds` in `entry.json`.
 
 ## The first run after its second playtest (2026-12-30; Draft 103)

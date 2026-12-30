@@ -12,6 +12,12 @@ signal finished
 signal struck
 
 const SCREEN := Vector2(960, 540)
+## The clock starts once this many frames have shown, past the slow first one.
+const SETTLE_FRAMES := 3
+## After a slow frame the flight goes on from where it was; it never jumps ahead
+## by more than this.
+const TICKS_A_FRAME := 2
+const MOST_DELTA := 1.0 / 30.0
 
 ## The hulk the ship flies at (its picture and seed); null in tests.
 var hulk: HulkDef
@@ -22,6 +28,8 @@ var seed_value: int = 1
 var picture: HulkPicture
 
 var _sent: bool = false
+var _frames: int = 0
+var _ticks_left: int = 0
 ## Frames drawn since the impact; -1 before it and once `struck` is out.
 var _impact_frames: int = -1
 var _backdrop: EntryBackdrop
@@ -45,7 +53,6 @@ func _ready() -> void:
 	_blur = _add(EntryBlur.new(), "Blur")
 	_overlay = _add(EntryOverlay.new(), "Overlay")
 	_burner = _add(EntryBurner.new(), "Burner")
-	CueBus.play(&"entry_flight", SCREEN / 2.0)
 
 
 func backdrop() -> EntryBackdrop:
@@ -75,18 +82,25 @@ func landing() -> String:
 
 
 func _physics_process(delta: float) -> void:
+	if _frames < SETTLE_FRAMES or _ticks_left <= 0:
+		return
+	_ticks_left -= 1
 	if sequence.is_done():
 		_send()
 		return
+	if sequence.elapsed <= 0.0:
+		CueBus.play(&"entry_flight", SCREEN / 2.0)
 	if sequence.advance(delta):
 		_on_phase()
 
 
 func _process(delta: float) -> void:
 	for layer: Node2D in [_backdrop, _hull, _blur, _overlay, _burner]:
-		layer.call("sync", delta)
+		layer.call("sync", minf(delta, MOST_DELTA))
 	position = _shake()
 	_announce_strike()
+	_frames += 1
+	_ticks_left = TICKS_A_FRAME
 
 
 ## Emits `struck` one frame after the impact, so its frozen frame shows.

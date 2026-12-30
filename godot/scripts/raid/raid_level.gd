@@ -43,6 +43,7 @@ const WARNING_DISTANCE := 260.0
 const MAX_STAINS := 16384
 const POPULATION_STEP := 50
 const SPAWNS_PER_TICK := 8
+const CREATURE_ART := "res://assets/art/raid/%s.png"
 ## Every creature this level can hold; type index = position here.
 const CREATURES: Array[String] = [
 	"swarmer",
@@ -269,7 +270,9 @@ var _floor_plan: FloorPlan
 var _to_build: Array[Callable] = []
 ## Built a step at a time by whoever staged it, not all at once in _ready.
 var _staged: bool = false
-var _pictures: Array[Texture2D] = []
+## Pictures to load before that, whatever the hulk, and those that are.
+var _to_warm := PackedStringArray()
+var _warmed: Array[Resource] = []
 
 @onready var player: RaidPlayer = $Player
 @onready var _floor: TileMapLayer = $Floor
@@ -295,6 +298,7 @@ var _vending_view: VendingView
 
 func _ready() -> void:
 	raid_def = GameData.raid()
+	_to_warm = _pictures()
 	_to_build = _building()
 	if _staged:
 		_show_all(false)
@@ -305,12 +309,12 @@ func _ready() -> void:
 ## What building the raid takes, in order. Each goes in a frame of its own
 ## under the launch (Draft 104), so keep every one of them short.
 func _building() -> Array[Callable]:
-	var steps: Array[Callable] = []
-	for id: String in CREATURES:
-		steps.append(_warm.bind(id))
-	var rest: Array[Callable] = [
+	return [
 		_load_level,
 		_map_level,
+		_add_tiles.bind(0),
+		_add_tiles.bind(1),
+		_add_tiles.bind(2),
 		_paint_floor,
 		_build_swarm,
 		_build_things,
@@ -319,24 +323,49 @@ func _building() -> Array[Callable]:
 		_connect_player,
 		_setup_player,
 		_setup_loot,
+		_setup_kit,
 		_setup_buffs,
 		_setup_level_views,
 		_place_quest_items,
 		_setup_feel,
+		_setup_gore,
 		_setup_space,
 		_place_creatures,
 		_setup_guides,
 		_finish_setup,
 	]
-	steps.append_array(rest)
-	return steps
+
+
+## The big sheets that any hulk may need, and the hull the launch flies into.
+func _pictures() -> PackedStringArray:
+	var paths := PackedStringArray()
+	for id: String in CREATURES:
+		paths.append(CREATURE_ART % id)
+	for biome: String in EntryHull.BIOMES:
+		paths.append(EntryHull.SHEET % biome)
+		if ResourceLoader.exists(HulkTiles.atlas_path(biome)):
+			paths.append(HulkTiles.atlas_path(biome))
+	return paths
+
+
+## Loads one of them and keeps it. Can go on before the hulk is chosen.
+func warm_step() -> void:
+	if _to_warm.is_empty():
+		return
+	_warmed.append(load(_to_warm[0]))
+	_to_warm.remove_at(0)
 
 
 ## Does the next thing there is to build. True once all of it is.
 func build_step() -> bool:
-	if not _to_build.is_empty():
+	var from: int = Time.get_ticks_usec()
+	if not _to_warm.is_empty():
+		warm_step()
+		SlowLog.note("raid picture", from)
+	elif not _to_build.is_empty():
 		var next: Callable = _to_build.pop_front()
 		next.call()
+		SlowLog.note("raid build " + next.get_method(), from)
 	return _to_build.is_empty()
 
 
@@ -357,15 +386,16 @@ func _show_all(shown: bool) -> void:
 	_hud.visible = shown
 
 
-## Loads a creature's picture and keeps it, ready for _build_swarm.
-func _warm(id: String) -> void:
-	_pictures.append(_creature_texture(id))
-
-
 func _map_level() -> void:
 	_rng.seed = rng_seed
 	grid = layout.grid
-	map = LevelMap.of(layout, level)
+	if map == null:
+		map = LevelMap.of(layout, level)
+
+
+## The tiles of the hulk's biome `i`, if it has that many (_paint_floor uses them).
+func _add_tiles(i: int) -> void:
+	_floor_plan.painter.add_biome(i)
 
 
 func _setup_views() -> void:
@@ -465,6 +495,7 @@ func _load_level() -> void:
 			rng_seed = level.hulk.level_seed
 			layout = build.layout
 			_floor_plan = build.floor_plan
+			map = build.map
 			return
 		push_error("level for %s failed: %s" % [built.hulk.name, built.problems])
 	layout = LevelLayout.parse(rows)
@@ -1121,6 +1152,10 @@ func _setup_loot() -> void:
 		run_kit.part_misses if run_kit != null else 0,
 		rng_seed,
 	)
+
+
+## What you brought and wear, and the views of supplies and vending machines.
+func _setup_kit() -> void:
 	kit = RaidKit.new(GameData.kit(), player.state.def)
 	consumables = kit.consumables
 	_apply_run_kit()
@@ -1143,7 +1178,7 @@ func _setup_loot() -> void:
 
 
 static func _creature_texture(id: String) -> Texture2D:
-	return load("res://assets/art/raid/%s.png" % id)
+	return load(CREATURE_ART % id)
 
 
 ## Puts the planned floor (FloorPlan) on its layers: gaps keep the
@@ -1228,6 +1263,9 @@ func _setup_feel() -> void:
 		_effects.marked_radius = marked.radius
 	_effects.set_lifetime(&"spitter_windup", swarm.def_of_type(_type_of["spitter"]).windup)
 	_effects.blast_radius = swarm.def_of_type(_type_of["bloater"]).burst_radius
+
+
+func _setup_gore() -> void:
 	gore = GoreSim.new(feel, MAX_DROPLETS, MAX_STAINS, rng_seed)
 	gore.grid = grid
 	_gore_stains.setup(grid.size_pixels(), GORE_STAINS.mask_of(grid, _stands_on_floor))

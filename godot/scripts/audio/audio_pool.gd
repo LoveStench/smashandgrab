@@ -25,7 +25,7 @@ var _clock: float = 0.0
 
 
 func _ready() -> void:
-	_cues = CueDef.load_all()
+	_cues = CueDef.shared().duplicate()
 	for id: String in _cues:
 		for path: String in [_cues[id].stream, _cues[id].loop, _cues[id].tail]:
 			if path != "":

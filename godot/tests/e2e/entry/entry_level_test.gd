@@ -216,3 +216,17 @@ func test_entry_steers_to_the_section_you_land_in() -> void:
 	var backdrop: EntryBackdrop = _entry.backdrop()
 	var hit: Vector2 = _entry.picture.look.hit("flesh") * backdrop.hulk_scale()
 	assert_vector(backdrop.hulk_at() + hit).is_equal_approx(EntryBackdrop.VANISH, Vector2.ONE)
+
+
+## Draft 104: a slow frame runs several ticks at once; the flight must not jump.
+func test_entry_does_not_jump_ahead_after_a_slow_frame() -> void:
+	_open()
+	await _to(EntrySequence.Phase.FLIGHT)
+	_entry.set_physics_process(false)
+	_entry.set_process(false)
+	_entry._process(1.0 / 60.0)
+	var before: float = _entry.sequence.elapsed
+	for k: int in 8:
+		_entry._physics_process(1.0 / 60.0)
+	var most: float = EntryLevel.TICKS_A_FRAME / 60.0
+	assert_float(_entry.sequence.elapsed - before).is_equal_approx(most, 0.0001)

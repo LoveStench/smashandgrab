@@ -17,6 +17,8 @@ extends Control
 
 signal profile_changed
 signal launch_requested(loadout: Loadout, hulk: HulkDef)
+## The view is black, about to be the cannon's: a slow thing done now is not seen.
+signal cannon_opening
 signal back_requested
 
 ## The deck's own id among the rooms.
@@ -373,6 +375,7 @@ func enter_cannon() -> void:
 
 func _open_cannon() -> void:
 	_pushing = false
+	cannon_opening.emit()
 	scale = Vector2.ONE
 	modulate = Color.WHITE
 	hulks_moved_on()

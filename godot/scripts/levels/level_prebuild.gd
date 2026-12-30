@@ -2,7 +2,8 @@ class_name LevelPrebuild
 extends RefCounted
 ## Builds a hulk's level on a worker thread (Stage 7a plan): started at
 ## LAUNCH, so the ~3 s launch hides the build (the event hulk is the biggest
-## there is). Besides the level it parses the layout and plans the floor, so
+## there is). Besides the level it parses the layout, plans the floor and works out the
+## minimap's shape, so
 ## the raid has next to nothing left to work out when the ship hits. The
 ## generator only reads its content, so this is safe. take() waits for the
 ## build if it has not finished.
@@ -11,6 +12,7 @@ var hulk: HulkDef
 ## Ready after take(); null if the level could not be built.
 var layout: LevelLayout
 var floor_plan: FloorPlan
+var map: LevelMap
 
 var _level: GeneratedLevel
 var _task: int = -1
@@ -43,4 +45,5 @@ func _build(content: LevelContent, for_hulk: HulkDef, tiles_def: HulkTilesDef) -
 	if not _level.problems.is_empty():
 		return
 	layout = LevelLayout.parse(_level.rows())
+	map = LevelMap.of(layout, _level)
 	floor_plan = FloorPlan.build(layout.grid, _level, tiles_def, for_hulk.level_seed)

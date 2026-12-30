@@ -96,8 +96,9 @@ func test_entry_flow_launch_goes_to_the_entry() -> void:
 
 func test_entry_flow_finished_entry_opens_the_raid_on_the_insertion() -> void:
 	await _start()
-	await _launch()
-	await _ticks(60)
+	var entry: EntryLevel = await _launch()
+	await entry.finished
+	await _ticks(2)
 	assert_int(_main.flow.state).is_equal(GameFlow.State.RAID)
 	var raid: RaidLevel = _main.raid()
 	assert_bool(raid.insertion).is_true()
@@ -108,8 +109,9 @@ func test_entry_flow_finished_entry_opens_the_raid_on_the_insertion() -> void:
 
 func test_entry_flow_insertion_holds_the_raid_then_lands_at_the_start() -> void:
 	await _start()
-	await _launch()
-	await _ticks(45)
+	var entry: EntryLevel = await _launch()
+	await entry.finished
+	await _ticks(2)
 	var raid: RaidLevel = _main.raid()
 	assert_bool(raid.intro.holding()).is_true()
 	await _ticks(130)
@@ -121,8 +123,9 @@ func test_entry_flow_insertion_holds_the_raid_then_lands_at_the_start() -> void:
 ## slots that elites and nests fill.
 func test_entry_flow_raid_starts_with_empty_buffs() -> void:
 	await _start()
-	await _launch()
-	await _ticks(60)
+	var entry: EntryLevel = await _launch()
+	await entry.finished
+	await _ticks(2)
 	var raid: RaidLevel = _main.raid()
 	assert_object(raid.buffs).is_not_null()
 	assert_bool(raid.buffs.is_empty()).is_true()
@@ -134,7 +137,7 @@ func test_entry_flow_raid_starts_with_empty_buffs() -> void:
 ## as the ship crashes into the level, on the insertion_crash frame.
 func test_entry_flow_raid_music_starts_on_the_insertion_crash_frame() -> void:
 	await _start()
-	await _launch()
+	var entry: EntryLevel = await _launch()
 	assert_str(_main.music.current).is_equal("entry")
 	var at_impact: Array[String] = []
 	var at_crash: Array[String] = []
@@ -144,7 +147,8 @@ func test_entry_flow_raid_music_starts_on_the_insertion_crash_frame() -> void:
 		elif id == &"insertion_crash":
 			at_crash.append(_main.music.current)
 	CueBus.cue.connect(record)
-	await _ticks(90)
+	await entry.finished
+	await _ticks(30)
 	CueBus.cue.disconnect(record)
 	assert_array(at_impact).is_equal(["entry"])
 	assert_array(at_crash).is_equal(["raid"])
@@ -201,3 +205,21 @@ func test_entry_flow_staged_raid_is_silent_until_it_is_shown() -> void:
 	await entry.finished
 	await _ticks(2)
 	assert_bool(pool.get("muted")).is_false()
+
+
+## Draft 104: the raid's scene is made while the cannon opens; the launch uses that one.
+func test_entry_flow_raid_made_at_the_cannon_is_the_one_launched() -> void:
+	await _start()
+	_main._on_cannon_opening()
+	var made: RaidLevel = _main._staged_raid
+	assert_bool(made.is_built()).is_false()
+	assert_bool(made.visible).is_false()
+	_main._on_cannon_opening()
+	assert_object(_main._staged_raid).is_same(made)
+	var entry: EntryLevel = await _launch()
+	assert_object(_main._staged_raid).is_same(made)
+	await entry.finished
+	await _ticks(2)
+	assert_object(_main.raid()).is_same(made)
+	assert_object(made.run_kit).is_same(_main.run_kit)
+	assert_bool(made.insertion).is_true()

@@ -1,10 +1,11 @@
 # This is what you need to do next
 
-**The launch has no white flash and no freeze (Draft 104, 2026-12-30)**, on `fix/launch-smooth`, not merged. **Its tests have not been run and it has not been played yet**: run the unit, e2e and screenshot tests first.
+**The launch has no white flash and no freeze (Draft 104, 2026-12-30)**, on `fix/launch-smooth`, not merged. **Its tests have not been run**: run the unit, e2e and screenshot tests first.
 
 1. **Leaving the cannon.** Do you see any jump as the barrel is gone and the flight starts?
 2. **The hit.** Does it still hit hard with only the glow, the sparks and the shake?
-3. **Any hitch in the flight?** The raid is built during it now (`BUILD_USEC` in `main.gd`).
+3. **Any hitch in the flight?** The raid is built during it now (`BUILD_USEC` in `main.gd`). The game's log has a `SLOW` line for each thing that held a frame up.
+4. **Opening the cannon.** Is the black moment too long now?
 
 **Both PCs' work is together on `main` (Draft 100, 2026-12-30).** Rollback point: `backup/main-before-merge-2026-12-30` (this PC alone) or `54ee8bd` (the other). One bench was kept of the two; see the changelog.
 

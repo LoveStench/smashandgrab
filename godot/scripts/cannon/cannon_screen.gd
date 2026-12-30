@@ -23,6 +23,8 @@ const FIRE_ZOOM := 2.2
 const PASS_BY := 700.0
 ## How much faster than the barrel the sign, the ticket and the hint go.
 const SIGNS_OUT := 2.5
+## The most of the opening a frame can use up: the first one is a slow one.
+const MOST_STEP := 1.0 / 30.0
 ## The rift is heard a moment after the hatch, then now and again (seconds).
 const RIFT_FIRST := 0.7
 const RIFT_EVERY := 7.0
@@ -161,7 +163,7 @@ func _window_to_game() -> float:
 
 func _process(delta: float) -> void:
 	_time += delta
-	_open_left = maxf(_open_left - delta, 0.0)
+	_open_left = maxf(_open_left - minf(delta, MOST_STEP), 0.0)
 	_hear_rift(delta)
 	if _fired_hulk != null:
 		_fire_left -= delta
