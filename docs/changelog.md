@@ -7,6 +7,7 @@ Milestone history. Design changes are in the DESIGN.md changelog.
 - `ThreatGauge` is a plain bar with the burning skull (`HordeSkull`, a sheet from `tools/gen_horde_art.gd`) and the rank letters. `RankBadge` is LOOT and its number. `PodPlate` replaces the life pod's banner and its line of text, so GET TO THE POD TO LEAVE is gone; the arrow says it.
 - `RaidCallouts` says THE HORDE IS AWAKE, ANGRY or FURIOUS, and shows loot on a plate. It no longer shouts about the pod, which has its own plate.
 - The rank up sounds are growls. The bulbs, sparks, rings and padlock are gone, and the three spark tests with them.
+- Fixed on the way: at rank S, a wave's second shape could be forgotten while its bodies were still coming, and they were lost (`HordeWaves.beside_due_shape`). All tests, screenshots and performance probes pass.
 
 ## The title says OVER / HAUL (2026-12-30; Draft 90; merged to `main`)
 - To the top picture in `docs/plans/title-overhaul.html`. `frontend.py` draws `logo` straight from the font's outlines (`NAME`, `letter`, `row`), and `title` and `title_hulk` lose the rift's light and the AISLE 5 sign.
