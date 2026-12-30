@@ -23,12 +23,22 @@ static func choices(profile: Profile, place: int, catalog: ItemCatalog) -> Array
 
 
 static func fits(profile: Profile, place: int, item: ItemDef, catalog: ItemCatalog) -> bool:
+	return fits_among(profile.gear, place, item, catalog)
+
+
+## The same for any set of worn places, such as the fabricator's bays.
+static func fits_among(
+	places: Array[PodSlot],
+	place: int,
+	item: ItemDef,
+	catalog: ItemCatalog,
+) -> bool:
 	if item == null or item.kind != "gear" or item.gear_slot != GearRules.slot_of(place):
 		return false
 	if item.gear_slot != GearRules.IMPLANT:
 		return true
 	for other: int in range(GearRules.PIECES.size(), GearRules.WORN_SLOTS):
-		var worn: PodSlot = profile.gear[other]
+		var worn: PodSlot = places[other]
 		if other == place or worn == null:
 			continue
 		if catalog.item(worn.item_id).gear_type == item.gear_type:

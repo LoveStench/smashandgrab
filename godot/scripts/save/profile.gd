@@ -22,6 +22,9 @@ var guns: Array[PodSlot] = [null, null]
 ## Gear worn (Draft 53), by GearRules place: helmet, armour, gauntlets, boots,
 ## then the implants. Goes out and comes home with the guns.
 var gear: Array[PodSlot] = bare()
+## The pieces locked in the fabricator, by the same places (Draft 88). Never worn,
+## never lost in a raid.
+var rack: Array[PodSlot] = bare()
 ## Quest rewards waiting for stash room, oldest first.
 var claims: Array[PodSlot] = []
 ## Permanent unlocks (Stage 8): the ids of upgrades bought, and learned
@@ -125,7 +128,7 @@ func separate_uids() -> void:
 			all.append(gun)
 		if gun != null and gun.off_hand != null:
 			all.append(gun.off_hand)
-	for piece: PodSlot in gear:
+	for piece: PodSlot in gear + rack:
 		if piece != null:
 			all.append(piece)
 	all.append_array(claims)

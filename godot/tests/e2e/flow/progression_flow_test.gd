@@ -205,6 +205,96 @@ func test_track_many_stay_until_each_is_made() -> void:
 	assert_array(_disk().tracked).is_equal([node.id])
 
 
+## Draft 88, TUNE: pay to reroll, keep the old line, then take a new one.
+func test_bench_reroll_keeps_the_line_you_choose() -> void:
+	var profile: Profile = _gear_profile()
+	var screen: MothershipScreen = await _start(profile)
+	screen.go("bench")
+	screen.bench().tab_button(BenchRoom.TUNE).pressed.emit()
+	var tune: TunePage = screen.bench().tune()
+	tune.pick(701)
+	tune.line_button(1).pressed.emit()
+	assert_str(tune.act_button().text).is_equal("REROLL")
+	tune.act_button().pressed.emit()
+	assert_array(_cues).contains([&"gear_reroll"])
+	assert_int(_disk().bit_pool.bits).is_equal(850)
+	tune.keep_button().pressed.emit()
+	assert_str(tune.piece().buffs[1]).is_equal("light")
+	assert_bool(_cues.has(&"gear_line_set")).is_false()
+	tune.act_button().pressed.emit()
+	var new: GearLine = tune.rolled()
+	tune.act_button().pressed.emit()
+	assert_array(_cues).contains([&"gear_line_set"])
+	assert_str(_disk().stash.slots[0].buffs[1]).is_equal(new.stat)
+	assert_int(_disk().bit_pool.bits).is_equal(700)
+
+
+## The donor is used up only after USE IT UP; Esc keeps it.
+func test_bench_inherit_asks_then_uses_the_other_piece_up() -> void:
+	var screen: MothershipScreen = await _start(_gear_profile())
+	screen.go("bench")
+	screen.bench().tab_button(BenchRoom.TUNE).pressed.emit()
+	var tune: TunePage = screen.bench().tune()
+	tune.pick(701)
+	tune.line_button(2).pressed.emit()
+	assert_bool(tune.act_button().disabled).is_true()
+	tune.tile(702).pressed.emit()
+	tune.act_button().pressed.emit()
+	assert_bool(screen.bench().is_modal_open()).is_true()
+	assert_bool(screen.bench().step_back()).is_true()
+	assert_int(_disk().stash.count_of("nerve_epic")).is_equal(1)
+	tune.act_button().pressed.emit()
+	tune.confirm_box().confirmed.emit()
+	assert_array(_cues).contains([&"gear_inherit"])
+	assert_int(_disk().stash.count_of("nerve_epic")).is_equal(0)
+	assert_array(Array(_disk().stash.slots[0].buffs)).is_equal(["max_health", "light", "pop"])
+
+
+## Draft 88, FABRICATOR: shut until three Major rituals are done.
+func test_bench_fabricator_is_shut_before_its_ritual_level() -> void:
+	var profile: Profile = _gear_profile()
+	profile.ritual_level = 2
+	var screen: MothershipScreen = await _start(profile)
+	screen.go("bench")
+	screen.bench().tab_button(BenchRoom.RACK).pressed.emit()
+	assert_str(screen.bench().page).is_equal(BenchRoom.CRAFT)
+	assert_array(_cues).contains([&"kit_deny"])
+
+
+## Lock a piece in, rebuild the set in one press, take the piece out again.
+func test_bench_fabricator_locks_in_copies_and_gives_back() -> void:
+	var screen: MothershipScreen = await _start(_gear_profile())
+	screen.go("bench")
+	screen.bench().tab_button(BenchRoom.RACK).pressed.emit()
+	var rack: RackPage = screen.bench().rack()
+	rack.bay_button(2).pressed.emit()
+	assert_int(rack.choices()[0].uid).is_equal(701)
+	rack.choice_button(0).pressed.emit()
+	assert_array(_cues).contains([&"rack_lock"])
+	assert_int(_disk().rack[2].uid).is_equal(701)
+	rack.bay_button(RackPage.SET).pressed.emit()
+	assert_str(rack.act_button().text).is_equal("REBUILD 1")
+	rack.act_button().pressed.emit()
+	assert_array(_cues).contains([&"gear_copy"])
+	assert_bool(Fabricator.has_copy(_disk(), 2)).is_true()
+	assert_bool(rack.act_button().disabled).is_true()
+	rack.bay_button(2).pressed.emit()
+	rack.out_button().pressed.emit()
+	assert_object(_disk().rack[2]).is_null()
+
+
+## A bench, 1000 bits, gauntlets (uid 701) with their parts, and a nerve (702).
+func _gear_profile() -> Profile:
+	var recipe: Dictionary = GameData.catalog().item("gauntlets_epic").recipe
+	var profile: Profile = TestProgress.profile(1000, recipe)
+	profile.unlocks["gun_bench"] = 1
+	profile.ritual_level = 3
+	profile.stash.slots.push_front(TestGear.piece(702, "nerve_epic", ["damage", "pop"], [1, 2]))
+	profile.stash.slots.push_front(TestGear.piece(701, "gauntlets_epic"))
+	profile.next_uid = 800
+	return profile
+
+
 ## The bench's work without going to the bench: made, and put on.
 func test_launch_bay_makes_what_fits_and_puts_it_on() -> void:
 	var gun: ItemDef = GameData.catalog().item("shotgun")

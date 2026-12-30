@@ -23,6 +23,19 @@ func test_part_needs_spares_none_at_the_kept_count() -> void:
 	assert_dict(needs.spares(profile.stash)).is_empty()
 
 
+## Draft 88: SELL SPARES never sells what the next copy takes.
+func test_part_needs_keeps_the_parts_of_a_racked_piece() -> void:
+	var recipe: Dictionary = _catalog.item("helmet_epic").recipe
+	var part: String = recipe.keys()[0]
+	var before: int = _needs(TestProgress.profile()).keep(part)
+	var profile: Profile = TestProgress.profile()
+	for bay: int in 8:
+		profile.rack[bay] = TestGear.piece(bay + 1, "helmet_epic")
+	var wanted: int = int(recipe[part]) * 8
+	assert_int(_needs(profile).keep(part)).is_greater_equal(wanted)
+	assert_int(_needs(profile).keep(part)).is_greater_equal(before)
+
+
 func test_part_needs_keeps_enough_for_the_largest_recipe_not_known_yet() -> void:
 	var needs: PartNeeds = _needs(TestProgress.profile())
 	var largest: int = 0

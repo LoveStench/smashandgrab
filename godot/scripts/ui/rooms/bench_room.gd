@@ -1,6 +1,7 @@
 class_name BenchRoom
 extends Room
-## The crafting bench (Draft 70): blueprints to learn first, then every recipe you
+## The bench, on three pages (Drafts 70 and 88): CRAFT, here, TUNE (TunePage) and
+## the FABRICATOR (RackPage). CRAFT has blueprints to learn first, then every recipe you
 ## know, bright when you have the parts. The panel shows the one picked, what it
 ## takes, and CRAFT or LEARN; before the bench is bought it sells the bench.
 ## Rules: BenchRules, ShipDeeds.
@@ -23,9 +24,21 @@ const GRID := Rect2(24, 114, 590, 336)
 const TILE := Vector2(91, 76)
 const STEP := Vector2(99, 84)
 const PANEL := Rect2(638, 62, 298, 392)
+## The pages, and each one's tab: where it starts and how wide it is.
+const CRAFT := "craft"
+const TUNE := "tune"
+const RACK := "rack"
+const PAGES: Array[String] = [CRAFT, TUNE, RACK]
+const TABS: Array[String] = ["CRAFT", "TUNE", "FABRICATOR"]
+const TAB_BOXES: Array[Rect2] = [
+	Rect2(24, 62, 84, 40),
+	Rect2(112, 62, 72, 40),
+	Rect2(188, 62, 140, 40),
+]
 const PAPER_FILL := Color("1d2f52")
 
 var filter: String = "all"
+var page: String = CRAFT
 var _shown: Array[ItemDef] = []
 var _picked: String = ""
 var _filters: Array[FaceButton] = []
@@ -34,11 +47,17 @@ var _scroll: ScrollContainer
 var _grid: Control
 var _go: Button
 var _track: FaceButton
+var _tabs: Array[FaceButton] = []
+var _tune: TunePage
+var _rack: RackPage
 
 
 func build() -> void:
+	for k: int in PAGES.size():
+		var does: Callable = show_page.bind(PAGES[k])
+		_tabs.append(FaceButton.make(self, TAB_BOXES[k], does, _draw_tab.bind(k)))
 	for k: int in FILTERS.size():
-		var box := Rect2(24 + 56 * k, 62, 52, 40)
+		var box := Rect2(340 + 46 * k, 62, 42, 40)
 		var does: Callable = set_filter.bind(FILTERS[k])
 		_filters.append(FaceButton.make(self, box, does, _draw_filter.bind(k)))
 	_scroll = ScrollContainer.new()
@@ -50,6 +69,56 @@ func build() -> void:
 	_scroll.add_child(_grid)
 	_go = yellow("CRAFT", Rect2(638, 466, 182, 56), act, 24)
 	_track = track_button(Rect2(828, 466, 108, 56), _track_picked, _is_tracked)
+	_tune = TunePage.new()
+	_rack = RackPage.new()
+	for each: BenchPage in [_tune, _rack]:
+		add_child(each)
+		each.setup(screen)
+		each.hide()
+
+
+func tune() -> TunePage:
+	return _tune
+
+
+func rack() -> RackPage:
+	return _rack
+
+
+func tab_button(id: String) -> Button:
+	return _tabs[PAGES.find(id)]
+
+
+## Opens a page. The fabricator refuses until enough Major rituals are done.
+func show_page(to: String) -> void:
+	if to == RACK and not is_rack_open():
+		screen.play(&"kit_deny")
+		var left: int = screen.progression.bench.fabricator_from_level
+		screen.say("Opens at ritual level %d" % left)
+		return
+	screen.play(&"ui_select")
+	_tune.leave()
+	page = to
+	refresh()
+
+
+func is_rack_open() -> bool:
+	return Fabricator.is_open(screen.profile, screen.progression.bench)
+
+
+## The page over CRAFT, or null.
+func _over() -> BenchPage:
+	if page == TUNE:
+		return _tune
+	return _rack if page == RACK else null
+
+
+func is_modal_open() -> bool:
+	return _over() != null and _over().is_modal_open()
+
+
+func step_back() -> bool:
+	return _over() != null and _over().step_back()
 
 
 func is_open() -> bool:
@@ -86,8 +155,9 @@ func set_filter(to: String) -> void:
 	refresh()
 
 
-## Shows `id` on the panel, whatever the filter.
+## Shows `id` on the panel, whatever the page and the filter.
 func pick(id: String) -> void:
+	page = CRAFT
 	_picked = id
 	if not _found().any(
 		func(item: ItemDef) -> bool:
@@ -104,6 +174,11 @@ func _on_tile(k: int) -> void:
 
 
 func refresh() -> void:
+	_show_parts()
+	if _over() != null:
+		_over().refresh()
+		redraw_faces()
+		return
 	_shown = _found()
 	if not _shown.has(picked()):
 		_picked = _shown[0].id if not _shown.is_empty() else ""
@@ -118,6 +193,23 @@ func refresh() -> void:
 	_grid.custom_minimum_size = Vector2(GRID.size.x, STEP.y * rows)
 	_refresh_buttons()
 	redraw_faces()
+
+
+## CRAFT's own parts, or the page over it. There are no pages before the bench is
+## bought, nor a fabricator before it opens (a save swapped by F9).
+func _show_parts() -> void:
+	if not is_open() or (page == RACK and not is_rack_open()):
+		page = CRAFT
+	var craft: bool = page == CRAFT
+	for button: FaceButton in _filters:
+		button.visible = craft
+	_scroll.visible = craft
+	_go.visible = craft
+	_track.visible = craft
+	for tab: FaceButton in _tabs:
+		tab.visible = is_open()
+	_tune.visible = page == TUNE
+	_rack.visible = page == RACK
 
 
 func _refresh_buttons() -> void:
@@ -186,7 +278,9 @@ func act() -> void:
 
 
 func confirm() -> void:
-	if _go.visible and not _go.disabled:
+	if _over() != null:
+		_over().confirm()
+	elif _go.visible and not _go.disabled:
 		act()
 
 
@@ -215,6 +309,18 @@ func _track_picked() -> void:
 	screen.deeds.track(_wanted())
 
 # --- Drawing ---
+
+
+func _draw_tab(it: FaceButton, k: int) -> void:
+	var on: bool = page == PAGES[k]
+	var plain: Color = UiStyle.PLATE_HOVER if it.is_hovered() else UiStyle.PLATE
+	it.draw_rect(it.area(), UiStyle.BRAND if on else plain)
+	var shut: bool = PAGES[k] == RACK and not is_rack_open()
+	var ink: Color = UiStyle.INK if on else UiStyle.PAPER
+	if shut:
+		Ink.icon(it, "lock", Vector2(14, 20), 1.0)
+	var box := Rect2(16, 0, it.size.x - 16.0, it.size.y) if shut else it.area()
+	Ink.say(it, TABS[k], box, &"TitleS", UiStyle.MUTE if shut else ink, Ink.CENTRE)
 
 
 func _draw_filter(it: FaceButton, k: int) -> void:
@@ -249,6 +355,8 @@ func _draw_tile(it: FaceButton, k: int) -> void:
 
 func _draw() -> void:
 	draw_texture(BENCH, Vector2.ZERO)
+	if _over() != null:
+		return
 	if not is_open():
 		_draw_shut()
 	elif picked() != null:

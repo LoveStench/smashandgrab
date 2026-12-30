@@ -185,6 +185,38 @@ func _room_extras() -> Dictionary:
 		"quests_claims": [_claims_profile(), _in_room.bind("quests")],
 		"bench_shut": [_new_profile(), _in_room.bind("bench")],
 		"bench_all": [_all_profile(), _in_room.bind("bench")],
+		"bench_tune": [_rack_profile(), _at_page.bind(BenchRoom.TUNE)],
+		"bench_rolled": [
+			_rack_profile(),
+			func(s: MothershipScreen) -> void:
+				_at_page(s, BenchRoom.TUNE)
+				s.deeds.rng.seed = 7
+				s.bench().tune().act(),
+		],
+		"bench_inherit": [
+			_rack_profile(),
+			func(s: MothershipScreen) -> void:
+				_at_page(s, BenchRoom.TUNE)
+				s.bench().tune().pick(_uid_of(s.profile, "gauntlets_epic"))
+				s.bench().tune().pick_line(2)
+				s.bench().tune().pick(_uid_of(s.profile, "nerve_epic")),
+		],
+		"bench_rack": [_rack_profile(), _at_page.bind(BenchRoom.RACK)],
+		"bench_rack_made": [
+			_rack_profile(),
+			func(s: MothershipScreen) -> void:
+				_at_page(s, BenchRoom.RACK)
+				s.bench().rack().act()
+				s.bench().rack().pick_bay(1),
+		],
+		"bench_rack_empty": [
+			_rack_profile(),
+			func(s: MothershipScreen) -> void:
+				_at_page(s, BenchRoom.RACK)
+				s.bench().rack().act()
+				s.bench().rack().pick_bay(1)
+				s.bench().rack().take_out(),
+		],
 		"bench_tracking": [_tracking_profile(), _in_room.bind("bench")],
 		"upgrades_new_game": [_new_profile(), _in_room.bind("upgrades")],
 		"upgrades_all": [_all_profile(), _in_room.bind("upgrades")],
@@ -338,6 +370,27 @@ func _all_profile() -> Profile:
 		if preset.all_upgrades:
 			ProfileDebug.apply_preset(profile, preset, GameData.catalog(), Session.progression())
 	return profile
+
+
+## The F9 profile with every bay of the fabricator filled (Draft 88).
+func _rack_profile() -> Profile:
+	var profile: Profile = _profile(10, false)
+	for preset: DevProfileDef in GameData.dev_profiles():
+		if preset.id == "bench":
+			ProfileDebug.apply_preset(profile, preset, GameData.catalog(), Session.progression())
+	return profile
+
+
+func _at_page(s: MothershipScreen, page: String) -> void:
+	s.show_room("bench")
+	s.bench().show_page(page)
+
+
+func _uid_of(profile: Profile, id: String) -> int:
+	for slot: PodSlot in profile.stash.slots:
+		if slot.item_id == id:
+			return slot.uid
+	return 0
 
 
 ## The cannon (Stage 7a) open with the reticle on hulk `index` (-1: empty

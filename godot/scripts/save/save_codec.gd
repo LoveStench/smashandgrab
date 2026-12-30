@@ -6,10 +6,10 @@ extends RefCounted
 ## guessed at). Items and unlocks are separate sections: an item id among the
 ## unlocks, or an unknown id among the items, fails the decode. No file access.
 
-const VERSION := 6
+const VERSION := 7
 ## The two weapon slots in the loadout section.
 const LOADOUT_KEYS: Array[String] = ["primary", "secondary"]
-## Worn gear, by GearRules place.
+## Worn gear, and the fabricator's bays, by GearRules place.
 const GEAR_KEYS: Array[String] = [
 	"helmet",
 	"armour",
@@ -49,6 +49,10 @@ static func encode(profile: Profile) -> Dictionary:
 	for k: int in GEAR_KEYS.size():
 		if profile.gear[k] != null:
 			loadout[GEAR_KEYS[k]] = _slot_out(profile.gear[k])
+	var rack: Dictionary = { }
+	for k: int in GEAR_KEYS.size():
+		if profile.rack[k] != null:
+			rack[GEAR_KEYS[k]] = _slot_out(profile.rack[k])
 	return {
 		"version": VERSION,
 		"slot": profile.slot,
@@ -59,7 +63,7 @@ static func encode(profile: Profile) -> Dictionary:
 			"freebie": profile.run_freebie,
 			"gear": profile.run_gear,
 		},
-		"items": { "stash": stash, "loadout": loadout, "claims": claims },
+		"items": { "stash": stash, "loadout": loadout, "claims": claims, "rack": rack },
 		"last_kit": profile.last_kit.to_dict() if profile.last_kit != null else null,
 		"bit_pool": profile.bit_pool.bits,
 		"unlocks": profile.unlocks.duplicate(),
@@ -148,7 +152,8 @@ func upgrade(data: Dictionary) -> Dictionary:
 ## Version 2 (Stage 8) has no gear, which is simply none worn, and version 3
 ## (Stage 9) no mods or pairs. Version 4 (Stage 10) has rerolls and no rituals:
 ## it starts at ritual level 0. Version 5 (Stage 11) has no shops, which stock
-## themselves the first time they are looked at.
+## themselves the first time they are looked at. Version 6 (Stage 12) has no
+## fabricator: its rack is empty.
 static func _upgrade_step(from_version: int, data: Dictionary) -> Dictionary:
 	if from_version == 0:
 		data["items"] = { "stash": data.get("stash", []), "loadout": { }, "claims": [] }
@@ -174,9 +179,13 @@ func _read_items(items: Variant, profile: Profile) -> bool:
 	var loadout: Variant = section.get("loadout", { })
 	if not loadout is Dictionary:
 		return _fail("loadout is not an object")
+	var rack: Variant = section.get("rack", { })
+	if not rack is Dictionary:
+		return _fail("rack is not an object")
 	return (
 		_read_places(loadout, LOADOUT_KEYS, profile.guns)
 		and _read_places(loadout, GEAR_KEYS, profile.gear)
+		and _read_places(rack, GEAR_KEYS, profile.rack)
 	)
 
 
@@ -206,6 +215,7 @@ func _read_slots(raw: Variant, out: Array[PodSlot], where: String) -> bool:
 		var slot: PodSlot = PodSlot.make(int(entry.get("uid", 0)), id, count)
 		if entry.get("buffs") is Array:
 			_read_lines(entry, slot)
+		slot.is_copy = bool(entry.get("copy", false))
 		if not _read_fitted(entry, slot, where):
 			return false
 		out.append(slot)
@@ -231,7 +241,7 @@ func _read_lines(entry: Dictionary, slot: PodSlot) -> void:
 func _fresh_lines(profile: Profile) -> void:
 	if _catalog == null:
 		return
-	for slots: Array[PodSlot] in [profile.stash.slots, profile.claims, profile.gear]:
+	for slots: Array[PodSlot] in [profile.stash.slots, profile.claims, profile.gear, profile.rack]:
 		GearRolls.fill(slots, _catalog, profile.offer_seed)
 
 
@@ -355,6 +365,8 @@ static func _slot_out(slot: PodSlot) -> Dictionary:
 		for line: int in slot.buffs.size():
 			grades.append(slot.grade_of(line))
 		out["grades"] = grades
+	if slot.is_copy:
+		out["copy"] = true
 	if not slot.fitted().is_empty():
 		out["mods"] = Array(slot.mods)
 	if slot.off_hand != null:

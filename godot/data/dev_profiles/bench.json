@@ -1,0 +1,81 @@
+{
+	"id": "bench",
+	"name": "FULL RACK",
+	"bits": 6000,
+	"gun": "rifle",
+	"second_gun": "shotgun",
+	"all_upgrades": true,
+	"ritual_level": 3,
+	"items": {
+		"scrap_plating": 90,
+		"servo_motor": 40,
+		"gyro_core": 20,
+		"volatile_isotope": 12,
+		"tissue_sample": 60,
+		"glandular_sac": 30,
+		"neural_cluster": 18,
+		"gold_filament": 10,
+		"reliquary_shard": 9,
+		"star_pearl": 9,
+		"helmet_rare": 1,
+		"gauntlets_epic": 1,
+		"armour_rare": 1,
+		"boots_common": 1,
+		"nerve_epic": 1
+	},
+	"quests": {
+		"recover_flight_recorder": "done"
+	},
+	"rack": [
+		"helmet_epic",
+		"armour_epic",
+		"gauntlets_epic",
+		"boots_epic",
+		"adrenal_epic",
+		"heart_epic",
+		"clot_epic",
+		"nerve_epic"
+	],
+	"rack_lines": [
+		[
+			"max_health",
+			"light",
+			"pop"
+		],
+		[
+			"max_health",
+			"pop",
+			"pop"
+		],
+		[
+			"damage",
+			"light",
+			"hot"
+		],
+		[
+			"oxygen",
+			"spread",
+			"pop"
+		],
+		[
+			"damage",
+			"light",
+			"hot"
+		],
+		[
+			"damage",
+			"light",
+			"hot"
+		],
+		[
+			"damage",
+			"spread",
+			"hot"
+		],
+		[
+			"max_health",
+			"spread",
+			"spread"
+		]
+	]
+}

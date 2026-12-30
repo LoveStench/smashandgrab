@@ -1,0 +1,21 @@
+{
+	"reroll_bits": [
+		30,
+		50,
+		90,
+		150
+	],
+	"inherit_bits": [
+		80,
+		140,
+		250,
+		400
+	],
+	"copy_bits": [
+		40,
+		80,
+		160,
+		300
+	],
+	"fabricator_from_level": 3
+}

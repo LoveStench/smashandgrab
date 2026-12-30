@@ -2,6 +2,12 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
+## The bench: reroll, inherit, fabricator (2026-12-30; Draft 89; merged to `main`)
+- `BenchRoom` has three pages: CRAFT (as before), TUNE (`TunePage`) and FABRICATOR (`RackPage`). Rules in `GearTuning` and `Fabricator`, prices in `data/bench.json` (`BenchDef`).
+- Save version 7: `items.rack`, and `copy` on a piece. SELL SPARES keeps the parts of a copy of each racked piece.
+- F9 has FULL RACK: a full set locked in, nothing worn, parts for one rebuild. Five placeholder cues.
+- New unit, e2e and screenshot tests, not run yet. The import, the data lint and a look at each page in a scratch run were clean.
+
 ## Rank S, the extra hulk and the last rooms (2026-12-29; Draft 87; merged to `main`)
 - Horde step 3: `HordeWaves` lays a second shape beside the first and holds overlap bodies until the shooters glow; `Captain` and `CaptainView`; captains per difficulty in `data/difficulty/`. The run log has `captains`.
 - `OfferDef.gear_from_level` and `gear_odds`; `HulkDef.for_gear` holds no quest rooms and its raid tracks no quests. It is always the last hulk of the offer, and the altar does not list it.

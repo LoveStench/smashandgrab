@@ -83,6 +83,16 @@ func test_debug_snapshot_missing_loads_nothing() -> void:
 	assert_object(ProfileDebug.load_state(_root.path_join("none.json"), 1, _catalog)).is_null()
 
 
+## Draft 88: FULL RACK has every bay filled and a copy of none.
+func test_debug_rack_preset_fills_every_bay() -> void:
+	var profile := Profile.new()
+	for preset: DevProfileDef in GameData.dev_profiles():
+		if preset.id == "bench":
+			ProfileDebug.apply_preset(profile, preset, _catalog)
+	assert_int(Wardrobe.worn_count(profile.rack)).is_equal(GearRules.WORN_SLOTS)
+	assert_int(Fabricator.missing(profile).size()).is_equal(GearRules.WORN_SLOTS)
+
+
 func test_debug_build_presets_wear_real_lines_at_the_top_grade() -> void:
 	var builds: int = 0
 	for preset: DevProfileDef in GameData.dev_profiles():
