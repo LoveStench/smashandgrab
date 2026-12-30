@@ -1,0 +1,227 @@
+extends GdUnitTestSuite
+## The first run and the mess hall through Main (Draft 94): the lit button does the
+## step, nothing else can be pressed, a death starts it again, and the talk at a
+## hand-in.
+
+const MAIN := preload("res://scenes/main/main.tscn")
+const LEVEL := preload("res://scenes/raid/raid_level.tscn")
+const LEE := "chief_engineer_lee"
+const PART := "rust_finger"
+const ROOM: Array[String] = [
+	"####################",
+	"#..................#",
+	"#..P......N........#",
+	"#..................#",
+	"#................O.#",
+	"####################",
+]
+
+var _cues: Array[StringName] = []
+var _runner: GdUnitSceneRunner
+var _main: Main
+var _root: String
+
+
+func before_test() -> void:
+	_cues.clear()
+	Session.reset()
+	Session.offer_seed = 4242
+	_root = SaveScratch.make()
+	CueBus.cue.connect(_record_cue)
+
+
+func after_test() -> void:
+	CueBus.cue.disconnect(_record_cue)
+	get_tree().paused = false
+	Session.reset()
+	SaveScratch.remove(_root)
+
+
+func _record_cue(id: StringName, _at: Vector2, _direction: Vector2) -> void:
+	_cues.append(id)
+
+
+func _frames(count: int) -> void:
+	for i: int in count:
+		await get_tree().process_frame
+
+
+func _raid() -> RaidLevel:
+	var level: RaidLevel = LEVEL.instantiate()
+	level.rows_override = PackedStringArray(ROOM)
+	level.place_sleepers = false
+	level.write_run_log = false
+	return level
+
+
+func _start(profile: Profile) -> MothershipScreen:
+	Session.use_profile(profile)
+	_main = auto_free(MAIN.instantiate())
+	_main.start_at_title = false
+	_main.play_entry = false
+	_main.write_run_log = false
+	_main.store = SaveStore.new(_root, GameData.catalog())
+	_main.make_raid = _raid
+	_runner = scene_runner(_main)
+	await _frames(3)
+	return _main.mothership_screen()
+
+
+func _new_merc() -> Profile:
+	var profile: Profile = Profile.new_game(1, PackedStringArray(["recover_flight_recorder"]), 7)
+	FirstRun.begin(profile, true)
+	return profile
+
+
+## Shows the lesson for here and now, and says which it is.
+func _lesson(screen: MothershipScreen) -> String:
+	screen.guide().look()
+	var mask: LessonMask = screen.guide().mask()
+	return mask.lesson_def().id if mask != null else ""
+
+
+func test_first_run_goes_from_the_deck_to_the_cannon() -> void:
+	var screen: MothershipScreen = await _start(_new_merc())
+	TestCannon.quick(screen)
+	assert_str(_lesson(screen)).is_equal("meet")
+	assert_array(_cues).contains([&"lesson"])
+	screen.guide().mask().press()
+	assert_str(_lesson(screen)).is_equal("wear")
+	screen.guide().mask().press()
+	assert_str(Session.profile.guns[0].item_id).is_equal("smg")
+	assert_bool(screen.loadout.freebie).is_false()
+	assert_str(_lesson(screen)).is_equal("go")
+	screen.guide().mask().press()
+	assert_object(screen.cannon()).is_not_null()
+	assert_int(screen.cannon().only).is_equal(HulkOffer.EASY_AT)
+
+
+func test_first_run_keys_do_nothing_else() -> void:
+	var screen: MothershipScreen = await _start(_new_merc())
+	_lesson(screen)
+	_runner.simulate_key_pressed(KEY_2)
+	await _frames(2)
+	assert_str(screen.room).is_equal(MothershipScreen.DECK)
+
+
+func test_first_run_skip_ends_it_and_saves() -> void:
+	var screen: MothershipScreen = await _start(_new_merc())
+	_lesson(screen)
+	screen.guide().ask_skip()
+	assert_bool(screen.guide().skip_box().visible).is_true()
+	screen.guide().skip()
+	assert_str(_lesson(screen)).is_empty()
+	assert_bool(_main.store.load_profile(1).lessons_on).is_false()
+
+
+func test_first_run_after_a_death_gives_the_gear_again() -> void:
+	var profile: Profile = _new_merc()
+	for id: String in ["meet", "wear", "go", "fire"]:
+		FirstRun.see(profile, id)
+	profile.died = 1
+	var screen: MothershipScreen = await _start(profile)
+	assert_str(_lesson(screen)).is_equal("again")
+	assert_object(profile.guns[0]).is_not_null()
+
+
+func test_first_run_home_sells_then_buys_the_upgrade() -> void:
+	var profile: Profile = _new_merc()
+	profile.extracted = 1
+	ProfileDebug.add_item(profile, "smg", 1, GameData.catalog())
+	var screen: MothershipScreen = await _start(profile)
+	var seen := PackedStringArray()
+	for k: int in 8:
+		seen.append(_lesson(screen))
+		if screen.guide().mask() != null:
+			screen.guide().mask().press()
+	assert_array(Array(seen)).is_equal(
+		["loop", "sell_tab", "sell_pick", "sell_go", "to_upgrades", "upgrade", "to_hall", "board"]
+	)
+	assert_bool(profile.unlocks.has(GameData.first_run().upgrade)).is_true()
+	assert_bool(screen.quests().board().visible).is_true()
+
+
+func test_umbra_comes_and_calls_you_to_the_mess_hall() -> void:
+	var profile: Profile = _new_merc()
+	profile.extracted = 1
+	for id: String in ["loop", "board"]:
+		FirstRun.see(profile, id)
+	ProfileDebug.add_item(profile, PART, 1, GameData.catalog())
+	var screen: MothershipScreen = await _start(profile)
+	assert_str(_lesson(screen)).is_equal("umbra")
+	screen.guide().mask().press()
+	assert_str(screen.room).is_equal("quests")
+	assert_bool(screen.quests().seat(RitualDef.KEEPER).visible).is_true()
+
+
+func test_raid_nest_step_pauses_once() -> void:
+	var screen: MothershipScreen = await _start(_new_merc())
+	screen.guide().set_process(false)
+	await TestCannon.fire(_runner, screen)
+	var level: RaidLevel = _main.raid()
+	level.lessons.step(10.0)
+	assert_str(level.lessons.mask().lesson_def().id).is_equal("nest")
+	assert_bool(get_tree().paused).is_true()
+	level.lessons.mask().press()
+	assert_bool(get_tree().paused).is_false()
+	assert_bool(FirstRun.has_seen(Session.profile, "nest")).is_true()
+
+
+func test_raid_pause_menu_skips_the_lessons() -> void:
+	var screen: MothershipScreen = await _start(_new_merc())
+	screen.guide().set_process(false)
+	await TestCannon.fire(_runner, screen)
+	var menu: PauseMenu = _main.raid().open_pause_menu()
+	assert_str(menu.button_text(3)).contains("SKIP")
+	menu.skip_lessons()
+	assert_bool(Session.profile.lessons_on).is_false()
+
+# --- The mess hall ---
+
+
+func test_mess_hall_idle_crew_say_one_line() -> void:
+	var screen: MothershipScreen = await _start(TestProgress.profile())
+	screen.go("quests")
+	assert_array(_cues).contains([&"mess_murmur"])
+	screen.quests().seat(LEE).pressed.emit()
+	assert_str(screen.quests().talk().words()).is_equal(GameData.npc(LEE).line_idle)
+	await _frames(10)
+	assert_array(_cues).contains([&"talk_line"])
+	screen.quests().talk().go_button().pressed.emit()
+	assert_bool(screen.quests().talk().is_open()).is_false()
+
+
+func test_mess_hall_paper_that_is_done_sends_you_to_its_giver() -> void:
+	var screen: MothershipScreen = await _start(TestProgress.profile())
+	screen.go("quests")
+	screen.quests().open_board()
+	screen.quests().button_of(LEE).pressed.emit()
+	Session.profile.quest_progress["lee_spare_parts"] = 20
+	screen.quests().refresh()
+	assert_bool(screen.quests().is_waiting(LEE)).is_true()
+	screen.quests().button_of(LEE).pressed.emit()
+	assert_bool(screen.quests().board().visible).is_false()
+	assert_str(screen.quests().talk().npc).is_equal(LEE)
+	assert_str(Session.profile.quests["lee_spare_parts"]).is_equal(QuestRules.ACTIVE)
+
+
+func test_mess_hall_esc_leaves_the_talk_without_handing_in() -> void:
+	var profile: Profile = TestProgress.profile()
+	profile.quests["lee_spare_parts"] = QuestRules.ACTIVE
+	profile.quest_progress["lee_spare_parts"] = 20
+	var screen: MothershipScreen = await _start(profile)
+	screen.go("quests")
+	screen.quests().talk_to(LEE)
+	_runner.simulate_action_pressed("ui_cancel")
+	await _frames(2)
+	assert_bool(screen.quests().talk().is_open()).is_false()
+	assert_str(screen.room).is_equal("quests")
+	assert_str(profile.quests["lee_spare_parts"]).is_equal(QuestRules.ACTIVE)
+
+
+func test_mess_hall_without_umbra_has_no_seat_for_her() -> void:
+	var profile: Profile = TestProgress.profile()
+	profile.umbra_here = false
+	var screen: MothershipScreen = await _start(profile)
+	screen.go("quests")
+	assert_bool(screen.quests().seat(RitualDef.KEEPER).visible).is_false()

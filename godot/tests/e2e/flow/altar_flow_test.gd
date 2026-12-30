@@ -209,7 +209,7 @@ func test_umbra_first_quest_on_the_board_opens_the_altar() -> void:
 	screen.quests().button_of(RitualDef.KEEPER).pressed.emit()
 	screen.profile.quest_progress["umbra_bring_pieces"] = 4
 	screen.quests().refresh()
-	screen.quests().button_of(RitualDef.KEEPER).pressed.emit()
+	TestMess.hand_in(screen, RitualDef.KEEPER)
 	screen.go("altar")
 	await _ticks(1)
 	assert_object(screen.altar()).is_not_null()

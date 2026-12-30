@@ -159,7 +159,7 @@ func test_pod_screen_quest_item_refused_by_shift_click() -> void:
 	var screen: PodScreen = await _open()
 	_click(screen.pod_grid(), 0, true)
 	assert_int(screen.sort.in_place(PodSort.RECYCLER).size()).is_equal(0)
-	assert_str(screen.message_text()).contains("Quest items")
+	assert_str(screen.message_text()).contains("Bounty items")
 	assert_array(_cues).contains([&"kit_deny"])
 
 

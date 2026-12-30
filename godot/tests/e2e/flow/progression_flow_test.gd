@@ -133,7 +133,7 @@ func test_side_quest_brings_home_through_the_pod_and_opens_tier_two() -> void:
 	assert_int(int(_disk().quest_progress["lee_spare_parts"])).is_equal(20)
 	var home: MothershipScreen = _main.mothership_screen()
 	home.go("quests")
-	home.quests().button_of(LEE).pressed.emit()
+	TestMess.hand_in(home, LEE)
 	assert_array(_cues).contains([&"quest_complete"])
 	var open: int = SideQuestRules.open_tier(_disk(), Session.progression(), LEE)
 	assert_int(open).is_equal(2)
