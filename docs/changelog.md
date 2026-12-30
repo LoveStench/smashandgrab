@@ -2,6 +2,13 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
+## The mess hall and the first run (2026-12-30; Draft 94; on `stage/15-mess-hall-first-run`)
+- `MessHall` replaces `QuestRoom` in the same pane (the room id stays `quests`); `BountyBoard` has the papers, `TalkBox` the close-ups and lines, `CrewFaces` the seats and pictures. Talk lines: `talk` on a quest, `line_idle` and `line_next` on an NPC.
+- `data/first_run.json` has the lessons and the grey kit. `FirstRun` has the rules; `ShipGuide`, `RaidLessons` and `PodLesson` show a lesson with `LessonMask`. `HulkOffer` holds the easy hulk, `CannonScreen.only` locks the cannon to it.
+- `Arrivals` brings Mother Umbra aboard. Save version 8: `first_run`. An older save loads with the first run over and her aboard.
+- F9 has START IT, LESSONS and UMBRA. Three placeholder cues: `lesson`, `talk_line`, `mess_murmur`.
+- New unit, e2e and screenshot tests, not run yet. The import and the data lint are clean, and a scratch script clicked through the whole first run in the real game, with a death in it.
+
 ## A snappier launch (2026-12-30; Drafts 90 and 91; merged to `main`)
 - `EntrySequence.approach()` runs from the cannon to the hit, and the hulk, rift and hull all follow it. Before, the zoom stopped at each beat and the hulk was cut away for a flat hull.
 - `EntryHull` draws the hull as part of the hulk, spreading from where the ship will hit, until it fills the view. After the hit you fly on into the hole. `EntryBlur` (`speed_blur.gdshader`) is thickest while it comes out.
