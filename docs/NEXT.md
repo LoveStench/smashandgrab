@@ -1,5 +1,7 @@
 # This is what you need to do next
 
+**The story and the first run have a plan, not built (Draft 93, 2026-12-30)**, on `plan/story-first-run`. Open `docs/plans/story-and-first-run.html`, answer the six questions, pick keep, change or drop for the three side stories, and paste the answers back. The super hulk plan has the old last boss: Umbra replaces Ma Gullet.
+
 **The biomes come before the super hulks (owner, 2026-12-30).** The biomes plan is in a local branch on the owner's PC and is not pushed yet: read it before designing anything new for Church, Biodome, Cryolab or Mycelium. The super hulks may use them, so look at that plan again afterwards.
 
 **The super hulks have a draft plan, not built (Draft 92, 2026-12-30)**, on `plan/super-hulks`. Open `docs/plans/super-hulks.html`, pick keep, change or drop for each idea, answer the six questions and paste the answers back.

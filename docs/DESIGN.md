@@ -1,6 +1,6 @@
 # DESIGN.md (working title: TBD)
 
-Draft 92. Single source of truth for the design. Tags: [DECIDED] (owner said so), [PROPOSED] (Claude's lean, not yet approved), [OPEN] (unanswered; do not build on it).
+Draft 93. Single source of truth for the design. Tags: [DECIDED] (owner said so), [PROPOSED] (Claude's lean, not yet approved), [OPEN] (unanswered; do not build on it).
 
 ## 1. Pillars
 Five pillars [DECIDED, owner, Draft 65: they replace the seven before it, because none of those named a choice the player makes in a raid]:
@@ -155,6 +155,15 @@ The test for a new idea: does it make two raids differ, or two players choose di
 ## 7. NPCs, quests, progression
 - Comms system with NPCs who give the main quests; NPCs are story, effectively upgrade trees disguised as quests and dialogue (ship / character / guns). [DECIDED]
 - Light quests first: extract N times, kill 200 enemies, bring back 10 of an item. A main story comes later. [DECIDED]
+- [DECIDED, owner, 2026-12-30, Draft 93] **The main story.** Plan: `docs/plans/story-and-first-run.html`; not built.
+  - You are a new looter who comes aboard to make a fortune. **Gideon** meets you and teaches you the job. **Mother Umbra** comes to you when you bring home your first monster part, and opens the altar.
+  - Their bounties run side by side and make one main thread; nothing locks. Umbra asks for bigger and bigger rituals: she wants to **command the swarm and take over the galaxy**. Gideon has you damage hulks with what is on them (pull a reactor core, cut out a Heart), sends you on profitable runs to make you stronger, and at times asks for the opposite of what she asks.
+  - **Gideon is a good man.** He knows that you are being used, but he needs her plan to keep moving to have a chance of beating her. He has been there his whole life, and is sad to see it end, but he sees that the sacrifice is needed.
+  - You go along with her until you can call the super hulks. When you destroy the first, she knows that you betrayed her, and leaves. **The last boss is Umbra, merged with the swarm.** The altar still works without her.
+  - The other three have side stories of their own, from what they do on the ship.
+  - **Quests become bounties**, in every word the player sees.
+  - **The mess hall** takes the place of the QUESTS room: a board on the wall and the crew at tables. You take a bounty from the board, hand it in to the person, have a short talk, and they put up the next one.
+  - [OPEN] What Gideon gives up at the end, when you learn that he knew, how often the two want opposite things, whether you speak and have a name, and the three side stories.
 - **Shops.** [DECIDED, owner, Draft 60] There is no single market: **Lee, Mabel, the Good Doctor and Mother Umbra each keep a shop**, and since Draft 70 all four stand in **one SHOP**, a department each. Gideon has none. Replaces the parked market and the Draft 51 "no NPC buyer".
   - **Selling:** any shop buys anything at its full value; it does not matter whom you sell to. Story quest items cannot be sold. [DECIDED, owner, Draft 67] [DECIDED, owner, 2026-12-28] You sell in the SHOP, on its **SELL** tab, and only there: click things in the stash, then SELL. **SELL SPARES** sells the crafting parts nothing needs, after naming them; it keeps enough for every recipe you know, every upgrade you could buy next and **everything you track** together, and never less than the largest single recipe or upgrade still ahead.
   - **Three basic parts** (common and uncommon) are always there and never sell out: one a click, hold to buy more. They exist so you can always craft the step up from the freebie kit.
@@ -193,7 +202,7 @@ The test for a new idea: does it make two raids differ, or two players choose di
   - **Two rules for every screen here:** no text that explains (players do not read it), and **an item's ticket is about the item only**: name, type and rarity, numbers, effects, its worth. Never whether you need it, own it or can make it.
   - **The deck:** a teal number on a place counts **only what you can finish now** (a quest to hand in, an upgrade you can afford, a blueprint or craft you have the parts for). [DECIDED, owner, 2026-12-28] There is **no launch button**: the LAUNCH BAY itself is the biggest and brightest thing on the deck, under a lit yellow sign at the nose of the ship. The ship is **one row of machines, cut open, in the middle of the screen**, with its hull round it and stars outside (two levels were tried and were too busy). **A yellow "!" on QUESTS, on the deck and in every room, leads you to a quest you have not taken** [DECIDED, owner, 2026-12-29]. Nothing stands under the ship: the receipt of the last run and the quest progress were tried and cut [owner, 2026-12-29]. **SAME AGAIN is gone** (owner, 2026-12-28): every run goes through the LAUNCH BAY. Enter always opens the LAUNCH BAY.
   - **The header** of a room: back, its name, "i", an icon for each place with a dot where something can be finished, and your bits. Keys 1 to 6 open the places from anywhere; Esc goes back one step.
-  - **"i"** shows three pictures on how the place works. It never opens by itself. A guided first run (FTUE) comes later. [DECIDED, owner, Draft 72] It works like a mobile game's: the screen is masked, one button is lit, and a small amount of text says what is happening. Text in general is fine in small amounts; make the step clearer before adding words.
+  - **"i"** shows three pictures on how the place works. It never opens by itself. A guided first run (FTUE) comes later. [DECIDED, owner, Draft 72] It works like a mobile game's: the screen is masked, one button is lit, and a small amount of text says what is happening. Text in general is fine in small amounts; make the step clearer before adding words. [DECIDED, owner, 2026-12-30, Draft 93] **The first run:** meet Gideon, put on free grey gear, launch at an easy hulk. In the raid, four steps **pause the game**, each once: pick-ups, a nest, the first time threat goes from C to B, and the life pod. Back home you learn the loop, sell and buy an upgrade. Every other room gets its lesson when it is first useful, the altar when it opens. If you die, Gideon complains, gives the grey gear again, and the same easy hulk waits. Plan: `docs/plans/story-and-first-run.html`; not built.
   - **SHOP:** tabs **BUY** and **SELL**. One shop with a department for each keeper; the basic parts stand together, each once. Umbra's lots are shut until her first quest.
   - **QUESTS:** one cork board with a paper for each giver: goal, their words, what it pays, and TAKE or HAND IN.
   - **BENCH:** every recipe as a tile, by READY, guns, gear and so on. LEARN, CRAFT or TRACK. Before you own it, the room sells you the bench.
@@ -340,6 +349,7 @@ The test for a new idea: does it make two raids differ, or two players choose di
 - Consumable caps; bulkhead HP and bash timings; tags for buff matching (the starter buff list is set in §3 D3, Draft 34); palette and lighting.
 
 ## Changelog
+- Draft 93 (2026-12-30, owner): the main story (Umbra, Gideon, the betrayal, and Umbra as the last boss), the first run, bounties and the mess hall (§7). Not built; open questions in `docs/plans/story-and-first-run.html`.
 - Draft 92 (2026-12-30, owner): what a super hulk is: areas with an objective each, then a named boss, in one run of 10 to 15 minutes (§7). Ideas and questions in `docs/plans/super-hulks.html`.
 - Draft 91 (2026-12-30, owner: as seamless as possible, with afterburners as it speeds up to insert): the ship's afterburners catch at the overdrive and the hulk rushes up much faster from there; a speed blur covers the hull coming out of the hulk (§3).
 - Draft 90 (2026-12-30, owner: make the launch snappier and hide the swap from hulk to hull): the flight to the hull is one shot, and the launch takes 2.2 s, not 2.9 (§3).
