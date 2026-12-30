@@ -133,6 +133,15 @@ func test_save_keeps_the_rack_and_the_copy_mark() -> void:
 	assert_bool(loaded.gear[0].is_copy).is_true()
 
 
+## Bug (Draft 100 merge): the rack was counted twice, so each load gave its pieces
+## new uids.
+func test_save_keeps_the_uid_of_a_racked_piece() -> void:
+	var profile: Profile = _profile()
+	var uid: int = profile.rack[0].uid
+	var loaded: Profile = SaveCodec.new(_catalog).decode(SaveCodec.encode(profile))
+	assert_int(loaded.rack[0].uid).is_equal(uid)
+
+
 func test_save_from_before_the_fabricator_loads_with_an_empty_rack() -> void:
 	var data: Dictionary = SaveCodec.encode(_profile())
 	(data["items"] as Dictionary).erase("rack")

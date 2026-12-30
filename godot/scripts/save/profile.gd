@@ -143,9 +143,6 @@ func separate_uids() -> void:
 	for piece: PodSlot in gear + rack:
 		if piece != null:
 			all.append(piece)
-	for piece: PodSlot in rack:
-		if piece != null:
-			all.append(piece)
 	all.append_array(claims)
 	all.append_array(stash.slots)
 	for held: PodSlot in all:
