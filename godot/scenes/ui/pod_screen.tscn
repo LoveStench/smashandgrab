@@ -288,7 +288,7 @@ offset_right = 944.0
 offset_bottom = 514.0
 theme_type_variation = &"PrimaryButton"
 script = ExtResource("8")
-text = "LAUNCH"
+text = "RETURN HOME"
 
 [node name="Confirm" type="Control" parent="."]
 visible = false

@@ -25,7 +25,8 @@
 		{"id": "sell_pick", "where": "shop", "when": "on_sell_tab", "after": "sell_tab", "light": "sell_item", "who": "chief_engineer_lee", "words": "You can spare that one.", "at": [330, 400]},
 		{"id": "sell_go", "where": "shop", "when": "picked", "after": "sell_pick", "light": "sell_go", "who": "chief_engineer_lee", "words": "Done? Then it's mine.", "at": [130, 410]},
 		{"id": "to_upgrades", "where": "shop", "when": "can_upgrade", "after": "loop", "light": "header:upgrades", "who": "chief_engineer_lee", "words": "Now spend it. Up there.", "at": [270, 200]},
-		{"id": "upgrade", "where": "upgrades", "when": "can_upgrade", "after": "loop", "light": "buy", "who": "chief_engineer_lee", "words": "Bigger pod. Trust me.", "at": [80, 416]},
+		{"id": "cartridge", "where": "upgrades", "when": "can_upgrade", "after": "loop", "light": "cart", "who": "chief_engineer_lee", "words": "Bigger pod. That cartridge. Pick it.", "at": [80, 416]},
+		{"id": "upgrade", "where": "upgrades", "when": "can_upgrade", "after": "cartridge", "light": "buy", "who": "chief_engineer_lee", "words": "Now pay for it. Trust me.", "at": [80, 416]},
 		{"id": "to_hall", "where": "upgrades", "when": "back", "after": "upgrade", "light": "header:quests", "who": "bay_boss_gideon", "words": "Good. Now come and eat.", "at": [80, 416]},
 		{"id": "board", "where": "quests", "when": "back", "after": "loop", "light": "board", "who": "bay_boss_gideon", "words": "Bounties. Take one. They pay for what you do anyway.", "at": [340, 416]},
 
@@ -59,6 +60,9 @@
 		{"id": "mabel_done", "where": "quests", "when": "done:mabel", "after": "board", "light": "seat:mabel", "who": "mabel_brasswell", "words": "Give it here. Let me look down it.", "at": [340, 416]},
 		{"id": "craft", "where": "deck", "when": "craft", "after": "board", "light": "deck:bench", "who": "mabel_brasswell", "words": "You have something to make. Come on, then.", "at": [390, 432]},
 		{"id": "better", "where": "quests", "when": "tier", "after": "board", "light": "header:upgrades", "who": "bay_boss_gideon", "words": "Job done, so they sell you better things. Up there.", "at": [270, 200]},
+		{"id": "better_cart", "where": "upgrades", "when": "new_shelf", "after": "better", "light": "new_cart", "who": "bay_boss_gideon", "words": "New shelf, now it's open. Pick that one.", "at": [80, 416]},
+		{"id": "better_buy", "where": "upgrades", "when": "new_can_buy", "after": "better_cart", "light": "buy", "who": "bay_boss_gideon", "words": "You can pay for it. So pay for it.", "at": [80, 416]},
+		{"id": "better_track", "where": "upgrades", "when": "new_short", "after": "better_cart", "light": "track", "who": "bay_boss_gideon", "words": "You're short. Track it, and I'll mark what it needs.", "at": [80, 416]},
 		{"id": "everyone", "where": "deck", "when": "everyone", "after": "board", "light": "deck:quests", "who": "bay_boss_gideon", "words": "That is all of us. Take any job you like now.", "at": [100, 432]},
 		{"id": "tune", "where": "bench", "when": "tune", "after": "craft", "light": "bench:tune", "who": "mabel_brasswell", "words": "Don't like a line on your gear? Change it here.", "at": [200, 200]},
 		{"id": "rack", "where": "bench", "when": "rack", "after": "board", "light": "bench:rack", "who": "mabel_brasswell", "words": "Lock in your best piece. Then copy it.", "at": [350, 200]}

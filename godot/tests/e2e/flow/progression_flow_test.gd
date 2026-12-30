@@ -99,6 +99,18 @@ func test_upgrades_buy_pays_saves_and_plays_its_cue() -> void:
 	assert_int(_disk().bit_pool.bits).is_equal(0)
 
 
+## Playtest 2026-12-30: pointing at a cartridge changes nothing; a click picks it.
+func test_upgrades_only_a_click_picks() -> void:
+	var nodes: Array[UpgradeNode] = Session.progression().tree_of(LEE).nodes
+	var screen: MothershipScreen = await _start(TestProgress.profile())
+	_tab_of(screen, LEE)
+	screen.upgrade_room().pick(nodes[0].id)
+	screen.upgrade_room().cart(nodes[1].id).mouse_entered.emit()
+	assert_str(screen.upgrade_room().shown().id).is_equal(nodes[0].id)
+	screen.upgrade_room().cart(nodes[1].id).pressed.emit()
+	assert_str(screen.upgrade_room().shown().id).is_equal(nodes[1].id)
+
+
 ## Draft 70: any order inside an open tier.
 func test_upgrades_the_second_of_a_tier_can_be_bought_first() -> void:
 	var node: UpgradeNode = Session.progression().tree_of(LEE).nodes[1]

@@ -160,3 +160,36 @@ static func make_up(profile: Profile, node: UpgradeNode, catalog: ItemCatalog) -
 	QuestRules.give_items(profile, short, catalog)
 	profile.bit_pool.add(maxi(node.bits - profile.bit_pool.bits, 0))
 	return true
+
+# --- The first shelf a bounty opens ---
+
+
+## The trees of the console with a bounty done: each has a shelf more than it began
+## with. Mabel's is the bench's own.
+static func opened_trees(profile: Profile, content: ProgressionContent) -> Array[TreeDef]:
+	return content.trees.filter(
+		func(tree: TreeDef) -> bool:
+			return (
+				tree.npc != DeckNews.SMITH
+				and SideQuestRules.done_in_line(profile, content, tree.npc) > 0
+			),
+	)
+
+
+## What to show you on the newest shelf: something you can pay for, else what costs
+## the fewest bits. Null if there is nothing new to buy.
+static func new_upgrade(profile: Profile, content: ProgressionContent) -> UpgradeNode:
+	var best: UpgradeNode = null
+	var can_pay: bool = false
+	for tree: TreeDef in opened_trees(profile, content):
+		var newest: int = SideQuestRules.open_tier(profile, content, tree.npc)
+		for node: UpgradeNode in tree.nodes:
+			if node.tier != newest or profile.unlocks.has(node.id):
+				continue
+			var pays: bool = (
+				UpgradeRules.verdict(profile, content, tree, node) == UpgradeRules.Verdict.OK
+			)
+			if best == null or (pays and not can_pay) or (pays == can_pay and node.bits < best.bits):
+				best = node
+				can_pay = pays
+	return best

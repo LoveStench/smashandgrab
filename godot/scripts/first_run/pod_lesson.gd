@@ -1,6 +1,6 @@
 class_name PodLesson
 extends RefCounted
-## The first run's step on the pod screen (Draft 94): LAUNCH, once everything fits.
+## The first run's step on the pod screen (Draft 94): RETURN HOME, once everything fits.
 
 
 ## Puts the lesson over `pod` if this save still has it to come.

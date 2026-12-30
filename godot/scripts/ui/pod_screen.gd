@@ -2,7 +2,7 @@ class_name PodScreen
 extends Control
 ## The pod screen after extraction (DESIGN §9, Stage 3b plan; look:
 ## docs/ui-style.md): the take-home grid with its red slots
-## past the limit, the recycler, RECYCLE with a confirm, and LAUNCH once what
+## past the limit, the recycler, RECYCLE with a confirm, and RETURN HOME once what
 ## is left fits. Click picks several slots, the move buttons send them across,
 ## Shift+click sends one, a drag picks a group. Quest items never leave the
 ## pod. Rules live in PodSort; this shows them, plays the cues and reports
@@ -173,15 +173,15 @@ func ask_recycle() -> void:
 
 func try_launch() -> void:
 	if not sort.can_launch():
-		say("Remove %d more to launch" % sort.over_by())
+		say("Remove %d more to go home" % sort.over_by())
 		_play(&"kit_deny")
 		return
 	var count: int = sort.in_place(PodSort.RECYCLER).size()
 	if count > 0:
 		_launch_after_recycle = true
 		_confirm.ask(
-			"RECYCLE AND LAUNCH?",
-			"Recycle %d slot%s for %d bits and launch?"
+			"RECYCLE AND RETURN HOME?",
+			"Recycle %d slot%s for %d bits and go home?"
 			% [count, "" if count == 1 else "s", sort.recycle_value()],
 		)
 		return
@@ -277,7 +277,7 @@ func _refresh_labels(in_pod: int, in_recycler: int) -> void:
 
 
 ## Only the button that does the next useful thing is yellow: RECYCLE while
-## there is something in the recycler, LAUNCH otherwise.
+## there is something in the recycler, RETURN HOME otherwise.
 func _refresh_buttons(in_recycler: int, over: int) -> void:
 	if in_recycler > 0:
 		_recycle.unblock()
