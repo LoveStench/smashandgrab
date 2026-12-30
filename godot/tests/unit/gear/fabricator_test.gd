@@ -2,7 +2,12 @@ extends GdUnitTestSuite
 ## The rack of eight that copies your best gear (Draft 88).
 
 var _catalog: ItemCatalog = GameData.catalog()
-var _def: BenchDef = TestGear.bench()
+var _def: BenchDef
+
+
+## A fresh bench for each test: one of them changes it.
+func before_test() -> void:
+	_def = TestGear.bench()
 
 
 ## A helmet in bay 0 and an armour in bay 1, and `sets` times their parts.
@@ -94,7 +99,10 @@ func test_fabricator_cost_is_the_full_recipe_of_each_and_the_bits() -> void:
 	var profile: Profile = _profile()
 	var price: Fabricator.Cost = Fabricator.cost(profile, [0], _catalog, _def)
 	assert_int(price.bits).is_equal(10)
-	assert_dict(price.parts).is_equal(_catalog.item("helmet_epic").recipe)
+	var recipe: Dictionary = _catalog.item("helmet_epic").recipe
+	assert_array(price.parts.keys()).contains_exactly_in_any_order(recipe.keys())
+	for part: String in recipe:
+		assert_int(price.parts[part]).is_equal(int(recipe[part]))
 	assert_int(Fabricator.cost(profile, [0, 1], _catalog, _def).bits).is_equal(20)
 
 

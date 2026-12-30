@@ -11,6 +11,8 @@ const STATE_PATH := "user://debug_profile.json"
 const BIT_STEP := 1000
 const COMPONENTS := 5
 const PARTS := 3
+## Room for the longest title of a line.
+const TITLE_WIDE := 140.0
 
 ## Where the quick save goes (tests point it at a scratch folder).
 var state_path: String = STATE_PATH
@@ -244,10 +246,18 @@ func _label(text: String) -> Label:
 	return label
 
 
+## A line of buttons with its title on the left, so every line fits the screen.
 func _row(title: String) -> HFlowContainer:
-	_label(title).modulate = Color("ffb04a")
+	var line := HBoxContainer.new()
+	_box.add_child(line)
+	var label := Label.new()
+	label.text = title
+	label.modulate = Color("ffb04a")
+	label.custom_minimum_size.x = TITLE_WIDE
+	line.add_child(label)
 	var row := HFlowContainer.new()
-	_box.add_child(row)
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.add_child(row)
 	return row
 
 

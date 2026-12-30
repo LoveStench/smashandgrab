@@ -20,10 +20,13 @@ var _cues: Array[StringName] = []
 var _runner: GdUnitSceneRunner
 var _main: Main
 var _root: String
+## The nest in ROOM is there only with this on.
+var _has_nest: bool = false
 
 
 func before_test() -> void:
 	_cues.clear()
+	_has_nest = false
 	Session.reset()
 	Session.offer_seed = 4242
 	_root = SaveScratch.make()
@@ -49,7 +52,7 @@ func _frames(count: int) -> void:
 func _raid() -> RaidLevel:
 	var level: RaidLevel = LEVEL.instantiate()
 	level.rows_override = PackedStringArray(ROOM)
-	level.place_sleepers = false
+	level.place_sleepers = _has_nest
 	level.write_run_log = false
 	return level
 
@@ -162,6 +165,7 @@ func test_first_homecoming_has_one_paper_on_the_board() -> void:
 	var profile: Profile = _new_merc()
 	profile.extracted = 1
 	var screen: MothershipScreen = await _start(profile)
+	screen.go("quests")
 	assert_int(screen.quests().notices().size()).is_equal(1)
 	assert_bool(screen.quests().seat(DeckNews.STORY_GIVER).visible).is_true()
 	assert_bool(screen.quests().seat(LEE).visible).is_false()
@@ -190,6 +194,7 @@ func test_mabel_teaches_the_bench_in_one_visit() -> void:
 
 
 func test_raid_nest_step_pauses_once() -> void:
+	_has_nest = true
 	var screen: MothershipScreen = await _start(_new_merc())
 	screen.guide().set_process(false)
 	await TestCannon.fire(_runner, screen)
