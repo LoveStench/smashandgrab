@@ -24,12 +24,21 @@
 		{"id": "to_hall", "where": "upgrades", "when": "back", "after": "upgrade", "light": "header:quests", "who": "bay_boss_gideon", "words": "Good. Now come and eat.", "at": [80, 416]},
 		{"id": "board", "where": "quests", "when": "back", "after": "loop", "light": "board", "who": "bay_boss_gideon", "words": "Bounties. Take one. They pay for what you do anyway.", "at": [340, 416]},
 
+		{"id": "wreck", "where": "cannon", "when": "bounty", "after": "board", "who": "bay_boss_gideon", "words": "Look for BOUNTY on the card. My recorder is in that one.", "at": [220, 396]},
+		{"id": "doctor", "where": "deck", "when": "doctor", "after": "board", "light": "deck:quests", "who": "the_good_doctor", "words": "You bleed beautifully. Come. I can make it last longer.", "at": [100, 432]},
+		{"id": "lee", "where": "deck", "when": "lee", "after": "board", "light": "deck:quests", "who": "chief_engineer_lee", "words": "Got a small job. Boring one. Best kind.", "at": [100, 432]},
 		{"id": "umbra", "where": "deck", "when": "umbra", "after": "board", "light": "deck:quests", "who": "mother_umbra", "words": "You brought me a piece. How kind. Come and sit with me, dear.", "at": [100, 432]},
-		{"id": "umbra_board", "where": "quests", "when": "umbra", "after": "umbra", "light": "board", "who": "mother_umbra", "words": "I left you a note. Bring me a few more.", "at": [340, 416]},
+		{"id": "umbra_board", "where": "quests", "when": "umbra", "after": "umbra", "light": "board", "who": "mother_umbra", "words": "I left you a note. Bring me one more.", "at": [340, 416]},
 		{"id": "altar", "where": "deck", "when": "altar", "after": "board", "light": "deck:altar", "who": "mother_umbra", "words": "It is awake. Come and see, dear.", "at": [100, 432]},
 		{"id": "altar_lay", "where": "altar", "when": "altar_parts", "after": "board", "light": "altar", "who": "mother_umbra", "words": "Lay it down. It knows its own.", "at": [390, 416]},
-		{"id": "bench", "where": "deck", "when": "bench", "after": "board", "light": "deck:bench", "who": "mabel_brasswell", "words": "You can pay for my bench now. Make your own.", "at": [390, 432]},
+		{"id": "mabel", "where": "deck", "when": "mabel", "after": "board", "light": "deck:quests", "who": "mabel_brasswell", "words": "Found guns are fine. Made guns are better. Come here.", "at": [100, 432]},
+		{"id": "bench", "where": "quests", "when": "bench", "after": "mabel", "light": "header:bench", "who": "mabel_brasswell", "words": "My bench is yours too, now. In you go.", "at": [270, 200]},
+		{"id": "learn", "where": "bench", "when": "plan", "after": "board", "light": "bench_go", "who": "mabel_brasswell", "words": "Plans first. Learn them once and you keep them.", "at": [60, 416]},
+		{"id": "make", "where": "bench", "when": "can_make", "after": "learn", "light": "bench_go", "who": "mabel_brasswell", "words": "You have the parts. Make it.", "at": [60, 416]},
+		{"id": "show", "where": "bench", "when": "made", "after": "learn", "light": "header:quests", "who": "mabel_brasswell", "words": "Straight, even. Bring it here. Let me look.", "at": [60, 416]},
 		{"id": "craft", "where": "deck", "when": "craft", "after": "board", "light": "deck:bench", "who": "mabel_brasswell", "words": "You have something to make. Come on, then.", "at": [390, 432]},
+		{"id": "better", "where": "quests", "when": "tier", "after": "board", "light": "header:upgrades", "who": "bay_boss_gideon", "words": "Job done, so they sell you better things. Up there.", "at": [270, 200]},
+		{"id": "everyone", "where": "deck", "when": "everyone", "after": "board", "light": "deck:quests", "who": "bay_boss_gideon", "words": "That is all of us. Take any job you like now.", "at": [100, 432]},
 		{"id": "tune", "where": "bench", "when": "tune", "after": "craft", "light": "bench:tune", "who": "mabel_brasswell", "words": "Don't like a line on your gear? Change it here.", "at": [200, 200]},
 		{"id": "rack", "where": "bench", "when": "rack", "after": "board", "light": "bench:rack", "who": "mabel_brasswell", "words": "Lock in your best piece. Then copy it.", "at": [350, 200]}
 	]

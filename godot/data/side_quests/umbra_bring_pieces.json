@@ -3,18 +3,21 @@
 	"npc": "mother_umbra",
 	"order": 1,
 	"name": "Bring me pieces",
-	"text": "Bring me 4 monster parts",
+	"text": "Bring me 2 monster parts",
 	"objective": {
 		"kind": "bring",
-		"count": 4,
+		"count": 2,
 		"item_kind": "monster_part"
 	},
 	"opens": "Opens the altar and Minor rituals",
 	"line_open": "They leave pieces of themselves behind, dear.",
 	"line_ready": "There. That wasn't so bad.",
-	"line_done": "Four little pieces. You carried them so carefully.",
+	"line_done": "Two little pieces. You carried them so carefully.",
 	"talk": [
 		"There. That wasn't so bad.",
-		"The altar is awake now. Come and see it, dear."
-	]
+		"Two of yours, two of mine. The altar is awake, dear."
+	],
+	"reward_items": {
+		"rust_finger": 2
+	}
 }

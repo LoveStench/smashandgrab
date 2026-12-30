@@ -124,7 +124,7 @@ func _ready() -> void:
 ## Who came aboard, and Gideon's grey gear after a first run that went wrong
 ## (Draft 94). True if anything changed.
 func _welcome() -> bool:
-	var came: bool = Arrivals.settle(profile, catalog)
+	var came: bool = Arrivals.settle(profile, catalog, progression, content.quests)
 	if not FirstRun.holds_easy(profile):
 		return came
 	return FirstRun.start_again(profile, GameData.first_run(), catalog) or came
@@ -272,7 +272,7 @@ func changed(stash_moved: bool = false) -> void:
 	if stash_moved:
 		load_up().rebuild()
 	_stock_shops()
-	Arrivals.settle(profile, catalog)
+	Arrivals.settle(profile, catalog, progression, content.quests)
 	SideQuestRules.count_home(profile, progression, catalog)
 	profile_changed.emit()
 	_apply_upgrades()

@@ -19,6 +19,12 @@ class Light:
 		return made
 
 
+## A LessonDef.WHEN -> who it is about: they are aboard and their bounty waits.
+const PEOPLE := {
+	"doctor": "the_good_doctor",
+	"lee": "chief_engineer_lee",
+	"mabel": DeckNews.SMITH,
+}
 const LOOK_EVERY := 0.1
 ## The name plate over a machine on the deck.
 const PLATE := 36.0
@@ -195,21 +201,75 @@ func _holds_later(when: String) -> bool:
 			return screen.altar_is_open()
 		"altar_parts":
 			return screen.altar_is_open() and screen.altar().can_fill()
+	if PEOPLE.has(when):
+		return profile.crew_round and screen.deeds.news_of_deck().can_take(PEOPLE[when])
+	return _holds_in_round(when)
+
+
+## The first round of bounties (Arrivals).
+func _holds_in_round(when: String) -> bool:
+	match when:
+		"bounty":
+			return _has_wreck()
+		"tier":
+			return (
+				not screen.quests().board().visible
+				and screen
+				.progression
+				.trees
+				.any(
+					func(tree: TreeDef) -> bool:
+						return (
+							tree.npc != DeckNews.SMITH
+							and SideQuestRules.done_in_line(
+								screen.profile,
+								screen.progression,
+								tree.npc,
+							)
+							> 0
+						),
+				)
+			)
+		"everyone":
+			return not screen.profile.crew_round
 	return _holds_at_bench(when)
+
+
+## Gideon's bounty is taken and what he wants is still out there.
+func _has_wreck() -> bool:
+	var story: QuestDef = screen.deeds.news_of_deck().story_of(DeckNews.STORY_GIVER)
+	return (
+		story != null and QuestRules.is_open(screen.profile, story)
+		and screen.profile.stash.count_of(story.item) == 0
+	)
 
 
 func _holds_at_bench(when: String) -> bool:
 	var bench: BenchRoom = screen.bench()
+	if not bench.is_open() or not Arrivals.is_here(screen.profile, DeckNews.SMITH):
+		return false
+	var item: ItemDef = bench.picked()
+	var is_plan: bool = item != null and item.kind == "blueprint"
 	match when:
 		"bench":
-			return bench.can_buy_bench()
+			return not screen.deeds.news_of_deck().can_take(DeckNews.SMITH)
+		"plan":
+			return is_plan and bench.page == BenchRoom.CRAFT
+		"can_make":
+			return not is_plan and bench.page == BenchRoom.CRAFT and _can_make(bench)
+		"made":
+			return screen.deeds.news_of_deck().can_hand_in(DeckNews.SMITH)
 		"craft":
-			return bench.is_open() and screen.deeds.news_of_deck().at_bench() > 0
+			return screen.deeds.news_of_deck().at_bench() > 0
 		"tune":
-			return bench.is_open() and bench.has_lines()
+			return bench.has_lines()
 		"rack":
-			return bench.is_open() and bench.is_rack_open()
+			return bench.is_rack_open()
 	return false
+
+
+func _can_make(bench: BenchRoom) -> bool:
+	return bench.act_button().visible and not bench.act_button().disabled
 
 
 ## On the way in, the grey gear lies in the stash for you.
@@ -261,6 +321,8 @@ func _light(id: String) -> Light:
 			return _on_button(screen.shop().selling().sell_button())
 		"buy":
 			return _on_button(screen.upgrade_room().buy_button())
+		"bench_go":
+			return _on_button(screen.bench().act_button())
 		"board":
 			return _on_button(screen.quests().board_button())
 		"altar":

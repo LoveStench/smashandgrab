@@ -98,6 +98,9 @@ static func encode(profile: Profile) -> Dictionary:
 			"on": profile.lessons_on,
 			"seen": profile.lessons.duplicate(),
 			"umbra_here": profile.umbra_here,
+			"round": profile.crew_round,
+			"crew": profile.crew.duplicate(),
+			"crew_home": profile.crew_home,
 		},
 		"shops": { "window": profile.shop_window, "lots": profile.shop_lots.duplicate(true) },
 	}
@@ -179,6 +182,10 @@ func _read_first_run(data: Dictionary, profile: Profile) -> void:
 	profile.umbra_here = bool(held.get("umbra_here", true))
 	for id: Variant in held.get("seen", []) if held.get("seen") is Array else []:
 		profile.lessons.append(str(id))
+	profile.crew_round = bool(held.get("round", false))
+	profile.crew_home = int(held.get("crew_home", 0))
+	for npc: Variant in held.get("crew", []) if held.get("crew") is Array else []:
+		profile.crew.append(str(npc))
 
 
 func _read_items(items: Variant, profile: Profile) -> bool:

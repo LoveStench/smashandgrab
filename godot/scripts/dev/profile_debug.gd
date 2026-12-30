@@ -52,7 +52,6 @@ static func _pieces(
 	return places
 
 
-## Upgrades, learned blueprints and side quests back to a new game's.
 ## A new game with the first run's lessons on, in the same slot.
 static func start_first_run(
 	profile: Profile,
@@ -69,6 +68,7 @@ static func start_first_run(
 	FirstRun.begin(profile, true)
 
 
+## Upgrades, learned blueprints and side quests back to a new game's.
 static func _clear_progress(profile: Profile, progression: ProgressionContent) -> void:
 	for id: String in profile.quests.keys():
 		if id.begins_with(RadiantDef.ID_PREFIX):
@@ -78,6 +78,9 @@ static func _clear_progress(profile: Profile, progression: ProgressionContent) -
 			profile.quests.erase(quest.id)
 	profile.lessons_on = false
 	profile.umbra_here = true
+	profile.crew_round = false
+	profile.crew.clear()
+	profile.crew_home = 0
 	profile.unlocks.clear()
 	profile.quest_progress.clear()
 	profile.radiant_done.clear()

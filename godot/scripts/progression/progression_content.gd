@@ -109,6 +109,11 @@ func check(root: String, catalog: ItemCatalog) -> PackedStringArray:
 		var where: String = "side_quests/%s.json" % quest.id
 		_check_npc(root, quest.npc, where, problems)
 		_check_objective(root, quest.objective, catalog, where, problems)
+		for id: String in quest.gives_items.keys() + quest.reward_items.keys():
+			if catalog.item(id) == null:
+				problems.append("%s: gives '%s', which is no item" % [where, id])
+		if not quest.gives_upgrade.is_empty() and not ids.has(quest.gives_upgrade):
+			problems.append("%s: gives '%s', which is no upgrade" % [where, quest.gives_upgrade])
 	for radiant: RadiantDef in radiants:
 		_check_radiant(root, radiant, catalog, problems)
 	return problems

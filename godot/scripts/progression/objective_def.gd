@@ -1,11 +1,11 @@
 class_name ObjectiveDef
 extends RefCounted
-## What a side or radiant quest asks for (Draft 51): kill, extract or bring
-## back `count` times, under any mix of conditions. A condition left out is
+## What a side or radiant quest asks for (Draft 51): kill, extract, bring
+## back or craft (at the bench, anything) `count` times, under any mix of conditions. A condition left out is
 ## not checked. Progress counts across runs, unless `without_dying` (a death
 ## puts it back to 0) or `one_run` (each launch does).
 
-const KINDS: Array[String] = ["kill", "extract", "bring"]
+const KINDS: Array[String] = ["kill", "extract", "bring", "craft"]
 const SCHEMA := {
 	"kind": { "type": TYPE_STRING, "values": KINDS },
 	"count": { "type": TYPE_INT, "min": 1.0, "max": 100000.0 },
@@ -123,8 +123,8 @@ func counts_extract(run: RunFacts, threat: float, oxygen_left: float, loot: int)
 ## Something on this run's hulk can move it on: the hulk is right, whatever the
 ## player still has to do there.
 func reachable(run: RunFacts) -> bool:
-	if kind == "bring":
-		return true
+	if kind == "bring" or kind == "craft":
+		return kind == "bring"
 	return (
 		(biome.is_empty() or run.biomes.has(biome))
 		and (min_difficulty.is_empty() or run.difficulties.has(min_difficulty))

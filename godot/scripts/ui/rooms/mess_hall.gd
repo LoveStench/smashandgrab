@@ -5,12 +5,12 @@ extends Room
 ## yellow line and their name, and a click talks to them, close up. You take a
 ## bounty from the board on the wall and hand it in to the person. One mark, one
 ## meaning: a yellow "!" is over the board while a bounty waits to be taken, and
-## over a person while you can hand one in. Mother Umbra is not here until she
-## has come aboard (Arrivals). Rules: QuestNotice, ShipDeeds.
+## over a person while you can hand one in. The seat of anyone who has not come
+## aboard yet is empty (Arrivals). Rules: QuestNotice, ShipDeeds.
 
 const HALL: Texture2D = preload("res://assets/art/ui/mess.png")
-## The same room without Mother Umbra.
-const WITHOUT_HER: Texture2D = preload("res://assets/art/ui/mess_late.png")
+## The same room with the five seats empty.
+const EMPTY: Texture2D = preload("res://assets/art/ui/mess_empty.png")
 const WHO: Texture2D = preload("res://assets/art/ui/mess_who.png")
 const OUTLINE: Shader = preload("res://resources/shaders/pick_outline.gdshader")
 const BOARD := Rect2(104, 68, 234, 88)
@@ -97,7 +97,9 @@ func has_new_papers() -> bool:
 
 func refresh() -> void:
 	_board.refresh()
-	_seats[RitualDef.KEEPER].visible = screen.profile.umbra_here
+	for npc: String in _seats:
+		_seats[npc].visible = Arrivals.is_here(screen.profile, npc)
+	queue_redraw()
 	_marks.queue_redraw()
 	redraw_faces()
 
@@ -193,7 +195,11 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	draw_texture(HALL if screen.profile.umbra_here else WITHOUT_HER, Vector2.ZERO)
+	draw_texture(EMPTY, Vector2.ZERO)
+	for npc: String in CrewFaces.PLACES:
+		if Arrivals.is_here(screen.profile, npc):
+			var place: Rect2 = CrewFaces.PLACES[npc]
+			draw_texture_rect_region(HALL, place, place)
 
 
 func _draw_board_edge(it: FaceButton) -> void:

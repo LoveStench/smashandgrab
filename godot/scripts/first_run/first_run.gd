@@ -6,16 +6,20 @@ extends RefCounted
 ## the grey gear brings more of it. Pure; ShipGuide, RaidLessons and PodLesson show it.
 
 
-## A new game that starts with the lessons, and with Mother Umbra still away.
+## A new game that starts with the lessons, and with the crew still to come.
 static func begin(profile: Profile, with_lessons: bool) -> void:
 	profile.lessons_on = with_lessons
 	profile.lessons.clear()
 	profile.umbra_here = false
+	profile.crew_round = with_lessons
+	profile.crew.clear()
+	profile.crew_home = 0
 
 
-## No more lessons, for good.
+## No more lessons, for good, and the whole crew at once.
 static func skip(profile: Profile) -> void:
 	profile.lessons_on = false
+	profile.crew_round = false
 
 
 static func has_seen(profile: Profile, id: String) -> bool:

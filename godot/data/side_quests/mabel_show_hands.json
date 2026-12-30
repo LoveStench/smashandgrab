@@ -1,7 +1,7 @@
 {
 	"id": "mabel_show_hands",
 	"npc": "mabel_brasswell",
-	"order": 1,
+	"order": 2,
 	"name": "Show me your hands",
 	"text": "Kill 200 enemies with the SMG",
 	"objective": {
@@ -14,6 +14,6 @@
 	"line_done": "Your hands will do.",
 	"talk": [
 		"Steady enough. Fine.",
-		"My mum had hands like that. Best gunsmith out here. Now you get me."
+		"My mum had hands like that. She'd have liked you. Briefly."
 	]
 }

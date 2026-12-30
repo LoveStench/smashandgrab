@@ -20,6 +20,15 @@ const SEATS: Dictionary[String, Rect2] = {
 	"mabel_brasswell": Rect2(92, 284, 56, 82),
 	"the_good_doctor": Rect2(793, 301, 55, 76),
 }
+## The part of mess.png that holds each one and the light on them; the rest of the
+## room is the same in mess_empty.png.
+const PLACES: Dictionary[String, Rect2] = {
+	"bay_boss_gideon": Rect2(482, 192, 98, 84),
+	"mother_umbra": Rect2(704, 176, 226, 122),
+	"chief_engineer_lee": Rect2(198, 184, 74, 88),
+	"mabel_brasswell": Rect2(88, 252, 88, 120),
+	"the_good_doctor": Rect2(788, 298, 64, 90),
+}
 ## The face alone, for a small box.
 const FACE := Vector2(118, 112)
 const FACE_AT := Vector2(53, 18)

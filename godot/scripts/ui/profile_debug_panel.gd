@@ -118,6 +118,14 @@ func _build_first_run() -> void:
 			_profile.umbra_here = not _profile.umbra_here
 			_done("Mother Umbra is %s" % ("aboard" if _profile.umbra_here else "away")),
 	)
+	var crew: String = "%d/5" % _profile.crew.size() if _profile.crew_round else "ALL"
+	_button(
+		row,
+		"NEXT PERSON: %s" % crew,
+		func() -> void:
+			var came: bool = _profile.crew_round and Arrivals.bring_next(_profile, _catalog)
+			_done("%s came aboard" % _profile.crew.back() if came else "Nobody can come now"),
+	)
 
 
 func _build_quests() -> void:

@@ -91,6 +91,11 @@ var lessons: Array[String] = []
 ## Mother Umbra has come aboard (Arrivals). A new game from the title starts
 ## without her.
 var umbra_here: bool = true
+## The first round of bounties (Arrivals, Draft 95): whether it is on, who has come
+## aboard in it, and how many times you had come home when the last one did.
+var crew_round: bool = false
+var crew: Array[String] = []
+var crew_home: int = 0
 ## The debug panel (F9) has changed this save: its runs say nothing about balance.
 var debug: bool = false
 var saved_at: String = ""

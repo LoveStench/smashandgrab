@@ -311,10 +311,12 @@ func _draw_goal() -> void:
 	var next: int = _open_tier() + 1
 	if next > UpgradeNode.TIERS:
 		return
-	var quest: SideQuestDef = SideQuestRules.current(screen.profile, screen.progression, tree().npc)
+	var quest: SideQuestDef = screen.deeds.news_of_deck().side_of(tree().npc)
 	var at: Vector2 = GOAL.position
 	Ink.icon(self, "lock", at + Vector2(26, 27))
 	Ink.say(self, str(next), Rect2(at + Vector2(48, 12), Vector2(40, 30)), &"LargeText")
+	if quest == null:
+		return
 	var done: int = SideQuestRules.progress(screen.profile, quest)
 	var far: String = "%d/%d" % [done, quest.objective.count]
 	var right := Rect2(at + Vector2(90, 12), Vector2(176, 30))

@@ -1,0 +1,24 @@
+{
+	"id": "mabel_first_piece",
+	"npc": "mabel_brasswell",
+	"order": 1,
+	"name": "First piece",
+	"text": "Craft one thing at the bench",
+	"objective": {
+		"kind": "craft",
+		"count": 1
+	},
+	"gives_upgrade": "gun_bench",
+	"gives_items": {
+		"long_barrel_blueprint": 1,
+		"scrap_plating": 3,
+		"servo_motor": 1
+	},
+	"line_open": "Bench, plans, parts. Make it. I'll watch.",
+	"line_ready": "Straight, even. Show me.",
+	"line_done": "Your first piece. Don't frame it. Fire it.",
+	"talk": [
+		"Straight, even. I've seen worse. I've sold worse.",
+		"My mum taught me on this bench. Best gunsmith out here. Now you get me."
+	]
+}
