@@ -11,6 +11,9 @@ const TAIL := 0.9
 ## How far from its anchor a body goes when its own spot is in a wall.
 const TIGHT := 8.0
 
+## The shape its bodies come in, kept until another is laid.
+var shape: WaveShape
+
 var _due := PackedFloat32Array()
 var _way := PackedInt32Array()
 var _anchor := PackedVector2Array()
@@ -25,18 +28,19 @@ func _init(rng: RandomNumberGenerator, longest_wait: float) -> void:
 	_longest_wait = longest_wait
 
 
-## Lays `size` bodies of `shape` over `ways`, the first `after` seconds from
+## Lays `size` bodies of `of` over `ways`, the first `after` seconds from
 ## now. `speed` is how fast they walk (pixels a second).
-func lay(shape: WaveShape, size: int, ways: Array[WaveWay], speed: float, after: float) -> void:
+func lay(of: WaveShape, size: int, ways: Array[WaveWay], speed: float, after: float) -> void:
 	if ways.is_empty() or size <= 0:
 		return
+	shape = of
 	var furthest: float = 0.0
 	for way: WaveWay in ways:
 		furthest = maxf(furthest, way.walk)
 	var shares: PackedInt32Array = split(size, ways.size())
 	for k: int in ways.size():
 		_ways.append(ways[k])
-		_lay_way(shape, shares[k], _ways.size() - 1, furthest, speed, after)
+		_lay_way(shares[k], _ways.size() - 1, furthest, speed, after)
 
 
 ## `size` in `parts` uneven shares.
@@ -55,14 +59,7 @@ func split(size: int, parts: int) -> PackedInt32Array:
 	return shares
 
 
-func _lay_way(
-	shape: WaveShape,
-	size: int,
-	way_index: int,
-	furthest: float,
-	speed: float,
-	after: float,
-) -> void:
+func _lay_way(size: int, way_index: int, furthest: float, speed: float, after: float) -> void:
 	var way: WaveWay = _ways[way_index]
 	var close: PackedInt32Array = way.close_spots(SLACK)
 	var spot: int = close[_rng.randi_range(0, close.size() - 1)]
