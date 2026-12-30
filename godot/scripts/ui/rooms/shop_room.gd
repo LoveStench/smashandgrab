@@ -321,7 +321,7 @@ func _draw() -> void:
 	var share: float = float(_left) / screen.shop_def.window_seconds
 	var clock := Rect2(TIMER.end.x - 60, TIMER.position.y, 60, TIMER.size.y)
 	var rail := Rect2(TIMER.position + Vector2(0, 12), Vector2(TIMER.size.x - 70, 8))
-	Ink.bar(self, rail, share, UiStyle.BRAND)
+	Ink.bar(self, rail, share, UiStyle.BONE)
 	var words: String = HulkReadout.clock(_left)
 	Ink.say(self, words, clock, &"LargeText", UiStyle.PAPER, Ink.RIGHT)
 
@@ -338,7 +338,7 @@ func _draw_stash_bar() -> void:
 func _draw_tab(it: FaceButton, k: int) -> void:
 	var on: bool = k == side
 	var plain: Color = UiStyle.PLATE_HOVER if it.is_hovered() else UiStyle.PLATE
-	it.draw_rect(it.area(), UiStyle.BRAND if on else plain)
+	it.draw_rect(it.area(), UiStyle.BONE if on else plain)
 	var ink: Color = UiStyle.INK if on else UiStyle.PAPER
 	Ink.say(it, "BUY" if k == Tab.BUY else "SELL", it.area(), &"TitleS", ink, Ink.CENTRE)
 

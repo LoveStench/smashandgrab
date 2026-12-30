@@ -16,6 +16,9 @@ func test_ui_style_text_pairs_are_readable() -> void:
 	var pairs: Array[Array] = [
 		[UiStyle.INK, UiStyle.BRAND],
 		[UiStyle.INK, UiStyle.TAPE],
+		[UiStyle.INK, UiStyle.BONE],
+		[UiStyle.PAPER, UiStyle.STEEL],
+		[UiStyle.PAPER, UiStyle.BUTTON],
 		[UiStyle.INK, UiStyle.PAPER],
 		[UiStyle.PAPER_MUTE, UiStyle.PAPER],
 		[UiStyle.PAPER, UiStyle.PLATE_HOVER],

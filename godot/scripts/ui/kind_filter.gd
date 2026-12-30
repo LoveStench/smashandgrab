@@ -45,7 +45,7 @@ func _tight(state: String) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
 	box.bg_color = UiStyle.PLATE_HOVER if state == "hover" else UiStyle.WELL
 	if state.contains("pressed"):
-		box.bg_color = UiStyle.BRAND
+		box.bg_color = UiStyle.BONE
 	box.anti_aliasing = false
 	return box
 

@@ -225,12 +225,15 @@ func test_title_newer_build_untouched() -> void:
 
 func test_title_keys_move_between_slots_and_footer() -> void:
 	var title: TitleScreen = await _open()
-	await _press("ui_right")
+	await _press("ui_down")
 	assert_int(title.slot_focus).is_equal(1)
 	await _press("ui_down")
+	await _press("ui_down")
 	assert_int(title.slot_focus).is_equal(TitleScreen.FOOTER)
+	await _press("ui_right")
+	assert_int(title.button_focus).is_equal(1)
 	await _press("ui_up")
-	assert_int(title.slot_focus).is_equal(1)
+	assert_int(title.slot_focus).is_equal(2)
 	assert_array(_cues).contains([&"ui_select"])
 
 
@@ -327,7 +330,22 @@ func test_title_settings_screen_opens_and_esc_returns() -> void:
 	assert_array(_cues).contains([&"ui_select"])
 
 
-func test_title_continue_flies_into_the_ship() -> void:
+## Draft 89: the slots stand in a column, so Down goes through a card's own
+## buttons before it leaves the card, and Up stops at the top.
+func test_title_keys_go_through_a_cards_buttons_first() -> void:
+	_saved(1, 5)
+	var title: TitleScreen = await _open()
+	await _press("ui_up")
+	assert_array([title.slot_focus, title.button_focus]).is_equal([0, 0])
+	await _press("ui_down")
+	assert_array([title.slot_focus, title.button_focus]).is_equal([0, 1])
+	await _press("ui_down")
+	assert_array([title.slot_focus, title.button_focus]).is_equal([1, 0])
+	await _press("ui_up")
+	assert_array([title.slot_focus, title.button_focus]).is_equal([0, 1])
+
+
+func test_title_continue_flies_into_the_ring() -> void:
 	_saved(1, 450)
 	var title: TitleScreen = await _open()
 	title.press(0, 0)

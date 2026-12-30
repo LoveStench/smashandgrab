@@ -1,5 +1,11 @@
 # This is what you need to do next
 
+**The new look, steps 1 to 3 (Draft 89, 2026-12-30)**, is built and merged to `main`, with the OVER / HAUL title (Draft 90). Its tests are written but not run: the owner runs them all once the raid HUD is in `main` too. Rollback point: `main` at `6946f46`. The raid HUD (the horde's anger in place of the casino) has a plan that waits for your approval.
+
+1. **The title** (now OVER / HAUL, Draft 90). Does it make you think of the game now? The name is taken on Steam, so it needs a final pick; it is one line in `tools/blender/frontend.py`.
+2. **The deck.** Is the launch bay still the first thing you see, and is anything too dark to find?
+3. **The headers.** Is the main button easier to spot now that it is the only yellow?
+
 **Order of work (owner, 2026-12-29):** the endgame bench is built. What comes next is your call; of the endgame plan, the super hulks and the free kit on Hard are left.
 
 **The bench is built (Draft 88, 2026-12-30)** and merged to `main`. Its tests are written but not run: run them all with the next piece of work. Rollback point: `main` at `44b5b35`. Your save still works. To try it, press F9 on the mothership and load BENCH START (the fabricator has just opened) or BENCH (a finished set); to try a rebuild, die in a raid with the set on.

@@ -1,8 +1,8 @@
 class_name CompanySign
 extends Control
-## The slanted sign at the top of a screen. Plain, it is yellow with the
-## screen's name. With an aisle it is a department: a yellow tab with the
-## number, then the name on the character's accent colour.
+## The slanted sign at the top of a screen. Plain, it is worn steel with the
+## screen's name (Draft 89). With an aisle it is a department: a steel tab with
+## the number, then the name on the character's accent colour.
 
 const SLANT := 10.0
 const TAB := 84.0
@@ -18,7 +18,7 @@ const PAD := 24.0
 		aisle = value
 		update_minimum_size()
 		queue_redraw()
-@export var accent: Color = UiStyle.BRAND:
+@export var accent: Color = UiStyle.STEEL:
 	set(value):
 		accent = value
 		queue_redraw()
@@ -37,21 +37,26 @@ func _get_minimum_size() -> Vector2:
 func _draw() -> void:
 	var tall: float = size.y - UiStyle.LEDGE
 	draw_colored_polygon(slab(0.0, UiStyle.LEDGE, size.x, tall), Color.BLACK)
-	draw_colored_polygon(slab(0.0, 0.0, size.x, tall), accent)
+	var plain: bool = accent == UiStyle.STEEL
+	if plain:
+		Steel.plate(self, Rect2(0, 0, size.x, tall), SLANT, SLANT)
+	else:
+		draw_colored_polygon(slab(0.0, 0.0, size.x, tall), accent)
 	var base: float = roundf(tall * 0.5 + title_size * 0.36)
 	var at := Vector2(_start() + PAD, base)
-	draw_string(_font(), at, title, HORIZONTAL_ALIGNMENT_LEFT, -1, title_size, UiStyle.INK)
+	var ink: Color = UiStyle.PAPER if plain else UiStyle.INK
+	draw_string(_font(), at, title, HORIZONTAL_ALIGNMENT_LEFT, -1, title_size, ink)
 	if aisle > 0:
 		_draw_tab(tall)
 
 
 func _draw_tab(tall: float) -> void:
-	draw_colored_polygon(slab(0.0, 0.0, TAB, tall), UiStyle.BRAND)
+	Steel.plate(self, Rect2(0, 0, TAB, tall), SLANT, SLANT)
 	var text: Font = get_theme_font(&"font", &"Label")
 	var number: String = str(aisle)
-	draw_string(text, Vector2(20, 17), "AISLE", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, UiStyle.INK)
+	draw_string(text, Vector2(20, 17), "AISLE", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, UiStyle.PAPER)
 	var at := Vector2(28, tall - 7.0)
-	draw_string(_font(), at, number, HORIZONTAL_ALIGNMENT_LEFT, -1, UiStyle.TITLE_M, UiStyle.INK)
+	draw_string(_font(), at, number, HORIZONTAL_ALIGNMENT_LEFT, -1, UiStyle.TITLE_M, UiStyle.PAPER)
 
 
 func _start() -> float:

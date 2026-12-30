@@ -135,7 +135,7 @@ func _noted(kind: StringName, size: int) -> void:
 	_faces(kind, faces[0], faces[1], faces[2])
 
 
-## A tab stays down while it is the open one: yellow, ink letters. TabSmall is
+## A tab stays down while it is the open one: bone, ink letters. TabSmall is
 ## the same in the body font with no room round the words, for steppers and rows.
 func _tabs() -> void:
 	_tab(&"TabButton", "bungee", UiStyle.TITLE_S, 12.0, 6.0)
@@ -146,7 +146,7 @@ func _tabs() -> void:
 func _tab(kind: StringName, font: String, size: int, side: float, top: float) -> void:
 	_variation(kind, size, UiStyle.PAPER)
 	_theme.set_font(&"font", kind, _fonts[font])
-	var on: StyleBoxFlat = _flat(UiStyle.BRAND, side, top)
+	var on: StyleBoxFlat = _flat(UiStyle.BONE, side, top)
 	_faces(kind, _flat(UiStyle.BUTTON, side, top), _flat(UiStyle.BUTTON_HOVER, side, top), on)
 	_theme.set_stylebox(&"hover_pressed", kind, on)
 	for state: String in [

@@ -2,6 +2,8 @@
 
 How every player-facing screen looks and behaves. The direction is the owner's (DESIGN §12, "UI look and feel"); the look was approved on 2026-12-27 from `docs/plans/style-board-1.html`. Details here that the board does not show are Claude's calls and tagged [PROPOSED].
 
+**Changed in Draft 89** (owner, 2026-12-30, `docs/plans/title-and-deck-look.html`): the company is a background joke now. Its signs are worn steel, not yellow, and nothing of it is lit. The altar, the rift and the hulks carry the look.
+
 **The idea.** A discount supermarket company made the ship's machines. Its design is loud, simple and badly out of place. The company is gone; the crew has kept the machines running for decades with tape and a marker pen. **The company's design is bold. The crew's repairs are rough. The information is always clean.**
 
 See it working: open `godot/scenes/dev/ui_gallery.tscn` and press F6.
@@ -12,7 +14,7 @@ Everything on a screen is one of these. If it is none of them, it probably shoul
 
 | Voice | Looks like | Says | Never |
 |---|---|---|---|
-| Company | Yellow and black, slanted signs, price bursts, Bungee capitals | Names, prices, actions, big events. Always polite; it does not know it is funny | Apologises, swears or explains the lore |
+| Company | Worn steel signs, faded paint, Bungee capitals | Names, prices, actions, big events. Always polite; it does not know it is funny | Apologises, swears or explains the lore |
 | Paper | Cream tickets and receipts, ink text | Facts: names, numbers, comparisons, totals | Jokes, except an item's own flavour line and one line at the foot of a receipt |
 | Crew | Tape and marker | Jokes and warnings, rude and short, no strong swearing | Anything the player needs in order to play |
 
@@ -24,7 +26,9 @@ Values live in `UiStyle` (`godot/scripts/ui/style/ui_style.gd`). Use the constan
 
 | Constant | Hex | Only for |
 |---|---|---|
-| `BRAND` | `ffd60a` | The company: the sign, the main button, the open tab, the picked item, prices, big events |
+| `BRAND` | `ffd60a` | The main button and the picked item. Until the raid HUD's retheme, the raid's big events too |
+| `STEEL` | `5b6068` | The plate a screen's name stands on (`Steel.plate`), with `PAPER` letters |
+| `BONE` | `d8cdb4` | The open tab, with `INK` letters |
 | `INK` | `14120f` | Text on yellow, paper, tape and accents |
 | `PAPER` | `f1e8d2` | Tickets and receipts; main text on dark |
 | `TAPE` | `cdbd92` | Crew notes |
@@ -38,7 +42,7 @@ Values live in `UiStyle` (`godot/scripts/ui/style/ui_style.gd`). Use the constan
 | `BITS` | `c9a7ff` | The player's own bits |
 
 - **The track corner.** A part the player is saving up for has a yellow corner on its slot (Draft 67), and nothing else has one.
-- **Yellow is scarce.** On a menu: one sign, one main button, one open tab, the picked items, one price burst. If a screen has more, something is shouting for no reason.
+- **Yellow is scarce.** On a menu: one main button and the picked items. Where many buttons do the same thing (TAKE on the quest board), only the one you point at is yellow. If a screen has more, something is shouting for no reason.
 - **A second way out is grey** (`ActionButton.quiet`, note in the theme type `QuietNote`), so the main button keeps the yellow. A note that warns turns red (`ActionButton.warns`), and the button still works.
 - **In the raid, yellow belongs to the player's bullets.** The brand shows only on the events in §7.
 - Rarity comes only from `Rarity.color()`, and magenta is only enemy fire.
@@ -69,6 +73,7 @@ Pixels only: no smoothing. The two Jersey fonts have one true size each; any oth
 - The page is 960x540 with a 12 px edge. Gaps: 4 inside a group, 8 between items, 16 between groups.
 - Whole pixels only. Square corners; paper may have cut corners.
 - **Slant only the company's signs**, always the same way (10 px). Lists, grids and buttons are square and level. Only tape is rotated, by 4 degrees at most.
+- **Light** [Draft 89]: in space scenes the rift lights things violet (on the title only the O of the name does, Draft 90); on the ship candles light them orange. Both are stepped and dithered, baked into the picture by `glow` in `tools/blender/frontend.py`.
 - Reading order on every menu: the sign at the top left says where you are, the work is in the middle, the main button is at the lower or middle right. On the mothership the header names the place and the foot has the yellow button.
 - The player's bits are always top right, in `BITS`.
 
@@ -80,7 +85,7 @@ Pixels only: no smoothing. The two Jersey fonts have one true size each; any oth
 | `ActionButton` | The main action | One a screen. `block("Recycle 2 more")` greys it and prints the reason on it |
 | `Button` | Every other action | Plate grey |
 | `DangerButton` | Destroys something | Hazard stripes. Always asks first, names what is lost, and defaults to CANCEL |
-| `TabButton` | Tabs and filters | The open one is yellow |
+| `TabButton` | Tabs and filters | The open one is bone |
 | `TabSmall` | Small switches: page buttons, - and +, key buttons | `TabButton` in plain text with a low height |
 | `PriceBurst` | A price, or a big event | One on a menu |
 | `TapeNote` | The crew | §1 |
