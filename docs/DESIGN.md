@@ -1,6 +1,6 @@
 # DESIGN.md (working title: TBD)
 
-Draft 86. Single source of truth for the design. Tags: [DECIDED] (owner said so), [PROPOSED] (Claude's lean, not yet approved), [OPEN] (unanswered; do not build on it).
+Draft 88. Single source of truth for the design. Tags: [DECIDED] (owner said so), [PROPOSED] (Claude's lean, not yet approved), [OPEN] (unanswered; do not build on it).
 
 ## 1. Pillars
 Five pillars [DECIDED, owner, Draft 65: they replace the seven before it, because none of those named a choice the player makes in a raid]:
