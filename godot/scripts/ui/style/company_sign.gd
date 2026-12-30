@@ -1,7 +1,7 @@
 class_name CompanySign
 extends Control
 ## The slanted sign at the top of a screen. Plain, it is worn steel with the
-## screen's name (Draft 89). With an aisle it is a department: a steel tab with
+## screen's name (Draft 96). With an aisle it is a department: a steel tab with
 ## the number, then the name on the character's accent colour.
 
 const SLANT := 10.0

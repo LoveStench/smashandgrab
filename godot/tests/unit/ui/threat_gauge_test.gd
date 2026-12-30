@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## The horde's bar, what it is worth, and the pod's arrow (Draft 91).
+## The horde's bar, what it is worth, and the pod's arrow (Draft 98).
 
 
 func _gauge() -> ThreatGauge:

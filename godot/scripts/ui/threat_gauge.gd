@@ -1,6 +1,6 @@
 class_name ThreatGauge
 extends Control
-## The horde's anger (in-house, art bible ui_threat_thermometer; Draft 91): a
+## The horde's anger (in-house, art bible ui_threat_thermometer; Draft 98): a
 ## plain steel bar that fills from the bottom in the colour of its fire, a line
 ## and a letter where each rank starts, and on top a flat icon of a burning alien
 ## skull that gets angrier with each rank. The letter of the rank you are in is

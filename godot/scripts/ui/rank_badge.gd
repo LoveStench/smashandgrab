@@ -1,6 +1,6 @@
 class_name RankBadge
 extends Control
-## What the horde's anger is worth (art bible hud_rank; Draft 91): LOOT and what
+## What the horde's anger is worth (art bible hud_rank; Draft 98): LOOT and what
 ## it is multiplied by beside the skull, in the colour of its fire, and HELD or
 ## LOCKED under the bar. The rank's letter is on the bar (ThreatGauge).
 

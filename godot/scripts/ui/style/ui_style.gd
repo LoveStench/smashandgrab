@@ -4,7 +4,7 @@ extends RefCounted
 ## type sizes, spacing and times. tools/gen_ui_theme.gd builds the theme from
 ## them. Rarity colours stay in Rarity, fight colours in RaidPalette.
 
-## The main button and whatever is picked, and nothing else (Draft 89).
+## The main button and whatever is picked, and nothing else (Draft 96).
 const BRAND := Color("ffd60a")
 const BRAND_HOVER := Color("fff07a")
 const BRAND_LEDGE := Color("c79a00")

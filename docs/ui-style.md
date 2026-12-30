@@ -2,7 +2,7 @@
 
 How every player-facing screen looks and behaves. The direction is the owner's (DESIGN §12, "UI look and feel"); the look was approved on 2026-12-27 from `docs/plans/style-board-1.html`. Details here that the board does not show are Claude's calls and tagged [PROPOSED].
 
-**Changed in Draft 89** (owner, 2026-12-30, `docs/plans/title-and-deck-look.html`): the company is a background joke now. Its signs are worn steel, not yellow, and nothing of it is lit. The altar, the rift and the hulks carry the look.
+**Changed in Draft 96** (owner, 2026-12-30, `docs/plans/title-and-deck-look.html`): the company is a background joke now. Its signs are worn steel, not yellow, and nothing of it is lit. The altar, the rift and the hulks carry the look.
 
 **The idea.** A discount supermarket company made the ship's machines. Its design is loud, simple and badly out of place. The company is gone; the crew has kept the machines running for decades with tape and a marker pen. **The company's design is bold. The crew's repairs are rough. The information is always clean.**
 
@@ -73,7 +73,7 @@ Pixels only: no smoothing. The two Jersey fonts have one true size each; any oth
 - The page is 960x540 with a 12 px edge. Gaps: 4 inside a group, 8 between items, 16 between groups.
 - Whole pixels only. Square corners; paper may have cut corners.
 - **Slant only the company's signs**, always the same way (10 px). Lists, grids and buttons are square and level. Only tape is rotated, by 4 degrees at most.
-- **Light** [Draft 89]: in space scenes the rift lights things violet (on the title only the O of the name does, Draft 90); on the ship candles light them orange. Both are stepped and dithered, baked into the picture by `glow` in `tools/blender/frontend.py`.
+- **Light** [Draft 96]: in space scenes the rift lights things violet (on the title only the O of the name does, Draft 97); on the ship candles light them orange. Both are stepped and dithered, baked into the picture by `glow` in `tools/blender/frontend.py`.
 - Reading order on every menu: the sign at the top left says where you are, the work is in the middle, the main button is at the lower or middle right. On the mothership the header names the place and the foot has the yellow button.
 - The player's bits are always top right, in `BITS`.
 
@@ -128,7 +128,7 @@ The mothership is places, not people (Draft 70). A character's accent marks what
 
 ## 7. Raid HUD
 
-Approved from `docs/plans/raid-hud.html` (Draft 91). Everything is one of three plain parts, from `HudParts`:
+Approved from `docs/plans/raid-hud.html` (Draft 98). Everything is one of three plain parts, from `HudParts`:
 
 - **Plate** (theme type `HudPlate`): dark, in a black edge and a thin steel frame. Health and oxygen, bits and haul, the guns, messages, the life pod.
 - **Bar:** health, oxygen, the pod's countdown. The horde's bar is the same thing standing up.

@@ -1,6 +1,6 @@
 class_name TitleBackdrop
 extends Control
-## Behind the title (Drafts 89 and 90): the altar room. The ritual's ring is a hole
+## Behind the title (Drafts 96 and 97): the altar room. The ritual's ring is a hole
 ## in the picture with a hulk hanging in the dark behind it. The only rift is in the
 ## O of the name, which is a hole too. The room, the hulk and the name are made in
 ## tools/blender/frontend.py; the name is typed there, so a new one is one line.
@@ -9,7 +9,7 @@ const ROOM: Texture2D = preload("res://assets/art/ui/title.png")
 const HULK: Texture2D = preload("res://assets/art/ui/title_hulk.png")
 const HULKS: Texture2D = preload("res://assets/art/ui/hulks_small.png")
 const LOGO: Texture2D = preload("res://assets/art/ui/logo.png")
-## One small picture of a hulk on HULKS. Not on the title since Draft 90.
+## One small picture of a hulk on HULKS. Not on the title since Draft 97.
 const HULK_SIZE := Vector2(128, 64)
 ## As LOGO_AT and RIFT_O in frontend.py.
 const LOGO_AT := Vector2(464, 0)

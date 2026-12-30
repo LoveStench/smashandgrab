@@ -35,7 +35,7 @@ const HURT_FLASH := Color("ff2020")
 const STIM_FLASH := Color("3aa0ff")
 const HEALTH := Color("d83a3a")
 const HEALTH_LAG := Color("ffffff")
-## The horde's fire at ranks C, B, A and S, cool to hot (Draft 91): the bar and the
+## The horde's fire at ranks C, B, A and S, cool to hot (Draft 98): the bar and the
 ## flames, the words beside them, the darkest and the brightest of each.
 const RANKS: Array[Color] = [Color("3f86d8"), Color("3fb861"), Color("f0701a"), Color("ee2230")]
 const RANK_TEXT: Array[Color] = [Color("9fd4ff"), Color("a4ee8e"), Color("ffb648"), Color("ff6a3a")]

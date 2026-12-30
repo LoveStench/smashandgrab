@@ -330,7 +330,7 @@ func test_title_settings_screen_opens_and_esc_returns() -> void:
 	assert_array(_cues).contains([&"ui_select"])
 
 
-## Draft 89: the slots stand in a column, so Down goes through a card's own
+## Draft 96: the slots stand in a column, so Down goes through a card's own
 ## buttons before it leaves the card, and Up stops at the top.
 func test_title_keys_go_through_a_cards_buttons_first() -> void:
 	_saved(1, 5)

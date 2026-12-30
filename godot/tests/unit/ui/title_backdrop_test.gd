@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## The title's altar room (Drafts 89 and 90): the ring is a hole that the hulk shows
+## The title's altar room (Drafts 96 and 97): the ring is a hole that the hulk shows
 ## through, the O of the name is a hole that the rift shows through, and nothing
 ## behind them peeps out anywhere else.
 

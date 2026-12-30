@@ -1,6 +1,6 @@
 class_name PodPlate
 extends Control
-## The life pod you set off (art bible hud_pod_plate; Draft 91): one line on a
+## The life pod you set off (art bible hud_pod_plate; Draft 98): one line on a
 ## plate at the top centre, over a bar that fills until the pod is ready.
 
 const BAR := Rect2(10, 23, 220, 12)

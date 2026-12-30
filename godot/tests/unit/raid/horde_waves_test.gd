@@ -273,7 +273,7 @@ func test_wave_def_cross_check_wants_a_kind_for_a_front() -> void:
 	assert_str(problems).contains("back_kind has no enemy file")
 
 
-## Bug (Draft 91 perf run): the next wave was warned of while the second shape of
+## Bug (Draft 98 perf run): the next wave was warned of while the second shape of
 ## the last one was still coming in, so its bodies had no shape and could not spawn.
 func test_horde_waves_bodies_keep_their_shape_when_the_next_wave_is_warned_of() -> void:
 	var waves: HordeWaves = _waves()

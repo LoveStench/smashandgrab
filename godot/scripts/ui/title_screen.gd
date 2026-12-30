@@ -1,6 +1,6 @@
 class_name TitleScreen
 extends Control
-## The title screen (Stage 5 step 4, Drafts 31 and 89): the altar room with a hulk
+## The title screen (Stage 5 step 4, Drafts 31 and 96): the altar room with a hulk
 ## in the ritual's ring (TitleBackdrop) and three save slots in a column. Empty:
 ## NEW GAME. Saved: CONTINUE, or DELETE behind a confirm naming what goes. A
 ## damaged slot: NEW GAME HERE or DELETE, each behind a confirm. A slot from

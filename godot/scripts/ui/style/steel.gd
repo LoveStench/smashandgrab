@@ -1,6 +1,6 @@
 class_name Steel
 extends RefCounted
-## The worn plate a screen's name stands on (Draft 89): four bands of steel, a lit
+## The worn plate a screen's name stands on (Draft 96): four bands of steel, a lit
 ## top edge, scratches and rivets, always in the same places. It is quiet on
 ## purpose: yellow is for the main button and for what is picked.
 

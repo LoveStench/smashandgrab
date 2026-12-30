@@ -1,6 +1,6 @@
 class_name RaidCallouts
 extends Node2D
-## The two messages of a raid (docs/ui-style.md §7; Draft 91): how angry the
+## The two messages of a raid (docs/ui-style.md §7; Draft 98): how angry the
 ## horde is now, at the top centre, and rare or better loot, to the right of it.
 ## Both are on plain plates. One at a time, each under a second: the rest wait,
 ## and loot gives way to the horde. This is a node of the

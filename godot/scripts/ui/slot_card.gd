@@ -1,6 +1,6 @@
 class_name SlotCard
 extends Panel
-## One save slot on the title screen (Drafts 31 and 89): its bits, its runs and
+## One save slot on the title screen (Drafts 31 and 96): its bits, its runs and
 ## when it was played, a note ("Last run lost"), or a message for an empty,
 ## damaged or newer-build slot, and up to two buttons from the slot's actions. A save is a paper ticket; an empty slot is bare plate.
 

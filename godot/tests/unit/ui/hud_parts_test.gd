@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## The raid HUD's shared shapes (Draft 91).
+## The raid HUD's shared shapes (Draft 98).
 
 
 func test_hud_arrow_points_the_way_it_is_told() -> void:
@@ -18,7 +18,7 @@ func test_hud_bar_fill_stays_inside_its_well() -> void:
 	assert_float(HudParts._part(well, 2.0).size.x).is_equal(138.0)
 
 
-## Bug (Draft 91 reel): the plate cut the end off long gun names.
+## Bug (Draft 98 reel): the plate cut the end off long gun names.
 func test_gun_slot_plate_is_wide_enough_for_its_name() -> void:
 	var slot: GunSlot = auto_free(GunSlot.new())
 	slot.text = "1  SMG"

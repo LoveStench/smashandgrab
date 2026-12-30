@@ -2,26 +2,26 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
-## Beefy guns (Draft 92, merged from `feature/gun-sounds`)
+## Beefy guns (Draft 99, merged from `feature/gun-sounds`)
 - 14 guns, bullet hits, creature bursts, crates, hull and blasts remixed from CC0 and CC-BY recordings (`tools/gun_sounds/`), the owner's picks from an audition page. The synthesised versions and their recipes are gone.
 - Audio pool: cues can `steal` the oldest voice, loop while held and ring out after (`CueSustain`), and run on game time, not the wall clock. Guns and impacts each have a bus with a bass shelf and a limiter (`GunBus`); Master has a hard limiter.
 - After the first playtest: slow guns louder, the minigun shakes the screen less (`punch` 0.7 to 0.25), and the arc coil crackles instead of beeping and is only heard close by (cues can set `reach`).
 - `enemy_death` is 10 dB quieter, so the new burst carries the kill.
 
-## The raid HUD: the horde is angry (2026-12-30; Draft 91; merged to `main`)
+## The raid HUD: the horde is angry (2026-12-30; Draft 98; merged to `main`)
 - To `docs/plans/raid-hud.html`. `HudParts` draws the plate, bar, arrow and words that everything uses; the plate is the theme type `HudPlate`.
 - `ThreatGauge` is a plain bar with the burning skull (`HordeSkull`, a sheet from `tools/gen_horde_art.gd`) and the rank letters. `RankBadge` is LOOT and its number. `PodPlate` replaces the life pod's banner and its line of text, so GET TO THE POD TO LEAVE is gone; the arrow says it.
 - `RaidCallouts` says THE HORDE IS AWAKE, ANGRY or FURIOUS, and shows loot on a plate. It no longer shouts about the pod, which has its own plate.
 - The rank up sounds are growls. The bulbs, sparks, rings and padlock are gone, and the three spark tests with them.
 - Fixed on the way: at rank S, a wave's second shape could be forgotten while its bodies were still coming, and they were lost (`HordeWaves.beside_due_shape`). All tests, screenshots and performance probes pass.
 
-## The title says OVER / HAUL (2026-12-30; Draft 90; merged to `main`)
+## The title says OVER / HAUL (2026-12-30; Draft 97; merged to `main`)
 - To the top picture in `docs/plans/title-overhaul.html`. `frontend.py` draws `logo` straight from the font's outlines (`NAME`, `letter`, `row`), and `title` and `title_hulk` lose the rift's light and the AISLE 5 sign.
 - `TitleBackdrop` shows a piece of the running rift behind the O (`o_box`, `o_region`) and none in the ring. The small far hulk is gone from the window; its sheet stays but nothing shows it.
 - `project.godot` keeps its old name: Godot names the save folder after it, so a new name would hide every save.
 - Three new unit tests, not run yet.
 
-## The altar title, steel headers and the deck by candlelight (2026-12-30; Draft 89; merged to `main`)
+## The altar title, steel headers and the deck by candlelight (2026-12-30; Draft 96; merged to `main`)
 - To `docs/plans/title-and-deck-look.html`, steps 1 to 3. The raid HUD is next and has its own plan.
 - `frontend.py` renders `title` and `title_hulk` and new `logo`, `deck`, `mothership`, `launch_bay`, `shop` and `shop_shut`. `glow` and `dim` lay stepped light over a finished picture; the `worn` ramp in `kit.py` is old yellow paint.
 - `TitleBackdrop` is the altar room. The slots stand in a column, so Up and Down go through a card's buttons and then to the next card.
