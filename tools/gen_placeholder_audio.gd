@@ -441,6 +441,20 @@ func _recipes() -> Dictionary:
 			),
 		"quest_progress": func() -> PackedFloat32Array:
 			return _concat([_square(0.07, 659, 0.05), _silence(0.03), _square(0.2, 988, 0.12)]),
+		"talk_line": func() -> PackedFloat32Array:
+			return _concat(
+				[_sweep(0.05, 190, 150, 0.03), _silence(0.02), _sweep(0.07, 165, 120, 0.04)]
+			),
+		"lesson": func() -> PackedFloat32Array:
+			return _concat([_square(0.06, 440, 0.03), _silence(0.02), _square(0.14, 660, 0.08)]),
+		"mess_murmur": func() -> PackedFloat32Array:
+			return _mix(
+				_mix(_whoosh(2.2, 0.06, 0.03), _patter(2.2, 26, 0.12)),
+				_delay(
+					_concat([_square(0.03, 2100, 0.02), _silence(0.5), _noise(0.03, 0.01, 0.4)]),
+					0.6,
+				),
+			),
 		"track_on": func() -> PackedFloat32Array:
 			return _concat([_square(0.05, 988, 0.03), _silence(0.02), _square(0.16, 1319, 0.1)]),
 		"start_buff_pick": func() -> PackedFloat32Array:
