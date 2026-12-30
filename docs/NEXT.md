@@ -2,7 +2,7 @@
 
 **Order of work (owner, 2026-12-29):** the endgame bench is built. What comes next is your call; of the endgame plan, the super hulks and the free kit on Hard are left.
 
-**The bench is built (Draft 88, 2026-12-30)** on `feature/bench`. Its tests are written but not run. Rollback point: `main` at `44b5b35`. Your save still works. To try it, press F9 on the mothership and load BENCH START (the fabricator has just opened) or BENCH (a finished set); to try a rebuild, die in a raid with the set on.
+**The bench is built (Draft 88, 2026-12-30)** and merged to `main`. Its tests are written but not run: run them all with the next piece of work. Rollback point: `main` at `44b5b35`. Your save still works. To try it, press F9 on the mothership and load BENCH START (the fabricator has just opened) or BENCH (a finished set); to try a rebuild, die in a raid with the set on.
 
 1. **TUNE.** Is it clear that you keep either line? Are 150 bits a try on an epic too much, or too little?
 2. **Inherit.** Do you know what you lose before you press USE IT UP?

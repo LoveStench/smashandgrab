@@ -2,7 +2,7 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
-## The bench: reroll, inherit and the fabricator (2026-12-30; Draft 88; on `feature/bench`)
+## The bench: reroll, inherit and the fabricator (2026-12-30; Draft 88; merged to `main`)
 - `GearTune` (reroll and inherit) and `Fabricator` (the rack) hold the rules; prices and the opening level are in `data/gear.json`. `PodSlot.is_copy` marks a copy.
 - Only a rolled line can be carried over (`GearTune.can_carry`); an inherited one is greyed out.
 - `BenchRoom` has three pages: CRAFT (as before; its filters moved right, beside the tabs), `TunePage` and `RackPage`. `GearInk` draws a line with its grade pips.
