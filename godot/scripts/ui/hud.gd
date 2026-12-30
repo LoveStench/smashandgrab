@@ -292,9 +292,9 @@ func set_threat(meter: ThreatMeter) -> void:
 ## All of the horde's meter: the skull, the bar and its letters, LOOT and what it is
 ## worth, and HORDE under it.
 func meter_box() -> Rect2:
-	return (
-		_gauge.area().merge(_rank.area()).merge(_threat_label.get_global_rect()).grow(METER_ROOM)
-	)
+	var all: Rect2 = _gauge.area().merge(_rank.area()).merge(_threat_label.get_global_rect())
+	var screen := Rect2(Vector2.ZERO, Vector2(GameScreen.SOURCE_SIZE))
+	return all.grow(METER_ROOM).intersection(screen.grow(-1.0))
 
 
 ## "S x3", with LOCKED once a life pod is set off.

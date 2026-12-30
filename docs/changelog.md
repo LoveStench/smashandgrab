@@ -17,7 +17,7 @@ Milestone history. Design changes are in the DESIGN.md changelog.
 - `RaidLessons` checks line of sight and the walk there; the crate step comes before the first crate breaks.
 - `HulkOffer.has_easy`: the recorder's hulk is easy until it is handed in, unless a ritual called one to that place.
 - `BuffRows` replaces three lines of text and the message in the middle; `QuestGlow` and an arrow mark a bounty's item.
-- New tests are written and not run yet.
+- All tests pass (with Drafts 102 and 103).
 
 ## Two PCs' work put together (2026-12-30; Draft 100)
 - Merged `origin/main` (the launch, the mess hall, the first run) with this PC's (the look, the raid HUD, gun sounds). Drafts 89 to 92 of this PC are now 96 to 99.

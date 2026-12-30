@@ -117,6 +117,7 @@ static func start_again(profile: Profile, def: FirstRunDef, catalog: ItemCatalog
 	profile.lessons.erase("again")
 	profile.lessons.erase("go")
 	see(profile, "wear")
+	see(profile, "best")
 	return true
 
 # --- The first sale and the first upgrade ---
