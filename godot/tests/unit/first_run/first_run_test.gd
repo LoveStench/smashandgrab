@@ -278,3 +278,32 @@ func test_faces_show_the_whole_head_in_two_parts_that_meet() -> void:
 		var above: Rect2 = CrewFaces.head_above(npc, LessonMask.BOX.y)
 		assert_float(above.end.y).is_equal(inside.position.y)
 		assert_bool(CrewFaces.portrait(npc).encloses(inside)).is_true()
+
+
+## Playtest 2026-12-30: a new shelf names one thing to buy.
+func test_new_upgrade_needs_a_job_done() -> void:
+	var profile: Profile = Profile.new_game(1, PackedStringArray(), 7)
+	assert_object(FirstRun.new_upgrade(profile, Session.progression())).is_null()
+
+
+func test_new_upgrade_is_from_the_newest_shelf_and_the_cheapest() -> void:
+	var profile: Profile = Profile.new_game(1, PackedStringArray(), 7)
+	profile.quests["lee_spare_parts"] = QuestRules.DONE
+	var found: UpgradeNode = FirstRun.new_upgrade(profile, Session.progression())
+	assert_int(found.tier).is_equal(2)
+	for node: UpgradeNode in Session.progression().tree_of("chief_engineer_lee").nodes:
+		if node.tier == 2:
+			assert_int(found.bits).is_less_equal(node.bits)
+
+
+func test_new_upgrade_prefers_one_you_can_pay_for() -> void:
+	var profile: Profile = Profile.new_game(1, PackedStringArray(), 7)
+	profile.quests["lee_spare_parts"] = QuestRules.DONE
+	profile.bit_pool.bits = 100000
+	var dearest: UpgradeNode = null
+	for node: UpgradeNode in Session.progression().tree_of("chief_engineer_lee").nodes:
+		if node.tier == 2 and (dearest == null or node.bits > dearest.bits):
+			dearest = node
+	for part: String in dearest.parts:
+		ProfileDebug.add_item(profile, part, int(dearest.parts[part]), GameData.catalog())
+	assert_str(FirstRun.new_upgrade(profile, Session.progression()).id).is_equal(dearest.id)

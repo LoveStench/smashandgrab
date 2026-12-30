@@ -2,6 +2,11 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
+## The first run after its second playtest (2026-12-30; Draft 103)
+- RETURN HOME on the pod screen. The talk box is taller when it shows a reward, so three lines of thanks stay clear of it.
+- UPGRADES: only a click picks (yellow line); pointing gives a white line. The yellow line on everything you can buy is gone; those stand bright and the rest are dim.
+- New lessons `cartridge`, `better_cart`, `better_buy` and `better_track` (`FirstRun.new_upgrade` chooses what to show).
+
 ## A minimap, and arrows that lead you (2026-12-30; Draft 102)
 - `LevelMap` traces the outline of each room as you enter it (marching squares); `Minimap` draws it once per change and slides it. Tab is the new action `map`; the view is kept in the settings file.
 - `RouteGuide` leads the pod's, the prize's and the bounty's arrows along the walk: one search per thing (about 4 ms on the biggest hulk, during loading), then a lookup. A bit door opening redoes one search each tenth of a second. `RaidPointers` took the arrows out of `raid_level.gd`.

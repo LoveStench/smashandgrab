@@ -257,27 +257,16 @@ func _holds_in_round(when: String) -> bool:
 		"bounty_ready":
 			return _has_wreck() and screen.profile.guns[0] != null
 		"tier":
-			return (
-				not screen.quests().board().visible
-				and screen
-				.progression
-				.trees
-				.any(
-					func(tree: TreeDef) -> bool:
-						return (
-							tree.npc != DeckNews.SMITH
-							and SideQuestRules.done_in_line(
-								screen.profile,
-								screen.progression,
-								tree.npc,
-							)
-							> 0
-						),
-				)
-			)
+			return not screen.quests().board().visible and not _opened_trees().is_empty()
 		"everyone":
 			return not screen.profile.crew_round
+	if when.begins_with("new_"):
+		return _holds_at_console(when)
 	return _holds_at_bench(when)
+
+
+func _opened_trees() -> Array[TreeDef]:
+	return FirstRun.opened_trees(screen.profile, screen.progression)
 
 
 ## Gideon's bounty is taken and what he wants is still out there.
@@ -287,6 +276,32 @@ func _has_wreck() -> bool:
 		story != null and QuestRules.is_open(screen.profile, story)
 		and screen.profile.stash.count_of(story.item) == 0
 	)
+
+
+## At the console after a job: a shelf that a bounty opened, and whether you can pay
+## for what you picked from it. One of the two last steps, not both.
+func _holds_at_console(when: String) -> bool:
+	if when == "new_shelf":
+		return _new_upgrade() != null
+	var node: UpgradeNode = screen.upgrade_room().shown()
+	if node == null:
+		return false
+	var tree: TreeDef = screen.upgrade_room().tree()
+	var result := UpgradeRules.verdict(screen.profile, screen.progression, tree, node)
+	if when == "new_can_buy":
+		return (
+			result == UpgradeRules.Verdict.OK
+			and not FirstRun.has_seen(screen.profile, "better_track")
+		)
+	return (
+		result in [UpgradeRules.Verdict.NO_BITS, UpgradeRules.Verdict.NO_PARTS]
+		and not screen.profile.tracked.has(node.id)
+		and not FirstRun.has_seen(screen.profile, "better_buy")
+	)
+
+
+func _new_upgrade() -> UpgradeNode:
+	return FirstRun.new_upgrade(screen.profile, screen.progression)
 
 
 func _holds_at_bench(when: String) -> bool:
@@ -367,6 +382,12 @@ func _light(id: String) -> Light:
 			return _sale_light()
 		"sell_go":
 			return _on_button(screen.shop().selling().sell_button())
+		"cart":
+			return _cart_light(def.upgrade)
+		"new_cart":
+			return _cart_light(_new_upgrade().id)
+		"track":
+			return _on_button(screen.upgrade_room().track_picked_button())
 		"buy":
 			return _on_button(screen.upgrade_room().buy_button())
 		"bench_go":
@@ -386,6 +407,12 @@ func _light(id: String) -> Light:
 func _paper_light(npc: String) -> Light:
 	var board: BountyBoard = screen.quests().board()
 	return Light.make(board.paper_box(npc), board.button_of(npc).pressed.emit)
+
+
+## A cartridge, with nothing picked yet: a press picks it, as it always does.
+func _cart_light(id: String) -> Light:
+	screen.upgrade_room().open_for(id)
+	return _on_button(screen.upgrade_room().cart(id))
 
 
 static func _on_button(button: Button) -> Light:

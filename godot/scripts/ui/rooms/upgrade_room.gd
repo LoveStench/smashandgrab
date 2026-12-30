@@ -2,8 +2,8 @@ class_name UpgradeRoom
 extends Room
 ## The upgrades (Draft 70): a console that takes a cartridge for each, a shelf for
 ## each tier, in three tabs. Anything on an open shelf can be bought in any order;
-## quests open the next shelf. Pointing at a cartridge shows it on the panel,
-## clicking keeps it there, and BUY pushes it in. The console and the cartridges
+## quests open the next shelf. Clicking a cartridge picks it: a yellow line, and it is
+## on the panel, where BUY pushes it in. Pointing at one only gives it a white line. The console and the cartridges
 ## are pictures (tools/blender). Rules: UpgradeRules, UpgradeLook.
 
 const TABS: Array[Rect2] = [Rect2(656, 56, 93, 44), Rect2(749, 56, 93, 44), Rect2(842, 56, 94, 44)]
@@ -29,7 +29,6 @@ const GOAL := Rect2(656, 426, 280, 82)
 var _trees: Array[TreeDef] = []
 var _tree: int = 0
 var _picked: String = ""
-var _pointed: String = ""
 var _tabs: Array[FaceButton] = []
 var _carts: Dictionary[String, FaceButton] = { }
 var _buy: Button
@@ -68,15 +67,26 @@ func buy_button() -> Button:
 	return _buy
 
 
-## The upgrade on the panel.
+func track_picked_button() -> Button:
+	return _track
+
+
+## The upgrade that is picked, on the panel; null if none is (open_for).
 func shown() -> UpgradeNode:
-	return _node(_pointed if not _pointed.is_empty() else _picked)
+	return null if _picked.is_empty() else _node(_picked)
 
 
 func show_tree(k: int) -> void:
 	_tree = k
 	screen.play(&"ui_select")
 	_lay_out()
+	refresh()
+
+
+## Opens the tab `id` is on with nothing picked, for a lesson that has you pick it.
+func open_for(id: String) -> void:
+	pick(id)
+	_picked = ""
 	refresh()
 
 
@@ -108,7 +118,6 @@ func _lay_out() -> void:
 		remove_child(old)
 		old.queue_free()
 	_carts.clear()
-	_pointed = ""
 	for tier: int in range(1, UpgradeNode.TIERS + 1):
 		var row: Array[UpgradeNode] = tree().nodes.filter(
 			func(node: UpgradeNode) -> bool:
@@ -123,10 +132,7 @@ func _lay_out() -> void:
 
 func _add_cart(node: UpgradeNode, at: Vector2) -> void:
 	var box := Rect2(at, CART)
-	var made: FaceButton = FaceButton.make(self, box, _on_cart.bind(node.id), _draw_cart.bind(node))
-	made.mouse_entered.connect(_point.bind(node.id))
-	made.mouse_exited.connect(_point.bind(""))
-	_carts[node.id] = made
+	_carts[node.id] = FaceButton.make(self, box, _on_cart.bind(node.id), _draw_cart.bind(node))
 
 
 ## What to show first: something you can buy, else the first not owned.
@@ -144,11 +150,6 @@ static func _shelf_top(tier: int) -> float:
 	return SHELF_Y + SHELF_STEP * (UpgradeNode.TIERS - tier)
 
 
-func _point(id: String) -> void:
-	_pointed = id
-	refresh()
-
-
 func _on_cart(id: String) -> void:
 	_picked = id
 	screen.play(&"ui_select")
@@ -156,16 +157,16 @@ func _on_cart(id: String) -> void:
 
 
 func _is_tracked() -> bool:
-	return screen.profile.tracked.has(shown().id)
+	return screen.profile.tracked.has(_picked)
 
 
 func _track_picked() -> void:
-	screen.deeds.track(shown().id)
+	screen.deeds.track(_picked)
 
 
 func buy() -> void:
-	var id: String = shown().id
-	if not screen.deeds.buy_upgrade(id):
+	var id: String = _picked
+	if id.is_empty() or not screen.deeds.buy_upgrade(id):
 		return
 	_pushing = id
 	_out = PUSHED
@@ -189,11 +190,11 @@ func confirm() -> void:
 
 
 func refresh() -> void:
-	var result: UpgradeRules.Verdict = _verdict(shown())
-	var owned: bool = result == UpgradeRules.Verdict.OWNED
-	_buy.visible = not owned
-	_track.visible = not owned
-	_buy.disabled = result != UpgradeRules.Verdict.OK
+	var node: UpgradeNode = shown()
+	var can_have: bool = node != null and _verdict(node) != UpgradeRules.Verdict.OWNED
+	_buy.visible = can_have
+	_track.visible = can_have
+	_buy.disabled = can_have and _verdict(node) != UpgradeRules.Verdict.OK
 	redraw_faces()
 
 # --- Drawing ---
@@ -252,10 +253,10 @@ func _draw_cart(it: FaceButton, node: UpgradeNode) -> void:
 	if screen.profile.tracked.has(node.id):
 		Ink.corner(it, Vector2(0, down))
 	var edge := Rect2(0, down, CART.x, seen)
-	if it.is_hovered() or node.id == _picked:
-		Ink.edge(it, edge.grow(2.0), Color.WHITE, 2.0)
-	elif result == UpgradeRules.Verdict.OK:
+	if node.id == _picked:
 		Ink.edge(it, edge.grow(4.0), UiStyle.BRAND, 4.0)
+	elif it.is_hovered():
+		Ink.edge(it, edge.grow(2.0), Color.WHITE, 2.0)
 
 
 func _draw_tab(it: FaceButton, k: int) -> void:
@@ -271,6 +272,8 @@ func _draw_tab(it: FaceButton, k: int) -> void:
 
 func _draw_panel() -> void:
 	var node: UpgradeNode = shown()
+	if node == null:
+		return
 	var result: UpgradeRules.Verdict = _verdict(node)
 	var owned: bool = result == UpgradeRules.Verdict.OWNED
 	if owned or result == UpgradeRules.Verdict.OK:

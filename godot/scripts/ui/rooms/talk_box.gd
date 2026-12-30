@@ -12,6 +12,8 @@ const PORTRAIT_AT := Vector2(40, 284)
 const NAME := Rect2(286, 406, 440, 26)
 const WORDS := Rect2(286, 434, 440, 60)
 const CHIPS := Vector2(286, 494)
+## With a reward to show the paper is this much taller, so the words have room over it.
+const PAY_ROOM := 52.0
 const GO := Rect2(746, 452, 164, 48)
 const LETTERS_A_SECOND := 60.0
 const DIM := Color(0.0, 0.0, 0.0, 0.55)
@@ -35,8 +37,6 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_words = ScreenParts.styled(self, "", &"LargeText", true)
-	_words.position = WORDS.position
-	_words.size = WORDS.size
 	_words.add_theme_constant_override("line_spacing", -4)
 	_words.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING
 	_go = ScreenParts.button(self, "", go_on, &"PrimaryButton")
@@ -60,6 +60,7 @@ func say(
 	_does = does
 	_paid = null
 	_at = 0
+	_place_words()
 	show()
 	_show_line()
 
@@ -68,6 +69,28 @@ func say(
 func show_pay(notice: QuestNotice, catalog: ItemCatalog) -> void:
 	_paid = notice
 	_catalog = catalog
+	_place_words()
+
+
+## How far the top of the paper stands over its usual place.
+func _up() -> float:
+	return PAY_ROOM if _paid != null else 0.0
+
+
+## Where the words may be: all the way down to the reward, if there is one.
+func words_box() -> Rect2:
+	var top := Vector2(0, _up())
+	return Rect2(WORDS.position - top, WORDS.size + top)
+
+
+## How tall the words are, all of them shown.
+func words_high() -> float:
+	return _words.get_line_count() * (_words.get_line_height() - 4.0)
+
+
+func _place_words() -> void:
+	_words.position = words_box().position
+	_words.size = words_box().size
 	queue_redraw()
 
 
@@ -143,13 +166,15 @@ func _gui_input(event: InputEvent) -> void:
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), DIM)
-	draw_rect(Rect2(PAPER.position + Vector2(4, 4), PAPER.size), UiStyle.SHADOW)
-	draw_rect(PAPER, CrewFaces.paper(npc))
+	var top := Vector2(0, _up())
+	var paper := Rect2(PAPER.position - top, PAPER.size + top)
+	draw_rect(Rect2(paper.position + Vector2(4, 4), paper.size), UiStyle.SHADOW)
+	draw_rect(paper, CrewFaces.paper(npc))
 	draw_texture_rect_region(
 		CrewFaces.PORTRAITS,
 		Rect2(PORTRAIT_AT, CrewFaces.PORTRAIT),
 		CrewFaces.portrait(npc),
 	)
-	Ink.say(self, _name, NAME, &"TitleM", CrewFaces.ink(npc))
+	Ink.say(self, _name, Rect2(NAME.position - top, NAME.size), &"TitleM", CrewFaces.ink(npc))
 	if _paid != null:
 		RewardChips.draw(self, CHIPS, _paid, _catalog)

@@ -165,15 +165,83 @@ func test_first_run_home_sells_then_buys_the_upgrade() -> void:
 	ProfileDebug.add_item(profile, "smg", 1, GameData.catalog())
 	var screen: MothershipScreen = await _start(profile)
 	var seen := PackedStringArray()
-	for k: int in 8:
+	for k: int in 9:
 		seen.append(_lesson(screen))
 		if screen.guide().mask() != null:
 			screen.guide().mask().press()
 	assert_array(Array(seen)).is_equal(
-		["loop", "sell_tab", "sell_pick", "sell_go", "to_upgrades", "upgrade", "to_hall", "board"]
+		[
+			"loop",
+			"sell_tab",
+			"sell_pick",
+			"sell_go",
+			"to_upgrades",
+			"cartridge",
+			"upgrade",
+			"to_hall",
+			"board",
+		]
 	)
 	assert_bool(profile.unlocks.has(GameData.first_run().upgrade)).is_true()
 	assert_bool(screen.quests().board().visible).is_true()
+
+
+## Playtest 2026-12-30: you pick the cartridge yourself; nothing is picked before.
+func test_first_run_upgrade_has_you_pick_the_cartridge() -> void:
+	var profile: Profile = _new_merc()
+	profile.extracted = 1
+	FirstRun.see(profile, "loop")
+	var screen: MothershipScreen = await _start(profile)
+	screen.go("upgrades")
+	assert_str(_lesson(screen)).is_equal("cartridge")
+	assert_object(screen.upgrade_room().shown()).is_null()
+	assert_bool(screen.upgrade_room().buy_button().visible).is_false()
+	screen.guide().mask().press()
+	assert_str(screen.upgrade_room().shown().id).is_equal(GameData.first_run().upgrade)
+	assert_str(_lesson(screen)).is_equal("upgrade")
+
+
+## A merc with Lee's first job done, sent to the console with `bits`.
+func _at_the_new_shelf(bits: int) -> MothershipScreen:
+	var profile: Profile = _new_merc()
+	profile.extracted = 2
+	profile.quests["lee_spare_parts"] = QuestRules.DONE
+	profile.unlocks[GameData.first_run().upgrade] = 1
+	profile.bit_pool.bits = bits
+	for id: String in ["loop", "cartridge", "upgrade", "to_hall", "board", "better"]:
+		FirstRun.see(profile, id)
+	var tree: TreeDef = Session.progression().tree_of(LEE)
+	if bits > 0:
+		for node: UpgradeNode in tree.nodes:
+			if node.tier == 2:
+				for part: String in node.parts:
+					ProfileDebug.add_item(profile, part, int(node.parts[part]), GameData.catalog())
+	var screen: MothershipScreen = await _start(profile)
+	screen.go("upgrades")
+	return screen
+
+
+func test_first_run_new_shelf_shows_what_to_buy() -> void:
+	var screen: MothershipScreen = await _at_the_new_shelf(100000)
+	assert_str(_lesson(screen)).is_equal("better_cart")
+	screen.guide().mask().press()
+	var picked: UpgradeNode = screen.upgrade_room().shown()
+	assert_int(picked.tier).is_equal(2)
+	assert_str(_lesson(screen)).is_equal("better_buy")
+	screen.guide().mask().press()
+	assert_bool(Session.profile.unlocks.has(picked.id)).is_true()
+	assert_str(_lesson(screen)).is_not_equal("better_track")
+
+
+func test_first_run_new_shelf_too_dear_is_tracked() -> void:
+	var screen: MothershipScreen = await _at_the_new_shelf(0)
+	assert_str(_lesson(screen)).is_equal("better_cart")
+	screen.guide().mask().press()
+	var picked: UpgradeNode = screen.upgrade_room().shown()
+	assert_str(_lesson(screen)).is_equal("better_track")
+	screen.guide().mask().press()
+	assert_array(Session.profile.tracked).contains([picked.id])
+	assert_str(_lesson(screen)).is_not_equal("better_buy")
 
 
 func test_umbra_comes_and_calls_you_to_the_mess_hall() -> void:

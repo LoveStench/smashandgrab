@@ -218,6 +218,12 @@ func _room_extras() -> Dictionary:
 				s.quests().talk_to("mabel_brasswell")
 				s.quests().talk().finish_line(),
 		],
+		"quests_paid": [
+			_first_home_profile(),
+			func(s: MothershipScreen) -> void:
+				_in_room(s, "quests")
+				_pay(s, DeckNews.STORY_GIVER),
+		],
 		"quests_first_home": [_first_home_profile(), _in_room.bind("quests")],
 		"first_run_welcome": [
 			_first_run_profile(),
@@ -261,6 +267,12 @@ func _room_extras() -> Dictionary:
 				s.bench().rack.take_out(),
 		],
 		"upgrades_new_game": [_new_profile(), _in_room.bind("upgrades")],
+		"upgrades_point": [
+			_new_profile(),
+			func(s: MothershipScreen) -> void:
+				_in_room(s, "upgrades")
+				s.upgrade_room().open_for(GameData.first_run().upgrade),
+		],
 		"upgrades_all": [_all_profile(), _in_room.bind("upgrades")],
 		"shop_ticket": [
 			_profile(30, true),
@@ -281,6 +293,14 @@ func _room_extras() -> Dictionary:
 				s.ask_how(),
 		],
 	}
+
+
+## The words after a hand-in, with the reward under them.
+func _pay(s: MothershipScreen, npc: String) -> void:
+	var paid: QuestNotice = s.quests().notice_of(npc)
+	s.quests().talk().say(GameData.npc(npc), PackedStringArray([paid.line_done]), "DONE")
+	s.quests().talk().show_pay(paid, s.catalog)
+	s.quests().talk().finish_line()
 
 
 func _cannon_extras() -> Dictionary:
