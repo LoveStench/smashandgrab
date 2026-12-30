@@ -178,6 +178,14 @@ func _kit_extras() -> Dictionary:
 	}
 
 
+## Home for the first time: Gideon alone has come aboard.
+func _first_home_profile() -> Profile:
+	var profile: Profile = _first_run_profile()
+	profile.extracted = 1
+	profile.lessons_on = false
+	return profile
+
+
 func _first_run_profile() -> Profile:
 	var profile: Profile = _new_profile()
 	FirstRun.begin(profile, true)
@@ -202,6 +210,7 @@ func _room_extras() -> Dictionary:
 				s.quests().talk_to("mabel_brasswell")
 				s.quests().talk().finish_line(),
 		],
+		"quests_first_home": [_first_home_profile(), _in_room.bind("quests")],
 		"first_run_deck": [
 			_first_run_profile(),
 			func(s: MothershipScreen) -> void:

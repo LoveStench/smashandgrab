@@ -146,17 +146,8 @@ func _offer(profile: Profile) -> Array[HulkDef]:
 	return HulkOffer.roll(Session.level_content(), GameData.offer(), GameData.rituals(), profile)
 
 
-func test_umbra_comes_with_the_first_monster_part() -> void:
-	var profile: Profile = _profile()
-	assert_bool(Arrivals.settle(profile, _catalog)).is_false()
-	ProfileDebug.add_item(profile, PART, 1, _catalog)
-	assert_bool(Arrivals.settle(profile, _catalog)).is_true()
-	assert_bool(profile.umbra_here).is_true()
-	assert_bool(Arrivals.settle(profile, _catalog)).is_false()
-
-
 func test_umbra_away_has_no_paper_on_the_board() -> void:
-	var profile: Profile = _profile()
+	var profile: Profile = _profile(false)
 	var quests: Dictionary[String, QuestDef] = Session.level_content().quests
 	var news := DeckNews.new(profile, _catalog, GameData.progression(), quests)
 	assert_array(news.givers()).not_contains([RitualDef.KEEPER])

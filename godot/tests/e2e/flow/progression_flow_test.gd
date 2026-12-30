@@ -130,7 +130,7 @@ func test_side_quest_brings_home_through_the_pod_and_opens_tier_two() -> void:
 	await _ticks(2)
 	_runner.simulate_action_pressed("pod_launch")
 	await _ticks(3)
-	assert_int(int(_disk().quest_progress["lee_spare_parts"])).is_equal(20)
+	assert_int(int(_disk().quest_progress["lee_spare_parts"])).is_equal(4)
 	var home: MothershipScreen = _main.mothership_screen()
 	home.go("quests")
 	TestMess.hand_in(home, LEE)

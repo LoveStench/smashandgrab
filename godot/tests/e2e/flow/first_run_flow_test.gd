@@ -145,7 +145,10 @@ func test_first_run_home_sells_then_buys_the_upgrade() -> void:
 func test_umbra_comes_and_calls_you_to_the_mess_hall() -> void:
 	var profile: Profile = _new_merc()
 	profile.extracted = 1
-	for id: String in ["loop", "board"]:
+	profile.crew.assign(["bay_boss_gideon", "the_good_doctor", LEE])
+	profile.quests["recover_flight_recorder"] = QuestRules.DONE
+	profile.quests["doctor_fresh_samples"] = QuestRules.DONE
+	for id: String in ["loop", "board", "lee"]:
 		FirstRun.see(profile, id)
 	ProfileDebug.add_item(profile, PART, 1, GameData.catalog())
 	var screen: MothershipScreen = await _start(profile)
@@ -153,6 +156,37 @@ func test_umbra_comes_and_calls_you_to_the_mess_hall() -> void:
 	screen.guide().mask().press()
 	assert_str(screen.room).is_equal("quests")
 	assert_bool(screen.quests().seat(RitualDef.KEEPER).visible).is_true()
+
+
+func test_first_homecoming_has_one_paper_on_the_board() -> void:
+	var profile: Profile = _new_merc()
+	profile.extracted = 1
+	var screen: MothershipScreen = await _start(profile)
+	assert_int(screen.quests().notices().size()).is_equal(1)
+	assert_bool(screen.quests().seat(DeckNews.STORY_GIVER).visible).is_true()
+	assert_bool(screen.quests().seat(LEE).visible).is_false()
+
+
+## Mabel's first bounty from the deck to the hand-in, by the lit buttons alone.
+func test_mabel_teaches_the_bench_in_one_visit() -> void:
+	var profile: Profile = _new_merc()
+	profile.extracted = 1
+	profile.crew_home = 1
+	profile.crew.assign(["bay_boss_gideon", DeckNews.SMITH])
+	profile.quests["recover_flight_recorder"] = QuestRules.ACTIVE
+	for id: String in ["loop", "board", "to_hall"]:
+		FirstRun.see(profile, id)
+	var screen: MothershipScreen = await _start(profile)
+	assert_str(_lesson(screen)).is_equal("mabel")
+	screen.guide().mask().press()
+	screen.quests().open_board()
+	screen.quests().button_of(DeckNews.SMITH).pressed.emit()
+	for id: String in ["bench", "learn", "make", "show"]:
+		assert_str(_lesson(screen)).is_equal(id)
+		screen.guide().mask().press()
+	assert_array(_cues).contains([&"blueprint_learn", &"craft_done"])
+	TestMess.hand_in(screen, DeckNews.SMITH)
+	assert_str(profile.quests["mabel_first_piece"]).is_equal(QuestRules.DONE)
 
 
 func test_raid_nest_step_pauses_once() -> void:
@@ -197,7 +231,7 @@ func test_mess_hall_paper_that_is_done_sends_you_to_its_giver() -> void:
 	screen.go("quests")
 	screen.quests().open_board()
 	screen.quests().button_of(LEE).pressed.emit()
-	Session.profile.quest_progress["lee_spare_parts"] = 20
+	Session.profile.quest_progress["lee_spare_parts"] = 4
 	screen.quests().refresh()
 	assert_bool(screen.quests().is_waiting(LEE)).is_true()
 	screen.quests().button_of(LEE).pressed.emit()
@@ -209,7 +243,7 @@ func test_mess_hall_paper_that_is_done_sends_you_to_its_giver() -> void:
 func test_mess_hall_esc_leaves_the_talk_without_handing_in() -> void:
 	var profile: Profile = TestProgress.profile()
 	profile.quests["lee_spare_parts"] = QuestRules.ACTIVE
-	profile.quest_progress["lee_spare_parts"] = 20
+	profile.quest_progress["lee_spare_parts"] = 4
 	var screen: MothershipScreen = await _start(profile)
 	screen.go("quests")
 	screen.quests().talk_to(LEE)
