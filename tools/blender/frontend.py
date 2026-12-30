@@ -1,4 +1,4 @@
-"""The front end: the mothership outside and cut open, its rooms, the player standing, shop goods, the name in lights.
+"""The front end: the title in the altar room, the mothership outside and cut open, its rooms, the player standing, shop goods.
 Everything here is seen from the front: x right, y up, z towards us, 32 px a unit."""
 from space import *
 from hero import gun
@@ -27,19 +27,36 @@ def moved(k,n,M):
 FRONT=Euler((-math.pi/2,0,0)).to_matrix().to_4x4() # things modelled standing on z, turned to face us
 def put(k,n,x,y,z,s=1.,rz=0.,rx=0.,ry=0.,pre=None): moved(k,n,Matrix.Translation((x,y,z))@Euler((rx,ry,rz)).to_matrix().to_4x4()@Matrix.Scale(s,4)@(pre or Matrix()))
 def hazard(p,x,y,w,h,z,d,step=12,lean=True):
-    """Yellow and black blocks along a beam."""
+    """Black and once-yellow blocks along a beam: the paint is long worn."""
     p.box(x,y,w,h,z,d,'hazB',.02); n=int(max(w,h)//step)
     for i in range(0,n,2):
-        if w>h: p.box(x+i*step+2,y+1,step,h-2,z+.03,d*.5,'hazA',.01,rz=-.0)
-        else: p.box(x+1,y+i*step+2,w-2,step,z+.03,d*.5,'hazA',.01)
+        if w>h: p.box(x+i*step+2,y+1,step,h-2,z+.03,d*.5,'worn',.01,rz=-.0)
+        else: p.box(x+1,y+i*step+2,w-2,step,z+.03,d*.5,'worn',.01)
 def rivets(p,x0,x1,y,z,step=24,role='metal'):
     for x in range(int(x0),int(x1),step): p.box(x,y,4,4,z+.06,.08,role,.01)
+# ---------------------------------------------------------------- light laid over a finished picture, in steps, so it stays pixels
+BAYER=np.array([[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]])/16
+def grid(a): h,w=a.shape[:2]; y,x=np.mgrid[0:h,0:w]; return x,y,BAYER[y%4,x%4]
+def glow(a,x0,y0,r,col,most,sy=1.):
+    """A pool of coloured light in five dithered steps."""
+    x,y,d=grid(a); q=np.hypot(x-x0,(y-y0)/sy)/r; v=(np.where(q<1,np.floor((1-q)*5+d)/5,0)*most)[...,None]; c=np.array(hx(col))*255
+    a[...,:3]=np.clip(a[...,:3]*(1+v*c/110)+c/255*v*.16,0,1)
+def dim(a,f):
+    """Darker by f(x, y), 0 to 1, in eight dithered steps; blue goes last."""
+    x,y,d=grid(a); v=np.clip(np.floor(f(x,y)*8+d)/8,0,1); a[...,0]*=v; a[...,1]*=v; a[...,2]*=np.minimum(1,v*1.12)
+def candle(p,x,foot,h,z=.4):
+    p.rod(x,foot-h,6,h,z,'bone'); p.ball(x,foot-h-7,4,z,'flame',1.9); p.ball(x+3,foot-h+4,4,z+.15,'bone',2.)
+def skull(p,x,y,s): p.ball(x,y,11*s,.5,'bone',.85); p.box(x-6*s,y+5*s,12*s,8*s,.6,.4,'bone',.02); [p.ball(x+q*4*s,y+1,2.6*s,.84,'void') for q in(-1,1)]
+def blocks(p,rnd,top,rows):
+    for r in range(rows):
+        x=-60-(r%2)*50
+        while x<1000: w=rnd.choice((78,96,120)); p.box(x,top+r*44,w-2,42,-1.2-rnd.random()*.12,.4,'mould',.05); x+=w
 # ---------------------------------------------------------------- the machines on the deck
 def m_shop(p,k,x,y,w,h):
-    rnd=random.Random(2); p.box(x,y,w,h,0,2.0,'red',.09); p.box(x+6,y+6,w-12,18,.10,.2,'yellow',.03); [p.box(x+16+i*14,y+10,7,10,.16,.1,'hazB',.01) for i in range(7)]
+    rnd=random.Random(2); p.box(x,y,w,h,0,2.0,'red',.09); p.box(x+6,y+6,w-12,18,.10,.2,'worn',.03); [p.box(x+16+i*14,y+10,7,10,.16,.1,'hazB',.01) for i in range(7)]
     gx,gy,gw,gh=x+10,y+32,86,176; p.box(gx-3,gy-3,gw+6,gh+6,.06,.1,'gun',.02); p.box(gx,gy,gw,gh,.10,.08,'void',.0); p.box(gx+3,gy+2,gw-6,3,.24,.1,'sign',.0)
     for r in range(4):
-        sy=gy+42+r*44; p.box(gx,sy,gw,4,.46,.4,'steel',.01); [p.box(gx+8+i*28,sy,14,4,.50,.1,'yellow',.0) for i in range(3)]
+        sy=gy+42+r*44; p.box(gx,sy,gw,4,.46,.4,'steel',.01); [p.box(gx+8+i*28,sy,14,4,.50,.1,'worn',.0) for i in range(3)]
         for i in range(3):
             c=gx+15+i*28; q=(r*3+i)%6; z=.34
             if q==0: p.ball(c,sy-10,9,z,'armA'); p.box(c-6,sy-13,12,5,z+.26,.1,'visor',.0)
@@ -105,12 +122,13 @@ def dropship_into(k):
     finally: space.Ship=keep
 def m_launch(p,k,x,y,w,h):
     top=48; hazard(p,x,y+top-4,w,14,.2,.9); hazard(p,x,y+top+10,13,h-top-10,.2,.9); hazard(p,x+w-13,y+top+10,13,h-top-10,.2,.9)
-    ix,iw=x+13,w-26; by=y+h-54; p.box(ix,by,iw,54,.3,1.2,'plate',.04); [p.box(ix+10+i*17,by+8,9,38,.36,.2,'yellow',.02) for i in range(9)]; p.box(ix,by-6,iw,8,.5,1.6,'steel',.03)
+    ix,iw=x+13,w-26; by=y+h-54; p.box(ix,by,iw,54,.3,1.2,'plate',.04); [p.box(ix+10+i*17,by+8,9,38,.36,.2,'worn',.02) for i in range(9)]; p.box(ix,by-6,iw,8,.5,1.6,'steel',.03)
     for sx in(0,1): # rails and clamps: she sits in the cannon
         rx=ix+34+sx*(iw-76); p.box(rx,y+top+12,8,by-y-top-14,-.9,.5,'gun',.02); [p.box(rx+1,y+top+22+i*24,6,5,-.82,.2,'lampR' if i%2 else 'steel',.0) for i in range(8)]
-        ax=ix-2 if not sx else ix+iw-38; p.box(ax,y+214,40,12,.1,.5,'yellow',.03); p.box(ax+(28 if not sx else 0),y+206,12,28,.2,.6,'gun',.04)
+        ax=ix-2 if not sx else ix+iw-38; p.box(ax,y+214,40,12,.1,.5,'worn',.03); p.box(ax+(28 if not sx else 0),y+206,12,28,.2,.6,'gun',.04)
     a,b=p.at(x+w/2,y+172); bay_ship(k,a,b,-.35,1.55)
     p.pipe([(ix+10,by,-.2),(ix+22,by-40,.1),(x+w/2-24,by-34,.0)],3,'red'); lamp(k,*p.at(x+w/2,y+110),3,60); lamp(k,*p.at(x+w/2,by-10),1.5,40)
+SPREAD=((444,46),(458,28),(474,58),(488,20),(566,16),(578,30),(594,52),(607,36))
 def deck():
     """The ship cut open, one row of machines; outside it and through the launch bay you see space."""
     k=Ship(); k.use('industrial'); p=Px(k); rnd=random.Random(8); L,R,T,B=46,918,92,400
@@ -120,12 +138,14 @@ def deck():
         X=L+i*88; p.box(X,T,9,B-T+10,-3.3,.5,'suit',.02); p.box(X+14,T+34,66,4,-3.5,.1,'suit',.0)
         if i%2: p.box(X+18,T+48,58,40,-3.5,.15,'suit',.02); [p.box(X+22,T+54+j*7,50,3,-3.42,.1,'gun',.0) for j in range(4)]
     p.pipe([(L,T+22,-3.0),(L+ox,T+22,-3.0)],5,'suit'); p.pipe([(L,T+34,-3.0),(L+300,T+34,-3.0),(L+330,T+60,-3.0),(L+330,B,-3.0)],3.5,'wall'); p.pipe([(L+ox-20,T+12,-2.6),(L+ox-30,T+40,-2.4),(L+ox-80,T+50,-2.6),(L+ox-160,T+24,-2.6)],2.5,'red')
-    p.box(L,B,R-L,10,.9,4.8,'gun',.02) # the floor, with a worn yellow walkway line
+    p.box(L,B,R-L,10,.9,4.8,'gun',.02) # the floor, with a worn walkway line
     for i in range(int((R-L)/40)): p.box(L+i*40+2,B-.5,36,1,.86,4.4,'suit',.0)
-    for i in range(0,44): p.box(L+i*20,B+3,10,3,.95,.1,'hazA',.0)
+    for i in range(0,44): p.box(L+i*20,B+3,10,3,.95,.1,'worn',.0)
     p.box(ox+L-4,T,12,B-T,.2,3.6,'gun',.04) # wall by the bay
     for s,(X,Y,w,h) in dict(shop=(54,154,132,240),quests=(194,158,152,242),bench=(356,162,128,238),upgrades=(496,138,112,262),altar=(618,162,96,238),launch=(726,100,188,300)).items(): globals()['m_'+s](p,k,X,Y,w,h)
-    for X in(120,270,420,552): p.box(X-26,T+6,52,7,.1,.5,'gun',.02); p.box(X-22,T+13,44,3,.05,.4,'sign',.0); lamp(k,*p.at(X,T+30),1.6,70)
+    for X in(120,270,420,552): p.box(X-26,T+6,52,7,.1,.5,'gun',.02); p.box(X-22,T+13,44,3,.05,.4,'sign' if X==270 else 'suit',.0); lamp(k,*p.at(X,T+30),1.6,70 if X==270 else 44) # one strip light still works
+    for x,h in SPREAD: candle(p,x,B+2,h,.8) # they are coming out of the altar's corner
+    words(k,'BARGAIN BRETHREN',.42,(*p.at(440,419),1.24),'metal',.004)
     lamp(k,*p.at(666,T+40),1.5,18)
     # hull
     def beam(y,h,z,d):
@@ -140,10 +160,13 @@ def deck():
     for o in k.obs: o[0].location.z-=D
     for o in k.sc.objects:
         if o.type=='LIGHT' and o.data.type=='POINT': o.location.z-=D
-    return shot(k,960,540,persp=F,light=(-.45,.75,.85),amb=.10,sun=1.9,ss=3,clean=True)
+    a=shot(k,960,540,persp=F,light=(-.45,.75,.85),amb=.10,sun=1.9,ss=3,clean=True)
+    dim(a,lambda x,y:np.where((y<60)|(y>440),.7,np.maximum(.62,.95-np.maximum(0,np.abs(x-826)-80)/260)))
+    for l in((668,311,230,'ff7a2c',.42),(668,191,100,'ff3a3a',.20),(466,376,100,'ff8a2c',.40),(588,376,110,'ff8a2c',.30),(826,216,190,'8a5cff',.22,1.3),(272,126,120,'cfd8e6',.35),(415,226,100,'ffd9a0',.35),(130,266,110,'ff5a4a',.25,1.4)): glow(a,*l)
+    return a
 # ---------------------------------------------------------------- the mothership from outside
 def mothership():
-    """A discount supermarket that flies: containers, a lit sign down her side, and the launch cannon in her nose."""
+    """An old shop that flies: containers, a dead sign down her side, and the launch cannon in her nose."""
     frames=[]
     for f in range(2):
         k=Ship(); k.use('industrial'); rnd=random.Random(12); X0,X1=-7.6,5.6; x=X0
@@ -152,9 +175,9 @@ def mothership():
             for y,h in((1.25,.8),(.0,1.6),(-1.3,.9)): k.plate((w-.03,h-.03,3.4),(x+w/2,y,0),'plate' if rnd.random()<.7 else 'steel',bev=.04)
             x+=w
         k.plate((13.0,.35,3.7),(-1,1.72,0),'gun',bev=.05); k.plate((13.0,.35,3.7),(-1,-1.8,0),'gun',bev=.05)
-        k.plate((7.9,1.5,.25),(-1.6,.12,1.85),'gun',bev=.05); k.plate((7.7,1.3,.2),(-1.6,.12,1.98),'yellow',bev=.04); words(k,'BARGAIN BRETHREN',.56,(-1.6,.12,2.10),'hazB')
+        k.plate((7.9,1.5,.25),(-1.6,.12,1.85),'gun',bev=.05); k.plate((7.7,1.3,.2),(-1.6,.12,1.98),'worn',bev=.04); words(k,'BARGAIN BRETHREN',.56,(-1.6,.12,2.10),'wall')
         for i in range(27): 
-            for y in(.86,-.62): k.box((.10,.10,.10),(-5.4+i*.292,y,2.02),'sign' if (i+f)%2 else 'wood')
+            for y in(.86,-.62): k.box((.10,.10,.10),(-5.4+i*.292,y,2.02),'suit')
         for i in range(30):
             if rnd.random()<.72: k.box((.16,.16,.08),(-7.2+i*.42,-1.15,1.72),'screen' if rnd.random()<.8 else 'visor')
         for x,y,z,r in((-6.2,2.15,.6,'red'),(-4.9,2.15,.6,'wall'),(-6.2,2.15,-.7,'yellow'),(-3.6,2.15,.6,'gun'),(-5.6,2.75,.5,'wall')): # containers on the roof
@@ -162,7 +185,7 @@ def mothership():
         k.plate((3.6,.75,2.2),(1.1,2.2,0),'steel',bev=.08); [k.box((.30,.20,.08),(-.4+i*.42,2.28,1.12),'visor') for i in range(8)]; k.plate((1.6,.5,1.5),(1.9,2.8,0),'plate',bev=.06); k.cyl(.03,1.5,(2.3,3.7,0),'steel',8,rot=(math.pi/2,0,0)); k.ball((.09,.09,.09),(2.3,4.5,0),'lampR'); k.cyl(.55,.16,(.6,3.05,.2),'plate',24,r2=.15,rot=(-1.0,.3,0))
         for y in(-1.15,.0,1.15): k.cyl(.62,1.1,(-8.0,y,0),'gun',24,r2=.45,rot=ALONG); k.cyl(.42,.05,(-8.56,y,0),'fire',24,rot=ALONG); [k.ball((.34*(1+.15*f)-q*.05,.34-q*.07,.34-q*.07),(-8.7-q*.32,y,0),'fire') for q in range(4)]
         k.plate((1.5,3.3,3.2),(6.2,0,0),'steel',bev=.18) # the cannon
-        for i in range(9): k.cyl(1.28,.24,(6.9+i*.24,0,0),'hazA' if i%2 else 'hazB',28,rot=ALONG)
+        for i in range(9): k.cyl(1.28,.24,(6.9+i*.24,0,0),'worn' if i%2 else 'hazB',28,rot=ALONG)
         k.cyl(1.42,.35,(9.1,0,0),'steel',28,rot=ALONG); k.cyl(1.1,.06,(9.30,0,0),'void',28,rot=ALONG); k.hoop(1.12,.06,9.3,'fire')
         for x,y,w,h,t in((3.6,.9,1.1,.7,.12),(-6.6,-.2,.9,1.1,-.08),(4.4,-1.0,.8,.6,.2)): k.plate((w,h,.08),(x,y,1.76),'wood',rz=t,bev=.02) # patched
         k.pipe([(3,-1.9,1),(3.2,-2.9,1.1),(4.2,-3.2,.9),(4.4,-2.7,.9)],.04,'gun') # a trolley on a cable
@@ -170,17 +193,43 @@ def mothership():
         k.turn((0,-.34,0),(.16,0,0),(0,0,.05)); frames.append(shot(k,640,288,1.02,amb=.07,sun=3.2,ss=4,phase=f*.8,centre=(.1,.25),clean=True))
     return np.concatenate(frames,0)
 def logo():
-    """The name as a shop sign: a slab of yellow, black letters, bulbs all round. Bulb states: two rows."""
-    r=[]
-    for f in range(2):
-        k=Ship(); k.use('industrial'); k.plate((15.4,5.0,.4),(0,0,-.3),'gun',bev=.12); k.plate((14.9,4.5,.4),(0,0,0),'yellow',bev=.10)
-        words(k,'SMASH',1.75,(-2.4,1.02,.30),'hazB',.14); words(k,'& GRAB',1.75,(1.35,-1.05,.30),'hazB',.14)
-        P=[(-7.3+i*14.6/24,y) for i in range(25) for y in(2.12,-2.12)]+[(x,-2.12+j*4.24/7) for j in range(1,7) for x in(-7.3,7.3)]
-        for i,(x,y) in enumerate(P): k.ball((.13,.13,.13),(x,y,.24),'sign' if (round((x+y)*1.64)+f)%2 else 'wood')
-        k.plate((2.7,.62,.06),(5.0,1.45,.42),'wood',rz=-.09,bev=.01); k.plate((.9,.5,.05),(-6.4,-1.7,.42),'wood',rz=.5,bev=.01)
-        [k.cyl(.07,1.6,(x,2.9,-.3),'gun',8,rot=(math.pi/2,0,0)) for x in(-5.4,5.4)]
-        k.turn((0,.10,0),(-.05,0,0),(0,0,.035)); r.append(shot(k,512,224,.98,amb=.16,ss=4,light=(-.4,.7,.7),clean=True))
-    return np.concatenate(r,0)
+    """The name, cut from old bone and iron, with candlelight down its right side. The whole name is typed here."""
+    k=Ship(); k.use('industrial')
+    for t,x,y in(('SMASH',-1.35,.98),('& GRAB',.62,-1.02)):
+        words(k,t,1.55,(x,y,0),'armB',.30); o=k.obs[-1][0]; o.data.bevel_depth=.05; o.data.bevel_resolution=0
+    k.turn((0,0,0),(-.20,0,0)); a=shot(k,352,160,1.,amb=.12,sun=2.6,ss=6,light=(-.25,.75,.7),outline='09070d',clean=True)
+    solid=(a[...,3]>0)&(a[...,:3].sum(-1)>.15); rnd=random.Random(5); h,w=solid.shape
+    face=solid&(a[...,:3].mean(-1)>.6); _,y,d=grid(a); t=np.where(y<82,y-24,y-88)/50*3.4+d*.9-.5; bone=np.array([hx(c) for c in('e2d6bd','c2ae8e','94795f','6a4a40')])
+    a[face,:3]=bone[np.clip(np.floor(t),0,3).astype(int)][face] # pale at the top, stained at the foot
+    right=solid&~np.roll(solid,-1,1); right|=np.roll(right,-1,1)&solid; a[right,:3]=hx('ff9a3c')
+    for x in range(w): # rust runs down from inside the letters
+        if rnd.random()<.16:
+            y=rnd.choice((44,52,60,108,116,124))+rnd.randint(0,8); m=solid[y:y+rnd.randint(8,18),x]; a[y:y+len(m),x,:3][m]=hx('6a4a40')
+    return a
+def title():
+    """The altar room from the front. The ritual's ring is cut out: the rift, and a hulk coming through it, are drawn behind.
+    All that is left of the shop is a sign for an aisle."""
+    k=Ship(); k.use('flesh'); p=Px(k); rnd=random.Random(9); p.box(-120,-60,1200,700,-2.0,.1,'void',.0); blocks(p,rnd,-14,14)
+    p.dial(224,250,196,.4,-.5,'mould',64); p.dial(224,250,189,.4,-.2,'thing',64)
+    for i in range(24): a=i*math.pi/12; p.dial(224+math.cos(a)*183,250+math.sin(a)*183,3.2,.1,.02,'bone' if i%2 else 'red')
+    p.box(-20,524,470,40,.3,1.2,'thing',.06); p.box(430,-20,12,560,.0,.9,'thing',.05); p.box(944,-20,30,560,.0,.9,'thing',.05); p.box(430,528,540,30,.1,.9,'thing',.05)
+    for x,h in((14,46),(30,28),(46,60),(62,20),(384,24),(400,52),(416,34),(12,22),(372,14)): candle(p,x,524,h)
+    for x,y in((26,64),(412,64)): p.box(x-9,y+30,18,5,.2,.5,'thing',.02); p.rod(x,y+8,5,22,.2,'bone'); p.ball(x,y+2,3.6,.2,'flame',1.9)
+    skull(p,92,516,1); skull(p,348,518,.8)
+    k.use('industrial'); [p.box(x,-10,2,50,.0,.05,'gun',.0) for x in(806,894)]; p.box(790,34,122,42,.1,.12,'worn',.02); p.box(793,37,116,36,.12,.1,'worn',.0)
+    words(k,'AISLE 5',.40,(*p.at(851,48),.14),'char',.01); words(k,'SEASONAL',.27,(*p.at(851,65),.14),'char',.01)
+    for x,y,e in((36,440,34),(400,440,30),(26,70,14),(412,70,14),(224,250,20)): lamp(k,*p.at(x,y),1.6,e)
+    lamp(k,*p.at(690,110),3.,40)
+    a=finish(k,(-.3,.6,.9),.9,.05); a[...,3]=1
+    glow(a,224,250,430,'7a45e0',.45)
+    for l in((26,64,90,'ff9a3c',.9),(412,64,90,'ff9a3c',.9),(34,470,150,'ff8a2c',.8),(398,478,140,'ff8a2c',.8),(700,120,330,'7a3a2c',.8)): glow(a,*l)
+    x,y,_=grid(a); r=np.hypot(x-224,y-250); a[(r>=177)&(r<180),:3]=hx('09050c'); a[r<177]=0
+    return a
+def title_hulk():
+    """The big hulk seen against the rift: dark towards us, violet round its edge. Made from the cannon's own picture of it."""
+    a=load(REPO+'assets/art/entry/hulks/hulk_event_1.png')[1070:1430,40:800].copy(); on=a[...,3]>.15; r,g,b=(a[...,i] for i in range(3))
+    lit=((g>.78)&(r<.59))|((r>.9)&(g>.5)&(b<.47)); red=(r>.47)&(g<.27); m=np.where(lit,1,np.where(red,.9,.6))[...,None]; a[...,:3]=np.clip(a[...,:3]*m+np.array(hx('3a1d6e'))*.16,0,1)
+    top=on&~np.roll(on,1,0); top|=np.roll(top,1,0)&on; a[top,:3]=hx('c9a7ff'); a[~on]=0; a[on,3]=1; return a
 # ---------------------------------------------------------------- rooms
 def thumbs():
     r=[]
@@ -198,7 +247,7 @@ def shop(shut):
     for i in range(12 if shut else 0): # a keeper who does not trade with you yet
         X,Y=22+i%6*111,118+i//6*122; p.box(X,Y,104,100,.30,.1,'gun',.02); [p.box(X+2,Y+6+j*12,100,8,.36,.1,'steel',.02) for j in range(8)]
     for x in(180,350,520): lamp(k,*p.at(x,130),1.2,60)
-    p.box(708,96,250,450,-.6,1.4,'gun',.06); p.box(722,446,222,80,-.4,.3,'steel',.04); p.box(732,456,202,60,-.3,.2,'void',.0); p.box(722,436,222,6,-.4,.2,'yellow',.0)
+    p.box(708,96,250,450,-.6,1.4,'gun',.06); p.box(722,446,222,80,-.4,.3,'steel',.04); p.box(732,456,202,60,-.3,.2,'void',.0); p.box(722,436,222,6,-.4,.2,'worn',.0)
     for o in k.obs: o[0].location.z-=D
     for o in k.sc.objects:
         if o.type=='LIGHT' and o.data.type=='POINT': o.location.z-=D
@@ -210,7 +259,7 @@ def bay():
     [p.box(x,56,6,204,-1.0,.2,'gun',.02) for x in(66,198)]; p.box(100,54,72,5,-.9,.3,'sign',.0); lamp(k,*p.at(135,76),1.4,34)
     p.box(270,0,440,600,-1.0,.5,'gun',.05); p.box(281,92,424,436,-.8,.1,'void',.0); [p.box(x,0,8,600,-.6,.3,'steel',.02) for x in(268,704)]
     hazard(p,708,206,12,196,.2,.8); hazard(p,940,206,12,196,.2,.8); hazard(p,708,198,244,12,.25,.8); p.box(706,402,248,10,.5,1.4,'steel',.03)
-    for sx in(0,1): X=752+sx*148; p.box(X,210,9,192,-.9,.4,'gun',.02); [p.box(X+2,216+i*22,5,5,-.8,.2,'lampR' if i%2 else 'steel',.0) for i in range(9)]; p.box(720+sx*180,330,40,12,.1,.4,'yellow',.03)
+    for sx in(0,1): X=752+sx*148; p.box(X,210,9,192,-.9,.4,'gun',.02); [p.box(X+2,216+i*22,5,5,-.8,.2,'lampR' if i%2 else 'steel',.0) for i in range(9)]; p.box(720+sx*180,330,40,12,.1,.4,'worn',.03)
     a,b=p.at(830,312); bay_ship(k,a,b,-.3,1.55); lamp(k,*p.at(830,250),3,60)
     p.box(702,0,330,204,-1.0,.4,'suit',.04); p.box(702,406,330,200,-1.0,.4,'suit',.04)
     for o in k.obs: o[0].location.z-=D
@@ -298,20 +347,17 @@ def carts():
     return np.concatenate(r,1)
 def altar():
     """The vault: rough blocks, the round slab the ritual is done on, candles round its foot."""
-    k=Ship(); k.use('flesh'); p=Px(k); rnd=random.Random(9); p.box(-120,0,1200,640,-2.0,.1,'void',.0)
-    for r in range(13):
-        x=-60-(r%2)*50
-        while x<1000: w=rnd.choice((78,96,120)); p.box(x,30+r*44,w-2,42,-1.2-rnd.random()*.12,.4,'mould',.05); x+=w
+    k=Ship(); k.use('flesh'); p=Px(k); rnd=random.Random(9); p.box(-120,0,1200,640,-2.0,.1,'void',.0); blocks(p,rnd,30,13)
     p.dial(224,250,196,.4,-.5,'mould',64); p.dial(224,250,186,.4,-.2,'thing',64); p.dial(224,250,178,.1,.0,'mould',64)
     for i in range(24): a=i*math.pi/12; p.dial(224+math.cos(a)*182,250+math.sin(a)*182,3.2,.1,.02,'bone' if i%2 else 'red')
     p.box(-20,524,470,40,.3,1.2,'thing',.06); p.box(430,40,12,520,.0,.9,'thing',.05); p.box(944,40,30,520,.0,.9,'thing',.05); p.box(430,528,540,30,.1,.9,'thing',.05)
-    for x,h in((14,46),(30,28),(46,60),(62,20),(384,24),(400,52),(416,34),(12,22),(372,14)): p.rod(x,524-h,6,h,.4,'bone'); p.ball(x,524-h-7,4,.4,'flame',1.9); p.ball(x+3,524-h+4,4,.55,'bone',2.)
+    for x,h in((14,46),(30,28),(46,60),(62,20),(384,24),(400,52),(416,34),(12,22),(372,14)): candle(p,x,524,h)
     for x,y in((26,64),(412,64)): p.box(x-9,y+30,18,5,.2,.5,'thing',.02); p.rod(x,y+8,5,22,.2,'bone'); p.ball(x,y+2,3.6,.2,'flame',1.9)
-    for x,y,s in((92,516,1),(348,518,.8)): p.ball(x,y,11*s,.5,'bone',.85); p.box(x-6*s,y+5*s,12*s,8*s,.6,.4,'bone',.02); [p.ball(x+q*4*s,y+1,2.6*s,.84,'void') for q in(-1,1)] # they came here to pray too
+    skull(p,92,516,1); skull(p,348,518,.8) # they came here to pray too
     for x,y,e in((36,440,34),(400,440,30),(26,70,14),(412,70,14),(224,250,20)): lamp(k,*p.at(x,y),1.6,e)
     lamp(k,*p.at(690,80),3.,26)
     return finish(k,(-.3,.6,.9),.9,.05)
-JOBS=dict(quests=quests,papers=papers,bench=bench,bench_tiles=bench_tiles,upgrades=upgrades,carts=carts,altar=altar,deck=deck,mothership=mothership,logo=logo,hulks_small=thumbs,shop=lambda:shop(0),shop_shut=lambda:shop(1),launch_bay=bay)
+JOBS=dict(quests=quests,papers=papers,bench=bench,bench_tiles=bench_tiles,upgrades=upgrades,carts=carts,altar=altar,deck=deck,mothership=mothership,logo=logo,title=title,title_hulk=title_hulk,hulks_small=thumbs,shop=lambda:shop(0),shop_shut=lambda:shop(1),launch_bay=bay)
 def build(job,out):
     a=JOBS[job](); out=os.path.abspath(out); out=os.path.join(out,'..','ui') if os.path.isdir(os.path.join(out,'..','tiles')) else out
     save(a,os.path.normpath(os.path.join(out,job+'.png'))); print('BUILT',job,a.shape[1],'x',a.shape[0])
