@@ -217,6 +217,7 @@ func test_game_data_entry_cues_are_all_in_the_cue_table() -> void:
 		"buff_replaced",
 		"entry_flight",
 		"entry_overdrive",
+		"afterburner",
 		"insertion_warning",
 		"hull_impact",
 		"insertion_crash",

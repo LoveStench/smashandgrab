@@ -3,7 +3,7 @@ extends Node2D
 ## Behind the launch (Drafts 50 and 83): the sky and the rift, stars streaking
 ## out from the vanishing point as the ship accelerates, wreckage flying past,
 ## and the target hulk just as the cannon showed it, growing until the section
-## the ship hits fills the view (its hull is EntryOverlay's). The overdrive ("PREPARE FOR INSERTION")
+## the ship hits fills the view (its hull is EntryHull's). The overdrive ("PREPARE FOR INSERTION")
 ## doubles the speed and turns the streaks hot. Seeded, so screenshots match.
 
 const STAR_COOL := Color("c9d6ea")
@@ -15,13 +15,14 @@ const VANISH_FROM := Vector2(480, 270)
 const VANISH := Vector2(480, 230)
 const TIP_SHARE := 0.3
 ## Speed in depth units a second: flight start, flight end, overdrive end.
-const SPEED := Vector3(0.6, 1.6, 4.0)
+const SPEED := Vector3(0.6, 1.4, 5.5)
 const NEAR := 0.03
-## The hulk's size: as in the cannon, and as the ship hits it. It grows by one
-## curve all the way (Draft 90), always faster, so nothing stalls or jumps.
+## The hulk's size: as in the cannon, as the afterburners catch, and as the ship
+## hits it. It grows by one curve all the way (Draft 90), always faster, and much
+## faster once they burn (Draft 91), so nothing stalls or jumps.
 const HULK_FROM := 1.0
+const HULK_CRUISE := 2.1
 const HULK_TO := 22.0
-const HULK_CURVE := 2.1
 ## How much nearer the rift comes on the way.
 const RIFT_NEARER := 0.8
 ## The hulk's light and swarm are drawn until it is this close.
@@ -71,7 +72,16 @@ func speed() -> float:
 
 ## The hulk's size now: the cannon's at launch, far past the view at the hit.
 func hulk_scale() -> float:
-	return HULK_FROM * pow(HULK_TO / HULK_FROM, pow(level.sequence.approach(), HULK_CURVE))
+	var caught: float = level.sequence.cruise_share()
+	var gone: float = level.sequence.approach() / caught
+	var cruise: float = log(HULK_CRUISE / HULK_FROM)
+	if gone <= 1.0:
+		return HULK_FROM * exp(cruise * gone * gone)
+	# On at the speed it had, and the burn on top of that.
+	var coast: float = 2.0 * cruise * (1.0 / caught - 1.0)
+	var burn: float = log(HULK_TO / HULK_CRUISE) - coast
+	var share: float = level.sequence.boost()
+	return HULK_CRUISE * exp(coast * share + burn * share * share)
 
 
 func vanish() -> Vector2:

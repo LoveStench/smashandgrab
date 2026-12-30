@@ -509,6 +509,12 @@
 		"max_voices": 1,
 		"min_interval": 0.5
 	},
+	"afterburner": {
+		"stream": "res://assets/audio/raid/afterburner.wav",
+		"volume_db": -2,
+		"max_voices": 1,
+		"min_interval": 0.1
+	},
 	"entry_overdrive": {
 		"stream": "res://assets/audio/raid/entry_overdrive.wav",
 		"volume_db": -2,

@@ -6,6 +6,7 @@
 	"impact_seconds": 0.3,
 	"freeze_seconds": 0.07,
 	"flight_shake": 3,
+	"burn_shake": 9,
 	"rush_shake": 6,
 	"impact_shake": 16,
 	"sparks": 90,

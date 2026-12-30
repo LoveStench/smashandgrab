@@ -34,6 +34,9 @@ var _sent: bool = false
 ## Frames drawn since the impact; -1 before it and once `struck` is out.
 var _impact_frames: int = -1
 var _backdrop: EntryBackdrop
+var _hull: EntryHull
+var _blur: EntryBlur
+var _burner: EntryBurner
 var _overlay: EntryOverlay
 var _shake_rng := RandomNumberGenerator.new()
 
@@ -47,12 +50,27 @@ func _ready() -> void:
 	picture = HulkPicture.new(hulk, Session.level_content())
 	_shake_rng.seed = seed_value
 	_backdrop = _add(EntryBackdrop.new(), "Backdrop")
+	_hull = _add(EntryHull.new(), "Hull")
+	_blur = _add(EntryBlur.new(), "Blur")
 	_overlay = _add(EntryOverlay.new(), "Overlay")
+	_burner = _add(EntryBurner.new(), "Burner")
 	CueBus.play(&"entry_flight", SCREEN / 2.0)
 
 
 func backdrop() -> EntryBackdrop:
 	return _backdrop
+
+
+func hull() -> EntryHull:
+	return _hull
+
+
+func blur() -> EntryBlur:
+	return _blur
+
+
+func burner() -> EntryBurner:
+	return _burner
 
 
 func overlay() -> EntryOverlay:
@@ -74,8 +92,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
-	_backdrop.sync(delta)
-	_overlay.sync(delta)
+	for layer: Node2D in [_backdrop, _hull, _blur, _overlay, _burner]:
+		layer.call("sync", delta)
 	var zoom: float = punch_zoom()
 	scale = Vector2.ONE * (1.0 + zoom)
 	position = _shake() - SCREEN / 2.0 * zoom
@@ -97,6 +115,7 @@ func _on_phase() -> void:
 	match sequence.phase:
 		EntrySequence.Phase.WARNING:
 			CueBus.play(&"insertion_warning", centre)
+			CueBus.play(&"afterburner", centre)
 		EntrySequence.Phase.RUSH:
 			CueBus.play(&"entry_overdrive", centre)
 		EntrySequence.Phase.IMPACT:

@@ -470,6 +470,11 @@ func _recipes() -> Dictionary:
 			return _concat([_square(0.06, 988, 0.04), _square(0.1, 784, 0.06)]),
 		"entry_flight": func() -> PackedFloat32Array:
 			return _whoosh(0.65, 0.3, 0.95),
+		"afterburner": func() -> PackedFloat32Array:
+			return _mix(
+				_mix(_noise(0.25, 0.06, 0.55), _sweep(0.3, 150, 45, 0.12)),
+				_delay(_mix(_whoosh(0.78, 0.2, 0.8), _sweep(0.78, 55, 190, 0.7)), 0.04),
+			),
 		"entry_overdrive": func() -> PackedFloat32Array:
 			return _mix(
 				_mix(_sweep(0.5, 60, 140, 0.3), _whoosh(0.5, 0.25, 0.95)),
