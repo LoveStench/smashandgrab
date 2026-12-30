@@ -10,6 +10,6 @@ Models written as Python, rendered to pixel sprites in the game's palette. `buil
 
 To add a creature: write its function, add it to `P` and `SHEETS`, and to `$all` in `build.ps1`. Facing +x, 1 unit = 32 px.
 
-`crew.py` draws the mess hall (`mess`, and `mess_late` once Mother Umbra has gone; each also writes `_who.png`, one flat colour a person, for picking) and the crew close up (`portraits`).
+`crew.py` draws the mess hall (`mess`, and `mess_empty` with the five seats empty; the game puts each person in from `mess`, by `CrewFaces.PLACES`; each also writes `_who.png`, one flat colour a person, for picking) and the crew close up (`portraits`).
 
 `frontend.py` draws the title, the deck and every room; `items.py` every item icon, gun and the body with its gear, at each size they are shown. Order comes from `LootIcons.NAMES` and `GunLooks.NAMES`; guns are built from `tools/gun_art.json`.

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ckbtcy8ga0wxp"
-path="res://.godot/imported/mess_late.png-eebb189daaf59622b2edd413a7c8ce20.ctex"
+uid="uid://dhwckqndgp0p4"
+path="res://.godot/imported/mess_empty.png-81b2686ec0f6821a8aab3aa041cfcd96.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/ui/mess_late.png"
-dest_files=["res://.godot/imported/mess_late.png-eebb189daaf59622b2edd413a7c8ce20.ctex"]
+source_file="res://assets/art/ui/mess_empty.png"
+dest_files=["res://.godot/imported/mess_empty.png-81b2686ec0f6821a8aab3aa041cfcd96.ctex"]
 
 [params]
 

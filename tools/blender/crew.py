@@ -1,5 +1,5 @@
 """The crew and the mess hall they sit in. One model a person: small at a table in the room, close up when you talk.
-Jobs: mess, mess_late (Mother Umbra has gone), portraits (a frame each, in the order of CREW)."""
+Jobs: mess, mess_empty (none of the five is there: the game puts each one in from `mess`), portraits (a frame each, in the order of CREW)."""
 from frontend import *
 import space, bmesh
 CREW=('gideon','umbra','lee','mabel','doctor'); PW,PH=224,256
@@ -160,6 +160,9 @@ def place(k,build,x,z,yaw,head=0.,legs='vein',boot='char',stand=False,lean=.06):
     if h: moved(k,h,Matrix.Translation((0,1.64,.05))@Euler((.05,head,0)).to_matrix().to_4x4()@Matrix.Scale(1.2,4)@Matrix.Translation((0,-1.72,0)))
     limbs(k,legs,boot,stand); put(k,n,x,SIT if not stand else 2.6,z,1.,ry=yaw); k.who.append((build.__name__,n,len(k.obs)))
 SHIRTS=('gun','armB','wood','steel','suit','thing','ship2','skin2','red')
+def seat(k,build,*a):
+    """One of the five, unless the room is drawn without them."""
+    if not k.empty: place(k,build,*a)
 def stranger(seed,pose=None,hood=False):
     """Somebody else on the crew: plain colours and a plain face, so the five stand out."""
     def one(k):
@@ -237,25 +240,25 @@ def set_table(k,rnd):
     """Who sits where. The five are spread out; each has something that is theirs on the table."""
     b=U(k); E=lambda seed,x,z,yaw,head=0.,**q: place(k,stranger(seed,**q),x,z,yaw,head,random.Random(seed).choice(('vein','gun','wood','suit')))
     # Lee, telling the same story again, at the long table under the board
-    X,Zt=-11.4,-4.6; longtable(k,X,Zt,10.4); place(k,lee,X-.6,Zt-2.15,.12,.42,'ship2')
+    X,Zt=-11.4,-4.6; longtable(k,X,Zt,10.4); seat(k,lee,X-.6,Zt-2.15,.12,.42,'ship2')
     for i,(dx,s,h) in enumerate(((-3.4,-1,.7),(2.0,-1,-.75),(4.1,-1,-.6),(-2.6,1,-.5),(.6,1,.25),(3.0,1,.6))): E(20+i,X+dx,Zt+s*2.15,0. if s<0 else math.pi,h,pose=('eat','talk','drink','rest','eat','rest')[i])
     [meal(k,X+dx,Zt+s*.70,rnd) for dx,s in((-3.4,-1),(-1.2,-1),(2.0,-1),(4.1,-1),(-2.6,1),(.6,1),(3.0,1))]; k.cyl(.40,.22,(X+.3,TOP+.2,Zt-.55),'plate',10,rot=(.4,0,0)); k.cyl(.16,.24,(X+.3,TOP+.2,Zt-.54),'void',10,rot=(.4,0,0))
     # Gideon, cards with two of his own
     X,Zt=2.2,-3.6; roundtable(k,X,Zt,1.9)
     for a,f in((0.,None),(2.0,31),(-2.05,34),(math.pi,None)):
         x,z=X-math.sin(a)*2.75,Zt-math.cos(a)*2.75; stool(k,x,z)
-        if a==0: place(k,gideon,x,z,.0,-.10)
+        if a==0: seat(k,gideon,x,z,.0,-.10)
         elif f: E(f,x,z,a,(-.3 if a>0 else .3),pose=('rest','drink')[f%2])
     for i in range(9): a=rnd.uniform(0,6.28); q=rnd.uniform(.2,1.2); k.plate((.26,.02,.36),(X+math.cos(a)*q,TOP+.03,Zt+math.sin(a)*q),'sign' if i%3 else 'red',bev=.0)
     stand_up(k,X+1.2,Zt-.7,.16,.75,'wood'); stand_up(k,X+1.2,Zt-.7,.07,.3,'wood',TOP+.75); [stand_up(k,X+dx,Zt+dz,.12,.24,'visor') for dx,dz in((.6,-1.1),(-1.4,.3),(1.4,.4))]; [stand_up(k,X-.7+i*.28,Zt-.9,.12,.06+.06*i,'mag') for i in range(3)]
     # Mother Umbra, in the corner nobody else wants, with two who listen
     X,Zt=14.6,-3.8; b((8.2,3.0,.6),(X+.4,1.5,Zt-3.3),'purple',.12); b((8.2,1.25,1.5),(X+.4,.62,Zt-2.4),'purple',.10); b((.6,3.0,4.2),(X+4.6,1.5,Zt-1.4),'purple',.12); roundtable(k,X,Zt,1.8)
-    if not k.late: place(k,umbra,X+.1,Zt-2.35,-.05,0,'purple')
+    seat(k,umbra,X+.1,Zt-2.35,-.05,0,'purple')
     E(41,X-2.6,Zt-.6,1.25,hood=True,pose='rest'); stool(k,X-2.6,Zt-.6); E(43,X+2.7,Zt-.5,-1.3,hood=True,pose='rest')
     for x,z,h in((-1.2,-.4,.7),(-.9,.5,.4),(1.1,-.6,.9),(1.25,.3,.5),(0,.9,.35)): stand_up(k,X+x,Zt+z,.13,h,'ship'); k.ball((.09,.17,.09),(X+x,TOP+h+.16,Zt+z),'flame'); 
-    if not k.late: k.ball((.30,.24,.26),(X+.1,TOP+.22,Zt-.1),'red'); lamp(k,X,TOP+1.3,Zt+.6,45,.3)
+    if not k.empty: k.ball((.30,.24,.26),(X+.1,TOP+.22,Zt-.1),'red'); lamp(k,X,TOP+1.3,Zt+.6,45,.3)
     # Mabel, a gun in pieces where her dinner should be
-    X,Zt=-13.6,5.2; roundtable(k,X,Zt,2.0); [stool(k,X+x,Zt+z) for x,z in((-1.0,-2.75),(2.8,-.6),(-2.4,1.7))]; place(k,mabel,X-1.0,Zt-2.75,.30,.10,'vein','tier2'); E(52,X+2.8,Zt-.6,-1.35,-.1,pose='talk'); E(55,X-2.4,Zt+1.7,2.3,0.,pose='rest')
+    X,Zt=-13.6,5.2; roundtable(k,X,Zt,2.0); [stool(k,X+x,Zt+z) for x,z in((-1.0,-2.75),(2.8,-.6),(-2.4,1.7))]; seat(k,mabel,X-1.0,Zt-2.75,.30,.10,'vein','tier2'); E(52,X+2.8,Zt-.6,-1.35,-.1,pose='talk'); E(55,X-2.4,Zt+1.7,2.3,0.,pose='rest')
     n=len(k.obs); gun(k,'rifle',0); put(k,n,X-.9,TOP+.0,Zt+.1,2.3,rx=0.,ry=.35,pre=Euler((-math.pi/2,0,0)).to_matrix().to_4x4()@Matrix.Translation((0,0,-.36)))
     [stand_up(k,X+x,Zt+z,.06,.22,'mag') for x,z in((1.0,.6),(1.25,.45),(1.15,.85),(.8,.95))]; b((.7,.35,.45),(X+1.0,TOP+.18,Zt-.8),'red',.04); k.cyl(.10,1.0,(X-.4,TOP+.12,Zt+1.2),'steel',12,rot=ALONG)
     # a loud table in the middle
@@ -263,7 +266,7 @@ def set_table(k,rnd):
     for i,(dx,s,h) in enumerate(((-4.2,-1,.6),(-2.0,-1,-.6),(.6,-1,.5),(2.6,-1,-.5),(4.5,-1,-.8),(-3.6,1,.5),(-1.2,1,-.6),(1.6,1,.3),(3.8,1,-.2))): E(60+i,X+dx,Zt+s*2.15,0. if s<0 else math.pi,h,pose=('talk','drink','eat','rest','talk','eat','rest','drink','eat')[i])
     [meal(k,X+dx,Zt+s*.7,rnd) for dx,s in((-4.2,-1),(-2.0,-1),(.6,-1),(2.6,-1),(4.5,-1),(-3.6,1),(-1.2,1),(1.6,1),(3.8,1))]
     # the Doctor, whom nobody sits with
-    X,Zt=13.6,5.8; roundtable(k,X,Zt,1.7); [stool(k,X+x,Zt+z) for x,z in((0,-2.55),(2.5,.6),(-2.4,1.0))]; place(k,doctor,X,Zt-2.55,-.12,.0,'vein')
+    X,Zt=13.6,5.8; roundtable(k,X,Zt,1.7); [stool(k,X+x,Zt+z) for x,z in((0,-2.55),(2.5,.6),(-2.4,1.0))]; seat(k,doctor,X,Zt-2.55,-.12,.0,'vein')
     stand_up(k,X+.85,Zt-.4,.34,.95,'visor'); stand_up(k,X+.85,Zt-.4,.38,.14,'steel',TOP+.95); k.ball((.2,.22,.2),(X+.85,TOP+.45,Zt-.10),'gut'); b((1.1,.06,.75),(X-.4,TOP+.03,Zt-.3),'steel',.02); k.ball((.24,.10,.2),(X-.55,TOP+.10,Zt-.3),'red'); [k.pipe([(X-.15+i*.16,TOP+.09,Zt-.55),(X-.15+i*.16,TOP+.09,Zt+.0)],.03,'plate') for i in range(2)]
     # on their feet: the cook, the queue, one at the board, one passing with a tray
     place(k,stranger(70,'talk'),8.0,-12.3,.0,.2,'gun',stand=True); place(k,stranger(73,'down'),3.4,-12.2,.1,-.3,'gun',stand=True)
@@ -272,9 +275,9 @@ def set_table(k,rnd):
     k.cyl(.75,.32,(-1.6,.2,11.4),'plate',22,rot=UP); k.ball((.16,.12,.16),(-1.6,.40,11.4),'lampR'); b((1.0,.05,.7),(-3.4,.06,10.6),'red',.02,rz=.0); k.ball((.5,.03,.35),(-3.0,.05,11.2),'trim') # the cleaner is on its way
     # backs of the front row
     for X,w,S in((-8.4,8.4,((-2.6,90),(-.2,91),(2.2,94))),(8.4,9.0,((-3.0,95),(-.6,96),(1.8,98)))): longtable(k,X,14.6,w); [E(s,X+dx,14.6-2.15,0.,(-.4,.5,.2)[i],pose=('drink','talk','eat')[i]) for i,(dx,s) in enumerate(S)]; [meal(k,X+dx,13.9,rnd) for dx,_ in S]
-def mess(late=0,quick=False):
+def mess(empty=0,quick=False):
     """The canteen when it is full. Also writes who is where: <job>_who.png, one flat colour a person, for picking and the outline."""
-    dressed(); k=Crowd(); k.use('industrial'); k.late=late; k.who=[]; rnd=random.Random(14); shell(k,rnd); set_table(k,rnd)
+    dressed(); k=Crowd(); k.use('industrial'); k.empty=empty; k.who=[]; rnd=random.Random(14); shell(k,rnd); set_table(k,rnd)
     for x,y,z,e in((-13,7,-9,150),(-11,7.5,-2,190),(2.2,7.5,-2,190),(9,7,-8,170),(14.5,6.5,-1,60),(-13.6,7.5,8,190),(0,7.5,8.5,200),(13.6,7.5,8,190)): lamp(k,x,y,z,e*1.9,.5)
     M=look(k); L=M.to_3x3()@Vector((-.45,1.,.55)); who=k.who
     a=shot(k,960,540,persp=LENS,light=L,amb=.13,sun=.75,ss=2 if quick else 3,samples=8 if quick else 16,clean=True)
@@ -283,7 +286,7 @@ def mess(late=0,quick=False):
         m,t,out=k._nodes(); e=t.nodes.new('ShaderNodeEmission'); e.inputs['Color'].default_value=(v*40/255,)*3+(1,); t.links.new(e.outputs[0],out.inputs['Surface']); mats.append(m)
     for i,(o,_,_) in enumerate(k.obs): o.data.materials.clear(); o.data.materials.append(mats[lit.get(i,0)])
     k.sc.cycles.use_denoising=False; w=k._render('who',960,540,1); print('PARTS',len(k.obs)); return a,w
-JOBS=dict(mess=lambda:mess(0),mess_late=lambda:mess(1),portraits=portraits,**{'portrait_'+w:(lambda w=w:(dressed(),portrait(w))[1]) for w in CREW})
+JOBS=dict(mess=lambda:mess(0),mess_empty=lambda:mess(1),portraits=portraits,**{'portrait_'+w:(lambda w=w:(dressed(),portrait(w))[1]) for w in CREW})
 def build(job,out):
     try: a=JOBS[job]()
     finally: space.ramps=_ramps
