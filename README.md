@@ -14,6 +14,12 @@ Third-party assets used in the game. Each entry matches a row in `assets/manifes
 - "Pondering the Cosmos" by Ruskerdax, https://opengameart.org/content/pondering-the-cosmos, CC0 (ambient music: title, mothership, cannon, pod screen)
 - "Boss Battle #2 [Symphonic Metal]" by nene, https://opengameart.org/node/84428, CC0 (music in the entry)
 - "Boss Battle #9 [Metal]" by nene, https://opengameart.org/node/151361, CC0 (music in the raid, from the hull impact)
+- Gun, impact and blast sounds, remixed from the recordings below (full list with links in `assets/licenses/gun-sounds.txt`):
+  - "Chaingun, pistol, rifle, shotgun shots" by Michel Baradari and others, https://opengameart.org/content/chaingun-pistol-rifle-shotgun-shots, CC-BY 3.0
+  - The Free Firearm Sound Library and others, https://opengameart.org/content/the-free-firearm-sound-library, CC0
+  - "Sci-Fi Sounds" by Kenney, https://opengameart.org/content/sci-fi-sounds, CC0
+  - "100 CC0 SFX" by rubberduck, https://opengameart.org/content/100-cc0-sfx, CC0
+  - "2 wooden squish splatter sequences" by Independent.nu and Kenney, https://opengameart.org/content/2-wooden-squish-splatter-sequences, CC0
 
 ### Fonts
 - "Bungee" by David Jonathan Ross (The Bungee Project Authors), https://fonts.google.com/specimen/Bungee, OFL (UI)

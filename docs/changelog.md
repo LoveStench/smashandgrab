@@ -2,6 +2,11 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
+## Beefy guns (Draft 92, branch `feature/gun-sounds`)
+- 14 guns, bullet hits, creature bursts, crates, hull and blasts remixed from CC0 and CC-BY recordings (`tools/gun_sounds/`), the owner's picks from an audition page. The synthesised versions and their recipes are gone.
+- Audio pool: cues can `steal` the oldest voice, loop while held and ring out after (`CueSustain`), and run on game time, not the wall clock. Guns share a bus with a bass shelf and a limiter (`GunBus`).
+- `enemy_death` is 10 dB quieter, so the new burst carries the kill.
+
 ## The raid HUD: the horde is angry (2026-12-30; Draft 91; merged to `main`)
 - To `docs/plans/raid-hud.html`. `HudParts` draws the plate, bar, arrow and words that everything uses; the plate is the theme type `HudPlate`.
 - `ThreatGauge` is a plain bar with the burning skull (`HordeSkull`, a sheet from `tools/gen_horde_art.gd`) and the rank letters. `RankBadge` is LOOT and its number. `PodPlate` replaces the life pod's banner and its line of text, so GET TO THE POD TO LEAVE is gone; the arrow says it.

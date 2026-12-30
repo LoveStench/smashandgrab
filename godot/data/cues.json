@@ -1,27 +1,41 @@
 {
 	"rifle_shot": {
-		"stream": "res://assets/audio/raid/rifle_shot.wav",
-		"volume_db": -8,
-		"max_voices": 4,
-		"min_interval": 0.04
+		"stream": "res://assets/audio/guns/rifle_shot.res",
+		"volume_db": -8.8,
+		"max_voices": 6,
+		"min_interval": 0.04,
+		"bus": "Guns",
+		"steal": true,
+		"tail": "res://assets/audio/guns/rifle_tail.res",
+		"hold": 0.12
 	},
 	"smg_shot": {
-		"stream": "res://assets/audio/raid/smg_shot.wav",
-		"volume_db": -11,
-		"max_voices": 4,
-		"min_interval": 0.03
+		"stream": "res://assets/audio/guns/smg_shot.res",
+		"volume_db": -6.7,
+		"max_voices": 6,
+		"min_interval": 0.03,
+		"bus": "Guns",
+		"steal": true,
+		"tail": "res://assets/audio/guns/smg_tail.res",
+		"hold": 0.1
 	},
 	"shotgun_shot": {
-		"stream": "res://assets/audio/raid/shotgun_shot.wav",
-		"volume_db": -2,
-		"max_voices": 2,
-		"min_interval": 0.1
+		"stream": "res://assets/audio/guns/shotgun_shot.res",
+		"volume_db": -3.3,
+		"max_voices": 6,
+		"min_interval": 0.05,
+		"bus": "Guns",
+		"steal": true
 	},
 	"rpg_shot": {
-		"stream": "res://assets/audio/raid/rpg_shot.wav",
-		"volume_db": -4,
-		"max_voices": 4,
-		"min_interval": 0.05
+		"stream": "res://assets/audio/guns/rpg_shot.res",
+		"volume_db": -12.8,
+		"max_voices": 6,
+		"min_interval": 0.05,
+		"bus": "Guns",
+		"steal": true,
+		"tail": "res://assets/audio/guns/rpg_tail.res",
+		"hold": 0.15
 	},
 	"weapon_swap": {
 		"stream": "res://assets/audio/raid/weapon_swap.wav",
@@ -30,10 +44,12 @@
 		"min_interval": 0.1
 	},
 	"revolver_shot": {
-		"stream": "res://assets/audio/raid/revolver_shot.wav",
-		"volume_db": -3,
-		"max_voices": 2,
-		"min_interval": 0.1
+		"stream": "res://assets/audio/guns/revolver_shot.res",
+		"volume_db": 0.9,
+		"max_voices": 6,
+		"min_interval": 0.05,
+		"bus": "Guns",
+		"steal": true
 	},
 	"melee_swing": {
 		"stream": "res://assets/audio/raid/melee_swing.wav",
@@ -54,14 +70,16 @@
 		"min_interval": 0.1
 	},
 	"enemy_hit": {
-		"stream": "res://assets/audio/raid/enemy_hit.wav",
-		"volume_db": -14,
-		"max_voices": 3,
-		"min_interval": 0.03
+		"stream": "res://assets/audio/guns/enemy_hit.res",
+		"volume_db": -16.3,
+		"max_voices": 6,
+		"min_interval": 0.045,
+		"bus": "Guns",
+		"steal": true
 	},
 	"enemy_death": {
 		"stream": "res://assets/audio/raid/enemy_death.wav",
-		"volume_db": -10,
+		"volume_db": -20,
 		"max_voices": 4,
 		"min_interval": 0.04
 	},
@@ -78,16 +96,20 @@
 		"min_interval": 0.5
 	},
 	"bullet_wall": {
-		"stream": "res://assets/audio/raid/bullet_wall.wav",
-		"volume_db": -18,
-		"max_voices": 2,
-		"min_interval": 0.05
+		"stream": "res://assets/audio/guns/bullet_wall.res",
+		"volume_db": -16.8,
+		"max_voices": 6,
+		"min_interval": 0.045,
+		"bus": "Guns",
+		"steal": true
 	},
 	"gore_splat": {
-		"stream": "res://assets/audio/raid/gore_splat.wav",
-		"volume_db": -7,
-		"max_voices": 4,
-		"min_interval": 0.05
+		"stream": "res://assets/audio/guns/gore_splat.res",
+		"volume_db": -15.3,
+		"max_voices": 6,
+		"min_interval": 0.06,
+		"bus": "Guns",
+		"steal": true
 	},
 	"gore_spatter": {
 		"stream": "res://assets/audio/raid/gore_spatter.wav",
@@ -132,10 +154,12 @@
 		"min_interval": 0.1
 	},
 	"container_hit": {
-		"stream": "res://assets/audio/raid/container_hit.wav",
-		"volume_db": -9,
-		"max_voices": 3,
-		"min_interval": 0.05
+		"stream": "res://assets/audio/guns/container_hit.res",
+		"volume_db": -15.4,
+		"max_voices": 6,
+		"min_interval": 0.045,
+		"bus": "Guns",
+		"steal": true
 	},
 	"container_break": {
 		"stream": "res://assets/audio/raid/container_break.wav",
@@ -396,16 +420,20 @@
 		"min_interval": 0.05
 	},
 	"grenade_blast": {
-		"stream": "res://assets/audio/raid/grenade_blast.wav",
-		"volume_db": -1,
-		"max_voices": 3,
-		"min_interval": 0.05
+		"stream": "res://assets/audio/guns/big_blast.res",
+		"volume_db": -2.0,
+		"max_voices": 6,
+		"min_interval": 0.045,
+		"bus": "Guns",
+		"steal": true
 	},
 	"rocket_blast": {
-		"stream": "res://assets/audio/raid/rocket_blast.wav",
-		"volume_db": -3,
-		"max_voices": 4,
-		"min_interval": 0.05
+		"stream": "res://assets/audio/guns/big_blast.res",
+		"volume_db": -2.0,
+		"max_voices": 6,
+		"min_interval": 0.045,
+		"bus": "Guns",
+		"steal": true
 	},
 	"pickup_bits": {
 		"stream": "res://assets/audio/raid/pickup_bits.wav",
@@ -674,34 +702,52 @@
 		"min_interval": 0.08
 	},
 	"minigun_shot": {
-		"stream": "res://assets/audio/raid/minigun_shot.wav",
-		"volume_db": -12,
-		"max_voices": 4,
-		"min_interval": 0.03
+		"stream": "res://assets/audio/guns/minigun_shot.res",
+		"volume_db": -10.9,
+		"max_voices": 6,
+		"min_interval": 0.03,
+		"bus": "Guns",
+		"steal": true,
+		"loop": "res://assets/audio/guns/minigun_loop.res",
+		"tail": "res://assets/audio/guns/minigun_tail.res",
+		"hold": 0.1
 	},
 	"nailgun_shot": {
-		"stream": "res://assets/audio/raid/nailgun_shot.wav",
-		"volume_db": -8,
-		"max_voices": 3,
-		"min_interval": 0.05
+		"stream": "res://assets/audio/guns/nailgun_shot.res",
+		"volume_db": -9.8,
+		"max_voices": 6,
+		"min_interval": 0.05,
+		"bus": "Guns",
+		"steal": true,
+		"tail": "res://assets/audio/guns/nailgun_tail.res",
+		"hold": 0.2
 	},
 	"flamethrower_shot": {
-		"stream": "res://assets/audio/raid/flamethrower_shot.wav",
-		"volume_db": -15,
-		"max_voices": 3,
-		"min_interval": 0.09
+		"stream": "res://assets/audio/guns/flamethrower_shot.res",
+		"volume_db": -6.3,
+		"max_voices": 6,
+		"min_interval": 0.05,
+		"bus": "Guns",
+		"steal": true,
+		"loop": "res://assets/audio/guns/flamethrower_loop.res",
+		"tail": "res://assets/audio/guns/flamethrower_tail.res",
+		"hold": 0.12
 	},
 	"sawn_off_shot": {
-		"stream": "res://assets/audio/raid/sawn_off_shot.wav",
-		"volume_db": -1,
-		"max_voices": 2,
-		"min_interval": 0.1
+		"stream": "res://assets/audio/guns/sawn_off_shot.res",
+		"volume_db": -3.7,
+		"max_voices": 6,
+		"min_interval": 0.05,
+		"bus": "Guns",
+		"steal": true
 	},
 	"rail_lance_shot": {
-		"stream": "res://assets/audio/raid/rail_lance_shot.wav",
-		"volume_db": -2,
-		"max_voices": 2,
-		"min_interval": 0.1
+		"stream": "res://assets/audio/guns/rail_lance_shot.res",
+		"volume_db": -5.0,
+		"max_voices": 6,
+		"min_interval": 0.05,
+		"bus": "Guns",
+		"steal": true
 	},
 	"saw_launcher_shot": {
 		"stream": "res://assets/audio/raid/saw_launcher_shot.wav",
@@ -716,16 +762,20 @@
 		"min_interval": 0.1
 	},
 	"hand_cannon_shot": {
-		"stream": "res://assets/audio/raid/hand_cannon_shot.wav",
-		"volume_db": -3,
-		"max_voices": 2,
-		"min_interval": 0.1
+		"stream": "res://assets/audio/guns/hand_cannon_shot.res",
+		"volume_db": -3.4,
+		"max_voices": 6,
+		"min_interval": 0.05,
+		"bus": "Guns",
+		"steal": true
 	},
 	"grenade_launcher_shot": {
-		"stream": "res://assets/audio/raid/grenade_launcher_shot.wav",
-		"volume_db": -6,
-		"max_voices": 3,
-		"min_interval": 0.08
+		"stream": "res://assets/audio/guns/grenade_launcher_shot.res",
+		"volume_db": -5.0,
+		"max_voices": 6,
+		"min_interval": 0.05,
+		"bus": "Guns",
+		"steal": true
 	},
 	"cluster_mortar_shot": {
 		"stream": "res://assets/audio/raid/cluster_mortar_shot.wav",
@@ -752,10 +802,14 @@
 		"min_interval": 0.08
 	},
 	"arc_gun_shot": {
-		"stream": "res://assets/audio/raid/arc_gun_shot.wav",
-		"volume_db": -9,
-		"max_voices": 3,
-		"min_interval": 0.05
+		"stream": "res://assets/audio/guns/arc_gun_shot.res",
+		"volume_db": -9.7,
+		"max_voices": 6,
+		"min_interval": 0.05,
+		"bus": "Guns",
+		"steal": true,
+		"tail": "res://assets/audio/guns/arc_gun_tail.res",
+		"hold": 0.27
 	},
 	"plague_darts_shot": {
 		"stream": "res://assets/audio/raid/plague_darts_shot.wav",
@@ -764,10 +818,14 @@
 		"min_interval": 0.08
 	},
 	"prospector_shot": {
-		"stream": "res://assets/audio/raid/prospector_shot.wav",
-		"volume_db": -8,
-		"max_voices": 3,
-		"min_interval": 0.05
+		"stream": "res://assets/audio/guns/prospector_shot.res",
+		"volume_db": -6.4,
+		"max_voices": 6,
+		"min_interval": 0.05,
+		"bus": "Guns",
+		"steal": true,
+		"tail": "res://assets/audio/guns/prospector_tail.res",
+		"hold": 0.25
 	},
 	"siren_gun_shot": {
 		"stream": "res://assets/audio/raid/siren_gun_shot.wav",
@@ -812,10 +870,12 @@
 		"min_interval": 0.16
 	},
 	"small_blast": {
-		"stream": "res://assets/audio/raid/small_blast.wav",
-		"volume_db": -6,
-		"max_voices": 4,
-		"min_interval": 0.05
+		"stream": "res://assets/audio/guns/small_blast.res",
+		"volume_db": -6.4,
+		"max_voices": 6,
+		"min_interval": 0.045,
+		"bus": "Guns",
+		"steal": true
 	},
 	"minigun_spin": {
 		"stream": "res://assets/audio/raid/minigun_spin.wav",

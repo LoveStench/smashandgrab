@@ -1,0 +1,9 @@
+{
+	"bass_hz": 120,
+	"bass_db": 12,
+	"limit_db": -13,
+	"limit_ratio": 14,
+	"attack_ms": 2,
+	"release_ms": 90,
+	"volume_db": 5
+}

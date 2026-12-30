@@ -1,6 +1,6 @@
 extends SceneTree
 ## Synthesises the Stage 1-6 (and Draft 50) placeholder sound effects (status: placeholder in
-## the manifest). 16-bit mono 44.1 kHz WAV, peak-normalised to -1 dBFS.
+## the manifest). The guns and what they hit come from tools/gun_sounds/ instead. 16-bit mono 44.1 kHz WAV, peak-normalised to -1 dBFS.
 ## Deterministic (fixed noise seed): rerunning gives identical files.
 ## Run from the project root:
 ##   & $env:GODOT_BIN --headless --path godot -s ..\tools\gen_placeholder_audio.gd
@@ -23,41 +23,6 @@ func _init() -> void:
 
 func _recipes() -> Dictionary:
 	return {
-		"rifle_shot": func() -> PackedFloat32Array:
-			return _mix(_noise(0.12, 0.03, 0.5), _sweep(0.12, 140, 60, 0.05)),
-		"revolver_shot": func() -> PackedFloat32Array:
-			return _mix(
-				_mix(_noise(0.05, 0.01, 0.95), _noise(0.6, 0.16, 0.3)),
-				_sweep(0.6, 130, 32, 0.2),
-			),
-		"smg_shot": func() -> PackedFloat32Array:
-			return _mix(_noise(0.07, 0.015, 0.7), _sweep(0.07, 220, 110, 0.025)),
-		"shotgun_shot": func() -> PackedFloat32Array:
-			return _mix(
-				_mix(_noise(0.08, 0.02, 0.9), _noise(0.5, 0.14, 0.35)),
-				_sweep(0.5, 110, 30, 0.16),
-			),
-		"rpg_shot": func() -> PackedFloat32Array:
-			return _mix(
-				_mix(_noise(0.06, 0.02, 0.8), _sweep(0.35, 90, 40, 0.15)),
-				_delay(_whoosh(0.4, 0.8, 0.3), 0.03),
-			),
-		"minigun_shot": func() -> PackedFloat32Array:
-			return _mix(_noise(0.05, 0.012, 0.6), _sweep(0.05, 190, 90, 0.02)),
-		"nailgun_shot": func() -> PackedFloat32Array:
-			return _mix(_noise(0.03, 0.008, 0.95), _square(0.09, 340, 0.025)),
-		"flamethrower_shot": func() -> PackedFloat32Array:
-			return _whoosh(0.22, 0.25, 0.5),
-		"sawn_off_shot": func() -> PackedFloat32Array:
-			return _mix(
-				_mix(_noise(0.06, 0.02, 0.95), _noise(0.6, 0.18, 0.25)),
-				_sweep(0.6, 95, 26, 0.2),
-			),
-		"rail_lance_shot": func() -> PackedFloat32Array:
-			return _mix(
-				_mix(_noise(0.08, 0.02, 1.0), _sweep(0.7, 1800, 60, 0.18)),
-				_noise(0.7, 0.2, 0.2),
-			),
 		"saw_launcher_shot": func() -> PackedFloat32Array:
 			return _mix(_square(0.35, 720, 0.12), _whoosh(0.35, 0.9, 0.5)),
 		"harpoon_cannon_shot": func() -> PackedFloat32Array:
@@ -65,13 +30,6 @@ func _recipes() -> Dictionary:
 				_mix(_noise(0.05, 0.015, 0.8), _sweep(0.4, 120, 45, 0.14)),
 				_delay(_square(0.2, 1200, 0.06), 0.02),
 			),
-		"hand_cannon_shot": func() -> PackedFloat32Array:
-			return _mix(
-				_mix(_noise(0.05, 0.012, 1.0), _noise(0.5, 0.13, 0.35)),
-				_sweep(0.5, 150, 36, 0.17),
-			),
-		"grenade_launcher_shot": func() -> PackedFloat32Array:
-			return _mix(_noise(0.04, 0.012, 0.6), _sweep(0.2, 260, 90, 0.07)),
 		"cluster_mortar_shot": func() -> PackedFloat32Array:
 			return _mix(_sweep(0.45, 110, 34, 0.17), _delay(_whoosh(0.4, 0.3, 0.7), 0.04)),
 		"mine_layer_shot": func() -> PackedFloat32Array:
@@ -80,12 +38,8 @@ func _recipes() -> Dictionary:
 			return _mix(_sweep(0.25, 180, 70, 0.09), _delay(_square(0.06, 980, 0.03), 0.08)),
 		"tar_gun_shot": func() -> PackedFloat32Array:
 			return _squelch(0.24, 0.08, 0.2, 70),
-		"arc_gun_shot": func() -> PackedFloat32Array:
-			return _mix(_noise(0.14, 0.05, 1.0), _square(0.14, 118, 0.06)),
 		"plague_darts_shot": func() -> PackedFloat32Array:
 			return _mix(_whoosh(0.12, 0.9, 0.3), _square(0.04, 1500, 0.015)),
-		"prospector_shot": func() -> PackedFloat32Array:
-			return _mix(_noise(0.08, 0.02, 0.7), _delay(_square(0.12, 1900, 0.04), 0.02)),
 		"siren_gun_shot": func() -> PackedFloat32Array:
 			return _mix(_square(0.24, 440, 0.12), _square(0.24, 466, 0.12)),
 		"maw_shot": func() -> PackedFloat32Array:
@@ -100,8 +54,6 @@ func _recipes() -> Dictionary:
 			return _mix(_square(0.16, 210, 0.2), _square(0.16, 317, 0.2)),
 		"heartstring_shot": func() -> PackedFloat32Array:
 			return _concat([_sweep(0.09, 80, 50, 0.04), _silence(0.03), _sweep(0.1, 70, 44, 0.05)]),
-		"small_blast": func() -> PackedFloat32Array:
-			return _mix(_noise(0.4, 0.1, 0.4), _sweep(0.4, 130, 36, 0.12)),
 		"minigun_spin": func() -> PackedFloat32Array:
 			return _mix(_sweep(0.9, 70, 420, 0.9), _noise(0.9, 0.6, 0.15)),
 		"rail_charge": func() -> PackedFloat32Array:
@@ -442,16 +394,6 @@ func _recipes() -> Dictionary:
 			),
 		"grenade_throw": func() -> PackedFloat32Array:
 			return _mix(_whoosh(0.2, 0.4, 0.8), _square(0.02, 900, 0.01)),
-		"grenade_blast": func() -> PackedFloat32Array:
-			return _mix(
-				_mix(_noise(0.9, 0.3, 0.6), _sweep(0.9, 120, 30, 0.4)),
-				_delay(_noise(0.5, 0.2, 0.9), 0.02),
-			),
-		"rocket_blast": func() -> PackedFloat32Array:
-			return _mix(
-				_mix(_noise(1.2, 0.4, 0.7), _sweep(1.2, 100, 22, 0.55)),
-				_delay(_noise(0.7, 0.25, 0.95), 0.03),
-			),
 		"power_up": func() -> PackedFloat32Array:
 			return _concat(
 				[_square(0.05, 784, 0.03), _square(0.05, 988, 0.03), _square(0.12, 1319, 0.08)],
@@ -493,21 +435,12 @@ func _recipes() -> Dictionary:
 			),
 		"dash": func() -> PackedFloat32Array:
 			return _whoosh(0.22, 0.3, 0.9),
-		"enemy_hit": func() -> PackedFloat32Array:
-			return _mix(_noise(0.06, 0.01, 0.8), _sweep(0.06, 620, 500, 0.02)),
 		"enemy_death": func() -> PackedFloat32Array:
 			return _mix(_noise(0.3, 0.09, 0.2), _sweep(0.3, 300, 70, 0.12)),
 		"player_hurt": func() -> PackedFloat32Array:
 			return _mix(_square(0.25, 110, 0.1), _noise(0.12, 0.04, 0.4)),
 		"player_death": func() -> PackedFloat32Array:
 			return _mix(_sweep(0.9, 220, 40, 0.4), _noise(0.9, 0.35, 0.1)),
-		"bullet_wall": func() -> PackedFloat32Array:
-			return _noise(0.05, 0.008, 0.95),
-		"gore_splat": func() -> PackedFloat32Array:
-			return _mix(
-				_mix(_sweep(0.22, 170, 45, 0.05), _squelch(0.26, 0.08, 0.35, 38.0)),
-				_delay(_patter(0.25, 7, 0.5), 0.06),
-			),
 		"gore_spatter": func() -> PackedFloat32Array:
 			return _patter(0.3, 9, 0.35),
 		"enemy_aggro": func() -> PackedFloat32Array:
@@ -529,8 +462,6 @@ func _recipes() -> Dictionary:
 				_mix(_noise(0.7, 0.25, 0.5), _sweep(0.7, 110, 30, 0.3)),
 				_delay(_patter(0.5, 12, 0.7), 0.1),
 			),
-		"container_hit": func() -> PackedFloat32Array:
-			return _mix(_sweep(0.12, 260, 170, 0.04), _noise(0.06, 0.012, 0.6)),
 		"container_break": func() -> PackedFloat32Array:
 			return _mix(
 				_mix(_noise(0.45, 0.12, 0.7), _sweep(0.4, 180, 60, 0.12)),

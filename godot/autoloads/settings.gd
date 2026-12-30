@@ -18,6 +18,7 @@ func _ready() -> void:
 			AudioServer.add_bus()
 			AudioServer.set_bus_name(AudioServer.bus_count - 1, bus)
 			AudioServer.set_bus_send(AudioServer.bus_count - 1, &"Master")
+	GunBus.build(GameData.gun_bus(), EFFECTS)
 	values.load_from(path)
 	apply()
 
