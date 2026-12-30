@@ -6,7 +6,7 @@ extends RefCounted
 
 const DEFAULT_PATH := "user://settings.cfg"
 const STEP := 10
-const LEVELS: Array[String] = ["everything", "music", "effects", "shake"]
+const LEVELS: Array[String] = ["everything", "music", "effects", "shake", "map"]
 ## What REDUCED leaves of a full-screen flash.
 const DIM_FLASH := 0.25
 
@@ -14,6 +14,8 @@ const DIM_FLASH := 0.25
 var levels: Dictionary[String, int] = { }
 var full_screen: bool = false
 var full_flashes: bool = true
+## Which Minimap.View a raid starts in.
+var map_view: int = 0
 var binds := KeyBinds.new()
 
 
@@ -26,6 +28,7 @@ func reset() -> void:
 		levels[name] = 100
 	full_screen = false
 	full_flashes = true
+	map_view = 0
 	binds.reset()
 
 
@@ -48,6 +51,7 @@ func save_to(path: String) -> Error:
 		file.set_value("levels", name, levels[name])
 	file.set_value("picture", "full_screen", full_screen)
 	file.set_value("picture", "full_flashes", full_flashes)
+	file.set_value("picture", "map_view", map_view)
 	for action: String in binds.codes:
 		file.set_value("keys", action, binds.codes[action])
 	return file.save(path)
@@ -64,6 +68,8 @@ func load_from(path: String) -> void:
 			set_level(name, level)
 	full_screen = file.get_value("picture", "full_screen", false) == true
 	full_flashes = file.get_value("picture", "full_flashes", true) == true
+	var shown: Variant = file.get_value("picture", "map_view", 0)
+	map_view = clampi(shown, 0, 2) if shown is int else 0
 	for action: String in KeyBinds.actions():
 		var code: Variant = file.get_value("keys", action, "")
 		if code is String and KeyBinds.is_code(code):

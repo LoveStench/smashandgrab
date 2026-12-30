@@ -58,6 +58,8 @@ var _kit_text: String = ""
 var _hurt := HurtFeedback.new(GameData.feel())
 ## Buffs found and bought, and power-ups picked, under the status plate.
 var _rows := BuffRows.new()
+## Under every plate, over the fight.
+var _minimap := Minimap.new()
 var _in_hand: int = 0
 var _swap_flash: float = 0.0
 
@@ -65,6 +67,8 @@ var _swap_flash: float = 0.0
 func _ready() -> void:
 	_health.feedback = _hurt
 	_run_end_text.minimum_size_changed.connect(_fit_run_end)
+	add_child(_minimap)
+	move_child(_minimap, ($StatusPlate as Panel).get_index())
 	_rows.name = "Buffs"
 	_rows.position = BUFFS_AT
 	add_child(_rows)
@@ -214,6 +218,10 @@ func show_picks(held: RunPicks) -> void:
 	_rows.show_rows(BuffRows.Group.PICKED, BuffRows.of_picks(held))
 
 
+func minimap() -> Minimap:
+	return _minimap
+
+
 func buff_rows() -> BuffRows:
 	return _rows
 
@@ -295,8 +303,8 @@ func rank_text() -> String:
 
 
 ## The way from the screen's centre to the life pod, in pixels.
-func point_to_pod(offset: Vector2, urgent: bool) -> void:
-	_pod_arrow.point(offset, urgent)
+func point_to_pod(offset: Vector2, urgent: bool, way: RouteGuide.Way = null) -> void:
+	_pod_arrow.point(offset, urgent, way)
 
 
 func hide_pod_arrow() -> void:
@@ -304,9 +312,9 @@ func hide_pod_arrow() -> void:
 
 
 ## The same to the hulk's prize (Draft 68), out of the pod arrow's way.
-func point_to_prize(offset: Vector2, title: String) -> void:
+func point_to_prize(offset: Vector2, title: String, way: RouteGuide.Way = null) -> void:
 	_prize_arrow.title = title.to_upper()
-	_prize_arrow.point(offset, false)
+	_prize_arrow.point(offset, false, way)
 	_prize_arrow.step_aside_for(_pod_arrow)
 
 
@@ -319,9 +327,9 @@ func prize_arrow() -> PodArrow:
 
 
 ## And to a bounty's item on the floor, out of the way of both.
-func point_to_quest(offset: Vector2, title: String) -> void:
+func point_to_quest(offset: Vector2, title: String, way: RouteGuide.Way = null) -> void:
 	_quest_arrow.title = title.to_upper()
-	_quest_arrow.point(offset, false)
+	_quest_arrow.point(offset, false, way)
 	_quest_arrow.step_aside_for_all([_pod_arrow, _prize_arrow])
 
 

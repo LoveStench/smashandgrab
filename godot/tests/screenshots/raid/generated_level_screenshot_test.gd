@@ -94,6 +94,25 @@ func test_generated_level_vents_screenshot_saved() -> void:
 	assert_bool(FileAccess.file_exists(path)).is_true()
 
 
+## Draft 102: the minimap in the corner and over a fight, half the hulk seen.
+func test_generated_level_minimap_screenshots_saved() -> void:
+	for view: String in ["CORNER", "OVER"]:
+		var path: String = _out("minimap_%s_1080p.png" % view.to_lower())
+		await _capture(SIZES["1080p"], _level(_explore.bind(Minimap.View[view])), path)
+		assert_bool(FileAccess.file_exists(path)).is_true()
+
+
+func _explore(level: RaidLevel, view: Minimap.View) -> void:
+	var slots: Array[Vector2i] = level.level.graph.slots
+	for k: int in slots.size() / 2:
+		level.map.enter(GeneratedLevel.tile_of(slots[k], Vector2i(8, 8)))
+	level.player.position = RoomGrid.cell_center(GeneratedLevel.tile_of(slots[3], Vector2i(8, 8)))
+	for k: int in 30:
+		level.spawn_enemy(level.player.position + Vector2(90 + (k % 6) * 26, -60 + k * 5))
+	level.hud().minimap().show_view(view)
+	_play_ahead(level, 20)
+
+
 ## Puts the player on open floor next to one of `cells`.
 func _stand_beside(level: RaidLevel, cells: Array) -> void:
 	for cell: Vector2i in cells:

@@ -39,3 +39,29 @@ func test_bounty_arrow_clears_both_others() -> void:
 	bounty.step_aside_for_all([pod, prize])
 	for other: PodArrow in [pod, prize]:
 		assert_float(bounty.spot().distance_to(other.spot())).is_greater_equal(PodArrow.APART - 0.5)
+
+
+## Draft 102: it points the way to walk, and counts the walk.
+func test_arrow_points_the_way_to_walk() -> void:
+	var way := RouteGuide.Way.new()
+	way.ahead = Vector2.DOWN
+	way.walk = 3200.0
+	way.is_plain = false
+	var arrow: PodArrow = auto_free(PodArrow.new())
+	arrow.point(Vector2(2000, 0), false, way)
+	assert_float(arrow.spot().y).is_equal_approx(PodArrow.FRAME.end.y, 0.5)
+	assert_int(arrow.metres()).is_equal(100)
+
+
+## On screen but the far side of a wall: it still leads.
+func test_arrow_stays_for_a_thing_behind_a_wall() -> void:
+	var way := RouteGuide.Way.new()
+	way.ahead = Vector2.LEFT
+	way.walk = 1500.0
+	way.is_plain = false
+	var arrow: PodArrow = auto_free(PodArrow.new())
+	arrow.point(Vector2(100, 0), false, way)
+	assert_bool(arrow.visible).is_true()
+	way.is_plain = true
+	arrow.point(Vector2(100, 0), false, way)
+	assert_bool(arrow.visible).is_false()

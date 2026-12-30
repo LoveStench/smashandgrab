@@ -1,0 +1,99 @@
+extends GdUnitTestSuite
+## The way to walk to a thing (Draft 102).
+
+## Two halls with a wall between them and one gap, far down.
+const HALLS: Array[String] = [
+	"###############",
+	"#......#......#",
+	"#......#......#",
+	"#......#......#",
+	"#......#......#",
+	"#......#......#",
+	"#......#......#",
+	"#......#......#",
+	"#......#......#",
+	"#.............#",
+	"###############",
+]
+
+
+func _guide(rows: Array[String]) -> RouteGuide:
+	var layout: LevelLayout = LevelLayout.parse(PackedStringArray(rows))
+	var map: LevelMap = LevelMap.of(layout, null)
+	return RouteGuide.new(layout.grid, map.open, BitDoors.new(layout.grid, layout.bit_doors, 60))
+
+
+func _at(x: int, y: int) -> Vector2:
+	return RoomGrid.cell_center(Vector2i(x, y))
+
+
+func test_route_leads_to_the_gap_and_not_through_the_wall() -> void:
+	var way: RouteGuide.Way = _guide(HALLS).way(_at(5, 1), _at(9, 1))
+	assert_float(way.ahead.y).is_greater(0.9)
+	assert_float(way.walk).is_greater(_at(5, 1).distance_to(_at(9, 1)) * 2.0)
+	assert_bool(way.is_plain).is_false()
+
+
+func test_route_in_the_open_is_straight() -> void:
+	var way: RouteGuide.Way = _guide(HALLS).way(_at(1, 1), _at(5, 3))
+	assert_vector(way.ahead).is_equal_approx(_at(1, 1).direction_to(_at(5, 3)), Vector2.ONE * 0.01)
+	assert_bool(way.is_plain).is_true()
+
+
+func test_route_with_no_way_gives_none() -> void:
+	var way: RouteGuide.Way = _guide(["#######", "#..#..#", "#######"]).way(_at(1, 1), _at(5, 1))
+	assert_vector(way.ahead).is_equal(Vector2.ZERO)
+	assert_float(way.walk).is_equal(INF)
+
+
+func test_route_off_the_level_gives_none() -> void:
+	var way: RouteGuide.Way = _guide(HALLS).way(_at(1, 1), Vector2(-500, -500))
+	assert_vector(way.ahead).is_equal(Vector2.ZERO)
+
+
+func test_route_never_uses_a_vent() -> void:
+	var rows: Array[String] = HALLS.duplicate()
+	rows[1] = "#......v......#"
+	assert_float(_guide(rows).way(_at(5, 1), _at(9, 1)).ahead.y).is_greater(0.9)
+
+
+func test_route_takes_a_closed_bulkhead() -> void:
+	var rows: Array[String] = HALLS.duplicate()
+	rows[1] = "#......D......#"
+	var layout: LevelLayout = LevelLayout.parse(PackedStringArray(rows))
+	var map: LevelMap = LevelMap.of(layout, null)
+	layout.grid.set_door(Vector2i(7, 1), true, 20)
+	var guide := RouteGuide.new(
+		layout.grid,
+		map.open,
+		BitDoors.new(layout.grid, layout.bit_doors, 60),
+	)
+	assert_float(guide.way(_at(5, 1), _at(9, 1)).ahead.x).is_greater(0.9)
+
+
+## A shut bit door is the last resort; once it is open it is the way.
+func test_route_goes_round_a_bit_door_until_it_opens() -> void:
+	var rows: Array[String] = HALLS.duplicate()
+	rows[1] = "#......B......#"
+	var layout: LevelLayout = LevelLayout.parse(PackedStringArray(rows))
+	var map: LevelMap = LevelMap.of(layout, null)
+	var doors := BitDoors.new(layout.grid, layout.bit_doors, 0)
+	var guide := RouteGuide.new(layout.grid, map.open, doors)
+	assert_float(guide.way(_at(5, 1), _at(9, 1)).ahead.y).is_greater(0.9)
+	assert_bool(doors.try_open(0, RaidHaul.new())).is_true()
+	guide.forget()
+	guide.freshen()
+	assert_float(guide.way(_at(5, 1), _at(9, 1)).ahead.x).is_greater(0.9)
+
+
+## A prize stands on a tile of its own, which is solid.
+func test_route_reaches_a_thing_that_is_solid() -> void:
+	var layout: LevelLayout = LevelLayout.parse(PackedStringArray(HALLS))
+	var map: LevelMap = LevelMap.of(layout, null)
+	layout.grid.set_solid(Vector2i(9, 1), true)
+	var guide := RouteGuide.new(
+		layout.grid,
+		map.open,
+		BitDoors.new(layout.grid, layout.bit_doors, 0),
+	)
+	assert_float(guide.way(_at(5, 1), _at(9, 1)).walk).is_less(INF)
