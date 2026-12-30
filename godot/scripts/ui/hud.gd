@@ -11,6 +11,8 @@ const SCREEN_HEIGHT := 540.0
 const OXYGEN_BLINK_HZ := 2.0
 const BUFF_COLOUR := UiStyle.BITS
 const START_BUFF_COLOUR := UiStyle.PAPER
+## Between the plates of the two guns.
+const GUN_GAP := 6.0
 ## A weapon just taken in hand is lit this long.
 const SWAP_FLASH_SECONDS := 0.3
 const SWAP_FLASH_COLOUR := Color(1.6, 1.4, 0.6)
@@ -146,6 +148,7 @@ func set_weapon(
 		slots[slot].picture = GunLooks.gun(ids[slot], 2) if slot < ids.size() else null
 		slots[slot].in_hand = slot == active
 		slots[slot].modulate = Color.WHITE
+	_second_weapon.position.x = _weapon.position.x + _weapon.wide() + GUN_GAP
 	_in_hand = active
 
 
