@@ -108,3 +108,48 @@ func test_route_prepared_ahead_is_not_searched_again() -> void:
 	var walk: float = guide.way(_at(5, 1), _at(9, 1)).walk
 	assert_int(guide._fields.size()).is_equal(1)
 	assert_float(walk).is_equal(_guide(HALLS).way(_at(5, 1), _at(9, 1)).walk)
+
+
+## Rooms of a slot each: two on top, two below, a doorway in each inner wall.
+func _four_rooms() -> RouteGuide:
+	var rows: Array[String] = []
+	for y: int in 32:
+		var row: String = ""
+		for x: int in 32:
+			var is_wall: bool = x % 16 in [0, 15] or y % 16 in [0, 15]
+			var is_door: bool = (
+				(x in [15, 16] and y % 16 in [6, 7, 8, 9])
+				or (y in [15, 16] and x % 16 in [6, 7, 8, 9])
+			)
+			row += "#" if is_wall and not is_door else "."
+		rows.append(row)
+	var layout: LevelLayout = LevelLayout.parse(PackedStringArray(rows))
+	var map: LevelMap = LevelMap.of(layout, null)
+	var doors := BitDoors.new(layout.grid, layout.bit_doors, 60)
+	return RouteGuide.new(layout.grid, map.open, doors, map)
+
+
+## Draft 106: the exit, whichever way you have to walk to get to it.
+func test_route_names_the_exit_and_not_the_way_you_face() -> void:
+	var guide: RouteGuide = _four_rooms()
+	for from: Vector2 in [_at(2, 2), _at(13, 2), _at(13, 13), _at(2, 13)]:
+		var way: RouteGuide.Way = guide.way(from, _at(24, 8))
+		assert_that(way.exit.side).is_equal(Vector2i.RIGHT)
+		assert_float(way.exit.along).is_equal(0.0)
+
+
+func test_route_in_the_same_room_has_no_exit() -> void:
+	assert_object(_four_rooms().way(_at(2, 2), _at(12, 12)).exit).is_null()
+
+
+## Two ways round are as good: a few steps do not swap the arrow over, another room does.
+func test_route_keeps_its_exit_until_you_leave_the_room() -> void:
+	var guide: RouteGuide = _four_rooms()
+	var first: Vector2i = guide.way(_at(9, 7), _at(24, 24)).exit.side
+	assert_that(guide.way(_at(7, 9), _at(24, 24)).exit.side).is_equal(first)
+	assert_that(guide.way(_at(9, 7), _at(24, 24)).exit.side).is_equal(first)
+	assert_that(guide.way(_at(24, 8), _at(24, 24)).exit.side).is_equal(Vector2i.DOWN)
+
+
+func test_route_with_no_rooms_has_no_exit() -> void:
+	assert_object(_guide(HALLS).way(_at(5, 1), _at(9, 1)).exit).is_null()

@@ -95,11 +95,15 @@ func test_pod_arrow_hides_while_the_pod_is_on_screen() -> void:
 
 func test_pod_arrow_is_clear_of_the_fight_and_the_plates() -> void:
 	var arrow: PodArrow = auto_free(PodArrow.new())
-	arrow.line = 2
-	assert_float(arrow.spot().x).is_greater(202.0)
-	assert_float(arrow.spot().y + PodArrow.ROW).is_less(80.0)
+	var status := Rect2(0, 0, 202, 74)
+	var guns := Rect2(10, 446, 246, 58)
+	var fight := Rect2(144, 81, 640, 378)
+	for turn: int in 8:
+		arrow.point(Vector2.from_angle(TAU * turn / 8.0) * 5000.0, false)
+		for box: Rect2 in [status, guns, fight]:
+			assert_bool(box.has_point(arrow.spot())).is_false()
 
 
 ## Bug (Draft 40 screenshots): the arrow covered its label.
 func test_pod_arrow_never_covers_its_label() -> void:
-	assert_float(PodArrow.ARROW_X + PodArrow.ARROW.x * 0.5).is_less(PodArrow.TEXT_X)
+	assert_float(PodArrow.ARROW.x * 0.5).is_less(PodArrow.TEXT_X)

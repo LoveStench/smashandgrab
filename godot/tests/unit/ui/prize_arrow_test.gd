@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## The three small arrows beside the status plate (Drafts 68, 102 and 105).
+## The arrows at the screen's edge (Drafts 68, 102, 105 and 106).
 
 
 func _way(ahead: Vector2, walk: float = 1600.0) -> RouteGuide.Way:
@@ -14,20 +14,52 @@ func _arrow() -> PodArrow:
 	return auto_free(PodArrow.new())
 
 
-func test_arrow_stays_in_its_place_whichever_way_it_points() -> void:
+func _exit_way(side: Vector2i, along: float = 0.0) -> RouteGuide.Way:
+	var way: RouteGuide.Way = _way(Vector2(side).rotated(0.6))
+	way.exit = RouteGuide.Exit.new()
+	way.exit.side = side
+	way.exit.along = along
+	return way
+
+
+## Draft 106: the same exit is the same place, wherever in the room you stand.
+func test_arrow_same_exit_stays_in_its_place() -> void:
 	var arrow: PodArrow = _arrow()
-	arrow.line = 1
+	arrow.point(Vector2(2000, 0), false, _exit_way(Vector2i.UP))
 	var place: Vector2 = arrow.spot()
-	for turn: int in 16:
-		arrow.point(Vector2.from_angle(TAU * turn / 16.0) * 5000.0, false)
-		assert_vector(arrow.spot()).is_equal(place)
+	var way: RouteGuide.Way = _exit_way(Vector2i.UP)
+	way.ahead = Vector2.LEFT
+	arrow.point(Vector2(-900, 1400), false, way)
+	assert_vector(arrow.spot()).is_equal(place)
+	assert_vector(arrow.ahead()).is_equal(Vector2.UP)
 
 
-func test_arrow_lines_do_not_touch() -> void:
-	var above: PodArrow = _arrow()
-	var below: PodArrow = _arrow()
-	below.line = 1
-	assert_float(below.spot().y - above.spot().y).is_greater_equal(PodArrow.ARROW.x + 4.0)
+func test_arrow_stands_on_the_side_of_the_exit() -> void:
+	var arrow: PodArrow = _arrow()
+	for side: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+		arrow.point(Vector2(2000, 0), false, _exit_way(side))
+		var out: Vector2 = arrow.spot() - PodArrow.CENTRE
+		assert_float(out.normalized().dot(Vector2(side))).is_greater(0.95)
+
+
+func test_arrow_two_exits_on_one_side_have_two_places() -> void:
+	var arrow: PodArrow = _arrow()
+	arrow.point(Vector2(2000, 0), false, _exit_way(Vector2i.UP, -0.5))
+	var first: Vector2 = arrow.spot()
+	arrow.point(Vector2(2000, 0), false, _exit_way(Vector2i.UP, 0.5))
+	assert_float(arrow.spot().x).is_greater(first.x + 100.0)
+	assert_float(arrow.spot().y).is_equal(first.y)
+
+
+func test_arrows_by_one_exit_do_not_touch() -> void:
+	var arrows: Array[PodArrow] = [_arrow(), _arrow(), _arrow()]
+	arrows[0].point(Vector2(2000, 0), false, _exit_way(Vector2i.DOWN))
+	arrows[1].point(Vector2(2000, 0), false, _exit_way(Vector2i.LEFT))
+	arrows[2].point(Vector2(2000, 0), false, _exit_way(Vector2i.DOWN))
+	PodArrow.stack(arrows)
+	assert_array([arrows[0].line, arrows[1].line, arrows[2].line]).is_equal([0, 0, 1])
+	var apart: float = absf(arrows[0].spot().y - arrows[2].spot().y)
+	assert_float(apart).is_greater_equal(PodArrow.ARROW.y + 2.0)
 
 
 func test_arrow_small_change_of_way_does_not_turn_it() -> void:
