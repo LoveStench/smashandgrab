@@ -18,7 +18,12 @@ const GIVERS := {
 	"mother_umbra": ["ALTAR", "Mother Umbra"],
 }
 
+## How a paper with no name on it is signed.
+const NOBODY := "?"
+
 var npc: String = ""
+## Whoever left it is not aboard yet.
+var is_unsigned: bool = false
 var id: String = ""
 var title: String = ""
 var goal: String = ""
@@ -45,14 +50,17 @@ static func all(
 	content: LevelContent,
 ) -> Array[QuestNotice]:
 	var found: Array[QuestNotice] = []
-	for giver: String in news.givers():
+	for giver: String in news.signers():
 		var story: QuestDef = news.story_of(giver)
 		if story != null and QuestRules.state_of(profile, story) != QuestRules.DONE:
 			found.append(_story(story, profile, content))
 			continue
 		var side: SideQuestDef = news.side_of(giver)
 		if side != null:
-			found.append(_side(side, profile, catalog))
+			var made: QuestNotice = _side(side, profile, catalog)
+			if not Arrivals.is_here(profile, giver):
+				made._hide_name()
+			found.append(made)
 	return found
 
 
@@ -107,6 +115,19 @@ static func _side(quest: SideQuestDef, profile: Profile, catalog: ItemCatalog) -
 func _hears(lines: Array, ready: String, done: String) -> void:
 	talk = PackedStringArray(lines) if not lines.is_empty() else PackedStringArray([ready])
 	line_done = done
+
+
+## Nobody to hand it in to, and nothing that says who it is from.
+func _hide_name() -> void:
+	is_unsigned = true
+	opens = ""
+	if state == State.READY:
+		state = State.OPEN
+
+
+## The name at the foot of the paper.
+func signed() -> String:
+	return NOBODY if is_unsigned else signature(npc)
 
 
 static func category(giver: String) -> String:

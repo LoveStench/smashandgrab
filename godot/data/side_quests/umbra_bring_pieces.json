@@ -3,7 +3,7 @@
 	"npc": "mother_umbra",
 	"order": 1,
 	"name": "Bring me pieces",
-	"text": "Bring me 2 monster parts",
+	"text": "Bring me 2 monster parts. Nests have them.",
 	"objective": {
 		"kind": "bring",
 		"count": 2,

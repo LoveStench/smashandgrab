@@ -514,3 +514,32 @@ func test_board_with_nothing_to_take_says_what_brings_the_next() -> void:
 	screen.quests().refresh()
 	var note: Array = screen.quests().board().next_note()
 	assert_array(note).is_equal(BountyBoard.NEXT[Arrivals.Wait.RUN])
+
+# --- Reminders and the bounties you have (Draft 106) ---
+
+
+func test_deck_reminds_you_of_the_ship_before_the_launch_bay() -> void:
+	var screen: MothershipScreen = await _with_the_doctor(QuestRules.ACTIVE)
+	Session.profile.quests["recover_flight_recorder"] = QuestRules.AVAILABLE
+	Session.profile.tended.clear()
+	screen.guide().look()
+	assert_str(screen.guide().hint_mask().lesson_def().id).is_equal("see_board")
+	screen.go("quests")
+	screen.guide().look()
+	screen.show_room(MothershipScreen.DECK)
+	screen.guide().look()
+	assert_str(screen.guide().hint_mask().lesson_def().id).is_equal("out_job")
+
+
+func test_deck_lists_the_bounties_you_took() -> void:
+	var screen: MothershipScreen = await _with_the_doctor(QuestRules.ACTIVE)
+	Session.profile.quest_progress["doctor_fresh_samples"] = 6
+	screen.refresh()
+	assert_array(screen.deck().bounties().words()).is_equal(["Fresh samples 6/10"])
+	screen.deck().bounties().button().pressed.emit()
+	assert_bool(screen.quests().board().visible).is_true()
+
+
+func test_deck_with_no_bounty_shows_no_list() -> void:
+	var screen: MothershipScreen = await _start(_new_merc())
+	assert_bool(screen.deck().bounties().button().visible).is_false()

@@ -101,6 +101,7 @@ static func encode(profile: Profile) -> Dictionary:
 			"round": profile.crew_round,
 			"crew": profile.crew.duplicate(),
 			"crew_home": profile.crew_home,
+			"tended": profile.tended.duplicate(),
 		},
 		"shops": { "window": profile.shop_window, "lots": profile.shop_lots.duplicate(true) },
 	}
@@ -184,6 +185,9 @@ func _read_first_run(data: Dictionary, profile: Profile) -> void:
 		profile.lessons.append(str(id))
 	profile.crew_round = bool(held.get("round", false))
 	profile.crew_home = int(held.get("crew_home", 0))
+	var tended: Dictionary = held["tended"] if held.get("tended") is Dictionary else { }
+	for place: Variant in tended:
+		profile.tended[str(place)] = int(tended[place])
 	for npc: Variant in held.get("crew", []) if held.get("crew") is Array else []:
 		profile.crew.append(str(npc))
 

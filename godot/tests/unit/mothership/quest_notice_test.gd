@@ -89,3 +89,18 @@ func _too_long(lines: PackedStringArray) -> PackedStringArray:
 		if font.get_multiline_string_size(line, 0, WIDE, px).y > room:
 			long.append(line)
 	return long
+
+
+## Draft 106: before she comes nothing on the paper says whose it is.
+func test_notice_of_umbra_before_she_comes_has_no_name() -> void:
+	var profile: Profile = TestProgress.profile()
+	profile.umbra_here = false
+	var note: QuestNotice = _paper_of(profile, RitualDef.KEEPER)
+	assert_str(note.signed()).is_equal(QuestNotice.NOBODY)
+	assert_str(note.opens).is_empty()
+	SideQuestRules.accept(profile, SideQuestRules.current(profile, _content, RitualDef.KEEPER))
+	profile.quest_progress["umbra_bring_pieces"] = 2
+	assert_int(_paper_of(profile, RitualDef.KEEPER).state).is_equal(QuestNotice.State.OPEN)
+	profile.umbra_here = true
+	assert_int(_paper_of(profile, RitualDef.KEEPER).state).is_equal(QuestNotice.State.READY)
+	assert_str(_paper_of(profile, RitualDef.KEEPER).signed()).is_equal("Mother Umbra")

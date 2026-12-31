@@ -80,9 +80,13 @@
 		{"id": "hall_done", "where": "quests", "when": "nothing_up", "after": "hand_in", "light": "header:launch", "who": "bay_boss_gideon", "words": "Nothing else for you here. Launch bay.", "at": [270, 200]},
 		{"id": "to_jobs", "where": "upgrades", "when": "jobs_up", "after": "better", "light": "header:quests", "who": "bay_boss_gideon", "words": "That's you sorted. There's more to do in the mess hall.", "at": [80, 416]},
 		{"id": "to_work", "where": "upgrades", "when": "nothing_up", "after": "better", "light": "header:launch", "who": "bay_boss_gideon", "words": "That's you sorted. Launch bay. Go and earn some more.", "at": [80, 416]},
+		{"id": "see_note", "where": "deck", "when": "remind:note", "after": "board", "light": "deck:quests", "hint": true, "who": "bay_boss_gideon", "words": "Somebody pinned a note on my board. No name. Smells odd.", "at": [100, 432]},
+		{"id": "see_board", "where": "deck", "when": "remind:quests", "after": "board", "light": "deck:quests", "hint": true, "who": "bay_boss_gideon", "words": "There is something for you in the mess hall.", "at": [100, 432]},
+		{"id": "see_upgrades", "where": "deck", "when": "remind:upgrades", "after": "board", "light": "deck:upgrades", "hint": true, "who": "chief_engineer_lee", "words": "You can pay for something at the console. Just saying.", "at": [100, 432]},
+		{"id": "see_bench", "where": "deck", "when": "remind:bench", "after": "board", "light": "deck:bench", "hint": true, "who": "mabel_brasswell", "words": "My bench has something for you, when you have a minute.", "at": [100, 432]},
 		{"id": "out_bench", "where": "deck", "when": "bench_job", "after": "board", "light": "deck:bench", "hint": true, "who": "mabel_brasswell", "words": "You still owe me a gun part. The bench is here.", "at": [100, 432]},
+		{"id": "out_note", "where": "deck", "when": "note_out", "after": "board", "light": "deck:launch", "hint": true, "who": "bay_boss_gideon", "words": "After those monster parts? Nests have them. No rush.", "at": [100, 432]},
 		{"id": "out_job", "where": "deck", "when": "job_out", "after": "board", "light": "deck:launch", "hint": true, "who": "bay_boss_gideon", "words": "You've a job to finish. Launch bay, when you're ready.", "at": [100, 432]},
-		{"id": "out_part", "where": "deck", "when": "needs_part", "after": "board", "light": "deck:launch", "hint": true, "who": "bay_boss_gideon", "words": "No jobs left. Bring home a monster part, and see who turns up.", "at": [100, 432]},
 		{"id": "out_new", "where": "deck", "when": "no_jobs", "after": "board", "light": "deck:launch", "hint": true, "who": "bay_boss_gideon", "words": "No jobs left. Do a run. Somebody new will be here after.", "at": [100, 432]}
 	]
 }

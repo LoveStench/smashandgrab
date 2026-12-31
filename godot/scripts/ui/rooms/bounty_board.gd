@@ -34,7 +34,6 @@ const NEXT := {
 	Arrivals.Wait.HAUL: ["Bring something home first. Then somebody has work for you.", "launch"],
 	Arrivals.Wait.JOB: ["Hand one of these in, and somebody new comes aboard.", "tick"],
 	Arrivals.Wait.RUN: ["Go on a raid. Somebody new has work for you when you get back.", "launch"],
-	Arrivals.Wait.PART: ["Bring home a monster part. Somebody will come for it.", "part_rust"],
 }
 
 var _notices: Array[QuestNotice] = []
@@ -96,6 +95,8 @@ func next_note() -> Array:
 	if screen.deeds.news_of_deck().has_offer("quests"):
 		return []
 	var wait: Arrivals.Wait = screen.deeds.news_of_deck().arrival_waits_for()
+	if wait == Arrivals.Wait.PART: # The note says so itself.
+		return []
 	if NEXT.has(wait):
 		return NEXT[wait]
 	return [] if _notices.is_empty() else [HAND_ONE_IN, "tick"]
@@ -171,7 +172,7 @@ func _draw_paper(at: Vector2, notice: QuestNotice) -> void:
 	var said := Rect2(at + Vector2(16, 72), Vector2(WIDE, 40))
 	var tall: float = Ink.wrap(self, notice.line, said, &"TapeText", HAND_INK)
 	var name_box := Rect2(said.position + Vector2(0, minf(tall, 44.0)), Vector2(WIDE, 20))
-	var who: String = "- " + QuestNotice.signature(notice.npc)
+	var who: String = "- " + notice.signed()
 	Ink.say(self, who, name_box, &"TapeText", HAND_INK, Ink.RIGHT)
 	RewardChips.draw(self, at + Vector2(16, 138), notice, screen.catalog)
 	if is_just_taken(notice.npc) and notice.state == QuestNotice.State.OPEN:
