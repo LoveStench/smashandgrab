@@ -23,6 +23,8 @@ var outcome: String = ""
 var cause: String = ""
 var seconds: float = 0.0
 var kills: int = 0
+## Nests broken.
+var nests: int = 0
 
 
 func _init(
@@ -56,7 +58,10 @@ func is_over() -> bool:
 func on_kill(enemy: EnemyDef) -> float:
 	kills += 1
 	threat.add(enemy.threat * def.threat_kill_scale)
-	if is_over() or enemy.behaviour != "nest":
+	if enemy.behaviour != "nest":
+		return 0.0
+	nests += 1
+	if is_over():
 		return 0.0
 	return oxygen.add(def.oxygen_per_nest)
 
@@ -187,6 +192,7 @@ func log_row(loot_value: int = 0, bits_spent: int = 0, loot_lost: int = 0) -> Di
 		"mods": "",
 		"ritual_level": "",
 		"parts": "",
+		"nests": nests,
 		"picks": "",
 		"prize": "",
 		"prize_taken": "",

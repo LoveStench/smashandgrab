@@ -198,8 +198,9 @@ func test_nest_kill_gives_oxygen_and_others_do_not() -> void:
 	var run: RaidRun = _run()
 	run.oxygen.seconds_left = 50.0
 	assert_float(run.on_kill(TestDefs.enemy({ }))).is_equal(0.0)
-	assert_float(run.on_kill(GameData.enemy("nest"))).is_equal(20.0)
-	assert_float(run.oxygen.seconds_left).is_equal(70.0)
+	assert_float(run.on_kill(GameData.enemy("nest"))).is_equal(GameData.raid().oxygen_per_nest)
+	assert_float(run.oxygen.seconds_left).is_equal(60.0)
+	assert_int(run.nests).is_equal(1)
 
 
 func test_oxygen_keeps_running_while_the_pod_gets_ready() -> void:

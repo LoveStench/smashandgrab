@@ -85,3 +85,9 @@ func test_enemy_def_elite_is_the_base_times_the_raid_numbers() -> void:
 	)
 	assert_str(elite.loot).is_equal("small_creature")
 	assert_float(base.max_health).is_equal(20.0)
+
+
+func test_grown_stops_at_a_door_and_never_shrinks_a_nest() -> void:
+	assert_float(EnemyDef.grown(10.0, 1.5)).is_equal(15.0)
+	assert_float(EnemyDef.grown(20.0, 1.5)).is_equal(EnemyDef.GROWN_MOST)
+	assert_float(EnemyDef.grown(30.0, 1.5)).is_equal(30.0)

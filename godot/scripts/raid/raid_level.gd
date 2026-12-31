@@ -437,7 +437,8 @@ func _finish_setup() -> void:
 
 ## The arrows: a search of the level for each thing they may lead to.
 func _setup_pointers() -> void:
-	pointers = RaidPointers.new(self, RouteGuide.new(grid, map.open, bit_doors))
+	var rooms: LevelMap = map if level != null else null
+	pointers = RaidPointers.new(self, RouteGuide.new(grid, map.open, bit_doors, rooms))
 	_to_search = pointers.things()
 
 
@@ -1186,6 +1187,7 @@ func _setup_parts() -> void:
 		run_kit.ritual_level if run_kit != null else 0,
 		run_kit.part_misses if run_kit != null else 0,
 		rng_seed,
+		run_kit != null and run_kit.sure_parts,
 	)
 
 

@@ -16,7 +16,8 @@ var _yes: Button
 
 func _ready() -> void:
 	z_index = 10
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	# The offsets too: made in code it has no size yet, and would stay in the corner.
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var dim := ColorRect.new()
 	dim.color = Color(UiStyle.SHADOW, 0.75)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)

@@ -1,5 +1,24 @@
 # This is what you need to do next
 
+**Start here (2026-12-31): play Draft 106.** Arrows at the exit, more nests with a new look, the unsigned note, the crew's reminders and the bounties on the deck are merged to `main` from `feature/exit-arrows-nests-umbra-note`. Unit, e2e and screenshot tests, the data lint and all performance probes pass. Rollback point: `main` at `74b7139`. Play from the editor.
+
+1. **The nest is a clutch of eggs now.** Do you know what it is at first sight?
+2. **How many nests.** Four on Easy, eleven on the event hulk: too many? Is 10 s of air right? The run log has a `nests` column.
+3. **The arrows.** Do you go the right way without thinking?
+4. **The unsigned note** on the board. Does it make you want to know who wrote it?
+5. **The reminders** on the deck. Too many, too few?
+6. **The list on the deck.** Enough to see what you are doing?
+
+**One question open:** the note asks for 2 monster parts, but every nest leaves one only until the first is home. After that it is half the time. Proposed: keep it sure until both are home, or the second can hold you up as the first did (`Arrivals.needs_part`).
+
+**The first run's gaps, calm arrows and the mess hall's door (Draft 105, 2026-12-30)** came to `main` with Draft 106; its arrows are replaced.
+
+1. **After each bounty.** Do you always know where to go? Is the hint on the deck enough, or too much?
+2. **The NEXT BOUNTY paper.** Does it answer the question?
+3. **The arrows:** answered, see above.
+4. **The door.** Do you know it is the mess hall without its name?
+5. **Inherit.** The question is in the middle now.
+
 **Next: a performance audit (owner, 2026-12-30).** Go through everything and find low-hanging fruit to clean up. Start with clean probe numbers on an idle PC; what is over budget now is at the end of `docs/performance.md`.
 
 **The launch has no white flash and no freeze (Draft 104, 2026-12-30)**, merged to `main` from `fix/launch-smooth`. Rollback point: `main` at `ac6d38d`. Unit, e2e and screenshot tests pass. The performance probes are no slower than `main`, but `main` itself is over some of its budgets (end of `docs/performance.md`).

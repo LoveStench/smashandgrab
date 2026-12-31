@@ -17,7 +17,7 @@ const FIRST_WAIT := 1.0
 const APART := 2.5
 const LOOK_EVERY := 0.2
 ## The nest's picture is this much wider than its body, each way.
-const NEST_ROOM := 28.0
+const NEST_ROOM := 24.0
 
 var level: RaidLevel
 var def: FirstRunDef

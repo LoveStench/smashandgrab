@@ -643,9 +643,9 @@ func test_raid_level_destroyed_nest_gives_air_with_cue_and_callout() -> void:
 		9999.0,
 	)
 	await _ticks(2)
-	assert_float(_level.run.oxygen.seconds_left).is_between(119.0, 120.0)
+	assert_float(_level.run.oxygen.seconds_left).is_between(109.0, 110.0)
 	assert_array(_cues).contains([&"oxygen_gain"])
-	assert_str(_level.hud().message_text()).is_equal("+20 S OXYGEN")
+	assert_str(_level.hud().message_text()).is_equal("+10 S OXYGEN")
 
 
 func test_raid_level_oxygen_calls_out_halfway() -> void:

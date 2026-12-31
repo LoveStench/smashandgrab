@@ -73,12 +73,32 @@ def paper(p,x,y,w,h,rnd,z,tilt):
     p.box(x,y,w,h,z,.03,'sign',.0,rz=tilt)
     for i in range(int(h/7)-2): p.box(x+5,y+10+i*7,w-10-rnd.randint(0,12),2,z+.03,.03,'gun',.0,rz=tilt)
     p.ball(x+w/2,y+4,3.4,z+.08,'red')
+def diner(p,x,y,shirt,hair,z=-.7):
+    """Somebody at the table, seen from behind."""
+    p.box(x-14,y+13,28,38,z,.5,shirt,.12); [p.ball(x+q*13,y+19,6.5,z-.1,shirt,1.1) for q in(-1,1)]; [p.pipe([(x+q*15,y+20,z-.1),(x+q*19,y+36,z-.2),(x+q*12,y+42,z-.5)],4.5,shirt) for q in(-1,1)]
+    p.box(x-3.5,y+8,7,7,z,.2,'skin',.02); p.ball(x,y+1,8.5,z,'skin',1.1); p.ball(x,y-2,9.2,z+.06,hair,.9); [p.ball(x+q*9,y+2,2.4,z,'skin') for q in(-1,1)]
 def m_quests(p,k,x,y,w,h):
-    rnd=random.Random(4); bh=h-66
-    for u in(x+20,x+w-28): p.box(u,y+bh-10,8,h-bh+10,-.3,.3,'gun')
-    p.box(x+14,y+h-26,w-28,6,-.35,.2,'gun'); p.box(x,y,w,bh,0,.35,'wood',.05); p.box(x+7,y+7,w-14,bh-14,.03,.2,'wood',.0)
-    for i,(a,b,c,d) in enumerate(((14,20,37,54),(56,13,37,48),(99,22,37,58),(16,84,37,70),(58,72,37,54),(100,92,37,62))): paper(p,x+a,y+b,c,d,rnd,.10,rnd.uniform(-.07,.07))
-    p.pipe([(x+32,y+26,.2),(x+75,y+76,.24),(x+118,y+98,.2)],1.2,'red'); p.box(x+w/2-26,y-7,52,10,.12,.3,'gun'); p.box(x+w/2-20,y+2,40,3,.2,.2,'sign',.0)
+    """The way into the mess hall: a hatch slid open on a warm, full room. The board is inside, so none stands here."""
+    ix,iy,iw=x+16,y+24,w-32; foot=y+h
+    p.box(ix,iy,iw,h-24,-2.7,.1,'wood',.0); p.box(ix,iy+112,iw,h-136,-2.6,.1,'red',.0) # the room behind
+    for r in range(2): # shelves of bottles
+        sy=iy+48+r*28; p.box(ix+40,sy,iw-46,4,-2.2,.4,'steel',.01)
+        for i in range(8): p.rod(ix+47+i*9,sy-10-(i*5+r*3)%6,3,10+(i*5+r*3)%6,-2.1,('red','yellow','visor','sign','green')[(i*2+r)%5])
+    p.box(ix+30,iy+100,iw-30,8,-1.7,1.0,'steel',.03); p.box(ix+34,iy+108,iw-34,40,-1.8,.7,'red',.03) # the soup counter
+    p.rod(ix+66,iy+78,15,22,-1.8,'steel'); p.box(ix+49,iy+76,34,5,-1.5,.6,'plate',.02); p.pipe([(ix+72,iy+78,-1.5),(ix+88,iy+58,-1.4)],2,'plate')
+    p.pipe([(ix+i*iw/10,iy+13+7*math.sin(i%5/5*math.pi),-1.3) for i in range(11)],1.1,'gun'); [p.ball(ix+6+i*iw/9,iy+18+6*math.sin(i%5/5*math.pi),3.2,-1.2,'flame') for i in range(9)]
+    ty=foot-66; p.box(ix+20,ty,iw-16,8,-1.1,1.0,'steel',.03) # a table, bowls, two who got here first
+    for i in range(2): X=ix+46+i*42; p.ball(X,ty-4,9,-1.0,'sign',.6); p.ball(X,ty-7,7,-.95,'yellow',.35)
+    diner(p,ix+56,ty-14,'armB','wood'); diner(p,ix+98,ty-9,'suit','gun')
+    p.box(ix+28,ty+38,iw-28,8,-.4,.6,'wood',.03); [p.box(ix+X,ty+46,7,16,-.5,.4,'gun',.01) for X in(42,98)]
+    # the hatch: a heavy frame, its door slid half away, a round window in it
+    p.box(ix-2,iy,34,h-24,-.25,.25,'plate',.04); p.dial(ix+15,iy+54,14,.2,-.15,'gun'); p.dial(ix+15,iy+54,10,.3,-.12,'screen'); p.box(ix+22,iy+100,5,30,-.15,.2,'steel',.02); hazard(p,ix-1,foot-34,32,12,-.18,.1,8)
+    for X in(x,x+w-16): p.box(X,y+8,16,h-8,.2,1.6,'steel',.06); [p.box(X+6,y+44+i*36,4,4,.26,.08,'gun',.01) for i in range(6)]
+    p.box(x-2,y,w+4,26,.3,1.8,'steel',.06); hazard(p,x+16,y+20,w-32,6,.36,.1,10); p.box(x+8,foot-5,w-16,7,.5,1.6,'worn',.02)
+    # a fork and a spoon on the lintel, and the lamp that says it is open
+    cx=x+w/2; p.box(cx-26,y+2,52,17,.36,.1,'gun',.02); p.box(cx-18,y+9,30,3,.42,.08,'sign',.0); [p.box(cx+11,y+6+i*4,9,2,.42,.08,'sign',.0) for i in range(3)]; p.box(cx+10,y+6,3,10,.42,.08,'sign',.0); p.ball(cx-18,y+10.5,4,.42,'sign',.9)
+    p.ball(x+w-9,y+12,4,.4,'flame')
+    lamp(k,*p.at(ix+80,iy+40),-1.2,34); lamp(k,*p.at(ix+64,ty-50),-.3,26); lamp(k,*p.at(x+w/2,foot-24),1.0,12)
 def m_bench(p,k,x,y,w,h):
     ph=104; p.box(x,y,w,ph,-.6,.2,'gun',.03); p.box(x-3,y-4,w+6,6,-.5,.4,'steel',.02)
     for a in range(9):
@@ -162,7 +182,7 @@ def deck():
         if o.type=='LIGHT' and o.data.type=='POINT': o.location.z-=D
     a=shot(k,960,540,persp=F,light=(-.45,.75,.85),amb=.10,sun=1.9,ss=3,clean=True)
     dim(a,lambda x,y:np.where((y<60)|(y>440),.7,np.maximum(.62,.95-np.maximum(0,np.abs(x-826)-80)/260)))
-    for l in((668,311,230,'ff7a2c',.42),(668,191,100,'ff3a3a',.20),(466,376,100,'ff8a2c',.40),(588,376,110,'ff8a2c',.30),(826,216,190,'8a5cff',.22,1.3),(272,126,120,'cfd8e6',.35),(415,226,100,'ffd9a0',.35),(130,266,110,'ff5a4a',.25,1.4)): glow(a,*l)
+    for l in((668,311,230,'ff7a2c',.42),(668,191,100,'ff3a3a',.20),(466,376,100,'ff8a2c',.40),(588,376,110,'ff8a2c',.30),(826,216,190,'8a5cff',.22,1.3),(272,126,120,'cfd8e6',.20),(282,280,130,'ffb050',.42,1.2),(415,226,100,'ffd9a0',.35),(130,266,110,'ff5a4a',.25,1.4)): glow(a,*l)
     return a
 # ---------------------------------------------------------------- the mothership from outside
 def mothership():

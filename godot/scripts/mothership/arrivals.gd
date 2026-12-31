@@ -7,6 +7,20 @@ extends RefCounted
 ## over and everybody has everything. Mother Umbra always waits for the first monster
 ## part; in the first round for Lee as well. Pure.
 
+## What has to happen before somebody new comes aboard.
+enum Wait {
+	## Everybody is here.
+	NOTHING,
+	## Bring something home for the first time.
+	HAUL,
+	## Hand in one of the two first bounties that are open.
+	JOB,
+	## Come home from one more raid.
+	RUN,
+	## Bring home a monster part.
+	PART,
+}
+
 const ORDER: Array[String] = [
 	"bay_boss_gideon",
 	"the_good_doctor",
@@ -22,6 +36,19 @@ static func is_here(profile: Profile, npc: String) -> bool:
 	if npc == RitualDef.KEEPER and not profile.umbra_here:
 		return false
 	return not profile.crew_round or profile.crew.has(npc)
+
+
+## Before Mother Umbra comes her first bounty hangs on the board with no name on it
+## (Draft 106): from the day Lee is aboard, or at once without the first round.
+static func is_note_up(profile: Profile) -> bool:
+	if profile.umbra_here:
+		return false
+	return not profile.crew_round or profile.crew.has(UMBRA_AFTER)
+
+
+## You have never brought a monster part home: every nest leaves one until you do.
+static func needs_part(profile: Profile, catalog: ItemCatalog) -> bool:
+	return not profile.umbra_here and not _has_part(profile, catalog)
 
 
 ## Nobody new before you have brought something home once, nor twice in one stay.
@@ -49,9 +76,24 @@ static func settle(
 	if _is_round_over(profile, content, quests):
 		profile.crew_round = false
 		return true
-	if not is_due(profile) or open_firsts(profile, content, quests) >= MOST_OPEN:
+	if not is_due(profile):
+		return false
+	if (
+		open_firsts(profile, content, quests) >= MOST_OPEN
+		and not _is_called(profile, catalog, content)
+	):
 		return false
 	return bring_next(profile, catalog)
+
+
+## You took the note and have what it asks for: she comes, however many are waiting.
+static func _is_called(profile: Profile, catalog: ItemCatalog, content: ProgressionContent) -> bool:
+	if not is_note_up(profile) or not _has_part(profile, catalog):
+		return false
+	var line: Array[SideQuestDef] = content.line_of(RitualDef.KEEPER)
+	return (
+		not line.is_empty() and (SideQuestRules.state_of(profile, line[0]) != QuestRules.AVAILABLE)
+	)
 
 
 ## The next one in the order who can come, now. False if there is none.
@@ -65,6 +107,28 @@ static func bring_next(profile: Profile, catalog: ItemCatalog) -> bool:
 			profile.umbra_here = true
 		return true
 	return false
+
+
+## What the next one to come is waiting for.
+static func waits_for(
+	profile: Profile,
+	catalog: ItemCatalog,
+	content: ProgressionContent,
+	quests: Dictionary[String, QuestDef],
+) -> Wait:
+	if not profile.crew_round:
+		return Wait.NOTHING if profile.umbra_here else Wait.PART
+	if profile.crew.size() >= ORDER.size():
+		return Wait.NOTHING
+	if profile.extracted == 0:
+		return Wait.HAUL
+	if open_firsts(profile, content, quests) >= MOST_OPEN:
+		return Wait.JOB
+	var can_come: bool = ORDER.any(
+		func(npc: String) -> bool:
+			return not profile.crew.has(npc) and _can_come(profile, npc, catalog),
+	)
+	return Wait.RUN if can_come else Wait.PART
 
 
 ## How many of those aboard still wait for their first bounty.

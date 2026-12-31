@@ -2,7 +2,8 @@ class_name ShipGuide
 extends Control
 ## The first run's lessons on the mothership (Draft 94). It looks where you are and
 ## what is true, asks FirstRun for the next lesson, and lights the real button the
-## lesson names; pressing it does what the button does.
+## lesson names; pressing it does what the button does. With no lesson to show, a hint
+## on the deck says what to do next and lets you do anything else.
 
 
 ## A part of the screen left lit: where it is, and what a press on it does.
@@ -36,10 +37,17 @@ const GIVERS := {
 	"mabel": DeckNews.SMITH,
 }
 const LOOK_EVERY := 0.1
+## After a bounty is taken: long enough to see it stamped.
+const TAKEN_PAUSE := 0.8
 
 var screen: MothershipScreen
 var def: FirstRunDef
 var _mask: LessonMask
+## The hint on the screen, or null; and whether one has been heard this time home.
+var _hint_up: LessonMask
+var _was_heard: bool = false
+## The place the hint on the screen is about, until you leave the deck.
+var _reminding: String = ""
 var _ask: ConfirmBox
 var _wait: float = 0.0
 
@@ -56,6 +64,11 @@ func mask() -> LessonMask:
 	return _mask
 
 
+## The hint that stands there now, or null.
+func hint_mask() -> LessonMask:
+	return _hint_up
+
+
 func skip_box() -> ConfirmBox:
 	return _ask
 
@@ -67,13 +80,20 @@ func _process(delta: float) -> void:
 		look()
 
 
-## Shows the next lesson, if there is one for here and now.
+## Shows the next lesson, if there is one for here and now, else a hint.
 func look() -> void:
-	if _mask != null or not screen.profile.lessons_on or _is_busy():
+	if _mask != null:
+		return
+	if _where() != "deck":
+		_reminding = ""
+	if not screen.profile.lessons_on or _is_busy():
+		_show_hint(null)
 		return
 	var next: LessonDef = FirstRun.next(screen.profile, def, _where(), _holds)
 	if next == null:
+		_show_hint(FirstRun.hint(screen.profile, def, _where(), _holds))
 		return
+	_show_hint(null)
 	if next.where == "cannon":
 		_hint(next)
 		return
@@ -88,6 +108,26 @@ func look() -> void:
 	_mask.pressed.connect(_on_pressed.bind(light.does))
 	_mask.skip_asked.connect(ask_skip)
 	add_child(_mask)
+
+
+## Puts `next` there in place of the hint that is up; null for none.
+func _show_hint(next: LessonDef) -> void:
+	if _hint_up != null:
+		if next != null and next.id == _hint_up.lesson_def().id:
+			return
+		remove_child(_hint_up)
+		_hint_up.queue_free()
+		_hint_up = null
+	if next == null:
+		return
+	if next.when.begins_with("remind:"):
+		_reminding = next.light.get_slice(":", 1)
+		Reminders.tend(screen.profile, _reminding)
+	_hint_up = LessonMask.make(next, _light(next.light).box)
+	_hint_up.is_hint = true
+	_hint_up.is_quiet = _was_heard
+	_was_heard = true
+	add_child(_hint_up)
 
 
 func _where() -> String:
@@ -112,6 +152,8 @@ func _is_busy() -> bool:
 
 func _on_pressed(does: Callable) -> void:
 	var was_talk: bool = _mask.is_talk()
+	if _mask.lesson_def().light.begins_with("paper:"):
+		_wait = TAKEN_PAUSE
 	FirstRun.see(screen.profile, _mask.lesson_def().id)
 	_drop()
 	if was_talk:
@@ -225,6 +267,8 @@ func _holds_later(when: String) -> bool:
 			return screen.altar_is_open()
 		"altar_parts":
 			return screen.altar_is_open() and screen.altar().can_fill()
+	if when.begins_with("remind:"):
+		return screen.profile.crew_round and _holds_reminder(when.get_slice(":", 1))
 	if when.contains(":"):
 		return _holds_with(when.get_slice(":", 0), GIVERS[when.get_slice(":", 1)])
 	if PEOPLE.has(when):
@@ -233,7 +277,8 @@ func _holds_later(when: String) -> bool:
 
 
 ## The way through the mess hall with `npc`: their paper waits and the board is
-## shut, the board is open, or what they asked for is done.
+## shut, the board is open, you had what they want already, you have to go and get it,
+## or what they asked for is done.
 func _holds_with(step: String, npc: String) -> bool:
 	if not screen.profile.crew_round or not Arrivals.is_here(screen.profile, npc):
 		return false
@@ -244,9 +289,30 @@ func _holds_with(step: String, npc: String) -> bool:
 			return news.can_take(npc) and not on_board
 		"paper":
 			return news.can_take(npc) and on_board
+		"have":
+			return news.can_hand_in(npc) and on_board
+		"taken":
+			var is_more: bool = news.has_offer("quests") or not _is_all_tended()
+			return news.is_under_way(npc) and not is_more
 		"done":
 			return news.can_hand_in(npc) and not on_board
 	return false
+
+
+## Something waits in `what`; "note" is the board with the note still on it.
+func _holds_reminder(what: String) -> bool:
+	var news: DeckNews = screen.deeds.news_of_deck()
+	var place: String = "quests" if what == "note" else what
+	if what == "note" and not (news.has_note() and news.can_take(RitualDef.KEEPER)):
+		return false
+	if _reminding.is_empty():
+		return Reminders.next(screen.profile, news) == place
+	return _reminding == place
+
+
+## Nobody sends you off the ship while there is something on it you have not seen.
+func _is_all_tended() -> bool:
+	return Reminders.next(screen.profile, screen.deeds.news_of_deck()).is_empty()
 
 
 ## The first round of bounties (Arrivals).
@@ -257,12 +323,41 @@ func _holds_in_round(when: String) -> bool:
 		"bounty_ready":
 			return _has_wreck() and screen.profile.guns[0] != null
 		"tier":
-			return not screen.quests().board().visible and not _opened_trees().is_empty()
+			return not _opened_trees().is_empty()
 		"everyone":
 			return not screen.profile.crew_round
+		"jobs_up", "nothing_up", "job_out", "bench_job", "no_jobs", "note_out":
+			return screen.profile.crew_round and _holds_between_jobs(when)
 	if when.begins_with("new_"):
 		return _holds_at_console(when)
 	return _holds_at_bench(when)
+
+
+## Between one job and the next. "jobs_up" and "nothing_up" are the two ways on from
+## the console: only one of their lessons is ever shown there.
+func _holds_between_jobs(when: String) -> bool:
+	var news: DeckNews = screen.deeds.news_of_deck()
+	if when == "jobs_up":
+		return not news.is_board_done() and not FirstRun.has_seen(screen.profile, "to_work")
+	if screen.quests().board().visible or not _is_all_tended():
+		return false
+	if when in ["nothing_up", "no_jobs"] and not news.is_board_done():
+		return false
+	var under_way: Array[String] = news.signers().filter(news.is_under_way)
+	# Mabel's first one is done at her bench, not in a raid.
+	var is_at_bench: bool = under_way.size() == 1 and under_way.has(DeckNews.SMITH)
+	match when:
+		"nothing_up":
+			if is_at_bench:
+				return false
+			return screen.room != "upgrades" or not FirstRun.has_seen(screen.profile, "to_jobs")
+		"bench_job":
+			return is_at_bench
+		"job_out":
+			return not under_way.is_empty()
+		"note_out":
+			return news.has_note() and under_way == [RitualDef.KEEPER]
+	return under_way.is_empty()
 
 
 func _opened_trees() -> Array[TreeDef]:

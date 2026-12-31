@@ -60,7 +60,22 @@ static func next(profile: Profile, def: FirstRunDef, where: String, holds: Calla
 	if not profile.lessons_on:
 		return null
 	for each: LessonDef in def.lessons:
-		if each.where != where or has_seen(profile, each.id):
+		if each.hint or each.where != where or has_seen(profile, each.id):
+			continue
+		if not each.after.is_empty() and not has_seen(profile, each.after):
+			continue
+		if holds.call(each.when):
+			return each
+	return null
+
+
+## What to say in `where` when there is no lesson to show: the first hint that is true
+## now, or null. Hints are never used up.
+static func hint(profile: Profile, def: FirstRunDef, where: String, holds: Callable) -> LessonDef:
+	if not profile.lessons_on:
+		return null
+	for each: LessonDef in def.lessons:
+		if not each.hint or each.where != where:
 			continue
 		if not each.after.is_empty() and not has_seen(profile, each.after):
 			continue

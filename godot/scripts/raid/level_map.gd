@@ -79,6 +79,14 @@ func room_of(cell: Vector2i) -> Vector2i:
 	return _origins.get(slot, slot)
 
 
+## The slots a room covers.
+func slots_box(room: Vector2i) -> Rect2i:
+	var box := Rect2i(room, Vector2i.ONE)
+	for slot: Vector2i in _slots_of(room):
+		box = box.merge(Rect2i(slot, Vector2i.ONE))
+	return box
+
+
 func is_seen(cell: Vector2i) -> bool:
 	return _seen.has(room_of(cell))
 

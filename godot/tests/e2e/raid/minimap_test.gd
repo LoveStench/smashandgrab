@@ -113,5 +113,5 @@ func test_arrow_leads_round_the_wall() -> void:
 	_level.pointers.look()
 	var arrow: PodArrow = _level.hud().pod_arrow()
 	assert_bool(arrow.visible).is_true()
-	assert_float(arrow.spot().y).is_greater(PodArrow.CENTRE.y)
+	assert_float(arrow.ahead().y).is_greater(0.0)
 	assert_int(arrow.metres()).is_greater(8)

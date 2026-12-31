@@ -1,7 +1,7 @@
 class_name RaidPointers
 extends RefCounted
-## The HUD's three arrows (Draft 102): to a life pod, the hulk's prize and a bounty's
-## item. Each points the way to walk, not through the walls, and counts the walk in
+## The HUD's three small arrows (Drafts 102 and 106): to a life pod, the hulk's prize and a bounty's
+## item. Each points at the exit to take, never at a wall, and counts the walk in
 ## metres (RouteGuide). It looks again ten times a second.
 
 const LOOK_EVERY := 0.1
@@ -45,6 +45,7 @@ func look() -> void:
 	_to_pod()
 	_to_prize()
 	_to_quest()
+	_level.hud().stack_arrows()
 
 
 func _way(to: Vector2) -> RouteGuide.Way:

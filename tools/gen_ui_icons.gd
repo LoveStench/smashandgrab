@@ -188,6 +188,18 @@ const ICONS := {
 		"..kttk....",
 		"...kk.....",
 	],
+	"mess": [
+		"...w..w...",
+		"..w..w....",
+		"...w..w...",
+		"..........",
+		"kkkkkkkkkk",
+		"kyoyyyoyyk",
+		"krrrrrrrrk",
+		".kwwwwwwk.",
+		"..krrrrk..",
+		"...kkkk...",
+	],
 }
 
 

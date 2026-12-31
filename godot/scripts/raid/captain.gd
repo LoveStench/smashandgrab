@@ -25,7 +25,7 @@ var _index: int = 0
 static func def_of(base: EnemyDef, health: float, size: float) -> EnemyDef:
 	var def: EnemyDef = base.copy_as(ID)
 	def.draw_scale = size
-	def.radius = minf(def.radius * size, EnemyDef.SCHEMA["radius"]["max"])
+	def.radius = EnemyDef.grown(def.radius, size)
 	def.max_health = health
 	def.knockback_resist = maxf(def.knockback_resist, 0.8)
 	return def

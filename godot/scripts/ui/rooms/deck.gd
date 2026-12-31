@@ -2,7 +2,9 @@ class_name Deck
 extends Room
 ## The deck, where you always start (Draft 70): the ship cut open, each machine a
 ## place, with how many things can be finished there on its name. The launch bay is
-## the biggest, because that is how you play, and the rift outside lights it. A yellow "!" is a quest nobody has taken.
+## the biggest, because that is how you play, and the rift outside lights it. The mess
+## hall is a door slid open on the crew at their soup. A yellow "!" is a quest nobody
+## has taken.
 
 const PICTURE: Texture2D = preload("res://assets/art/ui/deck.png")
 ## The ship hangs this far down the screen.
@@ -45,6 +47,7 @@ const SIGN_FILL_ON := Color("463c5c")
 const SIGN_LIGHT := Color("b78cff")
 
 var _news: DeckNews
+var _bounties: BountyList
 var _spots: Dictionary[String, FaceButton] = { }
 var _time: float = 0.0
 
@@ -52,6 +55,7 @@ var _time: float = 0.0
 func build() -> void:
 	for id: String in RoomList.IDS:
 		_spots[id] = FaceButton.make(self, SPOTS[id], screen.go.bind(id), _draw_spot.bind(id))
+	_bounties = BountyList.new(self, _open_board)
 
 
 ## The rift moves and the candles flicker while you are here.
@@ -60,6 +64,15 @@ func _process(delta: float) -> void:
 		return
 	_time += delta
 	queue_redraw()
+
+
+func _open_board() -> void:
+	screen.go("quests")
+	screen.quests().open_board()
+
+
+func bounties() -> BountyList:
+	return _bounties
 
 
 func spot(id: String) -> FaceButton:
@@ -87,6 +100,7 @@ func has_offer(id: String) -> bool:
 
 func refresh() -> void:
 	_news = screen.deeds.news_of_deck()
+	_bounties.show_all(QuestNotice.all(_news, screen.profile, screen.catalog, screen.content))
 	redraw_faces()
 
 

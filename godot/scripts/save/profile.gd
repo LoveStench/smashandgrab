@@ -96,6 +96,9 @@ var umbra_here: bool = true
 var crew_round: bool = false
 var crew: Array[String] = []
 var crew_home: int = 0
+## Place -> how many times you had come home when you last went in, or were last told
+## about it (Reminders).
+var tended: Dictionary[String, int] = { }
 ## The debug panel (F9) has changed this save: its runs say nothing about balance.
 var debug: bool = false
 var saved_at: String = ""

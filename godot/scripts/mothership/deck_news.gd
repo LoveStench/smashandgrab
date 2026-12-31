@@ -50,6 +50,19 @@ func givers() -> Array[String]:
 	return ids
 
 
+## Whose papers hang on the board: everyone aboard, and whoever left the note.
+func signers() -> Array[String]:
+	var ids: Array[String] = givers()
+	if Arrivals.is_note_up(_profile):
+		ids.append(RitualDef.KEEPER)
+	return ids
+
+
+## The note with no name on it is up.
+func has_note() -> bool:
+	return Arrivals.is_note_up(_profile)
+
+
 static func comes_first(a: String, b: String) -> bool:
 	var first: int = ORDER.find(a) if ORDER.has(a) else ORDER.size()
 	var second: int = ORDER.find(b) if ORDER.has(b) else ORDER.size()
@@ -76,7 +89,8 @@ func story_of(npc: String) -> QuestDef:
 
 ## In the first round (Arrivals) nobody has a second bounty.
 func side_of(npc: String) -> SideQuestDef:
-	if npc == STORY_GIVER or not Arrivals.is_here(_profile, npc):
+	var is_note: bool = npc == RitualDef.KEEPER and has_note()
+	if npc == STORY_GIVER or not (is_note or Arrivals.is_here(_profile, npc)):
 		return null
 	if _profile.crew_round and Arrivals.is_first_done(_profile, npc, _content, _quests):
 		return null
@@ -84,6 +98,8 @@ func side_of(npc: String) -> SideQuestDef:
 
 
 func can_hand_in(npc: String) -> bool:
+	if not Arrivals.is_here(_profile, npc):
+		return false
 	var story: QuestDef = story_of(npc)
 	if story != null and QuestRules.can_hand_in(_profile, story):
 		return true
@@ -100,9 +116,29 @@ func can_take(npc: String) -> bool:
 	return side != null and SideQuestRules.state_of(_profile, side) == QuestRules.AVAILABLE
 
 
+## You took `npc`'s quest and have not done it yet.
+func is_under_way(npc: String) -> bool:
+	if can_hand_in(npc):
+		return false
+	var story: QuestDef = story_of(npc)
+	if story != null and QuestRules.is_open(_profile, story):
+		return true
+	var side: SideQuestDef = side_of(npc)
+	return side != null and SideQuestRules.state_of(_profile, side) == QuestRules.ACTIVE
+
+
+## Nothing to take from the board and nothing to hand in: the next step is a raid.
+func is_board_done() -> bool:
+	return not has_offer("quests") and count("quests") == 0
+
+
+func arrival_waits_for() -> Arrivals.Wait:
+	return Arrivals.waits_for(_profile, _catalog, _content, _quests)
+
+
 ## A quest waits to be taken in `room`: the yellow mark that leads you there.
 func has_offer(room: String) -> bool:
-	return room == "quests" and givers().any(can_take)
+	return room == "quests" and signers().any(can_take)
 
 
 ## Blueprints to learn, tracked recipes with every part there, and a set the

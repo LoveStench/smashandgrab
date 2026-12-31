@@ -166,12 +166,19 @@ func test_gen_pods_have_sleepers_on_the_approach() -> void:
 	assert_int(sleepers).is_greater(20)
 
 
-func test_gen_nests_follow_the_difficulty() -> void:
+func test_gen_nests_follow_the_size_and_the_difficulty() -> void:
 	var calm: GeneratedLevel = _level(30, ["flesh", "science"], Vector2i(8, 6), 0)
 	var hot: GeneratedLevel = _level(30, ["flesh", "science"], Vector2i(8, 6), 100)
-	assert_int(calm.nests.size()).is_equal(_content.gen.nests_for(0))
-	assert_int(hot.nests.size()).is_equal(_content.gen.nests_for(100))
+	assert_int(calm.nests.size()).is_equal(_content.gen.nests_for(0, calm.room_count()))
+	assert_int(hot.nests.size()).is_equal(_content.gen.nests_for(100, hot.room_count()))
 	assert_int(_count(hot, "N")).is_equal(hot.nests.size())
+
+
+func test_nests_for_a_big_hulk_are_more_and_danger_still_counts() -> void:
+	var gen := GenDef.new()
+	assert_int(gen.nests_for(10, 66)).is_equal(11)
+	assert_int(gen.nests_for(100, 12)).is_equal(gen.nests_at_hundred)
+	assert_int(gen.nests_for(0, 0)).is_equal(gen.nests_at_zero)
 
 
 func test_gen_nests_keep_their_distance_from_the_dock() -> void:

@@ -83,7 +83,7 @@ sfx_pack_alert,res://assets/audio/raid/pack_alert.wav,sfx,tools/gen_placeholder_
 art_raid_bloater,res://assets/art/raid/bloater.png,sprite,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,Bloater creature atlas: 3 looks-only variants (raid)
 art_raid_lasso,res://assets/art/raid/lasso.png,sprite,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,Lasso creature atlas: 3 looks-only variants (raid)
 art_raid_howler,res://assets/art/raid/howler.png,sprite,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,Howler creature atlas: 3 looks-only variants (raid)
-art_raid_nest,res://assets/art/raid/nest.png,sprite,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,Nest atlas 64px frames: 3 looks-only variants (raid)
+art_raid_nest,res://assets/art/raid/nest.png,sprite,tools/blender/build.ps1,in-house (generated),project,2026-12-31,placeholder,Nest atlas 96px frames: 3 looks-only variants (raid)
 sfx_smg_shot,res://assets/audio/guns/smg_shot.res,sfx,https://opengameart.org/content/the-free-firearm-sound-library,The Free Firearm Sound Library and others,CC0,2026-12-30,free,Cue 'smg_shot' (data/cues.json)
 sfx_shotgun_shot,res://assets/audio/guns/shotgun_shot.res,sfx,https://opengameart.org/content/chaingun-pistol-rifle-shotgun-shots,Michel Baradari and others,CC-BY 3.0,2026-12-30,free,Cue 'shotgun_shot' (data/cues.json)
 sfx_rpg_shot,res://assets/audio/guns/rpg_shot.res,sfx,https://opengameart.org/content/chaingun-pistol-rifle-shotgun-shots,Michel Baradari and others,CC-BY 3.0,2026-12-30,free,Cue 'rpg_shot' (data/cues.json): the RPG fires a rocket
@@ -248,7 +248,7 @@ font_jacquard_24,res://assets/fonts/jacquard_24.res,font,https://fonts.google.co
 art_raid_pick,res://assets/art/raid/picks.png,icon,tools/gen_pick_art.gd,in-house (generated),project,2026-12-28,placeholder,"Pick one of three in the raid: 8 icons of 16x16, drawn on a code-drawn price card (PickView)"
 art_raid_prizes,res://assets/art/raid/prizes.png,sprite,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,"The prize a hulk holds: reactor core, specimen vault, the dead Heart and its gates (PrizeView)"
 art_raid_heart,res://assets/art/raid/heart.png,sprite,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,"The Heart, beating: before it is cut and as a creature (PrizeView, SwarmTypeViews)"
-art_deck,res://assets/art/ui/deck.png,backdrop,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,"The mothership cut open (Deck): a machine for each place, the launch bay open to space"
+art_deck,res://assets/art/ui/deck.png,backdrop,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,"The mothership cut open (Deck): a machine for each place, the mess hall a door, the launch bay open to space"
 art_ui_icons,res://assets/art/ui/ui_icons.png,icon,tools/gen_ui_icons.gd,in-house (generated),project,2026-12-28,placeholder,Small interface icons on the mothership and pod screens (UiIcons; Ink)
 art_horde_skull,res://assets/art/ui/horde_skull.png,icon,tools/gen_horde_art.gd,in-house (generated),project,2026-12-30,placeholder,The burning skull on the horde's bar in the raid HUD (ThreatGauge; HordeSkull)
 art_gore_splats,res://assets/art/raid/gore_splats.png,sprite,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,Blood and milk stains of a kill (GoreSplats)

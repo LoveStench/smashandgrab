@@ -17,7 +17,10 @@ static func scan_lines(
 	upgrades: Upgrades,
 	numbers: ProgressionDef,
 ) -> PackedStringArray:
-	var nests: int = content.gen.nests_for(hulk.danger) if content.gen != null else 0
+	var nests: int = 0
+	if content.gen != null:
+		var rooms: int = roundi(hulk.width_slots * hulk.height_slots * content.gen.fill)
+		nests = content.gen.nests_for(hulk.danger, rooms)
 	return PackedStringArray(
 		[
 			_scan("Enemy types", ", ".join(enemy_kinds(hulk)), upgrades.has("readout_enemies")),

@@ -222,6 +222,7 @@ func go(to: String) -> void:
 ## Shows a room or the deck, without the click.
 func show_room(to: String) -> void:
 	room = to
+	Reminders.tend(profile, to)
 	_focus.clear()
 	_how.hide()
 	_set_mothership_shown(true)

@@ -35,8 +35,11 @@ var lit := Rect2()
 var press_anywhere: bool = false
 ## Only a double-click on the lit part will do.
 var needs_double: bool = false
-## Only the box: nothing is dark and everything still works (the cannon).
+## Only the box, and a line round the lit part if there is one: nothing is dark and
+## everything still works (the cannon, and the deck between lessons).
 var is_hint: bool = false
+## Comes without its sound.
+var is_quiet: bool = false
 ## Where the box stands (the lesson's own place, unless moved).
 var box_at := Vector2.ZERO
 ## A question is over it: Enter and Esc go back from that.
@@ -90,7 +93,8 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE if is_hint else Control.MOUSE_FILTER_STOP
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	modulate.a = 0.0
-	CueBus.play(&"lesson", size * 0.5)
+	if not is_quiet:
+		CueBus.play(&"lesson", size * 0.5)
 
 
 func lesson_def() -> LessonDef:
@@ -145,6 +149,8 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, size), DARK)
 	elif not is_hint:
 		_draw_dark(lit.grow(APART))
+	elif lit.has_area():
+		_draw_line(hole_for(lit.grow(APART), size))
 	_draw_box()
 	if press_anywhere and get_tree().paused:
 		draw_rect(PAUSED, UiStyle.SHADOW)
@@ -156,13 +162,18 @@ static func hole_for(area: Rect2, screen: Vector2) -> Rect2:
 	return area.intersection(Rect2(Vector2.ZERO, screen).grow(-EDGE - BREATH))
 
 
-## Four dark blocks round the hole, and the line, which breathes.
+## Four dark blocks round the hole, and the line.
 func _draw_dark(hole: Rect2) -> void:
 	hole = hole_for(hole, size)
 	draw_rect(Rect2(0, 0, size.x, hole.position.y), DARK)
 	draw_rect(Rect2(0, hole.end.y, size.x, size.y - hole.end.y), DARK)
 	draw_rect(Rect2(0, hole.position.y, hole.position.x, hole.size.y), DARK)
 	draw_rect(Rect2(hole.end.x, hole.position.y, size.x - hole.end.x, hole.size.y), DARK)
+	_draw_line(hole)
+
+
+## The yellow line, which breathes.
+func _draw_line(hole: Rect2) -> void:
 	var out: float = roundf((0.5 + 0.5 * sin(_age * 6.0)) * BREATH)
 	Ink.edge(self, hole.grow(EDGE + out), UiStyle.BRAND, EDGE)
 

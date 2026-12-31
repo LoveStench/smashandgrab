@@ -186,6 +186,22 @@ func _first_home_profile() -> Profile:
 	return profile
 
 
+## Lee is aboard, two bounties are under way, one is done, and the note is up.
+func _noted_profile() -> Profile:
+	var profile: Profile = _first_run_profile()
+	profile.extracted = 3
+	profile.crew_home = 3
+	profile.crew.assign([DeckNews.STORY_GIVER, "the_good_doctor", "chief_engineer_lee"])
+	for each: LessonDef in GameData.first_run().lessons:
+		FirstRun.see(profile, each.id)
+	profile.quests["recover_flight_recorder"] = QuestRules.ACTIVE
+	profile.quests["doctor_fresh_samples"] = QuestRules.ACTIVE
+	profile.quest_progress["doctor_fresh_samples"] = 6
+	profile.quests["lee_spare_parts"] = QuestRules.ACTIVE
+	profile.quest_progress["lee_spare_parts"] = 4
+	return profile
+
+
 ## Gideon has said his piece.
 func _welcomed_profile() -> Profile:
 	var profile: Profile = _first_run_profile()
@@ -225,6 +241,17 @@ func _room_extras() -> Dictionary:
 				_pay(s, DeckNews.STORY_GIVER),
 		],
 		"quests_first_home": [_first_home_profile(), _in_room.bind("quests")],
+		"deck_reminder": [
+			_noted_profile(),
+			func(s: MothershipScreen) -> void:
+				s.guide().look(),
+		],
+		"quests_note": [
+			_noted_profile(),
+			func(s: MothershipScreen) -> void:
+				_in_room(s, "quests")
+				s.quests().open_board(),
+		],
 		"first_run_welcome": [
 			_first_run_profile(),
 			func(s: MothershipScreen) -> void:
