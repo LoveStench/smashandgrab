@@ -526,6 +526,7 @@ func test_deck_reminds_you_of_the_ship_before_the_launch_bay() -> void:
 	assert_str(screen.guide().hint_mask().lesson_def().id).is_equal("see_board")
 	screen.go("quests")
 	screen.guide().look()
+	assert_str(_lesson(screen)).is_empty() # Gideon's paper is still up: no "off you go".
 	screen.show_room(MothershipScreen.DECK)
 	screen.guide().look()
 	assert_str(screen.guide().hint_mask().lesson_def().id).is_equal("out_job")

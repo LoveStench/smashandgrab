@@ -27,7 +27,7 @@ func test_captain_def_is_bigger_and_still_counts_as_its_kind() -> void:
 	var def: EnemyDef = Captain.def_of(brute, 800.0, 1.5)
 	assert_float(def.max_health).is_equal(800.0)
 	assert_float(def.draw_scale).is_equal(1.5)
-	assert_float(def.radius).is_less_equal(EnemyDef.SCHEMA["radius"]["max"])
+	assert_float(def.radius).is_less_equal(EnemyDef.GROWN_MOST)
 	assert_str(def.kill_id()).is_equal("brute")
 
 

@@ -1,15 +1,17 @@
 # This is what you need to do next
 
-**Arrows at the exit, more nests, the unsigned note and the crew's reminders (Draft 106, 2026-12-31)** are built on `feature/exit-arrows-nests-umbra-note`, not merged. The scripts compile, the import and the data lint are clean, and a sweep of 24 levels found no arrow at a blank wall. **No unit, e2e, screenshot or perf tests were run: they wait for the owner's go**, and nobody has looked at the new deck list or the arrows on a screen yet. Rollback point: `fix/first-run-gaps-calm-arrows`.
+**Start here (2026-12-31): play Draft 106.** Arrows at the exit, more nests with a new look, the unsigned note, the crew's reminders and the bounties on the deck are merged to `main` from `feature/exit-arrows-nests-umbra-note`. Unit, e2e and screenshot tests, the data lint and all performance probes pass. Rollback point: `main` at `74b7139`. Play from the editor.
 
-1. **Pick the nest's look** in `docs/plans/nest-looks.html`. Then it goes into `tools/blender/creatures.py` with three variants, the art bible and the manifest.
-2. **The arrows.** Do you go the right way without thinking?
-3. **Nests.** Four on Easy, eleven on the event hulk: too many? Is 10 s of air right? The run log has a `nests` column now.
-4. **The note.** Does it make you want to know who wrote it?
-5. **The reminders.** Too many, too few?
+1. **The nest is a clutch of eggs now.** Do you know what it is at first sight?
+2. **How many nests.** Four on Easy, eleven on the event hulk: too many? Is 10 s of air right? The run log has a `nests` column.
+3. **The arrows.** Do you go the right way without thinking?
+4. **The unsigned note** on the board. Does it make you want to know who wrote it?
+5. **The reminders** on the deck. Too many, too few?
 6. **The list on the deck.** Enough to see what you are doing?
 
-**The first run's gaps, calm arrows and the mess hall's door (Draft 105, 2026-12-30)** are built on `fix/first-run-gaps-calm-arrows`, not merged. **No tests, lint or screenshots were run: they wait for the owner's go.** Rollback point: `main` at `74b7139`.
+**One question open:** the note asks for 2 monster parts, but every nest leaves one only until the first is home. After that it is half the time. Proposed: keep it sure until both are home, or the second can hold you up as the first did (`Arrivals.needs_part`).
+
+**The first run's gaps, calm arrows and the mess hall's door (Draft 105, 2026-12-30)** came to `main` with Draft 106; its arrows are replaced.
 
 1. **After each bounty.** Do you always know where to go? Is the hint on the deck enough, or too much?
 2. **The NEXT BOUNTY paper.** Does it answer the question?

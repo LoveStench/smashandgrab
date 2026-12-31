@@ -1,7 +1,7 @@
 {
 	"id": "nest",
 	"max_health": 320,
-	"radius": 20,
+	"radius": 30,
 	"move_speed": 0,
 	"contact_damage": 0,
 	"attack_cooldown": 1.0,

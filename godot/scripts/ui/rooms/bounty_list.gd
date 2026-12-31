@@ -5,7 +5,9 @@ extends RefCounted
 ## once somebody waits for it. A press opens the board. Nothing taken, nothing shown.
 
 const AT := Vector2(12, 8)
-const ROW := Vector2(214, 24)
+const ROW := Vector2(244, 24)
+## Where a name starts in its row, after the picture.
+const NAME_X := 34.0
 const GAP := Vector2(6, 3)
 ## Rows in a column, so it stays over the ship's roof.
 const TALL := 3
@@ -44,6 +46,11 @@ func words() -> PackedStringArray:
 	return found
 
 
+## How wide `title` may be next to `far` before it is cut off.
+static func room_for(far: String) -> float:
+	return ROW.x - NAME_X - Ink.wide(far) - 14.0
+
+
 static func _far(notice: QuestNotice) -> String:
 	if notice.state == QuestNotice.State.READY:
 		return "HAND IN"
@@ -67,6 +74,5 @@ func _draw_row(it: FaceButton, box: Rect2, notice: QuestNotice) -> void:
 	var wide: float = Ink.wide(far)
 	var end := Rect2(box.end.x - wide - 8.0, box.position.y, wide, box.size.y)
 	Ink.say(it, far, end, &"Label", UiStyle.QUEST if is_ready else UiStyle.PAPER)
-	var from: float = box.position.x + 34.0
-	var name_box := Rect2(from, box.position.y, end.position.x - from - 6.0, box.size.y)
+	var name_box := Rect2(box.position + Vector2(NAME_X, 0), Vector2(room_for(far), box.size.y))
 	Ink.say(it, notice.title, name_box, &"Label", UiStyle.PAPER)

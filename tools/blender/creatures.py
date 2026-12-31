@@ -1,5 +1,6 @@
 """The raid creatures (docs/art-bible.md), modelled facing +x, 1 unit = 32 px.
 Each takes t, 0 to 1 through its loop. P: skin ramps, X: other ramps it changes."""
+import random
 from kit import *
 P={'swarmer':('2a0f1e 4a1c38 6b2f4f 8d4a6c b87092','1a0a14 3a1530 5a2744'),'spitter':('1c220a 3a441a 5d6a2c 8a9a44 b4c26a','6a2a64 9a4590 c25bb8'),
 'drifter':('182030 33415c 4a5a7a 697ca2 93a6c8','182030 2a3650 3f4f70'),'bloater':('2f3a1a 55632f 8a9a5b b5c27a d6dea0','4a1c38 6b2f4f 8d4a6c'),
@@ -11,8 +12,8 @@ def wing(k,pts,z,role):
     o=bpy.data.objects.new('w',m); k.sc.collection.objects.link(o); k.reg(o,role,None)
 P.update({'swarmer':('2a0c18 541a30 86304c b04f6a d68a98','1c0812 401426 6a2440'),'spitter':P['spitter'],'drifter':('1e2838 3d4c66 647695 94a6c0 c6d2e0','4a2036 843a58 b8607e'),
 'bloater':('4a2230 855060 bd8a8c dcb4a8 f2dcc8','5a1c48 86306a a8508a'),'lasso':('1c1a24 383344 5a5268 80768f a89eb4','7a2444 c04a70 ee8aa0'),
-'nest':('1e0610 4c1428 7c2840 a84a5a cf8080','6a4a2a a88a50 dcc88a')})
-X={'bloater':dict(gun='2a0c18 541a30 86304c b04f6a',wall='4a5a1a 7c8f2c b0c044 dde878',body='4a3a38 7a625c a89084 cfbcab'),'nest':dict(body='2a1222 4a2440 6e3c5e 94587e',wall='3a060c 54080f 6e0b14 84101a',metal='3a2420 6a4438 98685a c09482',gun='2a0c18 541a30 86304c b04f6a'),'spitter':dict(wall='5a1c58 9a3a90 c25bb8 e490dc'),'drifter':{}}
+'nest':('1e0610 4c1428 7c2840 a84a5a cf8080','8a7a40 d8cf8c f4eec0')})
+X={'bloater':dict(gun='2a0c18 541a30 86304c b04f6a',wall='4a5a1a 7c8f2c b0c044 dde878',body='4a3a38 7a625c a89084 cfbcab'),'nest':dict(gut='5a2438 8a3a50 b85a6c e08a8a f8c0b4',body='2a1222 4a2440 6e3c5e 94587e',wall='3a060c 54080f 6e0b14 84101a',metal='3a2420 6a4438 98685a c09482',gun='2a0c18 541a30 86304c b04f6a'),'spitter':dict(wall='5a1c58 9a3a90 c25bb8 e490dc'),'drifter':{}}
 def eyes(k,x,y,z,r=.035):
     for s in(-1,1): k.ball((r,r,r),(x,s*y,z),'eye')
 def spitter(k,t):
@@ -100,27 +101,34 @@ def follower(k,t):
     hy=.03*S1(t); k.ball((.15,.115,.12),(.37,hy,.66),'skin'); k.ball((.10,.08,.05),(.50,hy,.60),'maw')
     for s in(-1,1): k.ball((.03,.028,.03),(.42,hy+s*.055,.765),'maw'); k.pipe([(.44,hy+s*.075,.62),(.60,hy+s*.045,.56)],.020,'bone')
 def nest(k,t):
-    b=1+.045*S1(t); q=lambda x,y,z,a,c,d,role:k.ball((a,c,d),(x,y,z),role)
-    # what has seeped out
-    q(.35,-.55,.0,.42,.30,.02,'wall'); q(-.62,.45,.0,.30,.24,.02,'wall')
-    for p,r,ro in(([(-.3,.3,.2),(-.62,.62,.15),(-.92,.60,.05),(-1.08,.82,.02)],.10,'skin'),([(-.4,-.2,.2),(-.85,-.28,.12),(-1.1,-.08,.02)],.12,'body'),([(.1,.45,.2),(.22,.86,.1),(.02,1.08,.02)],.085,'metal'),([(-.2,-.5,.2),(-.42,-.92,.1),(-.75,-1.0,.02)],.09,'skin'),([(.45,.35,.2),(.86,.62,.1),(1.08,.50,.02)],.075,'body')): k.pipe(p,r,ro)
-    k.pipe([(.0+.09*i,-.62+.09*math.sin(i*1.9),.10) for i in range(9)],.060,'gun')       # loops of gut
-    # added to over time: mismatched masses
-    q(-.40,.30,.25,.36,.32,.34,'body'); q(-.46,-.24,.22,.30,.28,.28,'metal'); q(.16,.46,.22,.30,.24,.26,'metal'); q(-.05,-.42,.22,.34,.22,.26,'skin')
-    q(.10,.02,.32,.54*b,.47*b,.48,'skin')                                                  # the womb
-    for p in([(-.16,.44,.55),(-.12,.20,.76),(-.26,-.02,.70),(-.20,-.26,.62)],[(.20,.42,.56),(.02,.30,.72),(-.12,.20,.77)]):
-        k.pipe(p,.026,'maw')
-        for (x,y,z),(u,v,w) in zip(p,p[1:]):
-            for h in(.25,.75): k.pipe([(x+(u-x)*h-.06,y+(v-y)*h-.03,z+(w-z)*h+.03),(x+(u-x)*h+.06,y+(v-y)*h+.03,z+(w-z)*h+.03)],.014,'bone')
-    for i in range(4): y=.42-.13*i; k.pipe([(-.68,y,.30),(-.58,y+.02,.56),(-.40,y+.03,.62)],.026,'bone')     # someone's ribs
-    # shapes moving under the skin
-    q(.14,.18,.75+.01*S1(t),.12,.07,.06,'gun'); q(.0,-.12+.02*S1(t,.3),.76,.10,.075,.05,'gun')
-    # the birth: a swarmer coming out, head first
-    q(.50,-.14,.46,.22*b,.25*b,.20,'skin'); q(.58,-.15,.56,.15*b,.18*b,.12,'maw')
-    o=[.0,.10,.19,.26][int(t*4)%4]; 
-    for i in range(4): q(.60+o-.09*i,-.16,.62,.08-.006*i,.095-.008*i,.09,'gun' if i%2 else 'skin')
-    for s in(-1,1): k.pipe([(.66+o,-.16+s*.05,.66),(.75+o,-.16+s*.09,.64),(.81+o,-.16+s*.02,.62)],.022,'bone'); k.pipe([(.56+o,-.16+s*.07,.66),(.62+o,-.16+s*.24,.6),(.80+o,-.16+s*.28,.4)],.03,'skin')
-    for x,y,r in((-.36,-.36,.10),(-.52,-.14,.08),(.22,.55,.09)): q(x,y,.44,r,r,.10,'skin2')
+    """a clutch: eggs in a bed of flesh, rooted to the deck. One is open and a swarmer climbs out"""
+    g=random.Random(3); q=lambda a,r,z=0.:(r*math.cos(a),r*math.sin(a),z)
+    for i in range(9): k.ball((.42*g.uniform(.8,1.2),.36,.02),q(math.tau*i/9,1.12*g.uniform(.55,.8)),'wall')
+    k.ball((.95,.90,.02),(0,0,0),'wall'); g=random.Random(11)
+    for i in range(8):                                                                     # roots over the floor
+        a=math.tau*(i+g.uniform(-.25,.25))/8; e=1.40*g.uniform(.82,1.); b=a+g.uniform(-.35,.35); m=((a+b)/2,(.6+e)/2)
+        k.pipe([q(a,.6,.16),q(*m,.09)],.06,'gut'); k.pipe([q(*m,.09),q(b,e,.02)],.036,'gut'); k.pipe([q(*m,.07),q(b+g.choice((-1,1))*.32,e*.92,.02)],.024,'gut')
+    for i,(x,y,s) in enumerate(EGGS):
+        b=1+.06*S1(t,i*.37); k.ball((s*1.2,s*1.2,.10),(x,y,.05),'skin')
+        if i==1:                                                                           # the open one
+            for j in range(7): c,n=math.cos(math.tau*j/7),math.sin(math.tau*j/7); k.pipe([(x+s*.75*c,y+s*.75*n,.2),(x+s*1.12*c,y+s*1.12*n,.34)],.05,'skin2')
+            k.ball((s*.8,s*.8,.08),(x,y,.2),'maw'); continue
+        k.ball((s*b,s*b,s*1.2),(x,y,.26),'skin2'); k.ball((s*.62*b,s*.5*b,.06),(x+.02,y,.26+s*1.12),'pus')
+        k.ball((s*.32,s*.2,.05),(x+.03*S1(t,i*.2),y,.32+s*1.14),'maw'); k.pipe([(x-s*.9,y+s*.3,.3),(x-s*.4,y+s*.7,.26+s*.8)],.022,'wall')
+    o=(-.04,.12,.30,.46)[int(t*4)%4]; c,n=math.cos(.2),math.sin(.2); at=lambda f,l,h:(.56+c*f-n*l,.10+n*f+c*l,.40+h)
+    for i in range(4): k.ball((.12-.012*i,)*3,at(o-.11*i,0,.04),'gut' if i%2 else 'skin2')
+    for d in(-1,1):
+        k.pipe([at(o+.06,d*.05,.08),at(o+.18,d*.10,.06),at(o+.24,d*.02,.04)],.024,'bone')
+        k.pipe([at(o-.02,d*.08,.06),at(o+.06,d*.28,.02),at(o+.24,d*.30,-.1)],.034,'gut')
+EGGS=((0,0,.34),(.56,.10,.28),(.22,.56,.29),(-.34,.52,.25),(-.62,.04,.29),(-.32,-.52,.28),(.26,-.54,.26),(.80,-.42,.18),(-.80,-.46,.17),(-.86,.46,.18),(.76,.58,.18))
+def nest_looks(k,look):
+    """1: eggs held in steel collars, fed by pipes. 2: spent eggs, sunk in and blistered."""
+    if look==1:
+        for i in(0,3,5,7): x,y,s=EGGS[i]; [k.ball((.07,.07,.07),(x+s*1.08*math.cos(math.tau*j/8),y+s*1.08*math.sin(math.tau*j/8),.34),'steel') for j in range(8)]
+        for a,b in((.9,2.3),(3.4,4.4),(5.2,6.2)): k.pipe([(1.30*math.cos(a),1.30*math.sin(a),.05),(1.0*math.cos((a+b)/2),1.0*math.sin((a+b)/2),.42),(.45*math.cos(b),.45*math.sin(b),.62)],.05,'steel')
+    if look==2:
+        for i in(2,4,6): x,y,s=EGGS[i]; k.ball((s*.72,s*.66,.10),(x,y,.30+s*1.1),'gut'); k.ball((s*.45,s*.4,.06),(x,y,.38+s*1.12),'maw')
+        for i in(0,3,5): x,y,s=EGGS[i]; [k.ball((.05,.05,.05),(x+s*.7*math.cos(a),y+s*.7*math.sin(a),.30+s*.9),'bone') for a in(.6,2.4,4.1)]
 S1=lambda t,p=0:math.sin((t+p)*math.tau)
 def tube(k,pts,rs,role):
     """overlapping balls, so worms and guts taper"""
@@ -138,12 +146,13 @@ def swarmer(k,t):
 
 # frame px, size (1 = as modelled), camera x so the body the game hits sits in the middle
 SHEETS={'swarmer':(32,.85,.11),'spitter':(64,.82,0),'drifter':(64,.80,-.08),'bloater':(64,.88,-.04),'lasso':(64,.88,.08),
-    'howler':(64,.84,-.04),'brute':(64,.92,.08),'follower':(64,.82,0),'nest':(64,.85,0)}
+    'howler':(64,.84,-.04),'brute':(64,.92,.08),'follower':(64,.82,0),'nest':(96,1.0,0)}
 LOOPS=4
 def pale(ramp): return [tuple(c*.72+w*.28 for c,w in zip(x,(.85,.80,.74))) for x in ramp]
-STEEL={'bloater':2,'nest':2}  # which third turns to steel: never the sack or the womb
+STEEL={'bloater':2}  # which third turns to steel: never the sack
 def dress(k,look,name):
     """The looks-only variants: 1 cyborg crew (steel for every third piece of skin), 2 blistered."""
+    if name=='nest': nest_looks(k,look); return
     skins=[i for i,(o,r,p) in enumerate(k.obs) if r=='skin' and o.type=='MESH']
     if look==1:
         for n,i in enumerate(skins):

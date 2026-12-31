@@ -83,7 +83,7 @@ sfx_pack_alert,res://assets/audio/raid/pack_alert.wav,sfx,tools/gen_placeholder_
 art_raid_bloater,res://assets/art/raid/bloater.png,sprite,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,Bloater creature atlas: 3 looks-only variants (raid)
 art_raid_lasso,res://assets/art/raid/lasso.png,sprite,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,Lasso creature atlas: 3 looks-only variants (raid)
 art_raid_howler,res://assets/art/raid/howler.png,sprite,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,Howler creature atlas: 3 looks-only variants (raid)
-art_raid_nest,res://assets/art/raid/nest.png,sprite,tools/blender/build.ps1,in-house (generated),project,2026-12-29,placeholder,Nest atlas 64px frames: 3 looks-only variants (raid)
+art_raid_nest,res://assets/art/raid/nest.png,sprite,tools/blender/build.ps1,in-house (generated),project,2026-12-31,placeholder,Nest atlas 96px frames: 3 looks-only variants (raid)
 sfx_smg_shot,res://assets/audio/guns/smg_shot.res,sfx,https://opengameart.org/content/the-free-firearm-sound-library,The Free Firearm Sound Library and others,CC0,2026-12-30,free,Cue 'smg_shot' (data/cues.json)
 sfx_shotgun_shot,res://assets/audio/guns/shotgun_shot.res,sfx,https://opengameart.org/content/chaingun-pistol-rifle-shotgun-shots,Michel Baradari and others,CC-BY 3.0,2026-12-30,free,Cue 'shotgun_shot' (data/cues.json)
 sfx_rpg_shot,res://assets/audio/guns/rpg_shot.res,sfx,https://opengameart.org/content/chaingun-pistol-rifle-shotgun-shots,Michel Baradari and others,CC-BY 3.0,2026-12-30,free,Cue 'rpg_shot' (data/cues.json): the RPG fires a rocket

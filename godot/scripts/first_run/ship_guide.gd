@@ -292,7 +292,8 @@ func _holds_with(step: String, npc: String) -> bool:
 		"have":
 			return news.can_hand_in(npc) and on_board
 		"taken":
-			return news.is_under_way(npc) and _is_all_tended()
+			var is_more: bool = news.has_offer("quests") or not _is_all_tended()
+			return news.is_under_way(npc) and not is_more
 		"done":
 			return news.can_hand_in(npc) and not on_board
 	return false

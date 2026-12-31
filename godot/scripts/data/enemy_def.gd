@@ -4,6 +4,8 @@ extends RefCounted
 ## pick how the swarm moves it; each behaviour's own fields are optional in
 ## the schema and required by cross_check (the lint) when it is used.
 
+## How wide a creature can get as an elite or a captain.
+const GROWN_MOST := 24.0
 const FIELDS: Array[String] = ["ground", "air"]
 const BEHAVIOURS: Array[String] = [
 	"chase",
@@ -17,7 +19,7 @@ const BEHAVIOURS: Array[String] = [
 const SCHEMA := {
 	"id": { "type": TYPE_STRING },
 	"max_health": { "type": TYPE_FLOAT, "min": 1.0 },
-	"radius": { "type": TYPE_FLOAT, "min": 1.0, "max": 24.0 },
+	"radius": { "type": TYPE_FLOAT, "min": 1.0, "max": 32.0 },
 	"move_speed": { "type": TYPE_FLOAT, "min": 0.0 },
 	"contact_damage": { "type": TYPE_FLOAT, "min": 0.0 },
 	"attack_cooldown": { "type": TYPE_FLOAT, "min": 0.05 },
@@ -151,13 +153,19 @@ var elite: bool = false
 var base_id: String = ""
 
 
+## `radius` made `size` times bigger, up to what fits through a door. What is wider
+## already (a nest, which never moves) stays as it is.
+static func grown(radius: float, size: float) -> float:
+	return maxf(radius, minf(radius * size, GROWN_MOST))
+
+
 ## The elite of `base` (DESIGN §4, Draft 41): the same creature, bigger,
 ## tougher and worth more threat, by the raid's elite numbers.
 static func elite_of(base: EnemyDef, raid: RaidDef) -> EnemyDef:
 	var def: EnemyDef = base.copy_as(elite_id(base.id))
 	def.elite = true
 	def.draw_scale = raid.elite_size
-	def.radius = minf(def.radius * raid.elite_size, SCHEMA["radius"]["max"])
+	def.radius = grown(def.radius, raid.elite_size)
 	def.max_health *= raid.elite_health
 	def.move_speed *= raid.elite_speed
 	def.contact_damage *= raid.elite_damage

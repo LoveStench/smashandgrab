@@ -2,8 +2,10 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
-## Arrows at the exit, more nests and the unsigned note (2026-12-31; Draft 106; on `feature/exit-arrows-nests-umbra-note`)
-- **Tests not run yet** (owner's word). Scripts compile; import and data lint are clean.
+## Arrows at the exit, more nests and the unsigned note (2026-12-31; Draft 106; `feature/exit-arrows-nests-umbra-note`, merged to `main`, with Draft 105)
+- Tests, 2026-12-31: 2620 unit, 494 e2e, 46 screenshot tests, 19 performance probes and the data lint pass.
+- The nest is a clutch of eggs, 96 px (`creatures.py`, `nest_looks` for the three looks), and 30 px round to hit (was 20). `EnemyDef.grown` keeps elites and captains to 24.
+- Found by the tests: the Doctor's and Lee's "off you go" stood in the way while another paper was still on the board. They wait for it now.
 - `RouteGuide.Way.exit` is the doorway to take, held until another is clearly shorter; `PodArrow` stands at that edge of the screen and `Hud.stack_arrows` keeps them apart. The Draft 105 tests that held them in a list are replaced.
 - `rooms_per_nest` 6, `nest_min_distance` 2 (was 3), `oxygen_per_nest` 10 (was 20). The run log has a `nests` column. Rebuilding the owner's hulks from their seeds showed 2 nests on each Easy one; replayed, they had broken at least four without knowing what they were, and the parts' rolls were bad luck, not a bug.
 - `RunKit.sure_parts` (`Arrivals.needs_part`): every nest leaves a part until one is home.
