@@ -389,6 +389,10 @@ func _open_cannon() -> void:
 		_cannon.only = HulkOffer.EASY_AT
 	if HulkOffer.has_easy(content, profile):
 		_cannon.face(_cannon.hulks[HulkOffer.EASY_AT])
+	var called: int = RitualMission.held(profile)
+	if called >= 0:
+		_cannon.only = called + 1
+		_cannon.face(_cannon.hulks[called + 1])
 	_cannon.progression = progression
 	_cannon.upgrades = upgrades
 	_cannon.event_seconds_left = OfferRules.event_seconds_left(profile, offer_def, now())
@@ -442,6 +446,7 @@ func open_altar() -> void:
 	_altar = (load(ALTAR_SCENE) as PackedScene).instantiate()
 	_altar.open(self)
 	_altar.closed.connect(close_altar)
+	_altar.called.connect(_go_to_the_called)
 	_set_mothership_shown(false, true)
 	add_child(_altar)
 	move_child(_altar, _header.get_index())
@@ -460,6 +465,14 @@ func close_altar() -> void:
 	play(&"ui_select")
 	hulks_moved_on()
 	show_room(room)
+
+
+## The hulk a ritual called for Umbra's bounty: straight to the cannon, over the
+## launch bay, so Esc is where you dress for it.
+func _go_to_the_called() -> void:
+	_drop_altar()
+	show_room("launch")
+	enter_cannon()
 
 
 func _drop_altar() -> void:

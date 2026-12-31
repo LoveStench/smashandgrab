@@ -215,6 +215,107 @@ func test_umbra_first_quest_on_the_board_opens_the_altar() -> void:
 	assert_object(screen.altar()).is_not_null()
 
 
+## The altar's last ritual is Umbra's: waits until the cannon it opens stands there.
+func _to_cannon(screen: MothershipScreen) -> CannonScreen:
+	TestCannon.quick(screen)
+	for k: int in 240:
+		await _ticks(1)
+		if screen.cannon() != null:
+			break
+	return screen.cannon()
+
+
+## Draft 107: the Minor she asks for takes her bounty and you to its hulk, the only one
+## you can fire at; launching is enough, and it is saved before the raid begins.
+func test_umbra_minor_takes_you_to_its_hulk_and_a_launch_is_enough() -> void:
+	var screen: MothershipScreen = await _start({ "rust_finger": 4 }, 1)
+	var altar: AltarScreen = await _open(screen)
+	altar.pick_hulk(2)
+	altar.fill()
+	altar.do_button().button_down.emit()
+	assert_str(Session.profile.quests["umbra_ask_nicely"]).is_equal(QuestRules.ACTIVE)
+	var cannon: CannonScreen = await _to_cannon(screen)
+	assert_object(cannon).is_not_null()
+	assert_object(screen.altar()).is_null()
+	assert_int(cannon.only).is_equal(3)
+	assert_vector(cannon.aim.aim).is_equal(cannon.aim.positions[3])
+	await _press("pause")
+	assert_str(screen.room).is_equal("launch")
+	await TestCannon.fire(_runner, screen, 1)
+	assert_int(_main.flow.state).is_equal(GameFlow.State.MOTHERSHIP)
+	await _press("pause")
+	await TestCannon.fire(_runner, screen, 3)
+	var saved: Profile = _store.load_profile(1)
+	assert_int(saved.quest_progress["umbra_ask_nicely"]).is_equal(1)
+	assert_int(RitualMission.held(Session.profile)).is_equal(-1)
+
+
+func test_umbra_major_takes_you_to_the_promised_hulk() -> void:
+	var screen: MothershipScreen = await _start({ "glass_twins": 3 }, 3)
+	var altar: AltarScreen = await _open(screen)
+	altar.show_mode(AltarState.Mode.MAJOR)
+	altar.fill()
+	await _hold(altar)
+	var cannon: CannonScreen = await _to_cannon(screen)
+	var only: int = cannon.only
+	assert_str(cannon.hulks[only].difficulty.id).is_equal("hard")
+	await _press("pause")
+	await TestCannon.fire(_runner, screen, only)
+	assert_int(_store.load_profile(1).quest_progress["umbra_mean_it"]).is_equal(1)
+
+
+## With her bounties done a ritual leaves you at the altar.
+func test_later_rituals_stay_at_the_altar() -> void:
+	var screen: MothershipScreen = await _start({ "rust_finger": 4 })
+	var altar: AltarScreen = await _open(screen)
+	altar.fill()
+	altar.do_button().button_down.emit()
+	await _ticks(130)
+	assert_object(screen.altar()).is_not_null()
+
+
+## The first Major is shown step by step, and the permanent part is said first.
+func test_first_major_is_guided() -> void:
+	var screen: MothershipScreen = await _start({ "glass_twins": 3 }, 3)
+	TestCannon.quick(screen)
+	Session.profile.lessons_on = true
+	Session.profile.extracted = 5
+	Session.profile.lessons.append_array(["loop", "board", "altar", "altar_lay", "everyone"])
+	_main._show_mothership()
+	await _ticks(20)
+	screen = _main.mothership_screen()
+	TestCannon.quick(screen)
+	var seen: Array[String] = []
+	for k: int in 600:
+		await _ticks(1)
+		var mask: LessonMask = screen.guide().mask()
+		if mask != null:
+			seen.append(mask.lesson_def().id)
+			if mask.lesson_def().id == "major_tab":
+				var tab: Button = screen.altar().mode_button(AltarState.Mode.MAJOR)
+				assert_that(mask.lit).is_equal(tab.get_global_rect())
+			mask.press()
+		var hint: LessonMask = screen.guide().hint_mask()
+		if hint != null and hint.lesson_def().id == "major_hold":
+			break
+	assert_array(
+		seen.filter(
+			func(id: String) -> bool:
+				return id.begins_with("major_"),
+		)
+	).is_equal(["major_deck", "major_tab", "major_lay", "major_mean"])
+	assert_bool(screen.altar().do_button().disabled).is_false()
+	await _hold(screen.altar())
+	await _to_cannon(screen)
+	await _ticks(20)
+	assert_bool(FirstRun.has_seen(Session.profile, "called_major")).is_true()
+	var voices: Array[Node] = screen.cannon().get_children().filter(
+		func(each: Node) -> bool:
+			return each is LessonMask,
+	)
+	assert_int(voices.size()).is_equal(1)
+
+
 ## Draft 70: a number key leaves the altar for another room.
 func test_altar_number_key_goes_to_another_room() -> void:
 	var screen: MothershipScreen = await _start({ })

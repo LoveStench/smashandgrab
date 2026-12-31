@@ -50,6 +50,7 @@ var _was_heard: bool = false
 var _reminding: String = ""
 var _ask: ConfirmBox
 var _wait: float = 0.0
+var _was_in: String = "deck"
 
 
 func setup(owner_screen: MothershipScreen, first_run: FirstRunDef) -> void:
@@ -74,6 +75,10 @@ func skip_box() -> ConfirmBox:
 
 
 func _process(delta: float) -> void:
+	# A place just opened has not laid its buttons out yet.
+	if _where() != _was_in:
+		_was_in = _where()
+		_wait = LOOK_EVERY
 	_wait -= delta
 	if _wait <= 0.0:
 		_wait = LOOK_EVERY
@@ -95,7 +100,8 @@ func look() -> void:
 		return
 	_show_hint(null)
 	if next.where == "cannon":
-		_hint(next)
+		if not _is_told():
+			_hint(next)
 		return
 	if next.id == "upgrade":
 		screen.upgrade_room().pick(def.upgrade)
@@ -176,6 +182,14 @@ func _drop() -> void:
 		remove_child(_mask)
 		_mask.queue_free()
 		_mask = null
+
+
+## Somebody has spoken since the cannon opened: one voice at a time.
+func _is_told() -> bool:
+	for each: Node in screen.cannon().get_children():
+		if each is LessonMask:
+			return true
+	return false
 
 
 ## In the cannon the mouse is caught, so the words only stand there.
@@ -267,6 +281,8 @@ func _holds_later(when: String) -> bool:
 			return screen.altar_is_open()
 		"altar_parts":
 			return screen.altar_is_open() and screen.altar().can_fill()
+	if when.begins_with("rite:"):
+		return RitualSteps.holds(when.get_slice(":", 1), screen)
 	if when.begins_with("remind:"):
 		return screen.profile.crew_round and _holds_reminder(when.get_slice(":", 1))
 	if when.contains(":"):
@@ -495,6 +511,10 @@ func _light(id: String) -> Light:
 			return _on_button(screen.quests().seat(GIVERS[parts[1]]))
 		"altar":
 			return Light.make(screen.altar().slab(), screen.altar().fill)
+		"altar_major":
+			return _on_button(screen.altar().mode_button(AltarState.Mode.MAJOR))
+		"altar_do":
+			return _on_button(screen.altar().do_button())
 	return null
 
 

@@ -127,6 +127,13 @@ func clear_summons() -> void:
 	summons = [null, null, null]
 
 
+## The clock moved on: only a hulk held for a bounty stays (RitualMission).
+func send_summons_away() -> void:
+	for k: int in summons.size():
+		if summons[k] != null and not summons[k].held:
+			summons[k] = null
+
+
 ## A fresh slot id for a stash, loadout or claim stack.
 func take_uid() -> int:
 	next_uid += 1

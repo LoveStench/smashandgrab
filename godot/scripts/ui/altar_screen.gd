@@ -9,8 +9,12 @@ extends Control
 ## Rules: AltarState and RitualRules. Esc closes.
 
 signal closed
+## The hulk Umbra asked for has come, and there has been time to read its name.
+signal called
 
 const HOLD_SECONDS := 1.6
+## From the ritual to the cannon.
+const GO_SECONDS := 1.6
 const LEANS := {
 	"CALMER": RitualRules.CALMER,
 	"ANY": RitualRules.ANY,
@@ -40,6 +44,7 @@ var state := AltarState.new()
 var _asked: bool = false
 var _holding: bool = false
 var _charge: float = 0.0
+var _go_in: float = 0.0
 var _news: String = ""
 var _hulks: Array[FaceButton] = []
 var _leans: Array[FaceButton] = []
@@ -108,6 +113,11 @@ func _build() -> void:
 
 
 func _process(delta: float) -> void:
+	if _go_in > 0.0:
+		_go_in -= delta
+		if _go_in <= 0.0:
+			called.emit()
+			return
 	if _holding:
 		advance_hold(delta)
 
@@ -193,7 +203,7 @@ func _on_do_down() -> void:
 func press_minor() -> void:
 	if state.is_full() and state.burns_rare() and not _asked:
 		_asked = true
-		_news = "That burns a rare part"
+		_news = "The next Major needs that" if state.burns_next() else "That burns a rare part"
 		screen.play(&"kit_deny")
 		refresh()
 		return
@@ -230,6 +240,8 @@ func _perform(cue: StringName) -> void:
 	screen.play(cue)
 	screen.changed(true)
 	_news = _result(minor, reward)
+	if RitualMission.held(screen.profile) >= 0:
+		_go_in = GO_SECONDS
 	refresh()
 
 

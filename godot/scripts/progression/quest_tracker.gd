@@ -54,6 +54,15 @@ func on_kill(enemy_id: String, threat: float, gun: String, in_horde: bool) -> vo
 			_add(quest, 1)
 
 
+## The launch itself, written into `profile` at once: whatever happens next, even
+## the game closing, it counted.
+func on_launch(profile: Profile) -> void:
+	for quest: SideQuestDef in _quests:
+		if quest.objective.counts_launch(_run):
+			_add(quest, 1)
+			profile.quest_progress[quest.id] = _progress[quest.id]
+
+
 func on_extract(threat: float, oxygen_left: float, loot: int) -> void:
 	for quest: SideQuestDef in _quests:
 		if quest.objective.counts_extract(_run, threat, oxygen_left, loot):

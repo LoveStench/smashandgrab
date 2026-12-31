@@ -29,6 +29,22 @@ static func can_do_major(profile: Profile, def: RitualDef, content: ProgressionC
 	return _taught(profile, content) >= needed
 
 
+## The next Major is taught and the stash holds the parts for it.
+static func can_pay_major(
+	profile: Profile,
+	def: RitualDef,
+	catalog: ItemCatalog,
+	content: ProgressionContent,
+) -> bool:
+	if not can_do_major(profile, def, content):
+		return false
+	var next: int = profile.ritual_level + 1
+	var found: int = 0
+	for slot: PodSlot in profile.stash.slots:
+		found += slot.count if fits_major(def, catalog.item(slot.item_id), next) else 0
+	return found >= def.cost_at(next)
+
+
 static func _taught(profile: Profile, content: ProgressionContent) -> int:
 	return SideQuestRules.done_in_line(profile, content, RitualDef.KEEPER)
 

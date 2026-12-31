@@ -87,14 +87,22 @@ func story_of(npc: String) -> QuestDef:
 	return done
 
 
-## In the first round (Arrivals) nobody has a second bounty.
+## In the first round (Arrivals) nobody has a second bounty, but for one you have
+## taken already: a ritual takes Umbra's (RitualMission).
 func side_of(npc: String) -> SideQuestDef:
 	var is_note: bool = npc == RitualDef.KEEPER and has_note()
 	if npc == STORY_GIVER or not (is_note or Arrivals.is_here(_profile, npc)):
 		return null
 	if _profile.crew_round and Arrivals.is_first_done(_profile, npc, _content, _quests):
-		return null
+		return _taken_second(npc)
 	return SideQuestRules.current(_profile, _content, npc)
+
+
+func _taken_second(npc: String) -> SideQuestDef:
+	var next: SideQuestDef = SideQuestRules.current(_profile, _content, npc)
+	if next == null or SideQuestRules.state_of(_profile, next) != QuestRules.ACTIVE:
+		return null
+	return next
 
 
 func can_hand_in(npc: String) -> bool:

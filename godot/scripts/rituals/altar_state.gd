@@ -107,12 +107,23 @@ func fill() -> int:
 	return laid.size() - before
 
 
-## A Minor ritual about to burn something a Major would want.
+## A Minor ritual about to burn something a Major would want: a rare part, or any
+## the next one takes once Umbra has taught it.
 func burns_rare() -> bool:
 	if mode != Mode.MINOR:
 		return false
 	for id: String in laid:
 		if catalog.item(id).tier >= Rarity.RARE:
+			return true
+	return burns_next()
+
+
+## A Minor ritual about to burn what the next Major takes.
+func burns_next() -> bool:
+	if mode != Mode.MINOR or is_finished() or not is_taught(Mode.MAJOR):
+		return false
+	for id: String in laid:
+		if RitualRules.fits_major(def, catalog.item(id), next_level()):
 			return true
 	return false
 
@@ -142,4 +153,17 @@ func perform() -> bool:
 		done = RitualRules.major(profile, def, catalog, biomes, payment())
 	if done:
 		laid.clear()
+		_hold_the_called()
 	return done
+
+
+## If Umbra asked for this ritual, its hulk waits for you: a Major's is the one it
+## promised.
+func _hold_the_called() -> void:
+	if mode == Mode.MINOR:
+		RitualMission.begin(profile, progression, HulkSummon.MINOR, hulk)
+		return
+	for k: int in profile.summons.size():
+		if profile.summons[k].difficulty == def.guarantee_at(profile.ritual_level):
+			RitualMission.begin(profile, progression, HulkSummon.MAJOR, k)
+			return

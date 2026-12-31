@@ -3,19 +3,19 @@
 	"npc": "mother_umbra",
 	"order": 4,
 	"name": "Now mean it",
-	"text": "Do a Major ritual, then extract from Hard or worse",
+	"text": "Do a Major ritual, then raid the hulk it calls",
 	"objective": {
-		"kind": "extract",
+		"kind": "launch",
 		"count": 1,
 		"min_difficulty": "hard",
 		"min_ritual_level": 1
 	},
 	"opens": "One step closer to the Deepening",
 	"line_open": "Give it three, and mean it.",
-	"line_ready": "You were always going to be able to.",
+	"line_ready": "You went. You were always going to.",
 	"line_done": "You meant it. I could tell.",
 	"talk": [
-		"You were always going to be able to.",
+		"You went. You were always going to.",
 		"Each time, they hear us a little better."
 	]
 }

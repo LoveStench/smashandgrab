@@ -437,6 +437,61 @@ func test_altar_screenshots_saved() -> void:
 		assert_bool(FileAccess.file_exists(path)).is_true()
 
 
+## Draft 107: the first Major step by step, and the cannon on the hulk it called.
+func test_first_major_screenshots_saved() -> void:
+	var shots: Dictionary = {
+		"tab": _guided_altar.bind(AltarState.Mode.MINOR, []),
+		"lay": _guided_altar.bind(AltarState.Mode.MAJOR, []),
+		"mean": _guided_altar.bind(AltarState.Mode.MAJOR, ["major_lay"]),
+		"hold": _guided_altar.bind(AltarState.Mode.MAJOR, ["major_lay", "major_mean"]),
+		"called": _called_cannon,
+	}
+	for state: String in shots:
+		var path: String = _out("first_major_%s_1080p.png" % state)
+		await _capture(SIZES["1080p"], _screen(_first_major_profile(), shots[state]), path)
+		assert_bool(FileAccess.file_exists(path)).is_true()
+
+
+func _first_major_profile() -> Profile:
+	var profile: Profile = _profile(4, false)
+	for quest: SideQuestDef in Session.progression().line_of(RitualDef.KEEPER).slice(0, 3):
+		profile.quests[quest.id] = QuestRules.DONE
+	ProfileDebug.add_item(profile, "glass_twins", 3, GameData.catalog())
+	profile.lessons_on = true
+	profile.lessons.append_array(["board", "everyone"])
+	return profile
+
+
+## The altar with `seen` behind you; the parts lie there once they were laid.
+func _guided_altar(s: MothershipScreen, mode: AltarState.Mode, seen: Array) -> void:
+	s.open_altar()
+	s.altar().show_mode(mode)
+	if mode == AltarState.Mode.MAJOR:
+		FirstRun.see(s.profile, "major_tab")
+	for id: String in seen:
+		FirstRun.see(s.profile, id)
+	if not seen.is_empty():
+		s.altar().fill()
+	await get_tree().process_frame
+	s.guide().look()
+	for mask: LessonMask in [s.guide().mask(), s.guide().hint_mask()]:
+		if mask != null:
+			mask.skip_fade()
+
+
+func _called_cannon(s: MothershipScreen) -> void:
+	s.open_altar()
+	s.altar().show_mode(AltarState.Mode.MAJOR)
+	s.altar().fill()
+	s.altar().advance_hold(AltarScreen.HOLD_SECONDS)
+	s.close_altar()
+	_cannon_state(s, RitualMission.held(s.profile) + 1, 0.0)
+	s.guide().look()
+	for each: Node in s.cannon().get_children():
+		if each is LessonMask:
+			(each as LessonMask).skip_fade()
+
+
 func _ritual_profile(level: int) -> Profile:
 	var profile: Profile = _profile(4, false)
 	for quest: SideQuestDef in Session.progression().line_of(RitualDef.KEEPER):

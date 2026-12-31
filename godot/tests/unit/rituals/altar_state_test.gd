@@ -58,6 +58,23 @@ func test_burns_rare_warns_for_minor_only() -> void:
 	assert_bool(state.burns_rare()).is_false()
 
 
+func test_burns_next_warns_of_what_the_next_major_takes() -> void:
+	var state: AltarState = _state({ "rust_knuckle": 4 }, 0, 3)
+	state.fill()
+	assert_bool(state.burns_next()).is_true()
+	assert_bool(state.burns_rare()).is_true()
+	state = _state({ "rust_finger": 4 }, 0, 3)
+	state.fill()
+	assert_bool(state.burns_rare()).is_false()
+
+
+## Before Umbra teaches Majors there is no next one to save for.
+func test_burns_next_untaught_major_says_nothing() -> void:
+	var state: AltarState = _state({ "rust_knuckle": 4 }, 0, 1)
+	state.fill()
+	assert_bool(state.burns_rare()).is_false()
+
+
 func test_untaught_ritual_takes_nothing() -> void:
 	var state: AltarState = _state({ "rust_knuckle": 5 }, 0, 1)
 	assert_bool(state.is_taught(AltarState.Mode.MINOR)).is_true()
