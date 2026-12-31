@@ -10,9 +10,14 @@ var low: bool = false
 
 
 func set_oxygen(share: float, is_low: bool) -> void:
+	var wide: float = HealthBar.BAR.x
+	var changed: bool = (
+		low != is_low or HudParts.filled(wide, share) != HudParts.filled(wide, fraction)
+	)
 	fraction = clampf(share, 0.0, 1.0)
 	low = is_low
-	queue_redraw()
+	if changed:
+		queue_redraw()
 
 
 func _draw() -> void:

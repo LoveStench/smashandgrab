@@ -139,3 +139,18 @@ Measured headless on the dev PC:
 **More and bigger nests** (Draft 106; 2026-12-31, Ryzen 7 5800X3D, throttled, idle PC). All 19 probes pass. Sim p95 5.07 to 5.74 ms (budget 6), game CPU p95 5.05 to 7.42 ms (budget 8). The closest are the Good Luck! horde (sim 5.74), waves landing (game CPU 7.42) and the flow field rebuild (1.45 of 1.5).
 
 **Draft 107, the ritual runs** (2026-12-31, Ryzen 7 5800X3D, throttled, idle PC but for an open Godot editor). All 19 probes pass and none was changed. Sim p95 4.24 to 5.79 ms in the raid probes (budget 6), game CPU p95 5.03 to 7.46 ms (budget 8), at most 3 catch-up frames of 600. The budget failures seen in Draft 104 did not come back; that run had a video playing. The closest: the Good Luck! horde (sim 5.79), save write (7.94 of 10), ground loot at the cap (game CPU 7.46), the flow field rebuild (1.37 of 1.5) and idle sleepers (0.262 of 0.3).
+
+**The performance pass** (2026-12-31, `feature/performance-pass`, Ryzen 7 5800X3D, throttled, idle PC but for an open Godot editor). Asked for: mistakes and obvious wins only.
+
+| What | Before | After |
+|---|---|---|
+| Drawing the swarm (`view_swarm` average, raid level) | 0.75 ms | 0.40 ms |
+| Game CPU p95, raid level / Good Luck! horde / waves landing | 6.48 / 7.09 / 7.39 | 6.08 / 6.72 / 6.89 |
+| Game CPU p95, ground loot at the cap | 7.46 | 7.07 |
+| One search for the ways in (`WaveRoutes.find`) | 3.2 ms | 1.7 ms |
+
+- **The mistake:** a wave, its captain and its shooters each searched for the ways in, up to three times in one tick, for the same answer. `HordeWaves` keeps it until the field or the screen moves. The worst tick of `sim_rules_spawns` went from 4 to 8 ms down to about 2.
+- **The swarm's view** set every body's colour and look every frame. It sets them only when they change.
+- **Drawn every frame with nothing new to show:** the health and oxygen bars, the pod plate, LOOT, the doors, and the pods before one is called. They redraw when a pixel would change. The vignette pulses by its alpha alone.
+- **A blind spot:** the frame probes stop at the views' `sync()`, so no `_draw()` was in any number. `raid_level_drawing` (`DrawClock`) times them: 0.89 ms average, 1.50 p95, budget 2.0. Add it to game CPU for the whole frame.
+- **Looked at and left:** the swarm step (about 3 ms, spread evenly over separation, headings, walking and attacks), and one tick of about 6 ms when 66 creatures die at once. The graphics card takes 0.7 ms (RTX 4070).

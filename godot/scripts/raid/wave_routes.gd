@@ -28,6 +28,7 @@ static func find(
 ) -> Array[WaveWay]:
 	var ways: Array[WaveWay] = []
 	var known: Dictionary[Vector2i, Vector2i] = { }
+	var far: PackedInt32Array = field.distances()
 	for margin: int in RINGS:
 		for cell: Vector2i in _ring(screen.grow(margin)):
 			if not field.box.has_point(cell) or grid.blocks(cell, true):
@@ -38,7 +39,14 @@ static func find(
 			var at: Vector2 = RoomGrid.cell_center(cell)
 			if _near_any(at, pods, pod_radius):
 				continue
-			var turn: Vector2i = _approach(field, cell, approach_cells, known)
+			var turn: Vector2i = _approach(
+				field.target_cell,
+				far,
+				grid.width,
+				cell,
+				approach_cells,
+				known,
+			)
 			var angle: float = Vector2(turn - field.target_cell).angle()
 			_way_at(ways, angle).add(at, steps * RoomGrid.TILE)
 	return ways
@@ -64,18 +72,21 @@ static func _near_any(at: Vector2, points: Array[Vector2], radius: float) -> boo
 
 
 ## Where the path from `cell` is `steps` cells from the player. Paths soon
-## join, so `known` remembers every cell already followed.
+## join, so `known` remembers every cell already followed. `far` is every cell's
+## distance, read straight: a call for each neighbour costs more than the work.
 static func _approach(
-	field: FlowField,
+	target: Vector2i,
+	far: PackedInt32Array,
+	width: int,
 	cell: Vector2i,
 	steps: int,
 	known: Dictionary[Vector2i, Vector2i],
 ) -> Vector2i:
 	var walked: Array[Vector2i] = []
 	var at: Vector2i = cell
-	while field.distance(at) > steps and not known.has(at):
+	while far[at.y * width + at.x] > steps and not known.has(at):
 		walked.append(at)
-		var next: Vector2i = _downhill(field, at)
+		var next: Vector2i = _downhill(target, far, width, at)
 		if next == at:
 			break
 		at = next
@@ -87,12 +98,22 @@ static func _approach(
 
 ## The neighbour one step nearer the player. Of two as good, the one along the
 ## longer side, so a path over open floor closes in the way a creature does.
-static func _downhill(field: FlowField, cell: Vector2i) -> Vector2i:
-	var left: Vector2i = (field.target_cell - cell).abs()
+static func _downhill(
+	target: Vector2i,
+	far: PackedInt32Array,
+	width: int,
+	cell: Vector2i,
+) -> Vector2i:
+	var left: Vector2i = (target - cell).abs()
 	var best: Vector2i = cell
-	var best_distance: int = field.distance(cell)
+	var index: int = cell.y * width + cell.x
+	var best_distance: int = far[index]
 	for step: Vector2i in FlowField.ORTHOGONALS:
-		var distance: int = field.distance(cell + step)
+		var x: int = cell.x + step.x
+		var next: int = index + step.y * width + step.x
+		if x < 0 or x >= width or next < 0 or next >= far.size():
+			continue
+		var distance: int = far[next]
 		if distance > best_distance or distance == FAR:
 			continue
 		var along: bool = (step.x != 0) == (left.x >= left.y)

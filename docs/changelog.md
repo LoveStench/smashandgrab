@@ -2,6 +2,12 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
+## Performance pass (2026-12-31; `feature/performance-pass`, merged to `main`)
+- Mistakes and obvious wins only; nothing plays or looks different. Numbers in `docs/performance.md`.
+- The search for a wave's ways in runs once and not up to three times a tick. The swarm's view, the HUD's bars and plates, the doors and the pods only redo what changed.
+- New probe `raid_level_drawing`: drawing was in no number before.
+- Tests: 2645 unit, 498 e2e, 47 screenshot tests and 20 performance probes pass.
+
 ## You go to what you called (2026-12-31; Draft 107; `feature/ritual-runs`, merged to `main`)
 - Tests, 2026-12-31: 2632 unit, 498 e2e, 47 screenshot tests, 19 performance probes and the data lint pass.
 - Drafts up to 106 and Stages 10 to 12 are signed off (owner).

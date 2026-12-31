@@ -15,6 +15,7 @@ var ready_now: bool = false
 func show_pod(pods: PodSet) -> void:
 	if not visible or pods.ready != ready_now:
 		UiMotion.stamp(self)
+	var before: Array = [text, ready_now, HudParts.filled(BAR.size.x, share)]
 	visible = true
 	ready_now = pods.ready
 	share = 1.0 if pods.ready else pods.progress()
@@ -23,7 +24,8 @@ func show_pod(pods: PodSet) -> void:
 		text = "LIFE POD READY IN %d" % ceili(pods.seconds_left())
 	elif pods.is_boarding():
 		text = "BOARDING"
-	queue_redraw()
+	if before != [text, ready_now, HudParts.filled(BAR.size.x, share)]:
+		queue_redraw()
 
 
 func _draw() -> void:

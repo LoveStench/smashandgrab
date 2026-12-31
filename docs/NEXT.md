@@ -14,7 +14,6 @@ To see the first Major quickly: F9, FIRST RUN, START IT keeps the lessons on; th
 ## Waiting for the owner
 
 - **The second monster part.** The unsigned note asks for 2, but only the first is sure (`Arrivals.needs_part`); after that it is half the time. Proposed: keep it sure until both are home.
-- **More performance headroom?** Every probe is within budget, but the Good Luck! horde has only about 0.2 ms to spare (sim 5.79 of 6.0 ms). A tuning pass on the swarm step would be a job of its own.
 - **The biomes**, `docs/plans/biomes.html`: comes first. Read it before designing anything for Church, Biodome, Cryolab or Mycelium.
 - **The super hulks**, `docs/plans/super-hulks.html`: look at it again after the biomes. Umbra replaces Ma Gullet as the last boss.
 
@@ -27,6 +26,7 @@ To see the first Major quickly: F9, FIRST RUN, START IT keeps the lessons on; th
 
 ## Good to know
 
+- The performance pass is done. The Good Luck! horde is still the closest to its budget (sim 5.65 of 6.0 ms); more room there means reworking the swarm step.
 - For balance runs, use a save you have never pressed F9 on, and send `run_log.csv` (in the game's user folder).
 - Run e2e with `--ignoreHeadlessMode --headless`. In a window, six or seven older checks fail.
 - Numbers for the frame probes are in `docs/performance.md`.

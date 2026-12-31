@@ -18,10 +18,15 @@ const BAR_SIZE := Vector2(32, 4)
 const BAR_BACK := Color(0, 0, 0, 0.7)
 const BAR_FILL := Color("e6dcc0")
 
+## In _lit: this instance has not been drawn.
+const NOT_YET := 2
+
 var throb := HitThrob.new()
 
 var _views: Array[MultiMeshInstance2D] = []
 var _shadows: Array[MultiMeshInstance2D] = [] ## null for walkers.
+var _meshes: Array[MultiMesh] = []
+var _shadow_meshes: Array[MultiMesh] = [] ## null for walkers.
 var _counts := PackedInt32Array()
 var _anchored := PackedByteArray()
 var _bars: Node2D
@@ -30,6 +35,11 @@ var _bar_fill := PackedFloat32Array()
 var _clock: float = 0.0
 ## A sleeping nest is still; everything else breathes.
 var _asleep_speed := PackedFloat32Array()
+var _capacity: int = 0
+## What each instance (type * capacity + its place) was last given: whose look, and
+## whether lit. Most stay the same, and setting them costs more than looking.
+var _look_of := PackedInt64Array()
+var _lit := PackedByteArray()
 
 
 ## `textures[t]` is creature type t's sprite (facing +x); quads match its size.
@@ -47,17 +57,24 @@ func setup(swarm: SwarmSim, textures: Array[Texture2D], capacity: int) -> void:
 			view.modulate = ELITE_TINT
 		(air_layer if flies else ground_layer).add_child(view)
 		_views.append(view)
+		_meshes.append(view.multimesh)
 		var shadow: MultiMeshInstance2D = null
 		if flies:
 			shadow = _batch(textures[t], capacity, def)
 			shadow.modulate = SHADOW_COLOUR
 			shadow_layer.add_child(shadow)
 		_shadows.append(shadow)
+		_shadow_meshes.append(shadow.multimesh if shadow != null else null)
 	_counts.resize(swarm.type_count())
 	_anchored.resize(swarm.type_count())
 	for t: int in swarm.type_count():
 		_anchored[t] = 1 if swarm.def_of_type(t).move_speed <= 0.0 else 0
 		_asleep_speed.append(0.0 if _anchored[t] == 1 else SpriteBatch.ASLEEP_SPEED)
+	_capacity = capacity
+	_look_of.resize(swarm.type_count() * capacity)
+	_look_of.fill(-1)
+	_lit.resize(swarm.type_count() * capacity)
+	_lit.fill(NOT_YET)
 	_bars = Node2D.new()
 	_bars.name = "Bars"
 	add_child(_bars)
@@ -83,36 +100,55 @@ func sync(swarm: SwarmSim) -> void:
 	_bar_at.clear()
 	_bar_fill.clear()
 	var gait: SwarmGait = swarm.gait
+	# Held for the loop: reading a member through `swarm` each time costs more.
+	var types: PackedByteArray = swarm.types
+	var awake: PackedByteArray = swarm.awake
+	var flash: PackedFloat32Array = swarm.flash
+	var facings: PackedFloat32Array = swarm.facings
+	var positions: PackedVector2Array = swarm.positions
+	var ids: PackedInt32Array = swarm.ids
 	for i: int in swarm.count:
-		var t: int = swarm.types[i]
+		var t: int = types[i]
 		var k: int = _counts[t]
 		_counts[t] = k + 1
 		var xf: Transform2D
 		if gait == null:
-			xf = Transform2D(swarm.facings[i], swarm.positions[i])
+			xf = Transform2D(facings[i], positions[i])
 		else:
-			xf = gait.shape_of(i, swarm.facings[i], swarm.positions[i], swarm.awake[i] == 1)
+			xf = gait.shape_of(i, facings[i], positions[i], awake[i] == 1)
 		if _anchored[t] == 1:
 			xf = _anchored_transform(swarm, i, xf)
-		_views[t].multimesh.set_instance_transform_2d(k, xf)
-		var frame: Color = SpriteBatch.creature_custom(
-			swarm.variants[i],
-			swarm.ids[i],
-			1.0 if swarm.awake[i] == 1 else _asleep_speed[t],
-		)
-		_views[t].multimesh.set_instance_color(
-			k,
-			FLASH_COLOUR if swarm.flash[i] > 0.0 else Color.WHITE,
-		)
-		_views[t].multimesh.set_instance_custom_data(k, frame)
-		if _shadows[t] != null:
-			_shadows[t].multimesh.set_instance_transform_2d(k, xf.translated(SHADOW_OFFSET))
-			_shadows[t].multimesh.set_instance_custom_data(k, frame)
+		var mesh: MultiMesh = _meshes[t]
+		var shadow: MultiMesh = _shadow_meshes[t]
+		mesh.set_instance_transform_2d(k, xf)
+		if shadow != null:
+			shadow.set_instance_transform_2d(k, xf.translated(SHADOW_OFFSET))
+		var slot: int = t * _capacity + k
+		var lit: int = 1 if flash[i] > 0.0 else 0
+		if _lit[slot] != lit:
+			_lit[slot] = lit
+			mesh.set_instance_color(k, FLASH_COLOUR if lit == 1 else Color.WHITE)
+		var look: int = ids[i] * 2 + awake[i]
+		if _look_of[slot] != look:
+			_look_of[slot] = look
+			_give_look(swarm, i, mesh, shadow, k)
 	_bars.queue_redraw()
 	for t: int in _views.size():
 		_views[t].multimesh.visible_instance_count = _counts[t]
 		if _shadows[t] != null:
 			_shadows[t].multimesh.visible_instance_count = _counts[t]
+
+
+## Tells the shader which look instance `k` has and how fast it moves.
+func _give_look(swarm: SwarmSim, i: int, mesh: MultiMesh, shadow: MultiMesh, k: int) -> void:
+	var frame: Color = SpriteBatch.creature_custom(
+		swarm.variants[i],
+		swarm.ids[i],
+		1.0 if swarm.awake[i] == 1 else _asleep_speed[swarm.types[i]],
+	)
+	mesh.set_instance_custom_data(k, frame)
+	if shadow != null:
+		shadow.set_instance_custom_data(k, frame)
 
 
 ## Throb and (once damaged) a health bar for anchored enemy i.

@@ -293,3 +293,21 @@ func test_horde_waves_bodies_keep_their_shape_when_the_next_wave_is_warned_of() 
 		assert_bool(waves.due.is_empty() or waves.due_shape != null).is_true()
 		assert_bool(waves.beside_due.is_empty() or waves.beside_due_shape != null).is_true()
 	assert_int(came).is_greater(0)
+
+
+func test_horde_waves_ways_in_are_searched_once_for_one_field_and_screen() -> void:
+	var waves: HordeWaves = _waves()
+	var run: RaidRun = _run_at(100.0)
+	var first: Array[WaveWay] = waves._ways_in(run, _grid, _field, VIEW)
+	assert_bool(is_same(waves._ways_in(run, _grid, _field, VIEW), first)).is_true()
+
+
+func test_horde_waves_ways_in_are_searched_again_when_the_field_or_screen_moves() -> void:
+	var waves: HordeWaves = _waves()
+	var run: RaidRun = _run_at(100.0)
+	var first: Array[WaveWay] = waves._ways_in(run, _grid, _field, VIEW)
+	_field.build(Vector2i(31, 20))
+	var second: Array[WaveWay] = waves._ways_in(run, _grid, _field, VIEW)
+	assert_bool(is_same(second, first)).is_false()
+	var moved := Rect2i(VIEW.position + Vector2i.RIGHT, VIEW.size)
+	assert_bool(is_same(waves._ways_in(run, _grid, _field, moved), second)).is_false()

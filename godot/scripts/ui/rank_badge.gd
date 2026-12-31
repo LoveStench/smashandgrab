@@ -18,12 +18,14 @@ var held: bool = false
 
 
 func show_rank(meter: ThreatMeter) -> void:
+	var before: Array = [rank, amount, locked, held]
 	rank = meter.rank()
 	amount = meter.amount()
 	locked = meter.locked
 	held = meter.held
 	visible = true
-	queue_redraw()
+	if before != [rank, amount, locked, held]:
+		queue_redraw()
 
 
 ## "S x3", "S x3 HELD" in the breath between waves, or "S x3 LOCKED".

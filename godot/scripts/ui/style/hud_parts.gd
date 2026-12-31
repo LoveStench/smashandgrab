@@ -40,6 +40,12 @@ static func bar(
 	on.draw_rect(Rect2(foot, Vector2(fill.size.x, 3)), Color(0, 0, 0, 0.25))
 
 
+## How many pixels of a `width` wide bar are filled: while this stays the same the
+## bar looks the same, and need not be drawn again.
+static func filled(width: float, share: float) -> int:
+	return roundi((width - 2.0) * clampf(share, 0.0, 1.0))
+
+
 static func _part(well: Rect2, share: float) -> Rect2:
 	return Rect2(well.position, Vector2(roundf(well.size.x * clampf(share, 0.0, 1.0)), well.size.y))
 
