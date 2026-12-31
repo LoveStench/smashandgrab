@@ -136,7 +136,7 @@ Approved from `docs/plans/raid-hud.html` (Draft 98). Everything is one of three 
 
 - **Plate** (theme type `HudPlate`): dark, in a black edge and a thin steel frame. Health and oxygen, bits and haul, the guns, messages, the life pod.
 - **Bar:** health, oxygen, the pod's countdown. The horde's bar is the same thing standing up.
-- **Arrow:** one bold notched shape with a black edge, never in a box. Red for a wave (three together), cyan for the pod, yellow for a prize, teal for a bounty's item. The pod, prize and bounty are small (15x14) and stand still in a list beside the status plate, with plain coloured words after them.
+- **Arrow:** one bold notched shape with a black edge, never in a box. Red for a wave (three together), cyan for the pod, yellow for a prize, teal for a bounty's item. The pod, prize and bounty are 20x18 and stand at the edge of the screen on the side of the exit to take, with plain coloured words beside them.
 
 One font: Jersey 10 at 16, 32 and 48 px. Shape and fill first, digits second. Nothing covers the middle of the screen. The one thing laid over it is the minimap, if the player asks for it with Tab: a see-through line and no plate (`Minimap`, Draft 102). The company has no place here: no yellow star, no lights, no paper.
 

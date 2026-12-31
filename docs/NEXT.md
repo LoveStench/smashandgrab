@@ -1,27 +1,13 @@
 # This is what you need to do next
 
-**First tomorrow: the arrows again (owner playtest, 2026-12-30).** Beside the health plate they are now too far out of the way. The owner: "I think I want them on the sides of the screen still, just more like the outer 15% and I just dont want them to move as much." Not built yet.
+**Arrows at the exit, more nests, the unsigned note and the crew's reminders (Draft 106, 2026-12-31)** are built on `feature/exit-arrows-nests-umbra-note`, not merged. The scripts compile, the import and the data lint are clean, and a sweep of 24 levels found no arrow at a blank wall. **No unit, e2e, screenshot or perf tests were run: they wait for the owner's go**, and nobody has looked at the new deck list or the arrows on a screen yet. Rollback point: `fix/first-run-gaps-calm-arrows`.
 
-- The outer 15% is 144 px at the left and right, 81 px at the top and bottom. Before Draft 105 they ran on a 760x280 frame, well inside that.
-- Keep from Draft 105: eight directions, turning only when the way has clearly changed, no nudge, distance in steps of 5 m.
-- Watch for the plates in the corners, the horde's bar at the right (from x 800), the minimap and the wave arrows.
-- When built, update DESIGN.md section 4, `docs/ui-style.md` and the three arrow rows in the art bible.
-
-**Second tomorrow: Gideon's hint comes too early (owner playtest, 2026-12-30).** He said to go to the launch bay for a monster part while the owner still had upgrades and other things to do. The hints (`ShipGuide._holds_between_jobs`) look only at bounties.
-
-- Proposed: no hint to launch while any other place has a teal number (`DeckNews.count`), and point at that place instead.
-- The lessons that light the launch bay and block everything else (`doctor_go`, `lee_go`, `umbra_go`, `hall_done`, `to_work`) have the same fault: check them too.
-
-**Third tomorrow: no monster part in 5 or 6 raids, and it holds up the first run (owner playtest, 2026-12-30).** The run log agrees: 5 extractions in a row on slot 1 (3 Easy, 2 Medium), 3,867 kills, 0 parts. The other four first bounties are done, so only Mother Umbra is left and she needs a part.
-
-- The drops work (other runs in the log have parts). Ordinary creatures never leave one. A nest does half the time, a howler 15%, a brute 5%, a lasso 3%, an elite 4% (`godot/data/rituals.json`).
-- `pity` does not help here: it makes a rarity the next Major needs likelier, never the drop itself (`PartDrops.roll`).
-- Nothing tells the player that nests are the place to look. The run log does not count nests broken, so we cannot tell if few were broken or the luck was bad.
-- **The owner says they have not seen a single nest** (same night). So "first nest always leaves a part" is not enough: they must be found first. By the rules an Easy hulk (danger 10) asks for 2 nests, put at random at least 3 rooms from the dock, and nothing points to them. Check first, before any design:
-  - Generate the owner's five hulks again (seeds in `run_log.csv`, slot 1, 2026-12-30 from 22:19) and look at how many nests they have and how far they are from the dock, the pods and the prize.
-  - Check that a nest really appears in the raid. The save has the lesson `nest` ("A nest. Kill it. You get air back.") as seen: find out if a nest was on the screen then, or if the lesson was only marked. If it was on the screen, it does not read as a nest.
-- Proposed as well: while Umbra waits, one nest on the way between the dock and the nearest pod, or an arrow to it.
-- Proposed: while Umbra is waiting for a part, the first nest you break always leaves one; Gideon's hint and the NEXT BOUNTY paper say to break a nest; the run log counts nests. For everybody else, let `pity` raise the drop chance too (a balance change: ask first).
+1. **Pick the nest's look** in `docs/plans/nest-looks.html`. Then it goes into `tools/blender/creatures.py` with three variants, the art bible and the manifest.
+2. **The arrows.** Do you go the right way without thinking?
+3. **Nests.** Four on Easy, eleven on the event hulk: too many? Is 10 s of air right? The run log has a `nests` column now.
+4. **The note.** Does it make you want to know who wrote it?
+5. **The reminders.** Too many, too few?
+6. **The list on the deck.** Enough to see what you are doing?
 
 **The first run's gaps, calm arrows and the mess hall's door (Draft 105, 2026-12-30)** are built on `fix/first-run-gaps-calm-arrows`, not merged. **No tests, lint or screenshots were run: they wait for the owner's go.** Rollback point: `main` at `74b7139`.
 

@@ -2,6 +2,13 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
+## Arrows at the exit, more nests and the unsigned note (2026-12-31; Draft 106; on `feature/exit-arrows-nests-umbra-note`)
+- **Tests not run yet** (owner's word). Scripts compile; import and data lint are clean.
+- `RouteGuide.Way.exit` is the doorway to take, held until another is clearly shorter; `PodArrow` stands at that edge of the screen and `Hud.stack_arrows` keeps them apart. The Draft 105 tests that held them in a list are replaced.
+- `rooms_per_nest` 6, `nest_min_distance` 2 (was 3), `oxygen_per_nest` 10 (was 20). The run log has a `nests` column. Rebuilding the owner's hulks from their seeds showed 2 nests on each Easy one; replayed, they had broken at least four without knowing what they were, and the parts' rolls were bad luck, not a bug.
+- `RunKit.sure_parts` (`Arrivals.needs_part`): every nest leaves a part until one is home.
+- `DeckNews.signers` puts Umbra's first bounty on the board unsigned; `Reminders` and `Profile.tended` say what the crew bring up; `BountyList` is on the deck.
+
 ## The first run's gaps, calm arrows and the mess hall's door (2026-12-30; Draft 105; on `fix/first-run-gaps-calm-arrows`)
 - **Tests not run yet** (owner's word). All changed scripts compile and the import is clean.
 - `ConfirmBox` made in code had no size, so the bench's inherit question was centred on the top left corner. It fills the screen itself now; the bench test checks its button is in view.
