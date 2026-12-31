@@ -3,6 +3,7 @@
 Milestone history. Design changes are in the DESIGN.md changelog.
 
 ## You go to what you called (2026-12-31; Draft 107; `feature/ritual-runs`, merged to `main`)
+- Tests, 2026-12-31: 2632 unit, 498 e2e, 47 screenshot tests, 19 performance probes and the data lint pass.
 - Drafts up to 106 and Stages 10 to 12 are signed off (owner).
 - `ObjectiveDef` has a kind `launch`, met by launching at the right hulk and saved in the launch write, so a death or a closed game cannot take it back. Umbra's "Ask nicely" and "Now mean it" use it.
 - `RitualMission`: the ritual takes the bounty (also in the first round, where the Minor you were led to did not count before) and holds its hulk (`HulkSummon.held`, in the save) until you launch at it. The altar goes to the cannon (`AltarScreen.called`), which fires at nothing else.
