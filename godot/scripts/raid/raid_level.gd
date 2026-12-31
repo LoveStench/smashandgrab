@@ -1187,6 +1187,7 @@ func _setup_parts() -> void:
 		run_kit.ritual_level if run_kit != null else 0,
 		run_kit.part_misses if run_kit != null else 0,
 		rng_seed,
+		run_kit != null and run_kit.sure_parts,
 	)
 
 

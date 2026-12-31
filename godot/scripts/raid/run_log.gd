@@ -12,7 +12,7 @@ extends RefCounted
 ## the end (with the ones bought at the cannon after START), and the upgrades
 ## owned with a rough power score (Upgrades.power, Draft 52: to read, never a
 ## test), and the gear worn, the ritual level and the monster
-## parts carried at the end (Draft 59), and the power-ups picked (Draft 68),
+## parts carried at the end (Draft 59), the nests broken (Draft 106), and the power-ups picked (Draft 68),
 ## and (Draft 71, RunTally) damage taken by cause, seconds each gun was in hand,
 ## the second threat reached S, stims and grenades used, and (Draft 86)
 ## the hulk's machines, their kills and what they did to you, and whether the save
@@ -53,6 +53,7 @@ const COLUMNS: Array[String] = [
 	"mods",
 	"ritual_level",
 	"parts",
+	"nests",
 	"picks",
 	"prize",
 	"prize_taken",

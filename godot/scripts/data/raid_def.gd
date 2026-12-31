@@ -144,7 +144,7 @@ var oxygen_seconds: float = 240.0
 ## The low line, as a share of a full tank.
 var oxygen_low_fraction: float = 0.25
 ## Draft 37: destroying a nest adds this much air, up to a full tank.
-var oxygen_per_nest: float = 20.0
+var oxygen_per_nest: float = 10.0
 var oxygen_damage_per_second: float = 4.0
 ## Life pods: seconds from the button to READY, the boarding zone's radius (a
 ## half circle out from the wall), how long you stand in it to board, and how

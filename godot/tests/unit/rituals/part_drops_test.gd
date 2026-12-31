@@ -30,6 +30,14 @@ func test_parts_same_seed_same_drops() -> void:
 	assert_dict(_many(_drops("hard"), 200)).is_equal(_many(_drops("hard"), 200))
 
 
+func test_parts_sure_every_nest_leaves_one_and_nothing_else_changes() -> void:
+	var def: DifficultyDef = DifficultyDef.find(_difficulties, "easy")
+	var drops := PartDrops.new(_def, _catalog, def, 0, 0, 1, true)
+	for k: int in 40:
+		assert_str(drops.roll(_nest, "industrial")).is_not_empty()
+	assert_float(drops.chance_for(_brute)).is_equal(_drops("easy").chance_for(_brute))
+
+
 func test_parts_small_creatures_never_leave_one() -> void:
 	assert_float(_drops("good_luck", 4).chance_for(GameData.enemy("swarmer"))).is_equal(0.0)
 

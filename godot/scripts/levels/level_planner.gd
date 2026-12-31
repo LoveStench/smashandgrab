@@ -3,7 +3,7 @@ extends RefCounted
 ## Decides what each room of a grown SlotGraph is for (Stage 4 plan): biome
 ## zones, quest rooms, life pods spread by distance (each made a dead end
 ## against the hull),
-## the vault behind a bit door (a dead end) and nests by danger, then which
+## the vault behind a bit door (a dead end) and nests, then which
 ## doorways get bulkheads (every zone border, and some others). Writes into a
 ## GeneratedLevel. Returns problems (empty if the plan worked).
 
@@ -156,7 +156,7 @@ func _close_off(slot: Vector2i, keep: String) -> void:
 			graph.set_edge(slot, dir, "")
 
 
-## Nests by danger in plain rooms far enough from the dock, biomes
+## Nests by size and danger in plain rooms far enough from the dock, biomes
 ## with a higher nest weight first, otherwise in a shuffled order.
 func _place_nests() -> void:
 	var pool: Array[Vector2i] = _free_rooms(_gen.nest_min_distance)
@@ -173,7 +173,8 @@ func _place_nests() -> void:
 			var wb: float = weight.call(pool[b])
 			return wa > wb or (wa == wb and a < b),
 	)
-	for k: int in mini(_gen.nests_for(_level.hulk.danger), order.size()):
+	var wanted: int = _gen.nests_for(_level.hulk.danger, _level.room_count())
+	for k: int in mini(wanted, order.size()):
 		_level.nests.append(pool[order[k]])
 
 

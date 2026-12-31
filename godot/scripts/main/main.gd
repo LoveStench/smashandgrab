@@ -279,6 +279,7 @@ func launch(loadout: Loadout) -> bool:
 		return false
 	run_kit = kit
 	kit.upgrades = upgrades
+	kit.sure_parts = Arrivals.needs_part(Session.profile, catalog)
 	kit.start_buffs = loadout.start_buffs.to_run(GameData.buffs())
 	kit.tracker = _new_tracker(kit)
 	_save()

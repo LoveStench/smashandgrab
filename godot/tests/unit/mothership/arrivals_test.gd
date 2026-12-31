@@ -227,3 +227,49 @@ func test_waits_for_everybody_here_nothing() -> void:
 	profile.crew_round = false
 	profile.umbra_here = true
 	assert_int(_waits(profile)).is_equal(Arrivals.Wait.NOTHING)
+
+# --- The note with no name (Draft 106) ---
+
+
+## Gideon, the Doctor and Lee aboard, and home again since.
+func _with_lee() -> Profile:
+	var profile: Profile = _profile()
+	profile.extracted = 4
+	profile.crew_home = 3
+	profile.crew.assign([GIDEON, DOCTOR, LEE])
+	return profile
+
+
+func test_note_goes_up_with_lee_and_comes_down_with_umbra() -> void:
+	var profile: Profile = _profile()
+	assert_bool(Arrivals.is_note_up(profile)).is_false()
+	profile = _with_lee()
+	assert_bool(Arrivals.is_note_up(profile)).is_true()
+	profile.umbra_here = true
+	assert_bool(Arrivals.is_note_up(profile)).is_false()
+
+
+func test_note_can_be_taken_but_not_handed_in() -> void:
+	var profile: Profile = _with_lee()
+	assert_bool(_news(profile).can_take(RitualDef.KEEPER)).is_true()
+	var side: SideQuestDef = _news(profile).side_of(RitualDef.KEEPER)
+	SideQuestRules.accept(profile, side)
+	profile.quest_progress[side.id] = side.objective.count
+	assert_bool(_news(profile).can_hand_in(RitualDef.KEEPER)).is_false()
+	assert_bool(_news(profile).is_under_way(RitualDef.KEEPER)).is_true()
+
+
+func test_note_taken_brings_umbra_past_two_open_bounties() -> void:
+	var profile: Profile = _with_lee()
+	ProfileDebug.add_item(profile, PART, 1, _catalog)
+	assert_bool(_settle(profile)).is_false()
+	SideQuestRules.accept(profile, _news(profile).side_of(RitualDef.KEEPER))
+	assert_bool(_settle(profile)).is_true()
+	assert_bool(profile.umbra_here).is_true()
+
+
+func test_needs_part_only_until_the_first_is_home() -> void:
+	var profile: Profile = _profile()
+	assert_bool(Arrivals.needs_part(profile, _catalog)).is_true()
+	ProfileDebug.add_item(profile, PART, 1, _catalog)
+	assert_bool(Arrivals.needs_part(profile, _catalog)).is_false()

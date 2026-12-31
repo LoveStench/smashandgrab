@@ -15,6 +15,7 @@ const SCHEMA := {
 	"rooms_per_pod": { "type": TYPE_INT, "min": 2.0, "max": 50.0 },
 	"min_pods": { "type": TYPE_INT, "min": 1.0, "max": 10.0 },
 	"nest_min_distance": { "type": TYPE_INT, "min": 1.0, "max": 10.0 },
+	"rooms_per_nest": { "type": TYPE_INT, "min": 1.0, "max": 50.0 },
 	"nests_at_zero": { "type": TYPE_INT, "min": 0.0, "max": 20.0 },
 	"nests_at_hundred": { "type": TYPE_INT, "min": 0.0, "max": 20.0 },
 	"sleepers_at_zero": { "type": TYPE_INT, "min": 0.0, "max": 40.0 },
@@ -57,7 +58,9 @@ var big_room_chance: float = 0.35
 var rooms_per_pod: int = 9
 var min_pods: int = 2
 ## Nests sit at least this many rooms from the dock.
-var nest_min_distance: int = 3
+var nest_min_distance: int = 2
+## One nest for this many rooms, and never fewer than the hulk's danger asks for.
+var rooms_per_nest: int = 6
 var nests_at_zero: int = 2
 var nests_at_hundred: int = 6
 ## Sleeping enemies per plain room.
@@ -109,8 +112,12 @@ static func scaled(at_zero: int, at_hundred: int, danger: float) -> int:
 	return roundi(lerpf(at_zero, at_hundred, clampf(danger, 0.0, 100.0) / 100.0))
 
 
-func nests_for(danger: float) -> int:
-	return scaled(nests_at_zero, nests_at_hundred, danger)
+## Nests for a level of `rooms` rooms: by its size, or by its danger if that is more.
+func nests_for(danger: float, rooms: int) -> int:
+	return maxi(
+		scaled(nests_at_zero, nests_at_hundred, danger),
+		roundi(float(rooms) / rooms_per_nest),
+	)
 
 
 func sleepers_for(danger: float) -> int:

@@ -92,7 +92,8 @@ func test_readout_scan_lines_say_who_sells_them_until_bought() -> void:
 	var lines: PackedStringArray = HulkReadout.scan_lines(hulk, _content, upgrades, numbers)
 	assert_str(lines[0]).contains("swarmers")
 	assert_str(lines[1]).is_equal("Elites: none")
-	assert_str(lines[2]).contains(str(_content.gen.nests_for(hulk.danger)))
+	var rooms: int = roundi(hulk.width_slots * hulk.height_slots * _content.gen.fill)
+	assert_str(lines[2]).contains(str(_content.gen.nests_for(hulk.danger, rooms)))
 	assert_str(lines[3]).contains("-")
 
 

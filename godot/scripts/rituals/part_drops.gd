@@ -3,7 +3,8 @@ extends RefCounted
 ## Which kills leave a monster part (Draft 59), and which one: nests mostly,
 ## now and then a big creature or an elite. The hulk's difficulty caps the
 ## rarity; what the next ritual needs gets likelier with every extraction
-## without it. Black hearts drop on hulks that hold them, once the last Major
+## without it. Until you have brought the first one home every nest leaves one
+## (Draft 106). Black hearts drop on hulks that hold them, once the last Major
 ## is done and until the last Deepening. Seeded, so a run's drops repeat.
 
 var _def: RitualDef
@@ -13,6 +14,8 @@ var _hearts: bool = false
 var _luck: float = 1.0
 ## The rarity tier the next Major needs, or -1.
 var _needed: int = -1
+## Every nest leaves one.
+var _sure: bool = false
 var _rng := RandomNumberGenerator.new()
 
 
@@ -23,7 +26,9 @@ func _init(
 	level: int,
 	misses: int,
 	seed_value: int,
+	sure: bool = false,
 ) -> void:
+	_sure = sure
 	_def = def
 	_catalog = catalog
 	_cap = Rarity.index(difficulty.part_rarity)
@@ -36,6 +41,8 @@ func _init(
 
 ## The chance a kill of `enemy` leaves a part.
 func chance_for(enemy: EnemyDef) -> float:
+	if _sure and enemy.behaviour == "nest":
+		return 1.0
 	var own: float = float(_def.part_chance.get(enemy.kill_id(), 0.0))
 	return maxf(own, float(_def.part_chance.get("elite", 0.0))) if enemy.elite else own
 
