@@ -33,11 +33,15 @@ var _time: float = 0.0
 
 
 func sync(pod_set: PodSet, zone_radius: float, reachable: int, delta: float) -> void:
+	# Nothing moves until a pod is called.
+	var still: bool = pods == pod_set and radius == zone_radius and highlight == reachable
+	still = still and pod_set.active == PodSet.NONE
 	pods = pod_set
 	radius = zone_radius
 	highlight = reachable
 	_time += delta
-	queue_redraw()
+	if not still:
+		queue_redraw()
 
 
 func _draw() -> void:

@@ -55,6 +55,9 @@ var _camped_at := Vector2.INF
 var _last_shape: String = ""
 var _standing: int = 0
 var _count_wait: float = 0.0
+## The ways in found last, and the field, its build and the screen they were found for.
+var _ways: Array[WaveWay] = []
+var _ways_for: Array = []
 
 
 func _init(wave_def: WaveDef, rng_seed: int) -> void:
@@ -193,16 +196,22 @@ func kind_for(kind: EnemyDef, of: WaveShape = shape) -> String:
 	return of.small_kind
 
 
+## The search costs a few ms, and a wave, its captain and its shooters all ask in
+## one tick: it runs again only if the field or the screen has moved.
 func _ways_in(run: RaidRun, grid: RoomGrid, field: FlowField, view: Rect2i) -> Array[WaveWay]:
-	return WaveRoutes.find(
-		grid,
-		field,
-		view,
-		run.pods.positions,
-		run.def.pod_no_spawn_radius,
-		def.approach_cells,
-		def.longest_walk,
-	)
+	var asked: Array = [field.get_instance_id(), field.builds(), view]
+	if asked != _ways_for:
+		_ways_for = asked
+		_ways = WaveRoutes.find(
+			grid,
+			field,
+			view,
+			run.pods.positions,
+			run.def.pod_no_spawn_radius,
+			def.approach_cells,
+			def.longest_walk,
+		)
+	return _ways
 
 
 ## Picks the shape (two at rank S) and shows where it will come from.

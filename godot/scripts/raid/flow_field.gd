@@ -73,6 +73,16 @@ func build(target: Vector2i) -> void:
 	_search(target.y * _width + target.x)
 
 
+## Goes up with every build: what was worked out from this field holds while it stays.
+func builds() -> int:
+	return _generation
+
+
+## Every cell's distance, row by row. To read from, and to let go of before the next build.
+func distances() -> PackedInt32Array:
+	return _distance
+
+
 func distance(cell: Vector2i) -> int:
 	if not _grid.in_bounds(cell):
 		return UNREACHABLE

@@ -15,6 +15,7 @@ const HORDE_WARMUP_TICKS := 900
 const MEASURE_FRAMES := 600
 const BUDGET_SIM_P95_MS := 6.0
 const BUDGET_CPU_P95_MS := 8.0
+const BUDGET_DRAW_P95_MS := 2.0
 
 var _level: RaidLevel
 var _gun_storm: bool = false
@@ -120,6 +121,30 @@ func test_raid_level_machines_within_frame_budget() -> void:
 	var runner: GdUnitSceneRunner = scene_runner(game)
 	await _warm_up(runner)
 	await _measure("raid_level_machines")
+
+
+## Performance pass, 2026-12-31: what the other probes leave out, every _draw() of the raid and its HUD,
+## with a life pod set off (its plate, ring, arrow and vignette all on).
+func test_raid_level_drawing_within_budget() -> void:
+	var game: Node = _make_game(ENEMIES)
+	var runner: GdUnitSceneRunner = scene_runner(game)
+	await get_tree().physics_frame
+	_level.run.threat.value = 100.0
+	_level.run.start_pod(0)
+	await _warm_up(runner)
+	var clock := DrawClock.new(game)
+	for frame: int in MEASURE_FRAMES:
+		_steer(frame)
+		await get_tree().process_frame
+	clock.stop()
+	_release_inputs()
+	var p95: float = FrameBudget.percentile(clock.frame_ms, 0.95)
+	print(
+		"PERF raid_level_drawing draw_ms_avg=%.2f draw_ms_p95=%.2f budget=%.1f"
+		% [FrameBudget.mean(clock.frame_ms), p95, BUDGET_DRAW_P95_MS]
+	)
+	print("PROF drawing %s" % ", ".join(clock.top(8)))
+	assert_float(p95).is_less_equal(BUDGET_DRAW_P95_MS)
 
 
 ## Fires every special gun in turn from where the player stands.

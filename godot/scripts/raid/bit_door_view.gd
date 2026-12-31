@@ -25,13 +25,16 @@ var _since := PackedFloat32Array()
 
 
 func sync(bit_doors: BitDoors, reachable: int, delta: float = 0.0) -> void:
+	var changed: bool = doors != bit_doors or highlight != reachable
 	doors = bit_doors
 	highlight = reachable
 	_since.resize(doors.count())
 	for i: int in doors.count():
 		if doors.is_open(i):
+			changed = changed or _since[i] <= HALF_OPEN_SECONDS
 			_since[i] += delta
-	queue_redraw()
+	if changed:
+		queue_redraw()
 
 
 ## Which picture door `i` shows: 0 shut, 1 half, 2 open.

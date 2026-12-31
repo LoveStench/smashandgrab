@@ -21,6 +21,7 @@ var _sheet: Texture2D
 var _cells: Array[Array] = []
 var _horizontal: Array[bool] = []
 var _last_state := PackedByteArray()
+var _last_hp := PackedFloat32Array()
 var _since := PackedFloat32Array()
 
 
@@ -29,12 +30,14 @@ func _ready() -> void:
 
 
 func sync(doors: Bulkheads, reachable: int, delta: float) -> void:
+	var changed: bool = doors != bulkheads or reachable != highlight or doors.hp != _last_hp
 	if doors != bulkheads:
 		_track(doors)
 	bulkheads = doors
 	highlight = reachable
-	_advance(delta)
-	queue_redraw()
+	if _advance(delta) or changed:
+		_last_hp = doors.hp.duplicate()
+		queue_redraw()
 
 
 ## The frame bulkhead i shows now (tests).
@@ -59,13 +62,18 @@ func _track(doors: Bulkheads) -> void:
 		_horizontal.append(BulkheadFrames.is_horizontal(cells))
 
 
-func _advance(delta: float) -> void:
+## True if a door changed or is still moving.
+func _advance(delta: float) -> bool:
+	var moving: bool = false
 	for i: int in bulkheads.count():
 		if bulkheads.states[i] != _last_state[i]:
 			_last_state[i] = bulkheads.states[i]
 			_since[i] = 0.0
+			moving = true
 		else:
+			moving = moving or _since[i] <= anim_seconds
 			_since[i] += delta
+	return moving
 
 
 func _draw() -> void:

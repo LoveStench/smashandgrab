@@ -10,10 +10,17 @@ const TEXT_GAP := 8.0
 var feedback: HurtFeedback
 var health: int = 100
 var max_health: int = 100
+## What was last drawn: the number, the fill and the chunk just lost, in pixels.
+var _shown := Vector3i(-1, -1, -1)
 
 
 func _process(_delta: float) -> void:
-	queue_redraw()
+	var fill: int = HudParts.filled(BAR.x, feedback.fraction) if feedback != null else -1
+	var trail: int = HudParts.filled(BAR.x, feedback.trail) if feedback != null else -1
+	var now := Vector3i(health, fill, trail)
+	if now != _shown:
+		_shown = now
+		queue_redraw()
 
 
 func _draw() -> void:
