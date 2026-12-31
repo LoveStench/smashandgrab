@@ -3,9 +3,9 @@
 	"npc": "mother_umbra",
 	"order": 2,
 	"name": "Ask nicely",
-	"text": "Do a Minor ritual, then extract from the hulk it called",
+	"text": "Do a Minor ritual, then raid the hulk it calls",
 	"objective": {
-		"kind": "extract",
+		"kind": "launch",
 		"count": 1,
 		"called_by": "minor"
 	},

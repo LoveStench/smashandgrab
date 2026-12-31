@@ -35,7 +35,8 @@ var def: CannonDef
 var content: LevelContent
 var hulks: Array[HulkDef] = []
 var aim: CannonAim
-## The only hulk that can be fired at (the first run), or -1 for any.
+## The only hulk that can be fired at (the first run, or one held for
+## Mother Umbra), or -1 for any.
 var only: int = -1
 ## Seconds the event hulk has left when the cannon opened.
 var event_seconds_left: int = 0
@@ -308,6 +309,8 @@ func _draw_quest_marker(at: Vector2) -> void:
 
 func _draw_arrows(centre: Vector2) -> void:
 	for i: int in aim.out_of_view():
+		if only >= 0 and i != only:
+			continue
 		var angle: float = (aim.positions[i] - aim.aim).angle()
 		var tip: Vector2 = centre + Vector2.from_angle(angle) * (def.keyhole_radius - 32.0)
 		draw_set_transform(tip, angle)

@@ -1,11 +1,12 @@
 class_name ObjectiveDef
 extends RefCounted
-## What a side or radiant quest asks for (Draft 51): kill, extract, bring
+## What a side or radiant quest asks for (Draft 51): kill, launch (at a hulk, dead
+## or alive after, Draft 107), extract, bring
 ## back or craft (at the bench, anything) `count` times, under any mix of conditions. A condition left out is
 ## not checked. Progress counts across runs, unless `without_dying` (a death
 ## puts it back to 0) or `one_run` (each launch does).
 
-const KINDS: Array[String] = ["kill", "extract", "bring", "craft"]
+const KINDS: Array[String] = ["kill", "launch", "extract", "bring", "craft"]
 const SCHEMA := {
 	"kind": { "type": TYPE_STRING, "values": KINDS },
 	"count": { "type": TYPE_INT, "min": 1.0, "max": 100000.0 },
@@ -30,24 +31,26 @@ const SCHEMA := {
 	"item": { "type": TYPE_STRING, "optional": true },
 	"item_kind": { "type": TYPE_STRING, "values": ItemDef.TAKE_HOME_KINDS, "optional": true },
 	"min_rarity": { "type": TYPE_STRING, "values": Rarity.NAMES, "optional": true },
+	"max_rarity": { "type": TYPE_STRING, "values": Rarity.NAMES, "optional": true },
 }
 ## Conditions that only make sense for some kinds.
 const ONLY_FOR := {
-	"biome": ["kill", "extract"],
-	"min_difficulty": ["kill", "extract"],
+	"biome": ["kill", "launch", "extract"],
+	"min_difficulty": ["kill", "launch", "extract"],
 	"min_threat": ["kill", "extract"],
 	"enemy": ["kill"],
 	"weapon": ["kill"],
 	"horde": ["kill"],
-	"min_pod_slots": ["extract"],
+	"min_pod_slots": ["launch", "extract"],
 	"min_oxygen": ["extract"],
 	"min_loot": ["extract"],
-	"min_gun_rarity": ["extract"],
-	"called_by": ["extract"],
-	"min_ritual_level": ["extract"],
+	"min_gun_rarity": ["launch", "extract"],
+	"called_by": ["launch", "extract"],
+	"min_ritual_level": ["launch", "extract"],
 	"item": ["bring"],
 	"item_kind": ["bring"],
 	"min_rarity": ["bring"],
+	"max_rarity": ["bring"],
 }
 
 var kind: String = "kill"
@@ -73,6 +76,7 @@ var min_ritual_level: int = 0
 var item: String = ""
 var item_kind: String = ""
 var min_rarity: String = ""
+var max_rarity: String = ""
 
 
 static func from_dict(data: Dictionary) -> ObjectiveDef:
@@ -109,6 +113,11 @@ func counts_kill(
 	)
 
 
+## The launch of this run counts.
+func counts_launch(run: RunFacts) -> bool:
+	return kind == "launch" and reachable(run)
+
+
 ## An extraction from this run counts.
 func counts_extract(run: RunFacts, threat: float, oxygen_left: float, loot: int) -> bool:
 	return (
@@ -140,6 +149,7 @@ func counts_item(def: ItemDef) -> bool:
 		kind == "bring" and def != null and (item.is_empty() or item == def.id)
 		and (item_kind.is_empty() or item_kind == def.kind)
 		and (min_rarity.is_empty() or def.tier >= Rarity.index(min_rarity))
+		and (max_rarity.is_empty() or def.tier <= Rarity.index(max_rarity))
 	)
 
 

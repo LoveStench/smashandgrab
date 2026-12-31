@@ -3,12 +3,13 @@
 	"npc": "mother_umbra",
 	"order": 3,
 	"name": "Better pieces",
-	"text": "Bring me 3 uncommon parts, or better",
+	"text": "Bring me 3 uncommon parts",
 	"objective": {
 		"kind": "bring",
 		"count": 3,
 		"item_kind": "monster_part",
-		"min_rarity": "uncommon"
+		"min_rarity": "uncommon",
+		"max_rarity": "uncommon"
 	},
 	"opens": "Opens Major rituals",
 	"line_open": "Those first ones were scraps, dear. Finer, now.",

@@ -38,6 +38,17 @@ func test_offer_rules_new_small_window_sends_the_summoned_hulks_away() -> void:
 	assert_array(profile.summons).is_equal([null, null, null])
 
 
+func test_offer_rules_new_small_window_keeps_a_held_hulk() -> void:
+	var profile: Profile = _profile()
+	OfferRules.advance(profile, _def(), 7300)
+	profile.summons[0] = _summon()
+	profile.summons[1] = _summon()
+	profile.summons[1].held = true
+	OfferRules.advance(profile, _def(), 90000)
+	assert_object(profile.summons[0]).is_null()
+	assert_object(profile.summons[1]).is_not_null()
+
+
 func test_offer_rules_clock_set_back_keeps_the_offer() -> void:
 	var profile: Profile = _profile()
 	OfferRules.advance(profile, _def(), 9000)

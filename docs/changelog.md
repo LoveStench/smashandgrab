@@ -2,6 +2,14 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
+## You go to what you called (2026-12-31; Draft 107; `feature/ritual-runs`, merged to `main`)
+- Drafts up to 106 and Stages 10 to 12 are signed off (owner).
+- `ObjectiveDef` has a kind `launch`, met by launching at the right hulk and saved in the launch write, so a death or a closed game cannot take it back. Umbra's "Ask nicely" and "Now mean it" use it.
+- `RitualMission`: the ritual takes the bounty (also in the first round, where the Minor you were led to did not count before) and holds its hulk (`HulkSummon.held`, in the save) until you launch at it. The altar goes to the cannon (`AltarScreen.called`), which fires at nothing else.
+- "Better pieces" counts uncommon parts only (`max_rarity`): rarer ones used to open Majors and then could not be laid down. A Minor about to burn what the next Major takes asks twice.
+- `RitualSteps` and nine lessons walk you through the first Major, and say the last word on the first Minor.
+- Found by the screenshots: a lesson in a place just opened could frame a button before it was laid out, and two people could speak at once in the cannon. The guide waits a moment now, and one speaks at a time.
+
 ## Arrows at the exit, more nests and the unsigned note (2026-12-31; Draft 106; `feature/exit-arrows-nests-umbra-note`, merged to `main`, with Draft 105)
 - Tests, 2026-12-31: 2620 unit, 494 e2e, 46 screenshot tests, 19 performance probes and the data lint pass.
 - The nest is a clutch of eggs, 96 px (`creatures.py`, `nest_looks` for the three looks), and 30 px round to hit (was 20). `EnemyDef.grown` keeps elites and captains to 24.

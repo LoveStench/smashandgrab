@@ -282,6 +282,8 @@ func launch(loadout: Loadout) -> bool:
 	kit.sure_parts = Arrivals.needs_part(Session.profile, catalog)
 	kit.start_buffs = loadout.start_buffs.to_run(GameData.buffs())
 	kit.tracker = _new_tracker(kit)
+	kit.tracker.on_launch(Session.profile)
+	RitualMission.settle(Session.profile, Session.progression())
 	_save()
 	_entry_outcome = "none"
 	_insert_next = false

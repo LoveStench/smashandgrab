@@ -27,26 +27,32 @@ func test_umbra_is_listed_with_no_tree() -> void:
 
 func test_ask_nicely_needs_the_hulk_a_minor_called() -> void:
 	var goal: ObjectiveDef = _objective("umbra_ask_nicely")
-	assert_bool(goal.counts_extract(_facts("minor", 0, ["easy"]), 0.0, 0.0, 0)).is_true()
-	assert_bool(goal.counts_extract(_facts("major", 1, ["easy"]), 0.0, 0.0, 0)).is_false()
-	assert_bool(goal.counts_extract(_facts("", 0, ["easy"]), 0.0, 0.0, 0)).is_false()
+	assert_bool(goal.counts_launch(_facts("minor", 0, ["easy"]))).is_true()
+	assert_bool(goal.counts_launch(_facts("major", 1, ["easy"]))).is_false()
+	assert_bool(goal.counts_launch(_facts("", 0, ["easy"]))).is_false()
 
 
 ## Any Hard hulk will do after a Major, so letting the called one expire never
 ## locks the line.
 func test_mean_it_needs_a_major_done_and_any_hard_hulk() -> void:
 	var goal: ObjectiveDef = _objective("umbra_mean_it")
-	assert_bool(goal.counts_extract(_facts("", 1, ["easy", "hard"]), 0.0, 0.0, 0)).is_true()
-	assert_bool(goal.counts_extract(_facts("", 0, ["easy", "hard"]), 0.0, 0.0, 0)).is_false()
-	assert_bool(goal.counts_extract(_facts("major", 1, ["easy"]), 0.0, 0.0, 0)).is_false()
+	assert_bool(goal.counts_launch(_facts("", 1, ["easy", "hard"]))).is_true()
+	assert_bool(goal.counts_launch(_facts("", 0, ["easy", "hard"]))).is_false()
+	assert_bool(goal.counts_launch(_facts("major", 1, ["easy"]))).is_false()
 
 
-func test_better_pieces_count_uncommon_or_better() -> void:
+## The first Major takes uncommon parts and no others, so she asks for just those: with
+## better ones counted you could open it and have nothing to lay down.
+func test_better_pieces_count_what_the_first_major_takes() -> void:
 	var goal: ObjectiveDef = _objective("umbra_better_pieces")
 	var catalog: ItemCatalog = GameData.catalog()
 	assert_bool(goal.counts_item(catalog.item("rust_finger"))).is_false()
 	assert_bool(goal.counts_item(catalog.item("rust_knuckle"))).is_true()
 	assert_bool(goal.counts_item(catalog.item("scrap_plating"))).is_false()
+	for item: ItemDef in catalog.items.values():
+		assert_bool(goal.counts_item(item)).override_failure_message(item.id).is_equal(
+			RitualRules.fits_major(GameData.rituals(), item, 1)
+		)
 
 
 ## Owner: a quest may wait for a ritual, but never an early one.

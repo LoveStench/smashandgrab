@@ -145,8 +145,9 @@ static func icon_for(objective: ObjectiveDef, catalog: ItemCatalog) -> String:
 		return item.icon
 	if LootIcons.NAMES.has(objective.weapon):
 		return objective.weapon
-	if objective.kind == "extract":
-		return "altar" if not objective.called_by.is_empty() else "launch"
+	if objective.kind in ["launch", "extract"]:
+		var is_rite: bool = not objective.called_by.is_empty() or objective.kind == "launch"
+		return "altar" if is_rite else "launch"
 	if objective.kind == "craft":
 		return "bench"
 	if objective.item_kind == "blueprint":
