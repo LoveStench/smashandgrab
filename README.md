@@ -20,6 +20,12 @@ Third-party assets used in the game. Each entry matches a row in `assets/manifes
   - "Sci-Fi Sounds" by Kenney, https://opengameart.org/content/sci-fi-sounds, CC0
   - "100 CC0 SFX" by rubberduck, https://opengameart.org/content/100-cc0-sfx, CC0
   - "2 wooden squish splatter sequences" by Independent.nu and Kenney, https://opengameart.org/content/2-wooden-squish-splatter-sequences, CC0
+- The Scorpion's and the Tail blade's sounds, remixed from the recordings below (full list with links in `assets/licenses/monster-sounds.txt`):
+  - "CC0 Deep Monster Roar" by trazzz123, Darsycho, pauliuw, rubberduck and others, https://opengameart.org/content/cc0-deep-monster-roar, CC0
+  - "Big scary troll sounds" by Darsycho, https://opengameart.org/content/big-scary-troll-sounds, CC0
+  - "Monster snarls" by Darsycho, https://opengameart.org/content/monster-snarls, CC0
+  - "Monster or beast sounds" by pauliuw, https://opengameart.org/content/monster-or-beast-sounds, CC0
+  - "80 CC0 creature SFX" by rubberduck, https://opengameart.org/content/80-cc0-creature-sfx, CC0
 
 ### Fonts
 - "Bungee" by David Jonathan Ross (The Bungee Project Authors), https://fonts.google.com/specimen/Bungee, OFL (UI)

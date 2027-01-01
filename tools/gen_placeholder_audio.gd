@@ -640,18 +640,10 @@ func _recipes() -> Dictionary:
 			),
 		"infested": func() -> PackedFloat32Array:
 			return _mix(_patter(1.2, 40, 0.8), _squelch(1.2, 0.6, 0.35, 11.0)),
-		"her_comes": func() -> PackedFloat32Array:
-			return _mix(_growl(2.2, 41, 1.4), _squelch(2.2, 1.2, 0.3, 6.0)),
-		"her_step": func() -> PackedFloat32Array:
-			return _mix(_sweep(0.16, 62, 34, 0.08), _noise(0.05, 0.02, 0.2)),
 		"her_crouch": func() -> PackedFloat32Array:
 			return _mix(_growl(0.8, 52, 0.9), _squelch(0.8, 0.5, 0.35, 9.0)),
 		"her_lock": func() -> PackedFloat32Array:
 			return _mix(_noise(0.05, 0.015, 0.9), _square(0.09, 1300, 0.02)),
-		"her_leap": func() -> PackedFloat32Array:
-			return _whoosh(0.3, 0.3, 0.9),
-		"her_land": func() -> PackedFloat32Array:
-			return _mix(_sweep(0.45, 95, 26, 0.18), _noise(0.3, 0.08, 0.3)),
 		"her_dodged": func() -> PackedFloat32Array:
 			return _mix(_whoosh(0.2, 0.9, 0.3), _sweep(0.25, 500, 1100, 0.1)),
 		"her_grab": func() -> PackedFloat32Array:
@@ -660,21 +652,8 @@ func _recipes() -> Dictionary:
 			return _mix(_squelch(0.5, 0.15, 0.7, 24.0), _whoosh(0.4, 0.3, 0.8)),
 		"her_bite": func() -> PackedFloat32Array:
 			return _mix(_noise(0.3, 0.05, 0.9), _sweep(0.5, 150, 30, 0.2)),
-		"her_shriek": func() -> PackedFloat32Array:
-			return _mix(_sweep(1.0, 1500, 900, 0.6), _growl(1.0, 90, 0.6)),
 		"her_fed": func() -> PackedFloat32Array:
 			return _mix(_sweep(0.4, 170, 60, 0.15), _squelch(0.5, 0.2, 0.4, 10.0)),
-		"her_dies": func() -> PackedFloat32Array:
-			return _mix(_sweep(1.8, 140, 22, 0.9), _delay(_patter(1.4, 30, 0.5), 0.2)),
-		"her_scream": func() -> PackedFloat32Array:
-			return _mix(
-				_mix(_sweep(2.0, 1250, 420, 1.3), _sweep(2.0, 1330, 390, 1.3)),
-				_mix(_growl(2.0, 62, 1.3), _noise(1.6, 0.7, 0.4)),
-			),
-		"her_eats": func() -> PackedFloat32Array:
-			return _mix(_squelch(0.35, 0.14, 0.5, 15.0), _noise(0.05, 0.015, 0.7)),
-		"her_leaves": func() -> PackedFloat32Array:
-			return _mix(_growl(1.4, 70, 0.9), _sweep(1.4, 420, 130, 0.8)),
 		"shoal_feast": func() -> PackedFloat32Array:
 			return _mix(_growl(2.4, 48, 1.6), _squelch(2.4, 1.4, 0.3, 3.0)),
 		"tug_throw": func() -> PackedFloat32Array:
@@ -689,28 +668,6 @@ func _recipes() -> Dictionary:
 			return _mix(_noise(0.12, 0.03, 0.95), _sweep(0.12, 1800, 500, 0.05)),
 		"lantern_burst": func() -> PackedFloat32Array:
 			return _mix(_noise(0.5, 0.15, 0.95), _sweep(0.5, 2400, 600, 0.2)),
-		"scorpion_club": func() -> PackedFloat32Array:
-			return _mix(_sweep(0.7, 70, 190, 0.6), _whoosh(0.7, 0.2, 0.5)),
-		"scorpion_blade": func() -> PackedFloat32Array:
-			return _mix(_sweep(0.55, 700, 1700, 0.5), _noise(0.3, 0.12, 0.3)),
-		"scorpion_gland": func() -> PackedFloat32Array:
-			return _mix(_squelch(0.65, 0.5, 0.6, 26.0), _sweep(0.65, 180, 420, 0.5)),
-		"scorpion_snatch": func() -> PackedFloat32Array:
-			return _mix(_squelch(0.4, 0.15, 0.7, 18.0), _sweep(0.4, 520, 950, 0.25)),
-		"scorpion_ram": func() -> PackedFloat32Array:
-			return _mix(_growl(0.8, 58, 0.8), _patter(0.8, 24, 0.5)),
-		"scorpion_swing": func() -> PackedFloat32Array:
-			return _mix(_whoosh(0.3, 0.2, 0.9), _sweep(0.35, 120, 35, 0.14)),
-		"scorpion_slice": func() -> PackedFloat32Array:
-			return _mix(_whoosh(0.2, 0.7, 0.95), _square(0.05, 1900, 0.015)),
-		"scorpion_stab": func() -> PackedFloat32Array:
-			return _mix(_noise(0.08, 0.02, 0.9), _sweep(0.35, 260, 50, 0.1)),
-		"scorpion_spray": func() -> PackedFloat32Array:
-			return _mix(_squelch(0.35, 0.1, 0.8, 40.0), _whoosh(0.3, 0.5, 0.8)),
-		"scorpion_splat": func() -> PackedFloat32Array:
-			return _mix(_squelch(0.4, 0.12, 0.6, 12.0), _sweep(0.3, 110, 40, 0.1)),
-		"scorpion_torn": func() -> PackedFloat32Array:
-			return _mix(_noise(0.25, 0.07, 0.9), _squelch(0.9, 0.4, 0.5, 9.0)),
 		"captain_comes": func() -> PackedFloat32Array:
 			return _mix(
 				_concat([_square(0.28, 147, 0.2), _square(0.28, 147, 0.2), _square(0.7, 98, 0.5)]),

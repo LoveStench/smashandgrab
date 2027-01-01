@@ -1079,80 +1079,94 @@
 		"min_interval": 0.5
 	},
 	"scorpion_club": {
-		"stream": "res://assets/audio/raid/scorpion_club.wav",
-		"volume_db": -1,
+		"stream": "res://assets/audio/scorpion/scorpion_club.res",
+		"volume_db": -12.7,
 		"max_voices": 1,
 		"min_interval": 0.1
 	},
 	"scorpion_blade": {
-		"stream": "res://assets/audio/raid/scorpion_blade.wav",
-		"volume_db": -3,
+		"stream": "res://assets/audio/scorpion/scorpion_blade.res",
+		"volume_db": -6.3,
 		"max_voices": 1,
 		"min_interval": 0.1
 	},
 	"scorpion_gland": {
-		"stream": "res://assets/audio/raid/scorpion_gland.wav",
-		"volume_db": -2,
+		"stream": "res://assets/audio/scorpion/scorpion_gland.res",
+		"volume_db": -10.0,
 		"max_voices": 1,
 		"min_interval": 0.1
 	},
 	"scorpion_snatch": {
-		"stream": "res://assets/audio/raid/scorpion_snatch.wav",
-		"volume_db": -2,
+		"stream": "res://assets/audio/scorpion/scorpion_snatch.res",
+		"volume_db": -12.1,
 		"max_voices": 1,
 		"min_interval": 0.1
 	},
 	"scorpion_ram": {
-		"stream": "res://assets/audio/raid/scorpion_ram.wav",
-		"volume_db": 0,
+		"stream": "res://assets/audio/scorpion/scorpion_ram.res",
+		"volume_db": -6.9,
 		"max_voices": 1,
 		"min_interval": 0.1
 	},
 	"scorpion_swing": {
-		"stream": "res://assets/audio/raid/scorpion_swing.wav",
-		"volume_db": 0,
+		"stream": "res://assets/audio/scorpion/scorpion_swing.res",
+		"volume_db": -10.1,
 		"max_voices": 2,
 		"min_interval": 0.05
 	},
 	"scorpion_slice": {
-		"stream": "res://assets/audio/raid/scorpion_slice.wav",
-		"volume_db": -2,
+		"stream": "res://assets/audio/scorpion/scorpion_slice.res",
+		"volume_db": -8.9,
 		"max_voices": 3,
 		"min_interval": 0.05
 	},
 	"scorpion_stab": {
-		"stream": "res://assets/audio/raid/scorpion_stab.wav",
-		"volume_db": 0,
+		"stream": "res://assets/audio/scorpion/scorpion_stab.res",
+		"volume_db": -7.1,
 		"max_voices": 1,
 		"min_interval": 0.05
 	},
 	"scorpion_spray": {
-		"stream": "res://assets/audio/raid/scorpion_spray.wav",
-		"volume_db": -2,
+		"stream": "res://assets/audio/scorpion/scorpion_spray.res",
+		"volume_db": -12.3,
 		"max_voices": 2,
 		"min_interval": 0.05
 	},
 	"scorpion_splat": {
-		"stream": "res://assets/audio/raid/scorpion_splat.wav",
-		"volume_db": -1,
+		"stream": "res://assets/audio/scorpion/scorpion_splat.res",
+		"volume_db": -16.5,
 		"max_voices": 3,
 		"min_interval": 0.05
 	},
 	"scorpion_torn": {
-		"stream": "res://assets/audio/raid/scorpion_torn.wav",
-		"volume_db": 0,
+		"stream": "res://assets/audio/scorpion/scorpion_torn.res",
+		"volume_db": -8.5,
 		"max_voices": 1,
 		"min_interval": 0.1
 	},
+	"tail_blade_stab": {
+		"stream": "res://assets/audio/scorpion/tail_blade_stab.res",
+		"volume_db": -11.1,
+		"max_voices": 2,
+		"min_interval": 0.05,
+		"steal": true
+	},
+	"tail_blade_swing": {
+		"stream": "res://assets/audio/scorpion/tail_blade_swing.res",
+		"volume_db": -15.3,
+		"max_voices": 4,
+		"min_interval": 0.05,
+		"steal": true
+	},
 	"her_comes": {
-		"stream": "res://assets/audio/raid/her_comes.wav",
-		"volume_db": 0,
+		"stream": "res://assets/audio/scorpion/her_comes.res",
+		"volume_db": -7.8,
 		"max_voices": 1,
 		"min_interval": 1
 	},
 	"her_step": {
-		"stream": "res://assets/audio/raid/her_step.wav",
-		"volume_db": -6,
+		"stream": "res://assets/audio/scorpion/her_step.res",
+		"volume_db": -12.5,
 		"max_voices": 2,
 		"min_interval": 0.1
 	},
@@ -1169,14 +1183,14 @@
 		"min_interval": 0.1
 	},
 	"her_leap": {
-		"stream": "res://assets/audio/raid/her_leap.wav",
-		"volume_db": -3,
+		"stream": "res://assets/audio/scorpion/her_leap.res",
+		"volume_db": -14.4,
 		"max_voices": 1,
 		"min_interval": 0.1
 	},
 	"her_land": {
-		"stream": "res://assets/audio/raid/her_land.wav",
-		"volume_db": 0,
+		"stream": "res://assets/audio/scorpion/her_land.res",
+		"volume_db": -3.6,
 		"max_voices": 2,
 		"min_interval": 0.05
 	},
@@ -1205,8 +1219,8 @@
 		"min_interval": 0.1
 	},
 	"her_shriek": {
-		"stream": "res://assets/audio/raid/her_shriek.wav",
-		"volume_db": 0,
+		"stream": "res://assets/audio/scorpion/her_shriek.res",
+		"volume_db": -5.7,
 		"max_voices": 1,
 		"min_interval": 0.5
 	},
@@ -1217,26 +1231,26 @@
 		"min_interval": 0.1
 	},
 	"her_dies": {
-		"stream": "res://assets/audio/raid/her_dies.wav",
-		"volume_db": 0,
+		"stream": "res://assets/audio/scorpion/her_dies.res",
+		"volume_db": -1.4,
 		"max_voices": 1,
 		"min_interval": 0
 	},
 	"her_scream": {
-		"stream": "res://assets/audio/raid/her_scream.wav",
-		"volume_db": 0,
+		"stream": "res://assets/audio/scorpion/her_scream.res",
+		"volume_db": 1.9,
 		"max_voices": 1,
 		"min_interval": 1.0
 	},
 	"her_eats": {
-		"stream": "res://assets/audio/raid/her_eats.wav",
-		"volume_db": -5,
+		"stream": "res://assets/audio/scorpion/her_eats.res",
+		"volume_db": -18.1,
 		"max_voices": 3,
 		"min_interval": 0.1
 	},
 	"her_leaves": {
-		"stream": "res://assets/audio/raid/her_leaves.wav",
-		"volume_db": -1,
+		"stream": "res://assets/audio/scorpion/her_leaves.res",
+		"volume_db": -6.0,
 		"max_voices": 1,
 		"min_interval": 1.0
 	},
