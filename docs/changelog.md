@@ -2,8 +2,10 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
-## The Scorpion's gear and how to call it (2027-01-01; part of Draft 108; on `feature/scorpion-gear`)
-- **Tests not run yet** (owner's word). All changed scripts compile, the import and data lint are clean, and a raid was driven with the set on.
+## The Scorpion's gear and how to call it (2027-01-01; part of Draft 108; `feature/scorpion-gear`, merged to `main`)
+- Tests, 2027-01-01: 2713 unit, 498 e2e, 47 screenshot tests, 20 performance probes and the data lint pass.
+- Found by that run: the run log had no blank for `hunts`; `gore_pieces.png` had come off the 32px grid (`gore.py` pads it now); the swarm step had grown by 0.1 ms, won back by not calling the attack for creatures with nothing in reach.
+- The deepened horde probe keeps its room full now: the horde thins out while the Scorpion hunts, so the probe had only 42 creatures in it.
 - `GearRules.sets` and `ItemDef.gear_set`: gear can come in sets with bonuses by pieces worn. The first is Barrel through (`Barrel`, `BarrelView`, `PlayerState.hold_charge`).
 - `trophy` now marks the three parts only the Scorpion gives, the gear made of them and its blueprints; the lint checks it. `first_only` (all three parts) is a part that fabricator copies do without. `BenchRules.learn_from` teaches the recipes when a part comes home.
 - `RitualRules.hunt` and `HulkSummon.HUNTED`. Hearts drop on Extreme too and never stop.
@@ -37,7 +39,7 @@ Milestone history. Design changes are in the DESIGN.md changelog.
 - `DeckNews.signers` puts Umbra's first bounty on the board unsigned; `Reminders` and `Profile.tended` say what the crew bring up; `BountyList` is on the deck.
 
 ## The first run's gaps, calm arrows and the mess hall's door (2026-12-30; Draft 105; on `fix/first-run-gaps-calm-arrows`)
-- **Tests not run yet** (owner's word). All changed scripts compile and the import is clean.
+- Tests: run with the gear above, all pass.
 - `ConfirmBox` made in code had no size, so the bench's inherit question was centred on the top left corner. It fills the screen itself now; the bench test checks its button is in view.
 - First run: only Gideon's bounty had a step after TAKE. New lessons for the Doctor, Lee and Umbra (`taken:`, `have:`, `done:` on the deck), the ways on from the hall and the console, and **hints** (`"hint": true`, `FirstRun.hint`), which stop nothing and come back while they are true. Umbra's and Mabel's hall lessons no longer need their lesson on the deck to have been seen.
 - `Arrivals.waits_for` says what the next person waits for; `BountyBoard` shows it on a NEXT BOUNTY paper.
