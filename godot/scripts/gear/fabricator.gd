@@ -41,11 +41,13 @@ static func missing(profile: Profile) -> Array[int]:
 	return bays
 
 
-## Bits for one copy from each of `bays`.
+## Bits for one copy from each of `bays`; a piece from a set costs more.
 static func bits_for(profile: Profile, bays: Array[int], catalog: ItemCatalog) -> int:
 	var sum: int = 0
 	for bay: int in bays:
-		sum += int(catalog.gear.copy_bits[catalog.item(profile.rack[bay].item_id).tier])
+		var item: ItemDef = catalog.item(profile.rack[bay].item_id)
+		var scale: float = 1.0 if item.gear_set.is_empty() else catalog.gear.set_copy_scale
+		sum += roundi(float(catalog.gear.copy_bits[item.tier]) * scale)
 	return sum
 
 

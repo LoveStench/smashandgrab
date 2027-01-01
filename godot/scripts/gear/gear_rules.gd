@@ -85,6 +85,7 @@ const SCHEMA := {
 	"reroll_bits": { "type": TYPE_ARRAY, "min_items": TIERS },
 	"inherit_bits": { "type": TYPE_ARRAY, "min_items": TIERS },
 	"copy_bits": { "type": TYPE_ARRAY, "min_items": TIERS },
+	"set_copy_scale": { "type": TYPE_FLOAT, "min": 1.0, "max": 20.0 },
 	"fabricator_from_level": { "type": TYPE_INT, "min": 0.0, "max": 100.0 },
 	"builds": { "type": TYPE_DICTIONARY },
 	"buffs": { "type": TYPE_DICTIONARY },
@@ -111,6 +112,9 @@ var most_alike: int = 4
 var reroll_bits: Array = [30, 50, 90, 150]
 var inherit_bits: Array = [80, 140, 250, 400]
 var copy_bits: Array = [40, 80, 160, 300]
+## A copy of a piece from a set costs this many times the bits: it takes none of the
+## parts that only its hunter drops.
+var set_copy_scale: float = 2.0
 ## The fabricator opens at this ritual level.
 var fabricator_from_level: int = 3
 ## Build -> what wearing any line of it adds once, by stat.

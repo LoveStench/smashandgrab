@@ -7,7 +7,8 @@
 1. **The charge with a minigun.** All four pieces on, hold the dash and keep firing. It is two seconds now. Long enough? Too long?
 2. **Charging into walls.** No stagger any more: a wall turns you the way you steer. Does it keep its speed in tight rooms?
 3. **Two pieces.** Worth wearing before you have four?
-4. **HUNTED on the altar.** Waiting for answers (`docs/plans/playthroughs.html`): should a call last one launch, and should copies of the set need Scorpion parts?
+4. **HUNTED on the altar.** Two hearts buy one launch. Worth it, when dying there loses them?
+5. **Losing the set.** Copies take ordinary parts and 600 bits a piece. Cheap enough that you wear it, dear enough that you care?
 
 **Everything up to Draft 106 is signed off (owner, 2026-12-31).** The old playtest lists are gone from here; they are in this file's git history.
 

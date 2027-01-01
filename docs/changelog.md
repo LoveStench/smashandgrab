@@ -5,9 +5,10 @@ Milestone history. Design changes are in the DESIGN.md changelog.
 ## The Scorpion's gear and how to call it (2027-01-01; part of Draft 108; on `feature/scorpion-gear`)
 - **Tests not run yet** (owner's word). All changed scripts compile, the import and data lint are clean, and a raid was driven with the set on.
 - `GearRules.sets` and `ItemDef.gear_set`: gear can come in sets with bonuses by pieces worn. The first is Barrel through (`Barrel`, `BarrelView`, `PlayerState.hold_charge`).
-- `trophy` now marks the three parts only the Scorpion gives, the gear made of them and its blueprints; the lint checks it. `first_only` is a part that fabricator copies do without. `BenchRules.learn_from` teaches the recipes when a part comes home.
+- `trophy` now marks the three parts only the Scorpion gives, the gear made of them and its blueprints; the lint checks it. `first_only` (all three parts) is a part that fabricator copies do without. `BenchRules.learn_from` teaches the recipes when a part comes home.
 - `RitualRules.hunt` and `HulkSummon.HUNTED`. Hearts drop on Extreme too and never stop.
 - After the first play (owner): the charge lasts 2 s, not 1, and a wall turns you instead of staggering you.
+- A HUNTED hulk is used up by one launch (`RitualRules.spend_hunt`), and fabricator copies of a set take no hunter parts but twice the bits (`set_copy_scale`).
 - `tools/economy_sweep.gd` plays careers at a fixed success rate.
 - Removed: the Tail blade, and the Sixth Deepening's guarantee.
 

@@ -281,3 +281,29 @@ func test_major_clears_the_shop_stock_and_a_minor_keeps_it() -> void:
 	assert_dict(profile.shop_lots).is_not_empty()
 	_major(profile, { "rust_knuckle": 3 })
 	assert_dict(profile.shop_lots).is_empty()
+
+
+func _called(by: String) -> Profile:
+	var profile: Profile = TestProgress.profile()
+	for k: int in HulkSet.COUNT:
+		profile.summons[k] = HulkSummon.make(k + 1, "extreme", PackedStringArray(["flesh"]), by)
+	return profile
+
+
+func test_spend_hunt_uses_up_only_the_hulk_you_launched_at() -> void:
+	var content: LevelContent = GameData.level_content()
+	var profile: Profile = _called(HulkSummon.HUNTED)
+	var at: int = HulkSet.summoned(content, profile.summons[1]).level_seed
+	assert_bool(RitualRules.spend_hunt(profile, content, at)).is_true()
+	assert_object(profile.summons[1]).is_null()
+	assert_object(profile.summons[0]).is_not_null()
+	assert_object(profile.summons[2]).is_not_null()
+	assert_bool(RitualRules.spend_hunt(profile, content, at)).is_false()
+
+
+func test_spend_hunt_leaves_what_other_rituals_called() -> void:
+	var content: LevelContent = GameData.level_content()
+	var profile: Profile = _called(HulkSummon.MAJOR)
+	var at: int = HulkSet.summoned(content, profile.summons[0]).level_seed
+	assert_bool(RitualRules.spend_hunt(profile, content, at)).is_false()
+	assert_object(profile.summons[0]).is_not_null()

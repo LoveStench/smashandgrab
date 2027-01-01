@@ -12,5 +12,6 @@
 		"recycle"
 	],
 	"icon": "club_plate",
-	"trophy": true
+	"trophy": true,
+	"first_only": true
 }

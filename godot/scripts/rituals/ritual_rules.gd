@@ -197,6 +197,19 @@ static func hunt(
 	return true
 
 
+## After a launch at the small hulk whose level seed is `launched`: one called for the
+## Scorpion is used up, dead or alive. True if it was one.
+static func spend_hunt(profile: Profile, content: LevelContent, launched: int) -> bool:
+	for k: int in profile.summons.size():
+		var summon: HulkSummon = profile.summons[k]
+		if summon == null or summon.by != HulkSummon.HUNTED:
+			continue
+		if HulkSet.summoned(content, summon).level_seed == launched:
+			profile.summons[k] = null
+			return true
+	return false
+
+
 ## Goes up a level for good: three new small hulks at the new odds, one of
 ## them the guaranteed one. A Deepening also gives its item and teaches its
 ## blueprint. The shops get new stock (ShopRules.advance sees it is gone).

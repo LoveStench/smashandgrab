@@ -284,6 +284,8 @@ func launch(loadout: Loadout) -> bool:
 	kit.tracker = _new_tracker(kit)
 	kit.tracker.on_launch(Session.profile)
 	RitualMission.settle(Session.profile, Session.progression())
+	if RitualRules.spend_hunt(Session.profile, Session.level_content(), Session.profile.last_hulk):
+		Session.hulk_offer.clear()
 	_save()
 	_entry_outcome = "none"
 	_insert_next = false

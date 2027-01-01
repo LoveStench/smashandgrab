@@ -7,7 +7,8 @@ extends RefCounted
 
 const MINOR := "minor"
 const MAJOR := "major"
-## A Minor ritual that asked for the Scorpion: it is always there.
+## A Minor ritual that asked for the Scorpion: it is always there, and the hulk is
+## good for one launch.
 const HUNTED := "hunted"
 
 var seed_value: int = 1

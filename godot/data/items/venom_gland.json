@@ -12,5 +12,6 @@
 		"recycle"
 	],
 	"icon": "venom_gland",
-	"trophy": true
+	"trophy": true,
+	"first_only": true
 }

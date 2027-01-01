@@ -4,8 +4,8 @@ extends "economy_career.gd"
 ## ritual costs, hulk odds, part drops, upgrades and Scorpion recipes; the raids are
 ## economy_raid.gd's. Headless, from the project root:
 ##   & $env:GODOT_BIN --headless --path godot -s ../tools/economy_model.gd -- sweep 100 50 10
-## `once` makes a HUNTED hulk good for one launch only; `any` takes any hulk on offer, not
-## the hardest; `called` never lets a Scorpion met by chance be killed. Each rate prints a line of JSON.
+## `any` takes any hulk on offer, not the hardest; `called` never lets a Scorpion met by
+## chance be killed. Each rate prints a line of JSON.
 
 const PLAYERS := 60
 ## Modelled raids of each kind to draw from.
@@ -33,7 +33,6 @@ const BIOMES: Array[String] = ["industrial", "science", "flesh"]
 var _progression: ProgressionContent = GameData.progression()
 var _offers: OfferDef = GameData.offer()
 var _scorpion: ScorpionDef = GameData.scorpion()
-var _once: bool = false
 var _any: bool = false
 var _called: bool = false
 
@@ -43,7 +42,6 @@ func sweep(args: PackedStringArray) -> void:
 		(get_script() as GDScript).resource_path.get_base_dir().path_join("economy_raid.gd")
 	).new(1)
 	_catalog = _raids.catalog
-	_once = args.has("once")
 	_any = args.has("any")
 	_called = args.has("called")
 	for arg: String in args:
@@ -55,15 +53,7 @@ func sweep(args: PackedStringArray) -> void:
 			_play(arg.to_int() / 100.0, marks)
 		print(
 			"SWEEP ",
-			JSON.stringify(
-				{
-					"rate": arg.to_int(),
-					"once": _once,
-					"any": _any,
-					"called": _called,
-					"marks": marks,
-				}
-			),
+			JSON.stringify({ "rate": arg.to_int(), "any": _any, "called": _called, "marks": marks }),
 		)
 
 
@@ -79,7 +69,7 @@ func _play(rate: float, marks: Dictionary) -> void:
 		var odds: float = StalkerCall.odds_on(_scorpion, difficulty, hulk["by"], me["extracts"])
 		var hunted: bool = _rng.randf() < odds
 		_launched(me, hulk, difficulty)
-		if _once and hulk["by"] == HulkSummon.HUNTED:
+		if hulk["by"] == HulkSummon.HUNTED:
 			me["hulks"].erase(hulk)
 		var run: Dictionary = _runs_at(difficulty, me)[_rng.randi() % RAIDS]
 		me["raids"] += 1
@@ -281,8 +271,10 @@ func _move(me: Dictionary, quest: SideQuestDef, amount: int) -> void:
 func _count_kills(me: Dictionary, run: Dictionary, share: float, horde: int) -> void:
 	for quest: SideQuestDef in _asks(me, "kill"):
 		var asks: ObjectiveDef = quest.objective
-		var kills: int = int(run["killed"].get(asks.enemy, 0)) if not asks.enemy.is_empty() else int(
-			run["kills"]
+		var kills: int = (
+			int(run["killed"].get(asks.enemy, 0))
+			if not asks.enemy.is_empty()
+			else int(run["kills"])
 		)
 		_move(me, quest, horde if asks.horde else roundi(kills * share))
 
@@ -364,8 +356,11 @@ func _rites(me: Dictionary) -> void:
 		_major_called(me, next)
 		_reach(
 			me,
-			"Major ritual %d" % next if not deep else "Deepening %d"
-			% (next - _rituals.last_major()),
+			(
+				"Major ritual %d" % next
+				if not deep
+				else "Deepening %d" % (next - _rituals.last_major())
+			),
 		)
 		next += 1
 	_call_scorpion(me)
