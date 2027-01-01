@@ -896,6 +896,22 @@ func test_mess_hall_hand_in_pays_and_saves() -> void:
 	assert_int(disk.bit_pool.bits).is_equal(290)
 
 
+## Bug 2027-01-01: the crew could be clicked through the open bounty board.
+func test_nobody_can_be_pressed_behind_the_open_bounty_board() -> void:
+	var screen: MothershipScreen = await _start()
+	screen.go("quests")
+	var hall: MessHall = screen.quests()
+	assert_bool(hall.seat(DeckNews.STORY_GIVER).is_visible_in_tree()).is_true()
+	hall.open_board()
+	for npc: String in CrewFaces.ORDER:
+		assert_bool(hall.seat(npc).is_visible_in_tree()).is_false()
+	assert_bool(hall.board_button().is_visible_in_tree()).is_false()
+	screen.deeds.take_work(DeckNews.STORY_GIVER)
+	assert_bool(hall.seat(DeckNews.STORY_GIVER).is_visible_in_tree()).is_false()
+	hall.step_back()
+	assert_bool(hall.seat(DeckNews.STORY_GIVER).is_visible_in_tree()).is_true()
+
+
 func test_quest_hand_in_without_the_item_is_refused() -> void:
 	var screen: MothershipScreen = await _start(_profile(40, false))
 	screen.deeds.hand_in(DeckNews.STORY_GIVER)

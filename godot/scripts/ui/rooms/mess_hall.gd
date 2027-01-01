@@ -51,6 +51,7 @@ func build() -> void:
 	_board.setup(screen)
 	_board.asked_for.connect(_from_board)
 	_board.hide()
+	_board.visibility_changed.connect(_show_seats)
 	_talk = TalkBox.new()
 	add_child(_talk)
 	_talk.ended.connect(refresh)
@@ -97,11 +98,18 @@ func has_new_papers() -> bool:
 
 func refresh() -> void:
 	_board.refresh()
-	for npc: String in _seats:
-		_seats[npc].visible = Arrivals.is_here(screen.profile, npc)
+	_show_seats()
 	queue_redraw()
 	_marks.queue_redraw()
 	redraw_faces()
+
+
+## Nobody, and not the board on the wall, can be clicked or stepped to with the arrow
+## keys behind the open board.
+func _show_seats() -> void:
+	_board_button.visible = not _board.visible
+	for npc: String in _seats:
+		_seats[npc].visible = not _board.visible and Arrivals.is_here(screen.profile, npc)
 
 
 ## Coming in: the murmur of the crowd. Going out: nothing stays open.
@@ -118,6 +126,7 @@ func open_board() -> void:
 	screen.play(&"ui_select")
 	_board.show()
 	_board.refresh()
+	_point("")
 	screen.focus().clear()
 
 
