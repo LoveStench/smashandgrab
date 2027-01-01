@@ -38,5 +38,6 @@
 	"horde_share": 0.24,
 	"return_seconds": 35,
 	"return_sooner": 0.4,
-	"pod_return_seconds": 8
+	"pod_return_seconds": 8,
+	"trophy": "tail_blade"
 }

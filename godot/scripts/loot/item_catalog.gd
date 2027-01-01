@@ -26,6 +26,8 @@ var max_components: int = 4
 var known := PackedStringArray()
 ## Guns the freebie kit hands out (mothership.json), which need not drop.
 var issued := PackedStringArray()
+## What a creature leaves when it dies (scorpion.json), which is in no loot table.
+var trophies := PackedStringArray()
 var _root: String = ""
 var _guns: Dictionary[String, WeaponDef] = { }
 var _parts: Dictionary[String, String] = { }
@@ -60,6 +62,9 @@ static func load_from(root: String, errors: PackedStringArray) -> ItemCatalog:
 		var kit: Dictionary = GameData.read_json(mothership_path, errors)
 		for field: String in ["freebie_weapon", "freebie_second_weapon"]:
 			catalog.issued.append(str(kit.get(field, "")))
+	var scorpion_path: String = root.path_join("scorpion.json")
+	if FileAccess.file_exists(scorpion_path):
+		catalog.trophies.append(str(GameData.read_json(scorpion_path, errors).get("trophy", "")))
 	return catalog
 
 
@@ -175,6 +180,10 @@ func _check_craftable(
 		problems.append("%s: weapon '%s' has no weapons file" % [where, def.weapon])
 	if def.kind == "mod" and not mods.has(def.id):
 		problems.append("%s: no mods/%s.json says what it does" % [where, def.id])
+	if def.trophy != trophies.has(def.id):
+		problems.append("%s: 'trophy' goes with being named in scorpion.json" % where)
+	if def.trophy:
+		return
 	if def.is_found_only():
 		if not dropped.has(def.id) and not issued.has(def.id):
 			problems.append("%s: no blueprint or recipe, and in no loot table" % where)

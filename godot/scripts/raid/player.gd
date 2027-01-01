@@ -309,9 +309,11 @@ func _melee(swarm: SwarmSim) -> void:
 		CueBus.play(&"melee_hit", position + aim * melee.reach() * 0.5, aim)
 
 
-## The slash meets enemy bullets: each one cut bursts. Returns where they were.
+## The slash or a swung blade meets enemy bullets: each one cut bursts. Returns where they were.
 func cut_bullets(shots: EnemyShotSim) -> PackedVector2Array:
 	var gone: PackedVector2Array = melee.cut(shots, position)
+	if rig != null:
+		gone.append_array(rig.blade.cut(shots, position))
 	for at: Vector2 in gone:
 		CueBus.play(&"shot_cut", at, position.direction_to(at))
 	return gone

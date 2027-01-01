@@ -137,6 +137,7 @@ const NAMES: Array[String] = [
 	"long_hunger",
 	"third_bell",
 	"crown_of_teeth",
+	"tail_blade",
 ]
 
 

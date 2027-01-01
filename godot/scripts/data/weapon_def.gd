@@ -91,6 +91,10 @@ const SCHEMA := {
 	"stick_damage": { "type": TYPE_FLOAT, "min": 0.0, "max": 10000.0, "optional": true },
 	"arc_degrees": { "type": TYPE_FLOAT, "min": 0.0, "max": 360.0, "optional": true },
 	"line_width": { "type": TYPE_FLOAT, "min": 0.0, "max": 64.0, "optional": true },
+	"stab_every": { "type": TYPE_INT, "min": 2.0, "max": 9.0, "optional": true },
+	"stab_scale": { "type": TYPE_FLOAT, "min": 0.1, "max": 20.0, "optional": true },
+	"stab_reach": { "type": TYPE_FLOAT, "min": 1.0, "max": 400.0, "optional": true },
+	"cuts_shots": { "type": TYPE_INT, "min": 0.0, "max": 30.0, "optional": true },
 	"targets": { "type": TYPE_INT, "min": 1.0, "max": 16.0, "optional": true },
 	"jump_reach": { "type": TYPE_FLOAT, "min": 0.0, "max": 320.0, "optional": true },
 	"big_scale": { "type": TYPE_FLOAT, "min": 1.0, "max": 20.0, "optional": true },
@@ -216,6 +220,12 @@ var stick_blast_damage: float = 0.0
 var arc_degrees: float = 0.0
 ## Line guns: half the width of the line.
 var line_width: float = 0.0
+## Swung cone guns (BladeCombo): every so many blows is a stab instead, along a line this
+## long, for this many times the damage; and each blow cuts this many enemy bullets.
+var stab_every: int = 0
+var stab_scale: float = 1.0
+var stab_reach: float = 0.0
+var cuts_shots: int = 0
 ## Chain and tether guns: the most creatures struck at once.
 var targets: int = 1
 ## Chain guns: the furthest hop.
@@ -408,6 +418,8 @@ static func cross_check(data: Dictionary) -> PackedStringArray:
 	var how: String = str(data.get("mode", "shots"))
 	if needs.has(how) and not data.has(needs[how]):
 		problems.append("a %s gun needs '%s'" % [how, needs[how]])
+	if data.has("stab_every") and not (how == "cone" and data.has_all(["line_width", "stab_reach"])):
+		problems.append("'stab_every' is for a cone gun with 'line_width' and 'stab_reach'")
 	if how == "lob" and not data.has("payload"):
 		problems.append("a lob gun needs 'payload'")
 	if bool(data.get("flesh", false)) != data.has("fed"):

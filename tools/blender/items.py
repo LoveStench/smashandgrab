@@ -26,7 +26,19 @@ def blocks(k,text,W,H,u):
         elif w>2.2*h and h<.65: k.cyl(h/2,w,(cx,cy,z+.30-h/2 if h<.3 else z+.05),ro,16,rot=ALONG)
         elif h>2.2*w and h<1.2 and w<.35: k.plate((w,h,.44+z*.4),(cx,cy,z*.5),ro,bev=.03)
         else: k.plate((w,h,.40),(cx,cy,z),ro,bev=min(.07,w*.2,h*.2))
-def gunmodel(k,n): blocks(k,ART['guns'][n],56,24,10.)
+def tail_blade(k):
+    """The Scorpion's own: four knuckles of its tail for a grip, wire round them, and the long curved bone edge."""
+    for i in range(5): x=-2.55+i*.36; k.ball((.27-.012*i,)*3,(x,-.10+.05*i,0),'gut' if i%2 else 'purple'); k.ball((.08,.08,.07),(x,.12+.05*i,.16),'bone')
+    k.pipe([(-2.3,-.30,.20),(-2.1,.15,.26),(-1.9,-.22,.24),(-1.7,.22,.26),(-1.5,-.12,.24)],.045,'steel')
+    n=16; L=3.5; V=[]; F=[]; px,py=-1.15,.12
+    for i in range(n+1):
+        u=i/n; h=.20-.62*u; q=.50*min(1,.5+u*2.6)*(1-u)**.5; sn,cs=math.sin(h),math.cos(h)
+        V+=[(px-sn*q,py+cs*q,0),(px+sn*q*.1,py-cs*q*.1,.20*(1-u*.6)),(px+sn*q*.85,py-cs*q*.85,0)]; px+=cs*L/n; py+=sn*L/n
+    for i in range(n): a=i*3; F+=[(a,a+1,a+4,a+3),(a+1,a+2,a+5,a+4)]
+    m=bpy.data.meshes.new('b'); m.from_pydata(V,[],F); o=bpy.data.objects.new('b',m); k.sc.collection.objects.link(o); k.reg(o,'bone',None)
+    k.pipe([(-1.3,.02,.14),(-.9,.10,.20),(-.4,.16,.20),(.1,.16,.15)],.11,'gut'); k.pipe([(-1.2,.24,.16),(-.7,.34,.14),(-.2,.34,.1)],.06,'red')
+MODELS=dict(tail_blade=tail_blade) # guns that are not built of blocks
+def gunmodel(k,n): MODELS[n](k) if n in MODELS else blocks(k,ART['guns'][n],56,24,10.)
 U=(math.pi/2,0,0); T=lambda t:'tier%d'%t
 # ---------------------------------------------------------------- what you wear; t is how rare
 def helmet(k,t):
@@ -114,7 +126,7 @@ def icon(id,S):
     k=Ship(); k.use('industrial'); base,_,last=id.rpartition('_')
     if id in SHAPES: SHAPES[id](k); k.turn((0,.32,0),(.32,0,0))
     elif last in TIERS: WORN[base](k,TIERS.index(last)); k.turn((0,.30,0),(.22,0,0))
-    elif id in ART['guns']: gunmodel(k,id); k.turn((0,.25,0),(.25,0,0),(0,0,.62))
+    elif id in ART['guns'] or id in MODELS: gunmodel(k,id); k.turn((0,.25,0),(.25,0,0),(0,0,.62))
     else: blocks(k,ART['mods'][id],16,16,10.); k.turn((0,.36,0),(.34,0,0))
     a,b,c,d=bounds(k); s=(S-2.2)/max(b-a,d-c)/32
     return shot(k,S,S,s,amb=.13,ss=max(4,192//S),outline='0c0c0e',centre=((a+b)/2,(c+d)/2),samples=12,lines=S>16)

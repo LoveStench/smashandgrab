@@ -57,6 +57,7 @@ const SCHEMA := {
 	"amount": { "type": TYPE_FLOAT, "min": 0.0, "max": 1000.0, "optional": true },
 	"strain": { "type": TYPE_STRING, "values": STRAINS, "optional": true },
 	"ritual_only": { "type": TYPE_BOOL, "optional": true },
+	"trophy": { "type": TYPE_BOOL, "optional": true },
 }
 
 var id: String = ""
@@ -93,6 +94,8 @@ var amount: float = 0.0
 var strain: String = ""
 ## Only a Deepening gives it (and its blueprint): it is in no loot group.
 var ritual_only: bool = false
+## Only one creature gives it, when it dies: it is in no loot table and no shop.
+var trophy: bool = false
 
 
 static func from_dict(data: Dictionary) -> ItemDef:

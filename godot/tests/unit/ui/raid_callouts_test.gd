@@ -82,3 +82,21 @@ func test_raid_callouts_sit_under_enemy_fire() -> void:
 		names.append(state.get_node_name(k))
 	assert_int(names.find("Callouts")).is_greater(names.find("Loot"))
 	assert_int(names.find("Callouts")).is_less(names.find("EnemyShots"))
+
+
+func test_raid_callouts_alarm_comes_first_and_the_rest_wait() -> void:
+	var callouts: RaidCallouts = _callouts()
+	callouts.shout("RANK S", "ALL LOOT X3")
+	callouts.alarm("YOU ARE BEING HUNTED")
+	callouts._process(UiStyle.CALLOUT)
+	assert_str(callouts.words()).is_equal("YOU ARE BEING HUNTED")
+	callouts._process(RaidCallouts.ALARM_SECONDS)
+	callouts._process(0.01)
+	assert_str(callouts.words()).starts_with("RANK S")
+
+
+func test_raid_callouts_clear_takes_the_alarm_down() -> void:
+	var callouts: RaidCallouts = _callouts()
+	callouts.alarm("YOU ARE BEING HUNTED")
+	callouts.clear()
+	assert_str(callouts.words()).is_empty()

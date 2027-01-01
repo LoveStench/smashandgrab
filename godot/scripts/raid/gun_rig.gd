@@ -19,6 +19,7 @@ var puddles := PuddleSim.new()
 var gadgets: GadgetSim
 var fx := GunFx.new()
 var fed := FedMeter.new()
+var blade := BladeCombo.new()
 ## Cues to play, and where (the raid clears them).
 var cues: Array[StringName] = []
 var cue_at := PackedVector2Array()
@@ -60,6 +61,8 @@ func fire(
 ) -> void:
 	swarm.hit_source = shots.source_of(gun)
 	match gun.mode:
+		"cone" when gun.stab_every > 0:
+			_swing_blade(gun, muzzle, aim, grid, swarm)
 		"cone":
 			_fire_cone(gun, muzzle, aim, grid, swarm)
 		"line":
@@ -78,6 +81,7 @@ func fire(
 func step(delta: float, grid: RoomGrid, swarm: SwarmSim) -> void:
 	fed.tick(delta * hunger)
 	fx.step(delta)
+	blade.step(delta)
 	beam_left = maxf(beam_left - delta, 0.0)
 	tether_left = maxf(tether_left - delta, 0.0)
 	_split_rockets(grid)
@@ -120,6 +124,7 @@ func clear() -> void:
 	gadgets.clear()
 	fx.clear()
 	fed.clear()
+	blade.clear()
 	clear_cues()
 	tethered.clear()
 	health_due = 0.0
@@ -150,8 +155,32 @@ func _fire_cone(
 	_mark(gun, hits, swarm)
 	if not hits.is_empty():
 		health_due += gun.heal_on_hit
-	fx.arc(muzzle, gun.max_range, aim.angle(), deg_to_rad(gun.arc_degrees) * 0.5, gun.tint())
+	if gun.stab_every == 0:
+		fx.arc(muzzle, gun.max_range, aim.angle(), deg_to_rad(gun.arc_degrees) * 0.5, gun.tint())
 	_hit_wall(muzzle, GunStrikes.wall_along(grid, muzzle, aim, gun.max_range), aim, gun, grid)
+
+
+## One way, back the other, then a stab through everything in a line.
+func _swing_blade(
+	gun: WeaponDef,
+	muzzle: Vector2,
+	aim: Vector2,
+	grid: RoomGrid,
+	swarm: SwarmSim,
+) -> void:
+	blade.swing(gun, aim)
+	swarm.hit_how = GoreSplats.How.SLASH
+	if blade.stabbing:
+		var end: Vector2 = GunStrikes.wall_along(grid, muzzle, aim, gun.stab_reach)
+		var scale: float = shots.damage_scale * gun.stab_scale
+		var stopped := PackedVector2Array()
+		_mark(gun, GunStrikes.line(swarm, muzzle, end, gun, scale, stopped), swarm)
+		if stopped.is_empty():
+			_hit_wall(muzzle, end, aim, gun, grid)
+		_cue(&"tail_blade_stab", muzzle)
+	else:
+		_fire_cone(gun, muzzle, aim, grid, swarm)
+	swarm.hit_how = GoreSplats.How.SHOT
 
 
 func _fire_line(

@@ -280,3 +280,58 @@ func test_fx_are_capped() -> void:
 	for k: int in GunFx.MAX + 10:
 		_rig.fx.ring(Vector2.ZERO, 5.0, Color.WHITE)
 	assert_int(_rig.fx.count()).is_equal(GunFx.MAX)
+
+
+func _blade() -> WeaponDef:
+	return TestDefs.weapon(
+		{
+			"mode": "cone",
+			"arc_degrees": 120.0,
+			"max_range": 60.0,
+			"line_width": 10.0,
+			"stab_every": 3,
+			"stab_scale": 1.5,
+			"stab_reach": 200.0,
+			"cuts_shots": 2,
+		}
+	)
+
+
+func test_blade_cuts_twice_then_stabs_further() -> void:
+	var near: int = _enemy(Vector2(140, 100))
+	var far: int = _enemy(Vector2(260, 100))
+	_swarm.health[near] = 500.0
+	var gun: WeaponDef = _blade()
+	_fire(gun)
+	assert_bool(_rig.blade.stabbing).is_false()
+	var side: float = _rig.blade.side
+	_fire(gun)
+	assert_float(_rig.blade.side).is_equal(-side)
+	assert_float(_swarm.health[far]).is_equal(20.0)
+	_fire(gun)
+	assert_bool(_rig.blade.stabbing).is_true()
+	assert_float(_swarm.health[far]).is_equal(5.0)
+	assert_float(_swarm.health[near]).is_equal(465.0)
+	assert_array(_rig.cues).contains([&"tail_blade_stab"])
+
+
+func test_blade_left_alone_starts_over() -> void:
+	var gun: WeaponDef = _blade()
+	_fire(gun)
+	_fire(gun)
+	_rig.blade.step(BladeCombo.REST + 0.1)
+	_fire(gun)
+	assert_bool(_rig.blade.stabbing).is_false()
+	assert_int(_rig.blade.count).is_equal(1)
+
+
+func test_blade_cuts_bullets_up_to_its_limit_and_only_for_a_moment() -> void:
+	var shots := EnemyShotSim.new(8)
+	for x: int in [120, 130, 140]:
+		shots.fire(Vector2(x, 100), Vector2.LEFT, 0.0, 1.0)
+	_fire(_blade())
+	assert_int(_rig.blade.cut(shots, FROM).size()).is_equal(2)
+	assert_int(_rig.blade.cut(shots, FROM).size()).is_equal(0)
+	_fire(_blade())
+	_rig.blade.step(BladeCombo.CUT_SECONDS + 0.01)
+	assert_int(_rig.blade.cut(shots, FROM).size()).is_equal(0)

@@ -18,6 +18,8 @@ const TORN_DROPLETS := 40
 const SHOT_RADIUS := 6.0
 ## What a piece blown off it drops.
 const PIECE_LOOT := "nest"
+## The first time it comes.
+const HUNTED := "YOU ARE BEING HUNTED"
 
 var scorpion: Scorpion
 var _raid: RaidLevel
@@ -86,6 +88,8 @@ func step(delta: float) -> void:
 ## After the swarm moved, before its dead are cleared.
 func after_swarm() -> void:
 	scorpion.on_deaths()
+	if scorpion.died: # Its tail blade, to swing at the rest of them.
+		_raid.loot.drop_part(scorpion.def.trophy, scorpion.fell_at)
 	for k: int in scorpion.cues.size():
 		CueBus.play(scorpion.cues[k], scorpion.cue_spots[k])
 	if scorpion.freeze > 0.0 or scorpion.shake > 0.0:
@@ -156,6 +160,8 @@ func _do_to_raid() -> void:
 		)
 	if scorpion.screamed:
 		_freeze()
+		if scorpion.body.tier == 0:
+			_raid.say_hunted(HUNTED)
 	if scorpion.set_off:
 		_let_go()
 	if scorpion.left_now:

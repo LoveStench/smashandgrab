@@ -76,6 +76,8 @@ var screamed: bool = false
 var set_off: bool = false
 var left_now: bool = false
 var died: bool = false
+## Where it died.
+var fell_at := Vector2.ZERO
 
 
 func _init(
@@ -163,7 +165,8 @@ func refresh() -> void:
 func on_deaths() -> void:
 	if body == null or not swarm.death_ids.has(body.id):
 		return
-	say(&"her_dies", swarm.deaths[swarm.death_ids.find(body.id)])
+	fell_at = swarm.deaths[swarm.death_ids.find(body.id)]
+	say(&"her_dies", fell_at)
 	jolt(0.12, 1.0)
 	body = null
 	died = true

@@ -250,3 +250,22 @@ func test_horde_thins_only_while_it_hunts() -> void:
 	assert_float(_scorpion.horde_share()).is_equal(1.0)
 	_add(Vector2(600, 600))
 	assert_float(_scorpion.horde_share()).is_equal_approx(_scorpion.def.horde_share, 0.001)
+
+
+func test_dying_says_where_it_fell() -> void:
+	var body: ScorpionBody = _add(Vector2(500, 300), 2)
+	_swarm.deaths.append(Vector2(500, 300))
+	_swarm.death_ids.append(body.id)
+	_scorpion.on_deaths()
+	assert_bool(_scorpion.died).is_true()
+	assert_vector(_scorpion.fell_at).is_equal(Vector2(500, 300))
+
+
+func test_trophy_is_a_gun_no_table_or_shop_gives() -> void:
+	var catalog: ItemCatalog = GameData.catalog()
+	var trophy: ItemDef = catalog.item(GameData.scorpion().trophy)
+	assert_str(trophy.kind).is_equal("weapon")
+	assert_bool(trophy.trophy).is_true()
+	assert_str(ShopStock.category_of(trophy, catalog)).is_empty()
+	for table: LootTableDef in catalog.tables.values():
+		assert_array(Array(table.entry_items)).not_contains([trophy.id])

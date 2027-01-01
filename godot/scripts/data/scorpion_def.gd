@@ -44,6 +44,7 @@ const SCHEMA := {
 	"return_seconds": { "type": TYPE_FLOAT, "min": 1.0, "max": 240.0 },
 	"return_sooner": { "type": TYPE_FLOAT, "min": 0.0, "max": 0.5 },
 	"pod_return_seconds": { "type": TYPE_FLOAT, "min": 0.0, "max": 60.0 },
+	"trophy": { "type": TYPE_STRING },
 }
 
 ## What gets through its plates, and how much more for each piece it has lost.
@@ -106,6 +107,8 @@ var return_seconds: float = 35.0
 var return_sooner: float = 0.4
 ## With a pod set off it is back within this.
 var pod_return_seconds: float = 8.0
+## The item it leaves when it dies, and nothing else ever gives.
+var trophy: String = ""
 
 
 static func from_dict(data: Dictionary) -> ScorpionDef:

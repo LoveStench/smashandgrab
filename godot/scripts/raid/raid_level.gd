@@ -133,6 +133,7 @@ const DEV_WEAPONS: Array[String] = [
 	"brood_sac",
 	"optic_nerve",
 	"heartstring",
+	"tail_blade",
 ]
 
 @export var rng_seed: int = 1
@@ -575,6 +576,7 @@ func _setup_level_views() -> void:
 	_vent_view.setup(grid, layout.vent_cells, _biome_of_cell)
 	_add_gun_view("GunFloor", _swarm_view.get_index(), true)
 	_add_gun_view("GunAir", _projectile_view.get_index() + 1, false)
+	_add_blade_view()
 	var pattern_view := PatternView.new()
 	pattern_view.name = "Patterns"
 	pattern_view.troop = troop
@@ -590,6 +592,19 @@ func _setup_level_views() -> void:
 		_add_prize_views()
 	_add_machine_views()
 	scorpion.add_views()
+
+
+func _add_blade_view() -> void:
+	var view := BladeView.new()
+	view.name = "Blade"
+	view.combo = player.rig.blade
+	view.player = player
+	player.add_child(view)
+
+
+## The red words as it arrives (RaidScorpion).
+func say_hunted(line: String) -> void:
+	($Callouts as RaidCallouts).alarm(line)
 
 
 func _add_captain_view(view_name: String, index: int, below: bool) -> void:
