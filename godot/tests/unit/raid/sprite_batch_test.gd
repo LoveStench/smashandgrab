@@ -9,7 +9,6 @@ const CREATURES: Array[String] = [
 	"lasso",
 	"howler",
 	"brute",
-	"follower",
 	"nest",
 ]
 

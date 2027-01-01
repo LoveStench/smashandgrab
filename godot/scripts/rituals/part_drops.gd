@@ -5,7 +5,8 @@ extends RefCounted
 ## rarity; what the next ritual needs gets likelier with every extraction
 ## without it. Until you have brought the first one home every nest leaves one
 ## (Draft 106). Black hearts drop on hulks that hold them, once the last Major
-## is done and until the last Deepening. Seeded, so a run's drops repeat.
+## is done, for good: after the Deepenings they call the Scorpion, which never
+## leaves one itself. Seeded, so a run's drops repeat.
 
 var _def: RitualDef
 var _catalog: ItemCatalog
@@ -32,7 +33,7 @@ func _init(
 	_def = def
 	_catalog = catalog
 	_cap = Rarity.index(difficulty.part_rarity)
-	_hearts = difficulty.hearts and level >= def.last_major() and level < def.max_level()
+	_hearts = difficulty.hearts and level >= def.last_major()
 	_luck = 1.0 + def.pity * misses
 	if level < def.last_major():
 		_needed = Rarity.index(str(def.major_at(level + 1)["rarity"]))
@@ -52,7 +53,10 @@ func roll(enemy: EnemyDef, biome: String) -> String:
 	var chance: float = chance_for(enemy)
 	if chance <= 0.0 or _rng.randf() >= chance:
 		return ""
-	if _hearts and _rng.randf() < minf(_def.heart_chance * _luck, 1.0):
+	if (
+		_hearts and enemy.kill_id() != Scorpion.ID
+		and _rng.randf() < minf(_def.heart_chance * _luck, 1.0)
+	):
 		return _def.heart
 	return _catalog.part_of(_strain(biome), _tier())
 

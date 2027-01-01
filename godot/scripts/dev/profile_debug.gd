@@ -149,6 +149,7 @@ static func add_kind(profile: Profile, kind: String, amount: int, catalog: ItemC
 	for item_id: String in catalog.items:
 		if catalog.item(item_id).kind == kind:
 			add_item(profile, item_id, amount, catalog)
+	BenchRules.learn_from(profile, profile.stash.slots, catalog)
 
 
 ## Moves a quest to its next state: available, active, done, then round again.

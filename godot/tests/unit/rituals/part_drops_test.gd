@@ -79,11 +79,18 @@ func test_parts_misses_raise_only_what_the_next_ritual_needs() -> void:
 	assert_float(lucky["rare"]).is_equal(plain["rare"])
 
 
-func test_hearts_only_on_good_luck_between_the_last_major_and_the_last_deepening() -> void:
+func test_hearts_on_the_two_hardest_from_the_last_major_on_for_good() -> void:
 	assert_bool(_many(_drops("good_luck", 3)).has("black_heart")).is_false()
-	assert_bool(_many(_drops("extreme", 4)).has("black_heart")).is_false()
-	assert_bool(_many(_drops("good_luck", 4)).has("black_heart")).is_true()
-	assert_bool(_many(_drops("good_luck", _def.max_level())).has("black_heart")).is_false()
+	assert_bool(_many(_drops("hard", 4)).has("black_heart")).is_false()
+	for difficulty: String in ["extreme", "good_luck"]:
+		for level: int in [4, _def.max_level()]:
+			assert_bool(_many(_drops(difficulty, level)).has("black_heart")).is_true()
+
+
+func test_hearts_never_come_from_the_scorpion() -> void:
+	var drops: PartDrops = _drops("good_luck", _def.max_level(), 9)
+	for k: int in 300:
+		assert_str(drops.roll(GameData.enemy(Scorpion.ID), "flesh")).is_not_equal("black_heart")
 
 
 ## Runs until `level` + 1 can be paid, on the hulks that level mostly offers.

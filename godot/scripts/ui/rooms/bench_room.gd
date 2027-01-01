@@ -410,4 +410,7 @@ func _draw_stats(item: ItemDef, y: float) -> float:
 	var line: String = ItemStats.line(thing, screen.catalog)
 	if not line.is_empty():
 		y += Ink.wrap(self, line, Rect2(654, y, 266, 40), &"Label", UiStyle.PAPER, Ink.LEFT, 3)
+	var of_set: PackedStringArray = screen.catalog.gear.set_lines(item)
+	if not of_set.is_empty():
+		y += ItemCard.draw_set(self, of_set, Rect2(654, y + 2.0, 266, 20))
 	return y

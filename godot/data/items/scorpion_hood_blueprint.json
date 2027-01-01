@@ -1,0 +1,16 @@
+{
+	"id": "scorpion_hood_blueprint",
+	"name": "Passenger's hood blueprint",
+	"flavour": "Drawn from what was left of it.",
+	"kind": "blueprint",
+	"rarity": "epic",
+	"stack": 1,
+	"recycle_bits": 15,
+	"uses": [
+		"unlock",
+		"recycle"
+	],
+	"icon": "blueprint",
+	"unlocks": "scorpion_hood",
+	"trophy": true
+}

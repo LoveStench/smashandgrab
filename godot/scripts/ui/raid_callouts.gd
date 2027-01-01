@@ -3,13 +3,16 @@ extends Node2D
 ## The two messages of a raid (docs/ui-style.md §7; Draft 98): how angry the
 ## horde is now, at the top centre, and rare or better loot, to the right of it.
 ## Both are on plain plates. One at a time, each under a second: the rest wait,
-## and loot gives way to the horde. This is a node of the
+## and loot gives way to the horde. Over both of them, once in a raid at most, comes the
+## alarm: big and red, with no plate, for the one thing that is here for you. This is a node of the
 ## level, under the enemy fire, that keeps itself on the screen; the HUD, which
 ## is over everything, tells it what to show.
 
 ## As wide as the longest message.
 const BURST := Rect2(320, 62, 320, 60)
 const TICKET := Rect2(580, 62, 212, 42)
+const ALARM := Rect2(0, 104, 960, 72)
+const ALARM_SECONDS := 2.6
 const BIG_SIZE := 32
 ## More than this many tickets waiting and the oldest is dropped.
 const MOST_WAITING := 3
@@ -19,6 +22,8 @@ var _ticket: LootTicket
 var _bursts: Array[Dictionary] = []
 var _loot: Array[Dictionary] = []
 var _left: float = 0.0
+var _alarm: Alarm
+var _alarm_left: float = 0.0
 
 
 func _ready() -> void:
@@ -32,8 +37,25 @@ func _ready() -> void:
 	_ticket.size = TICKET.size
 	_ticket.position = TICKET.position
 	add_child(_ticket)
+	_alarm = Alarm.new()
+	_alarm.size = ALARM.size
+	_alarm.position = ALARM.position
+	add_child(_alarm)
 	_burst.hide()
 	_ticket.hide()
+	_alarm.hide()
+
+
+## Everything else waits until it has gone.
+func alarm(line: String) -> void:
+	_alarm.line = line
+	_alarm.queue_redraw()
+	_alarm.show()
+	_alarm_left = ALARM_SECONDS
+	_left = 0.0
+	_burst.hide()
+	_ticket.hide()
+	UiMotion.stamp(_alarm)
 
 
 ## "THE HORDE IS ANGRY" over "ALL LOOT X2", in the colours of `rank`.
@@ -55,12 +77,16 @@ func clear() -> void:
 	_bursts.clear()
 	_loot.clear()
 	_left = 0.0
+	_alarm_left = 0.0
 	_burst.hide()
 	_ticket.hide()
+	_alarm.hide()
 
 
 ## The words on screen now, "" with nothing up.
 func words() -> String:
+	if _alarm.visible:
+		return _alarm.line
 	if _burst.visible:
 		return "%s\n%s" % [_burst.big, _burst.small]
 	return _ticket.title if _ticket.visible else ""
@@ -73,6 +99,11 @@ func burst_area() -> Rect2:
 
 func _process(delta: float) -> void:
 	global_transform = get_canvas_transform().affine_inverse()
+	if _alarm_left > 0.0:
+		_alarm_left -= delta
+		_alarm.beat(ALARM_SECONDS - _alarm_left, _alarm_left)
+		return
+	_alarm.hide()
 	_left -= delta
 	if _left > 0.0:
 		return
@@ -105,6 +136,39 @@ func _next_ticket() -> void:
 	_ticket.show()
 	_left = UiStyle.CALLOUT
 	UiMotion.slap(_ticket, TICKET.position)
+
+
+## Red words across the screen in the title font, over their own black shadow, that
+## throb like an alarm and go out.
+class Alarm:
+	extends Control
+
+	const DROP := Vector2(0, 5)
+	const OUTLINE := 12
+	const THROB := 12.0
+	const OUT := 0.25
+
+	var line: String = ""
+
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+	## `gone` seconds after it came up, with `left` to go.
+	func beat(gone: float, left: float) -> void:
+		var bright: float = 1.0 + 0.22 * sin(gone * THROB)
+		modulate = Color(bright, bright, bright, minf(left / OUT, 1.0))
+
+
+	func _draw() -> void:
+		var font: Font = UiStyle.font(&"TitleXL")
+		var px: int = UiStyle.TITLE_XL
+		var at := Vector2(0, roundf((size.y + font.get_ascent(px) - font.get_descent(px)) * 0.5))
+		var mid := HORIZONTAL_ALIGNMENT_CENTER
+		draw_string_outline(font, at + DROP, line, mid, size.x, px, OUTLINE, UiStyle.INK)
+		draw_string_outline(font, at, line, mid, size.x, px, OUTLINE, UiStyle.INK)
+		draw_string(font, at, line, mid, size.x, px, RaidPalette.WAVE)
 
 
 ## A line in the fire's colour over what the loot is worth, on a plate as wide as

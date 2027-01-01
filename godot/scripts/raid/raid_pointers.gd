@@ -64,7 +64,10 @@ func _to_pod() -> void:
 		_level.hud().hide_pod_arrow()
 		return
 	var at: Vector2 = pods.positions[i]
-	_level.hud().point_to_pod(_offset(at), pods.alarm_active(), _way(at))
+	# Red while the Scorpion hunts you: this is the way out.
+	var hunted: bool = _level.scorpion.scorpion.is_hunting()
+	_level.hud().colour_pod_arrow(RaidPalette.WAVE if hunted else RaidPalette.OXYGEN)
+	_level.hud().point_to_pod(_offset(at), pods.alarm_active() or hunted, _way(at))
 
 
 ## The one set off, else the one that is the shortest walk.

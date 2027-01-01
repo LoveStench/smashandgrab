@@ -5,16 +5,24 @@ extends SceneTree
 ## are files of their own. Prints the volume each cue wants in cues.json.
 ## Run from the project root:
 ##   & $env:GODOT_BIN --headless --path godot -s ..\tools\gen_gun_sounds.gd
+## With `-- monster_sounds scorpion` after it, it packs out/monster_sounds/ (from
+## tools/monster_sounds/build.py) into assets/audio/scorpion/ instead.
 
-const OUT := "res://assets/audio/guns/"
 const RATE := 44100
 const PCM := 0
 const QOA := 2
 
+var _out: String = "res://assets/audio/guns/"
+
 
 func _init() -> void:
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
-	var from: String = ProjectSettings.globalize_path("res://").path_join("../out/gun_sounds/")
+	var built: String = "gun_sounds"
+	var asked: PackedStringArray = OS.get_cmdline_user_args()
+	if asked.size() == 2:
+		built = asked[0]
+		_out = "res://assets/audio/%s/" % asked[1]
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(_out))
+	var from: String = ProjectSettings.globalize_path("res://").path_join("../out/%s/" % built)
 	for file: String in DirAccess.get_files_at(from):
 		if file.get_extension() == "json":
 			_pack(from, JSON.parse_string(FileAccess.get_file_as_string(from + file)))
@@ -49,7 +57,7 @@ func _wav(path: String, compress: int) -> AudioStreamWAV:
 func _save(stream: AudioStream, file: String) -> void:
 	var problem: Error = ResourceSaver.save(
 		stream,
-		OUT + file + ".res",
+		_out + file + ".res",
 		ResourceSaver.FLAG_COMPRESS,
 	)
 	if problem != OK:

@@ -81,7 +81,7 @@ func test_fire_build_in_a_crowd_within_the_sim_budget() -> void:
 		swarm.status.step(1.0 / 60.0, swarm, grid)
 		rig.shots.step(1.0 / 60.0, grid, swarm)
 		rig.step(1.0 / 60.0, grid, swarm)
-		effects.step(rig, swarm, player, state)
+		effects.step(1.0 / 60.0, rig, swarm, player, state)
 		blasts += _apply_blasts(rig.shots, swarm)
 		times.append((Time.get_ticks_usec() - start) / 1000.0)
 		kills += swarm.deaths.size()

@@ -4,10 +4,14 @@ extends RefCounted
 ## cooldown (an upgrade adds a second charge); it does not make the player invincible. A swarm contact hit
 ## starts a short guard during which further contact hits do nothing, so a
 ## crowd cannot stack bites faster than the player can read them. A stim
-## heals over time: damage does not cancel it, death and reset do.
+## heals over time: damage does not cancel it, death and reset do. With the Scorpion
+## set on, a dash goes on for as long as it is held, up to `charge_seconds`.
 
 ## Contact hits do nothing for this long after getting up again.
 const REVIVE_GUARD_SECONDS := 1.5
+## How fast a charge can be turned (radians a second), and how long a wall stops you.
+const CHARGE_TURN := 3.5
+const CHARGE_KEEP := 0.02
 
 var def: PlayerDef
 var health: float = 0.0
@@ -19,6 +23,8 @@ var bonus_health: float = 0.0
 ## much longer a dash is (boots).
 var gun_scale: float = 1.0
 var dash_scale: float = 1.0
+## The longest a held dash goes on for (0 = it cannot be held).
+var charge_seconds: float = 0.0
 ## Permanent upgrades (Draft 51), set once by set_upgrades: extra max health,
 ## seconds off the dash cooldown, and the dashes held at most. Charges come
 ## back one at a time.
@@ -28,6 +34,7 @@ var max_dashes: int = 1
 var dashes: int = 1
 
 var _dash_time: float = 0.0
+var _dashed: float = 0.0
 var _dash_cooldown: float = 0.0
 var _contact_guard: float = 0.0
 var _heal_left: float = 0.0
@@ -42,6 +49,7 @@ func _init(player_def: PlayerDef) -> void:
 func reset() -> void:
 	health = max_health()
 	_dash_time = 0.0
+	_dashed = 0.0
 	_dash_cooldown = 0.0
 	dashes = max_dashes
 	_contact_guard = 0.0
@@ -132,10 +140,40 @@ func try_dash(direction: Vector2) -> bool:
 		return false
 	dash_direction = direction.normalized()
 	_dash_time = dash_seconds()
+	_dashed = 0.0
 	dashes -= 1
 	if _dash_cooldown <= 0.0:
 		_dash_cooldown = _dash_wait()
 	return true
+
+
+## Past the length of a dash, and still going.
+func is_charging() -> bool:
+	return is_dashing() and _dashed >= dash_seconds()
+
+
+## The dash is held this tick: it goes on, turning towards `steer`, and the next one
+## waits until it is over. True on the tick it becomes a charge.
+func hold_charge(steer: Vector2, delta: float) -> bool:
+	if not is_dashing() or _dashed >= charge_seconds:
+		return false
+	_dash_time = maxf(_dash_time, delta + CHARGE_KEEP)
+	if not is_charging():
+		return false
+	if _dash_cooldown > 0.0:
+		_dash_cooldown += delta
+	if steer != Vector2.ZERO:
+		var turn: float = dash_direction.angle_to(steer)
+		dash_direction = dash_direction.rotated(
+			clampf(turn, -CHARGE_TURN * delta, CHARGE_TURN * delta),
+		)
+	return _dashed - delta < dash_seconds()
+
+
+## A charge met a wall square on: it goes the way you steer at once, and never stops you.
+func turn_charge(steer: Vector2) -> void:
+	if is_charging() and steer != Vector2.ZERO:
+		dash_direction = steer.normalized()
 
 
 ## Takes `share` of a dash's wait off the one coming back. True if that readied
@@ -148,6 +186,7 @@ func hasten_dash(share: float) -> bool:
 
 
 func tick(delta: float) -> void:
+	_dashed += delta if is_dashing() else 0.0
 	_dash_time = maxf(_dash_time - delta, 0.0)
 	_tick_dashes(delta)
 	_contact_guard = maxf(_contact_guard - delta, 0.0)

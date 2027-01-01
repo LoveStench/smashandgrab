@@ -104,4 +104,4 @@ A pre-commit hook (`.githooks/pre-commit`) runs GDScript Formatter on staged `.g
 - After finishing, summarise what changed, which files were touched, and the tests added.
 
 ## Status
-Design draft 107 (you go to the hulk a ritual called, and the first Major is shown step by step) is merged to `main`, tests pass, waiting for playtest. Everything before it is signed off, Stages 0 to 12 tagged (`stage-00` to `stage-12`). Plans waiting for answers: `docs/plans/biomes.html`, which comes first, and `docs/plans/super-hulks.html`. Handover `docs/NEXT.md`; plans in `docs/plans/`. Keep this section to a few lines; milestone history goes in `docs/changelog.md`.
+Design drafts 107 (you go to the hulk a ritual called) and 108 (the Scorpion, its gear and the HUNTED ritual) are merged to `main`, tests pass, waiting for playtest. Everything before them is signed off, Stages 0 to 12 tagged (`stage-00` to `stage-12`). Plans waiting for answers: `docs/plans/biomes.html`, which comes first, and `docs/plans/super-hulks.html`. Handover `docs/NEXT.md`; plans in `docs/plans/`. Keep this section to a few lines; milestone history goes in `docs/changelog.md`.

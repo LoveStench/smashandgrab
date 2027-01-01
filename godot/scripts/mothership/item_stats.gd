@@ -55,6 +55,8 @@ const GEAR := {
 	"trail": ["Dash fire", "%d/s", 48.0],
 	"slick": ["Evade", "%d%%", 0.24],
 	"thump": ["Dash blast", "%d", 36.0],
+	"barrel": ["Barrel", "%d", 60.0],
+	"charge": ["Charge", "%.1f s", 2.0],
 }
 
 

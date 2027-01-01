@@ -154,9 +154,8 @@ func test_deepened_stacks_changes_and_leaves_hard_and_the_data_alone() -> void:
 	assert_object(RitualRules.deepened(_def, hard, 10)).is_same(hard)
 	assert_object(RitualRules.deepened(_def, worst, 4)).is_same(worst)
 	var deep: DifficultyDef = RitualRules.deepened(_def, worst, 10)
-	assert_array([deep.pack_leaders, deep.nest_pack, deep.elite_brutes, deep.stalker]).is_equal(
-		[2, 6, true, "follower"]
-	)
+	assert_array([deep.pack_leaders, deep.nest_pack, deep.elite_brutes]).is_equal([2, 6, true])
+	assert_float(deep.hunt_rest).is_equal_approx(0.5, 0.001)
 	assert_float(deep.toughness).is_equal_approx(1.15, 0.001)
 	assert_float(deep.loot_amount).is_equal_approx(1.6, 0.001)
 	assert_float(deep.spawn_scale).is_equal(worst.spawn_scale)
@@ -197,6 +196,40 @@ func test_note_extraction_counts_misses_until_the_needed_part_comes_home() -> vo
 	var needed: Array[PodSlot] = [PodSlot.make(2, "glass_twins", 1)]
 	RitualRules.note_extraction(profile, _def, needed, _catalog)
 	assert_int(profile.part_misses).is_equal(0)
+
+
+func test_note_extraction_past_the_last_deepening_still_counts_hearts() -> void:
+	var profile: Profile = _profile({ }, _def.max_level())
+	RitualRules.note_extraction(profile, _def, [], _catalog)
+	assert_int(profile.part_misses).is_equal(1)
+	RitualRules.note_extraction(profile, _def, [PodSlot.make(1, "black_heart", 1)], _catalog)
+	assert_int(profile.part_misses).is_equal(0)
+
+
+func _hunt(profile: Profile, payment: Dictionary, index: int = 1) -> bool:
+	var biomes: PackedStringArray = _content.implemented_biomes()
+	return RitualRules.hunt(profile, _def, _catalog, biomes, index, payment)
+
+
+func test_hunt_calls_one_hard_hulk_with_the_scorpion_for_hearts() -> void:
+	for k: int in 20:
+		var profile: Profile = _profile({ "black_heart": 3 }, _def.last_major())
+		profile.offer_seed = k
+		assert_bool(_hunt(profile, { "black_heart": 2 })).is_true()
+		assert_int(profile.stash.count_of("black_heart")).is_equal(1)
+		assert_str(profile.summons[1].by).is_equal(HulkSummon.HUNTED)
+		assert_array(["extreme", "good_luck"]).contains([profile.summons[1].difficulty])
+		assert_object(profile.summons[0]).is_null()
+
+
+func test_hunt_refuses_before_hearts_the_wrong_price_and_an_empty_stash() -> void:
+	var early: Profile = _profile({ "black_heart": 9 }, _def.last_major() - 1)
+	assert_bool(_hunt(early, { "black_heart": 2 })).is_false()
+	var profile: Profile = _profile({ "black_heart": 1, "rust_king": 2 }, _def.last_major())
+	assert_bool(_hunt(profile, { "black_heart": 1 })).is_false()
+	assert_bool(_hunt(profile, { "rust_king": 2 })).is_false()
+	assert_bool(_hunt(profile, { "black_heart": 2 })).is_false()
+	assert_int(profile.stash.count_of("black_heart")).is_equal(1)
 
 
 func test_ritual_lint_reports_bad_levels_and_changes() -> void:
@@ -248,3 +281,29 @@ func test_major_clears_the_shop_stock_and_a_minor_keeps_it() -> void:
 	assert_dict(profile.shop_lots).is_not_empty()
 	_major(profile, { "rust_knuckle": 3 })
 	assert_dict(profile.shop_lots).is_empty()
+
+
+func _called(by: String) -> Profile:
+	var profile: Profile = TestProgress.profile()
+	for k: int in HulkSet.COUNT:
+		profile.summons[k] = HulkSummon.make(k + 1, "extreme", PackedStringArray(["flesh"]), by)
+	return profile
+
+
+func test_spend_hunt_uses_up_only_the_hulk_you_launched_at() -> void:
+	var content: LevelContent = GameData.level_content()
+	var profile: Profile = _called(HulkSummon.HUNTED)
+	var at: int = HulkSet.summoned(content, profile.summons[1]).level_seed
+	assert_bool(RitualRules.spend_hunt(profile, content, at)).is_true()
+	assert_object(profile.summons[1]).is_null()
+	assert_object(profile.summons[0]).is_not_null()
+	assert_object(profile.summons[2]).is_not_null()
+	assert_bool(RitualRules.spend_hunt(profile, content, at)).is_false()
+
+
+func test_spend_hunt_leaves_what_other_rituals_called() -> void:
+	var content: LevelContent = GameData.level_content()
+	var profile: Profile = _called(HulkSummon.MAJOR)
+	var at: int = HulkSet.summoned(content, profile.summons[0]).level_seed
+	assert_bool(RitualRules.spend_hunt(profile, content, at)).is_false()
+	assert_object(profile.summons[0]).is_not_null()

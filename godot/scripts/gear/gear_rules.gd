@@ -50,6 +50,8 @@ const STATS := {
 	"trail": "Dashing leaves fire that burns for %d",
 	"slick": "%d%% less damage taken after a dash",
 	"thump": "A dash ends in a blast for %d",
+	"barrel": "Dashes throw creatures for %d",
+	"charge": "Hold dash to charge for %.1f s",
 }
 const FLAT_STATS: Array[String] = [
 	"oxygen",
@@ -63,9 +65,13 @@ const FLAT_STATS: Array[String] = [
 	"ram",
 	"trail",
 	"thump",
+	"barrel",
+	"charge",
 ]
 ## Flat stats counted in tenths, not whole numbers.
-const TENTHS: Array[String] = ["drink"]
+const TENTHS: Array[String] = ["drink", "charge"]
+## Stats only a set gives: no line can.
+const SET_STATS: Array[String] = ["barrel", "charge"]
 const SCHEMA := {
 	"buff_count": { "type": TYPE_INT, "min": 0.0, "max": 4.0 },
 	"implant_slots": { "type": TYPE_INT, "min": 0.0, "max": MAX_IMPLANTS },
@@ -79,9 +85,11 @@ const SCHEMA := {
 	"reroll_bits": { "type": TYPE_ARRAY, "min_items": TIERS },
 	"inherit_bits": { "type": TYPE_ARRAY, "min_items": TIERS },
 	"copy_bits": { "type": TYPE_ARRAY, "min_items": TIERS },
+	"set_copy_scale": { "type": TYPE_FLOAT, "min": 1.0, "max": 20.0 },
 	"fabricator_from_level": { "type": TYPE_INT, "min": 0.0, "max": 100.0 },
 	"builds": { "type": TYPE_DICTIONARY },
 	"buffs": { "type": TYPE_DICTIONARY },
+	"sets": { "type": TYPE_DICTIONARY, "optional": true },
 }
 
 var buff_count: int = 2
@@ -104,6 +112,9 @@ var most_alike: int = 4
 var reroll_bits: Array = [30, 50, 90, 150]
 var inherit_bits: Array = [80, 140, 250, 400]
 var copy_bits: Array = [40, 80, 160, 300]
+## A copy of a piece from a set costs this many times the bits: it takes none of the
+## parts that only its hunter drops.
+var set_copy_scale: float = 2.0
 ## The fabricator opens at this ritual level.
 var fabricator_from_level: int = 3
 ## Build -> what wearing any line of it adds once, by stat.
@@ -111,6 +122,8 @@ var builds: Dictionary = { }
 ## Stat -> { "values": an epic piece's, one per grade, "slots": the gear slots it
 ## can roll on, "build": for a build line, which }.
 var buffs: Dictionary = { }
+## Set -> { "name", "bonuses": how many pieces worn (as text) -> what they add, by stat }.
+var sets: Dictionary = { }
 
 
 static func from_dict(data: Dictionary) -> GearRules:
@@ -149,7 +162,22 @@ static func cross_check(data: Dictionary) -> PackedStringArray:
 		var prices: Variant = data.get(key, [])
 		if prices is Array and (prices as Array).any(_is_no_price):
 			problems.append("%s must be numbers of 0 or more" % key)
+	_check_sets(data.get("sets", { }), problems)
 	return problems
+
+
+static func _check_sets(all: Dictionary, problems: PackedStringArray) -> void:
+	for id: Variant in all:
+		var bonuses: Variant = all[id].get("bonuses") if all[id] is Dictionary else null
+		if not bonuses is Dictionary or str(all[id].get("name", "")).is_empty():
+			problems.append("set '%s' needs a name and bonuses" % id)
+			continue
+		for pieces: Variant in bonuses:
+			if not str(pieces).is_valid_int() or int(pieces) < 1 or int(pieces) > PIECES.size():
+				problems.append("set '%s': '%s' is not a number of pieces" % [id, pieces])
+			for stat: Variant in bonuses[pieces]:
+				if not STATS.has(stat):
+					problems.append("set '%s' adds an unknown '%s'" % [id, stat])
 
 
 static func _is_no_price(value: Variant) -> bool:
@@ -186,6 +214,30 @@ static func stat_text(stat: String, amount: float) -> String:
 ## The build `stat` belongs to, or "" for a stat line.
 func build_of(stat: String) -> String:
 	return str((buffs.get(stat, { }) as Dictionary).get("build", ""))
+
+
+## What wearing `worn` pieces of set `id` adds, by stat.
+func set_bonus(id: String, worn: int) -> Dictionary:
+	var sum: Dictionary = { }
+	var bonuses: Dictionary = (sets.get(id, { }) as Dictionary).get("bonuses", { })
+	for pieces: String in bonuses:
+		if worn >= int(pieces):
+			sum.merge(bonuses[pieces])
+	return sum
+
+
+## The set a piece is one of, in words: its name, then a line for each bonus. Empty for
+## a piece with none.
+func set_lines(item: ItemDef) -> PackedStringArray:
+	var lines := PackedStringArray()
+	if not sets.has(item.gear_set):
+		return lines
+	lines.append(str(sets[item.gear_set]["name"]))
+	var bonuses: Dictionary = sets[item.gear_set]["bonuses"]
+	for pieces: String in bonuses:
+		for stat: String in bonuses[pieces]:
+			lines.append("%s worn: %s" % [pieces, stat_text(stat, float(bonuses[pieces][stat]))])
+	return lines
 
 
 ## What a line of `grade` gives on a piece of rarity `tier`: always what its

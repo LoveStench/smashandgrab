@@ -5,7 +5,8 @@ extends RefCounted
 ## a looping stream with an optional intro played once first. A track with
 ## `start_cues` waits in silence until one of those cues plays, then cuts in
 ## at full volume on that frame: the raid music starts the moment the ship
-## crashes into the level (owner, 2026-12-24).
+## crashes into the level (owner, 2026-12-24). A track with `over_cues` plays in place
+## of the music, which keeps its place in silence, while something hunts you.
 
 const SCHEMA := {
 	"fade_seconds": { "type": TYPE_FLOAT, "min": 0.0, "max": 10.0 },
@@ -22,6 +23,8 @@ var intros: Dictionary[String, String] = { }
 var volumes: Dictionary[String, float] = { }
 ## Track id -> cue ids that start it.
 var start_cues: Dictionary[String, PackedStringArray] = { }
+## Track id -> cue ids that play it over the silenced music.
+var over_cues: Dictionary[String, PackedStringArray] = { }
 ## Flow state name (lower case) -> track id.
 var states: Dictionary[String, String] = { }
 
@@ -38,6 +41,8 @@ static func from_dict(data: Dictionary) -> MusicDef:
 			def.intros[id] = str(track["intro"])
 		if track.has("start_cues"):
 			def.start_cues[id] = PackedStringArray(track["start_cues"])
+		if track.has("over_cues"):
+			def.over_cues[id] = PackedStringArray(track["over_cues"])
 	var state_map: Dictionary = data.get("states", { })
 	for state: String in state_map:
 		def.states[state] = str(state_map[state])
@@ -51,8 +56,17 @@ func track_for(state_name: String) -> String:
 
 ## The track a cue starts ("" if none).
 func track_started_by(cue_id: String) -> String:
-	for id: String in start_cues:
-		if start_cues[id].has(cue_id):
+	return _track_of(start_cues, cue_id)
+
+
+## The track a cue plays over the music ("" if none).
+func track_over_by(cue_id: String) -> String:
+	return _track_of(over_cues, cue_id)
+
+
+static func _track_of(by_cue: Dictionary[String, PackedStringArray], cue_id: String) -> String:
+	for id: String in by_cue:
+		if by_cue[id].has(cue_id):
 			return id
 	return ""
 
@@ -78,7 +92,7 @@ static func cross_check(
 			var path: String = str(track.get(field, ""))
 			if not ResourceLoader.exists(path):
 				problems.append("track '%s' %s %s does not exist" % [id, field, path])
-		for cue: Variant in track.get("start_cues", []):
+		for cue: Variant in track.get("start_cues", []) + track.get("over_cues", []):
 			if not cue_ids.has(str(cue)):
 				problems.append("track '%s' start cue '%s' is not a cue" % [id, cue])
 	var states: Dictionary = data.get("states", { })

@@ -1,17 +1,37 @@
 class_name StalkerCall
 extends RefCounted
-## When the hulk's stalker comes (Draft 59, the Sixth Deepening): once a raid,
-## after `after` seconds. It stays due until the raid finds it a place. Pure.
+## Whether the Scorpion is on this hulk, and when it first comes (Stage 16): a rare
+## event, settled from the raid's seed so the same launch always answers the same. Pure.
 
-var creature: String = ""
-var after: float = 0.0
+var coming: bool = false
+## Seconds into the raid, somewhere between the two in its data.
+var at: float = 0.0
 var came: bool = false
 
 
-func _init(creature_id: String, after_seconds: float) -> void:
-	creature = creature_id
-	after = after_seconds
+func _init(def: ScorpionDef, odds: float, rng_seed: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([rng_seed, "stalker"])
+	coming = odds >= 1.0 or rng.randf() < odds
+	at = rng.randf_range(def.comes_from, maxf(def.comes_from, def.comes_by))
 
 
-func is_due(seconds: float) -> bool:
-	return not came and not creature.is_empty() and seconds >= after
+## The chance of it on a hulk `called_by` a kind of ritual ("" for none), for someone who
+## has got out alive `extracted` times. A ritual's hulk is a promise of its own, so it
+## never turns up there by chance: only where the ritual asked for it.
+static func odds_on(
+	def: ScorpionDef,
+	difficulty: DifficultyDef,
+	called_by: String,
+	extracted: int,
+) -> float:
+	if called_by == HulkSummon.HUNTED:
+		return 1.0
+	if not called_by.is_empty() or extracted < def.after_escapes:
+		return 0.0
+	return difficulty.hunted
+
+
+## Never for the first time once a pod is set off: that is a fight of its own.
+func is_due(seconds: float, pod_set: bool) -> bool:
+	return coming and not came and not pod_set and seconds >= at

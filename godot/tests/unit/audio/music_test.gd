@@ -212,3 +212,39 @@ func test_music_crash_after_the_fade_has_finished_still_starts_the_raid() -> voi
 	await get_tree().create_timer(0.2).timeout
 	CueBus.play(&"insertion_crash", Vector2.ZERO)
 	assert_str(player.current).is_equal("raid")
+
+
+func test_music_stops_at_her_scream_and_comes_back_when_she_goes() -> void:
+	var player: MusicPlayer = _player(_def())
+	player.play("space")
+	CueBus.cue.emit(&"her_scream", Vector2.ZERO, Vector2.ZERO)
+	await await_millis(300)
+	assert_float(player._player.volume_db).is_equal_approx(MusicPlayer.SILENT, 0.1)
+	CueBus.cue.emit(&"her_leaves", Vector2.ZERO, Vector2.ZERO)
+	await await_millis(1800)
+	assert_float(player._player.volume_db).is_equal_approx(-14.0, 0.1)
+
+
+func test_music_hunt_plays_over_the_silenced_raid_and_ends_when_it_goes() -> void:
+	var player: MusicPlayer = _player(GameData.music())
+	player.cut_to("raid")
+	CueBus.cue.emit(&"her_scream", Vector2.ZERO, Vector2.ZERO)
+	assert_object(player._over).is_null()
+	CueBus.cue.emit(&"scorpion_enters", Vector2.ZERO, Vector2.ZERO)
+	assert_object(player._over).is_not_null()
+	assert_bool(player._over.playing).is_true()
+	assert_str(player.current).is_equal("raid")
+	CueBus.cue.emit(&"her_leaves", Vector2.ZERO, Vector2.ZERO)
+	assert_object(player._over).is_null()
+
+
+func test_music_each_hunt_is_faster_and_a_new_raid_starts_over() -> void:
+	var player: MusicPlayer = _player(GameData.music())
+	player.cut_to("raid")
+	for speed: float in [1.0, 1.06, 1.12, 1.12]:
+		CueBus.cue.emit(&"scorpion_enters", Vector2.ZERO, Vector2.ZERO)
+		assert_float(player._over.pitch_scale).is_equal_approx(speed, 0.001)
+	player.play_for_state("pod")
+	assert_object(player._over).is_null()
+	CueBus.cue.emit(&"scorpion_enters", Vector2.ZERO, Vector2.ZERO)
+	assert_float(player._over.pitch_scale).is_equal(1.0)

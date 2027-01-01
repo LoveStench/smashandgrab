@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## Monster parts and the Deepenings in a raid (Draft 59): parts drop with a cue
 ## and are picked up; packs get two leaders; a broken nest wakes a pack as
-## elites; creatures are tougher; brutes can be elite; the follower comes once.
+## elites; creatures are tougher; brutes can be elite; the Scorpion comes once.
 
 const LEVEL := preload("res://scenes/raid/raid_level.tscn")
 
@@ -145,27 +145,21 @@ func test_fifth_deepening_brutes_can_be_elite() -> void:
 	await _ticks(3)
 
 
-func test_sixth_deepening_the_follower_comes_once() -> void:
+func test_scorpion_on_the_hulk_roars_then_comes_once() -> void:
 	await _start(_deep(10), false, true)
-	assert_int(_of("follower").size()).is_equal(0)
-	_level.run.seconds = _level.raid_def.stalker_after_seconds
+	assert_bool(_level.stalker.coming).is_false()
+	_level.stalker = StalkerCall.new(GameData.scorpion(), 1.0, 1)
+	_level.run.seconds = _level.stalker.at - 1.0
 	await _ticks(3)
-	assert_int(_of("follower").size()).is_equal(1)
-	assert_array(_cues).contains([&"follower_arrive"])
-	_level.swarm.damage(_of("follower")[0], 99999.0, Vector2.RIGHT)
-	await _ticks(20)
-	assert_int(_of("follower").size()).is_equal(0)
-
-
-func test_follower_marks_the_floor_and_blinks_with_cues() -> void:
-	await _start(_deep(10))
-	var i: int = _level.spawn_enemy(RoomGrid.cell_center(Vector2i(50, 12)), "follower", true)
-	_level.swarm.ability_timer[i] = _level.swarm.def_of(i).blink_interval
+	assert_bool(_level.stalker.came).is_false()
+	_level.run.seconds = _level.stalker.at
 	await _ticks(3)
-	assert_array(_cues).contains([&"follower_mark"])
-	assert_int(_level.rig.fx.count()).is_greater(0)
-	await _ticks(60)
-	assert_array(_cues).contains([&"follower_blink"])
+	assert_bool(_level.stalker.came).is_true()
+	assert_array(_cues).contains([&"her_scream"])
+	assert_int(_of("scorpion").size()).is_equal(0)
+	await _ticks(ceili(GameData.scorpion().roar_seconds * 60.0) + 60)
+	assert_int(_of("scorpion").size()).is_equal(1)
+	assert_int(_cues.count(&"her_scream")).is_equal(1)
 
 
 func test_run_log_row_has_the_ritual_level_and_parts() -> void:

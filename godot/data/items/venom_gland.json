@@ -1,0 +1,17 @@
+{
+	"id": "venom_gland",
+	"name": "Venom gland",
+	"flavour": "Still full. Do not squeeze it.",
+	"kind": "component",
+	"rarity": "epic",
+	"family": "organic",
+	"stack": 50,
+	"recycle_bits": 90,
+	"uses": [
+		"craft",
+		"recycle"
+	],
+	"icon": "venom_gland",
+	"trophy": true,
+	"first_only": true
+}

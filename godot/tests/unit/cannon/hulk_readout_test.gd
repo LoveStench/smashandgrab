@@ -169,3 +169,11 @@ func test_readout_tips_say_what_the_prize_and_the_infestation_do() -> void:
 	assert_str(tips[1]).contains(_content.infestations.kinds["drifters"].tip)
 	hulk.infestation = ""
 	assert_int(HulkReadout.tips(hulk, _content).size()).is_equal(1)
+
+
+func test_readout_says_you_are_hunted_where_a_ritual_asked_for_it() -> void:
+	var content: LevelContent = GameData.level_content()
+	var summon: HulkSummon = HulkSummon.make(5, "extreme", ["flesh"], HulkSummon.HUNTED)
+	var words: String = "\n".join(HulkReadout.lines(HulkSet.summoned(content, summon), content, 0))
+	assert_str(words).contains("You are hunted here")
+	assert_str(words).not_contains("Called by")

@@ -138,7 +138,7 @@ static func _of_category(catalog: ItemCatalog, category: String, tier: int) -> A
 
 ## Which of CATEGORIES an item is, or "" for one no shop ever sells.
 static func category_of(item: ItemDef, catalog: ItemCatalog) -> String:
-	if item.ritual_only:
+	if item.ritual_only or item.trophy:
 		return ""
 	match item.kind:
 		"gear":

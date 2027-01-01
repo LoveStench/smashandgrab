@@ -1,0 +1,27 @@
+{
+	"id": "scorpion_hood",
+	"name": "Passenger's hood",
+	"flavour": "The last one in it saw everything.",
+	"kind": "gear",
+	"rarity": "epic",
+	"stack": 1,
+	"recycle_bits": 120,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "scorpion_hood",
+	"gear_slot": "helmet",
+	"gear_type": "scorpion_hood",
+	"stat": "oxygen",
+	"amount": 30,
+	"blueprint": "scorpion_hood_blueprint",
+	"recipe": {
+		"merc_core": 1,
+		"venom_gland": 1,
+		"servo_motor": 3,
+		"reliquary_shard": 1
+	},
+	"gear_set": "scorpion",
+	"trophy": true
+}

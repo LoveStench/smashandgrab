@@ -284,6 +284,8 @@ func launch(loadout: Loadout) -> bool:
 	kit.tracker = _new_tracker(kit)
 	kit.tracker.on_launch(Session.profile)
 	RitualMission.settle(Session.profile, Session.progression())
+	if RitualRules.spend_hunt(Session.profile, Session.level_content(), Session.profile.last_hulk):
+		Session.hulk_offer.clear()
 	_save()
 	_entry_outcome = "none"
 	_insert_next = false
@@ -453,6 +455,7 @@ func _on_pod_launched(kept_slots: int, recycled_bits: int, result: RaidResult) -
 		_pod_screen.sort.in_place(PodSort.POD),
 		catalog,
 	)
+	BenchRules.learn_from(Session.profile, _pod_screen.sort.in_place(PodSort.POD), catalog)
 	if run_kit != null and run_kit.tracker != null:
 		run_kit.tracker.on_brought_home(_pod_screen.sort.in_place(PodSort.POD), catalog)
 		run_kit.tracker.finish(Session.profile, true)

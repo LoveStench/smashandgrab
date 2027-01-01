@@ -19,6 +19,8 @@ var _worn: PodSlot
 var _catalog: ItemCatalog
 var _rows: Array[ItemStats.Row] = []
 var _line: String = ""
+## The set it is one of: its name, then its bonuses.
+var _set: PackedStringArray = []
 var _worth: int = 0
 
 
@@ -43,6 +45,7 @@ func show_item(thing: PodSlot, catalog: ItemCatalog, worn: PodSlot = null, worth
 	_item = catalog.item(thing.item_id)
 	_rows = ItemStats.rows(thing, _worn, catalog)
 	_line = ItemStats.line(thing, catalog)
+	_set = catalog.gear.set_lines(_item)
 	_worth = worth if worth >= 0 else _item.recycle_bits
 	if not lies_flat:
 		size.y = _tall()
@@ -56,6 +59,7 @@ func text() -> String:
 	var words := PackedStringArray([_item.name, _type(), _line])
 	for row: ItemStats.Row in _rows:
 		words.append("%s %s" % [row.name, row.words])
+	words.append_array(_set)
 	return "\n".join(words)
 
 
@@ -71,6 +75,8 @@ func _tall() -> float:
 		tall += 8.0 + _line_tall()
 	if not mods().is_empty():
 		tall += ROW
+	for k: int in _set.size():
+		tall += 8.0 + ROW if k == 0 else _tall_of(_set[k]) + 2.0
 	return tall
 
 
@@ -79,8 +85,12 @@ func mods() -> PackedStringArray:
 
 
 func _line_tall() -> float:
+	return _tall_of(_line)
+
+
+func _tall_of(words: String) -> float:
 	var font: Font = UiStyle.font()
-	return font.get_multiline_string_size(_line, 0, size.x - PAD * 2.0, UiStyle.SMALL).y
+	return font.get_multiline_string_size(words, 0, size.x - PAD * 2.0, UiStyle.SMALL).y
 
 
 func _draw() -> void:
@@ -105,6 +115,18 @@ func _draw() -> void:
 		y += Ink.wrap(self, _line, Rect2(PAD, y, wide, 60), &"Label", UiStyle.PAPER, Ink.LEFT, 4)
 	if not mods().is_empty():
 		Ink.say(self, ", ".join(mods()), Rect2(PAD, y, wide, ROW), &"Label", UiStyle.MUTE)
+	if not _set.is_empty():
+		draw_set(self, _set, Rect2(PAD, y + 8.0, wide, ROW))
+
+
+## The set's name over its bonuses. Returns how tall it came out.
+static func draw_set(on: CanvasItem, words: PackedStringArray, box: Rect2) -> float:
+	Ink.say(on, words[0], box, &"TitleS")
+	var y: float = box.position.y + ROW
+	for line: String in words.slice(1):
+		var room := Rect2(box.position.x, y, box.size.x, 60)
+		y += Ink.wrap(on, line, room, &"Label", UiStyle.TAPE, Ink.LEFT, 3) + 2.0
+	return y - box.position.y
 
 
 ## The name, then what it is and what it is worth.
@@ -134,6 +156,8 @@ func _draw_flat(tint: Color) -> void:
 	for row: ItemStats.Row in _rows.slice(0, 5):
 		draw_row(self, row, side)
 		side.position.y += ROW
+	if not _set.is_empty() and _rows.size() < 5:
+		Ink.say(self, "Set: " + _set[0], side, &"Label", UiStyle.TAPE)
 
 
 ## A rarity's colour, lifted where it is too dark for small words.

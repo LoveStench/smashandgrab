@@ -19,6 +19,10 @@ The date is the first day to read. The data must be the data those runs were pla
 
 **Not covered:** whether fights are fun or fair, how hard each difficulty is to survive, how a gun feels, bullet patterns, picks and buffs.
 
+**How long it all takes at a success rate** (`tools/economy_sweep.gd`): sixty players at each rate given, with the real quests, rituals, Deepenings, hearts and Scorpion recipes. Raid lengths and parts on Extreme are set from the run logs of 28 December to 1 January. `any` picks any hulk, `called` never lets a Scorpion met by chance die. Results and what is guessed: `docs/plans/playthroughs.html`. Start one process for each rate, about ten at a time.
+
+`& $env:GODOT_BIN --headless --path godot -s ../tools/economy_model.gd -- sweep 50`
+
 ## Draft 71: the speculative pass (2026-12-29, not playtested)
 The old model was fitted to a log from before the waves. Real Easy runs on the freebie kit brought back about 1,300, and it said 350, so Draft 60's prices were set against the wrong income.
 

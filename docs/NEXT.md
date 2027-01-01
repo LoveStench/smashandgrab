@@ -1,5 +1,15 @@
 # This is what you need to do next
 
+**Play the Scorpion** (merged to `main` with its gear; rollback point: `main` at `4d0fdb6`): It is in ordinary raids now: 4% on Medium up to 15% on Good Luck!, once you have got out alive three times; F10 in a raid still calls it at once (DESIGN §4). The owner likes it. Third pass to play: it presses you, so it should matter more than the crowd. Since the first: no marks on the floor, its poses are the warning; longer second and third hunts; a thinner horde. The run log's `hunts` column has the seconds of each hunt. New to try: it staggers when it is open, it roars and says YOU ARE BEING HUNTED about three seconds before it arrives, it has its own music, all its sounds are new, and it drops parts to craft from (below). The follower it replaces is gone. Still to do: run the full tests and the performance probes, then your sign-off. Its unit tests are written but not run. Her and the Shoal are shelved for a super hulk boss event (branches `park/her-alone` and `park/the-shoal`).
+
+**Play the loop round it** (merged to `main` from `feature/scorpion-gear`; rollback point for the gear alone: `feature/stalker-scorpion`). F9 on the ship: the all upgrades profile, then OF EACH COMPONENT (the parts to craft the set) and OF EACH PART (the black hearts).
+
+1. **The charge with a minigun.** All four pieces on, hold the dash and keep firing. It is two seconds now. Long enough? Too long?
+2. **Charging into walls.** No stagger any more: a wall turns you the way you steer. Does it keep its speed in tight rooms?
+3. **Two pieces.** Worth wearing before you have four?
+4. **HUNTED on the altar.** Two hearts buy one launch. Worth it, when dying there loses them?
+5. **Losing the set.** Copies take ordinary parts and 600 bits a piece. Cheap enough that you wear it, dear enough that you care?
+
 **Everything up to Draft 106 is signed off (owner, 2026-12-31).** The old playtest lists are gone from here; they are in this file's git history.
 
 **Play Draft 107: you go to what you called.** Merged to `main` from `feature/ritual-runs`. Rollback point: `main` at `1050830`. Your save still works.
@@ -26,7 +36,7 @@ To see the first Major quickly: F9, FIRST RUN, START IT keeps the lessons on; th
 
 ## Good to know
 
-- The performance pass is done. The Good Luck! horde is still the closest to its budget (sim 5.65 of 6.0 ms); more room there means reworking the swarm step.
+- The performance pass is done. The Good Luck! horde is still the closest to its budget (sim 5.94 of 6.0 ms; it can fail a run now and then); more room there means reworking the swarm step.
 - For balance runs, use a save you have never pressed F9 on, and send `run_log.csv` (in the game's user folder).
 - Run e2e with `--ignoreHeadlessMode --headless`. In a window, six or seven older checks fail.
 - Numbers for the frame probes are in `docs/performance.md`.

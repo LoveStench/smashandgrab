@@ -29,6 +29,7 @@ static func launch(profile: Profile, loadout: Loadout, mothership: MothershipDef
 	profile.run_gear = Wardrobe.worn_count(kit.gear)
 	profile.runs += 1
 	kit.ritual_level = profile.ritual_level
+	kit.extracted = profile.extracted
 	kit.part_misses = profile.part_misses
 	return kit
 

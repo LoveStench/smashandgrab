@@ -90,12 +90,14 @@ func play(base: DifficultyDef, setup: Dictionary = { }) -> Dictionary:
 			run["s_seconds"] += 1
 			run["s_at"] = second if run["s_at"] < 0 else run["s_at"]
 	run["threat"].lock()
+	var before: int = run["kills"]
 	run["picked"] = HORDE_PICKED
 	for second: int in int(setup.get("pod_seconds", POD_SECONDS)):
 		var cap: int = _crowd(difficulty, raid.horde_max_awake)
 		var due: int = run["spawner"].horde(1.0, difficulty.spawn_scale)
 		_arrive(run, mini(due, cap - run["awake"].size()))
 		_fight(run)
+	run["horde_kills"] = int(run["kills"]) - before
 	run["peak"] = run["threat"].peak
 	return run
 
@@ -111,6 +113,9 @@ func _start(difficulty: DifficultyDef, setup: Dictionary) -> Dictionary:
 		"items": { },
 		"kills": 0,
 		"nests": 0,
+		## What was killed (id -> count), and how many of them after the pod was set off.
+		"killed": { },
+		"horde_kills": 0,
 		"from": { },
 		"s_at": -1,
 		"threat": ThreatMeter.new(raid),
@@ -244,6 +249,7 @@ func _event(event: String, run: Dictionary) -> void:
 			var enemy: EnemyDef = _enemy(id)
 			threat.add(enemy.threat * raid.threat_kill_scale)
 			run["kills"] += 1
+			run["killed"][id] = int(run["killed"].get(id, 0)) + 1
 			run["nests"] += 1 if id == "nest" else 0
 			_take(run["items"], run["parts"].roll(enemy, "flesh"), 1)
 			_drop(run, enemy.loot, "nests" if id == "nest" else enemy.loot)

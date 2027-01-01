@@ -103,3 +103,24 @@ func test_deep_altar_takes_only_hearts_and_ends() -> void:
 	assert_bool(state.is_finished()).is_true()
 	assert_bool(state.is_full()).is_false()
 	assert_int(state.fill()).is_equal(0)
+
+
+func test_hunt_takes_hearts_only_and_asks_nothing_twice() -> void:
+	var state: AltarState = _state({ "black_heart": 3, "rust_king": 4 }, 4)
+	state.fill()
+	state.set_lean(RitualRules.HUNTED)
+	assert_array(Array(state.laid)).is_empty()
+	assert_bool(state.lay("rust_king")).is_false()
+	assert_int(state.fill()).is_equal(state.def.hunt_cost)
+	assert_bool(state.burns_rare()).is_false()
+	assert_array(state.odds().keys()).is_equal(["extreme", "good_luck"])
+	assert_bool(state.perform()).is_true()
+	assert_str(state.profile.summons[0].by).is_equal(HulkSummon.HUNTED)
+
+
+func test_hunt_back_to_a_lean_gives_the_hearts_back() -> void:
+	var state: AltarState = _state({ "black_heart": 2 }, 4)
+	state.set_lean(RitualRules.HUNTED)
+	state.fill()
+	state.set_lean(RitualRules.CALMER)
+	assert_int(state.left_of("black_heart")).is_equal(2)

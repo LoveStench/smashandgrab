@@ -46,6 +46,7 @@ func test_stock_never_holds_a_banned_item() -> void:
 				var item: ItemDef = _catalog.item(id)
 				assert_array(["component", "weapon", "gear", "mod"]).contains([item.kind])
 				assert_bool(item.ritual_only).is_false()
+				assert_bool(item.trophy).is_false()
 				assert_array(ShopStock.TIERS).contains([item.tier])
 
 

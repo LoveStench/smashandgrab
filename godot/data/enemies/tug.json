@@ -1,0 +1,17 @@
+{
+	"id": "tug",
+	"max_health": 110,
+	"radius": 14,
+	"move_speed": 150,
+	"contact_damage": 5,
+	"attack_cooldown": 1.0,
+	"knockback_resist": 0.4,
+	"field": "ground",
+	"behaviour": "shoal",
+	"variants": 1,
+	"loop_fps": 6,
+	"threat": 1.0,
+	"gibs": 4,
+	"bulkhead_bash": 1,
+	"loot": "medium_creature"
+}

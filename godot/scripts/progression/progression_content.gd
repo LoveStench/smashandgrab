@@ -98,6 +98,8 @@ func check(root: String, catalog: ItemCatalog) -> PackedStringArray:
 	for tree: TreeDef in trees:
 		_check_tree(root, tree, catalog, wanted, ids, problems)
 	for item: ItemDef in catalog.items.values():
+		if item.trophy:
+			continue
 		if item.kind == "component" and not trees.is_empty() and not wanted.has(item.id):
 			problems.append("trees: no upgrade costs the component '%s'" % item.id)
 	for npc: String in npcs():

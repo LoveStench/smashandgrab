@@ -213,3 +213,23 @@ func test_matches_needs_the_same_item_lines_and_grades() -> void:
 	var worse: PodSlot = piece.copy()
 	worse.grades[0] = 0
 	assert_bool(Fabricator.matches(piece, worse)).is_false()
+
+
+func test_copy_of_a_scorpion_piece_needs_nothing_it_dropped() -> void:
+	var profile: Profile = _profile()
+	profile.rack[1] = _piece("scorpion_carapace", profile.take_uid(), ["oxygen", "ram"])
+	var parts: Dictionary = Fabricator.parts_for(profile, [1], _catalog)
+	assert_array(parts.keys()).contains_exactly_in_any_order(["gyro_core", "reliquary_shard"])
+	assert_int(parts["gyro_core"]).is_equal(2)
+	assert_int(parts["reliquary_shard"]).is_equal(1)
+	for part: String in ["merc_core", "club_plate"]:
+		assert_bool(_catalog.item("scorpion_carapace").recipe.has(part)).is_true()
+
+
+func test_copy_of_a_set_piece_costs_more_bits_than_an_epic() -> void:
+	var profile: Profile = _profile()
+	var epic: int = Fabricator.bits_for(profile, [0], _catalog)
+	profile.rack[1] = _piece("scorpion_carapace", profile.take_uid(), ["oxygen", "ram"])
+	assert_int(Fabricator.bits_for(profile, [1], _catalog)).is_equal(
+		roundi(epic * _catalog.gear.set_copy_scale),
+	)

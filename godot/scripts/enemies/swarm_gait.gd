@@ -11,7 +11,7 @@ extends RefCounted
 ## in between; times are absolute, so nothing is counted down per body.
 
 const SMALL_RADIUS := 12.0
-const STEADY: Array[String] = ["lasso", "howl", "nest", "stalk"]
+const STEADY: Array[String] = ["lasso", "howl", "nest", "shoal", "stalker"]
 const FAR_EVERY := 6
 const NEAR := 110.0
 ## Speeds up and slows down by this share.

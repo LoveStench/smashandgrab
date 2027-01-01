@@ -1,0 +1,27 @@
+{
+	"id": "scorpion_carapace",
+	"name": "Carapace",
+	"flavour": "It has already been shot at a lot.",
+	"kind": "gear",
+	"rarity": "epic",
+	"stack": 1,
+	"recycle_bits": 120,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "scorpion_carapace",
+	"gear_slot": "armour",
+	"gear_type": "scorpion_carapace",
+	"stat": "armour",
+	"amount": 0.12,
+	"blueprint": "scorpion_carapace_blueprint",
+	"recipe": {
+		"merc_core": 1,
+		"club_plate": 2,
+		"gyro_core": 2,
+		"reliquary_shard": 1
+	},
+	"gear_set": "scorpion",
+	"trophy": true
+}

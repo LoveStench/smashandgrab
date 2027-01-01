@@ -26,6 +26,8 @@ var max_components: int = 4
 var known := PackedStringArray()
 ## Guns the freebie kit hands out (mothership.json), which need not drop.
 var issued := PackedStringArray()
+## The parts torn off a creature (scorpion.json), which are in no loot table.
+var trophies := PackedStringArray()
 var _root: String = ""
 var _guns: Dictionary[String, WeaponDef] = { }
 var _parts: Dictionary[String, String] = { }
@@ -60,6 +62,11 @@ static func load_from(root: String, errors: PackedStringArray) -> ItemCatalog:
 		var kit: Dictionary = GameData.read_json(mothership_path, errors)
 		for field: String in ["freebie_weapon", "freebie_second_weapon"]:
 			catalog.issued.append(str(kit.get(field, "")))
+	var scorpion_path: String = root.path_join("scorpion.json")
+	if FileAccess.file_exists(scorpion_path):
+		var drops: Dictionary = GameData.read_json(scorpion_path, errors)
+		for field: String in ScorpionDef.DROPS:
+			catalog.trophies.append(str(drops.get(field, "")))
 	return catalog
 
 
@@ -120,6 +127,8 @@ func check() -> PackedStringArray:
 	var dropped: Dictionary = _dropped_items(problems)
 	for def: ItemDef in items.values():
 		var where: String = "items/%s.json" % def.id
+		if def.trophy != _is_trophy(def):
+			problems.append("%s: 'trophy' goes with the parts named in scorpion.json" % where)
 		if def.is_craftable_kind():
 			_check_craftable(def, where, dropped, problems)
 		elif def.kind == "blueprint":
@@ -133,7 +142,7 @@ func check() -> PackedStringArray:
 				problems.append(
 					"%s: rarity must match the item it unlocks (%s)" % [where, target.rarity]
 				)
-		elif def.kind == "component" and not dropped.has(def.id):
+		elif def.kind == "component" and not dropped.has(def.id) and not def.trophy:
 			problems.append("%s: component is in no loot table" % where)
 	for id: String in known:
 		if item(id) == null or item(id).kind != "blueprint":
@@ -164,6 +173,19 @@ func _dropped_items(problems: PackedStringArray) -> Dictionary:
 	return dropped
 
 
+## Torn off a creature, made from a part that was, or the plan for that.
+func _is_trophy(def: ItemDef) -> bool:
+	if def.kind == "blueprint":
+		var made: ItemDef = item(def.unlocks)
+		return made != null and _is_trophy(made)
+	if trophies.has(def.id):
+		return true
+	for part: String in trophies:
+		if def.recipe.has(part):
+			return true
+	return false
+
+
 func _check_craftable(
 	def: ItemDef,
 	where: String,
@@ -175,6 +197,8 @@ func _check_craftable(
 		problems.append("%s: weapon '%s' has no weapons file" % [where, def.weapon])
 	if def.kind == "mod" and not mods.has(def.id):
 		problems.append("%s: no mods/%s.json says what it does" % [where, def.id])
+	if not def.gear_set.is_empty() and not gear.sets.has(def.gear_set):
+		problems.append("%s: no set '%s' in gear.json" % [where, def.gear_set])
 	if def.is_found_only():
 		if not dropped.has(def.id) and not issued.has(def.id):
 			problems.append("%s: no blueprint or recipe, and in no loot table" % where)
@@ -194,7 +218,7 @@ func _check_craftable(
 		var part: ItemDef = item(component)
 		if part == null or part.kind != "component":
 			problems.append("%s: recipe part '%s' is not a component" % [where, component])
-		elif not dropped.has(component):
+		elif not dropped.has(component) and not part.trophy:
 			problems.append("%s: recipe part '%s' is in no loot table" % [where, component])
 
 

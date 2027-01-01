@@ -16,7 +16,6 @@ const ROWS: Array[String] = [
 	"lasso",
 	"howler",
 	"brute",
-	"follower",
 	"nest",
 ]
 ## Container chunks are darkened; the pieces are drawn dark enough.

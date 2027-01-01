@@ -78,6 +78,11 @@ static func patterns() -> PatternDef:
 	return PatternDef.from_dict(load_checked("patterns.json", PatternDef.SCHEMA))
 
 
+## The Scorpion, the stalker (Stage 16).
+static func scorpion() -> ScorpionDef:
+	return ScorpionDef.from_dict(load_checked("scorpion.json", ScorpionDef.SCHEMA))
+
+
 static func vending(id: String) -> VendingDef:
 	return VendingDef.from_dict(load_checked("vending/%s.json" % id, VendingDef.SCHEMA))
 

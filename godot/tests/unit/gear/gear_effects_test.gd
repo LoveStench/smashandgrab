@@ -42,7 +42,7 @@ func _spawn(at: Vector2) -> int:
 func _step(dashing: bool = false) -> void:
 	_state._dash_time = 1.0 if dashing else 0.0
 	_gear.tick(TICK, dashing)
-	_effects.step(_rig, _swarm, PLAYER, _state)
+	_effects.step(TICK, _rig, _swarm, PLAYER, _state)
 
 
 ## The dead are taken out of the swarm.
@@ -247,3 +247,50 @@ func test_no_lines_does_nothing() -> void:
 	assert_int(_rig.shots.blasts.size() + _rig.puddles.count() + _swarm.status.burnt_at.size()).is_equal(
 		0
 	)
+
+
+func _charge_right() -> void:
+	_state.dash_direction = Vector2.RIGHT
+	_step(true)
+
+
+func test_barrel_hurts_each_once_and_throws_it_ahead() -> void:
+	_wear({ "barrel": 30.0 })
+	var i: int = _spawn(PLAYER + Vector2(20, 0))
+	_charge_right()
+	_charge_right()
+	assert_float(_swarm.health[i]).is_equal_approx(70.0, 0.01)
+	assert_array(_effects.cues).contains([&"pick_ram"])
+	_bury()
+	assert_float(_swarm.positions[i].x).is_greater(PLAYER.x + 20.0)
+
+
+func test_barrel_body_hits_the_next_one_only_with_the_whole_set() -> void:
+	for whole: bool in [false, true]:
+		before_test()
+		_wear({ "barrel": 120.0, "charge": 1.0 } if whole else { "barrel": 120.0 })
+		_spawn(PLAYER + Vector2(20, 0))
+		var far: int = _spawn(PLAYER + Vector2(120, 0))
+		for k: int in 30:
+			_charge_right()
+		assert_bool(_swarm.health[far] < 100.0).is_equal(whole)
+		assert_bool(_effects.cues.has(&"barrel_body")).is_equal(whole)
+		assert_array(_effects.barrel.bodies).is_empty()
+
+
+func test_barrel_never_has_more_bodies_than_its_cap() -> void:
+	_wear({ "barrel": 120.0, "charge": 1.0 })
+	for k: int in 40:
+		_spawn(PLAYER + Vector2.from_angle(k) * 20.0)
+	_charge_right()
+	assert_int(_effects.barrel.bodies.size()).is_less_equal(Barrel.MOST)
+
+
+func test_barrel_body_stops_at_a_wall() -> void:
+	_wear({ "barrel": 120.0, "charge": 1.0 })
+	_effects.barrel.grid = TestDefs.open_grid(20, 40)
+	_spawn(PLAYER + Vector2(20, 0))
+	var behind: int = _spawn(PLAYER + Vector2(150, 0))
+	for k: int in 30:
+		_charge_right()
+	assert_float(_swarm.health[behind]).is_equal(100.0)

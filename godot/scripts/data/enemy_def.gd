@@ -14,7 +14,8 @@ const BEHAVIOURS: Array[String] = [
 	"lasso",
 	"howl",
 	"nest",
-	"stalk",
+	"shoal",
+	"stalker",
 ]
 const SCHEMA := {
 	"id": { "type": TYPE_STRING },
@@ -49,9 +50,6 @@ const SCHEMA := {
 	"milk": { "type": TYPE_BOOL, "optional": true },
 	"bite_recoil": { "type": TYPE_FLOAT, "min": 0.0, "max": 128.0, "optional": true },
 	"stops_pierce": { "type": TYPE_INT, "min": 0.0, "max": 1.0, "optional": true },
-	"blink_interval": { "type": TYPE_FLOAT, "min": 0.0, "max": 60.0, "optional": true },
-	"blink_windup": { "type": TYPE_FLOAT, "min": 0.0, "max": 5.0, "optional": true },
-	"blink_reach": { "type": TYPE_FLOAT, "min": 0.0, "max": 480.0, "optional": true },
 	"nest_spawn": { "type": TYPE_STRING, "optional": true },
 	"nest_spawn_interval": { "type": TYPE_FLOAT, "min": 0.0, "max": 60.0, "optional": true },
 	"nest_spawn_budget": { "type": TYPE_INT, "min": 0.0, "max": 255.0, "optional": true },
@@ -68,7 +66,6 @@ const REQUIRED_BY_BEHAVIOUR := {
 	"lasso": ["attack_range", "shot_speed", "fire_interval", "lasso_pull", "lasso_break_damage"],
 	"howl": ["scream_charge", "scream_radius"],
 	"nest": ["nest_spawn_interval", "nest_spawn_budget"],
-	"stalk": ["blink_interval", "blink_windup", "blink_reach"],
 }
 
 var id: String = ""
@@ -127,11 +124,6 @@ var scream_rest: float = 0.0
 var flee_range: float = 0.0
 ## Full of the green milk the others feed on: it spills when it dies (looks only).
 var milk: bool = false
-## Follower ("stalk"): every blink_interval, marks a spot blink_reach from the
-## player and is there blink_windup seconds later.
-var blink_interval: float = 0.0
-var blink_windup: float = 0.0
-var blink_reach: float = 0.0
 ## Nest: never moves; while active spits nest_spawn creatures every
 ## nest_spawn_interval (more as threat rises), nest_spawn_budget in all.
 var nest_spawn: String = ""
@@ -225,6 +217,11 @@ func bursts() -> bool:
 
 func is_anchored() -> bool:
 	return behaviour == "nest"
+
+
+## Moved by its own behaviour, not the flow field: the Scorpion (and the parked Shoal).
+func is_driven() -> bool:
+	return behaviour == "shoal" or behaviour == "stalker"
 
 
 ## Rules the schema cannot express; one message per problem.

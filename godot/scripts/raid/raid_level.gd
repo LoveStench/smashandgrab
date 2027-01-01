@@ -55,15 +55,12 @@ const CREATURES: Array[String] = [
 	"lasso",
 	"howler",
 	"nest",
-	"follower",
+	"scorpion",
 ]
 ## Creatures with an elite version (Draft 41; Good Luck! hulks). Brutes join
 ## them at the Fifth Deepening (Draft 59).
 const ELITE_KINDS: Array[String] = ["swarmer", "spitter", "drifter", "lasso"]
 const ELITE_BRUTE := "brute"
-## The follower's mark on the floor.
-const MARK := Color("ff3fb0")
-const MARK_RADIUS := 30.0
 const DEBUG_MIX: Array[String] = [
 	"swarmer",
 	"swarmer",
@@ -198,8 +195,10 @@ var containers: Containers
 var run: RaidRun
 ## Sends sleepers at the player after a quiet spell (Draft 29).
 var hunters: HunterCall
-## The hulk's stalker, once a raid (Draft 59).
+## Whether the Scorpion is on this hulk, and when.
 var stalker: StalkerCall
+## The Scorpion, the stalker (Stage 16).
+var scorpion: RaidScorpion
 ## Which kills leave a monster part (Draft 59).
 var parts: PartDrops
 var feel: FeelDef
@@ -586,6 +585,24 @@ func _setup_level_views() -> void:
 	if prize != null:
 		_add_prize_views()
 	_add_machine_views()
+	scorpion.add_views()
+
+
+## Under the player: what the Scorpion set leaves behind and throws.
+func _add_barrel_view() -> void:
+	var view := BarrelView.new()
+	view.name = "Barrel"
+	view.barrel = gear_effects.barrel
+	view.player = player
+	view.sprite = player.get_node("Sprite")
+	view.texture_of = _swarm_view.texture_of
+	add_child(view)
+	move_child(view, player.get_index())
+
+
+## The red words as it arrives (RaidScorpion).
+func say_hunted(line: String) -> void:
+	($Callouts as RaidCallouts).alarm(line)
 
 
 func _add_captain_view(view_name: String, index: int, below: bool) -> void:
@@ -730,6 +747,7 @@ func _physics_process(delta: float) -> void:
 		buff_pickups.step(delta, player.position)
 	profiler.lap("sim_loot")
 	_hurt(director.on_deaths(player.position, player.state.def.radius), "bloater")
+	scorpion.after_swarm()
 	troop.on_deaths(swarm, shots)
 	_step_captain()
 	_step_prize(delta)
@@ -818,6 +836,9 @@ func _dev_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("debug_quest_item") and not _ended:
 		loot.haul.add_item(DEV_QUEST_ITEM, 1)
 		_hud.show_message("DEV: FLIGHT RECORDER ADDED (BOUNTY ITEM)", 1.5)
+	elif event.is_action_pressed("debug_scorpion") and not _ended:
+		if not scorpion.call_in():
+			_hud.show_message("DEV: IT IS HERE ALREADY", 1.5)
 	elif event.is_action_pressed("debug_empty_stash"):
 		Session.stash.clear()
 		_hud.show_message("DEV: STASH EMPTIED", 1.5)
@@ -880,12 +901,24 @@ func _build_rules() -> void:
 	troop = ShooterTroop.new(GameData.patterns(), rng_seed + 3)
 	waves.troop = troop
 	hunters = HunterCall.new(raid_def)
-	stalker = StalkerCall.new(difficulty.stalker, raid_def.stalker_after_seconds)
+	_settle_stalker(difficulty)
 
 
 func _build_fields() -> void:
 	fields = FieldPair.new(grid, raid_def.field_box())
 	fields.build_now(RoomGrid.world_to_cell(layout.player_start))
+	scorpion = RaidScorpion.new(self, rng_seed + 16)
+	scorpion.scorpion.rest_scale = _difficulty().hunt_rest
+
+
+func _settle_stalker(difficulty: DifficultyDef) -> void:
+	var odds: float = StalkerCall.odds_on(
+		GameData.scorpion(),
+		difficulty,
+		level.hulk.called_by if level != null else "",
+		run_kit.extracted if run_kit != null else 0,
+	)
+	stalker = StalkerCall.new(GameData.scorpion(), odds, rng_seed)
 
 
 ## The hulk's difficulty; a plain one on the test level.
@@ -1005,9 +1038,21 @@ func _put_on_gear() -> void:
 	kit.blast_scale = 1.0 + gear.stats.total("grenade")
 	loot.bits_scale = 1.0 + gear.stats.total("bits")
 	player.state.dash_scale = 1.0 + gear.stats.total("dash")
+	player.state.charge_seconds = gear.stats.total("charge")
+	player.breaks = _charge_through
 	gear_effects = GearEffects.new(gear)
+	gear_effects.barrel.grid = grid
 	gear_effects.put_on(player.melee, swarm.status)
 	player.melee.damage_scale = gear.slash_scale()
+
+
+## A charge broke the crate at `at`. False if there is none.
+func _charge_through(at: Vector2) -> bool:
+	return containers.damage(
+		containers.index_at(RoomGrid.world_to_cell(at)),
+		RaidScorpion.CRUSH_DAMAGE,
+		player.state.dash_direction,
+	)
 
 
 ## The machines' beat: what they do to the swarm, and to you.
@@ -1031,7 +1076,7 @@ func _step_gear(delta: float) -> void:
 			CueBus.play(&"adrenal_rush", player.position)
 	player.melee.damage_scale = gear.slash_scale()
 	if not player.state.is_dead():
-		gear_effects.step(rig, swarm, player.position, player.state)
+		gear_effects.step(delta, rig, swarm, player.position, player.state)
 	if gear.shock_due <= 0.0:
 		return
 	var reach: float = gear.rules.nerve_radius
@@ -1197,6 +1242,7 @@ func _setup_kit() -> void:
 	consumables = kit.consumables
 	_apply_run_kit()
 	_put_on_gear()
+	_add_barrel_view()
 	player.kit = kit
 	_effects.grenade_radius = kit.grenade_radius()
 	var grenade_view := GrenadeView.new()
@@ -1357,6 +1403,7 @@ func _add_tuning_sources() -> void:
 	tuning.add_source("Raid", "raid.json", raid_def, RaidDef.SCHEMA)
 	tuning.add_source("Waves", "waves.json", waves.def, WaveDef.SCHEMA)
 	tuning.add_source("Patterns", "patterns.json", troop.def, PatternDef.SCHEMA)
+	tuning.add_source("Scorpion", "scorpion.json", scorpion.scorpion.def, ScorpionDef.SCHEMA)
 	tuning.add_source("Picks", "picks.json", picks.rules, PickRules.SCHEMA)
 	tuning.add_source("Feel", "feel.json", feel, FeelDef.SCHEMA)
 	tuning.add_source("Loot", "loot_rules.json", loot.rules, LootRulesDef.SCHEMA)
@@ -1540,6 +1587,7 @@ func _step_enemies(delta: float) -> void:
 	profiler.lap("sim_behaviours")
 	if pull != Vector2.ZERO and not player.state.is_dead():
 		player.position = GridMover.move_player(grid, player.position, pull, radius)
+	scorpion.step(delta)
 	swarm.noise_radius = _gunfire_noise()
 	_hurt(swarm.step(delta, grid, fields.ground, player.position, radius, fields.air), "swarm")
 	hunters.tick(delta, swarm, player.position, _screen_rect(), run.threat, fields.ground)
@@ -1603,6 +1651,26 @@ func _hurt(amount: float, cause: String) -> void:
 		CueBus.play(&"spare_heart", player.position)
 
 
+func hurt_player(amount: float, cause: String) -> void:
+	_hurt(amount, cause)
+
+
+## Freezes the game for a moment and shakes the camera (0 to 1).
+func jolt(seconds: float, amount: float) -> void:
+	_hitstop.request(seconds, 0.0)
+	if amount > 0.0:
+		player.camera.shake.add(amount)
+
+
+func screen_rect() -> Rect2:
+	return _screen_rect()
+
+
+## A spot off screen that something can walk here from, or INF.
+func off_screen_spot() -> Vector2:
+	return run.spawner.pick_cell(grid, fields.ground, _screen_cells(), run.pods.positions)
+
+
 ## The visible screen in cells (centred on the camera).
 func _screen_cells() -> Rect2i:
 	var centre: Vector2 = player.camera.get_screen_center_position()
@@ -1614,8 +1682,9 @@ func _screen_rect() -> Rect2:
 	return Rect2(player.camera.get_screen_center_position() - HALF_SCREEN, HALF_SCREEN * 2.0)
 
 
-## The stream, or the horde once a life pod is set off.
-func _spawn_arrivals(delta: float) -> void:
+## The stream, or the horde once a life pod is set off; thinner while the Scorpion hunts.
+func _spawn_arrivals(elapsed: float) -> void:
+	var delta: float = elapsed * scorpion.scorpion.horde_share()
 	_spawn_called_waves(delta)
 	if not arrivals:
 		return
@@ -1748,22 +1817,10 @@ func _emit_wave_cues() -> void:
 			_hud.show_message("PICK ONE", 1.5)
 
 
-## The stalker comes once, from off screen like the rest.
+## The Scorpion's first hunt, if it is on this hulk. It sees to its own returns.
 func _call_stalker() -> void:
-	if not arrivals or not stalker.is_due(run.seconds):
-		return
-	var at: Vector2 = run.spawner.pick_cell(
-		grid,
-		fields.ground,
-		_screen_cells(),
-		run.pods.positions,
-	)
-	if at == Vector2.INF or swarm.spawn(at, _type_of[stalker.creature], true) < 0:
-		return
-	stalker.came = true
-	swarm.reindex()
-	_hud.show_message("SOMETHING IS FOLLOWING YOU", 2.5)
-	CueBus.play(&"follower_arrive", player.position)
+	if arrivals and stalker.is_due(run.seconds, run.threat.locked) and scorpion.call_in():
+		stalker.came = true
 
 
 func _top_up_debug() -> void:
@@ -1796,6 +1853,9 @@ func _emit_combat_cues() -> void:
 		var at: Vector2 = swarm.deaths[k]
 		var direction: Vector2 = swarm.death_directions[k]
 		var def: EnemyDef = swarm.def_of_type(swarm.death_types[k])
+		if swarm.death_sources[k] == SwarmSim.BY_THE_STALKER:
+			_crushed(k, def, droplets)
+			continue
 		_air_gained(run.on_kill(def), at)
 		CueBus.play(&"enemy_death", at, direction)
 		var machine: String = RaidMachines.of_kill(projectiles.guns[swarm.death_sources[k]])
@@ -1819,6 +1879,15 @@ func _emit_combat_cues() -> void:
 		mod_kills.pull_reach = 0.0
 	projectiles.clear_hits()
 	swarm.clear_deaths()
+
+
+## One of the swarm the Scorpion killed: its loot is there to take, but it is not your
+## kill, so it adds no threat and counts for nothing else.
+func _crushed(k: int, def: EnemyDef, droplets: int) -> void:
+	var at: Vector2 = swarm.deaths[k]
+	CueBus.play(&"gore_splat", at, swarm.death_directions[k])
+	gore.burst(at, swarm.death_directions[k], def.gibs, swarm.death_types[k], droplets)
+	loot.drop_from(def.loot, at, run.loot_quality(), run.loot_amount())
 
 
 ## Now and then a kill leaves a monster part (Draft 59).
@@ -2021,9 +2090,6 @@ func _emit_creature_cues(delta: float) -> void:
 	hunters.called_from.clear()
 	for at: Vector2 in shots.wall_hits:
 		CueBus.play(&"enemy_shot_wall", at)
-	var windup: float = swarm.def_of_type(_type_of["follower"]).blink_windup
-	for at: Vector2 in director.stalker.marks:
-		rig.fx.ring(at, MARK_RADIUS, MARK, windup)
 	director.emit_cues(delta, _screen_rect())
 	_emit_pattern_cues()
 	swarm.woke.clear()
@@ -2228,6 +2294,7 @@ func _log_row() -> Dictionary:
 	row["captains"] = captain.kills
 	row["machine_damage"] = roundi(_tally.took_from(MachineDef.KNOWN))
 	row.merge(_tally.row(consumables), true)
+	row["hunts"] = scorpion.scorpion.words()
 	row["parts"] = _haul_at_end.count_of_kind("monster_part", loot.catalog)
 	if level != null:
 		row["level"] = level.hulk.name

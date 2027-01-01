@@ -1,0 +1,16 @@
+Scorpion sounds (godot/assets/audio/scorpion/)
+Changed: every sound is cut, layered, re-pitched, distorted and given an echo from the
+recordings below by tools/monster_sounds/build.py.
+
+All of these are CC0 1.0:
+"CC0 Deep Monster Roar" by trazzz123, https://opengameart.org/content/cc0-deep-monster-roar
+"Big scary troll sounds" by Darsycho, https://opengameart.org/content/big-scary-troll-sounds
+"Monster snarls" by Darsycho, https://opengameart.org/content/monster-snarls
+"Monster or beast sounds" by pauliuw, https://opengameart.org/content/monster-or-beast-sounds
+"80 CC0 creature SFX" by rubberduck, https://opengameart.org/content/80-cc0-creature-sfx
+"80 CC0 creture SFX #2" by rubberduck, https://opengameart.org/content/80-cc0-creture-sfx-2
+"100 CC0 SFX" by rubberduck, https://opengameart.org/content/100-cc0-sfx
+"Sci-Fi Sounds" by Kenney, https://opengameart.org/content/sci-fi-sounds
+"150 Combat Sound Effects" by untamedpixels (sounds by Cosmo Myzrail Gorynych, Kenney and others), https://opengameart.org/node/195932
+"8 wet squish, slurp impacts" by Independent.nu, https://opengameart.org/node/2547
+"2 wooden squish splatter sequences" by Independent.nu, https://opengameart.org/content/2-wooden-squish-splatter-sequences

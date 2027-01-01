@@ -133,15 +133,15 @@
 		{
 			"name": "Sixth Deepening",
 			"cost": 5,
-			"text": "Something new hunts you, once a raid",
+			"text": "The Scorpion comes back twice as fast",
 			"reward": "crown_of_teeth",
 			"changes": {
 				"extreme": {
-					"stalker": "follower",
+					"hunt_rest": 0.5,
 					"loot_amount": 1.6
 				},
 				"good_luck": {
-					"stalker": "follower",
+					"hunt_rest": 0.5,
 					"loot_amount": 1.6
 				}
 			}
@@ -166,7 +166,7 @@
 		"lasso": 0.03,
 		"brute": 0.05,
 		"elite": 0.04,
-		"follower": 1.0
+		"scorpion": 1.0
 	},
 	"part_weights": {
 		"common": 60,
@@ -176,5 +176,6 @@
 		"prismatic": 0.6
 	},
 	"heart_chance": 0.2,
-	"pity": 0.45
+	"pity": 0.45,
+	"hunt_cost": 2
 }

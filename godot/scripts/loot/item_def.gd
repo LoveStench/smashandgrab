@@ -57,6 +57,9 @@ const SCHEMA := {
 	"amount": { "type": TYPE_FLOAT, "min": 0.0, "max": 1000.0, "optional": true },
 	"strain": { "type": TYPE_STRING, "values": STRAINS, "optional": true },
 	"ritual_only": { "type": TYPE_BOOL, "optional": true },
+	"trophy": { "type": TYPE_BOOL, "optional": true },
+	"first_only": { "type": TYPE_BOOL, "optional": true },
+	"gear_set": { "type": TYPE_STRING, "optional": true },
 }
 
 var id: String = ""
@@ -93,6 +96,13 @@ var amount: float = 0.0
 var strain: String = ""
 ## Only a Deepening gives it (and its blueprint): it is in no loot group.
 var ritual_only: bool = false
+## Torn off one creature (scorpion.json), or made from what was, or the plan for that:
+## it is in no loot table and no shop.
+var trophy: bool = false
+## Only making a piece takes this part: the fabricator's copies do without it.
+var first_only: bool = false
+## Gear: the set it is one of (GearRules.sets), or "".
+var gear_set: String = ""
 
 
 static func from_dict(data: Dictionary) -> ItemDef:

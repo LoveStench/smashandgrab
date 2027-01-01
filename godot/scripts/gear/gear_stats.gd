@@ -1,34 +1,40 @@
 class_name GearStats
 extends RefCounted
 ## What a set of worn gear adds up to: one total per stat (GearRules.STATS). Of
-## the same line only the best few count, and any line of a build gives that
-## build's small start once (Draft 76).
+## the same line only the best few count, any line of a build gives that build's
+## small start once (Draft 76), and enough pieces of a set give its bonuses.
 
 var worn: int = 0
 var _totals: Dictionary[String, float] = { }
 
 
-## What one piece gives by itself, without the start its build would add once.
+## What one piece gives by itself, without what its build or its set would add.
 static func of_piece(piece: PodSlot, catalog: ItemCatalog) -> GearStats:
 	return of([piece], catalog, false)
 
 
-static func of(pieces: Array[PodSlot], catalog: ItemCatalog, with_starts: bool = true) -> GearStats:
+static func of(pieces: Array[PodSlot], catalog: ItemCatalog, together: bool = true) -> GearStats:
 	var out := GearStats.new()
+	var of_set: Dictionary[String, int] = { }
 	var lines: Dictionary[String, Array] = { }
 	for piece: PodSlot in pieces:
 		var item: ItemDef = catalog.item(piece.item_id) if piece != null else null
 		if item == null or item.kind != "gear":
 			continue
 		out.worn += 1
+		of_set[item.gear_set] = of_set.get(item.gear_set, 0) + 1
 		out.add(item.stat, item.amount)
 		for k: int in piece.buffs.size():
 			var stat: String = piece.buffs[k]
 			var amount: float = catalog.gear.buff_amount(stat, item.tier, piece.grade_of(k))
 			lines.get_or_add(stat, []).append(amount)
 	out._add_lines(lines, catalog.gear)
-	if with_starts:
+	if together:
 		out._add_starts(lines, catalog.gear)
+		for id: String in of_set:
+			var bonus: Dictionary = catalog.gear.set_bonus(id, of_set[id])
+			for stat: String in bonus:
+				out.add(stat, float(bonus[stat]))
 	return out
 
 
