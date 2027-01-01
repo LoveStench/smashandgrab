@@ -66,7 +66,7 @@ def splat_row(kind):
         for row,ramp in enumerate((BLOOD,MILK)):
             r=ramps(); r['skin']=[hx(c) for c in ramp]; x=(row*4+i)*CELL; out[:,x:x+CELL]=pix(shot,r,outline=None,lines=False,gain=.86)
     return out
-CREATURES=['swarmer','spitter','drifter','bloater','lasso','howler','brute','follower','nest']
+CREATURES=['swarmer','spitter','drifter','bloater','lasso','howler','brute','nest']
 def piece_sheet():
     """A row for each creature (GibView.ROWS), six pieces each."""
     return np.concatenate([piece_row(name) for name in CREATURES],0)

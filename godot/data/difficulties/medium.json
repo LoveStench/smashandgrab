@@ -24,6 +24,7 @@
 		"spitter",
 		"bloater"
 	],
+	"hunted": 0.04,
 	"color": "7fe0ff",
 	"part_rarity": "rare",
 	"captain": "bloater",

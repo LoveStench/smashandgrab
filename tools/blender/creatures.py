@@ -5,7 +5,7 @@ from kit import *
 P={'swarmer':('2a0f1e 4a1c38 6b2f4f 8d4a6c b87092','1a0a14 3a1530 5a2744'),'spitter':('1c220a 3a441a 5d6a2c 8a9a44 b4c26a','6a2a64 9a4590 c25bb8'),
 'drifter':('182030 33415c 4a5a7a 697ca2 93a6c8','182030 2a3650 3f4f70'),'bloater':('2f3a1a 55632f 8a9a5b b5c27a d6dea0','4a1c38 6b2f4f 8d4a6c'),
 'lasso':('22142a 402650 603f71 7f5c97 a585ba','5a1c44 a0407a d070a4'),'howler':('2d2a26 5a564e 8f8a80 b9b3a6 e8e2d0','3a1016 6e2026 9a3a38'),
-'brute':('2a120a 4a261a 6a3a2a 94583f b87a58','3a1a1a 6a2a2a 98443e'),'follower':('37303f 6a6276 9189a0 b9b3c4 e6e1ee','2a2432 4a4254 6a6276'),'nest':('1e0814 40152c 622744 85405e a86080','8a7a40 d8cf8c f4eec0')}
+'brute':('2a120a 4a261a 6a3a2a 94583f b87a58','3a1a1a 6a2a2a 98443e'),'nest':('1e0814 40152c 622744 85405e a86080','8a7a40 d8cf8c f4eec0')}
 def leg(k,a,b,c,r,role='skin'): k.pipe([a,b],r,role); k.pipe([b,c],r*.75,role)
 def wing(k,pts,z,role):
     m=bpy.data.meshes.new('w'); n=len(pts); m.from_pydata([(x,y,z+zz) for x,y,zz in pts]+[(x,y,z+zz-.05) for x,y,zz in pts],[],[list(range(n)),list(range(2*n-1,n-1,-1))]+[[i,i+n,(i+1)%n+n,(i+1)%n] for i in range(n)])
@@ -85,21 +85,6 @@ def brute(k,t):
     k.ball((.12,.11,.11),(.30,.06,.42),'skin2'); eyes(k,.38,.05,.50,.026)
     for x,y,a in((-.34,.02,.0),(-.18,-.03,.1),(-.02,-.08,.2)): k.plate((.12,.46,.10),(x,y,.70),'plate',rz=a,bev=.03)
     for i,(x,y) in enumerate(((.08,-.42),(.16,-.24),(.0,-.30))): k.cyl(.05,.18,(x,y,.68),'bone',6,0)
-def follower(k,t):
-    for s in(-1,1):
-        f=.13*s*S1(t); sh=(.14,s*.21,.62); el=(.20+f*.4,s*.68,.60); wr=(.66+f,s*(.62-.06*s*S1(t)),.22); hd=(.80+f,s*.56,.06)
-        k.pipe([sh,el],.058,'skin'); k.ball((.062,.062,.06),el,'skin'); k.pipe([el,wr],.045,'skin'); k.pipe([wr,hd],.045,'skin'); k.ball((.075,.075,.04),hd,'skin')
-        for a in(-62,-28,0,28,75): 
-            r=math.radians(a*s); l=.24 if abs(a)<50 else .17; m=(hd[0]+.5*l*math.cos(r),hd[1]+.5*l*math.sin(r),.12); k.pipe([hd,m,(hd[0]+l*math.cos(r*1.12),hd[1]+l*math.sin(r*1.12),.0)],.019,'bone')
-        hp=(-.50,s*.13,.42); kn=(-.30-f*.6,s*.46,.22); an=(-.74-f*.6,s*.50,.12); ft=(-.86-f*.6,s*.40,.02)
-        k.pipe([hp,kn],.062,'skin'); k.pipe([kn,an],.042,'skin2'); k.pipe([an,ft],.034,'skin2')
-        for a in(150,180,210): k.pipe([ft,(ft[0]+.11*math.cos(math.radians(a)),ft[1]+.11*math.sin(math.radians(a)),0)],.015,'bone')
-    k.ball((.17,.15,.14),(-.48,0,.44),'skin'); k.ball((.23,.14,.17),(-.24,0,.54),'skin'); k.ball((.24,.25,.20),(.05,0,.60),'skin')
-    for i in range(6): x=-.34+.085*i; w=.12+.022*i; k.pipe([(x-.03,-w,.60),(x,0,.755),(x-.03,w,.60)],.016,'skin2')
-    k.pipe([(-.60,0,.56),(-.4,0,.64),(-.2,0,.74),(.0,0,.81),(.18,0,.76)],.030,'mag')
-    for i in range(8): x=-.54+.095*i; k.ball((.024,.04,.03),(x,0,.62+.20*math.sin((x+.6)*2)),'bone')
-    hy=.03*S1(t); k.ball((.15,.115,.12),(.37,hy,.66),'skin'); k.ball((.10,.08,.05),(.50,hy,.60),'maw')
-    for s in(-1,1): k.ball((.03,.028,.03),(.42,hy+s*.055,.765),'maw'); k.pipe([(.44,hy+s*.075,.62),(.60,hy+s*.045,.56)],.020,'bone')
 def nest(k,t):
     """a clutch: eggs in a bed of flesh, rooted to the deck. One is open and a swarmer climbs out"""
     g=random.Random(3); q=lambda a,r,z=0.:(r*math.cos(a),r*math.sin(a),z)
@@ -146,7 +131,7 @@ def swarmer(k,t):
 
 # frame px, size (1 = as modelled), camera x so the body the game hits sits in the middle
 SHEETS={'swarmer':(32,.85,.11),'spitter':(64,.82,0),'drifter':(64,.80,-.08),'bloater':(64,.88,-.04),'lasso':(64,.88,.08),
-    'howler':(64,.84,-.04),'brute':(64,.92,.08),'follower':(64,.82,0),'nest':(96,1.0,0)}
+    'howler':(64,.84,-.04),'brute':(64,.92,.08),'nest':(96,1.0,0)}
 LOOPS=4
 def pale(ramp): return [tuple(c*.72+w*.28 for c,w in zip(x,(.85,.80,.74))) for x in ramp]
 STEEL={'bloater':2}  # which third turns to steel: never the sack

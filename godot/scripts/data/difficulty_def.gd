@@ -30,7 +30,8 @@ const SCHEMA := {
 	"pack_leaders": { "type": TYPE_INT, "min": 0.0, "max": 4.0, "optional": true },
 	"nest_pack": { "type": TYPE_INT, "min": 0.0, "max": 20.0, "optional": true },
 	"elite_brutes": { "type": TYPE_BOOL, "optional": true },
-	"stalker": { "type": TYPE_STRING, "optional": true },
+	"hunted": { "type": TYPE_FLOAT, "min": 0.0, "max": 1.0, "optional": true },
+	"hunted_when_called": { "type": TYPE_BOOL, "optional": true },
 	"captain": { "type": TYPE_STRING },
 	"captain_health": { "type": TYPE_FLOAT, "min": 1.0, "max": 5000.0 },
 }
@@ -69,7 +70,7 @@ var part_rarity: String = "common"
 var hearts: bool = false
 ## What the Deepenings change: more in every drop, every creature's health,
 ## how many leaders a pack has, how many creatures a broken nest turns elite,
-## brutes among the elites, and a creature that hunts you once a raid.
+## brutes among the elites, and the Scorpion on every hulk a Major ritual calls.
 var loot_amount: float = 1.0
 var toughness: float = 1.0
 var pack_leaders: int = 1
@@ -78,7 +79,9 @@ var elite_brutes: bool = false
 ## What leads each wave at rank S: the toughest creature the hulk already has.
 var captain: String = "swarmer"
 var captain_health: float = 150.0
-var stalker: String = ""
+var hunted_when_called: bool = false
+## The chance that the Scorpion is on the hulk (StalkerCall).
+var hunted: float = 0.0
 
 
 static func from_dict(data: Dictionary) -> DifficultyDef:
@@ -142,9 +145,8 @@ static func enemy_ids(data: Dictionary) -> PackedStringArray:
 	if typeof(data.get("sleeper_kinds")) == TYPE_ARRAY:
 		for id: Variant in data["sleeper_kinds"]:
 			ids.append(str(id))
-	for field: String in ["pack_leader", "stalker"]:
-		if not str(data.get(field, "")).is_empty():
-			ids.append(str(data[field]))
+	if not str(data.get("pack_leader", "")).is_empty():
+		ids.append(str(data["pack_leader"]))
 	return ids
 
 

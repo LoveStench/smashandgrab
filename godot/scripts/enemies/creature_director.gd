@@ -8,7 +8,6 @@ extends RefCounted
 var ranged := RangedBehaviour.new()
 var lasso := LassoBehaviour.new()
 var howler := HowlerBehaviour.new()
-var stalker: StalkBehaviour
 var nests: NestBehaviour
 var packs := PackSet.new()
 var footfalls := Footfalls.new()
@@ -41,7 +40,6 @@ func _init(
 	_type_of = type_of
 	nests = NestBehaviour.new(rng_seed)
 	idle = IdleBehaviour.new(rng_seed)
-	stalker = StalkBehaviour.new(rng_seed)
 
 
 ## Sleepers mill about, packs patrol (and alert nests), nests spawn.
@@ -56,7 +54,7 @@ func before_swarm(delta: float, player_pos: Vector2, threat: ThreatMeter) -> voi
 	nests.step(_swarm, delta, player_pos, _raid_def.agro_radius, threat.value, _type_of, _grid)
 
 
-## Ranged, lasso, howler and stalker behaviour. Returns the lasso's pull on the player.
+## Ranged, lasso and howler behaviour. Returns the lasso's pull on the player.
 func think(
 	delta: float,
 	player_pos: Vector2,
@@ -67,7 +65,6 @@ func think(
 ) -> Vector2:
 	ranged.step(_swarm, _grid, delta, player_pos, shots)
 	var pull: Vector2 = lasso.step(_swarm, _grid, delta, player_pos, player_radius, player_dashing)
-	stalker.step(_swarm, _grid, delta, player_pos)
 	var first_new: int = howler.screams.size()
 	howler.step(_swarm, delta, view, player_pos)
 	for k: int in range(first_new, howler.screams.size()):
@@ -101,8 +98,6 @@ func emit_cues(delta: float, view: Rect2) -> void:
 	_play(&"lasso_break", lasso.breaks)
 	_play(&"howler_charge", howler.charges)
 	_play(&"howler_scream", howler.screams)
-	_play(&"follower_mark", stalker.marks)
-	_play(&"follower_blink", stalker.arrivals)
 	_play(&"nest_wake", nests.activations)
 	_play(&"nest_spawn", nests.spawn_rounds)
 	_play(&"pack_alert", packs.alerts)
@@ -113,7 +108,6 @@ func emit_cues(delta: float, view: Rect2) -> void:
 	ranged.clear_events()
 	lasso.clear_events()
 	howler.clear_events()
-	stalker.clear_events()
 	nests.clear_events()
 	packs.alerts.clear()
 	bursts.clear()

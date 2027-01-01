@@ -293,15 +293,6 @@ func _recipes() -> Dictionary:
 				_noise(0.4, 0.12, 0.3),
 				_delay(_mix(_sweep(0.9, 140, 360, 0.5), _square(0.6, 87, 0.4)), 0.1),
 			),
-		"follower_arrive": func() -> PackedFloat32Array:
-			return _mix(
-				_sweep(2.0, 48, 36, 1.2),
-				_delay(_mix(_square(0.9, 139, 0.5), _square(0.9, 147, 0.5)), 0.2),
-			),
-		"follower_mark": func() -> PackedFloat32Array:
-			return _mix(_sweep(0.8, 200, 620, 0.9), _whoosh(0.8, 0.05, 0.3)),
-		"follower_blink": func() -> PackedFloat32Array:
-			return _mix(_noise(0.25, 0.06, 0.8), _sweep(0.35, 520, 60, 0.12)),
 		"quest_accept": func() -> PackedFloat32Array:
 			return _concat([_square(0.07, 392, 0.04), _square(0.16, 523, 0.1)]),
 		"upgrade_buy": func() -> PackedFloat32Array:

@@ -2,8 +2,8 @@ class_name RaidScorpion
 extends RefCounted
 ## The raid's side of the Scorpion (Stage 16): brings it in from off screen and back
 ## again after it is fended off, tells it about the player, and carries out what it
-## does to the player, the crates, the shots, the camera and the speakers. F10 calls it
-## (dev only).
+## does to the player, the crates, the shots, the camera and the speakers. StalkerCall
+## says when it first comes; F10 calls it now (dev only).
 
 ## The cause of death and hurt the run log and the gear see.
 const CAUSE := "scorpion"

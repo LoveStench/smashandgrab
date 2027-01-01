@@ -1,8 +1,6 @@
 extends GdUnitTestSuite
 ## What the Deepenings do to the swarm (Draft 59): tougher creatures, creatures
-## turned elite, a nest's answer, and the follower's blink.
-
-const TICK := 1.0 / 60.0
+## turned elite, and a nest's answer.
 
 var _grid: RoomGrid
 var _swarm: SwarmSim
@@ -13,8 +11,7 @@ func before_test() -> void:
 	_grid = TestDefs.open_grid(40, 24)
 	_swarm = SwarmSim.new(GameData.enemy("swarmer"), 64, _grid.size_pixels())
 	_types = { "swarmer": 0 }
-	for id: String in ["nest", "follower"]:
-		_types[id] = _swarm.add_type(GameData.enemy(id))
+	_types["nest"] = _swarm.add_type(GameData.enemy("nest"))
 	var elite: EnemyDef = EnemyDef.elite_of(GameData.enemy("swarmer"), GameData.raid())
 	_types[elite.id] = _swarm.add_type(elite)
 
@@ -75,40 +72,3 @@ func test_nest_wrath_with_no_pack_left_wakes_the_nearest_sleepers() -> void:
 func test_nest_wrath_with_nobody_asleep_does_nothing() -> void:
 	var from: Vector2 = NestWrath.answer(_swarm, PackSet.new(), _types, Vector2.ZERO, 6)
 	assert_vector(from).is_equal(Vector2.INF)
-
-
-func test_follower_marks_then_arrives_near_the_player() -> void:
-	var stalk := StalkBehaviour.new(4)
-	var player := Vector2(1000, 400)
-	var i: int = _swarm.spawn(Vector2(120, 400), _types["follower"])
-	var def: EnemyDef = _swarm.def_of(i)
-	for k: int in ceili(def.blink_interval / TICK) + 1:
-		stalk.step(_swarm, _grid, TICK, player)
-	assert_int(stalk.marks.size()).is_equal(1)
-	assert_int(stalk.arrivals.size()).is_equal(0)
-	assert_int(_swarm.holding[i]).is_equal(1)
-	assert_float(_swarm.positions[i].x).is_equal(120.0)
-	for k: int in ceili(def.blink_windup / TICK) + 1:
-		stalk.step(_swarm, _grid, TICK, player)
-	assert_int(stalk.arrivals.size()).is_equal(1)
-	assert_vector(_swarm.positions[i]).is_equal(stalk.marks[0])
-	assert_float(_swarm.positions[i].distance_to(player)).is_less(def.blink_reach + 32.0)
-	assert_int(_swarm.holding[i]).is_equal(0)
-
-
-func test_follower_close_by_or_asleep_does_not_blink() -> void:
-	var stalk := StalkBehaviour.new(4)
-	_swarm.spawn(Vector2(500, 400), _types["follower"])
-	_swarm.spawn(Vector2(120, 400), _types["follower"], false)
-	for k: int in 900:
-		stalk.step(_swarm, _grid, TICK, Vector2(560, 400))
-	assert_int(stalk.marks.size()).is_equal(0)
-
-
-func test_stalker_call_comes_once_and_never_without_a_creature() -> void:
-	var call := StalkerCall.new("follower", 45.0)
-	assert_bool(call.is_due(44.9)).is_false()
-	assert_bool(call.is_due(45.0)).is_true()
-	call.came = true
-	assert_bool(call.is_due(90.0)).is_false()
-	assert_bool(StalkerCall.new("", 45.0).is_due(90.0)).is_false()

@@ -78,7 +78,7 @@ func test_raid_level_waves_landing_within_frame_budget() -> void:
 
 
 ## Draft 59: the same horde after every Deepening: tougher creatures, elite
-## brutes, the follower blinking, and a nest answered every couple of seconds.
+## brutes, the Scorpion hunting, and a nest answered every couple of seconds.
 func test_raid_level_deepened_horde_within_frame_budget() -> void:
 	var game: Node = _make_game(0)
 	_level.difficulty_override = RitualRules.deepened(
@@ -89,7 +89,7 @@ func test_raid_level_deepened_horde_within_frame_budget() -> void:
 	var runner: GdUnitSceneRunner = scene_runner(game)
 	await get_tree().physics_frame
 	_level.run.threat.value = 100.0
-	_level.run.seconds = _level.raid_def.stalker_after_seconds
+	_level.scorpion.call_in()
 	_level.run.start_pod(0)
 	await _warm_up(runner, HORDE_WARMUP_TICKS)
 	_answer_nests = true

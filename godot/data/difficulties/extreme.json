@@ -30,6 +30,7 @@
 		"brute"
 	],
 	"pack_leader": "brute",
+	"hunted": 0.12,
 	"color": "ff8a1e",
 	"part_rarity": "prismatic",
 	"captain": "brute",

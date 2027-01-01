@@ -104,8 +104,6 @@ func _wall(image: Image, ox: int) -> void:
 ## Lasso facing +x: a lean body with a coiled tendril arm held at the mouth.
 ## Howler facing +x: a gaunt pale body behind a huge open jaw ringed with teeth.
 ## Nest, 64x64: a fleshy mound with dark spawning holes and egg sacs.
-## The follower (Draft 59), 64x64, facing +x: a long pale body with no eyes,
-## arms that reach too far, and a seam of light down the middle.
 ## Enemy shot, 12x12 (scaled to each shot's radius): reserved magenta glow
 ## round a white core.
 func _enemy_shot() -> Image:

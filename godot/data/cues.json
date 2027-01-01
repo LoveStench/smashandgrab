@@ -1304,24 +1304,6 @@
 		"max_voices": 2,
 		"min_interval": 0.05
 	},
-	"follower_arrive": {
-		"stream": "res://assets/audio/raid/follower_arrive.wav",
-		"volume_db": 0,
-		"max_voices": 1,
-		"min_interval": 1
-	},
-	"follower_mark": {
-		"stream": "res://assets/audio/raid/follower_mark.wav",
-		"volume_db": -2,
-		"max_voices": 1,
-		"min_interval": 0.3
-	},
-	"follower_blink": {
-		"stream": "res://assets/audio/raid/follower_blink.wav",
-		"volume_db": -1,
-		"max_voices": 1,
-		"min_interval": 0.2
-	},
 	"shot_cut": {
 		"stream": "res://assets/audio/raid/shot_cut.wav",
 		"volume_db": -3,

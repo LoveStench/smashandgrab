@@ -31,6 +31,7 @@
 	],
 	"pack_leader": "brute",
 	"elite_share": 0.15,
+	"hunted": 0.15,
 	"color": "ff5a5a",
 	"part_rarity": "prismatic",
 	"hearts": true,

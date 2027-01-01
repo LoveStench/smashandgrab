@@ -510,11 +510,10 @@ const ROSTER_PUT := {
 }
 
 
-## Draft 59: the follower beside a brute, the mark it is about to step to, and
-## monster parts of each kind on the floor.
-func test_raid_level_follower_and_parts_screenshot_saved() -> void:
-	var path: String = _out("raid_level_follower_1080p.png")
-	var level: RaidLevel = _level(_place_follower)
+## Draft 59: the Scorpion beside a brute, and monster parts of each kind on the floor.
+func test_raid_level_scorpion_and_parts_screenshot_saved() -> void:
+	var path: String = _out("raid_level_scorpion_1080p.png")
+	var level: RaidLevel = _level(_place_scorpion)
 	level.difficulty_override = RitualRules.deepened(
 		GameData.rituals(),
 		DifficultyDef.find(GameData.level_content().difficulties, "good_luck"),
@@ -524,7 +523,7 @@ func test_raid_level_follower_and_parts_screenshot_saved() -> void:
 	assert_bool(FileAccess.file_exists(path)).is_true()
 
 
-func _place_follower(level: RaidLevel) -> void:
+func _place_scorpion(level: RaidLevel) -> void:
 	var cell := Vector2i(28, 26)
 	level.player.position = RoomGrid.cell_center(cell)
 	var parts: Array[String] = ["rust_finger", "glass_twins", "meat_throat", "black_heart"]
@@ -533,8 +532,8 @@ func _place_follower(level: RaidLevel) -> void:
 		level.loot.ground.add_piece(at, parts[k], 1, true)
 	level.spawn_enemy(RoomGrid.cell_center(cell + Vector2i(-6, -3)), "brute", false)
 	var far: Vector2 = RoomGrid.cell_center(cell + Vector2i(8, -2))
-	var i: int = level.spawn_enemy(far, "follower", true)
-	level.swarm.ability_timer[i] = level.swarm.def_of(i).blink_interval
+	var i: int = level.spawn_enemy(far, "scorpion", true)
+	level.scorpion.scorpion.join(i)
 	_play_ahead(level, 12)
 
 

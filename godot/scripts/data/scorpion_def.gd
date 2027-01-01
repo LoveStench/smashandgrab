@@ -41,6 +41,9 @@ const SCHEMA := {
 	"flung_damage": { "type": TYPE_FLOAT, "min": 0.0, "max": 100.0 },
 	"charge_scale": { "type": TYPE_FLOAT, "min": 1.0, "max": 5.0 },
 	"horde_share": { "type": TYPE_FLOAT, "min": 0.0, "max": 1.0 },
+	"after_escapes": { "type": TYPE_INT, "min": 0, "max": 100 },
+	"comes_from": { "type": TYPE_FLOAT, "min": 0.0, "max": 600.0 },
+	"comes_by": { "type": TYPE_FLOAT, "min": 0.0, "max": 600.0 },
 	"roar_seconds": { "type": TYPE_FLOAT, "min": 0.0, "max": 10.0 },
 	"roar_again_seconds": { "type": TYPE_FLOAT, "min": 0.0, "max": 10.0 },
 	"return_seconds": { "type": TYPE_FLOAT, "min": 1.0, "max": 240.0 },
@@ -104,6 +107,11 @@ var flung_damage: float = 8.0
 var charge_scale: float = 2.6
 ## The share of the usual horde that keeps coming while it hunts.
 var horde_share: float = 0.24
+## It is on no hulk until you have got out alive this often; then it first comes
+## between these two, in seconds.
+var after_escapes: int = 3
+var comes_from: float = 30.0
+var comes_by: float = 70.0
 ## It roars this long before it comes in, the first time and each time after.
 var roar_seconds: float = 2.8
 var roar_again_seconds: float = 1.5

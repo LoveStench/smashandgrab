@@ -35,6 +35,8 @@ var upgrades: Upgrades
 var tracker: QuestTracker
 ## The save's ritual level and its luck with parts at the launch (Draft 59).
 var ritual_level: int = 0
+## How often you have got out alive before this run.
+var extracted: int = 0
 var part_misses: int = 0
 ## Every nest leaves a monster part: somebody waits for your first (Arrivals).
 var sure_parts: bool = false

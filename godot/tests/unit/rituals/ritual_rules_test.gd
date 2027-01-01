@@ -154,8 +154,8 @@ func test_deepened_stacks_changes_and_leaves_hard_and_the_data_alone() -> void:
 	assert_object(RitualRules.deepened(_def, hard, 10)).is_same(hard)
 	assert_object(RitualRules.deepened(_def, worst, 4)).is_same(worst)
 	var deep: DifficultyDef = RitualRules.deepened(_def, worst, 10)
-	assert_array([deep.pack_leaders, deep.nest_pack, deep.elite_brutes, deep.stalker]).is_equal(
-		[2, 6, true, "follower"]
+	assert_array([deep.pack_leaders, deep.nest_pack, deep.elite_brutes, deep.hunted_when_called]).is_equal(
+		[2, 6, true, true]
 	)
 	assert_float(deep.toughness).is_equal_approx(1.15, 0.001)
 	assert_float(deep.loot_amount).is_equal_approx(1.6, 0.001)

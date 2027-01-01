@@ -55,16 +55,12 @@ const CREATURES: Array[String] = [
 	"lasso",
 	"howler",
 	"nest",
-	"follower",
 	"scorpion",
 ]
 ## Creatures with an elite version (Draft 41; Good Luck! hulks). Brutes join
 ## them at the Fifth Deepening (Draft 59).
 const ELITE_KINDS: Array[String] = ["swarmer", "spitter", "drifter", "lasso"]
 const ELITE_BRUTE := "brute"
-## The follower's mark on the floor.
-const MARK := Color("ff3fb0")
-const MARK_RADIUS := 30.0
 const DEBUG_MIX: Array[String] = [
 	"swarmer",
 	"swarmer",
@@ -200,7 +196,7 @@ var containers: Containers
 var run: RaidRun
 ## Sends sleepers at the player after a quiet spell (Draft 29).
 var hunters: HunterCall
-## The hulk's stalker, once a raid (Draft 59).
+## Whether the Scorpion is on this hulk, and when.
 var stalker: StalkerCall
 ## The Scorpion, the stalker (Stage 16).
 var scorpion: RaidScorpion
@@ -903,13 +899,23 @@ func _build_rules() -> void:
 	troop = ShooterTroop.new(GameData.patterns(), rng_seed + 3)
 	waves.troop = troop
 	hunters = HunterCall.new(raid_def)
-	stalker = StalkerCall.new(difficulty.stalker, raid_def.stalker_after_seconds)
+	_settle_stalker(difficulty)
 
 
 func _build_fields() -> void:
 	fields = FieldPair.new(grid, raid_def.field_box())
 	fields.build_now(RoomGrid.world_to_cell(layout.player_start))
 	scorpion = RaidScorpion.new(self, rng_seed + 16)
+
+
+func _settle_stalker(difficulty: DifficultyDef) -> void:
+	var odds: float = StalkerCall.odds_on(
+		GameData.scorpion(),
+		difficulty,
+		level.hulk.called_by if level != null else "",
+		run_kit.extracted if run_kit != null else 0,
+	)
+	stalker = StalkerCall.new(GameData.scorpion(), odds, rng_seed)
 
 
 ## The hulk's difficulty; a plain one on the test level.
@@ -1795,22 +1801,10 @@ func _emit_wave_cues() -> void:
 			_hud.show_message("PICK ONE", 1.5)
 
 
-## The stalker comes once, from off screen like the rest.
+## The Scorpion's first hunt, if it is on this hulk. It sees to its own returns.
 func _call_stalker() -> void:
-	if not arrivals or scorpion.scorpion.is_hunting() or not stalker.is_due(run.seconds):
-		return
-	var at: Vector2 = run.spawner.pick_cell(
-		grid,
-		fields.ground,
-		_screen_cells(),
-		run.pods.positions,
-	)
-	if at == Vector2.INF or swarm.spawn(at, _type_of[stalker.creature], true) < 0:
-		return
-	stalker.came = true
-	swarm.reindex()
-	_hud.show_message("SOMETHING IS FOLLOWING YOU", 2.5)
-	CueBus.play(&"follower_arrive", player.position)
+	if arrivals and stalker.is_due(run.seconds, run.threat.locked) and scorpion.call_in():
+		stalker.came = true
 
 
 func _top_up_debug() -> void:
@@ -2080,9 +2074,6 @@ func _emit_creature_cues(delta: float) -> void:
 	hunters.called_from.clear()
 	for at: Vector2 in shots.wall_hits:
 		CueBus.play(&"enemy_shot_wall", at)
-	var windup: float = swarm.def_of_type(_type_of["follower"]).blink_windup
-	for at: Vector2 in director.stalker.marks:
-		rig.fx.ring(at, MARK_RADIUS, MARK, windup)
 	director.emit_cues(delta, _screen_rect())
 	_emit_pattern_cues()
 	swarm.woke.clear()
