@@ -1,5 +1,11 @@
 # This is what you need to do next
 
+**Play Her: the fight, rough** (`stage/16-the-shoal`; `main` is the rollback point). Start a raid from the editor and press **F10**. The swarm leaves and she comes. F10 again once she is dead. F3, Shoal, has her numbers.
+
+1. **An open room, a cramped room, a pod room.** Is she as good there as in the mock-up? Most real rooms count as tight, so this is the question.
+2. **Too easy to kill?** About 25 to 45 seconds with the rifle, in runs by a simple bot.
+3. Sounds are rough; she has no attack or death poses, and drops what a nest does. All later steps.
+
 **Everything up to Draft 106 is signed off (owner, 2026-12-31).** The old playtest lists are gone from here; they are in this file's git history.
 
 **Play Draft 107: you go to what you called.** Merged to `main` from `feature/ritual-runs`. Rollback point: `main` at `1050830`. Your save still works.
