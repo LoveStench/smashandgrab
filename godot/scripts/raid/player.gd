@@ -44,8 +44,6 @@ var _mouse_screen := Vector2.INF
 var _recoil: float = 0.0
 var _wheel := WeaponWheel.new()
 var _moving: bool = false
-## In her mouth: no walking, dashing or slashing, but the gun still fires.
-var gripped: bool = false
 ## A machine is throwing the player this way, in pixels a second.
 var shove := Vector2.ZERO
 ## The way the player pushes and gets nowhere (ZERO when nothing stops them).
@@ -80,7 +78,6 @@ func respawn(at: Vector2) -> void:
 	state.reset()
 	armament.reset()
 	shove = Vector2.ZERO
-	gripped = false
 	position = at
 	_emit_status()
 
@@ -96,8 +93,7 @@ func physics_tick(delta: float, grid: RoomGrid, swarm: SwarmSim, shots: Projecti
 	if state.is_dead():
 		return
 	_update_aim()
-	if not gripped:
-		_move(delta, grid, swarm)
+	_move(delta, grid, swarm)
 	if kit != null:
 		_use_kit(grid)
 	_pick_weapon()
@@ -108,7 +104,7 @@ func physics_tick(delta: float, grid: RoomGrid, swarm: SwarmSim, shots: Projecti
 		return
 	if firing or armament.is_mid_volley():
 		_fire(shots, grid, swarm)
-	if Input.is_action_pressed("melee") and not gripped:
+	if Input.is_action_pressed("melee"):
 		_melee(swarm)
 
 

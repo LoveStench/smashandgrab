@@ -41,13 +41,15 @@ const FLINCHES_PER_STEP := 6
 ## A bite recoil (EnemyDef.bite_recoil) takes this long.
 const BITE_RECOIL_TIME := 0.18
 ## What moves each creature (_anchored): the flow field, nothing, or its own
-## behaviour through `drives` (the Shoal).
+## behaviour through `drives` (the Scorpion).
 const WALKS := 0
 const ROOTED := 1
 const DRIVEN := 2
 ## A driven body wider than this still fits through a one-tile gap: it is drawn
 ## and shot at its own size, but walks at this one.
 const DRIVEN_WIDTH := 14.0
+## hit_source for what the Scorpion kills: no gun of yours.
+const BY_THE_STALKER := 255
 
 var count: int = 0
 var capacity: int = 0
@@ -477,7 +479,7 @@ func _carry(i: int, delta: float, grid: RoomGrid) -> void:
 		_bash_ahead(i, def)
 
 
-## Something else moves enemy i from now on, through `drives` (a feast's herd).
+## Something else moves enemy i from now on, through `drives` (the swarm at the Scorpion's scream).
 func lead(i: int) -> void:
 	if _anchored[i] == WALKS:
 		_anchored[i] = DRIVEN

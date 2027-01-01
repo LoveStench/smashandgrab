@@ -1,12 +1,12 @@
-class_name ShoalGround
+class_name ScorpionGround
 extends RefCounted
-## What She knows of the rooms: what is open, how far a way goes, and
-## where Her pounce can land. Crates and gaps do not stop a pounce, only walls do.
+## What the Scorpion knows of the rooms: what is open, how far a way goes, and how
+## far a charge gets. Crates do not stop it, only walls and gaps do.
 
 const STEP := 16.0
 
 ## Finds the way from one place to another across the level: takes both, returns
-## a unit vector. The raid sets it; unset, they go straight.
+## a unit vector. The raid sets it; unset, it goes straight.
 var router: Callable
 
 var _grid: RoomGrid
@@ -52,26 +52,22 @@ func route(from: Vector2, to: Vector2) -> Vector2:
 	return router.call(from, to) if router.is_valid() else from.direction_to(to)
 
 
-## Whether nothing but crates and gaps is between them.
+## How far along `way` a charge gets, up to `most`: through crates, not walls or gaps.
+func run_up(from: Vector2, way: Vector2, most: float) -> float:
+	var gone: float = 0.0
+	while gone < most:
+		var next: float = minf(gone + STEP, most)
+		var cell: Vector2i = RoomGrid.world_to_cell(from + way * (next + STEP * 0.5))
+		if _grid.is_gap(cell) or (_grid.is_solid(cell) and not _is_crate(cell)):
+			return gone
+		gone = next
+	return most
+
+
+## Whether nothing but crates is between them.
 func lane(from: Vector2, to: Vector2) -> bool:
-	return flight(from, to).distance_squared_to(to) < 1.0
-
-
-## Where a pounce from `from` at `to` comes down: as far along as the walls let
-## it, and never in a gap.
-func flight(from: Vector2, to: Vector2) -> Vector2:
-	var steps: int = ceili(from.distance_to(to) / STEP)
-	var best: Vector2 = from
-	for k: int in range(1, steps + 1):
-		var at: Vector2 = from.lerp(to, float(k) / steps)
-		var cell: Vector2i = RoomGrid.world_to_cell(at)
-		if _grid.is_solid(cell):
-			if not _is_crate(cell):
-				return best
-			best = at
-		elif not _grid.is_gap(cell):
-			best = at
-	return best
+	var far: float = from.distance_to(to)
+	return run_up(from, from.direction_to(to), far) >= far - STEP
 
 
 ## `at` moved along `lead` as far as a walker would get.

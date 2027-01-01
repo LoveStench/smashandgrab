@@ -56,7 +56,7 @@ const CREATURES: Array[String] = [
 	"howler",
 	"nest",
 	"follower",
-	"her",
+	"scorpion",
 ]
 ## Creatures with an elite version (Draft 41; Good Luck! hulks). Brutes join
 ## them at the Fifth Deepening (Draft 59).
@@ -201,8 +201,8 @@ var run: RaidRun
 var hunters: HunterCall
 ## The hulk's stalker, once a raid (Draft 59).
 var stalker: StalkerCall
-## Her and the Shoal (Stage 16).
-var her: RaidShoal
+## The Scorpion, the stalker (Stage 16).
+var scorpion: RaidScorpion
 ## Which kills leave a monster part (Draft 59).
 var parts: PartDrops
 var feel: FeelDef
@@ -589,7 +589,7 @@ func _setup_level_views() -> void:
 	if prize != null:
 		_add_prize_views()
 	_add_machine_views()
-	her.add_views()
+	scorpion.add_views()
 
 
 func _add_captain_view(view_name: String, index: int, below: bool) -> void:
@@ -714,7 +714,6 @@ func _physics_process(delta: float) -> void:
 	profiler.lap("sim_player")
 	fields.update(RoomGrid.world_to_cell(player.position))
 	profiler.lap("sim_fields")
-	director.nests_quiet = her.shoal.holds_the_horde()
 	director.before_swarm(delta, player.position, run.threat)
 	profiler.lap("sim_idle_nests")
 	_step_enemies(delta)
@@ -735,7 +734,7 @@ func _physics_process(delta: float) -> void:
 		buff_pickups.step(delta, player.position)
 	profiler.lap("sim_loot")
 	_hurt(director.on_deaths(player.position, player.state.def.radius), "bloater")
-	her.after_swarm()
+	scorpion.after_swarm()
 	troop.on_deaths(swarm, shots)
 	_step_captain()
 	_step_prize(delta)
@@ -824,9 +823,9 @@ func _dev_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("debug_quest_item") and not _ended:
 		loot.haul.add_item(DEV_QUEST_ITEM, 1)
 		_hud.show_message("DEV: FLIGHT RECORDER ADDED (BOUNTY ITEM)", 1.5)
-	elif event.is_action_pressed("debug_shoal") and not _ended:
-		if not her.call_her():
-			_hud.show_message("DEV: SHE IS HERE ALREADY", 1.5)
+	elif event.is_action_pressed("debug_scorpion") and not _ended:
+		if not scorpion.call_in():
+			_hud.show_message("DEV: IT IS HERE ALREADY", 1.5)
 	elif event.is_action_pressed("debug_empty_stash"):
 		Session.stash.clear()
 		_hud.show_message("DEV: STASH EMPTIED", 1.5)
@@ -895,7 +894,7 @@ func _build_rules() -> void:
 func _build_fields() -> void:
 	fields = FieldPair.new(grid, raid_def.field_box())
 	fields.build_now(RoomGrid.world_to_cell(layout.player_start))
-	her = RaidShoal.new(self, rng_seed + 16)
+	scorpion = RaidScorpion.new(self, rng_seed + 16)
 
 
 ## The hulk's difficulty; a plain one on the test level.
@@ -1367,7 +1366,7 @@ func _add_tuning_sources() -> void:
 	tuning.add_source("Raid", "raid.json", raid_def, RaidDef.SCHEMA)
 	tuning.add_source("Waves", "waves.json", waves.def, WaveDef.SCHEMA)
 	tuning.add_source("Patterns", "patterns.json", troop.def, PatternDef.SCHEMA)
-	tuning.add_source("Shoal", "shoal.json", her.shoal.def, ShoalDef.SCHEMA)
+	tuning.add_source("Scorpion", "scorpion.json", scorpion.scorpion.def, ScorpionDef.SCHEMA)
 	tuning.add_source("Picks", "picks.json", picks.rules, PickRules.SCHEMA)
 	tuning.add_source("Feel", "feel.json", feel, FeelDef.SCHEMA)
 	tuning.add_source("Loot", "loot_rules.json", loot.rules, LootRulesDef.SCHEMA)
@@ -1551,11 +1550,10 @@ func _step_enemies(delta: float) -> void:
 	profiler.lap("sim_behaviours")
 	if pull != Vector2.ZERO and not player.state.is_dead():
 		player.position = GridMover.move_player(grid, player.position, pull, radius)
-	her.step(delta)
+	scorpion.step(delta)
 	swarm.noise_radius = _gunfire_noise()
 	_hurt(swarm.step(delta, grid, fields.ground, player.position, radius, fields.air), "swarm")
-	if not her.shoal.holds_the_horde():
-		hunters.tick(delta, swarm, player.position, _screen_rect(), run.threat, fields.ground)
+	hunters.tick(delta, swarm, player.position, _screen_rect(), run.threat, fields.ground)
 	_apply_bashes()
 	profiler.lap("sim_swarm")
 	var cut: PackedVector2Array = player.cut_bullets(shots)
@@ -1601,7 +1599,7 @@ func _last_chance(cause: String) -> float:
 
 
 func _hurt(amount: float, cause: String) -> void:
-	if amount <= 0.0 or invulnerable or player.state.is_dead() or her.shields_from(cause):
+	if amount <= 0.0 or invulnerable or player.state.is_dead():
 		return
 	_last_hurt = cause
 	if cause == "oxygen":
@@ -1647,10 +1645,9 @@ func _screen_rect() -> Rect2:
 	return Rect2(player.camera.get_screen_center_position() - HALF_SCREEN, HALF_SCREEN * 2.0)
 
 
-## The stream, or the horde once a life pod is set off.
-func _spawn_arrivals(delta: float) -> void:
-	if her.shoal.holds_the_horde():
-		return
+## The stream, or the horde once a life pod is set off; thinner while the Scorpion hunts.
+func _spawn_arrivals(elapsed: float) -> void:
+	var delta: float = elapsed * scorpion.scorpion.horde_share()
 	_spawn_called_waves(delta)
 	if not arrivals:
 		return
@@ -1785,7 +1782,7 @@ func _emit_wave_cues() -> void:
 
 ## The stalker comes once, from off screen like the rest.
 func _call_stalker() -> void:
-	if not arrivals or her.shoal.holds_the_horde() or not stalker.is_due(run.seconds):
+	if not arrivals or scorpion.scorpion.is_hunting() or not stalker.is_due(run.seconds):
 		return
 	var at: Vector2 = run.spawner.pick_cell(
 		grid,
@@ -1831,6 +1828,9 @@ func _emit_combat_cues() -> void:
 		var at: Vector2 = swarm.deaths[k]
 		var direction: Vector2 = swarm.death_directions[k]
 		var def: EnemyDef = swarm.def_of_type(swarm.death_types[k])
+		if swarm.death_sources[k] == SwarmSim.BY_THE_STALKER:
+			_crushed(k, def, droplets)
+			continue
 		_air_gained(run.on_kill(def), at)
 		CueBus.play(&"enemy_death", at, direction)
 		var machine: String = RaidMachines.of_kill(projectiles.guns[swarm.death_sources[k]])
@@ -1854,6 +1854,15 @@ func _emit_combat_cues() -> void:
 		mod_kills.pull_reach = 0.0
 	projectiles.clear_hits()
 	swarm.clear_deaths()
+
+
+## One of the swarm the Scorpion killed: its loot is there to take, but it is not your
+## kill, so it adds no threat and counts for nothing else.
+func _crushed(k: int, def: EnemyDef, droplets: int) -> void:
+	var at: Vector2 = swarm.deaths[k]
+	CueBus.play(&"gore_splat", at, swarm.death_directions[k])
+	gore.burst(at, swarm.death_directions[k], def.gibs, swarm.death_types[k], droplets)
+	loot.drop_from(def.loot, at, run.loot_quality(), run.loot_amount())
 
 
 ## Now and then a kill leaves a monster part (Draft 59).

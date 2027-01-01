@@ -182,4 +182,4 @@ def one(out,u,s,quick):
 def main_s():
     a=sys.argv[sys.argv.index('--')+1:]
     for j in a[2:]: u,s=j.split(':'); one(a[0],u,int(s),a[1]=='quick'); print('BUILT',j)
-main_s()
+if __name__=='__main__': main_s()

@@ -1078,6 +1078,72 @@
 		"max_voices": 1,
 		"min_interval": 0.5
 	},
+	"scorpion_club": {
+		"stream": "res://assets/audio/raid/scorpion_club.wav",
+		"volume_db": -1,
+		"max_voices": 1,
+		"min_interval": 0.1
+	},
+	"scorpion_blade": {
+		"stream": "res://assets/audio/raid/scorpion_blade.wav",
+		"volume_db": -3,
+		"max_voices": 1,
+		"min_interval": 0.1
+	},
+	"scorpion_gland": {
+		"stream": "res://assets/audio/raid/scorpion_gland.wav",
+		"volume_db": -2,
+		"max_voices": 1,
+		"min_interval": 0.1
+	},
+	"scorpion_snatch": {
+		"stream": "res://assets/audio/raid/scorpion_snatch.wav",
+		"volume_db": -2,
+		"max_voices": 1,
+		"min_interval": 0.1
+	},
+	"scorpion_ram": {
+		"stream": "res://assets/audio/raid/scorpion_ram.wav",
+		"volume_db": 0,
+		"max_voices": 1,
+		"min_interval": 0.1
+	},
+	"scorpion_swing": {
+		"stream": "res://assets/audio/raid/scorpion_swing.wav",
+		"volume_db": 0,
+		"max_voices": 2,
+		"min_interval": 0.05
+	},
+	"scorpion_slice": {
+		"stream": "res://assets/audio/raid/scorpion_slice.wav",
+		"volume_db": -2,
+		"max_voices": 3,
+		"min_interval": 0.05
+	},
+	"scorpion_stab": {
+		"stream": "res://assets/audio/raid/scorpion_stab.wav",
+		"volume_db": 0,
+		"max_voices": 1,
+		"min_interval": 0.05
+	},
+	"scorpion_spray": {
+		"stream": "res://assets/audio/raid/scorpion_spray.wav",
+		"volume_db": -2,
+		"max_voices": 2,
+		"min_interval": 0.05
+	},
+	"scorpion_splat": {
+		"stream": "res://assets/audio/raid/scorpion_splat.wav",
+		"volume_db": -1,
+		"max_voices": 3,
+		"min_interval": 0.05
+	},
+	"scorpion_torn": {
+		"stream": "res://assets/audio/raid/scorpion_torn.wav",
+		"volume_db": 0,
+		"max_voices": 1,
+		"min_interval": 0.1
+	},
 	"her_comes": {
 		"stream": "res://assets/audio/raid/her_comes.wav",
 		"volume_db": 0,

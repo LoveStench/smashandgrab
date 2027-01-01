@@ -16,6 +16,7 @@ const BEHAVIOURS: Array[String] = [
 	"nest",
 	"stalk",
 	"shoal",
+	"stalker",
 ]
 const SCHEMA := {
 	"id": { "type": TYPE_STRING },
@@ -228,9 +229,9 @@ func is_anchored() -> bool:
 	return behaviour == "nest"
 
 
-## Moved by its own behaviour, not the flow field: Her and her pack.
+## Moved by its own behaviour, not the flow field: the Scorpion (and the parked Shoal).
 func is_driven() -> bool:
-	return behaviour == "shoal"
+	return behaviour == "shoal" or behaviour == "stalker"
 
 
 ## Rules the schema cannot express; one message per problem.

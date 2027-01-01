@@ -689,6 +689,28 @@ func _recipes() -> Dictionary:
 			return _mix(_noise(0.12, 0.03, 0.95), _sweep(0.12, 1800, 500, 0.05)),
 		"lantern_burst": func() -> PackedFloat32Array:
 			return _mix(_noise(0.5, 0.15, 0.95), _sweep(0.5, 2400, 600, 0.2)),
+		"scorpion_club": func() -> PackedFloat32Array:
+			return _mix(_sweep(0.7, 70, 190, 0.6), _whoosh(0.7, 0.2, 0.5)),
+		"scorpion_blade": func() -> PackedFloat32Array:
+			return _mix(_sweep(0.55, 700, 1700, 0.5), _noise(0.3, 0.12, 0.3)),
+		"scorpion_gland": func() -> PackedFloat32Array:
+			return _mix(_squelch(0.65, 0.5, 0.6, 26.0), _sweep(0.65, 180, 420, 0.5)),
+		"scorpion_snatch": func() -> PackedFloat32Array:
+			return _mix(_squelch(0.4, 0.15, 0.7, 18.0), _sweep(0.4, 520, 950, 0.25)),
+		"scorpion_ram": func() -> PackedFloat32Array:
+			return _mix(_growl(0.8, 58, 0.8), _patter(0.8, 24, 0.5)),
+		"scorpion_swing": func() -> PackedFloat32Array:
+			return _mix(_whoosh(0.3, 0.2, 0.9), _sweep(0.35, 120, 35, 0.14)),
+		"scorpion_slice": func() -> PackedFloat32Array:
+			return _mix(_whoosh(0.2, 0.7, 0.95), _square(0.05, 1900, 0.015)),
+		"scorpion_stab": func() -> PackedFloat32Array:
+			return _mix(_noise(0.08, 0.02, 0.9), _sweep(0.35, 260, 50, 0.1)),
+		"scorpion_spray": func() -> PackedFloat32Array:
+			return _mix(_squelch(0.35, 0.1, 0.8, 40.0), _whoosh(0.3, 0.5, 0.8)),
+		"scorpion_splat": func() -> PackedFloat32Array:
+			return _mix(_squelch(0.4, 0.12, 0.6, 12.0), _sweep(0.3, 110, 40, 0.1)),
+		"scorpion_torn": func() -> PackedFloat32Array:
+			return _mix(_noise(0.25, 0.07, 0.9), _squelch(0.9, 0.4, 0.5, 9.0)),
 		"captain_comes": func() -> PackedFloat32Array:
 			return _mix(
 				_concat([_square(0.28, 147, 0.2), _square(0.28, 147, 0.2), _square(0.7, 98, 0.5)]),

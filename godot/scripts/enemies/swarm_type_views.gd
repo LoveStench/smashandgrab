@@ -90,7 +90,7 @@ func _process(delta: float) -> void:
 			(_shadows[t].material as ShaderMaterial).set_shader_parameter("clock", _clock)
 
 
-## Leaves creature type t to a view of its own (Her).
+## Leaves creature type t to a view of its own (the Scorpion).
 func hide_type(type: int) -> void:
 	_views[type].visible = false
 

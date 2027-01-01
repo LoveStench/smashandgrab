@@ -78,9 +78,9 @@ static func patterns() -> PatternDef:
 	return PatternDef.from_dict(load_checked("patterns.json", PatternDef.SCHEMA))
 
 
-## Her and the Shoal (Stage 16).
-static func shoal() -> ShoalDef:
-	return ShoalDef.from_dict(load_checked("shoal.json", ShoalDef.SCHEMA))
+## The Scorpion, the stalker (Stage 16).
+static func scorpion() -> ScorpionDef:
+	return ScorpionDef.from_dict(load_checked("scorpion.json", ScorpionDef.SCHEMA))
 
 
 static func vending(id: String) -> VendingDef:

@@ -9,7 +9,7 @@ extends Node
 
 signal track_started(id: String)
 
-## She screams and the music stops dead; it comes back when she goes or dies.
+## The Scorpion screams and the music stops dead; it comes back when it goes or dies.
 const HUSHED_BY: Array[StringName] = [&"her_scream"]
 const BACK_AFTER: Array[StringName] = [&"her_leaves", &"her_dies"]
 const HUSH_SECONDS := 0.12
