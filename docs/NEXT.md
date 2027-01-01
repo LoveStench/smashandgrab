@@ -1,6 +1,6 @@
 # This is what you need to do next
 
-**Design the stalker** (`stage/16-the-shoal`): something big that you blast pieces off and that comes back angrier (DESIGN §4). Nothing to play yet; F10 is still Her, alone, whose entrance and returns it will take over. Her and the Shoal are shelved for a super hulk boss event (branches `park/her-alone` and `park/the-shoal`).
+**Design the stalker** (`stage/16-the-shoal`): the Scorpion body is picked (DESIGN §4, `docs/plans/stalker-looks.html`, models in `tools/blender/stalker_mockup.py`). Next: what you get for the swarm it kills, then the fight on F10. Nothing to play yet; F10 is still Her, alone, whose entrance and returns it will take over. Her and the Shoal are shelved for a super hulk boss event (branches `park/her-alone` and `park/the-shoal`).
 
 **Everything up to Draft 106 is signed off (owner, 2026-12-31).** The old playtest lists are gone from here; they are in this file's git history.
 
