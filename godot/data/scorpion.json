@@ -1,9 +1,10 @@
 {
 	"hide_scale": 0.6,
-	"hide_worn": 0.3,
+	"hide_worn": 0.2,
 	"open_scale": 2,
 	"open_slash_scale": 10,
 	"piece_share": 0.6,
+	"later_hunts": 2.0,
 	"rest_seconds": 0.55,
 	"meaner": 0.2,
 	"lead": 0.7,
@@ -29,7 +30,7 @@
 	"ram_damage": 24,
 	"flung_damage": 8,
 	"charge_scale": 2.6,
-	"horde_share": 0.4,
+	"horde_share": 0.24,
 	"return_seconds": 35,
 	"return_sooner": 0.4,
 	"pod_return_seconds": 8

@@ -66,13 +66,6 @@ func test_line_touches_along_it_and_not_beside_it() -> void:
 	assert_bool(line.touches(line.from + Vector2(50, 30), 9.0)).is_false()
 
 
-func test_outline_full_shape_is_all_inside_the_hit() -> void:
-	for kind: ScorpionAttack.Kind in [KIND.SWEEP, KIND.CUT, KIND.STAB, KIND.THROW, KIND.RAM]:
-		var attack: ScorpionAttack = _attack(kind, 90.0, 1.0)
-		for point: Vector2 in attack.outline():
-			assert_bool(attack.touches(point, 0.1)).is_true()
-
-
 func test_land_on_the_player_hurts_and_throws() -> void:
 	_add(_scorpion.prey.at - Vector2(60, 0))
 	assert_bool(_scorpion.land(_attack(KIND.SWEEP, 100.0, 1.0), 22.0, 600.0)).is_true()
@@ -124,7 +117,8 @@ func test_shots_from_its_left_break_the_glands() -> void:
 func test_a_broken_piece_never_costs_more_than_that_hunts_health() -> void:
 	var body: ScorpionBody = _add(Vector2(600, 600))
 	var most: float = _swarm.def_of(body.i).max_health
-	assert_float(_soak(body, 99999.0, Vector2.UP)).is_equal_approx(most / 3.0, 0.1)
+	var part: float = ScorpionBody.part_of(_scorpion.def, most, 0)
+	assert_float(_soak(body, 99999.0, Vector2.UP)).is_equal_approx(part, 0.1)
 	assert_float(_soak(body, 99999.0, Vector2.UP)).is_equal(0.0)
 
 
@@ -139,6 +133,23 @@ func test_third_hunt_hits_can_kill() -> void:
 	var body: ScorpionBody = _add(Vector2(600, 600), 2)
 	body.has.fill(false)
 	assert_float(_soak(body, 99999.0, Vector2.UP)).is_greater(9000.0)
+
+
+func test_hunts_cost_all_its_health_and_the_later_ones_more() -> void:
+	var parts: Array[float] = []
+	for hunt: int in ScorpionBody.PARTS:
+		parts.append(ScorpionBody.part_of(_scorpion.def, 15000.0, hunt))
+	assert_float(parts[0] + parts[1] + parts[2]).is_equal_approx(15000.0, 0.1)
+	assert_float(parts[1]).is_greater(parts[0])
+	assert_float(parts[2]).is_equal_approx(parts[1], 0.1)
+
+
+func test_cuts_come_from_the_other_side_each_time() -> void:
+	var body: ScorpionBody = _add(Vector2(600, 600), 2)
+	body._warn(_scorpion, KIND.CUT, 1.0)
+	var first: float = body.swing
+	body._warn(_scorpion, KIND.CUT, 1.0)
+	assert_float(body.swing).is_equal(-first)
 
 
 func test_choices_follow_the_pieces_it_has() -> void:
@@ -184,6 +195,15 @@ func test_send_away_keeps_its_health_for_the_return() -> void:
 	assert_float(_scorpion.back_in).is_equal_approx(_scorpion.def.return_seconds, 0.01)
 	_scorpion.join(_swarm.spawn(Vector2(700, 600), _type, true))
 	assert_float(_swarm.health[_scorpion.body.i]).is_equal_approx(4321.0, 0.1)
+
+
+func test_words_list_the_hunts_fought_and_the_kill() -> void:
+	assert_str(_scorpion.words()).is_empty()
+	_scorpion.fought[0] = 14.2
+	_scorpion.fought[1] = 21.8
+	assert_str(_scorpion.words()).is_equal("14 22")
+	_scorpion.killed = true
+	assert_str(_scorpion.words()).is_equal("14 22 killed")
 
 
 func test_horde_thins_only_while_it_hunts() -> void:

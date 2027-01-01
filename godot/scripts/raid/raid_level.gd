@@ -2272,6 +2272,7 @@ func _log_row() -> Dictionary:
 	row["captains"] = captain.kills
 	row["machine_damage"] = roundi(_tally.took_from(MachineDef.KNOWN))
 	row.merge(_tally.row(consumables), true)
+	row["hunts"] = scorpion.scorpion.words()
 	row["parts"] = _haul_at_end.count_of_kind("monster_part", loot.catalog)
 	if level != null:
 		row["level"] = level.hulk.name

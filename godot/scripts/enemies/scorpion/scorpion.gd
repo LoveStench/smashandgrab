@@ -23,7 +23,7 @@ const PLAYER_RADIUS := 9.0
 const FLUNG_MOST := 5
 const FLUNG_FAR := 190.0
 const THROW_FROM := 170.0
-const LOB_SECONDS := 0.55
+const LOB_SECONDS := 0.75
 ## What a throw does to the swarm it lands on.
 const LOB_CRUSH := 80.0
 ## A piece it has lost comes to rest after this long.
@@ -55,6 +55,9 @@ var lair := Vector2.ZERO
 var flung: Array[ScorpionFlung] = []
 var lost: Array[Lost] = []
 var rng := RandomNumberGenerator.new()
+## Seconds it has fought you in each hunt, and whether you killed it (the dev run log).
+var fought := PackedFloat32Array([0.0, 0.0, 0.0])
+var killed: bool = false
 
 ## For the raid to carry out and clear: cues and where, a freeze (seconds), a shake
 ## (0 to 1), crates broken, and shots fired (where from, and which way).
@@ -138,6 +141,8 @@ func step(delta: float) -> void:
 	if away != null:
 		back_in -= delta
 	if body != null:
+		if body.is_fighting():
+			fought[body.tier] += delta
 		body.step(self, delta)
 	_fly(delta)
 
@@ -162,6 +167,18 @@ func on_deaths() -> void:
 	jolt(0.12, 1.0)
 	body = null
 	died = true
+	killed = true
+
+
+## "14 22 19 killed": seconds of each hunt so far; blank if it never came.
+func words() -> String:
+	var out := PackedStringArray()
+	for seconds: float in fought:
+		if seconds > 0.0:
+			out.append(str(roundi(seconds)))
+	if killed:
+		out.append("killed")
+	return " ".join(out)
 
 
 ## SwarmSim.guard: what gets through to enemy i.

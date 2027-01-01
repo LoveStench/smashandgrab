@@ -351,7 +351,7 @@ art_portraits,res://assets/art/ui/portraits.png,backdrop,tools/blender/crew.py,i
 sfx_talk_line,res://assets/audio/raid/talk_line.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-30,placeholder,Cue 'talk_line' (data/cues.json): somebody in the mess hall says a line
 sfx_lesson,res://assets/audio/raid/lesson.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-30,placeholder,Cue 'lesson' (data/cues.json): a lesson of the first run comes up
 sfx_mess_murmur,res://assets/audio/raid/mess_murmur.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-30,placeholder,Cue 'mess_murmur' (data/cues.json): you walk into the mess hall
-art_raid_scorpion,res://assets/art/raid/scorpion.png,sprite,tools/blender/scorpion.py,in-house (generated),project,2027-01-01,placeholder,"The Scorpion, the stalker (raid): 13 frames of 224x224 by 3 hunts"
+art_raid_scorpion,res://assets/art/raid/scorpion.png,sprite,tools/blender/scorpion.py,in-house (generated),project,2027-01-01,placeholder,"The Scorpion, the stalker (raid): 18 frames of 224x224 by 3 hunts"
 art_raid_her,res://assets/art/raid/her.png,sprite,tools/blender/shoal_mouth_mockup.py,in-house (generated),project,2027-01-01,placeholder,Her (parked): 13 frames of 160x160 in a row
 art_raid_tug,res://assets/art/raid/tug.png,sprite,tools/blender/shoal_mockup.py,in-house (generated),project,2027-01-01,placeholder,"Tug, of the Shoal (raid)"
 art_raid_gaffer,res://assets/art/raid/gaffer.png,sprite,tools/blender/shoal_mockup.py,in-house (generated),project,2027-01-01,placeholder,"Gaffer, of the Shoal (raid)"

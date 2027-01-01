@@ -9,6 +9,7 @@ const SCHEMA := {
 	"open_scale": { "type": TYPE_FLOAT, "min": 0.0, "max": 10.0 },
 	"open_slash_scale": { "type": TYPE_FLOAT, "min": 0.0, "max": 40.0 },
 	"piece_share": { "type": TYPE_FLOAT, "min": 0.1, "max": 1.0 },
+	"later_hunts": { "type": TYPE_FLOAT, "min": 0.5, "max": 5.0 },
 	"rest_seconds": { "type": TYPE_FLOAT, "min": 0.2, "max": 6.0 },
 	"meaner": { "type": TYPE_FLOAT, "min": 0.0, "max": 0.3 },
 	"lead": { "type": TYPE_FLOAT, "min": 0.0, "max": 2.0 },
@@ -42,13 +43,15 @@ const SCHEMA := {
 
 ## What gets through its plates, and how much more for each piece it has lost.
 var hide_scale: float = 0.6
-var hide_worn: float = 0.3
+var hide_worn: float = 0.2
 ## What gets through while its blade is stuck; a slash then is worth far more.
 var open_scale: float = 2.0
 var open_slash_scale: float = 10.0
 ## A piece comes off at this share of the health one hunt costs it, if you keep to
 ## its side; otherwise the whole of that health takes the most hurt one.
 var piece_share: float = 0.6
+## The second and third hunts each cost it this many times the health of the first.
+var later_hunts: float = 2.0
 ## Between two attacks.
 var rest_seconds: float = 0.55
 ## Each piece it has lost makes it this much faster, and its rests and warnings this much shorter.
@@ -82,7 +85,7 @@ var flung_damage: float = 8.0
 ## How much faster than its walk it charges in.
 var charge_scale: float = 2.6
 ## The share of the usual horde that keeps coming while it hunts.
-var horde_share: float = 0.4
+var horde_share: float = 0.24
 ## Fended off, it is gone this long, less this share of it each time after.
 var return_seconds: float = 35.0
 var return_sooner: float = 0.4

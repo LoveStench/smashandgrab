@@ -16,7 +16,8 @@ extends RefCounted
 ## and (Draft 71, RunTally) damage taken by cause, seconds each gun was in hand,
 ## the second threat reached S, stims and grenades used, and (Draft 86)
 ## the hulk's machines, their kills and what they did to you, and whether the save
-## was ever changed by the debug panel. Appends; writes the header when the file is new. A file with an older
+## was ever changed by the debug panel, and the seconds of each of the Scorpion's hunts
+## (Draft 108). Appends; writes the header when the file is new. A file with an older
 ## header is renamed aside (run_log_old_*) and a new one started, so columns
 ## never misalign.
 
@@ -67,6 +68,7 @@ const COLUMNS: Array[String] = [
 	"s_at",
 	"stims_used",
 	"grenades_used",
+	"hunts",
 	"debug",
 ]
 

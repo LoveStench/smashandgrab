@@ -1,8 +1,8 @@
 class_name ScorpionBody
 extends RefCounted
 ## The Scorpion itself. It screams, charges you through the swarm, then picks an attack
-## for how far you are and which pieces it still has: every one is warned of by its pose,
-## a sound and its shape on the floor. Shoot a side and the piece there comes off for
+## for how far you are and which pieces it still has: every one is warned of by its pose
+## and a sound, and it goes dead still just before it lands. Shoot a side and the piece there comes off for
 ## good; it runs, and comes back smaller, faster and worse. The third time it dies. Its
 ## health does not come back.
 
@@ -23,6 +23,8 @@ enum Piece {
 
 ## Its health goes in this many parts, one for each hunt.
 const PARTS := 3
+## How fast a warning winds up: quick at first, then held.
+const WINDS := 0.4
 ## The side of it each piece is on: the club to its right, the glands to its left.
 const SIDES: Array[float] = [1.0, -1.0]
 ## It turns on you slowly, so you can get round to the side you want off it.
@@ -32,7 +34,7 @@ const TURN_WINDING := 1.9
 ## A warning stops following you this long before it lands.
 const LOCK := 0.3
 ## However angry it gets, no warning is shorter.
-const LEAST_WARNING := 0.42
+const LEAST_WARNING := 0.5
 ## The size of it in each hunt; its reach shrinks with it.
 const SIZES: Array[float] = [1.0, 0.86, 0.7]
 const SWEEP_HALF := 1.25
@@ -88,6 +90,8 @@ var worn: Array[float] = [0.0, 0.0]
 var attack: ScorpionAttack
 var locked: bool = false
 var is_open: bool = false
+## The side its tail cuts from, 1 or -1: it changes with every cut.
+var swing: float = 1.0
 ## The one of the swarm it holds up, ready to throw.
 var held: ScorpionFlung
 ## Its health while it is out of the level.
@@ -123,6 +127,11 @@ func scream(scorpion: Scorpion) -> void:
 
 func size() -> float:
 	return SIZES[tier]
+
+
+## Here and past its entrance, and not running away.
+func is_fighting() -> bool:
+	return state in [State.STALK, State.WIND, State.STRIKE, State.STUCK]
 
 
 ## 0 to 1 through a warning.
@@ -182,8 +191,8 @@ func soak(
 		dealt = maxf(dealt, amount) # Torn meat: no plates there.
 	if tier >= PARTS - 1:
 		return dealt
-	var part: float = most / PARTS
-	var floor_at: float = part * (PARTS - 1 - tier)
+	var part: float = part_of(def, most, tier)
+	var floor_at: float = part_of(def, most, 1) * (PARTS - 1 - tier)
 	if side != Piece.NONE and has[side]:
 		worn[side] += dealt
 	var off: bool = side != Piece.NONE and has[side] and worn[side] >= part * def.piece_share
@@ -191,6 +200,12 @@ func soak(
 		_coming_off = side if off else _most_worn()
 		return maxf(health - floor_at, 0.0)
 	return dealt
+
+
+## The health that `hunt` (0 to 2) costs it, out of `most`.
+static func part_of(def: ScorpionDef, most: float, hunt: int) -> float:
+	var first: float = most / (1.0 + def.later_hunts * (PARTS - 1))
+	return first if hunt == 0 else first * def.later_hunts
 
 
 ## Which side a hit travelling `direction` lands on.
@@ -433,6 +448,7 @@ func _warn(scorpion: Scorpion, kind: ScorpionAttack.Kind, hurry: float) -> void:
 	]
 	attack = ScorpionAttack.new()
 	attack.kind = kind
+	swing = -swing
 	locked = false
 	_shape(scorpion)
 	_enter(State.WIND, maxf(waits[kind] * hurry * (1.0 - def.meaner * 0.5 * tier), LEAST_WARNING))

@@ -1,12 +1,21 @@
 class_name ScorpionMarks
 extends Node2D
-## What you must read over the top of everything while the Scorpion hunts you: the ground
-## its next attack covers, filling up in the enemy-fire magenta and white once it has
-## stopped following you; the bodies in the air; and the ring while it is open.
-## Code-drawn (art bible fx_scorpion_marks).
+## What you must read over the top of everything while the Scorpion hunts you: the glint
+## on its weapon as it stops following you, the bodies in the air, and the ring while it
+## is open. Nothing marks the ground. Code-drawn (art bible fx_scorpion_marks).
 
-const FILL := 0.28
-const LOCKED_FILL := 0.5
+## Where each weapon ends when it is drawn back, facing right, in the order of
+## ScorpionAttack.Kind, before the size of the hunt.
+const TIPS: Array[Vector2] = [
+	Vector2(-34, 74),
+	Vector2(26, 116),
+	Vector2(-30, 0),
+	Vector2(56, -32),
+	Vector2(-30, 0),
+	Vector2(20, 0),
+]
+const GLINT_SECONDS := 0.16
+const GLINT := 30.0
 ## The bodies a creature sheet holds side by side, and the frames down it.
 const LOOKS := 3
 const FRAMES := 4
@@ -32,41 +41,49 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var body: ScorpionBody = scorpion.body
 	if body != null:
-		if body.state == ScorpionBody.State.WIND:
-			_draw_warning(body.attack, body.wound(), body.locked)
+		if body.state == ScorpionBody.State.WIND and body.locked:
+			_draw_glint(body)
 		if body.is_open:
 			var beat: float = 0.5 + 0.5 * sin(_clock * 14.0)
 			draw_arc(body.at, RING * body.size(), 0.0, TAU, 48, Color(UiStyle.BRAND, beat), 4.0)
 		if body.held != null:
-			var up: Vector2 = body.at + Vector2(0, -34.0)
-			_draw_body(body.held, up, 1.2, _clock * 3.0)
+			_draw_held(body)
 	for flung: ScorpionFlung in scorpion.flung:
 		_draw_flung(flung)
 
 
-## Fills from it outwards; the edge is there from the start.
-func _draw_warning(attack: ScorpionAttack, full: float, locked: bool) -> void:
-	if attack.reach < 1.0:
+static func tip_of(body: ScorpionBody) -> Vector2:
+	var tip: Vector2 = TIPS[body.attack.kind] * body.size()
+	if body.attack.kind == ScorpionAttack.Kind.CUT:
+		tip.y *= body.swing
+	return body.at + tip.rotated(body.facing)
+
+
+## A star that flares and is gone: from here on it cannot turn.
+func _draw_glint(body: ScorpionBody) -> void:
+	var gone: float = (ScorpionBody.LOCK - body.left) / GLINT_SECONDS
+	if gone > 1.0:
 		return
-	var colour: Color = Color.WHITE if locked else RaidPalette.ENEMY_FIRE
-	if full > 0.02:
-		var alpha: float = LOCKED_FILL if locked else FILL
-		draw_colored_polygon(_shut(attack.outline(full)), Color(RaidPalette.ENEMY_FIRE, alpha))
-	draw_polyline(attack.outline(), Color(RaidPalette.ENEMY_FIRE, 0.45), 5.0)
-	draw_polyline(attack.outline(), colour, 2.0)
+	var at: Vector2 = tip_of(body)
+	var far: float = GLINT * sin(PI * clampf(gone, 0.0, 1.0))
+	var points := PackedVector2Array()
+	for k: int in 8:
+		points.append(at + Vector2.from_angle(TAU * k / 8.0) * (far if k % 2 == 0 else far * 0.16))
+	if far > 1.0:
+		draw_colored_polygon(points, Color.WHITE)
 
 
-## An outline without its closing point, as a polygon wants it.
-static func _shut(points: PackedVector2Array) -> PackedVector2Array:
-	return points.slice(0, points.size() - 1)
+## Snatched off the floor and held up on the end of its tail, struggling.
+func _draw_held(body: ScorpionBody) -> void:
+	var up: float = clampf(body.wound() * 4.0, 0.0, 1.0)
+	var at: Vector2 = body.held.from.lerp(tip_of(body), up)
+	_draw_body(body.held, at, 1.0 + 0.4 * up, sin(_clock * 24.0) * 0.5)
 
 
 ## Never mistaken for one of the swarm running at you: ringed in magenta, spinning,
-## with a tail behind it, and a thrown one's landing place stays marked.
+## with a tail behind it. A thrown one has its shadow under it (ScorpionView).
 func _draw_flung(flung: ScorpionFlung) -> void:
 	var turn: float = _clock * SPIN
-	if flung.is_lob():
-		_draw_warning(flung.mark, flung.gone / flung.full, true)
 	var lift := Vector2(0, -44.0 * flung.height())
 	var back: Vector2 = flung.to.direction_to(flung.from) * TRAIL
 	var at: Vector2 = flung.at + lift

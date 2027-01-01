@@ -1,8 +1,7 @@
 class_name ScorpionAttack
 extends RefCounted
-## One attack of the Scorpion: what it is, and the ground it covers. The warning on
-## the floor is drawn from this same shape and the hit is tested against it, so what
-## you see is always what you get.
+## One attack of the Scorpion: what it is, and the ground it covers. Nothing is
+## drawn on the floor: ScorpionView stretches the weapon to this same reach and angle.
 
 enum Kind {
 	SWEEP, ## The club: a wide arc that throws you.
@@ -42,22 +41,3 @@ func touches(at: Vector2, radius: float) -> bool:
 	if off.length() > reach + radius:
 		return false
 	return off.length() < radius or absf(way.angle_to(off)) <= half + radius / off.length()
-
-
-## The outline of it, for the warning. `full` (0 to 1) is how far it has filled.
-func outline(full: float = 1.0) -> PackedVector2Array:
-	var points := PackedVector2Array()
-	if kind == Kind.THROW:
-		for k: int in 33:
-			points.append(spot + Vector2.from_angle(TAU * k / 32.0) * reach * full)
-	elif is_line():
-		var side: Vector2 = way.orthogonal() * half
-		var tip: Vector2 = from + way * reach * full
-		points.append_array([from + side, tip + side, tip - side, from - side, from + side])
-	else:
-		points.append(from)
-		for k: int in 25:
-			var turn: float = lerpf(-half, half, k / 24.0)
-			points.append(from + way.rotated(turn) * reach * full)
-		points.append(from)
-	return points

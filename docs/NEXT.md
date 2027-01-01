@@ -1,6 +1,6 @@
 # This is what you need to do next
 
-**Play the Scorpion** (`feature/stalker-scorpion`, cut from `stage/16-the-shoal`): F10 in a raid calls the stalker (DESIGN §4). Judge whether its attacks read, whether it is fun three times over, and whether it fits small rooms. If yes: how often it comes, its own drop, better sounds, and retiring the follower it replaces. Its unit tests are written but not run. Her and the Shoal are shelved for a super hulk boss event (branches `park/her-alone` and `park/the-shoal`).
+**Play the Scorpion** (`feature/stalker-scorpion`, cut from `stage/16-the-shoal`): F10 in a raid calls the stalker (DESIGN §4). The owner likes it. Second pass to play: no marks on the floor, its poses are the warning; longer second and third hunts; a thinner horde. The run log's `hunts` column has the seconds of each hunt. If it holds up: how often it comes, its own drop, better sounds, and retiring the follower it replaces. Its unit tests are written but not run. Her and the Shoal are shelved for a super hulk boss event (branches `park/her-alone` and `park/the-shoal`).
 
 **Everything up to Draft 106 is signed off (owner, 2026-12-31).** The old playtest lists are gone from here; they are in this file's git history.
 

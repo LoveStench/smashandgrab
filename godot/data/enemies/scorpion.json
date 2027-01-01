@@ -1,6 +1,6 @@
 {
 	"id": "scorpion",
-	"max_health": 9000,
+	"max_health": 15000,
 	"radius": 26,
 	"move_speed": 150,
 	"contact_damage": 30,
