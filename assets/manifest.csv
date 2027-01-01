@@ -351,3 +351,27 @@ art_portraits,res://assets/art/ui/portraits.png,backdrop,tools/blender/crew.py,i
 sfx_talk_line,res://assets/audio/raid/talk_line.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-30,placeholder,Cue 'talk_line' (data/cues.json): somebody in the mess hall says a line
 sfx_lesson,res://assets/audio/raid/lesson.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-30,placeholder,Cue 'lesson' (data/cues.json): a lesson of the first run comes up
 sfx_mess_murmur,res://assets/audio/raid/mess_murmur.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2026-12-30,placeholder,Cue 'mess_murmur' (data/cues.json): you walk into the mess hall
+art_raid_her,res://assets/art/raid/her.png,sprite,tools/blender/shoal_mouth_mockup.py,in-house (generated),project,2027-01-01,placeholder,Her (raid): 13 frames of 160x160 in a row
+art_raid_tug,res://assets/art/raid/tug.png,sprite,tools/blender/shoal_mockup.py,in-house (generated),project,2027-01-01,placeholder,"Tug, of the Shoal (raid)"
+art_raid_gaffer,res://assets/art/raid/gaffer.png,sprite,tools/blender/shoal_mockup.py,in-house (generated),project,2027-01-01,placeholder,"Gaffer, of the Shoal (raid)"
+art_raid_netter,res://assets/art/raid/netter.png,sprite,tools/blender/shoal_mockup.py,in-house (generated),project,2027-01-01,placeholder,"Netter, of the Shoal (raid)"
+art_raid_lantern,res://assets/art/raid/lantern.png,sprite,tools/blender/shoal_mockup.py,in-house (generated),project,2027-01-01,placeholder,"Lantern, of the Shoal (raid)"
+sfx_her_comes,res://assets/audio/raid/her_comes.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2027-01-01,placeholder,Cue 'her_comes' (data/cues.json): She enters the level
+sfx_her_step,res://assets/audio/raid/her_step.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2027-01-01,placeholder,Cue 'her_step' (data/cues.json): Each of her steps
+sfx_her_crouch,res://assets/audio/raid/her_crouch.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2027-01-01,placeholder,Cue 'her_crouch' (data/cues.json): She crouches: a pounce comes in 0.9 s
+sfx_her_lock,res://assets/audio/raid/her_lock.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2027-01-01,placeholder,Cue 'her_lock' (data/cues.json): Her aim stops following you: dodge now
+sfx_her_leap,res://assets/audio/raid/her_leap.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2027-01-01,placeholder,Cue 'her_leap' (data/cues.json): She leaves the ground
+sfx_her_land,res://assets/audio/raid/her_land.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2027-01-01,placeholder,Cue 'her_land' (data/cues.json): She lands
+sfx_her_dodged,res://assets/audio/raid/her_dodged.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2027-01-01,placeholder,Cue 'her_dodged' (data/cues.json): You only just dodged her: your dash is back
+sfx_her_grab,res://assets/audio/raid/her_grab.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2027-01-01,placeholder,Cue 'her_grab' (data/cues.json): You are in her mouth
+sfx_her_spit,res://assets/audio/raid/her_spit.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2027-01-01,placeholder,Cue 'her_spit' (data/cues.json): You shot your way out of her mouth
+sfx_her_bite,res://assets/audio/raid/her_bite.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2027-01-01,placeholder,Cue 'her_bite' (data/cues.json): She bites
+sfx_her_shriek,res://assets/audio/raid/her_shriek.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2027-01-01,placeholder,Cue 'her_shriek' (data/cues.json): A third of her health is gone
+sfx_her_fed,res://assets/audio/raid/her_fed.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2027-01-01,placeholder,Cue 'her_fed' (data/cues.json): Something other than you goes down her throat
+sfx_her_dies,res://assets/audio/raid/her_dies.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2027-01-01,placeholder,Cue 'her_dies' (data/cues.json): She dies and the pack runs
+sfx_tug_throw,res://assets/audio/raid/tug_throw.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2027-01-01,placeholder,Cue 'tug_throw' (data/cues.json): You hurl a Tug
+sfx_tug_grab,res://assets/audio/raid/tug_grab.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2027-01-01,placeholder,Cue 'tug_grab' (data/cues.json): A Tug hangs on to you
+sfx_tug_shove,res://assets/audio/raid/tug_shove.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2027-01-01,placeholder,"Cue 'tug_shove' (data/cues.json): A Tug knocks you, or is hit by another"
+sfx_gaffer_hook,res://assets/audio/raid/gaffer_hook.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2027-01-01,placeholder,Cue 'gaffer_hook' (data/cues.json): A Gaffer hooks you
+sfx_gaffer_snap,res://assets/audio/raid/gaffer_snap.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2027-01-01,placeholder,Cue 'gaffer_snap' (data/cues.json): You break its line
+sfx_lantern_burst,res://assets/audio/raid/lantern_burst.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2027-01-01,placeholder,Cue 'lantern_burst' (data/cues.json): A Lantern goes off and blinds its friends

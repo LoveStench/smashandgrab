@@ -13,6 +13,8 @@ var nests: NestBehaviour
 var packs := PackSet.new()
 var footfalls := Footfalls.new()
 var idle: IdleBehaviour
+## Nests put nothing out while she is here (they can still be broken).
+var nests_quiet: bool = false
 ## Bloater bursts and nests destroyed this tick (caller-visible; cleared by emit_cues).
 var bursts := PackedVector2Array()
 ## Radius and container damage of each burst (parallel to bursts).
@@ -53,6 +55,8 @@ func before_swarm(delta: float, player_pos: Vector2, threat: ThreatMeter) -> voi
 	for k: int in range(first_new, packs.alerts.size()):
 		var at: Vector2 = packs.alerts[k]
 		NestBehaviour.wake_within(_swarm, at, _raid_def.pack_alert_radius)
+	if nests_quiet:
+		return
 	nests.step(_swarm, delta, player_pos, _raid_def.agro_radius, threat.value, _type_of, _grid)
 
 

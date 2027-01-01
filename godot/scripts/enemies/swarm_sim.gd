@@ -40,6 +40,14 @@ const CHAIN_PER_STEP := 24
 const FLINCHES_PER_STEP := 6
 ## A bite recoil (EnemyDef.bite_recoil) takes this long.
 const BITE_RECOIL_TIME := 0.18
+## What moves each creature (_anchored): the flow field, nothing, or its own
+## behaviour through `drives` (the Shoal).
+const WALKS := 0
+const ROOTED := 1
+const DRIVEN := 2
+## A driven body wider than this still fits through a one-tile gap: it is drawn
+## and shot at its own size, but walks at this one.
+const DRIVEN_WIDTH := 14.0
 
 var count: int = 0
 var capacity: int = 0
@@ -116,6 +124,12 @@ var smash_damage := PackedFloat32Array()
 ## Takes a cell, true if it holds an intact container (the raid sets it;
 ## unset, nothing is smashed).
 var smashable: Callable
+## Where each driven creature is going, in pixels a second; its behaviour sets
+## this and its facing every tick.
+var drives := PackedVector2Array()
+## What gets through to a driven creature: takes its index, the damage and the
+## way the hit travelled, and returns the damage left.
+var guard: Callable
 ## Every creature's health is this many times its def's (Draft 59). Kept here,
 ## not on the defs, which F3 writes back to disk.
 var health_scale: float = 1.0
@@ -131,7 +145,7 @@ var _near := PackedInt32Array()
 var _defs: Array[EnemyDef] = []
 var _members := SwarmMembers.new()
 var _next_id: int = 1
-## 1 for creatures that never move or attack (nests); behaviours drive them.
+## WALKS, ROOTED (nests: never move or attack) or DRIVEN.
 var _anchored := PackedByteArray()
 var _radius := PackedFloat32Array()
 var _air := PackedByteArray()
@@ -170,6 +184,7 @@ func _init(def: EnemyDef, max_enemies: int, area: Vector2) -> void:
 	ids.resize(capacity)
 	variants.resize(capacity)
 	_anchored.resize(capacity)
+	drives.resize(capacity)
 	awake.resize(capacity)
 	homes.resize(capacity)
 	idles.resize(capacity)
@@ -257,7 +272,8 @@ func spawn(at: Vector2, type: int = 0, is_awake: bool = true) -> int:
 	ids[i] = _next_id
 	variants[i] = roll_variant(variant_seed, _next_id, def.variants)
 	_next_id += 1
-	_anchored[i] = 1 if def.is_anchored() else 0
+	_anchored[i] = ROOTED if def.is_anchored() else (DRIVEN if def.is_driven() else WALKS)
+	drives[i] = Vector2.ZERO
 	awake[i] = 1 if is_awake else 0
 	homes[i] = at
 	idles[i] = 0
@@ -349,7 +365,12 @@ func clear_deaths() -> void:
 func damage(i: int, amount: float, direction: Vector2 = Vector2.ZERO) -> bool:
 	if i < 0 or i >= count or health[i] <= 0.0:
 		return false
-	health[i] -= amount * status.fuel if status.burn[i] > 0.0 else amount
+	var dealt: float = amount * status.fuel if status.burn[i] > 0.0 else amount
+	if _anchored[i] == DRIVEN and guard.is_valid():
+		dealt = guard.call(i, dealt, direction)
+		if dealt <= 0.0:
+			return false
+	health[i] -= dealt
 	_hit_by[i] = hit_source
 	_hit_how[i] = hit_how
 	_wake(i)
@@ -397,7 +418,9 @@ func step(
 	var agro_sq: float = wake_radius * wake_radius
 	var flyer_field: FlowField = air_field if air_field != null else field
 	for i: int in count:
-		if _anchored[i] == 1:
+		if _anchored[i] != WALKS:
+			if _anchored[i] == DRIVEN:
+				_carry(i, delta, grid)
 			continue
 		if status.on[i] == 1 and status.nailed[i] != SwarmStatus.NONE:
 			continue
@@ -430,6 +453,40 @@ func step(
 	status.spread(self)
 	_release_grid()
 	return dealt
+
+
+## Moves a driven creature the way its behaviour set, with its knocks and its
+## neighbours. Walls stop it; only its behaviour hurts the player.
+func _carry(i: int, delta: float, grid: RoomGrid) -> void:
+	var def: EnemyDef = _defs[types[i]]
+	flash[i] = maxf(0.0, flash[i] - delta)
+	var along: Vector2 = drives[i]
+	if status.on[i] == 1:
+		if status.nailed[i] != SwarmStatus.NONE:
+			return
+		along *= status.speed_scale(i)
+	var pos: Vector2 = positions[i]
+	var push: Vector2 = Vector2.ZERO
+	if holding[i] == 0 and (i + _tick) % SEPARATION_EVERY == 0:
+		push = _separation(i, pos)
+	var motion: Vector2 = (along + _knock[i]) * delta + push
+	positions[i] = GridMover.move(grid, pos, motion, minf(def.radius, DRIVEN_WIDTH))
+	_knock[i] *= maxf(0.0, 1.0 - KNOCKBACK_DECAY * delta)
+	_attack_timer[i] = maxf(0.0, _attack_timer[i] - delta)
+	if _attack_timer[i] <= 0.0:
+		_bash_ahead(i, def)
+
+
+## Stops a creature dead: no knock left.
+func still(i: int) -> void:
+	_knock[i] = Vector2.ZERO
+
+
+## Takes enemy i out of the level without killing it. Indices move: never call
+## this while looping over them upwards.
+func take_away(i: int) -> void:
+	if i >= 0 and i < count:
+		_swap_remove(i)
 
 
 func _hold_grid(grid: RoomGrid) -> void:
@@ -680,17 +737,8 @@ func _attack_one(i: int, def: EnemyDef, delta: float, in_reach: bool, grid: Room
 		if def.bite_recoil > 0.0:
 			_recoil[i] = BITE_RECOIL_TIME
 		return def.contact_damage
-	if _any_shut and def.bulkhead_bash > 0.0 and holding[i] == 0:
-		var ahead: Vector2 = positions[i] + Vector2.from_angle(facings[i]) * (
-			def.radius + BASH_PROBE
-		)
-		var k: int = _cell_index(ahead)
-		if k >= 0 and _doors[k] > 0:
-			var cell := Vector2i(k % _grid_w, k / _grid_w)
-			_attack_timer[i] = def.attack_cooldown
-			bash_cells.append(cell)
-			bash_damage.append(def.contact_damage * def.bulkhead_bash)
-			return 0.0
+	if holding[i] == 0 and _bash_ahead(i, def):
+		return 0.0
 	if def.container_bash > 0.0 and smashable.is_valid():
 		var target: Vector2i = _smash_target(positions[i], def.radius + BASH_PROBE, grid)
 		if target.x >= 0:
@@ -698,6 +746,20 @@ func _attack_one(i: int, def: EnemyDef, delta: float, in_reach: bool, grid: Room
 			smash_cells.append(target)
 			smash_damage.append(def.contact_damage * def.container_bash)
 	return 0.0
+
+
+## Bashes the closed bulkhead enemy i is pressed against. False if there is none.
+func _bash_ahead(i: int, def: EnemyDef) -> bool:
+	if not _any_shut or def.bulkhead_bash <= 0.0:
+		return false
+	var ahead: Vector2 = positions[i] + Vector2.from_angle(facings[i]) * (def.radius + BASH_PROBE)
+	var k: int = _cell_index(ahead)
+	if k < 0 or _doors[k] == 0:
+		return false
+	_attack_timer[i] = def.attack_cooldown
+	bash_cells.append(Vector2i(k % _grid_w, k / _grid_w))
+	bash_damage.append(def.contact_damage * def.bulkhead_bash)
+	return true
 
 
 ## A container cell within `reach` of `pos`, or (-1, -1).
@@ -765,6 +827,7 @@ func _swap_remove(i: int) -> void:
 	ids[i] = ids[last]
 	variants[i] = variants[last]
 	_anchored[i] = _anchored[last]
+	drives[i] = drives[last]
 	awake[i] = awake[last]
 	homes[i] = homes[last]
 	idles[i] = idles[last]

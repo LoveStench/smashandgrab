@@ -1078,6 +1078,120 @@
 		"max_voices": 1,
 		"min_interval": 0.5
 	},
+	"her_comes": {
+		"stream": "res://assets/audio/raid/her_comes.wav",
+		"volume_db": 0,
+		"max_voices": 1,
+		"min_interval": 1
+	},
+	"her_step": {
+		"stream": "res://assets/audio/raid/her_step.wav",
+		"volume_db": -6,
+		"max_voices": 2,
+		"min_interval": 0.1
+	},
+	"her_crouch": {
+		"stream": "res://assets/audio/raid/her_crouch.wav",
+		"volume_db": -1,
+		"max_voices": 1,
+		"min_interval": 0.1
+	},
+	"her_lock": {
+		"stream": "res://assets/audio/raid/her_lock.wav",
+		"volume_db": 0,
+		"max_voices": 1,
+		"min_interval": 0.1
+	},
+	"her_leap": {
+		"stream": "res://assets/audio/raid/her_leap.wav",
+		"volume_db": -3,
+		"max_voices": 1,
+		"min_interval": 0.1
+	},
+	"her_land": {
+		"stream": "res://assets/audio/raid/her_land.wav",
+		"volume_db": 0,
+		"max_voices": 2,
+		"min_interval": 0.05
+	},
+	"her_dodged": {
+		"stream": "res://assets/audio/raid/her_dodged.wav",
+		"volume_db": -3,
+		"max_voices": 1,
+		"min_interval": 0.1
+	},
+	"her_grab": {
+		"stream": "res://assets/audio/raid/her_grab.wav",
+		"volume_db": 0,
+		"max_voices": 1,
+		"min_interval": 0.1
+	},
+	"her_spit": {
+		"stream": "res://assets/audio/raid/her_spit.wav",
+		"volume_db": 0,
+		"max_voices": 1,
+		"min_interval": 0.1
+	},
+	"her_bite": {
+		"stream": "res://assets/audio/raid/her_bite.wav",
+		"volume_db": 0,
+		"max_voices": 1,
+		"min_interval": 0.1
+	},
+	"her_shriek": {
+		"stream": "res://assets/audio/raid/her_shriek.wav",
+		"volume_db": 0,
+		"max_voices": 1,
+		"min_interval": 0.5
+	},
+	"her_fed": {
+		"stream": "res://assets/audio/raid/her_fed.wav",
+		"volume_db": -1,
+		"max_voices": 1,
+		"min_interval": 0.1
+	},
+	"her_dies": {
+		"stream": "res://assets/audio/raid/her_dies.wav",
+		"volume_db": 0,
+		"max_voices": 1,
+		"min_interval": 0
+	},
+	"tug_throw": {
+		"stream": "res://assets/audio/raid/tug_throw.wav",
+		"volume_db": -2,
+		"max_voices": 2,
+		"min_interval": 0.05
+	},
+	"tug_grab": {
+		"stream": "res://assets/audio/raid/tug_grab.wav",
+		"volume_db": -3,
+		"max_voices": 2,
+		"min_interval": 0.08
+	},
+	"tug_shove": {
+		"stream": "res://assets/audio/raid/tug_shove.wav",
+		"volume_db": -4,
+		"max_voices": 3,
+		"min_interval": 0.06
+	},
+	"gaffer_hook": {
+		"stream": "res://assets/audio/raid/gaffer_hook.wav",
+		"volume_db": -2,
+		"max_voices": 1,
+		"min_interval": 0.1
+	},
+	"gaffer_snap": {
+		"stream": "res://assets/audio/raid/gaffer_snap.wav",
+		"volume_db": -2,
+		"max_voices": 1,
+		"min_interval": 0.1
+	},
+	"lantern_burst": {
+		"stream": "res://assets/audio/raid/lantern_burst.wav",
+		"volume_db": -1,
+		"max_voices": 2,
+		"min_interval": 0.05
+	},
 	"follower_arrive": {
 		"stream": "res://assets/audio/raid/follower_arrive.wav",
 		"volume_db": 0,

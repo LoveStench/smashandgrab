@@ -1,0 +1,17 @@
+{
+	"id": "lantern",
+	"max_health": 18,
+	"radius": 8,
+	"move_speed": 125,
+	"contact_damage": 5,
+	"attack_cooldown": 1.0,
+	"knockback_resist": 0.0,
+	"field": "ground",
+	"behaviour": "shoal",
+	"variants": 1,
+	"loop_fps": 6,
+	"threat": 0.4,
+	"gibs": 2,
+	"bulkhead_bash": 1,
+	"loot": "small_creature"
+}

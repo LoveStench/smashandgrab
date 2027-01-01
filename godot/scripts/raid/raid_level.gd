@@ -56,6 +56,11 @@ const CREATURES: Array[String] = [
 	"howler",
 	"nest",
 	"follower",
+	"her",
+	"tug",
+	"gaffer",
+	"netter",
+	"lantern",
 ]
 ## Creatures with an elite version (Draft 41; Good Luck! hulks). Brutes join
 ## them at the Fifth Deepening (Draft 59).
@@ -200,6 +205,8 @@ var run: RaidRun
 var hunters: HunterCall
 ## The hulk's stalker, once a raid (Draft 59).
 var stalker: StalkerCall
+## Her and the Shoal (Stage 16).
+var her: RaidShoal
 ## Which kills leave a monster part (Draft 59).
 var parts: PartDrops
 var feel: FeelDef
@@ -586,6 +593,7 @@ func _setup_level_views() -> void:
 	if prize != null:
 		_add_prize_views()
 	_add_machine_views()
+	her.add_views()
 
 
 func _add_captain_view(view_name: String, index: int, below: bool) -> void:
@@ -710,6 +718,7 @@ func _physics_process(delta: float) -> void:
 	profiler.lap("sim_player")
 	fields.update(RoomGrid.world_to_cell(player.position))
 	profiler.lap("sim_fields")
+	director.nests_quiet = her.shoal.holds_the_horde()
 	director.before_swarm(delta, player.position, run.threat)
 	profiler.lap("sim_idle_nests")
 	_step_enemies(delta)
@@ -730,6 +739,7 @@ func _physics_process(delta: float) -> void:
 		buff_pickups.step(delta, player.position)
 	profiler.lap("sim_loot")
 	_hurt(director.on_deaths(player.position, player.state.def.radius), "bloater")
+	her.after_swarm()
 	troop.on_deaths(swarm, shots)
 	_step_captain()
 	_step_prize(delta)
@@ -818,6 +828,9 @@ func _dev_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("debug_quest_item") and not _ended:
 		loot.haul.add_item(DEV_QUEST_ITEM, 1)
 		_hud.show_message("DEV: FLIGHT RECORDER ADDED (BOUNTY ITEM)", 1.5)
+	elif event.is_action_pressed("debug_shoal") and not _ended:
+		if not her.call_her():
+			_hud.show_message("DEV: SHE IS HERE ALREADY", 1.5)
 	elif event.is_action_pressed("debug_empty_stash"):
 		Session.stash.clear()
 		_hud.show_message("DEV: STASH EMPTIED", 1.5)
@@ -886,6 +899,7 @@ func _build_rules() -> void:
 func _build_fields() -> void:
 	fields = FieldPair.new(grid, raid_def.field_box())
 	fields.build_now(RoomGrid.world_to_cell(layout.player_start))
+	her = RaidShoal.new(self, rng_seed + 16)
 
 
 ## The hulk's difficulty; a plain one on the test level.
@@ -1357,6 +1371,7 @@ func _add_tuning_sources() -> void:
 	tuning.add_source("Raid", "raid.json", raid_def, RaidDef.SCHEMA)
 	tuning.add_source("Waves", "waves.json", waves.def, WaveDef.SCHEMA)
 	tuning.add_source("Patterns", "patterns.json", troop.def, PatternDef.SCHEMA)
+	tuning.add_source("Shoal", "shoal.json", her.shoal.def, ShoalDef.SCHEMA)
 	tuning.add_source("Picks", "picks.json", picks.rules, PickRules.SCHEMA)
 	tuning.add_source("Feel", "feel.json", feel, FeelDef.SCHEMA)
 	tuning.add_source("Loot", "loot_rules.json", loot.rules, LootRulesDef.SCHEMA)
@@ -1540,9 +1555,11 @@ func _step_enemies(delta: float) -> void:
 	profiler.lap("sim_behaviours")
 	if pull != Vector2.ZERO and not player.state.is_dead():
 		player.position = GridMover.move_player(grid, player.position, pull, radius)
+	her.step(delta)
 	swarm.noise_radius = _gunfire_noise()
 	_hurt(swarm.step(delta, grid, fields.ground, player.position, radius, fields.air), "swarm")
-	hunters.tick(delta, swarm, player.position, _screen_rect(), run.threat, fields.ground)
+	if not her.shoal.holds_the_horde():
+		hunters.tick(delta, swarm, player.position, _screen_rect(), run.threat, fields.ground)
 	_apply_bashes()
 	profiler.lap("sim_swarm")
 	var cut: PackedVector2Array = player.cut_bullets(shots)
@@ -1588,7 +1605,7 @@ func _last_chance(cause: String) -> float:
 
 
 func _hurt(amount: float, cause: String) -> void:
-	if amount <= 0.0 or invulnerable or player.state.is_dead():
+	if amount <= 0.0 or invulnerable or player.state.is_dead() or her.shields_from(cause):
 		return
 	_last_hurt = cause
 	if cause == "oxygen":
@@ -1601,6 +1618,26 @@ func _hurt(amount: float, cause: String) -> void:
 		gear.just_revived = false
 		_hud.show_message("SPARE HEART", 2.0)
 		CueBus.play(&"spare_heart", player.position)
+
+
+func hurt_player(amount: float, cause: String) -> void:
+	_hurt(amount, cause)
+
+
+## Freezes the game for a moment and shakes the camera (0 to 1).
+func jolt(seconds: float, amount: float) -> void:
+	_hitstop.request(seconds, 0.0)
+	if amount > 0.0:
+		player.camera.shake.add(amount)
+
+
+func screen_rect() -> Rect2:
+	return _screen_rect()
+
+
+## A spot off screen that something can walk here from, or INF.
+func off_screen_spot() -> Vector2:
+	return run.spawner.pick_cell(grid, fields.ground, _screen_cells(), run.pods.positions)
 
 
 ## The visible screen in cells (centred on the camera).
@@ -1616,6 +1653,8 @@ func _screen_rect() -> Rect2:
 
 ## The stream, or the horde once a life pod is set off.
 func _spawn_arrivals(delta: float) -> void:
+	if her.shoal.holds_the_horde():
+		return
 	_spawn_called_waves(delta)
 	if not arrivals:
 		return
@@ -1750,7 +1789,7 @@ func _emit_wave_cues() -> void:
 
 ## The stalker comes once, from off screen like the rest.
 func _call_stalker() -> void:
-	if not arrivals or not stalker.is_due(run.seconds):
+	if not arrivals or her.shoal.holds_the_horde() or not stalker.is_due(run.seconds):
 		return
 	var at: Vector2 = run.spawner.pick_cell(
 		grid,
@@ -1986,6 +2025,7 @@ func _blast_containers() -> void:
 func _on_player_meleed(origin: Vector2, facing: Vector2, hits: int) -> void:
 	var melee: MeleeAttack = player.melee
 	var arc: float = melee.def.arc_degrees
+	her.slashed(facing, deg_to_rad(arc) * 0.5)
 	if containers.damage_arc(origin, facing, melee.reach(), arc, melee.def.container_damage) > 0:
 		melee.landed()
 	player.drink(gear_effects.on_slash(rig, origin, hits, melee.kills))
