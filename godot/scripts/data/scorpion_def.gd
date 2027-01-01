@@ -12,6 +12,11 @@ const SCHEMA := {
 	"later_hunts": { "type": TYPE_FLOAT, "min": 0.5, "max": 5.0 },
 	"rest_seconds": { "type": TYPE_FLOAT, "min": 0.2, "max": 6.0 },
 	"meaner": { "type": TYPE_FLOAT, "min": 0.0, "max": 0.3 },
+	"rest_meaner": { "type": TYPE_FLOAT, "min": 0.0, "max": 0.45 },
+	"last_hide": { "type": TYPE_FLOAT, "min": 0.1, "max": 2.0 },
+	"press": { "type": TYPE_FLOAT, "min": 0.0, "max": 1.5 },
+	"press_meaner": { "type": TYPE_FLOAT, "min": 0.0, "max": 0.7 },
+	"lead_meaner": { "type": TYPE_FLOAT, "min": 0.0, "max": 0.5 },
 	"lead": { "type": TYPE_FLOAT, "min": 0.0, "max": 2.0 },
 	"sweep_windup": { "type": TYPE_FLOAT, "min": 0.3, "max": 3.0 },
 	"sweep_reach": { "type": TYPE_FLOAT, "min": 40.0, "max": 240.0 },
@@ -54,8 +59,18 @@ var piece_share: float = 0.6
 var later_hunts: float = 2.0
 ## Between two attacks.
 var rest_seconds: float = 0.55
-## Each piece it has lost makes it this much faster, and its rests and warnings this much shorter.
+## Each piece it has lost makes it this much faster, and its warnings shorter by half as much.
 var meaner: float = 0.2
+## Each piece it has lost makes its rests this much shorter.
+var rest_meaner: float = 0.35
+## What gets through in the last hunt, whichever side you hit.
+var last_hide: float = 0.7
+## How much of its walking speed it keeps while it winds up a blow, and how much more
+## for each piece it has lost.
+var press: float = 0.35
+var press_meaner: float = 0.25
+## How much better it guesses where you are heading for each piece it has lost.
+var lead_meaner: float = 0.15
 ## How well it guesses where you are heading (1 = exactly).
 var lead: float = 0.7
 ## Each attack: its warning, how far it gets and what it does to you.
@@ -63,7 +78,7 @@ var sweep_windup: float = 0.8
 var sweep_reach: float = 112.0
 var sweep_damage: float = 22.0
 var cut_windup: float = 0.6
-var cut_reach: float = 84.0
+var cut_reach: float = 96.0
 var cut_damage: float = 16.0
 var stab_windup: float = 0.75
 var stab_reach: float = 124.0

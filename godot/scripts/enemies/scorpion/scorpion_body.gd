@@ -30,7 +30,8 @@ const SIDES: Array[float] = [1.0, -1.0]
 ## It turns on you slowly, so you can get round to the side you want off it.
 const TURN := 1.5
 const TURN_WALKING := 6.0
-const TURN_WINDING := 1.9
+## Once it has picked an attack it comes round on you much faster.
+const TURN_WINDING := 3.2
 ## A warning stops following you this long before it lands.
 const LOCK := 0.3
 ## However angry it gets, no warning is shorter.
@@ -53,6 +54,14 @@ const CLOSE := 64.0
 const TREAD := 34.0
 const CUTS := 3
 const CUT_STEP := 34.0
+## It springs that far forward in the last moment before a cut.
+const SPRING := 0.1
+## The attacks it comes on with while it winds them up: walking away is not enough.
+const PRESSING: Array[ScorpionAttack.Kind] = [
+	ScorpionAttack.Kind.SWEEP,
+	ScorpionAttack.Kind.CUT,
+	ScorpionAttack.Kind.STAB,
+]
 const SHOVES: Array[float] = [640.0, 320.0, 260.0, 0.0, 0.0, 560.0]
 const STRIKES: Array[float] = [0.2, 0.14, 0.12, 0.3, 0.15, 2.0]
 const RECOVERS: Array[float] = [0.55, 0.35, 0.0, 0.35, 0.3, 0.8]
@@ -157,6 +166,8 @@ func step(scorpion: Scorpion, delta: float) -> void:
 		State.STRIKE:
 			_strike_on(scorpion, delta)
 		State.STUCK:
+			if _more > 0:
+				_chase(scorpion, delta)
 			if left <= 0.0:
 				_after(scorpion)
 		State.SHRIEK:
@@ -187,6 +198,8 @@ func soak(
 	var dealt: float = amount * minf(def.hide_scale + def.hide_worn * tier, 2.0)
 	if is_open:
 		dealt = amount * (def.open_slash_scale if slash else def.open_scale)
+	elif tier == PARTS - 1:
+		dealt = amount * def.last_hide
 	elif side != Piece.NONE and not has[side]:
 		dealt = maxf(dealt, amount) # Torn meat: no plates there.
 	if tier >= PARTS - 1:
@@ -287,7 +300,7 @@ func _shriek_on(scorpion: Scorpion) -> void:
 
 
 func _rest(scorpion: Scorpion) -> float:
-	return scorpion.def.rest_seconds * (1.0 - scorpion.def.meaner * tier)
+	return scorpion.def.rest_seconds * maxf(1.0 - scorpion.def.rest_meaner * tier, 0.1)
 
 
 func _turning() -> float:
@@ -492,13 +505,41 @@ func _shape(scorpion: Scorpion) -> void:
 
 func _wind(scorpion: Scorpion, delta: float) -> void:
 	if left > LOCK:
-		_turn(at.angle_to_point(scorpion.prey.at), TURN_WINDING * (1.0 + 0.4 * tier) * delta)
+		_turn(at.angle_to_point(_aim(scorpion)), TURN_WINDING * (1.0 + 0.4 * tier) * delta)
+		_press(scorpion)
 		_shape(scorpion)
 	elif not locked:
 		locked = true
 		scorpion.say(&"her_lock", at)
+	elif left <= SPRING and attack.kind == ScorpionAttack.Kind.CUT:
+		scorpion.swarm.drives[i] = attack.way * CUT_STEP / SPRING
+		attack.from = at
 	if left <= 0.0:
 		_strike(scorpion)
+
+
+## Where you will be when this attack lands, as well as it can guess: better each hunt.
+func _aim(scorpion: Scorpion) -> Vector2:
+	var prey: ScorpionPrey = scorpion.prey
+	var far: float = at.distance_to(prey.at)
+	var takes: float = LOCK
+	if attack.kind == ScorpionAttack.Kind.RAM:
+		takes += far / scorpion.def.ram_speed
+	elif attack.kind == ScorpionAttack.Kind.SPRAY:
+		takes += far / scorpion.def.spray_speed
+	var guess: float = minf(scorpion.def.lead + scorpion.def.lead_meaner * tier, 1.0)
+	return scorpion.ground.ahead(prey.at, prey.velocity * guess * takes)
+
+
+## It keeps coming at you as it winds up a blow, until it locks.
+func _press(scorpion: Scorpion) -> void:
+	var prey: Vector2 = scorpion.prey.at
+	if not PRESSING.has(attack.kind) or at.distance_to(prey) < BULK * size() + 8.0:
+		return
+	if scorpion.ground.open(at, prey):
+		var share: float = scorpion.def.press + scorpion.def.press_meaner * tier
+		scorpion.swarm.drives[i] = at.direction_to(prey) * _speed(scorpion) * share
+		_plough(scorpion)
 
 
 func _strike(scorpion: Scorpion) -> void:
@@ -581,12 +622,22 @@ func _recover(scorpion: Scorpion, seconds: float) -> void:
 	is_open = stabbed
 
 
+## Between the cuts of a run it stays on you.
+func _chase(scorpion: Scorpion, delta: float) -> void:
+	var prey: Vector2 = scorpion.prey.at
+	_turn(at.angle_to_point(prey), TURN_WINDING * (1.0 + 0.4 * tier) * delta)
+	if at.distance_to(prey) > CLOSE * size() and scorpion.ground.open(at, prey):
+		scorpion.swarm.drives[i] = at.direction_to(prey) * _speed(scorpion)
+
+
 ## The next cut of a run of them, or back to walking.
 func _after(scorpion: Scorpion) -> void:
-	if _more > 0:
+	var near: float = scorpion.def.cut_reach + CUT_STEP * 2.0
+	if _more > 0 and at.distance_to(scorpion.prey.at) < near:
 		_more -= 1
-		_turn(at.angle_to_point(scorpion.prey.at), PI)
+		_turn(at.angle_to_point(_aim(scorpion)), PI)
 		_warn(scorpion, ScorpionAttack.Kind.CUT, 0.7)
 		return
 	attack = null
+	_more = 0
 	_enter(State.STALK, _rest(scorpion) * scorpion.rng.randf_range(0.85, 1.15))

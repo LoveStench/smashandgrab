@@ -187,6 +187,46 @@ func test_locked_warning_stops_following() -> void:
 	assert_vector(body.attack.way).is_equal(way)
 
 
+func test_it_aims_where_you_are_heading_and_better_each_hunt() -> void:
+	var body: ScorpionBody = _add(Vector2(600, 600))
+	_scorpion.prey.velocity = Vector2(0, 140)
+	body._warn(_scorpion, KIND.STAB, 1.0)
+	var first: float = body._aim(_scorpion).y - _scorpion.prey.at.y
+	body.tier = 2
+	assert_float(first).is_greater(0.0)
+	assert_float(body._aim(_scorpion).y - _scorpion.prey.at.y).is_greater(first)
+
+
+func test_winding_up_a_blow_it_comes_on_until_it_locks() -> void:
+	var body: ScorpionBody = _add(Vector2(700, 600))
+	body._warn(_scorpion, KIND.STAB, 1.0)
+	_scorpion.step(TICK)
+	assert_float(_swarm.drives[body.i].length()).is_greater(0.0)
+	body.left = ScorpionBody.LOCK * 0.5
+	_scorpion.step(TICK)
+	assert_vector(_swarm.drives[body.i]).is_equal(Vector2.ZERO)
+
+
+func test_run_of_cuts_stops_when_you_are_out_of_reach() -> void:
+	var body: ScorpionBody = _add(Vector2(600, 600), 2)
+	body._warn(_scorpion, KIND.CUT, 1.0)
+	body._more = 2
+	body._after(_scorpion)
+	assert_int(body.state).is_equal(ScorpionBody.State.STALK)
+	_scorpion.prey.at = Vector2(680, 600)
+	body._warn(_scorpion, KIND.CUT, 1.0)
+	body._more = 2
+	body._after(_scorpion)
+	assert_int(body.state).is_equal(ScorpionBody.State.WIND)
+
+
+func test_last_hunt_keeps_some_hide_on_both_sides() -> void:
+	var body: ScorpionBody = _add(Vector2(600, 600), 2)
+	body.has.fill(false)
+	assert_float(_soak(body, 10.0, Vector2.UP)).is_less(10.0)
+	assert_float(_soak(body, 10.0, Vector2.DOWN)).is_less(10.0)
+
+
 func test_send_away_keeps_its_health_for_the_return() -> void:
 	var body: ScorpionBody = _add(Vector2(600, 600), 1)
 	_swarm.health[body.i] = 4321.0
