@@ -9,12 +9,20 @@ extends Node
 
 signal track_started(id: String)
 
+## She screams and the music stops dead; it comes back when she goes or dies.
+const HUSHED_BY: Array[StringName] = [&"her_scream"]
+const BACK_AFTER: Array[StringName] = [&"her_leaves", &"her_dies"]
+const HUSH_SECONDS := 0.12
+const BACK_SECONDS := 1.5
+const SILENT := -60.0
+
 var def: MusicDef
 var current: String = ""
 
 var _player: AudioStreamPlayer
 ## The track fading out while the next waits for its cue.
 var _leaving: AudioStreamPlayer
+var _hushed: bool = false
 
 
 func setup(music_def: MusicDef) -> void:
@@ -34,6 +42,7 @@ func _exit_tree() -> void:
 func play_for_state(state_name: String) -> void:
 	if def == null:
 		return
+	_hush(false)
 	var id: String = def.track_for(state_name)
 	if id == current:
 		return
@@ -61,6 +70,21 @@ func is_playing() -> bool:
 func _on_cue(id: StringName, _at: Vector2, _direction: Vector2) -> void:
 	if def != null:
 		cut_to(def.track_started_by(String(id)))
+	if HUSHED_BY.has(id):
+		_hush(true)
+	elif BACK_AFTER.has(id):
+		_hush(false)
+
+
+func _hush(hushed: bool) -> void:
+	if hushed == _hushed:
+		return
+	_hushed = hushed
+	if _player == null:
+		return
+	var to: float = SILENT if hushed else def.volumes[current]
+	var seconds: float = HUSH_SECONDS if hushed else BACK_SECONDS
+	create_tween().tween_property(_player, "volume_db", to, seconds)
 
 
 ## Cuts straight to track `id` at full volume, the old track cut off (the

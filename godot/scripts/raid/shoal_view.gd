@@ -1,7 +1,7 @@
 class_name ShoalView
 extends Node2D
-## Draws Her, where she is about to land, and the Gaffer's line. As she crouches
-## the room goes dark round the two of you. Her sheet is 13 frames in a row: four
+## Draws Her and where she is about to land. While she hunts the lights are down, and
+## as she crouches the room goes dark round the two of you. Her sheet is 13 frames in a row: four
 ## of walking, five of her face opening and four of it raking (art bible
 ## art_raid_her). A hand she has lost is left out of the picture.
 
@@ -15,10 +15,17 @@ const OPENS := 3.6
 const SHUTS := 5.0
 const DARK := Color(0.008, 0.03, 0.05, 0.72)
 const DARK_IN := 6.0
-const LINE := Color("c3d2d8")
+## The share of that dark for as long as she hunts you.
+const HUNTED := 0.6
 ## Fainter than the swarm's: a fast gun keeps her lit, and her face must show.
 const LIT := Color(1.35, 1.35, 1.35)
 const ANGRY := Color("ff5a5a")
+## Her mouth is open all through these.
+const GAPING: Array[ShoalHer.State] = [
+	ShoalHer.State.OPEN,
+	ShoalHer.State.SHRIEK,
+	ShoalHer.State.CHARGE,
+]
 const PAD := Vector2(42, 36)
 ## The parts of a frame always drawn, then her two hands.
 const BODY: Array[Rect2] = [
@@ -44,15 +51,19 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_clock += delta
-	visible = shoal.is_here()
+	visible = shoal.is_here() or _dark > 0.0
 	if not visible:
 		return
 	var her: ShoalHer = shoal.her
 	_her.visible = her != null
 	var hush: bool = her != null and (her.state == ShoalHer.State.CROUCH or her.is_airborne())
-	_dark = move_toward(_dark, 1.0 if hush else 0.0, delta * DARK_IN)
+	_dark = move_toward(
+		_dark,
+		1.0 if hush else (HUNTED if shoal.is_hunting() else 0.0),
+		delta * DARK_IN,
+	)
 	if her != null:
-		var wide: bool = hush or her.is_eating() or her.state == ShoalHer.State.OPEN
+		var wide: bool = hush or her.state in GAPING
 		_mouth = clampf(_mouth + (delta * OPENS if wide else -delta * SHUTS), 0.0, 1.0)
 		_her.z_index = 1 if her.state == ShoalHer.State.LEAP else 0
 		_her.queue_redraw()
@@ -66,7 +77,7 @@ func frame() -> int:
 		return int(_clock * WALK_FPS) % 4
 	if _mouth < 1.0:
 		return 4 + mini(4, int(_mouth * 5.0))
-	if state in [ShoalHer.State.HAS, ShoalHer.State.OPEN, ShoalHer.State.EAT]:
+	if state in [ShoalHer.State.HAS, ShoalHer.State.OPEN, ShoalHer.State.CHARGE]:
 		return 9 + int(_clock * (4.0 if state == ShoalHer.State.OPEN else 9.0)) % 4
 	return 8
 
@@ -77,8 +88,6 @@ func _draw() -> void:
 		draw_rect(view.grow(32.0), Color(DARK, DARK.a * _dark))
 	if shoal.her != null:
 		_draw_landing(shoal.her)
-	if shoal.pack.hook != null and shoal.pack.hook.i < shoal.swarm.count:
-		draw_line(shoal.swarm.positions[shoal.pack.hook.i], shoal.prey.at, LINE, 4.0)
 
 
 ## Her shadow where she means to come down: white while it follows you, red once
@@ -108,7 +117,7 @@ func _draw_her() -> void:
 	var at: Vector2 = her.at + Vector2(tremble, -up * LEAP_LIFTS)
 	var size: float = SIZE + up * LEAP_GROWS
 	_her.draw_set_transform(at, her.facing, Vector2(size, size))
-	var lit: bool = her.body.i < shoal.swarm.count and shoal.swarm.flash[her.body.i] > 0.0
+	var lit: bool = her.i < shoal.swarm.count and shoal.swarm.flash[her.i] > 0.0
 	for part: Rect2 in BODY + HANDS.slice(her.tier):
 		_her.draw_texture_rect_region(
 			SHEET,

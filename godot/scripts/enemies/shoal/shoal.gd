@@ -1,9 +1,10 @@
 class_name Shoal
 extends RefCounted
-## Her and her gang in one raid (Stage 16): who is here, what befalls them, and
-## what the raid must show and play. They are ordinary swarm creatures, so every
-## gun works on them; this only decides where they go and what gets through to
-## them. Pure: RaidShoal feeds it the player and carries out what it asks.
+## Her, in one raid (Stage 16): whether she is here or on her way back, what gets
+## through to her, and what the raid must show and play. She is an ordinary swarm
+## creature, so every gun works on her; this only decides where she goes. Pure:
+## RaidShoal feeds it the player and carries out what it asks. Her gang, the Shoal,
+## are parked on the branch park/the-shoal.
 
 const HER := "her"
 
@@ -11,14 +12,14 @@ var def: ShoalDef
 var swarm: SwarmSim
 var ground: ShoalGround
 var prey := ShoalPrey.new()
-var pack := ShoalPack.new()
-var feast := ShoalFeast.new()
-## Her while she is out of the level: hurt as she left it.
-var away: ShoalHer
-## Null before she comes and once she is dead.
+## Null before she comes, while she is off licking her wounds, and once she is dead.
 var her: ShoalHer
-## Time left of the pack running after her death.
-var scatter: float = 0.0
+## Her while she is out of the level, hurt as she left it, and how long until she
+## is back.
+var away: ShoalHer
+var back_in: float = 0.0
+## Where she runs to when she is pushed back.
+var lair := Vector2.ZERO
 var rng := RandomNumberGenerator.new()
 
 ## For the raid to carry out and clear: cues and where, a freeze (seconds), a
@@ -28,22 +29,15 @@ var cue_spots := PackedVector2Array()
 var freeze: float = 0.0
 var shake: float = 0.0
 var smashed: Array[Vector2i] = []
-## Ids she swallowed, and where her blood fell.
-var eaten := PackedInt32Array()
+## Where her blood fell.
 var drips := PackedVector2Array()
-## She screamed; she turned to go, so the next feast is wanted; her feast was
-## broken up before she got to it.
+## She screamed; she is through the swarm and on you; she turned to go; she died.
 var screamed: bool = false
+var broke_in: bool = false
 var left_now: bool = false
-var wants_her: bool = false
-## A pod is set off: she neither tires nor eats.
-var relentless: bool = false
-## Where she died this tick, INF if she did not.
-var fell_at := Vector2.INF
+var died: bool = false
 
-var _by_id: Dictionary[int, ShoalBody] = { }
 var _raw: bool = false
-var _was_dashing: bool = false
 
 
 func _init(
@@ -59,148 +53,94 @@ func _init(
 	rng.seed = rng_seed
 
 
-## She is here, or her pack still runs from where she fell.
+## Alive, in the level or out of it.
 func is_here() -> bool:
-	return her != null or away != null or feast.is_on() or not pack.bodies.is_empty()
+	return her != null or away != null
 
 
-## The ordinary horde keeps away while she eats or hunts, and while her gang
-## scatter at her death. It is back as soon as she turns to go.
-func holds_the_horde() -> bool:
-	if scatter > 0.0 or feast.is_running() or wants_her:
-		return true
+func is_hunting() -> bool:
 	return her != null and her.state != ShoalHer.State.LEAVE
 
 
-## Out of the level, to come back as hurt as she is.
-func send_away() -> void:
-	her.health_left = swarm.health[her.body.i]
-	away = her
-	_by_id.erase(her.body.id)
-	her = null
+## The ordinary horde keeps away while she hunts, and is back as she turns to go.
+func holds_the_horde() -> bool:
+	return is_hunting()
 
 
-func body_of(i: int) -> ShoalBody:
-	return _by_id.get(swarm.ids[i])
-
-
-## Enemy i of the swarm, of creature `kind`, is one of them now.
-func join(i: int, kind: String) -> void:
-	var body := ShoalBody.new()
-	body.id = swarm.ids[i]
-	body.i = i
-	body.kind = kind
-	body.phase = rng.randf() * TAU
-	body.left = rng.randf_range(1.0, 3.0)
-	_by_id[body.id] = body
-	swarm.health[i] = swarm.def_of(i).max_health
-	if kind == HER and away != null:
+## Enemy i of the swarm is Her from now on. She screams, then comes.
+func join(i: int) -> void:
+	if away != null:
 		her = away
-		her.body = body
 		away = null
 		swarm.health[i] = her.health_left
-	elif kind == HER:
-		her = ShoalHer.new(body, def.rest_seconds)
 	else:
-		pack.bodies.append(body)
+		her = ShoalHer.new()
+		swarm.health[i] = swarm.def_of(i).max_health
+	her.id = swarm.ids[i]
+	her.i = i
+	her.at = swarm.positions[i]
+	her.scream(self)
+
+
+## Out of the level, to come back as hurt as she is. Each time she is quicker.
+func send_away() -> void:
+	her.health_left = swarm.health[her.i]
+	away = her
+	her = null
+	back_in = def.return_seconds * maxf(1.0 - def.return_sooner * (away.tier - 1), 0.2)
+
+
+## A pod is set off: she is not going to let you leave.
+func hurry() -> void:
+	back_in = minf(back_in, def.pod_return_seconds)
 
 
 func step(delta: float) -> void:
 	prey.settle()
 	refresh()
-	scatter = maxf(scatter - delta, 0.0)
-	if prey.dashing and not _was_dashing:
-		pack.dashed(self)
-	_was_dashing = prey.dashing
+	if away != null:
+		back_in -= delta
 	if her != null:
 		her.step(self, delta)
-	pack.step(self, delta)
-	if feast.is_on():
-		if relentless and feast.is_running():
-			feast.disturbed = true
-		feast.step(self, delta)
 
 
-## Finds everyone's place in the swarm again: indices move when creatures die.
+## Finds her place in the swarm again: indices move when creatures die.
 func refresh() -> void:
-	if _by_id.is_empty():
+	if her == null:
 		return
-	for body: ShoalBody in _by_id.values():
-		body.i = -1
+	her.i = -1
 	for i: int in swarm.members("shoal"):
-		if _by_id.has(swarm.ids[i]):
-			_by_id[swarm.ids[i]].i = i
-	for id: int in _by_id.keys():
-		if _by_id[id].i < 0:
-			_forget(_by_id[id])
-
-
-## The player's slash went off.
-func slashed(aim: Vector2, half_arc: float) -> void:
-	if not is_here() or prey.gripped:
-		return
-	refresh()
-	pack.slashed(self, aim, half_arc)
+		if swarm.ids[i] == her.id:
+			her.i = i
+	if her.i < 0:
+		her = null
+		prey.gripped = false
 
 
 ## After the swarm moved, before its dead are cleared.
 func on_deaths() -> void:
-	fell_at = Vector2.INF
-	var bursts := PackedVector2Array()
-	for k: int in swarm.death_ids.size():
-		var body: ShoalBody = _by_id.get(swarm.death_ids[k])
-		if body == null:
-			continue
-		if body.kind == HER:
-			_fall(swarm.deaths[k])
-		elif body.kind == "lantern" and her != null:
-			bursts.append(swarm.deaths[k])
-	if swarm.death_ids.size() > 0:
-		refresh()
-	for at: Vector2 in bursts:
-		pack.dazzled(self, at)
+	if her == null or not swarm.death_ids.has(her.id):
+		return
+	say(&"her_dies", swarm.deaths[swarm.death_ids.find(her.id)])
+	jolt(0.12, 1.0)
+	her = null
+	prey.gripped = false
+	died = true
 
 
 ## SwarmSim.guard: what gets through to enemy i.
-func through(i: int, amount: float, direction: Vector2) -> float:
-	var body: ShoalBody = _by_id.get(swarm.ids[i])
-	if body == null:
-		feast.disturbed = feast.disturbed or feast.has(swarm.ids[i])
+func through(i: int, amount: float, _direction: Vector2) -> float:
+	if her == null or swarm.ids[i] != her.id:
 		return amount
-	_note_hit(body)
 	var slash: bool = swarm.hit_how == GoreSplats.How.SLASH
-	if body.kind == HER:
-		var most: float = swarm.def_of(i).max_health
-		return her.soak(def, swarm.health[i], most, amount, slash, _raw)
-	if _raw:
-		return amount
-	if scatter > 0.0:
-		return amount * 3.0
-	if body.state == ShoalBody.State.FLY:
-		return 0.0
-	if body.kind == "tug" and not slash and body.is_up() and direction != Vector2.ZERO:
-		if absf(angle_difference(swarm.facings[i], direction.angle() + PI)) < 1.25:
-			body.ping = 0.1
-			return amount * def.shell_scale
-	return amount
+	return her.soak(def, swarm.health[i], swarm.def_of(i).max_health, amount, slash, _raw)
 
 
-## A hit on the gang, or on Her at her meal, breaks up the feast.
-func _note_hit(body: ShoalBody) -> void:
-	if not feast.is_on() or body.leaving:
-		return
-	if body.kind == HER:
-		feast.struck_her = feast.struck_her or her.is_feeding()
-		feast.disturbed = feast.disturbed or her.is_feeding()
-	else:
-		feast.disturbed = true
-
-
-## Hurts one of them past shell and hide.
-func strike(body: ShoalBody, amount: float, way: Vector2) -> void:
+## Hurts her past her hide.
+func strike(amount: float, way: Vector2) -> void:
 	_raw = true
 	swarm.hit_source = 0
-	swarm.damage(body.i, amount, way)
+	swarm.damage(her.i, amount, way)
 	_raw = false
 
 
@@ -218,37 +158,10 @@ func clear_events() -> void:
 	cues.clear()
 	cue_spots.clear()
 	smashed.clear()
-	eaten.clear()
 	drips.clear()
 	screamed = false
+	broke_in = false
 	left_now = false
+	died = false
 	freeze = 0.0
 	shake = 0.0
-
-
-func _fall(at: Vector2) -> void:
-	if feast.is_on():
-		feast.finish(self)
-	fell_at = at
-	her = null
-	scatter = def.scatter_seconds
-	prey.gripped = false
-	pack.hook = null
-	pack.helper = null
-	for body: ShoalBody in pack.bodies:
-		body.set_to(ShoalBody.State.FREE, 0.0)
-		body.daze = 0.0
-	say(&"her_dies", at)
-	jolt(0.12, 1.0)
-
-
-func _forget(body: ShoalBody) -> void:
-	_by_id.erase(body.id)
-	pack.bodies.erase(body)
-	if pack.hook == body:
-		pack.hook = null
-	if pack.helper == body:
-		pack.helper = null
-	if her != null and her.body == body:
-		her = null
-		prey.gripped = false

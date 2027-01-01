@@ -57,10 +57,6 @@ const CREATURES: Array[String] = [
 	"nest",
 	"follower",
 	"her",
-	"tug",
-	"gaffer",
-	"netter",
-	"lantern",
 ]
 ## Creatures with an elite version (Draft 41; Good Luck! hulks). Brutes join
 ## them at the Fifth Deepening (Draft 59).
@@ -2025,7 +2021,6 @@ func _blast_containers() -> void:
 func _on_player_meleed(origin: Vector2, facing: Vector2, hits: int) -> void:
 	var melee: MeleeAttack = player.melee
 	var arc: float = melee.def.arc_degrees
-	her.slashed(facing, deg_to_rad(arc) * 0.5)
 	if containers.damage_arc(origin, facing, melee.reach(), arc, melee.def.container_damage) > 0:
 		melee.landed()
 	player.drink(gear_effects.on_slash(rig, origin, hits, melee.kills))

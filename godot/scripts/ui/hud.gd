@@ -307,6 +307,10 @@ func point_to_pod(offset: Vector2, urgent: bool, way: RouteGuide.Way = null) -> 
 	_pod_arrow.point(offset, urgent, way)
 
 
+func colour_pod_arrow(colour: Color) -> void:
+	_pod_arrow.colour = colour
+
+
 func hide_pod_arrow() -> void:
 	_pod_arrow.visible = false
 

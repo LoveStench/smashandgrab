@@ -3,7 +3,7 @@
 	"max_health": 9000,
 	"radius": 26,
 	"move_speed": 260,
-	"contact_damage": 25,
+	"contact_damage": 30,
 	"attack_cooldown": 1.0,
 	"knockback_resist": 1.0,
 	"field": "ground",

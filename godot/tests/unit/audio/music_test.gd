@@ -212,3 +212,14 @@ func test_music_crash_after_the_fade_has_finished_still_starts_the_raid() -> voi
 	await get_tree().create_timer(0.2).timeout
 	CueBus.play(&"insertion_crash", Vector2.ZERO)
 	assert_str(player.current).is_equal("raid")
+
+
+func test_music_stops_at_her_scream_and_comes_back_when_she_goes() -> void:
+	var player: MusicPlayer = _player(_def())
+	player.play("space")
+	CueBus.cue.emit(&"her_scream", Vector2.ZERO, Vector2.ZERO)
+	await await_millis(300)
+	assert_float(player._player.volume_db).is_equal_approx(MusicPlayer.SILENT, 0.1)
+	CueBus.cue.emit(&"her_leaves", Vector2.ZERO, Vector2.ZERO)
+	await await_millis(1800)
+	assert_float(player._player.volume_db).is_equal_approx(-14.0, 0.1)

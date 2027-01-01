@@ -19,8 +19,6 @@ var bonus_health: float = 0.0
 ## much longer a dash is (boots).
 var gun_scale: float = 1.0
 var dash_scale: float = 1.0
-## The share of walking speed left while something holds on (the Shoal).
-var drag_scale: float = 1.0
 ## Permanent upgrades (Draft 51), set once by set_upgrades: extra max health,
 ## seconds off the dash cooldown, and the dashes held at most. Charges come
 ## back one at a time.
@@ -140,11 +138,6 @@ func try_dash(direction: Vector2) -> bool:
 	return true
 
 
-## Ends the dash under way: it ran into something that does not give.
-func stop_dash() -> void:
-	_dash_time = 0.0
-
-
 ## Takes `share` of a dash's wait off the one coming back. True if that readied
 ## it.
 func hasten_dash(share: float) -> bool:
@@ -205,4 +198,4 @@ func velocity(move_input: Vector2) -> Vector2:
 		return Vector2.ZERO
 	if is_dashing():
 		return dash_direction * def.dash_speed
-	return move_input.limit_length(1.0) * def.move_speed * speed_scale * gun_scale * drag_scale
+	return move_input.limit_length(1.0) * def.move_speed * speed_scale * gun_scale

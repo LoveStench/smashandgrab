@@ -1,11 +1,9 @@
 class_name ShoalGround
 extends RefCounted
-## What the Shoal knows of the rooms: what is open, how far a way goes, and
+## What She knows of the rooms: what is open, how far a way goes, and
 ## where Her pounce can land. Crates and gaps do not stop a pounce, only walls do.
 
 const STEP := 16.0
-## Ways out are felt for in this many directions.
-const WAYS := 8
 
 ## Finds the way from one place to another across the level: takes both, returns
 ## a unit vector. The raid sets it; unset, they go straight.
@@ -34,11 +32,6 @@ func reach(from: Vector2, angle: float, most: float) -> float:
 	return most
 
 
-## The spot `far` along `angle` from `from`, or as near to it as a walker gets.
-func slot(from: Vector2, angle: float, far: float) -> Vector2:
-	return from + Vector2.from_angle(angle) * reach(from, angle, far)
-
-
 ## Whether a walker can go straight from one to the other.
 func open(from: Vector2, to: Vector2) -> bool:
 	var far: float = from.distance_to(to)
@@ -54,18 +47,9 @@ func way(from: Vector2, prey: Vector2) -> Vector2:
 	return _field.heading(from, prey, 1)
 
 
-## How far the player is from `at` on foot, INF if that is too far to tell.
-func walk(at: Vector2) -> float:
-	return _field.path_pixels(at)
-
-
 ## The way from one place to another, however far.
 func route(from: Vector2, to: Vector2) -> Vector2:
 	return router.call(from, to) if router.is_valid() else from.direction_to(to)
-
-
-func away(from: Vector2, prey: Vector2) -> Vector2:
-	return _field.heading_away(from, prey)
 
 
 ## Whether nothing but crates and gaps is between them.
@@ -104,20 +88,6 @@ func crates(at: Vector2, near: float) -> Array[Vector2i]:
 		for x: int in range(lo.x, hi.x + 1):
 			if _is_crate(Vector2i(x, y)):
 				found.append(Vector2i(x, y))
-	return found
-
-
-func is_wall(at: Vector2) -> bool:
-	return _grid.is_solid_at(at)
-
-
-## The angles a walker at `from` can get `far` along.
-func exits(from: Vector2, far: float) -> PackedFloat32Array:
-	var found := PackedFloat32Array()
-	for k: int in WAYS:
-		var angle: float = TAU * k / WAYS
-		if reach(from, angle, far) >= far:
-			found.append(angle)
 	return found
 
 
