@@ -1,12 +1,6 @@
 # This is what you need to do next
 
-**Play Her, alone** (`stage/16-the-shoal`; `main` is the rollback point). Start a raid from the editor, get a swarm round you, and press **F10**. F10 while she is gone brings her back at once. F3, Shoal, has the numbers.
-
-1. **The entrance.** Do you know at once that you are being hunted?
-2. **Getting out.** With a weak gun, can you reach a pod and last 30 s? It should be hard and possible.
-3. **Coming back.** Exciting the second and third time, or a drag?
-4. Sounds are rough and she has no attack or death poses. The unit tests are written and not run.
-5. The Shoal is parked on the branch `park/the-shoal`, perhaps for the big hulks.
+**Design the stalker** (`stage/16-the-shoal`): something big that you blast pieces off and that comes back angrier (DESIGN §4). Nothing to play yet; F10 is still Her, alone, whose entrance and returns it will take over. Her and the Shoal are shelved for a super hulk boss event (branches `park/her-alone` and `park/the-shoal`).
 
 **Everything up to Draft 106 is signed off (owner, 2026-12-31).** The old playtest lists are gone from here; they are in this file's git history.
 
