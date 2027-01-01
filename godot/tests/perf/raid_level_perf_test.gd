@@ -79,8 +79,10 @@ func test_raid_level_waves_landing_within_frame_budget() -> void:
 
 ## Draft 59: the same horde after every Deepening: tougher creatures, elite
 ## brutes, the Scorpion hunting, and a nest answered every couple of seconds.
+## While it hunts the horde comes at a quarter of its rate (ScorpionDef.horde_share),
+## so the room is kept full here: it walking in on a crowd that was already there.
 func test_raid_level_deepened_horde_within_frame_budget() -> void:
-	var game: Node = _make_game(0)
+	var game: Node = _make_game(ENEMIES - 30)
 	_level.difficulty_override = RitualRules.deepened(
 		GameData.rituals(),
 		DifficultyDef.find(GameData.level_content().difficulties, "good_luck"),

@@ -147,6 +147,9 @@ var _near := PackedInt32Array()
 var _defs: Array[EnemyDef] = []
 var _members := SwarmMembers.new()
 var _next_id: int = 1
+## The last _walk() began with open floor on all sides, so no shut bulkhead is
+## in reach of it (a step, a radius and BASH_PROBE are less than a tile).
+var _in_the_open: bool = false
 ## WALKS, ROOTED (nests: never move or attack) or DRIVEN.
 var _anchored := PackedByteArray()
 var _radius := PackedFloat32Array()
@@ -449,7 +452,10 @@ func step(
 			half,
 		)
 		var reach: float = def.radius + player_radius + 4.0
-		dealt += _attack_one(i, def, dt, pos.distance_squared_to(player_pos) <= reach * reach, grid)
+		var near: bool = pos.distance_squared_to(player_pos) <= reach * reach
+		# Most of a crowd has nothing to bite or bash: that is worth a call each.
+		if near or not _in_the_open or _attack_timer[i] > 0.0 or def.container_bash > 0.0:
+			dealt += _attack_one(i, def, dt, near, grid)
 	_remove_dead()
 	reindex()
 	status.spread(self)
@@ -661,9 +667,13 @@ func _move_one(
 ## neighbours are all open needs no wall checks.
 func _walk(grid: RoomGrid, pos: Vector2, motion: Vector2, radius: float, walker: bool) -> Vector2:
 	if radius + maxf(absf(motion.x), absf(motion.y)) < GridMover.FAST_PATH_LIMIT:
-		var k: int = _cell_index(pos)
-		if k >= 0 and (_clear_ground if walker else _clear_air)[k] == 1:
-			return pos + motion
+		var x: int = floori(pos.x / RoomGrid.TILE) # _cell_index(), without the call.
+		var y: int = floori(pos.y / RoomGrid.TILE)
+		if x >= 0 and y >= 0 and x < _grid_w and y < _grid_h:
+			if (_clear_ground if walker else _clear_air)[y * _grid_w + x] == 1:
+				_in_the_open = true
+				return pos + motion
+	_in_the_open = false
 	return GridMover.move(grid, pos, motion, radius, walker)
 
 
