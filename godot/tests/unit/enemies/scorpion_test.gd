@@ -92,6 +92,7 @@ func test_land_on_the_swarm_kills_it_as_the_stalkers_own() -> void:
 	_add(_scorpion.prey.at - Vector2(60, 0))
 	_swarm.spawn(_scorpion.prey.at - Vector2(20, 0), 0, true)
 	_scorpion.land(_attack(KIND.SWEEP, 100.0, 1.0), 22.0, 0.0)
+	_swarm.step(TICK, _grid, _fields.ground, _scorpion.prey.at, 9.0)
 	assert_int(_swarm.deaths.size()).is_equal(1)
 	assert_int(_swarm.death_sources[0]).is_equal(SwarmSim.BY_THE_STALKER)
 	assert_int(_swarm.hit_source).is_equal(0)

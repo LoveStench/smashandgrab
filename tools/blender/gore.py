@@ -69,7 +69,8 @@ def splat_row(kind):
 CREATURES=['swarmer','spitter','drifter','bloater','lasso','howler','brute','nest']
 def piece_sheet():
     """A row for each creature (GibView.ROWS), six pieces each."""
-    return np.concatenate([piece_row(name) for name in CREATURES],0)
+    a=np.concatenate([piece_row(name) for name in CREATURES],0); h,w=a.shape[:2]
+    return np.pad(a,((0,-h%32),(0,-w%32),(0,0)))  # sheets sit on the 32px grid
 def piece_row(name):
     import creatures as C
     out=np.zeros((24,24*6,4),np.float32); r=C.ramps_of(name,0); r['wall']=[hx(c) for c in (MILK if name=='bloater' else BLOOD)]
