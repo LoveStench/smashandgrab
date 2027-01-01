@@ -1,8 +1,8 @@
 class_name ScorpionMarks
 extends Node2D
 ## What you must read over the top of everything while the Scorpion hunts you: the glint
-## on its weapon as it stops following you, the bodies in the air, and the ring while it
-## is open. Nothing marks the ground. Code-drawn (art bible fx_scorpion_marks).
+## on its weapon as it stops following you, and the bodies in the air. Nothing marks the
+## ground. Code-drawn (art bible fx_scorpion_marks).
 
 ## Where each weapon ends when it is drawn back, facing right, in the order of
 ## ScorpionAttack.Kind, before the size of the hunt.
@@ -20,7 +20,6 @@ const GLINT := 30.0
 const LOOKS := 3
 const FRAMES := 4
 const SPIN := 16.0
-const RING := 52.0
 const TRAIL := 26.0
 
 var scorpion: Scorpion
@@ -43,9 +42,6 @@ func _draw() -> void:
 	if body != null:
 		if body.state == ScorpionBody.State.WIND and body.locked:
 			_draw_glint(body)
-		if body.is_open:
-			var beat: float = 0.5 + 0.5 * sin(_clock * 14.0)
-			draw_arc(body.at, RING * body.size(), 0.0, TAU, 48, Color(UiStyle.BRAND, beat), 4.0)
 		if body.held != null:
 			_draw_held(body)
 	for flung: ScorpionFlung in scorpion.flung:

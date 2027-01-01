@@ -3,8 +3,9 @@ extends Node2D
 ## Draws the Scorpion out of pieces that move on their own, so every attack has a pose
 ## of its own: the club is hauled back, the glands swell, the tail rears for a stab or cocks
 ## to one side for a cut, the legs bunch for a ram. Nothing is drawn on the floor: the pose
-## is the warning, and just before the blow it goes dead still and the weapon glints. While it hunts the lights are down. Pieces blown off it lie where
-## they fell. The sheet is 18 frames by 3 hunts (art bible art_raid_scorpion).
+## is the warning, and just before the blow it goes dead still and the weapon glints. Open, it
+## is staggered: legs buckled flat, everything hanging, reeling on the spot. While it hunts
+## the lights are down. Pieces blown off it lie where they fell. The sheet is 20 frames by 3 hunts (art bible art_raid_scorpion).
 
 const SHEET := preload("res://assets/art/raid/scorpion.png")
 const SIDE := 224.0
@@ -21,6 +22,8 @@ const CLUB_OUT := 14
 const GLAND_FULL := 15
 const TAIL_COCKED := 16
 const BRACED := 17
+const DOWN := 18
+const TAIL_LIMP := 19
 ## Where the weapons reach on the sheet at SIZE, before the size of the hunt.
 const OUT := 112.0
 ## Where the club and the glands join the body, facing right, before its size.
@@ -34,6 +37,10 @@ const TWISTS: Array[float] = [0.4, 0.35, 0.0, 0.0, 0.0, 0.0]
 const REARED := 1.5
 ## Its legs scrabble for grip this fast before a ram.
 const SCRABBLE := 15.0
+## Staggered: how far it reels to each side, how fast, and how far its weapons hang back.
+const REEL := 0.13
+const REEL_SPEED := 5.0
+const DROOP := 0.75
 ## Pictures left behind a fast blow.
 const GHOSTS := 3
 const STEPS := 0.055
@@ -103,6 +110,8 @@ func _draw_body(body: ScorpionBody, at: Vector2) -> void:
 			frame = BRACED
 		else:
 			frame = int(_clock * SCRABBLE) % WALK
+	elif body.is_open:
+		frame = DOWN
 	_put(frame, body.tier, at, body.facing + _twist(body), squash, _tint(body, false))
 	_draw_club(body, at, squash)
 	_draw_gland(body, at, squash)
@@ -158,12 +167,20 @@ func _lean(body: ScorpionBody) -> Vector2:
 			return ahead * LUNGES[kind]
 		ScorpionBody.State.STUCK:
 			if body.is_open:
-				return -ahead * 7.0 * absf(sin(_clock * 11.0))
+				return _reel(ahead)
 			return ahead * LUNGES[kind] * clampf(body.left / body.full, 0.0, 1.0)
 	return Vector2.ZERO
 
 
+## Staggered, it rolls from side to side and sags back.
+func _reel(ahead: Vector2) -> Vector2:
+	var side: float = sin(_clock * REEL_SPEED * 0.5) * 6.0
+	return ahead.orthogonal() * side - ahead * 4.0 * absf(sin(_clock * REEL_SPEED))
+
+
 func _twist(body: ScorpionBody) -> float:
+	if body.is_open:
+		return sin(_clock * REEL_SPEED) * REEL
 	if body.attack == null:
 		return 0.0
 	var most: float = TWISTS[body.attack.kind]
@@ -192,6 +209,9 @@ func _draw_rest(body: ScorpionBody, k: int, turn: float, at: Vector2, squash: Ve
 ## Hauled right back behind it, then thrown across at full stretch.
 func _draw_club(body: ScorpionBody, at: Vector2, squash: Vector2) -> void:
 	var k: int = ScorpionBody.Piece.CLUB
+	if body.is_open:
+		_draw_rest(body, k, DROOP, at, squash)
+		return
 	if not body.has[k] or not _is_doing(body, ScorpionAttack.Kind.SWEEP):
 		_draw_rest(body, k, sin(_clock * 2.0) * 0.06, at, squash)
 		return
@@ -229,6 +249,9 @@ func _swing(
 ## The glands swell and throb, then spit and go slack.
 func _draw_gland(body: ScorpionBody, at: Vector2, squash: Vector2) -> void:
 	var k: int = ScorpionBody.Piece.GLAND
+	if body.is_open:
+		_draw_rest(body, k, -DROOP, at, squash * 0.9)
+		return
 	var spraying: bool = _is_doing(body, ScorpionAttack.Kind.SPRAY)
 	if not body.has[k] or not spraying or body.state != ScorpionBody.State.WIND:
 		var spent: bool = spraying and body.state == ScorpionBody.State.STRIKE
@@ -247,6 +270,9 @@ func _draw_tail(body: ScorpionBody, at: Vector2, squash: Vector2) -> void:
 	var cuts: bool = _is_doing(body, ScorpionAttack.Kind.CUT)
 	var stabs: bool = _is_doing(body, ScorpionAttack.Kind.STAB)
 	var using: bool = cuts or stabs or _is_doing(body, ScorpionAttack.Kind.THROW)
+	if body.is_open and not stabs:
+		_put(TAIL_LIMP, body.tier, at, body.facing + _twist(body) * 2.0, squash, _tint(body, false))
+		return
 	if not using:
 		var idle: float = body.facing + _twist(body) + sin(_clock * 1.7) * 0.05
 		_put(TAIL, body.tier, at, idle, squash, _tint(body, false))
