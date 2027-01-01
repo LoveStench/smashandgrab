@@ -7,6 +7,10 @@ const STEP := 16.0
 ## Ways out are felt for in this many directions.
 const WAYS := 8
 
+## Finds the way from one place to another across the level: takes both, returns
+## a unit vector. The raid sets it; unset, they go straight.
+var router: Callable
+
 var _grid: RoomGrid
 var _field: FlowField
 var _swarm: SwarmSim
@@ -48,6 +52,16 @@ func open(from: Vector2, to: Vector2) -> bool:
 ## The way to walk to the player from `from`, round whatever is between.
 func way(from: Vector2, prey: Vector2) -> Vector2:
 	return _field.heading(from, prey, 1)
+
+
+## How far the player is from `at` on foot, INF if that is too far to tell.
+func walk(at: Vector2) -> float:
+	return _field.path_pixels(at)
+
+
+## The way from one place to another, however far.
+func route(from: Vector2, to: Vector2) -> Vector2:
+	return router.call(from, to) if router.is_valid() else from.direction_to(to)
 
 
 func away(from: Vector2, prey: Vector2) -> Vector2:

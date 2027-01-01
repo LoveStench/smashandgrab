@@ -366,9 +366,13 @@ sfx_her_dodged,res://assets/audio/raid/her_dodged.wav,sfx,tools/gen_placeholder_
 sfx_her_grab,res://assets/audio/raid/her_grab.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2027-01-01,placeholder,Cue 'her_grab' (data/cues.json): You are in her mouth
 sfx_her_spit,res://assets/audio/raid/her_spit.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2027-01-01,placeholder,Cue 'her_spit' (data/cues.json): You shot your way out of her mouth
 sfx_her_bite,res://assets/audio/raid/her_bite.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2027-01-01,placeholder,Cue 'her_bite' (data/cues.json): She bites
-sfx_her_shriek,res://assets/audio/raid/her_shriek.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2027-01-01,placeholder,Cue 'her_shriek' (data/cues.json): A third of her health is gone
+sfx_her_shriek,res://assets/audio/raid/her_shriek.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2027-01-01,placeholder,Cue 'her_shriek' (data/cues.json): A quarter of her health is gone
 sfx_her_fed,res://assets/audio/raid/her_fed.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2027-01-01,placeholder,Cue 'her_fed' (data/cues.json): Something other than you goes down her throat
 sfx_her_dies,res://assets/audio/raid/her_dies.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2027-01-01,placeholder,Cue 'her_dies' (data/cues.json): She dies and the pack runs
+sfx_her_scream,res://assets/audio/raid/her_scream.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2027-01-01,placeholder,"Cue 'her_scream' (data/cues.json): Her scream: the swarm runs and she hunts you"
+sfx_her_eats,res://assets/audio/raid/her_eats.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2027-01-01,placeholder,"Cue 'her_eats' (data/cues.json): She swallows one of the swarm at a feast"
+sfx_her_leaves,res://assets/audio/raid/her_leaves.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2027-01-01,placeholder,"Cue 'her_leaves' (data/cues.json): She turns to go, bleeding"
+sfx_shoal_feast,res://assets/audio/raid/shoal_feast.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2027-01-01,placeholder,"Cue 'shoal_feast' (data/cues.json): A feast is near: the gang's song"
 sfx_tug_throw,res://assets/audio/raid/tug_throw.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2027-01-01,placeholder,Cue 'tug_throw' (data/cues.json): You hurl a Tug
 sfx_tug_grab,res://assets/audio/raid/tug_grab.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2027-01-01,placeholder,Cue 'tug_grab' (data/cues.json): A Tug hangs on to you
 sfx_tug_shove,res://assets/audio/raid/tug_shove.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2027-01-01,placeholder,"Cue 'tug_shove' (data/cues.json): A Tug knocks you, or is hit by another"

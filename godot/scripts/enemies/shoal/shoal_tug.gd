@@ -135,7 +135,8 @@ static func _bowl_over(shoal: Shoal, body: ShoalBody, other: ShoalBody, at: Vect
 ## Down her throat if she is opening up to pounce; off her hide if not.
 static func _meet_her(shoal: Shoal, body: ShoalBody, way: Vector2) -> void:
 	var her: ShoalHer = shoal.her
-	if her.state == ShoalHer.State.CROUCH and her.left < her.full * 0.7:
+	var gaping: bool = her.state == ShoalHer.State.CROUCH and her.left < her.full * 0.7
+	if gaping or her.was_eating():
 		shoal.strike(body, INF, way)
 		her.choke(shoal)
 		return

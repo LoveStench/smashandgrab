@@ -3,7 +3,9 @@ extends RefCounted
 ## Her. She stalks, crouches and pounces on where you will be. Miss, and she is
 ## open for a moment. Land, and you are in her mouth: fire down her throat to be
 ## spat out, or be bitten. Her hide turns most of a shot; her open mouth does not.
-## Each third of her health costs her a hand, and she gets worse.
+## Take a quarter of her health and she shrieks, loses a hand and goes off to eat,
+## bleeding; so she does once she has bitten you, or tires of the hunt. Her health
+## does not come back. What she eats slows her for the next hunt.
 
 enum State {
 	STALK,
@@ -13,14 +15,17 @@ enum State {
 	HAS,
 	OPEN,
 	SHRIEK,
+	COME, ## On her way to a feast.
+	EAT,
+	LEAVE,
 }
 
 const TURN := 2.4
 const TURN_WALKING := 6.0
 const TURN_CROUCHED := 7.0
 ## The share of her speed beyond each of these distances.
-const PACES: Array[Vector2] = [Vector2(430, 1.0), Vector2(260, 0.49), Vector2(130, 0.234)]
-const CREEP := 0.05
+const PACES: Array[Vector2] = [Vector2(430, 1.0), Vector2(260, 0.7), Vector2(130, 0.4)]
+const CREEP := 0.1
 const STRIDE := 55.0
 ## Her aim locks this long before she leaves the ground.
 const LOCK := 0.34
@@ -38,6 +43,18 @@ const SCREAM := 560.0
 ## Landing breaks the crates this near.
 const CRUSH := 34.0
 const FEWEST_TO_WAIT := 5
+## Her health goes in this many parts, one for each time she is pushed back.
+const PARTS := 4
+## Hurt enough this soon after she turns on you, she stays and fights.
+const TOO_SOON := 6.0
+const LEAVE_PACE := 1.15
+const COME_PACE := 0.7
+const DRIP := 30.0
+const ROUTE_EVERY := 0.1
+## Near enough to where she was going.
+const THERE := 40.0
+## However lost she gets, she is gone from here after this long.
+const LONGEST_LEAVE := 14.0
 
 var body: ShoalBody
 var at := Vector2.ZERO
@@ -46,7 +63,7 @@ var state: State = State.STALK
 var left: float = 0.0
 ## How long the state was set for.
 var full: float = 1.0
-## Hands lost.
+## Quarters of her health lost; the first two each cost her a hand.
 var tier: int = 0
 ## Where she means to land, and whether she has made up her mind.
 var target := Vector2.ZERO
@@ -56,6 +73,18 @@ var flown: float = 0.0
 ## 0 to 1: how near you are to being spat out.
 var freed: float = 0.0
 
+## Swallowed at the last feast.
+var belly: int = 0
+## Her health while she is out of the level.
+var health_left: float = 0.0
+## She has reached where she was going.
+var arrived: bool = false
+
+var _hunted: float = 0.0
+var _scream_next: bool = false
+var _way := Vector2.ZERO
+var _route_wait: float = 0.0
+var _drip: float = 0.0
 var _from := Vector2.ZERO
 var _near: bool = false
 var _more: int = 0
@@ -80,6 +109,53 @@ func locked_on() -> bool:
 	return state == State.CROUCH and locked
 
 
+## Hunting, rather than eating or on her way somewhere.
+func is_after_you() -> bool:
+	return state < State.COME
+
+
+func is_eating() -> bool:
+	return state == State.EAT
+
+
+## At a feast, or on her way to one.
+func is_feeding() -> bool:
+	return state == State.COME or state == State.EAT
+
+
+## Eating, or gagging on it because you broke in.
+func was_eating() -> bool:
+	return state == State.EAT or (state == State.OPEN and _scream_next)
+
+
+## She is off to eat.
+func come(shoal: Shoal) -> void:
+	_enter(State.COME, INF)
+	belly = 0
+	shoal.say(&"her_comes", at)
+
+
+## Her feast is broken up, or done. If you hurt her, she gags on it first.
+func roused(shoal: Shoal, struck: bool) -> void:
+	_hunted = 0.0
+	if struck and (state == State.EAT or state == State.OPEN):
+		_scream_next = true
+		_enter(State.OPEN, shoal.def.open_seconds)
+		shoal.say(&"her_fed", at)
+		return
+	scream(shoal)
+
+
+## The swarm hears it and runs; you are hunted from here on.
+func scream(shoal: Shoal) -> void:
+	_scream_next = false
+	_hunted = 0.0
+	_enter(State.SHRIEK, 1.2)
+	shoal.screamed = true
+	shoal.say(&"her_scream", shoal.prey.at)
+	shoal.jolt(0.0, 1.0)
+
+
 func is_airborne() -> bool:
 	return state == State.LEAP or state == State.HAS
 
@@ -93,6 +169,7 @@ func step(shoal: Shoal, delta: float) -> void:
 	if _hurt_enough:
 		_shriek(shoal)
 	left -= delta
+	_hunted += delta if is_after_you() else 0.0
 	match state:
 		State.STALK:
 			_stalk(shoal, delta)
@@ -107,19 +184,38 @@ func step(shoal: Shoal, delta: float) -> void:
 		State.HAS:
 			_chew(shoal, delta)
 		State.OPEN:
-			if left <= 0.0:
+			if left <= 0.0 and _scream_next:
+				scream(shoal)
+			elif left <= 0.0:
 				_enter(State.STALK, shoal.def.rest_seconds * shoal.rng.randf_range(0.85, 1.15))
 		State.SHRIEK:
-			if left <= 0.0:
+			if left <= 0.0 and _scream_next:
+				scream(shoal)
+			elif left <= 0.0 and _hunted > TOO_SOON:
+				leave(shoal)
+			elif left <= 0.0:
 				_enter(State.STALK, shoal.def.rest_seconds * 0.6)
+		State.COME:
+			_go(shoal, shoal.feast.seat(at), COME_PACE, delta)
+			if at.distance_to(shoal.feast.den) < ShoalFeast.SEAT + THERE:
+				_enter(State.EAT, INF)
+		State.EAT:
+			_sit(shoal, delta)
+		State.LEAVE:
+			_go(shoal, shoal.feast.den, LEAVE_PACE, delta)
+			_bleed(shoal, delta)
+			arrived = arrived or left <= 0.0 or at.distance_to(shoal.feast.den) < THERE * 3.0
 	swarm.facings[body.i] = facing
-	if state in [State.STALK, State.OPEN, State.SHRIEK] and not shoal.prey.dashing:
+	if (
+		state in [State.STALK, State.OPEN, State.SHRIEK, State.EAT, State.COME]
+		and not shoal.prey.dashing
+	):
 		var off: Vector2 = shoal.prey.at - at
 		if off.length() < BULK:
 			shoal.prey.push += off.normalized() * (BULK - off.length())
 
 
-## What is left of a hit on her. She stops at each third of her health to shriek.
+## What is left of a hit on her. She stops at each quarter of her health to shriek.
 func soak(
 	def: ShoalDef,
 	health: float,
@@ -131,12 +227,12 @@ func soak(
 	if is_airborne() or _hurt_enough:
 		return 0.0
 	var dealt: float = amount
-	if not raw and state == State.OPEN:
+	if not raw and (state == State.OPEN or state == State.EAT):
 		dealt *= def.open_slash_scale if slash else def.open_scale
 	elif not raw:
 		dealt *= def.hide_scale
-	var floor_at: float = most * (2 - tier) / 3.0
-	if tier < 2 and health - dealt <= floor_at:
+	var floor_at: float = most * (PARTS - 1 - tier) / PARTS
+	if tier < PARTS - 1 and health - dealt <= floor_at:
 		_hurt_enough = true
 		return maxf(health - floor_at, 0.0)
 	return dealt
@@ -157,6 +253,56 @@ func _enter(next: State, seconds: float) -> void:
 	full = maxf(seconds, 0.001)
 
 
+## Off to the next feast, bleeding all the way there.
+func leave(shoal: Shoal) -> void:
+	_more = 0
+	_scream_next = false
+	arrived = false
+	_route_wait = 0.0
+	_enter(State.LEAVE, LONGEST_LEAVE)
+	shoal.left_now = true
+	shoal.say(&"her_leaves", at)
+
+
+## Walks the level to `to`.
+func _go(shoal: Shoal, to: Vector2, pace: float, delta: float) -> void:
+	_route_wait -= delta
+	if _route_wait <= 0.0:
+		_route_wait = ROUTE_EVERY
+		var den: Vector2 = shoal.feast.den
+		_way = at.direction_to(to) if shoal.ground.open(at, to) else shoal.ground.route(at, den)
+	var speed: float = shoal.swarm.def_of(body.i).move_speed * pace
+	if at.distance_to(to) < 8.0:
+		return
+	_turn(_way.angle(), TURN_WALKING * delta)
+	shoal.swarm.drives[body.i] = _way * speed
+	_plough(shoal)
+	_tread(shoal, speed * delta, at.distance_to(shoal.prey.at))
+
+
+func _sit(shoal: Shoal, delta: float) -> void:
+	_turn(at.angle_to_point(shoal.feast.den), TURN * delta)
+	var seat: Vector2 = shoal.feast.seat(at)
+	shoal.swarm.drives[body.i] = (seat - at).limit_length(60.0)
+
+
+func _bleed(shoal: Shoal, delta: float) -> void:
+	_drip -= shoal.swarm.drives[body.i].length() * delta
+	if _drip <= 0.0:
+		_drip = DRIP
+		shoal.drips.append(at)
+
+
+## She goes through crates, not round them.
+func _plough(shoal: Shoal) -> void:
+	shoal.smashed.append_array(shoal.ground.crates(at, SwarmSim.DRIVEN_WIDTH + 6.0))
+
+
+## How a full belly slows her.
+func _weight(shoal: Shoal) -> float:
+	return 1.0 - minf(belly * shoal.def.belly_slow, shoal.def.belly_slow_most)
+
+
 func _turn(to: float, most: float) -> void:
 	facing += clampf(angle_difference(facing, to), -most, most)
 
@@ -168,7 +314,11 @@ func _drive(shoal: Shoal, speed: float) -> void:
 func _stalk(shoal: Shoal, delta: float) -> void:
 	var prey: Vector2 = shoal.prey.at
 	var far: float = at.distance_to(prey)
-	var speed: float = shoal.swarm.def_of(body.i).move_speed
+	var speed: float = shoal.swarm.def_of(body.i).move_speed * _weight(shoal)
+	if _hunted > shoal.def.hunt_seconds and not shoal.relentless:
+		leave(shoal)
+		return
+	_plough(shoal)
 	if shoal.ground.open(at, prey):
 		_turn(at.angle_to_point(prey), TURN * delta)
 		speed *= _pace(far)
@@ -316,8 +466,11 @@ func _bite(shoal: Shoal) -> void:
 	shoal.prey.gripped = false
 	shoal.prey.hurt(shoal.def.bite_share * shoal.prey.max_health, true)
 	shoal.prey.fling(Vector2.from_angle(facing) * 520.0)
-	_enter(State.STALK, shoal.def.rest_seconds)
 	shoal.say(&"her_bite", at)
+	if shoal.relentless:
+		_enter(State.STALK, shoal.def.rest_seconds)
+	else:
+		leave(shoal)
 	shoal.jolt(0.1, 1.0)
 
 

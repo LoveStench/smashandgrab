@@ -71,7 +71,8 @@ func step(shoal: Shoal, delta: float) -> void:
 	_count_off()
 	for body: ShoalBody in bodies:
 		body.tick(delta)
-	if shoal.her != null:
+	var hunting: bool = shoal.her != null and shoal.her.is_after_you()
+	if hunting:
 		_look(shoal, delta)
 		_squeeze(shoal)
 	for body: ShoalBody in bodies:
@@ -79,7 +80,7 @@ func step(shoal: Shoal, delta: float) -> void:
 			1 if body.state in [ShoalBody.State.LATCH, ShoalBody.State.FLY] else 0
 		)
 		shoal.swarm.drives[body.i] = _move(shoal, body, delta)
-	if shoal.her != null and not shoal.prey.gripped:
+	if hunting and not shoal.prey.gripped:
 		_hold_back(shoal)
 		_drag(shoal, delta)
 
@@ -141,6 +142,15 @@ func ready_cup(shoal: Shoal) -> void:
 	_crowded = shoal.ground.exits(prey.at, 115.0).size() < ShoalGround.WAYS
 
 
+## Everyone here now goes, and does not come back.
+func leave() -> void:
+	let_go()
+	for body: ShoalBody in bodies:
+		body.leaving = true
+		if body.state != ShoalBody.State.FLY:
+			body.set_to(ShoalBody.State.FREE, 0.0)
+
+
 func let_go() -> void:
 	hook = null
 	for body: ShoalBody in hanging():
@@ -152,7 +162,7 @@ func slashed(shoal: Shoal, aim: Vector2, half_arc: float) -> void:
 	var held: ShoalBody = hook
 	if held != null:
 		_yank(shoal, held)
-	var thrown: ShoalBody = _nearest_tug(shoal) if shoal.her != null else null
+	var thrown: ShoalBody = _nearest_tug(shoal) if shoal.scatter <= 0.0 else null
 	var crouched: bool = shoal.her != null and shoal.her.state == ShoalHer.State.CROUCH
 	for body: ShoalBody in bodies:
 		if body == thrown or body == held or not _in_reach(shoal, body):
@@ -161,6 +171,7 @@ func slashed(shoal: Shoal, aim: Vector2, half_arc: float) -> void:
 		if absf(aim.angle_to(to)) <= half_arc:
 			body.stun(0.4 if crouched else 0.9, 1.0)
 	if thrown != null:
+		shoal.feast.thrown_at(shoal)
 		ShoalTug.hurl(shoal, thrown, aim.angle())
 
 
@@ -218,7 +229,7 @@ func _count_off() -> void:
 
 
 static func _blocks(body: ShoalBody) -> bool:
-	return body.kind == "tug" or body.kind == "netter"
+	return not body.leaving and (body.kind == "tug" or body.kind == "netter")
 
 
 func _look(shoal: Shoal, delta: float) -> void:
@@ -277,7 +288,7 @@ func _send_tugs() -> void:
 func _move(shoal: Shoal, body: ShoalBody, delta: float) -> Vector2:
 	if body.state == ShoalBody.State.FLY:
 		return ShoalTug.act(shoal, body)
-	if shoal.her == null:
+	if shoal.her == null or body.leaving or not shoal.her.is_after_you():
 		return _flee(shoal, body, delta)
 	if body.daze > 0.0:
 		return Vector2.ZERO
@@ -441,7 +452,7 @@ func _hold_back(shoal: Shoal) -> void:
 	var prey: ShoalPrey = shoal.prey
 	for body: ShoalBody in bodies:
 		var wide: float = _body_width(body)
-		if wide <= 0.0 or not body.is_up():
+		if wide <= 0.0 or body.leaving or not body.is_up():
 			continue
 		var at: Vector2 = shoal.swarm.positions[body.i]
 		var off: Vector2 = prey.at - at

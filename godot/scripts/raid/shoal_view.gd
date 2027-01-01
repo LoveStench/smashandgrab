@@ -52,7 +52,7 @@ func _process(delta: float) -> void:
 	var hush: bool = her != null and (her.state == ShoalHer.State.CROUCH or her.is_airborne())
 	_dark = move_toward(_dark, 1.0 if hush else 0.0, delta * DARK_IN)
 	if her != null:
-		var wide: bool = hush or her.state == ShoalHer.State.OPEN
+		var wide: bool = hush or her.is_eating() or her.state == ShoalHer.State.OPEN
 		_mouth = clampf(_mouth + (delta * OPENS if wide else -delta * SHUTS), 0.0, 1.0)
 		_her.z_index = 1 if her.state == ShoalHer.State.LEAP else 0
 		_her.queue_redraw()
@@ -66,7 +66,7 @@ func frame() -> int:
 		return int(_clock * WALK_FPS) % 4
 	if _mouth < 1.0:
 		return 4 + mini(4, int(_mouth * 5.0))
-	if state == ShoalHer.State.HAS or state == ShoalHer.State.OPEN:
+	if state in [ShoalHer.State.HAS, ShoalHer.State.OPEN, ShoalHer.State.EAT]:
 		return 9 + int(_clock * (4.0 if state == ShoalHer.State.OPEN else 9.0)) % 4
 	return 8
 

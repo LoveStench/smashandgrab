@@ -666,6 +666,17 @@ func _recipes() -> Dictionary:
 			return _mix(_sweep(0.4, 170, 60, 0.15), _squelch(0.5, 0.2, 0.4, 10.0)),
 		"her_dies": func() -> PackedFloat32Array:
 			return _mix(_sweep(1.8, 140, 22, 0.9), _delay(_patter(1.4, 30, 0.5), 0.2)),
+		"her_scream": func() -> PackedFloat32Array:
+			return _mix(
+				_mix(_sweep(2.0, 1250, 420, 1.3), _sweep(2.0, 1330, 390, 1.3)),
+				_mix(_growl(2.0, 62, 1.3), _noise(1.6, 0.7, 0.4)),
+			),
+		"her_eats": func() -> PackedFloat32Array:
+			return _mix(_squelch(0.35, 0.14, 0.5, 15.0), _noise(0.05, 0.015, 0.7)),
+		"her_leaves": func() -> PackedFloat32Array:
+			return _mix(_growl(1.4, 70, 0.9), _sweep(1.4, 420, 130, 0.8)),
+		"shoal_feast": func() -> PackedFloat32Array:
+			return _mix(_growl(2.4, 48, 1.6), _squelch(2.4, 1.4, 0.3, 3.0)),
 		"tug_throw": func() -> PackedFloat32Array:
 			return _mix(_whoosh(0.2, 0.3, 0.9), _sweep(0.2, 240, 420, 0.08)),
 		"tug_grab": func() -> PackedFloat32Array:

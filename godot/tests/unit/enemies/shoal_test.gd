@@ -97,11 +97,11 @@ func test_her_hide_stops_most_of_a_shot_and_her_mouth_does_not() -> void:
 	assert_float(full - _swarm.health[body.i]).is_equal_approx(100.0 * _shoal.def.open_scale, 0.1)
 
 
-func test_no_hit_takes_more_than_a_third_of_her_at_once() -> void:
+func test_no_hit_takes_more_than_a_quarter_of_her_at_once() -> void:
 	var body: ShoalBody = _add("her", Vector2(300, 600))
 	var most: float = _swarm.def_of(body.i).max_health
 	_swarm.damage(body.i, 99999.0, Vector2.RIGHT)
-	assert_float(_swarm.health[body.i]).is_equal_approx(most * 2.0 / 3.0, 0.1)
+	assert_float(_swarm.health[body.i]).is_equal_approx(most * 0.75, 0.1)
 	_shoal.step(TICK)
 	assert_int(_shoal.her.tier).is_equal(1)
 	assert_int(_shoal.her.state).is_equal(ShoalHer.State.SHRIEK)
@@ -157,7 +157,7 @@ func test_a_dead_lantern_blinds_its_friends() -> void:
 func test_her_death_scatters_the_pack_and_lets_the_player_go() -> void:
 	var body: ShoalBody = _add("her", Vector2(300, 600))
 	_add("tug", Vector2(800, 600))
-	_shoal.her.tier = 2
+	_shoal.her.tier = ShoalHer.PARTS - 1
 	_shoal.prey.gripped = true
 	_swarm.damage(body.i, 99999.0, Vector2.RIGHT)
 	_run(TICK)
@@ -180,3 +180,110 @@ func test_a_pounce_crosses_a_gap_but_not_a_wall() -> void:
 	assert_bool(_shoal.ground.lane(Vector2(560, 336), Vector2(760, 336))).is_true()
 	_grid.set_solid(Vector2i(20, 10), true)
 	assert_bool(_shoal.ground.lane(Vector2(560, 336), Vector2(760, 336))).is_false()
+
+
+## A feast round `den`, with four of the swarm and one Tug.
+func _lay(den: Vector2) -> void:
+	_shoal.feast.lay(den)
+	_add("tug", den + Vector2(60, 0))
+	for k: int in 4:
+		_shoal.feast.take(_swarm, _swarm.spawn(den + Vector2(0, 20 * k), 0, false))
+
+
+func test_a_feast_waits_until_the_player_is_near() -> void:
+	_lay(Vector2(900, 200))
+	_shoal.def.feast_reach = 100.0
+	_run(0.5)
+	assert_int(_shoal.feast.phase).is_equal(ShoalFeast.Phase.SET)
+	assert_bool(_shoal.holds_the_horde()).is_false()
+	_shoal.def.feast_reach = 900.0
+	_run(0.1)
+	assert_int(_shoal.feast.phase).is_equal(ShoalFeast.Phase.HERD)
+	assert_bool(_shoal.holds_the_horde()).is_true()
+
+
+func test_hurting_the_herd_breaks_up_the_feast_and_calls_her() -> void:
+	_lay(Vector2(900, 200))
+	var one: int = _swarm.ids.find(_shoal.feast.herd[0])
+	_swarm.damage(one, 0.5, Vector2.RIGHT)
+	_run(TICK)
+	assert_bool(_shoal.feast.is_on()).is_false()
+	assert_bool(_shoal.wants_her).is_true()
+	assert_bool(_shoal.pack.bodies[0].leaving).is_true()
+	assert_bool(_swarm.is_led(one)).is_false()
+
+
+func test_she_eats_the_herd_and_it_fills_her() -> void:
+	_lay(Vector2(900, 200))
+	_add("her", Vector2(900, 320))
+	_shoal.her.come(_shoal)
+	_run(4.0)
+	assert_bool(_shoal.her.is_eating()).is_true()
+	assert_int(_shoal.her.belly).is_greater(0)
+	assert_int(_shoal.her.belly).is_equal(_shoal.eaten.size())
+
+
+func test_hurting_her_at_her_meal_leaves_her_open_and_then_she_screams() -> void:
+	_lay(Vector2(900, 200))
+	var body: ShoalBody = _add("her", Vector2(900, 290))
+	_shoal.her.state = ShoalHer.State.EAT
+	_swarm.damage(body.i, 1.0, Vector2.RIGHT)
+	_run(TICK)
+	assert_int(_shoal.her.state).is_equal(ShoalHer.State.OPEN)
+	_run(_shoal.def.open_seconds + 0.1)
+	assert_array(_shoal.cues).contains([&"her_scream"])
+
+
+func test_shooting_her_as_she_leaves_does_not_break_up_the_next_feast() -> void:
+	_lay(Vector2(900, 200))
+	var body: ShoalBody = _add("her", Vector2(300, 600))
+	_shoal.her.leave(_shoal)
+	_swarm.damage(body.i, 1.0, Vector2.RIGHT)
+	assert_bool(_shoal.feast.disturbed).is_false()
+
+
+func test_a_quarter_of_her_health_sends_her_off_and_the_horde_back() -> void:
+	var body: ShoalBody = _add("her", Vector2(300, 200))
+	_shoal.her.left = 99.0
+	_run(ShoalHer.TOO_SOON + 0.1)
+	_swarm.damage(body.i, 99999.0, Vector2.RIGHT)
+	assert_bool(_shoal.holds_the_horde()).is_true()
+	_run(1.2)
+	assert_int(_shoal.her.state).is_equal(ShoalHer.State.LEAVE)
+	assert_bool(_shoal.holds_the_horde()).is_false()
+
+
+func test_she_gives_up_a_hunt_unless_a_pod_is_set_off() -> void:
+	_add("her", Vector2(300, 200))
+	_shoal.her.left = 99.0
+	_shoal.def.hunt_seconds = 0.5
+	_shoal.relentless = true
+	_run(1.0)
+	assert_bool(_shoal.her.is_after_you()).is_true()
+	_shoal.relentless = false
+	_run(0.1)
+	assert_int(_shoal.her.state).is_equal(ShoalHer.State.LEAVE)
+
+
+func test_she_comes_back_as_hurt_as_she_left() -> void:
+	var body: ShoalBody = _add("her", Vector2(300, 600))
+	_swarm.health[body.i] = 1234.0
+	_shoal.her.tier = 2
+	var i: int = body.i
+	_shoal.send_away()
+	_swarm.take_away(i)
+	assert_bool(_shoal.is_here()).is_true()
+	body = _add("her", Vector2(300, 600))
+	assert_float(_swarm.health[body.i]).is_equal(1234.0)
+	assert_int(_shoal.her.tier).is_equal(2)
+
+
+func test_killing_her_at_her_meal_ends_the_feast_for_good() -> void:
+	_lay(Vector2(900, 200))
+	var body: ShoalBody = _add("her", Vector2(900, 290))
+	_shoal.her.state = ShoalHer.State.EAT
+	_shoal.her.tier = ShoalHer.PARTS - 1
+	_swarm.damage(body.i, 99999.0, Vector2.RIGHT)
+	_shoal.on_deaths()
+	assert_bool(_shoal.feast.is_on()).is_false()
+	assert_bool(_shoal.wants_her).is_false()

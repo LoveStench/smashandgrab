@@ -1156,6 +1156,30 @@
 		"max_voices": 1,
 		"min_interval": 0
 	},
+	"her_scream": {
+		"stream": "res://assets/audio/raid/her_scream.wav",
+		"volume_db": 0,
+		"max_voices": 1,
+		"min_interval": 1.0
+	},
+	"her_eats": {
+		"stream": "res://assets/audio/raid/her_eats.wav",
+		"volume_db": -5,
+		"max_voices": 3,
+		"min_interval": 0.1
+	},
+	"her_leaves": {
+		"stream": "res://assets/audio/raid/her_leaves.wav",
+		"volume_db": -1,
+		"max_voices": 1,
+		"min_interval": 1.0
+	},
+	"shoal_feast": {
+		"stream": "res://assets/audio/raid/shoal_feast.wav",
+		"volume_db": -3,
+		"max_voices": 1,
+		"min_interval": 1.0
+	},
 	"tug_throw": {
 		"stream": "res://assets/audio/raid/tug_throw.wav",
 		"volume_db": -2,

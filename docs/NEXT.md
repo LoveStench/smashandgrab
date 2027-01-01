@@ -1,10 +1,12 @@
 # This is what you need to do next
 
-**Play Her: the fight, rough** (`stage/16-the-shoal`; `main` is the rollback point). Start a raid from the editor and press **F10**. The swarm leaves and she comes. F10 again once she is dead. F3, Shoal, has her numbers.
+**Play Her: the feast and the hunt** (`stage/16-the-shoal`; `main` is the rollback point). Start a raid from the editor and press **F10**: a feast is laid in a big room. F10 again brings her at once. F3, Shoal, has the numbers.
 
-1. **An open room, a cramped room, a pod room.** Is she as good there as in the mock-up? Most real rooms count as tight, so this is the question.
-2. **Too easy to kill?** About 25 to 45 seconds with the rifle, in runs by a simple bot.
-3. Sounds are rough; she has no attack or death poses, and drops what a nest does. All later steps.
+1. **Finding a feast.** There is no arrow yet, only the sound. Do you come across it, or do you need one?
+2. **Watching, sneaking past, ambushing.** Is each worth doing?
+3. **The turns.** Swarm, scream, hunt, swarm. Is the swarm's share long enough? Does her scream feel like a threat or a rescue?
+4. **Alone in tight rooms.** Is being hunted by her alone exciting?
+5. Sounds are rough and she has no attack or death poses. The unit tests are written and not run.
 
 **Everything up to Draft 106 is signed off (owner, 2026-12-31).** The old playtest lists are gone from here; they are in this file's git history.
 

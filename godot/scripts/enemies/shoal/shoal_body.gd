@@ -38,6 +38,8 @@ var shove_wait: float = 0.0
 ## How far it is from the player, and how fast it is going to its place.
 var at_distance: float = INF
 var speed: float = 0.0
+## On its way out: it only runs.
+var leaving: bool = false
 ## Its place among its own kind and how many there are; the same in the cup
 ## round her landing spot (-1 if it has none) and in the whole pack.
 var rank: int = 0

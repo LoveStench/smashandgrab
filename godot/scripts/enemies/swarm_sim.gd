@@ -477,6 +477,24 @@ func _carry(i: int, delta: float, grid: RoomGrid) -> void:
 		_bash_ahead(i, def)
 
 
+## Something else moves enemy i from now on, through `drives` (a feast's herd).
+func lead(i: int) -> void:
+	if _anchored[i] == WALKS:
+		_anchored[i] = DRIVEN
+		drives[i] = Vector2.ZERO
+
+
+## It goes back to moving itself, awake.
+func let_go(i: int) -> void:
+	if is_led(i):
+		_anchored[i] = WALKS
+		awake[i] = 1
+
+
+func is_led(i: int) -> bool:
+	return _anchored[i] == DRIVEN and not _defs[types[i]].is_driven()
+
+
 ## Stops a creature dead: no knock left.
 func still(i: int) -> void:
 	_knock[i] = Vector2.ZERO
