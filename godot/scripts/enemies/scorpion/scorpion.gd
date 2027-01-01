@@ -50,6 +50,9 @@ var body: ScorpionBody
 ## The body while it is out of the level, hurt as it left, and how long until it is back.
 var away: ScorpionBody
 var back_in: float = 0.0
+## It has roared and is on its way, and how long until it comes in.
+var coming: bool = false
+var arrives_in: float = 0.0
 ## Where it runs to when it is fended off.
 var lair := Vector2.ZERO
 var flung: Array[ScorpionFlung] = []
@@ -71,7 +74,7 @@ var shot_ways := PackedVector2Array()
 ## Where its blood fell, and where a piece came off it.
 var drips := PackedVector2Array()
 var torn := PackedVector2Array()
-## It screamed; it starts to come; it turned to go; it died.
+## It roared, still out of sight; it starts to come; it turned to go; it died.
 var screamed: bool = false
 var set_off: bool = false
 var left_now: bool = false
@@ -93,13 +96,14 @@ func _init(
 	rng.seed = rng_seed
 
 
-## Alive, in the level or out of it.
+## Alive, in the level or out of it, or about to be.
 func is_here() -> bool:
-	return body != null or away != null
+	return body != null or away != null or coming
 
 
+## From its roar until it turns to go.
 func is_hunting() -> bool:
-	return body != null and body.state != ScorpionBody.State.LEAVE
+	return coming or body != null and body.state != ScorpionBody.State.LEAVE
 
 
 ## The share of the usual horde that keeps coming.
@@ -107,8 +111,19 @@ func horde_share() -> float:
 	return def.horde_share if is_hunting() else 1.0
 
 
-## Enemy i of the swarm is the Scorpion from now on. It screams, then comes.
+## The hunt starts here: a roar from somewhere in the hulk, and nothing to see yet. It
+## may come in once `arrives_in` runs out.
+func announce() -> void:
+	arrives_in = def.roar_seconds if away == null else def.roar_again_seconds
+	coming = true
+	screamed = true
+	say(&"her_scream", prey.at)
+	jolt(0.0, 1.0)
+
+
+## Enemy i of the swarm is the Scorpion from now on, and it comes straight at you.
 func join(i: int) -> void:
+	coming = false
 	if away != null:
 		body = away
 		away = null
@@ -119,7 +134,7 @@ func join(i: int) -> void:
 	body.id = swarm.ids[i]
 	body.i = i
 	body.at = swarm.positions[i]
-	body.scream(self)
+	body.come(self)
 
 
 ## Out of the level, to come back as hurt as it is. Each time it is quicker.
@@ -140,7 +155,9 @@ func step(delta: float) -> void:
 	refresh()
 	for piece: Lost in lost:
 		piece.gone = minf(piece.gone + delta, PIECE_SECONDS)
-	if away != null:
+	if coming:
+		arrives_in -= delta
+	elif away != null:
 		back_in -= delta
 	if body != null:
 		if body.is_fighting():

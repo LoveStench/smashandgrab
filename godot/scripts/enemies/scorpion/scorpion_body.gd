@@ -66,8 +66,8 @@ const SHOVES: Array[float] = [640.0, 320.0, 260.0, 0.0, 0.0, 560.0]
 const STRIKES: Array[float] = [0.2, 0.14, 0.12, 0.3, 0.15, 2.0]
 const RECOVERS: Array[float] = [0.55, 0.35, 0.0, 0.35, 0.3, 0.8]
 const HIT_A_WALL := 1.4
-const SCREAMS := 1.4
-const SCREAMS_AGAIN := 0.8
+## It is in the level this long before it sets off: it has already roared.
+const ENTERS := 0.1
 const SCREAM_REACH := 210.0
 const SCREAM := 560.0
 ## Hurt enough this soon after it turns on you, it stays and fights.
@@ -121,17 +121,16 @@ var _stride: float = STRIDE
 var _ram_left: float = 0.0
 
 
-func scream(scorpion: Scorpion) -> void:
+func come(scorpion: Scorpion) -> void:
 	_hunted = 0.0
 	_drop_all()
 	arrived = false
 	_charge_next = true
 	facing = at.angle_to_point(scorpion.prey.at)
 	scorpion.swarm.facings[i] = facing
-	_enter(State.SHRIEK, SCREAMS if tier == 0 else SCREAMS_AGAIN)
-	scorpion.screamed = true
-	scorpion.say(&"her_scream", scorpion.prey.at)
-	scorpion.jolt(0.0, 1.0)
+	_enter(State.SHRIEK, ENTERS)
+	scorpion.say(&"scorpion_enters", at)
+	scorpion.jolt(0.0, 0.8)
 
 
 func size() -> float:

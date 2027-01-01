@@ -36,6 +36,8 @@
 	"flung_damage": 8,
 	"charge_scale": 2.6,
 	"horde_share": 0.24,
+	"roar_seconds": 2.8,
+	"roar_again_seconds": 1.5,
 	"return_seconds": 35,
 	"return_sooner": 0.4,
 	"pod_return_seconds": 8,

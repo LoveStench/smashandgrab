@@ -9,12 +9,16 @@ extends Node
 
 signal track_started(id: String)
 
-## The Scorpion screams and the music stops dead; it comes back when it goes or dies.
+## The Scorpion roars and the music stops dead; the hunt's own music starts as it comes in,
+## and the raid's comes back when it goes or dies.
 const HUSHED_BY: Array[StringName] = [&"her_scream"]
 const BACK_AFTER: Array[StringName] = [&"her_leaves", &"her_dies"]
 const HUSH_SECONDS := 0.12
 const BACK_SECONDS := 1.5
 const SILENT := -60.0
+## Each hunt in a raid plays this much faster and higher than the one before, up to a point.
+const FASTER := 0.06
+const FASTEST := 1.12
 
 var def: MusicDef
 var current: String = ""
@@ -23,6 +27,9 @@ var _player: AudioStreamPlayer
 ## The track fading out while the next waits for its cue.
 var _leaving: AudioStreamPlayer
 var _hushed: bool = false
+## The music over the silenced music, and how many times it has played in this raid.
+var _over: AudioStreamPlayer
+var _hunts: int = 0
 
 
 func setup(music_def: MusicDef) -> void:
@@ -43,6 +50,7 @@ func play_for_state(state_name: String) -> void:
 	if def == null:
 		return
 	_hush(false)
+	_hunts = 0
 	var id: String = def.track_for(state_name)
 	if id == current:
 		return
@@ -70,13 +78,41 @@ func is_playing() -> bool:
 func _on_cue(id: StringName, _at: Vector2, _direction: Vector2) -> void:
 	if def != null:
 		cut_to(def.track_started_by(String(id)))
+		_play_over(def.track_over_by(String(id)))
 	if HUSHED_BY.has(id):
 		_hush(true)
 	elif BACK_AFTER.has(id):
 		_hush(false)
 
 
+## Starts track `id` at full volume over the silenced music.
+func _play_over(id: String) -> void:
+	if id == "":
+		return
+	_stop_over()
+	_hush(true)
+	_over = AudioStreamPlayer.new()
+	_over.stream = build_stream(def, id)
+	_over.volume_db = def.volumes[id]
+	_over.pitch_scale = minf(1.0 + FASTER * _hunts, FASTEST)
+	_over.bus = Settings.MUSIC
+	_hunts += 1
+	add_child(_over)
+	_over.play()
+
+
+func _stop_over() -> void:
+	if _over == null:
+		return
+	var tween: Tween = create_tween()
+	tween.tween_property(_over, "volume_db", SILENT, BACK_SECONDS * 0.5)
+	tween.tween_callback(_over.queue_free)
+	_over = null
+
+
 func _hush(hushed: bool) -> void:
+	if not hushed:
+		_stop_over()
 	if hushed == _hushed:
 		return
 	_hushed = hushed

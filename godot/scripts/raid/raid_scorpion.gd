@@ -56,11 +56,18 @@ func add_views() -> void:
 	_raid.swarm_view().hide_type(_raid.type_of(Scorpion.ID))
 
 
-## Brings it in now, for the first time or back again. False if it is here already or
-## there is no way in.
+## Starts a hunt now, the first or the next: the roar, then it comes in. False if one is
+## on already.
 func call_in() -> bool:
-	if scorpion.body != null:
+	if scorpion.body != null or scorpion.coming:
 		return false
+	_tell_of_player(0.0)
+	scorpion.announce()
+	return true
+
+
+## Into the level, out of sight. False if there is no way in yet.
+func _bring_in() -> bool:
 	var at: Vector2 = _spot(true)
 	var i: int = -1
 	if at != Vector2.INF:
@@ -97,14 +104,19 @@ func after_swarm() -> void:
 	scorpion.clear_events()
 
 
+## Roars once it is due back, and comes in once it has roared.
 func _bring_back(delta: float) -> void:
+	_wait -= delta
+	if scorpion.coming:
+		if scorpion.arrives_in <= 0.0 and _wait <= 0.0:
+			_wait = TRY_AGAIN
+			_bring_in()
+		return
 	if scorpion.away == null:
 		return
 	if _raid.run.threat.locked:
 		scorpion.hurry()
-	_wait -= delta
-	if scorpion.back_in <= 0.0 and _wait <= 0.0:
-		_wait = TRY_AGAIN
+	if scorpion.back_in <= 0.0:
 		call_in()
 
 
@@ -145,7 +157,7 @@ func _do_to_player() -> void:
 	_raid.hurt_player(prey.pain, CAUSE)
 
 
-## Breaks the crates, fires the shots, and stops the swarm dead at its scream until it
+## Breaks the crates, fires the shots, and stops the swarm dead at its roar until it
 ## sets off. Threat does not fall while it hunts.
 func _do_to_raid() -> void:
 	for cell: Vector2i in scorpion.smashed:
@@ -160,7 +172,7 @@ func _do_to_raid() -> void:
 		)
 	if scorpion.screamed:
 		_freeze()
-		if scorpion.body.tier == 0:
+		if scorpion.away == null:
 			_raid.say_hunted(HUNTED)
 	if scorpion.set_off:
 		_let_go()
@@ -188,7 +200,6 @@ func _freeze() -> void:
 		if swarm.awake[i] == 1 and scorpion.is_common(i):
 			swarm.lead(i)
 			swarm.drives[i] = Vector2.ZERO
-			swarm.facings[i] = swarm.positions[i].angle_to_point(scorpion.body.at)
 
 
 func _let_go() -> void:

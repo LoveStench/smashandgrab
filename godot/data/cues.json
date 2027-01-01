@@ -1158,6 +1158,13 @@
 		"min_interval": 0.05,
 		"steal": true
 	},
+	"scorpion_enters": {
+		"stream": "res://assets/audio/scorpion/scorpion_enters.res",
+		"volume_db": 0.1,
+		"max_voices": 1,
+		"min_interval": 1.0,
+		"reach": 2000
+	},
 	"her_comes": {
 		"stream": "res://assets/audio/scorpion/her_comes.res",
 		"volume_db": -7.8,
@@ -1238,7 +1245,8 @@
 	},
 	"her_scream": {
 		"stream": "res://assets/audio/scorpion/her_scream.res",
-		"volume_db": 1.9,
+		"reach": 2000,
+		"volume_db": 4.8,
 		"max_voices": 1,
 		"min_interval": 1.0
 	},

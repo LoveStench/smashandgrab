@@ -269,3 +269,28 @@ func test_trophy_is_a_gun_no_table_or_shop_gives() -> void:
 	assert_str(ShopStock.category_of(trophy, catalog)).is_empty()
 	for table: LootTableDef in catalog.tables.values():
 		assert_array(Array(table.entry_items)).not_contains([trophy.id])
+
+
+func test_it_roars_at_you_before_it_is_in_the_level() -> void:
+	_scorpion.announce()
+	assert_object(_scorpion.body).is_null()
+	assert_bool(_scorpion.is_hunting()).is_true()
+	assert_bool(_scorpion.screamed).is_true()
+	assert_array(_scorpion.cues).contains([&"her_scream"])
+	assert_vector(_scorpion.cue_spots[0]).is_equal(_scorpion.prey.at)
+	assert_float(_scorpion.arrives_in).is_greater(1.0)
+
+
+func test_it_comes_in_without_a_second_roar() -> void:
+	_scorpion.announce()
+	_scorpion.clear_events()
+	_scorpion.join(_swarm.spawn(Vector2(500, 300), _type, true))
+	assert_bool(_scorpion.coming).is_false()
+	assert_array(_scorpion.cues).not_contains([&"her_scream"])
+
+
+func test_it_roars_for_less_long_when_it_comes_back() -> void:
+	_add(Vector2(600, 600), 1)
+	_scorpion.send_away()
+	_scorpion.announce()
+	assert_float(_scorpion.arrives_in).is_equal(_scorpion.def.roar_again_seconds)

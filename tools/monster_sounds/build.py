@@ -9,7 +9,7 @@ distorted and put in a big steel room.
 3. godot --headless --path godot -s ../tools/gen_gun_sounds.gd -- monster_sounds scorpion
    Packs them into godot/assets/audio/scorpion/*.res and prints the volume each cue wants.
 
-To change the roar, edit ROAR.
+To change the roar, edit ROAR. The music is music.py.
 """
 import aud, glob, json, os, sys, wave
 import numpy as np
@@ -17,7 +17,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(sys.argv[
 IN = REPO + '/assets/incoming/'
 OUT = REPO + '/out/monster_sounds/'; os.makedirs(OUT + 'roars', exist_ok=True)
 SR = 44100
-ROAR = 'Nemesis'
+ROAR = 'Screech'
 M, B, C, G = 'monster/', 'monster/beasts/*/', 'sfx/c[12]/', 'gun_sources/'
 # name: (files, from second, to second)
 SRC = {
@@ -99,12 +99,13 @@ def air(L, lo, hi, peak, layers=(), drive=1.6):
     return made
 # cue: (takes, how loud in the mix, how one take is made)
 CUES = {
- 'her_scream': (1, 2.8, lambda v: bite(ROARS[ROAR]())),
+ 'her_scream': (1, 4.4, lambda v: bite(ROARS[ROAR]())),
  'her_comes': (1, 1.1, voc(1.9, [('growl4', 1, .9), ('low1', .7, .7, .1)], (60, 40, 1.4, .5))),
  'her_shriek': (2, 1.5, voc(1.5, [('scream', .9, .75, 0, .5, 150), ('troll3', .8, .8, 0, .6), ('snarl2', .8, .7, .05, .55), ('growl2', .7, .9, .05)], (90, 45, 1., .4), 4.5, .3, .8)),
  'her_dies': (1, 1.8, voc(2.9, [('dying', 1, .7, 0, .34), ('troll2', .9, .6, .05, .3), ('scream', .6, .6, .1, .25, 150), ('demon', .9, .9, .7, .5), ('burble', .5, .6, 1.7)], (70, 24, 2.6, .8), 3.5, .4, 1.2)),
  'her_leaves': (1, 1., voc(2.3, [('demon', 1, .9, 0, .75), ('snarl1', .5, .6, .2, .5)], (50, 36, 1.6, .4), 2.5, .4, 1.)),
  'her_step': (4, .5, hit(.34, [('stomp', 1, .8), ('crack', .35, .8, .01), ('punch', .5, .7)], (80, 38, .2, .8), 2.5, .08)),
+ 'scorpion_enters': (1, 1.5, hit(1.5, [('boom', 1, .7), ('slam', 1, .5), ('metal', .8, .5, .02), ('crunch', .7, .6), ('growl3', .5, .9, .15)], (85, 24, 1.1, 1.2), 4., .35)),
  'her_land': (2, 1.3, hit(1., [('boom', 1, .9), ('slam', .9, .6), ('metal', .6, .6, .02), ('growl2', .4, 1.1, .1)], (75, 28, .7, 1.1), 3.5, .25)),
  'her_leap': (2, .9, air(.7, 200, 1500, .35, [('bark', .8, .55), ('roar', .8, .8)], 3.)),
  'her_eats': (3, .6, hit(.5, [('crack', .8, .9), ('splat', .8, .8, .03), ('eat', .6, .7, .12)], (110, 50, .15, .4))),
@@ -131,8 +132,9 @@ def build(cue):
     n, level, make = CUES[cue]; vs = [make(v) for v in range(n)]
     for k, x in enumerate(vs): save('%s_%d' % (cue, k), x)
     r = dict(cue=cue, takes=n, volume_db=round(float(20 * np.log10(level * TARGET / loud(vs[0]))), 1), impact=n > 1, seconds=round(len(vs[0]) / SR, 2)); json.dump(r, open(OUT + cue + '.json', 'w')); print('DONE', r)
-job = sys.argv[-1]
-if job == 'roars':
-    for n, f in ROARS.items(): x = bite(f()); save('roars/' + n, x * min(1, .2 / loud(x))); print('ROAR', n, round(len(x) / SR, 2), round(loud(x), 3))
-else:
-    for c in (CUES if job == 'all' else job.split(',')): build(c)
+if __name__ == '__main__':
+    job = sys.argv[-1]
+    if job == 'roars':
+        for n, f in ROARS.items(): x = bite(f()); save('roars/' + n, x * min(1, .2 / loud(x))); print('ROAR', n, round(len(x) / SR, 2), round(loud(x), 3))
+    else:
+        for c in (CUES if job == 'all' else job.split(',')): build(c)
