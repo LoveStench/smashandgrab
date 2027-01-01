@@ -366,7 +366,7 @@ sfx_her_dodged,res://assets/audio/raid/her_dodged.wav,sfx,tools/gen_placeholder_
 sfx_her_grab,res://assets/audio/raid/her_grab.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2027-01-01,placeholder,Cue 'her_grab' (data/cues.json): You are in her mouth
 sfx_her_spit,res://assets/audio/raid/her_spit.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2027-01-01,placeholder,Cue 'her_spit' (data/cues.json): You shot your way out of her mouth
 sfx_her_bite,res://assets/audio/raid/her_bite.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2027-01-01,placeholder,Cue 'her_bite' (data/cues.json): She bites
-sfx_her_shriek,res://assets/audio/raid/her_shriek.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2027-01-01,placeholder,Cue 'her_shriek' (data/cues.json): A quarter of her health is gone
+sfx_her_shriek,res://assets/audio/raid/her_shriek.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2027-01-01,placeholder,Cue 'her_shriek' (data/cues.json): A third of her health is gone
 sfx_her_fed,res://assets/audio/raid/her_fed.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2027-01-01,placeholder,Cue 'her_fed' (data/cues.json): Something other than you goes down her throat
 sfx_her_dies,res://assets/audio/raid/her_dies.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2027-01-01,placeholder,Cue 'her_dies' (data/cues.json): She dies
 sfx_her_scream,res://assets/audio/raid/her_scream.wav,sfx,tools/gen_placeholder_audio.gd,in-house (generated),project,2027-01-01,placeholder,"Cue 'her_scream' (data/cues.json): Her scream: the swarm runs and she hunts you"

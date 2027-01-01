@@ -121,17 +121,17 @@ func test_her_hide_stops_some_of_a_shot_and_her_mouth_does_not() -> void:
 	assert_float(full - _swarm.health[her.i]).is_equal_approx(100.0 * _shoal.def.open_scale, 0.1)
 
 
-func test_no_hit_takes_more_than_a_quarter_of_her_at_once() -> void:
+func test_no_hit_takes_more_than_a_third_of_her_at_once() -> void:
 	var her: ShoalHer = _add(Vector2(300, 600))
 	var most: float = _swarm.def_of(her.i).max_health
 	_swarm.damage(her.i, 99999.0, Vector2.RIGHT)
-	assert_float(_swarm.health[her.i]).is_equal_approx(most * 0.75, 0.1)
+	assert_float(_swarm.health[her.i]).is_equal_approx(most * 2.0 / 3.0, 0.1)
 	_shoal.step(TICK)
 	assert_int(her.tier).is_equal(1)
 	assert_int(her.state).is_equal(ShoalHer.State.SHRIEK)
 
 
-func test_a_quarter_of_her_health_sends_her_off_and_the_horde_back() -> void:
+func test_a_third_of_her_health_sends_her_off_and_the_horde_back() -> void:
 	var her: ShoalHer = _add(Vector2(300, 200))
 	her.left = 99.0
 	_run(ShoalHer.TOO_SOON + 0.1)

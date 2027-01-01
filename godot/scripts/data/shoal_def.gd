@@ -58,11 +58,11 @@ var open_slash_scale: float = 10.0
 var free_damage: float = 250.0
 ## How much faster than her walk she charges in.
 var charge_scale: float = 1.7
-## Each quarter she has lost makes her this much faster, and her rests this much shorter.
-var meaner: float = 0.1
+## Each third she has lost makes her this much faster, and her rests this much shorter.
+var meaner: float = 0.2
 ## Pushed back, she is gone this long, less this share of it each time after.
 var return_seconds: float = 35.0
-var return_sooner: float = 0.25
+var return_sooner: float = 0.4
 ## With a pod set off she is back within this.
 var pod_return_seconds: float = 8.0
 

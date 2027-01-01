@@ -3,7 +3,7 @@ extends RefCounted
 ## Her. She screams, charges you through the swarm, then stalks, crouches and pounces
 ## on where you will be. Miss, and she is open for a moment. Land, and you are in her
 ## mouth: fire down her throat to be spat out, or be bitten. Her hide turns part of a
-## shot; her open mouth does not. She never tires of you: only losing a quarter of her
+## shot; her open mouth does not. She never tires of you: only losing a third of her
 ## health sends her off, bleeding, to come back quicker and meaner. Her health does not
 ## come back.
 
@@ -42,7 +42,7 @@ const SCREAM := 560.0
 ## Landing breaks the crates this near.
 const CRUSH := 34.0
 ## Her health goes in this many parts, one for each time she is pushed back.
-const PARTS := 4
+const PARTS := 3
 ## Hurt enough this soon after she turns on you, she stays and fights.
 const TOO_SOON := 5.0
 const LEAVE_PACE := 1.15
@@ -67,7 +67,7 @@ var state: State = State.STALK
 var left: float = 0.0
 ## How long the state was set for.
 var full: float = 1.0
-## Quarters of her health lost; the first two each cost her a hand.
+## Quarters of her health lost; each costs her a hand.
 var tier: int = 0
 ## Where she means to land, and whether she has made up her mind.
 var target := Vector2.ZERO
@@ -167,7 +167,7 @@ func step(shoal: Shoal, delta: float) -> void:
 			shoal.prey.push += off.normalized() * (BULK - off.length())
 
 
-## What is left of a hit on her. She stops at each quarter of her health to shriek.
+## What is left of a hit on her. She stops at each third of her health to shriek.
 func soak(
 	def: ShoalDef,
 	health: float,

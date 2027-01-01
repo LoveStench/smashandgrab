@@ -16,8 +16,8 @@
 	"open_slash_scale": 10,
 	"free_damage": 250,
 	"charge_scale": 1.7,
-	"meaner": 0.1,
+	"meaner": 0.2,
 	"return_seconds": 35,
-	"return_sooner": 0.25,
+	"return_sooner": 0.4,
 	"pod_return_seconds": 8
 }
