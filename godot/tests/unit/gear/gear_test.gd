@@ -28,7 +28,7 @@ func _raid(stats: Dictionary) -> RaidGear:
 func test_gear_every_type_comes_in_four_rarities_with_a_blueprint() -> void:
 	var tiers: Dictionary[String, Array] = { }
 	for item: ItemDef in _catalog.items.values():
-		if item.kind == "gear":
+		if item.kind == "gear" and item.gear_set.is_empty():
 			tiers.get_or_add(item.gear_type, []).append(item.tier)
 			assert_str(_catalog.item(item.blueprint).unlocks).is_equal(item.id)
 	assert_int(tiers.size()).is_equal(10)
@@ -290,3 +290,42 @@ func test_fill_skips_empty_places() -> void:
 	var worn: Array[PodSlot] = [null, _piece("boots_rare", 1)]
 	GearRolls.fill(worn, _catalog, 1)
 	assert_int(worn[1].buffs.size()).is_equal(2)
+
+
+func _scorpion_set(count: int) -> Array[PodSlot]:
+	var pieces: Array[PodSlot] = []
+	for id: String in ["scorpion_hood", "scorpion_carapace", "scorpion_grips", "scorpion_legs"]:
+		if pieces.size() < count:
+			pieces.append(PodSlot.make(pieces.size() + 1, id, 1))
+	return pieces
+
+
+func test_set_two_pieces_barrel_and_four_charge() -> void:
+	var found: Array = []
+	for count: int in range(1, 5):
+		var stats: GearStats = GearStats.of(_scorpion_set(count), _catalog)
+		found.append([stats.total("barrel") > 0.0, stats.total("charge") > 0.0])
+	assert_array(found).is_equal([[false, false], [true, false], [true, false], [true, true]])
+
+
+func test_set_piece_by_itself_matches_the_epic_of_its_slot() -> void:
+	for piece: PodSlot in _scorpion_set(4):
+		var item: ItemDef = _catalog.item(piece.item_id)
+		var epic: ItemDef = _catalog.item("%s_epic" % item.gear_slot)
+		assert_str(item.stat).is_equal(epic.stat)
+		assert_float(item.amount).is_equal(epic.amount)
+		assert_float(GearStats.of_piece(piece, _catalog).total("barrel")).is_equal(0.0)
+
+
+func test_set_lines_name_the_set_and_each_bonus() -> void:
+	assert_int(_catalog.gear.set_lines(_catalog.item("scorpion_hood")).size()).is_equal(3)
+	assert_array(Array(_catalog.gear.set_lines(_catalog.item("helmet_epic")))).is_empty()
+
+
+func test_set_lint_reports_bad_counts_and_stats() -> void:
+	var data: Dictionary = GameData.read_json("res://data/gear.json", PackedStringArray())
+	data["sets"] = { "x": { "name": "X", "bonuses": { "9": { "mood": 1 } } }, "y": { } }
+	var problems: String = "\n".join(GearRules.cross_check(data))
+	assert_str(problems).contains("'9' is not a number of pieces")
+	assert_str(problems).contains("unknown 'mood'")
+	assert_str(problems).contains("set 'y' needs")

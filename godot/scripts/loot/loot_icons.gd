@@ -137,7 +137,13 @@ const NAMES: Array[String] = [
 	"long_hunger",
 	"third_bell",
 	"crown_of_teeth",
-	"tail_blade",
+	"club_plate",
+	"venom_gland",
+	"merc_core",
+	"scorpion_hood",
+	"scorpion_carapace",
+	"scorpion_grips",
+	"scorpion_legs",
 ]
 
 

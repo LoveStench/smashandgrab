@@ -65,6 +65,24 @@ static func learn(profile: Profile, blueprint_id: String, catalog: ItemCatalog) 
 	return true
 
 
+## Bringing home a part torn off a creature shows Mabel what it can be made into: every
+## blueprint that takes it is learned. Returns the new ones.
+static func learn_from(
+	profile: Profile,
+	kept: Array[PodSlot],
+	catalog: ItemCatalog,
+) -> PackedStringArray:
+	var learned := PackedStringArray()
+	for slot: PodSlot in kept:
+		if not catalog.trophies.has(slot.item_id):
+			continue
+		for made: ItemDef in catalog.items.values():
+			if made.recipe.has(slot.item_id) and not knows(profile, made.blueprint, catalog):
+				profile.unlocks[PREFIX + made.blueprint] = 1
+				learned.append(made.blueprint)
+	return learned
+
+
 ## The items the known blueprints craft, by blueprint order.
 static func craftable(profile: Profile, catalog: ItemCatalog) -> Array[ItemDef]:
 	var found: Array[ItemDef] = []

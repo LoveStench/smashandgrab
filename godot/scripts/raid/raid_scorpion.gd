@@ -95,8 +95,8 @@ func step(delta: float) -> void:
 ## After the swarm moved, before its dead are cleared.
 func after_swarm() -> void:
 	scorpion.on_deaths()
-	if scorpion.died: # Its tail blade, to swing at the rest of them.
-		_raid.loot.drop_part(scorpion.def.trophy, scorpion.fell_at)
+	if scorpion.died:
+		_raid.loot.drop_part(scorpion.def.core_drop, scorpion.fell_at)
 	for k: int in scorpion.cues.size():
 		CueBus.play(scorpion.cues[k], scorpion.cue_spots[k])
 	if scorpion.freeze > 0.0 or scorpion.shake > 0.0:
@@ -189,7 +189,9 @@ func _spill() -> void:
 	var type: int = _raid.type_of(Scorpion.ID)
 	for at: Vector2 in scorpion.drips:
 		_raid.gore.burst(at, Vector2.ZERO, 0, type, DRIP_DROPLETS)
-	for at: Vector2 in scorpion.torn:
+	for k: int in scorpion.torn.size():
+		var at: Vector2 = scorpion.torn[k]
+		_raid.loot.drop_part(scorpion.def.drop_of(scorpion.torn_pieces[k]), at)
 		_raid.gore.burst(at, Vector2.ZERO, TORN_GIBS, type, TORN_DROPLETS)
 		_raid.loot.drop_from(PIECE_LOOT, at, _raid.run.loot_quality(), _raid.run.loot_amount())
 

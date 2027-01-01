@@ -2,6 +2,13 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
+## The Scorpion's gear and how to call it (2027-01-01; part of Draft 108; on `feature/scorpion-gear`)
+- **Tests not run yet** (owner's word). All changed scripts compile, the import and data lint are clean, and a raid was driven with the set on.
+- `GearRules.sets` and `ItemDef.gear_set`: gear can come in sets with bonuses by pieces worn. The first is Barrel through (`Barrel`, `BarrelView`, `PlayerState.hold_charge`).
+- `trophy` now marks the three parts only the Scorpion gives, the gear made of them and its blueprints; the lint checks it. `first_only` is a part that fabricator copies do without. `BenchRules.learn_from` teaches the recipes when a part comes home.
+- `RitualRules.hunt` and `HulkSummon.HUNTED`. Hearts drop on Extreme too and never stop.
+- Removed: the Tail blade, and the Sixth Deepening's guarantee.
+
 ## Performance pass (2026-12-31; `feature/performance-pass`, merged to `main`)
 - Mistakes and obvious wins only; nothing plays or looks different. Numbers in `docs/performance.md`.
 - The search for a wave's ways in runs once and not up to three times a tick. The swarm's view, the HUD's bars and plates, the doors and the pods only redo what changed.

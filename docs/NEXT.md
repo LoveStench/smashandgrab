@@ -1,6 +1,13 @@
 # This is what you need to do next
 
-**Play the Scorpion** (`feature/stalker-scorpion`, cut from `stage/16-the-shoal`): It is in ordinary raids now: 4% on Medium up to 15% on Good Luck!, once you have got out alive three times; F10 in a raid still calls it at once (DESIGN §4). The owner likes it. Third pass to play: it presses you, so it should matter more than the crowd. Since the first: no marks on the floor, its poses are the warning; longer second and third hunts; a thinner horde. The run log's `hunts` column has the seconds of each hunt. New to try: it staggers when it is open, it roars and says YOU ARE BEING HUNTED about three seconds before it arrives, it has its own music, all its sounds are new, and killing it drops its **Tail blade** (F4 cycles to it in a dev build, or bring one home). The follower it replaces is gone. Still to do: run the full tests and the performance probes, then your sign-off. Its unit tests are written but not run. Her and the Shoal are shelved for a super hulk boss event (branches `park/her-alone` and `park/the-shoal`).
+**Play the Scorpion** (`feature/stalker-scorpion`, cut from `stage/16-the-shoal`): It is in ordinary raids now: 4% on Medium up to 15% on Good Luck!, once you have got out alive three times; F10 in a raid still calls it at once (DESIGN §4). The owner likes it. Third pass to play: it presses you, so it should matter more than the crowd. Since the first: no marks on the floor, its poses are the warning; longer second and third hunts; a thinner horde. The run log's `hunts` column has the seconds of each hunt. New to try: it staggers when it is open, it roars and says YOU ARE BEING HUNTED about three seconds before it arrives, it has its own music, all its sounds are new, and it drops parts to craft from (below). The follower it replaces is gone. Still to do: run the full tests and the performance probes, then your sign-off. Its unit tests are written but not run. Her and the Shoal are shelved for a super hulk boss event (branches `park/her-alone` and `park/the-shoal`).
+
+**Play the loop round it** (`feature/scorpion-gear`; rollback point `feature/stalker-scorpion`). F9 on the ship: all upgrades, then its parts button, gives you everything to craft the set.
+
+1. **The charge with a minigun.** All four pieces on, hold the dash and keep firing. Is a second long enough? Too long?
+2. **Crashing into walls.** Half a second stunned: fair in rooms this tight, or does it stop you wanting to charge?
+3. **Two pieces.** Worth wearing before you have four?
+4. **HUNTED on the altar.** Two hearts a go. Do hearts come often enough on Extreme and Good Luck!?
 
 **Everything up to Draft 106 is signed off (owner, 2026-12-31).** The old playtest lists are gone from here; they are in this file's git history.
 

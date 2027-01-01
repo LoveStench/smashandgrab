@@ -1,0 +1,17 @@
+{
+	"id": "merc_core",
+	"name": "Merc core",
+	"flavour": "Whoever it was, they ran it for a long time.",
+	"kind": "component",
+	"rarity": "epic",
+	"family": "precious",
+	"stack": 50,
+	"recycle_bits": 90,
+	"uses": [
+		"craft",
+		"recycle"
+	],
+	"icon": "merc_core",
+	"trophy": true,
+	"first_only": true
+}

@@ -96,7 +96,9 @@ static func lines(
 	var pest: InfestationDef = content.infestations.kinds.get(hulk.infestation)
 	var full: String = ", full of %s" % pest.name.to_lower() if pest != null else ""
 	out.append("Difficulty: " + hulk.difficulty.name + full)
-	if not hulk.called_by.is_empty():
+	if hulk.called_by == HulkSummon.HUNTED:
+		out.append("You are hunted here")
+	elif not hulk.called_by.is_empty():
 		out.append("Called by a %s ritual" % hulk.called_by.capitalize())
 	var prize: PrizeDef = content.prizes.prizes.get(hulk.prize)
 	if prize != null:

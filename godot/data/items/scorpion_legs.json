@@ -1,0 +1,27 @@
+{
+	"id": "scorpion_legs",
+	"name": "Spare legs",
+	"flavour": "It had more than it needed.",
+	"kind": "gear",
+	"rarity": "epic",
+	"stack": 1,
+	"recycle_bits": 120,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "scorpion_legs",
+	"gear_slot": "boots",
+	"gear_type": "scorpion_legs",
+	"stat": "dash",
+	"amount": 0.3,
+	"blueprint": "scorpion_legs_blueprint",
+	"recipe": {
+		"merc_core": 1,
+		"club_plate": 1,
+		"volatile_isotope": 2,
+		"star_pearl": 1
+	},
+	"gear_set": "scorpion",
+	"trophy": true
+}

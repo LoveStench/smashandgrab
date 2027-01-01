@@ -1,4 +1,4 @@
-Scorpion and Tail blade sounds (godot/assets/audio/scorpion/)
+Scorpion sounds (godot/assets/audio/scorpion/)
 Changed: every sound is cut, layered, re-pitched, distorted and given an echo from the
 recordings below by tools/monster_sounds/build.py.
 

@@ -3,6 +3,8 @@ extends RefCounted
 ## The numbers of the Scorpion, the stalker (Stage 16), from data/scorpion.json, tuned
 ## live (F3). Its health, size and walking speed are in data/enemies/scorpion.json.
 
+## The fields that name what it drops.
+const DROPS: Array[String] = ["club_drop", "gland_drop", "core_drop"]
 const SCHEMA := {
 	"hide_scale": { "type": TYPE_FLOAT, "min": 0.0, "max": 1.0 },
 	"hide_worn": { "type": TYPE_FLOAT, "min": 0.0, "max": 1.0 },
@@ -49,7 +51,9 @@ const SCHEMA := {
 	"return_seconds": { "type": TYPE_FLOAT, "min": 1.0, "max": 240.0 },
 	"return_sooner": { "type": TYPE_FLOAT, "min": 0.0, "max": 0.5 },
 	"pod_return_seconds": { "type": TYPE_FLOAT, "min": 0.0, "max": 60.0 },
-	"trophy": { "type": TYPE_STRING },
+	"club_drop": { "type": TYPE_STRING },
+	"gland_drop": { "type": TYPE_STRING },
+	"core_drop": { "type": TYPE_STRING },
 }
 
 ## What gets through its plates, and how much more for each piece it has lost.
@@ -120,11 +124,19 @@ var return_seconds: float = 35.0
 var return_sooner: float = 0.4
 ## With a pod set off it is back within this.
 var pod_return_seconds: float = 8.0
-## The item it leaves when it dies, and nothing else ever gives.
-var trophy: String = ""
+## The parts it gives, and nothing else ever does: with its club, with its glands, and
+## when it dies.
+var club_drop: String = ""
+var gland_drop: String = ""
+var core_drop: String = ""
 
 
 static func from_dict(data: Dictionary) -> ScorpionDef:
 	var def := ScorpionDef.new()
 	DataSchema.apply(def, data)
 	return def
+
+
+## What comes with piece `piece` (ScorpionBody.Piece).
+func drop_of(piece: int) -> String:
+	return club_drop if piece == ScorpionBody.Piece.CLUB else gland_drop

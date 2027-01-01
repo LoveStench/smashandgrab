@@ -261,14 +261,42 @@ func test_dying_says_where_it_fell() -> void:
 	assert_vector(_scorpion.fell_at).is_equal(Vector2(500, 300))
 
 
-func test_trophy_is_a_gun_no_table_or_shop_gives() -> void:
+func test_its_parts_and_gear_come_from_no_table_or_shop() -> void:
 	var catalog: ItemCatalog = GameData.catalog()
-	var trophy: ItemDef = catalog.item(GameData.scorpion().trophy)
-	assert_str(trophy.kind).is_equal("weapon")
-	assert_bool(trophy.trophy).is_true()
-	assert_str(ShopStock.category_of(trophy, catalog)).is_empty()
-	for table: LootTableDef in catalog.tables.values():
-		assert_array(Array(table.entry_items)).not_contains([trophy.id])
+	var trophies: int = 0
+	for item: ItemDef in catalog.items.values():
+		if not item.trophy:
+			continue
+		trophies += 1
+		assert_str(ShopStock.category_of(item, catalog)).is_empty()
+		for table: LootTableDef in catalog.tables.values():
+			assert_array(Array(table.entry_items)).not_contains([item.id])
+	assert_int(trophies).is_equal(3 + 4 + 4)
+
+
+func test_each_piece_it_loses_has_its_own_drop() -> void:
+	var def: ScorpionDef = GameData.scorpion()
+	assert_str(def.drop_of(ScorpionBody.Piece.CLUB)).is_equal("club_plate")
+	assert_str(def.drop_of(ScorpionBody.Piece.GLAND)).is_equal("venom_gland")
+
+
+func test_four_kills_give_enough_for_the_whole_set() -> void:
+	var catalog: ItemCatalog = GameData.catalog()
+	var needed: Dictionary = { }
+	for item: ItemDef in catalog.items.values():
+		for part: String in item.recipe:
+			if item.gear_set == "scorpion" and catalog.item(part).trophy:
+				needed[part] = int(needed.get(part, 0)) + int(item.recipe[part])
+	assert_int(needed.size()).is_equal(3)
+	for part: String in needed:
+		assert_int(needed[part]).is_less_equal(4)
+
+
+func test_sixth_deepening_halves_its_time_away() -> void:
+	_add(Vector2(600, 600), 1)
+	_scorpion.rest_scale = 0.5
+	_scorpion.send_away()
+	assert_float(_scorpion.back_in).is_equal_approx(_scorpion.def.return_seconds * 0.5, 0.01)
 
 
 func test_it_roars_at_you_before_it_is_in_the_level() -> void:

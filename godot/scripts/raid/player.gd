@@ -21,6 +21,9 @@ const RECOIL_RETURN := 25.0 ## Recoil eases back at this rate per second.
 ## A machine's shove fades at this rate per second.
 const SHOVE_FADE := 8.0
 const KICK := Color("ff8a1e")
+## A charge this square to a wall stops dead; any less slides along it.
+const HEAD_ON := 0.8
+const CRASH_SHAKE := 0.6
 const GUARD_BLINK_MSEC := 50
 const GUARD_BLINK_ALPHA := 0.35
 
@@ -31,6 +34,8 @@ var melee: MeleeAttack
 var kit: RaidKit
 ## Given the cause of a killing blow, the health to get up with (0 = none).
 var last_chance: Callable
+## Given a spot a charge ran into: breaks a crate there, and says if it did.
+var breaks: Callable
 ## What guns do besides plain shots (null in the sandbox: only those fire).
 var rig: GunRig
 var aim := Vector2.RIGHT
@@ -133,6 +138,8 @@ func _process(delta: float) -> void:
 	camera.aim = aim
 	_recoil = lerpf(_recoil, 0.0, minf(RECOIL_RETURN * delta, 1.0))
 	_sprite.position = Vector2(-roundf(_recoil), 0.0)
+	if state != null and state.is_staggered():
+		_sprite.position.y = roundf(sin(Time.get_ticks_msec() * 0.05) * 2.0)
 	if armament != null:
 		_sprite.hold(armament.in_hands())
 	_sprite.show_motion(_moving, state != null and state.is_dashing(), delta)
@@ -175,11 +182,32 @@ func _move(delta: float, grid: RoomGrid, swarm: SwarmSim) -> void:
 		if state.try_dash(input if input != Vector2.ZERO else aim):
 			CueBus.play(&"dash", position, state.dash_direction)
 			_kick_back(swarm)
+	elif Input.is_action_pressed("dash") and state.hold_charge(input, delta):
+		CueBus.play(&"barrel_charge", position, state.dash_direction)
 	_moving = input != Vector2.ZERO
 	_step(grid, state.velocity(input) * delta)
+	if state.is_charging() and pushing.dot(state.dash_direction) > HEAD_ON:
+		_run_into(grid)
 	if shove != Vector2.ZERO:
 		position = GridMover.move_player(grid, position, shove * delta, state.def.radius)
 		shove = shove.move_toward(Vector2.ZERO, 8.0) * exp(-SHOVE_FADE * delta)
+
+
+## A charge met something square on: a crate breaks and it goes on, a wall stops it. The
+## edge of a gap does neither.
+func _run_into(grid: RoomGrid) -> void:
+	var radius: float = state.def.radius
+	var wall: bool = false
+	for side: float in [0.0, -0.8, 0.8]:
+		var at: Vector2 = position + pushing * (radius + 6.0) + pushing.orthogonal() * radius * side
+		if breaks.is_valid() and breaks.call(at):
+			return
+		wall = wall or grid.is_solid_at(at)
+	if not wall:
+		return
+	CueBus.play(&"barrel_crash", position, state.dash_direction)
+	camera.shake.add(CRASH_SHAKE)
+	state.crash()
 
 
 ## Moves by `motion`, slipping round a corner that is barely in the way.
@@ -309,11 +337,9 @@ func _melee(swarm: SwarmSim) -> void:
 		CueBus.play(&"melee_hit", position + aim * melee.reach() * 0.5, aim)
 
 
-## The slash or a swung blade meets enemy bullets: each one cut bursts. Returns where they were.
+## The slash meets enemy bullets: each one cut bursts. Returns where they were.
 func cut_bullets(shots: EnemyShotSim) -> PackedVector2Array:
 	var gone: PackedVector2Array = melee.cut(shots, position)
-	if rig != null:
-		gone.append_array(rig.blade.cut(shots, position))
 	for at: Vector2 in gone:
 		CueBus.play(&"shot_cut", at, position.direction_to(at))
 	return gone

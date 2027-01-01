@@ -44,24 +44,21 @@ func _draw() -> void:
 		return
 	var t: float = _age / SECONDS
 	var fade: float = 1.0 - maxf(t - 0.4, 0.0) / 0.6
-	var arc: float = deg_to_rad(def.arc_degrees)
-	var reach: float = def.reach * reach_scale
-	var edge: PackedVector2Array = crescent(t, arc, reach + EDGE.x, EDGE.y)
-	var blade: PackedVector2Array = crescent(t, arc, reach + BLADE.x, BLADE.y)
-	draw_colored_polygon(edge, Color(UiStyle.BRAND, fade))
-	draw_colored_polygon(blade, Color(UiStyle.PAPER, fade))
+	draw_colored_polygon(_crescent(t, EDGE), Color(UiStyle.BRAND, fade))
+	draw_colored_polygon(_crescent(t, BLADE), Color(UiStyle.PAPER, fade))
 
 
 ## The blade so far: it has swept a third of the way round by the first tick.
-## `outer` is how far out it reaches and `widest` how thick it is in the middle.
-static func crescent(t: float, arc: float, outer: float, widest: float) -> PackedVector2Array:
+func _crescent(t: float, layer: Vector2) -> PackedVector2Array:
+	var arc: float = deg_to_rad(def.arc_degrees)
 	var from: float = -arc * 0.5
 	var to: float = from + arc * clampf(t * 3.0 + 0.3, 0.0, 1.0)
+	var outer: float = def.reach * reach_scale + layer.x
 	var points := PackedVector2Array()
 	for k: int in STEPS + 1:
 		points.append(Vector2.from_angle(lerpf(from, to, float(k) / STEPS)) * outer)
 	for k: int in range(STEPS - 1, 0, -1):
 		var share: float = float(k) / STEPS
-		var thick: float = widest * sin(PI * share) * (1.0 - t * 0.5)
+		var thick: float = layer.y * sin(PI * share) * (1.0 - t * 0.5)
 		points.append(Vector2.from_angle(lerpf(from, to, share)) * (outer - thick))
 	return points

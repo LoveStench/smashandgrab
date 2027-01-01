@@ -41,7 +41,6 @@ const NAMES: Array[String] = [
 	"brood_sac",
 	"optic_nerve",
 	"heartstring",
-	"tail_blade",
 ]
 
 

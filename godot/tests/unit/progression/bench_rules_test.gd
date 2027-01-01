@@ -84,3 +84,15 @@ func test_known_recipes_are_plain_guns_and_worn_gear() -> void:
 		var made: ItemDef = _catalog.item(_catalog.item(id).unlocks)
 		assert_int(made.tier).is_less_equal(Rarity.UNCOMMON)
 		assert_bool(made.kind == "weapon" or made.gear_slot != GearRules.IMPLANT).is_true()
+
+
+func test_a_part_of_the_scorpion_teaches_what_takes_it() -> void:
+	var catalog: ItemCatalog = GameData.catalog()
+	var profile: Profile = TestProgress.profile()
+	var other: Array[PodSlot] = [PodSlot.make(1, "servo_motor", 9)]
+	assert_array(Array(BenchRules.learn_from(profile, other, catalog))).is_empty()
+	var plate: Array[PodSlot] = [PodSlot.make(2, "club_plate", 1)]
+	assert_int(BenchRules.learn_from(profile, plate, catalog).size()).is_equal(2)
+	var core: Array[PodSlot] = [PodSlot.make(3, "merc_core", 1)]
+	assert_int(BenchRules.learn_from(profile, core, catalog).size()).is_equal(2)
+	assert_array(Array(BenchRules.learn_from(profile, core, catalog))).is_empty()

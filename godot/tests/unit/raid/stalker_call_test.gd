@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## Whether the Scorpion is on a hulk and when it first comes: rare, never for someone
-## new, never by chance on a hulk a ritual called, always where the Sixth Deepening says.
+## new, never by chance on a hulk a ritual called, always where a ritual asked for it.
 
 const RUNS := 4000
 
@@ -34,15 +34,9 @@ func test_stalker_never_by_chance_on_a_hulk_a_ritual_called() -> void:
 	assert_float(_odds("good_luck", HulkSummon.MINOR)).is_equal(0.0)
 
 
-func test_stalker_after_the_sixth_deepening_is_sure_only_on_what_it_called() -> void:
-	var worst: DifficultyDef = DifficultyDef.find(
-		GameData.level_content().difficulties,
-		"good_luck",
-	)
-	var deep: DifficultyDef = RitualRules.deepened(GameData.rituals(), worst, 10)
-	assert_float(StalkerCall.odds_on(_def, deep, HulkSummon.MAJOR, 0)).is_equal(1.0)
-	assert_float(StalkerCall.odds_on(_def, deep, HulkSummon.MINOR, 50)).is_equal(0.0)
-	assert_float(StalkerCall.odds_on(_def, deep, "", 50)).is_equal_approx(0.15, 0.001)
+func test_stalker_is_sure_on_a_hulk_called_for_it() -> void:
+	assert_float(_odds("extreme", HulkSummon.HUNTED, 0)).is_equal(1.0)
+	assert_float(_odds("good_luck", HulkSummon.HUNTED)).is_equal(1.0)
 
 
 func test_stalker_comes_about_as_often_as_its_odds() -> void:

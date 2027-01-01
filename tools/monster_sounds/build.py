@@ -1,4 +1,4 @@
-"""Builds the Scorpion's and the Tail blade's sounds from CC0 recordings, layered, re-pitched,
+"""Builds the Scorpion's sounds from CC0 recordings, layered, re-pitched,
 distorted and put in a big steel room.
 
 1. Unpack the sources (listed in assets/licenses/monster-sounds.txt) into assets/incoming/monster/
@@ -120,8 +120,6 @@ CUES = {
  'scorpion_spray': (3, .8, hit(.5, [('spit', 1, .7), ('splat', .8, .9, .02), ('burble', .4, .9)], None, 2.5)),
  'scorpion_splat': (3, .75, hit(.5, [('splat', 1, .65), ('punch', .7, .7), ('crack', .5, .8)], (110, 42, .2, .6))),
  'scorpion_torn': (2, 1.4, hit(.95, [('crunch', .7, 1.1), ('crack', 1, .6), ('splat', 1, .55, .02), ('squish', .7, .5, .12), ('crack', .6, .8, .16)], (100, 34, .4, .9), 4., .2)),
- 'tail_blade_swing': (5, .62, air(.3, 450, 3400, .3, [('crack', .22, 1.3, .03, None, 600), ('punch', .5, 1., .05)], 2.)),
- 'tail_blade_stab': (3, .95, hit(.42, [('crack', .9, .9, .03), ('punch', 1, .8, .03), ('metal', .35, 1.2, .03), ('bark', .25, .9)], (130, 50, .18, .6), 3., .1, (.3, 600, 4200, .25))),
 }
 def loud(x):
     y = flt(x, 110) + .55 * flt(x, 1800); b = int(.05 * SR); e = np.sort([(y[i:i + b]**2).mean() for i in range(0, max(1, len(y) - b), b)])[::-1]; return float(np.sqrt(e[:max(1, int(len(e) * .4))].mean()))

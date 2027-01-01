@@ -453,6 +453,7 @@ func _on_pod_launched(kept_slots: int, recycled_bits: int, result: RaidResult) -
 		_pod_screen.sort.in_place(PodSort.POD),
 		catalog,
 	)
+	BenchRules.learn_from(Session.profile, _pod_screen.sort.in_place(PodSort.POD), catalog)
 	if run_kit != null and run_kit.tracker != null:
 		run_kit.tracker.on_brought_home(_pod_screen.sort.in_place(PodSort.POD), catalog)
 		run_kit.tracker.finish(Session.profile, true)

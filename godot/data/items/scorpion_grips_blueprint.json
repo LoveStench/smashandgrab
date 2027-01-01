@@ -1,0 +1,16 @@
+{
+	"id": "scorpion_grips_blueprint",
+	"name": "Stinger grips blueprint",
+	"flavour": "Drawn from what was left of it.",
+	"kind": "blueprint",
+	"rarity": "epic",
+	"stack": 1,
+	"recycle_bits": 15,
+	"uses": [
+		"unlock",
+		"recycle"
+	],
+	"icon": "blueprint",
+	"unlocks": "scorpion_grips",
+	"trophy": true
+}

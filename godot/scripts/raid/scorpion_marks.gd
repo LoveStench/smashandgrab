@@ -73,7 +73,8 @@ func _draw_glint(body: ScorpionBody) -> void:
 func _draw_held(body: ScorpionBody) -> void:
 	var up: float = clampf(body.wound() * 4.0, 0.0, 1.0)
 	var at: Vector2 = body.held.from.lerp(tip_of(body), up)
-	_draw_body(body.held, at, 1.0 + 0.4 * up, sin(_clock * 24.0) * 0.5)
+	var sheet: Texture2D = texture_of.call(body.held.type)
+	draw_body(self, sheet, body.held, at, 1.0 + 0.4 * up, sin(_clock * 24.0) * 0.5)
 
 
 ## Never mistaken for one of the swarm running at you: ringed in magenta, spinning,
@@ -85,16 +86,23 @@ func _draw_flung(flung: ScorpionFlung) -> void:
 	var at: Vector2 = flung.at + lift
 	draw_line(at, at + back, Color(RaidPalette.ENEMY_FIRE, 0.5), 7.0)
 	draw_arc(at, 15.0, 0.0, TAU, 20, RaidPalette.ENEMY_FIRE, 2.0)
-	_draw_body(flung, at, 1.0 + 0.5 * flung.height(), turn)
+	draw_body(self, texture_of.call(flung.type), flung, at, 1.0 + 0.5 * flung.height(), turn)
 
 
-func _draw_body(flung: ScorpionFlung, at: Vector2, scaled: float, turn: float) -> void:
-	var sheet: Texture2D = texture_of.call(flung.type)
+## A creature's body off its `sheet`, turned and sized, drawn on `on`.
+static func draw_body(
+	on: CanvasItem,
+	sheet: Texture2D,
+	flung: ScorpionFlung,
+	at: Vector2,
+	scaled: float,
+	turn: float,
+) -> void:
 	var side := Vector2(sheet.get_width() / float(LOOKS), sheet.get_height() / float(FRAMES))
-	draw_set_transform(at, turn, Vector2(scaled, scaled))
-	draw_texture_rect_region(
+	on.draw_set_transform(at, turn, Vector2(scaled, scaled))
+	on.draw_texture_rect_region(
 		sheet,
 		Rect2(-side * 0.5, side),
 		Rect2(Vector2((flung.look % LOOKS) * side.x, 0), side),
 	)
-	draw_set_transform(Vector2.ZERO)
+	on.draw_set_transform(Vector2.ZERO)

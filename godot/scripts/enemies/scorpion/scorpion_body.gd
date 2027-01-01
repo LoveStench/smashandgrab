@@ -272,6 +272,7 @@ func _lose(scorpion: Scorpion) -> void:
 	gone.to = at + out * scorpion.ground.run_up(at, out, 70.0)
 	scorpion.lost.append(gone)
 	scorpion.torn.append(at + out * scorpion.ground.run_up(at, out, 110.0))
+	scorpion.torn_pieces.append(piece)
 	has[piece] = false
 	tier += 1
 	scorpion.say(&"scorpion_torn", at)

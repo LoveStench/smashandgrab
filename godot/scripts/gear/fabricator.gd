@@ -49,12 +49,14 @@ static func bits_for(profile: Profile, bays: Array[int], catalog: ItemCatalog) -
 	return sum
 
 
-## Parts for one copy from each of `bays`: item id -> count.
+## Parts for one copy from each of `bays`, less what only the first takes: item id -> count.
 static func parts_for(profile: Profile, bays: Array[int], catalog: ItemCatalog) -> Dictionary:
 	var sum: Dictionary = { }
 	for bay: int in bays:
 		var recipe: Dictionary = catalog.item(profile.rack[bay].item_id).recipe
 		for part: String in recipe:
+			if catalog.item(part) != null and catalog.item(part).first_only:
+				continue
 			sum[part] = int(sum.get(part, 0)) + int(recipe[part])
 	return sum
 

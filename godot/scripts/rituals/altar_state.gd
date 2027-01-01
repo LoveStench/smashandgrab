@@ -29,6 +29,22 @@ func set_mode(to: Mode) -> void:
 	laid.clear()
 
 
+## Hearts and parts never mix, so going to or from the hunt clears the slots.
+func set_lean(to: int) -> void:
+	if (to == RitualRules.HUNTED) != (lean == RitualRules.HUNTED):
+		laid.clear()
+	lean = to
+
+
+## The Minor ritual that asks for the Scorpion.
+func is_hunt() -> bool:
+	return mode == Mode.MINOR and lean == RitualRules.HUNTED
+
+
+func can_hunt() -> bool:
+	return RitualRules.can_hunt(profile, def)
+
+
 ## The level a Major ritual would reach.
 func next_level() -> int:
 	return profile.ritual_level + 1
@@ -51,12 +67,16 @@ func is_taught(of: Mode) -> bool:
 
 
 func cost() -> int:
+	if is_hunt():
+		return def.hunt_cost
 	if mode == Mode.MINOR:
 		return RitualRules.minor_cost(def, discount)
 	return def.cost_at(next_level())
 
 
 func fits(item: ItemDef) -> bool:
+	if is_hunt():
+		return item != null and item.id == def.heart
 	if mode == Mode.MINOR:
 		return RitualRules.fits_minor(item)
 	return not is_finished() and RitualRules.fits_major(def, item, next_level())
@@ -110,7 +130,7 @@ func fill() -> int:
 ## A Minor ritual about to burn something a Major would want: a rare part, or any
 ## the next one takes once Umbra has taught it.
 func burns_rare() -> bool:
-	if mode != Mode.MINOR:
+	if mode != Mode.MINOR or is_hunt():
 		return false
 	for id: String in laid:
 		if catalog.item(id).tier >= Rarity.RARE:
@@ -139,6 +159,8 @@ func payment() -> Dictionary:
 func odds() -> Dictionary:
 	if mode == Mode.MAJOR:
 		return def.odds_at(next_level())
+	if is_hunt():
+		return RitualRules.hardest_two(def.odds_at(profile.ritual_level))
 	return RitualRules.tilted(def.odds_at(profile.ritual_level), lean, def.minor_tilt)
 
 
@@ -147,13 +169,16 @@ func perform() -> bool:
 	if not is_full() or not is_taught(mode):
 		return false
 	var done: bool = false
-	if mode == Mode.MINOR:
+	if is_hunt():
+		done = RitualRules.hunt(profile, def, catalog, biomes, hulk, payment())
+	elif mode == Mode.MINOR:
 		done = RitualRules.minor(profile, def, catalog, biomes, hulk, lean, payment(), cost())
 	else:
 		done = RitualRules.major(profile, def, catalog, biomes, payment())
 	if done:
 		laid.clear()
-		_hold_the_called()
+		if not is_hunt():
+			_hold_the_called()
 	return done
 
 

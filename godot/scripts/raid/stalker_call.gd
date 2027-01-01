@@ -18,14 +18,14 @@ func _init(def: ScorpionDef, odds: float, rng_seed: int) -> void:
 
 ## The chance of it on a hulk `called_by` a kind of ritual ("" for none), for someone who
 ## has got out alive `extracted` times. A ritual's hulk is a promise of its own, so it
-## never turns up there by chance: only where the Sixth Deepening says it will.
+## never turns up there by chance: only where the ritual asked for it.
 static func odds_on(
 	def: ScorpionDef,
 	difficulty: DifficultyDef,
 	called_by: String,
 	extracted: int,
 ) -> float:
-	if called_by == HulkSummon.MAJOR and difficulty.hunted_when_called:
+	if called_by == HulkSummon.HUNTED:
 		return 1.0
 	if not called_by.is_empty() or extracted < def.after_escapes:
 		return 0.0

@@ -213,3 +213,12 @@ func test_matches_needs_the_same_item_lines_and_grades() -> void:
 	var worse: PodSlot = piece.copy()
 	worse.grades[0] = 0
 	assert_bool(Fabricator.matches(piece, worse)).is_false()
+
+
+func test_copy_of_a_scorpion_piece_needs_no_core() -> void:
+	var profile: Profile = _profile()
+	profile.rack[1] = _piece("scorpion_carapace", profile.take_uid(), ["oxygen", "ram"])
+	var parts: Dictionary = Fabricator.parts_for(profile, [1], _catalog)
+	assert_bool(parts.has("merc_core")).is_false()
+	assert_int(parts["club_plate"]).is_equal(2)
+	assert_int(_catalog.item("scorpion_carapace").recipe["merc_core"]).is_equal(1)

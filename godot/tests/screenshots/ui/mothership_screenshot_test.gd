@@ -424,6 +424,7 @@ func test_altar_screenshots_saved() -> void:
 	var major := AltarState.Mode.MAJOR
 	var shots: Dictionary = {
 		"minor": [_ritual_profile(2), _altar_state.bind(minor)],
+		"hunted": [_ritual_profile(10), _hunted_altar],
 		"major": [_ritual_profile(1), _altar_state.bind(major)],
 		"deepening": [_ritual_profile(4), _altar_state.bind(major)],
 		"deepest": [_ritual_profile(9), _altar_state.bind(major)],
@@ -508,6 +509,12 @@ func _altar_state(s: MothershipScreen, mode: AltarState.Mode) -> void:
 
 
 ## Everything owned (the F9 profile).
+func _hunted_altar(s: MothershipScreen) -> void:
+	s.open_altar()
+	s.altar().pick_lean(RitualRules.HUNTED)
+	s.altar().fill()
+
+
 func _all_profile() -> Profile:
 	var profile: Profile = _profile(10, false)
 	for preset: DevProfileDef in GameData.dev_profiles():

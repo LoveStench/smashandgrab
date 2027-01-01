@@ -53,6 +53,8 @@ var back_in: float = 0.0
 ## It has roared and is on its way, and how long until it comes in.
 var coming: bool = false
 var arrives_in: float = 0.0
+## Its time away is this much of the usual (the Sixth Deepening).
+var rest_scale: float = 1.0
 ## Where it runs to when it is fended off.
 var lair := Vector2.ZERO
 var flung: Array[ScorpionFlung] = []
@@ -74,6 +76,8 @@ var shot_ways := PackedVector2Array()
 ## Where its blood fell, and where a piece came off it.
 var drips := PackedVector2Array()
 var torn := PackedVector2Array()
+## Which piece that was (ScorpionBody.Piece), one for each of `torn`.
+var torn_pieces := PackedInt32Array()
 ## It roared, still out of sight; it starts to come; it turned to go; it died.
 var screamed: bool = false
 var set_off: bool = false
@@ -143,6 +147,7 @@ func send_away() -> void:
 	away = body
 	body = null
 	back_in = def.return_seconds * maxf(1.0 - def.return_sooner * (away.tier - 1), 0.2)
+	back_in *= rest_scale
 
 
 ## A pod is set off: it is not going to let you leave.
@@ -360,6 +365,7 @@ func clear_events() -> void:
 	shot_ways.clear()
 	drips.clear()
 	torn.clear()
+	torn_pieces.clear()
 	screamed = false
 	set_off = false
 	left_now = false

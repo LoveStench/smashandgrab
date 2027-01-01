@@ -1,0 +1,27 @@
+{
+	"id": "scorpion_grips",
+	"name": "Stinger grips",
+	"flavour": "They close a little before you do.",
+	"kind": "gear",
+	"rarity": "epic",
+	"stack": 1,
+	"recycle_bits": 120,
+	"uses": [
+		"equip",
+		"recycle"
+	],
+	"icon": "scorpion_grips",
+	"gear_slot": "gauntlets",
+	"gear_type": "scorpion_grips",
+	"stat": "fire_rate",
+	"amount": 0.08,
+	"blueprint": "scorpion_grips_blueprint",
+	"recipe": {
+		"merc_core": 1,
+		"venom_gland": 2,
+		"servo_motor": 3,
+		"gold_filament": 1
+	},
+	"gear_set": "scorpion",
+	"trophy": true
+}

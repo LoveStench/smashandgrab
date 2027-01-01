@@ -129,7 +129,6 @@ const DEV_WEAPONS: Array[String] = [
 	"brood_sac",
 	"optic_nerve",
 	"heartstring",
-	"tail_blade",
 ]
 
 @export var rng_seed: int = 1
@@ -572,7 +571,6 @@ func _setup_level_views() -> void:
 	_vent_view.setup(grid, layout.vent_cells, _biome_of_cell)
 	_add_gun_view("GunFloor", _swarm_view.get_index(), true)
 	_add_gun_view("GunAir", _projectile_view.get_index() + 1, false)
-	_add_blade_view()
 	var pattern_view := PatternView.new()
 	pattern_view.name = "Patterns"
 	pattern_view.troop = troop
@@ -590,12 +588,16 @@ func _setup_level_views() -> void:
 	scorpion.add_views()
 
 
-func _add_blade_view() -> void:
-	var view := BladeView.new()
-	view.name = "Blade"
-	view.combo = player.rig.blade
+## Under the player: what the Scorpion set leaves behind and throws.
+func _add_barrel_view() -> void:
+	var view := BarrelView.new()
+	view.name = "Barrel"
+	view.barrel = gear_effects.barrel
 	view.player = player
-	player.add_child(view)
+	view.sprite = player.get_node("Sprite")
+	view.texture_of = _swarm_view.texture_of
+	add_child(view)
+	move_child(view, player.get_index())
 
 
 ## The red words as it arrives (RaidScorpion).
@@ -906,6 +908,7 @@ func _build_fields() -> void:
 	fields = FieldPair.new(grid, raid_def.field_box())
 	fields.build_now(RoomGrid.world_to_cell(layout.player_start))
 	scorpion = RaidScorpion.new(self, rng_seed + 16)
+	scorpion.scorpion.rest_scale = _difficulty().hunt_rest
 
 
 func _settle_stalker(difficulty: DifficultyDef) -> void:
@@ -1035,9 +1038,21 @@ func _put_on_gear() -> void:
 	kit.blast_scale = 1.0 + gear.stats.total("grenade")
 	loot.bits_scale = 1.0 + gear.stats.total("bits")
 	player.state.dash_scale = 1.0 + gear.stats.total("dash")
+	player.state.charge_seconds = gear.stats.total("charge")
+	player.breaks = _charge_through
 	gear_effects = GearEffects.new(gear)
+	gear_effects.barrel.grid = grid
 	gear_effects.put_on(player.melee, swarm.status)
 	player.melee.damage_scale = gear.slash_scale()
+
+
+## A charge broke the crate at `at`. False if there is none.
+func _charge_through(at: Vector2) -> bool:
+	return containers.damage(
+		containers.index_at(RoomGrid.world_to_cell(at)),
+		RaidScorpion.CRUSH_DAMAGE,
+		player.state.dash_direction,
+	)
 
 
 ## The machines' beat: what they do to the swarm, and to you.
@@ -1061,7 +1076,7 @@ func _step_gear(delta: float) -> void:
 			CueBus.play(&"adrenal_rush", player.position)
 	player.melee.damage_scale = gear.slash_scale()
 	if not player.state.is_dead():
-		gear_effects.step(rig, swarm, player.position, player.state)
+		gear_effects.step(delta, rig, swarm, player.position, player.state)
 	if gear.shock_due <= 0.0:
 		return
 	var reach: float = gear.rules.nerve_radius
@@ -1227,6 +1242,7 @@ func _setup_kit() -> void:
 	consumables = kit.consumables
 	_apply_run_kit()
 	_put_on_gear()
+	_add_barrel_view()
 	player.kit = kit
 	_effects.grenade_radius = kit.grenade_radius()
 	var grenade_view := GrenadeView.new()

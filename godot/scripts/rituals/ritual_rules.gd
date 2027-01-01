@@ -11,6 +11,8 @@ extends RefCounted
 const CALMER := -1
 const ANY := 0
 const NASTIER := 1
+## Not a lean: it asks for the Scorpion, and takes black hearts.
+const HUNTED := 2
 ## Biomes a summoned hulk blends.
 const MIN_BIOMES := 2
 const MAX_BIOMES := 3
@@ -18,6 +20,11 @@ const MAX_BIOMES := 3
 
 static func can_do_minor(profile: Profile, def: RitualDef, content: ProgressionContent) -> bool:
 	return _taught(profile, content) >= def.quests_for_minor
+
+
+## Hearts have begun to drop: the last Major is done.
+static func can_hunt(profile: Profile, def: RitualDef) -> bool:
+	return profile.ritual_level >= def.last_major()
 
 
 ## The next Major is taught, counting the Deepenings' own lesson.
@@ -166,6 +173,30 @@ static func minor(
 	return true
 
 
+## Calls a hulk with the Scorpion on it in place of small hulk `index` (0-2): one of the
+## two hardest difficulties, for hearts. False, and no change, if it cannot.
+static func hunt(
+	profile: Profile,
+	def: RitualDef,
+	catalog: ItemCatalog,
+	biomes: PackedStringArray,
+	index: int,
+	payment: Dictionary,
+) -> bool:
+	if not can_hunt(profile, def) or index < 0 or index >= HulkSet.COUNT:
+		return false
+	if payment != { def.heart: def.hunt_cost } or not profile.stash.take_all(payment):
+		return false
+	var rng: RandomNumberGenerator = _begin(profile)
+	profile.summons[index] = _summon(
+		rng,
+		roll(hardest_two(def.odds_at(profile.ritual_level)), rng),
+		_steered(def, catalog, biomes, payment, rng),
+		HulkSummon.HUNTED,
+	)
+	return true
+
+
 ## Goes up a level for good: three new small hulks at the new odds, one of
 ## them the guaranteed one. A Deepening also gives its item and teaches its
 ## blueprint. The shops get new stock (ShopRules.advance sees it is gone).
@@ -258,9 +289,8 @@ static func note_extraction(
 	kept: Array[PodSlot],
 	catalog: ItemCatalog,
 ) -> void:
-	var next: int = profile.ritual_level + 1
-	if next > def.max_level():
-		return
+	# Past the last Deepening it is still hearts you are after.
+	var next: int = mini(profile.ritual_level + 1, def.max_level())
 	for slot: PodSlot in kept:
 		if fits_major(def, catalog.item(slot.item_id), next):
 			profile.part_misses = 0

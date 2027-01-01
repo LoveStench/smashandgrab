@@ -26,19 +26,7 @@ def blocks(k,text,W,H,u):
         elif w>2.2*h and h<.65: k.cyl(h/2,w,(cx,cy,z+.30-h/2 if h<.3 else z+.05),ro,16,rot=ALONG)
         elif h>2.2*w and h<1.2 and w<.35: k.plate((w,h,.44+z*.4),(cx,cy,z*.5),ro,bev=.03)
         else: k.plate((w,h,.40),(cx,cy,z),ro,bev=min(.07,w*.2,h*.2))
-def tail_blade(k):
-    """The Scorpion's own: four knuckles of its tail for a grip, wire round them, and the long curved bone edge."""
-    for i in range(5): x=-2.55+i*.36; k.ball((.27-.012*i,)*3,(x,-.10+.05*i,0),'gut' if i%2 else 'purple'); k.ball((.08,.08,.07),(x,.12+.05*i,.16),'bone')
-    k.pipe([(-2.3,-.30,.20),(-2.1,.15,.26),(-1.9,-.22,.24),(-1.7,.22,.26),(-1.5,-.12,.24)],.045,'steel')
-    n=16; L=3.5; V=[]; F=[]; px,py=-1.15,.12
-    for i in range(n+1):
-        u=i/n; h=.20-.62*u; q=.50*min(1,.5+u*2.6)*(1-u)**.5; sn,cs=math.sin(h),math.cos(h)
-        V+=[(px-sn*q,py+cs*q,0),(px+sn*q*.1,py-cs*q*.1,.20*(1-u*.6)),(px+sn*q*.85,py-cs*q*.85,0)]; px+=cs*L/n; py+=sn*L/n
-    for i in range(n): a=i*3; F+=[(a,a+1,a+4,a+3),(a+1,a+2,a+5,a+4)]
-    m=bpy.data.meshes.new('b'); m.from_pydata(V,[],F); o=bpy.data.objects.new('b',m); k.sc.collection.objects.link(o); k.reg(o,'bone',None)
-    k.pipe([(-1.3,.02,.14),(-.9,.10,.20),(-.4,.16,.20),(.1,.16,.15)],.11,'gut'); k.pipe([(-1.2,.24,.16),(-.7,.34,.14),(-.2,.34,.1)],.06,'red')
-MODELS=dict(tail_blade=tail_blade) # guns that are not built of blocks
-def gunmodel(k,n): MODELS[n](k) if n in MODELS else blocks(k,ART['guns'][n],56,24,10.)
+def gunmodel(k,n): blocks(k,ART['guns'][n],56,24,10.)
 U=(math.pi/2,0,0); T=lambda t:'tier%d'%t
 # ---------------------------------------------------------------- what you wear; t is how rare
 def helmet(k,t):
@@ -113,8 +101,40 @@ def chain(k): P=((-.46,-.34),(0,.36),(.46,-.34)); k.pipe([(-.46,-.34,0),(0,.36,0
 def overload(k): k.plate((.9,.36,.5),(0,-.42,0),'gun',bev=.06); k.plate((.7,.1,.3),(0,-.22,0),'trim',bev=.02); [k.box((.20,.42,.16),(x,y,.05),'visor',rz=r) for x,y,r in((.12,.52,-.35),(-.04,.24,.85),(.02,.0,-.35))]
 def third_bell(k): k.cyl(.52,.62,(0,.0,0),'pus',24,r2=.24,rot=(-math.pi/2,0,0)); k.cyl(.58,.12,(0,-.34,0),'pus',24,rot=U); k.ball((.25,.18,.25),(0,.34,0),'pus'); k.ball((.13,)*3,(0,-.46,.05),'gun'); k.ring(.12,.04,(0,.56,0),'gun'); k.cyl(.50,.05,(0,-.16,0),'red',24,rot=U)
 def crown(k): k.cyl(.55,.26,(0,-.32,0),'pus',26,rot=U); k.cyl(.56,.06,(0,-.32,0),'red',26,rot=U); [k.cyl(.12,.30+.26*(i%2),(math.cos(i*math.tau/9)*.46,-.02+.10*(i%2),math.sin(i*math.tau/9)*.46),'bone',10,r2=.02,rot=(-math.pi/2,0,0)) for i in range(9)]
+# ---------------------------------------------------------------- torn off the Scorpion, and what Mabel makes of it
+def spike(k,x,y,z,dx,dy,l=.3,r=.075): k.pipe([(x,y,z),(x+dx*l*.6,y+dy*l*.6,z+.03),(x+dx*l,y+dy*l,z)],r,'bone'); k.ball((r*.7,)*3,(x+dx*l*1.1,y+dy*l*1.1,z),'bone')
+def scorpion_hood(k):
+    k.ball((.60,.62,.60),(0,.08,0),'purple'); k.ball((.47,.25,.30),(0,.02,.44),'visor'); k.plate((.9,.26,.7),(0,-.50,.08),'gun',bev=.08)
+    for s in(-1,1): k.pipe([(s*.30,-.30,.50),(s*.34,-.55,.52),(s*.14,-.72,.50)],.085,'bone'); k.pipe([(s*.55,.30,.1),(s*.72,.0,.15),(s*.50,-.35,.3)],.07,'gut'); spike(k,s*.38,.52,.1,s*.5,.9)
+    for i in range(4): k.ball((.13-.012*i,.11,.11),(0,.34+.11*i,.46-.17*i),'bone')
+def scorpion_carapace(k):
+    k.plate((.95,1.0,.5),(0,-.02,-.05),'gun',bev=.14)
+    for i in range(4): k.ball((.60-.05*i,.19,.34),(0,.42-.27*i,.16),'purple'); k.pipe([(-.46+.04*i,.36-.27*i,.34),(0,.28-.27*i,.50),(.46-.04*i,.36-.27*i,.34)],.045,'bone')
+    for s in(-1,1): k.ball((.34,.30,.34),(s*.66,.42,.05),'steel'); spike(k,s*.80,.55,.1,s*.8,.6); spike(k,s*.86,.36,.1,s,-.05,.24)
+    k.ball((.15,.17,.12),(0,.12,.52),'visor')
+def scorpion_grips(k):
+    for s in(-1,1):
+        x=s*.42; k.ball((.27,.36,.24),(x,.34,0),'purple'); [k.ball((.28,.09,.25),(x,.56-.19*i,.05),'gut' if i%2 else 'purple') for i in range(3)]; k.ball((.24,.24,.22),(x,-.10,.04),'steel')
+        for i in range(3): k.pipe([(x-.15+.15*i,-.24,.06),(x-.17+.17*i,-.48,.14),(x-.12+.12*i,-.70,.08)],.06,'bone')
+        k.ball((.13,.13,.1),(x,.34,.24),'green'); k.ball((.06,.06,.05),(x-.03,.38,.33),'lampG')
+def scorpion_legs(k):
+    for s in(-1,1):
+        x=s*.36; k.ball((.24,.42,.26),(x,.20,0),'purple'); k.ball((.27,.10,.28),(x,.50,0),'bone'); k.ball((.26,.20,.44),(x,-.36,.14),'gun'); k.plate((.46,.10,.86),(x,-.54,.14),'char',bev=.03)
+        for i in range(3): k.pipe([(x+s*.16,.30-.24*i,.1),(x+s*.40,.38-.26*i,.14),(x+s*.48,.06-.26*i,.1)],.05,'gut'); k.ball((.05,.07,.05),(x+s*.48,.02-.26*i,.1),'bone')
+        [k.pipe([(x-.12+.12*i,-.42,.5),(x-.13+.13*i,-.52,.66)],.05,'bone') for i in range(3)]
+def club_plate(k):
+    k.ball((.56,.50,.40),(0,-.02,0),'steel'); k.plate((.5,.34,.2),(.12,.05,.34),'plate',bev=.05,rz=.4); k.pipe([(-.35,.25,.28),(-.05,-.05,.42),(.3,-.32,.28)],.05,'red')
+    for a in(20,75,130,190,250,310): r=math.radians(a); spike(k,.46*math.cos(r),.42*math.sin(r)-.02,.05,math.cos(r),math.sin(r),.28,.085)
+def venom_gland(k):
+    for x,y,r in((-.22,.05,.40),(.26,.16,.32),(.06,-.34,.30)): k.ball((r,r,r*.9),(x,y,0),'green'); k.ball((r*.34,r*.34,r*.25),(x-.06,y+.10,r*.8),'lampG')
+    k.pipe([(.30,.42,0),(.40,.62,.05),(.60,.66,.05)],.10,'gut'); k.ball((.13,.10,.12),(.64,.66,.05),'purple'); k.pipe([(-.5,-.2,.2),(-.1,-.2,.42),(.35,-.15,.3)],.035,'purple')
+def merc_core(k):
+    k.ball((.34,.40,.34),(0,.04,0),'visor'); k.ball((.13,.15,.1),(-.10,.18,.30),'glint'); k.cyl(.40,.13,(0,-.34,0),'steel',22,rot=U); k.cyl(.36,.12,(0,.44,0),'steel',22,rot=U)
+    for s in(-1,1): k.pipe([(s*.30,.46,.1),(s*.56,.25,.15),(s*.48,-.15,.2),(s*.66,-.5,.1)],.055,'red'); k.pipe([(s*.15,-.38,.1),(s*.28,-.62,.1),(s*.10,-.80,.05)],.055,'gut')
+    k.pipe([(0,.5,0),(.06,.70,0),(.24,.78,0)],.07,'gut')
 SHAPES=dict(bits=bits,stim=stim,grenade=grenade,scrap_plating=scrap,servo_motor=servo,gyro_core=gyro,reagent_vial=reagent,catalyst_ampoule=catalyst,volatile_isotope=isotope,tissue_sample=tissue,glandular_sac=gland,neural_cluster=neural,gold_filament=gold,reliquary_shard=shard,star_pearl=pearl,blueprint=blueprint,flight_recorder=recorder,part_rust=rust,part_glass=glass,part_meat=tongue,black_heart=dark_heart,
-  flywheel=flywheel,long_barrel=long_barrel,wide_bore=wide_bore,scorcher=scorcher,splitter=splitter,bloodrush=bloodrush,tractor_coil=tractor,daisy_chain=chain,overload=overload,third_bell=third_bell,crown_of_teeth=crown)
+  flywheel=flywheel,long_barrel=long_barrel,wide_bore=wide_bore,scorcher=scorcher,splitter=splitter,bloodrush=bloodrush,tractor_coil=tractor,daisy_chain=chain,overload=overload,third_bell=third_bell,crown_of_teeth=crown,
+  club_plate=club_plate,venom_gland=venom_gland,merc_core=merc_core,scorpion_hood=scorpion_hood,scorpion_carapace=scorpion_carapace,scorpion_grips=scorpion_grips,scorpion_legs=scorpion_legs)
 WORN=dict(helmet=helmet,armour=armour,gauntlets=gauntlets,boots=boots,adrenal=adrenal,clot=clot,heart=heart,lure=lure,stim_gland=stim_gland,nerve=nerve); TIERS=['common','uncommon','rare','epic']
 def bounds(k):
     bpy.context.view_layer.update(); dg=bpy.context.evaluated_depsgraph_get(); P=[]
@@ -126,7 +146,7 @@ def icon(id,S):
     k=Ship(); k.use('industrial'); base,_,last=id.rpartition('_')
     if id in SHAPES: SHAPES[id](k); k.turn((0,.32,0),(.32,0,0))
     elif last in TIERS: WORN[base](k,TIERS.index(last)); k.turn((0,.30,0),(.22,0,0))
-    elif id in ART['guns'] or id in MODELS: gunmodel(k,id); k.turn((0,.25,0),(.25,0,0),(0,0,.62))
+    elif id in ART['guns']: gunmodel(k,id); k.turn((0,.25,0),(.25,0,0),(0,0,.62))
     else: blocks(k,ART['mods'][id],16,16,10.); k.turn((0,.36,0),(.34,0,0))
     a,b,c,d=bounds(k); s=(S-2.2)/max(b-a,d-c)/32
     return shot(k,S,S,s,amb=.13,ss=max(4,192//S),outline='0c0c0e',centre=((a+b)/2,(c+d)/2),samples=12,lines=S>16)

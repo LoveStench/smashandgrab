@@ -22,6 +22,7 @@ const MOST_CATCH_CUES := 3
 const GUARD_RING := 16.0
 
 var gear: RaidGear
+var barrel := Barrel.new()
 var cues: Array[StringName] = []
 var cue_at := PackedVector2Array()
 
@@ -63,8 +64,9 @@ func put_on(melee: MeleeAttack, status: SwarmStatus) -> void:
 	status.keeps_burnt = stats.total("pop") > 0.0
 
 
-func step(rig: GunRig, swarm: SwarmSim, at: Vector2, state: PlayerState) -> void:
-	_dash(rig, swarm, at, state.is_dashing())
+func step(delta: float, rig: GunRig, swarm: SwarmSim, at: Vector2, state: PlayerState) -> void:
+	_dash(rig, swarm, at, state)
+	_fly(delta, swarm)
 	_hasten(rig, swarm.deaths.size(), at, state)
 	_pop_burnt(rig, swarm.status)
 	_report_fire(rig, swarm.status)
@@ -105,10 +107,11 @@ func _cue(id: StringName, at: Vector2) -> void:
 	cue_at.append(at)
 
 
-func _dash(rig: GunRig, swarm: SwarmSim, at: Vector2, dashing: bool) -> void:
+func _dash(rig: GunRig, swarm: SwarmSim, at: Vector2, state: PlayerState) -> void:
+	var dashing: bool = state.is_dashing()
 	if dashing:
 		_leave_fire(rig, at)
-		_ram(swarm, at)
+		_ram(swarm, at, state.dash_direction)
 	elif _dashing:
 		_land(rig, at)
 	_dashing = dashing
@@ -123,12 +126,26 @@ func _leave_fire(rig: GunRig, at: Vector2) -> void:
 	rig.puddles.add(at, _trail)
 
 
-func _ram(swarm: SwarmSim, at: Vector2) -> void:
-	var amount: float = gear.stats.total("ram")
+func _ram(swarm: SwarmSim, at: Vector2, way: Vector2) -> void:
+	var thrown: float = gear.stats.total("barrel")
+	var amount: float = gear.stats.total("ram") + thrown
 	if amount <= 0.0:
+		return
+	if thrown > 0.0:
+		var bodies: float = thrown if gear.stats.total("charge") > 0.0 else 0.0
+		for hit: Vector2 in barrel.sweep(swarm, at, way, amount, bodies, _rammed):
+			_cue(&"pick_ram", hit)
 		return
 	for hit: Vector2 in DashRam.sweep(swarm, at, RAM_REACH, amount, RAM_KNOCK, _rammed):
 		_cue(&"pick_ram", hit)
+
+
+## The bodies thrown by the dash, and what they hit.
+func _fly(delta: float, swarm: SwarmSim) -> void:
+	barrel.step(delta, swarm)
+	for at: Vector2 in barrel.hits:
+		_cue(&"barrel_body", at)
+	barrel.hits.clear()
 
 
 func _land(rig: GunRig, at: Vector2) -> void:

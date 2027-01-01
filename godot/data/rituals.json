@@ -133,15 +133,15 @@
 		{
 			"name": "Sixth Deepening",
 			"cost": 5,
-			"text": "You are hunted on the hulks this calls",
+			"text": "The Scorpion comes back twice as fast",
 			"reward": "crown_of_teeth",
 			"changes": {
 				"extreme": {
-					"hunted_when_called": true,
+					"hunt_rest": 0.5,
 					"loot_amount": 1.6
 				},
 				"good_luck": {
-					"hunted_when_called": true,
+					"hunt_rest": 0.5,
 					"loot_amount": 1.6
 				}
 			}
@@ -176,5 +176,6 @@
 		"prismatic": 0.6
 	},
 	"heart_chance": 0.2,
-	"pity": 0.45
+	"pity": 0.45,
+	"hunt_cost": 2
 }

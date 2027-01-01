@@ -257,3 +257,60 @@ func test_player_state_second_charge_dashes_again_then_refills_one_by_one() -> v
 	assert_int(state.dashes).is_equal(1)
 	_tick(state, wait)
 	assert_int(state.dashes).is_equal(2)
+
+
+## Holds the dash for `seconds`, or until it ends. Returns how long it went on.
+func _hold(state: PlayerState, seconds: float, steer: Vector2 = Vector2.ZERO) -> float:
+	var gone: float = 0.0
+	while gone < seconds and state.is_dashing():
+		state.hold_charge(steer, 1.0 / 60.0)
+		state.tick(1.0 / 60.0)
+		gone += 1.0 / 60.0
+	return gone
+
+
+func test_held_dash_without_the_set_ends_as_usual() -> void:
+	var state: PlayerState = _state()
+	state.try_dash(Vector2.RIGHT)
+	assert_float(_hold(state, 3.0)).is_equal_approx(state.dash_seconds(), 0.03)
+
+
+func test_held_dash_goes_on_for_the_charge_and_no_longer() -> void:
+	var state: PlayerState = _state()
+	state.charge_seconds = 1.0
+	state.try_dash(Vector2.RIGHT)
+	assert_float(_hold(state, 3.0)).is_equal_approx(1.0, 0.07)
+
+
+func test_charge_let_go_ends_and_the_next_waits_in_full() -> void:
+	var state: PlayerState = _state()
+	state.charge_seconds = 1.0
+	state.try_dash(Vector2.RIGHT)
+	_hold(state, 0.6)
+	assert_bool(state.is_charging()).is_true()
+	state.tick(0.1)
+	assert_bool(state.is_dashing()).is_false()
+	assert_int(state.dashes).is_equal(0)
+	state.tick(maxf(state.def.dash_cooldown - 0.2, 0.0))
+	assert_int(state.dashes).is_equal(0)
+	state.tick(0.3)
+	assert_int(state.dashes).is_equal(1)
+
+
+func test_charge_turns_towards_the_way_you_steer() -> void:
+	var state: PlayerState = _state()
+	state.charge_seconds = 1.0
+	state.try_dash(Vector2.RIGHT)
+	_hold(state, 0.8, Vector2.DOWN)
+	assert_float(state.dash_direction.dot(Vector2.DOWN)).is_greater(0.9)
+
+
+func test_crash_stops_you_and_then_lets_you_go() -> void:
+	var state: PlayerState = _state()
+	state.try_dash(Vector2.RIGHT)
+	state.crash()
+	assert_vector(state.velocity(Vector2.RIGHT)).is_equal(Vector2.ZERO)
+	state.dashes = 1
+	assert_bool(state.try_dash(Vector2.RIGHT)).is_false()
+	state.tick(PlayerState.STAGGER_SECONDS)
+	assert_bool(state.velocity(Vector2.RIGHT) != Vector2.ZERO).is_true()

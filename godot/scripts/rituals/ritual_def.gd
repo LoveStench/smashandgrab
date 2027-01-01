@@ -9,6 +9,7 @@ const SCHEMA := {
 	"levels": { "type": TYPE_ARRAY, "min_items": 2 },
 	"deepenings": { "type": TYPE_ARRAY, "min_items": 1 },
 	"minor_cost": { "type": TYPE_INT, "min": 1.0, "max": 5.0 },
+	"hunt_cost": { "type": TYPE_INT, "min": 1.0, "max": 5.0 },
 	"minor_tilt": { "type": TYPE_FLOAT, "min": 1.0, "max": 10.0 },
 	"quests_for_minor": { "type": TYPE_INT, "min": 0.0, "max": 5.0 },
 	"quests_for_major": { "type": TYPE_INT, "min": 0.0, "max": 5.0 },
@@ -43,6 +44,8 @@ const KEEPER := "mother_umbra"
 var levels: Array = []
 var deepenings: Array = []
 var minor_cost: int = 4
+## Black hearts that a Minor ritual for the Scorpion takes.
+var hunt_cost: int = 2
 ## Calmer divides, and Nastier multiplies, the odds by this at each step up.
 var minor_tilt: float = 2.0
 var quests_for_minor: int = 1

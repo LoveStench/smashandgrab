@@ -2,7 +2,8 @@ class_name AltarScreen
 extends Control
 ## The altar (Drafts 59 and 70), over the mothership and under its header. MINOR
 ## replaces one small hulk; MAJOR (DEEPEN after the fourth) replaces all three
-## and changes the save for good. Both show their exact odds first. Parts come
+## and changes the save for good. Once hearts drop, a MINOR can also be HUNTED: it
+## takes hearts and calls a hulk with the Scorpion on it. Both show their exact odds first. Parts come
 ## from the stash: click one to lay it, click it in the pentagram to lift it.
 ## A Minor with a rare part in it asks for a second press; a Major is held.
 ## Nothing of the company is in here but the header: stone, wax and blood.
@@ -19,6 +20,7 @@ const LEANS := {
 	"CALMER": RitualRules.CALMER,
 	"ANY": RitualRules.ANY,
 	"NASTIER": RitualRules.NASTIER,
+	"HUNTED": RitualRules.HUNTED,
 }
 const LEFT := 448.0
 const WIDE := 488.0
@@ -26,7 +28,7 @@ const GAP := 8.0
 const HULKS_Y := 136.0
 const HULK := Vector2(157, 96)
 const LEANS_Y := 252.0
-const LEAN := Vector2(157, 48)
+const LEAN_TALL := 48.0
 const ODDS := Rect2(LEFT, 330, WIDE, 42)
 const ODDS_BEFORE := Rect2(LEFT, 214, WIDE, 34)
 const ODDS_AFTER := Rect2(LEFT, 272, WIDE, 42)
@@ -96,9 +98,8 @@ func _build() -> void:
 		var box := Rect2(Vector2(LEFT + (HULK.x + GAP) * k, HULKS_Y), HULK)
 		_hulks.append(FaceButton.make(self, box, pick_hulk.bind(k), _draw_hulk.bind(k)))
 	for k: int in LEANS.size():
-		var box := Rect2(Vector2(LEFT + (LEAN.x + GAP) * k, LEANS_Y), LEAN)
 		var lean: int = LEANS.values()[k]
-		_leans.append(FaceButton.make(self, box, pick_lean.bind(lean), _draw_lean.bind(k)))
+		_leans.append(FaceButton.make(self, Rect2(), pick_lean.bind(lean), _draw_lean.bind(k)))
 	for bar: OddsBar in [_before, _odds]:
 		add_child(bar)
 	_before.position = ODDS_BEFORE.position
@@ -142,7 +143,7 @@ func pick_hulk(index: int) -> void:
 
 
 func pick_lean(lean: int) -> void:
-	state.lean = lean
+	state.set_lean(lean)
 	_quiet()
 	screen.play(&"ui_select")
 	refresh()
@@ -249,7 +250,8 @@ func _result(minor: bool, reward: String) -> String:
 	var hulks: Array[HulkDef] = small_hulks()
 	if minor:
 		var came: HulkDef = hulks[state.hulk]
-		return "It called %s: %s" % [came.name, came.difficulty.name]
+		var hunted: String = ", hunted" if state.is_hunt() else ""
+		return "It called %s: %s%s" % [came.name, came.difficulty.name, hunted]
 	var names := PackedStringArray()
 	for hulk: HulkDef in hulks:
 		names.append("%s (%s)" % [hulk.name, hulk.difficulty.name])
@@ -315,9 +317,10 @@ func refresh() -> void:
 	_view.slots = 0 if ended else state.cost()
 	_view.laid = state.laid
 	_view.depth = maxi(state.next_level() - state.def.last_major(), 0)
-	for button: FaceButton in _hulks + _leans:
+	for button: FaceButton in _hulks:
 		button.visible = minor
 		button.queue_redraw()
+	_refresh_leans(minor)
 	_refresh_odds(minor, ended)
 	_refresh_parts(ended)
 	_do.disabled = not state.is_full()
@@ -329,6 +332,17 @@ func refresh() -> void:
 	if _news.is_empty() and not state.is_taught(state.mode):
 		_message.text = "Mother Umbra has a bounty for you first"
 	_page.queue_redraw()
+
+
+## The hunt is not there until hearts drop; then the four share the row.
+func _refresh_leans(minor: bool) -> void:
+	var shown: int = LEANS.size() if state.can_hunt() else LEANS.size() - 1
+	var wide: float = floorf((WIDE - GAP * (shown - 1)) / shown)
+	for k: int in _leans.size():
+		_leans[k].visible = minor and k < shown
+		_leans[k].position = Vector2(LEFT + (wide + GAP) * k, LEANS_Y)
+		_leans[k].size = Vector2(wide, LEAN_TALL)
+		_leans[k].queue_redraw()
 
 
 func _refresh_odds(minor: bool, ended: bool) -> void:
@@ -396,7 +410,9 @@ func _pips(hulk: HulkDef) -> int:
 
 func _draw_lean(it: FaceButton, k: int) -> void:
 	_stone(it, state.lean == int(LEANS.values()[k]))
-	Ink.say(it, LEANS.keys()[k], it.area(), &"TitleS", UiStyle.PAPER, Ink.CENTRE)
+	var hunt: bool = LEANS.values()[k] == RitualRules.HUNTED
+	var ink: Color = UiStyle.BLOOD_TEXT if hunt and state.lean != RitualRules.HUNTED else UiStyle.PAPER
+	Ink.say(it, LEANS.keys()[k], it.area(), &"TitleS", ink, Ink.CENTRE)
 
 
 func _draw_part(it: FaceButton, k: int) -> void:

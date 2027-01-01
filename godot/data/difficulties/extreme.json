@@ -34,5 +34,6 @@
 	"color": "ff8a1e",
 	"part_rarity": "prismatic",
 	"captain": "brute",
-	"captain_health": 800
+	"captain_health": 800,
+	"hearts": true
 }

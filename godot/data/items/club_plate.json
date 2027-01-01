@@ -1,0 +1,16 @@
+{
+	"id": "club_plate",
+	"name": "Club plate",
+	"flavour": "Hull plate, hammered flat on people.",
+	"kind": "component",
+	"rarity": "epic",
+	"family": "mechanical",
+	"stack": 50,
+	"recycle_bits": 90,
+	"uses": [
+		"craft",
+		"recycle"
+	],
+	"icon": "club_plate",
+	"trophy": true
+}

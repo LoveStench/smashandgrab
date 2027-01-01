@@ -44,5 +44,7 @@
 	"return_seconds": 35,
 	"return_sooner": 0.4,
 	"pod_return_seconds": 8,
-	"trophy": "tail_blade"
+	"club_drop": "club_plate",
+	"gland_drop": "venom_gland",
+	"core_drop": "merc_core"
 }
