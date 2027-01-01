@@ -305,12 +305,20 @@ func test_charge_turns_towards_the_way_you_steer() -> void:
 	assert_float(state.dash_direction.dot(Vector2.DOWN)).is_greater(0.9)
 
 
-func test_crash_stops_you_and_then_lets_you_go() -> void:
+func test_charge_into_a_wall_goes_the_way_you_steer_at_once() -> void:
 	var state: PlayerState = _state()
+	state.charge_seconds = 2.0
 	state.try_dash(Vector2.RIGHT)
-	state.crash()
-	assert_vector(state.velocity(Vector2.RIGHT)).is_equal(Vector2.ZERO)
-	state.dashes = 1
-	assert_bool(state.try_dash(Vector2.RIGHT)).is_false()
-	state.tick(PlayerState.STAGGER_SECONDS)
-	assert_bool(state.velocity(Vector2.RIGHT) != Vector2.ZERO).is_true()
+	_hold(state, 0.5, Vector2.RIGHT)
+	state.turn_charge(Vector2.DOWN)
+	assert_vector(state.dash_direction).is_equal(Vector2.DOWN)
+	assert_bool(state.is_charging()).is_true()
+
+
+func test_charge_into_a_wall_without_steering_keeps_going() -> void:
+	var state: PlayerState = _state()
+	state.charge_seconds = 2.0
+	state.try_dash(Vector2.RIGHT)
+	_hold(state, 0.5, Vector2.RIGHT)
+	state.turn_charge(Vector2.ZERO)
+	assert_vector(state.dash_direction).is_equal(Vector2.RIGHT)

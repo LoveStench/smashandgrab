@@ -11,7 +11,6 @@ extends RefCounted
 const REVIVE_GUARD_SECONDS := 1.5
 ## How fast a charge can be turned (radians a second), and how long a wall stops you.
 const CHARGE_TURN := 3.5
-const STAGGER_SECONDS := 0.5
 const CHARGE_KEEP := 0.02
 
 var def: PlayerDef
@@ -36,7 +35,6 @@ var dashes: int = 1
 
 var _dash_time: float = 0.0
 var _dashed: float = 0.0
-var _stagger: float = 0.0
 var _dash_cooldown: float = 0.0
 var _contact_guard: float = 0.0
 var _heal_left: float = 0.0
@@ -52,7 +50,6 @@ func reset() -> void:
 	health = max_health()
 	_dash_time = 0.0
 	_dashed = 0.0
-	_stagger = 0.0
 	_dash_cooldown = 0.0
 	dashes = max_dashes
 	_contact_guard = 0.0
@@ -139,7 +136,7 @@ func is_dashing() -> bool:
 ## Starts a dash towards `direction`; false with no dash ready, while one is
 ## under way, dead or with no direction.
 func try_dash(direction: Vector2) -> bool:
-	if is_dead() or is_staggered() or dashes <= 0 or is_dashing() or direction == Vector2.ZERO:
+	if is_dead() or dashes <= 0 or is_dashing() or direction == Vector2.ZERO:
 		return false
 	dash_direction = direction.normalized()
 	_dash_time = dash_seconds()
@@ -153,10 +150,6 @@ func try_dash(direction: Vector2) -> bool:
 ## Past the length of a dash, and still going.
 func is_charging() -> bool:
 	return is_dashing() and _dashed >= dash_seconds()
-
-
-func is_staggered() -> bool:
-	return _stagger > 0.0
 
 
 ## The dash is held this tick: it goes on, turning towards `steer`, and the next one
@@ -177,10 +170,10 @@ func hold_charge(steer: Vector2, delta: float) -> bool:
 	return _dashed - delta < dash_seconds()
 
 
-## A charge ran into a wall.
-func crash() -> void:
-	_dash_time = 0.0
-	_stagger = STAGGER_SECONDS
+## A charge met a wall square on: it goes the way you steer at once, and never stops you.
+func turn_charge(steer: Vector2) -> void:
+	if is_charging() and steer != Vector2.ZERO:
+		dash_direction = steer.normalized()
 
 
 ## Takes `share` of a dash's wait off the one coming back. True if that readied
@@ -194,7 +187,6 @@ func hasten_dash(share: float) -> bool:
 
 func tick(delta: float) -> void:
 	_dashed += delta if is_dashing() else 0.0
-	_stagger = maxf(_stagger - delta, 0.0)
 	_dash_time = maxf(_dash_time - delta, 0.0)
 	_tick_dashes(delta)
 	_contact_guard = maxf(_contact_guard - delta, 0.0)
@@ -241,7 +233,7 @@ func _tick_heal(delta: float) -> void:
 
 ## Velocity for this tick given the move input (length is clamped to 1).
 func velocity(move_input: Vector2) -> Vector2:
-	if is_dead() or is_staggered():
+	if is_dead():
 		return Vector2.ZERO
 	if is_dashing():
 		return dash_direction * def.dash_speed

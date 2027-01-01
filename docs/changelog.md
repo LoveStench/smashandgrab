@@ -7,6 +7,8 @@ Milestone history. Design changes are in the DESIGN.md changelog.
 - `GearRules.sets` and `ItemDef.gear_set`: gear can come in sets with bonuses by pieces worn. The first is Barrel through (`Barrel`, `BarrelView`, `PlayerState.hold_charge`).
 - `trophy` now marks the three parts only the Scorpion gives, the gear made of them and its blueprints; the lint checks it. `first_only` is a part that fabricator copies do without. `BenchRules.learn_from` teaches the recipes when a part comes home.
 - `RitualRules.hunt` and `HulkSummon.HUNTED`. Hearts drop on Extreme too and never stop.
+- After the first play (owner): the charge lasts 2 s, not 1, and a wall turns you instead of staggering you.
+- `tools/economy_sweep.gd` plays careers at a fixed success rate.
 - Removed: the Tail blade, and the Sixth Deepening's guarantee.
 
 ## Performance pass (2026-12-31; `feature/performance-pass`, merged to `main`)

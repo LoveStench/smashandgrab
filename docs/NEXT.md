@@ -4,10 +4,10 @@
 
 **Play the loop round it** (`feature/scorpion-gear`; rollback point `feature/stalker-scorpion`). F9 on the ship: the all upgrades profile, then OF EACH COMPONENT (the parts to craft the set) and OF EACH PART (the black hearts).
 
-1. **The charge with a minigun.** All four pieces on, hold the dash and keep firing. Is a second long enough? Too long?
-2. **Crashing into walls.** Half a second stunned: fair in rooms this tight, or does it stop you wanting to charge?
+1. **The charge with a minigun.** All four pieces on, hold the dash and keep firing. It is two seconds now. Long enough? Too long?
+2. **Charging into walls.** No stagger any more: a wall turns you the way you steer. Does it keep its speed in tight rooms?
 3. **Two pieces.** Worth wearing before you have four?
-4. **HUNTED on the altar.** Two hearts a go. Do hearts come often enough on Extreme and Good Luck!?
+4. **HUNTED on the altar.** Waiting for answers (`docs/plans/playthroughs.html`): should a call last one launch, and should copies of the set need Scorpion parts?
 
 **Everything up to Draft 106 is signed off (owner, 2026-12-31).** The old playtest lists are gone from here; they are in this file's git history.
 

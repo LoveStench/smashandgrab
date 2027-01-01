@@ -23,7 +23,6 @@ const SHOVE_FADE := 8.0
 const KICK := Color("ff8a1e")
 ## A charge this square to a wall stops dead; any less slides along it.
 const HEAD_ON := 0.8
-const CRASH_SHAKE := 0.6
 const GUARD_BLINK_MSEC := 50
 const GUARD_BLINK_ALPHA := 0.35
 
@@ -138,8 +137,6 @@ func _process(delta: float) -> void:
 	camera.aim = aim
 	_recoil = lerpf(_recoil, 0.0, minf(RECOIL_RETURN * delta, 1.0))
 	_sprite.position = Vector2(-roundf(_recoil), 0.0)
-	if state != null and state.is_staggered():
-		_sprite.position.y = roundf(sin(Time.get_ticks_msec() * 0.05) * 2.0)
 	if armament != null:
 		_sprite.hold(armament.in_hands())
 	_sprite.show_motion(_moving, state != null and state.is_dashing(), delta)
@@ -187,27 +184,21 @@ func _move(delta: float, grid: RoomGrid, swarm: SwarmSim) -> void:
 	_moving = input != Vector2.ZERO
 	_step(grid, state.velocity(input) * delta)
 	if state.is_charging() and pushing.dot(state.dash_direction) > HEAD_ON:
-		_run_into(grid)
+		_run_into(input)
 	if shove != Vector2.ZERO:
 		position = GridMover.move_player(grid, position, shove * delta, state.def.radius)
 		shove = shove.move_toward(Vector2.ZERO, 8.0) * exp(-SHOVE_FADE * delta)
 
 
-## A charge met something square on: a crate breaks and it goes on, a wall stops it. The
-## edge of a gap does neither.
-func _run_into(grid: RoomGrid) -> void:
+## A charge met something square on: a crate breaks and it goes on, a wall turns it the way
+## you steer. Nothing stops you.
+func _run_into(steer: Vector2) -> void:
 	var radius: float = state.def.radius
-	var wall: bool = false
 	for side: float in [0.0, -0.8, 0.8]:
 		var at: Vector2 = position + pushing * (radius + 6.0) + pushing.orthogonal() * radius * side
 		if breaks.is_valid() and breaks.call(at):
 			return
-		wall = wall or grid.is_solid_at(at)
-	if not wall:
-		return
-	CueBus.play(&"barrel_crash", position, state.dash_direction)
-	camera.shake.add(CRASH_SHAKE)
-	state.crash()
+	state.turn_charge(steer)
 
 
 ## Moves by `motion`, slipping round a corner that is barely in the way.
