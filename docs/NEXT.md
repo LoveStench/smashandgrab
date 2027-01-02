@@ -34,6 +34,10 @@ To see the first Major quickly: F9, FIRST RUN, START IT keeps the lessons on; th
 - A free kit that can take on Hard. The game's name: OVER / HAUL is taken on Steam.
 - Easy-only loot, the bandolier's new name and job, the Spacers' ship upgrades, buffs matched to loadouts, the launch music.
 
+## On the back burner
+
+- **The Hoarders**, a second horde that is dug in: you punch into dens sealed by healing scab, rob them and get out. Two playable sketches, `docs/plans/hoarder-den.html` and `docs/plans/hoarder-sitter.html` (the boss inside). The owner is not sure about it and may not pursue it (2027-01-02). Kept as a record only; do not build on it.
+
 ## Good to know
 
 - The performance pass is done. The Good Luck! horde is still the closest to its budget (sim 5.94 of 6.0 ms; it can fail a run now and then); more room there means reworking the swarm step.
