@@ -18,7 +18,8 @@
 	"packs_at_hundred": 6,
 	"sleeper_caps": {
 		"howler": 2,
-		"brute": 4
+		"brute": 4,
+		"seeder": 3
 	},
 	"container_fill": 0.55,
 	"locker_share": 0.3,

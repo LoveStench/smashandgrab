@@ -46,6 +46,21 @@
 			"creatures": ["nest"],
 			"health": 4,
 			"shut_seconds": 45
+		},
+		"first_seed": {
+			"name": "First seed",
+			"color": "b8f060",
+			"biome": "biodome",
+			"tip": "take it and vines close every doorway. cut your way out.",
+			"act": "TAKE THE SEED",
+			"warning": "EVERY DOORWAY GROWS SHUT",
+			"table": "nest",
+			"rolls": 4,
+			"quality": 35,
+			"threat": 20,
+			"uses": 1,
+			"cuts": 3,
+			"cut_damage": 40
 		}
 	}
 }

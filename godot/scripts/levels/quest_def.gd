@@ -25,6 +25,7 @@ const SCHEMA := {
 	"line_done": { "type": TYPE_STRING, "optional": true },
 	"talk": { "type": TYPE_ARRAY, "min_items": 1, "optional": true },
 	"room": { "type": TYPE_STRING, "optional": true },
+	"after": { "type": TYPE_STRING, "optional": true },
 }
 
 var id: String = ""
@@ -49,6 +50,9 @@ var line_done: String = ""
 var talk: Array = []
 ## What the quest room is called on the quest card ("black-box room").
 var room: String = ""
+## The giver's own side quest that must be handed in before this is on offer
+## ("" for none): a giver has one paper on the board at a time.
+var after: String = ""
 
 
 static func from_dict(data: Dictionary) -> QuestDef:

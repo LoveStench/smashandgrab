@@ -25,7 +25,8 @@
 		"spitter",
 		"bloater",
 		"lasso",
-		"howler"
+		"howler",
+		"seeder"
 	],
 	"hunted": 0.08,
 	"color": "ffcc33",

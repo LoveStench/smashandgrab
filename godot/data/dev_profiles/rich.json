@@ -18,7 +18,8 @@
 		"servo_motor": 5
 	},
 	"quests": {
-		"recover_flight_recorder": "done"
+		"recover_flight_recorder": "done",
+		"recover_filtration_chip": "done"
 	},
 	"gear": [
 		"helmet_epic",

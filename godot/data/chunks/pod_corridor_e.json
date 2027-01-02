@@ -1,6 +1,6 @@
 {
 	"id": "pod_corridor_e",
-	"biomes": ["industrial", "science", "flesh"],
+	"biomes": ["industrial", "science", "flesh", "biodome"],
 	"room": "pod",
 	"slots": [1, 1],
 	"doors": ["E0"],

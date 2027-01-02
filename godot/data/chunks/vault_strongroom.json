@@ -1,6 +1,6 @@
 {
 	"id": "vault_strongroom",
-	"biomes": ["industrial", "science", "flesh"],
+	"biomes": ["industrial", "science", "flesh", "biodome"],
 	"room": "vault",
 	"slots": [1, 1],
 	"doors": ["N0", "E0", "S0", "W0"],

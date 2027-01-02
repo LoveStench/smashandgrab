@@ -4,6 +4,7 @@
 	"bits": 0,
 	"items": {},
 	"quests": {
-		"recover_flight_recorder": "available"
+		"recover_flight_recorder": "available",
+		"recover_filtration_chip": "available"
 	}
 }

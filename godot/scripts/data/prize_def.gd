@@ -7,8 +7,9 @@ extends RefCounted
 const CORE := "reactor_core"
 const VAULT := "specimen_vault"
 const HEART := "the_heart"
+const SEED := "first_seed"
 ## Every id RaidPrize knows; the lint refuses any other.
-const KNOWN: Array[String] = [CORE, VAULT, HEART]
+const KNOWN: Array[String] = [CORE, VAULT, HEART, SEED]
 const SCHEMA := {
 	"name": { "type": TYPE_STRING },
 	"biome": { "type": TYPE_STRING },
@@ -27,6 +28,8 @@ const SCHEMA := {
 	"air_rate": { "type": TYPE_FLOAT, "min": 1.0, "max": 5.0, "optional": true },
 	"dark": { "type": TYPE_FLOAT, "min": 0.0, "max": 0.95, "optional": true },
 	"shut_seconds": { "type": TYPE_FLOAT, "min": 0.0, "max": 180.0, "optional": true },
+	"cuts": { "type": TYPE_INT, "min": 1.0, "max": 3.0, "optional": true },
+	"cut_damage": { "type": TYPE_FLOAT, "min": 1.0, "max": 1000.0, "optional": true },
 }
 
 var id: String = ""
@@ -58,6 +61,10 @@ var air_rate: float = 1.0
 var dark: float = 0.0
 ## The ways out open again after this long, whatever happens.
 var shut_seconds: float = 0.0
+## The First seed: slashes each doorway's vines take, and the shot damage that
+## counts as one.
+var cuts: int = 3
+var cut_damage: float = 40.0
 
 
 static func from_dict(prize_id: String, data: Dictionary) -> PrizeDef:

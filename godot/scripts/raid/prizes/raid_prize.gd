@@ -5,7 +5,8 @@ extends RefCounted
 ##   never falls;
 ## - the specimen vault has four cells, and each pays and lets out an elite;
 ## - the Heart wakes and shuts the ways out for you (creatures still come in)
-##   until it dies, and pays then.
+##   until it dies, and pays then;
+## - the First seed pays at once, and vines close every doorway on the hulk.
 
 const NONE := -1
 const HEART_ID := "the_heart"
@@ -28,6 +29,8 @@ var used: int = 0
 var heart: int = NONE
 var heart_health: float = 1.0
 var is_shut: bool = false
+## The First seed's; null for any other prize.
+var vines: RaidVines
 var cues: Array[StringName] = []
 var cue_at := PackedVector2Array()
 
@@ -39,6 +42,8 @@ func _init(prize: PrizeDef, how_close: float, cell: Vector2i, ways_out: Array[Ve
 	reach = how_close
 	at = RoomGrid.cell_center(cell)
 	gates = ways_out
+	if def.id == PrizeDef.SEED:
+		vines = RaidVines.new(gates, def.cuts, def.cut_damage)
 
 
 func is_taken() -> bool:
@@ -98,6 +103,9 @@ func take(run: RaidRun, swarm: SwarmSim, type_of: Dictionary, loot: RaidLoot) ->
 			_cue(&"prize_cell", at)
 		PrizeDef.HEART:
 			_wake_heart(swarm, type_of)
+		PrizeDef.SEED:
+			_pay(run, loot)
+			_cue(&"prize_seed", at)
 	return true
 
 
@@ -120,6 +128,8 @@ func _wake_heart(swarm: SwarmSim, type_of: Dictionary) -> void:
 ## Shuts the ways out after F, follows the Heart, pays when it dies and opens
 ## the ways out then (or once the time is up).
 func step(delta: float, run: RaidRun, swarm: SwarmSim, grid: RoomGrid, loot: RaidLoot) -> void:
+	if vines != null and is_taken() and not vines.closed:
+		vines.close(grid)
 	if heart != NONE:
 		if not is_shut and _shut_left > 0.0:
 			_set_gates(grid, true)

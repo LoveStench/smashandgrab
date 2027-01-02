@@ -8,6 +8,7 @@
 		"scrap_plating": 5
 	},
 	"quests": {
-		"recover_flight_recorder": "active"
+		"recover_flight_recorder": "active",
+		"recover_filtration_chip": "available"
 	}
 }

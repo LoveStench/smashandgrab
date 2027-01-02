@@ -13,7 +13,8 @@
 		"gyro_core": 2
 	},
 	"quests": {
-		"recover_flight_recorder": "active"
+		"recover_flight_recorder": "active",
+		"recover_filtration_chip": "active"
 	},
 	"gear": [
 		"helmet_uncommon",

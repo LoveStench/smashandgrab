@@ -4,6 +4,7 @@
 	"floor_weights": [72, 7, 5, 12, 2, 2],
 	"face_weights": [40, 14, 12, 11, 14, 9],
 	"growth_biome": "flesh",
+	"more_growth": ["biodome"],
 	"growth_floor": 0.4,
 	"growth_face": 0.5
 }

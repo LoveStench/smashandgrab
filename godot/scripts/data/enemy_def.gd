@@ -13,6 +13,7 @@ const BEHAVIOURS: Array[String] = [
 	"burst",
 	"lasso",
 	"howl",
+	"seed",
 	"nest",
 	"shoal",
 	"stalker",
@@ -47,6 +48,10 @@ const SCHEMA := {
 	"scream_radius": { "type": TYPE_FLOAT, "min": 0.0, "max": 3200.0, "optional": true },
 	"scream_rest": { "type": TYPE_FLOAT, "min": 0.0, "max": 300.0, "optional": true },
 	"flee_range": { "type": TYPE_FLOAT, "min": 0.0, "max": 640.0, "optional": true },
+	"seeds": { "type": TYPE_INT, "min": 0.0, "max": 24.0, "optional": true },
+	"seed_ring": { "type": TYPE_FLOAT, "min": 0.0, "max": 320.0, "optional": true },
+	"seed_grow": { "type": TYPE_FLOAT, "min": 0.0, "max": 20.0, "optional": true },
+	"seed_health": { "type": TYPE_FLOAT, "min": 0.0, "max": 500.0, "optional": true },
 	"milk": { "type": TYPE_BOOL, "optional": true },
 	"bite_recoil": { "type": TYPE_FLOAT, "min": 0.0, "max": 128.0, "optional": true },
 	"stops_pierce": { "type": TYPE_INT, "min": 0.0, "max": 1.0, "optional": true },
@@ -67,6 +72,7 @@ const REQUIRED_BY_BEHAVIOUR := {
 	"lasso": ["attack_range", "shot_speed", "fire_interval", "lasso_pull", "lasso_break_damage"],
 	"howl": ["scream_charge", "scream_radius"],
 	"nest": ["nest_spawn_interval", "nest_spawn_budget"],
+	"seed": ["attack_range", "fire_interval", "seeds", "seed_ring", "seed_grow", "seed_health"],
 }
 
 var id: String = ""
@@ -123,6 +129,13 @@ var scream_charge: float = 0.0
 var scream_radius: float = 0.0
 var scream_rest: float = 0.0
 var flee_range: float = 0.0
+## Seeder ("seed"): keeps flee_range away and every fire_interval throws `seeds`
+## seeds in a ring seed_ring out from itself (attack_range: how close you must be).
+## Each takes seed_health damage, and after seed_grow seconds a nest_spawn climbs out.
+var seeds: int = 0
+var seed_ring: float = 0.0
+var seed_grow: float = 0.0
+var seed_health: float = 0.0
 ## Full of the green milk the others feed on: it spills when it dies (looks only).
 var milk: bool = false
 ## Nest: never moves; while active spits nest_spawn creatures every
@@ -236,6 +249,7 @@ static func cross_check(data: Dictionary) -> PackedStringArray:
 	for field_name: String in REQUIRED_BY_BEHAVIOUR.get(behaviour_name, []):
 		if float(data.get(field_name, 0.0)) <= 0.0:
 			problems.append("behaviour '%s' needs '%s' above 0" % [behaviour_name, field_name])
-	if behaviour_name == "nest" and str(data.get("nest_spawn", "")).is_empty():
-		problems.append("behaviour 'nest' needs 'nest_spawn' (an enemy id)")
+	var spawns: bool = behaviour_name == "nest" or behaviour_name == "seed"
+	if spawns and str(data.get("nest_spawn", "")).is_empty():
+		problems.append("behaviour '%s' needs 'nest_spawn' (an enemy id)" % behaviour_name)
 	return problems

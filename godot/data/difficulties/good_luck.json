@@ -27,7 +27,8 @@
 		"bloater",
 		"lasso",
 		"howler",
-		"brute"
+		"brute",
+		"seeder"
 	],
 	"pack_leader": "brute",
 	"elite_share": 0.15,

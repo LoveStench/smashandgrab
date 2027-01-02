@@ -39,5 +39,6 @@ static func build(content: LevelContent, hulk: HulkDef, attempt: int) -> Generat
 		SpotFiller.new(content, rng, level).fill()
 		PrizeSpot.place(content, level)
 		MachineSpot.place(content, level)
+		PlantSpot.settle(level)
 		level.problems.append_array(LevelCheck.problems(level))
 	return level

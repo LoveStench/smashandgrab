@@ -197,8 +197,9 @@ func sync_quests() -> void:
 		done[id] = true
 	level_content().done_quests = done
 	var available: Dictionary[String, bool] = { }
-	for id: String in QuestRules.available_ids(profile):
-		available[id] = true
+	for quest: QuestDef in level_content().quests.values():
+		if QuestRules.is_available(profile, quest):
+			available[quest.id] = true
 	level_content().available_quests = available
 
 

@@ -144,6 +144,7 @@ const NAMES: Array[String] = [
 	"scorpion_carapace",
 	"scorpion_grips",
 	"scorpion_legs",
+	"filtration_chip",
 ]
 
 

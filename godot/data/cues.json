@@ -1513,5 +1513,65 @@
 		"volume_db": -2,
 		"max_voices": 2,
 		"min_interval": 0.1
+	},
+	"plant_cut": {
+		"stream": "res://assets/audio/raid/plant_cut.wav",
+		"volume_db": -11,
+		"max_voices": 4,
+		"min_interval": 0.05
+	},
+	"plant_rustle": {
+		"stream": "res://assets/audio/raid/plant_rustle.wav",
+		"volume_db": -9,
+		"max_voices": 2,
+		"min_interval": 0.3
+	},
+	"boom_pass": {
+		"stream": "res://assets/audio/raid/boom_pass.wav",
+		"volume_db": -5,
+		"max_voices": 2,
+		"min_interval": 0.3
+	},
+	"seeder_swell": {
+		"stream": "res://assets/audio/raid/seeder_swell.wav",
+		"volume_db": -4,
+		"max_voices": 2,
+		"min_interval": 0.2
+	},
+	"seeder_throw": {
+		"stream": "res://assets/audio/raid/seeder_throw.wav",
+		"volume_db": -4,
+		"max_voices": 2,
+		"min_interval": 0.15
+	},
+	"seed_hatch": {
+		"stream": "res://assets/audio/raid/seed_hatch.wav",
+		"volume_db": -9,
+		"max_voices": 3,
+		"min_interval": 0.08
+	},
+	"seed_pop": {
+		"stream": "res://assets/audio/raid/seed_pop.wav",
+		"volume_db": -9,
+		"max_voices": 4,
+		"min_interval": 0.04
+	},
+	"prize_seed": {
+		"stream": "res://assets/audio/raid/prize_seed.wav",
+		"volume_db": 0,
+		"max_voices": 1,
+		"min_interval": 0.5
+	},
+	"vine_cut": {
+		"stream": "res://assets/audio/raid/vine_cut.wav",
+		"volume_db": -5,
+		"max_voices": 2,
+		"min_interval": 0.05
+	},
+	"vine_open": {
+		"stream": "res://assets/audio/raid/vine_open.wav",
+		"volume_db": -2,
+		"max_voices": 2,
+		"min_interval": 0.1
 	}
 }

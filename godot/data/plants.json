@@ -1,0 +1,9 @@
+{
+	"health": 28,
+	"wake_reach": 22,
+	"rustle_seconds": 1.6,
+	"rustle_reach": 420,
+	"shake_seconds": 0.5,
+	"part_margin": 7,
+	"part_push": 6
+}

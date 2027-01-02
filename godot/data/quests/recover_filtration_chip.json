@@ -1,0 +1,22 @@
+{
+	"id": "recover_filtration_chip",
+	"name": "Clean water",
+	"status": "active",
+	"item": "filtration_chip",
+	"biome": "biodome",
+	"giver": "chief_engineer_lee",
+	"room": "pump room",
+	"after": "lee_still_breathing",
+	"reward_bits": 350,
+	"reward_items": {
+		"grenade_launcher": 1
+	},
+	"line_available": "The water tastes of pennies. A greenhouse has a good filter.",
+	"line_open": "Pump room. It's past the water. Mind the long grass.",
+	"line_ready": "Is it wet? It's meant to be wet. Give it here.",
+	"line_done": "Taste that. Nothing. Beautiful.",
+	"talk": [
+		"Is it wet? It's meant to be wet. Give it here.",
+		"We grew tomatoes once, on my old ship. Somebody's still growing something."
+	]
+}

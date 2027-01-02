@@ -17,9 +17,11 @@ const DONE := "done"
 ## The quest's state in this save: "available", "active", "done" or "inactive".
 ## A quest the save has no entry for takes its data status (dev sessions and
 ## saves from before offers treat a data-active quest as accepted); a new game
-## stores every data-active quest as available.
+## stores every data-active quest as available. One that waits for another is
+## never accepted for you.
 static func state_of(profile: Profile, quest: QuestDef) -> String:
-	return profile.quests.get(quest.id, quest.status)
+	var unheard_of: String = quest.status if quest.after.is_empty() else AVAILABLE
+	return profile.quests.get(quest.id, unheard_of)
 
 
 static func is_open(profile: Profile, quest: QuestDef) -> bool:

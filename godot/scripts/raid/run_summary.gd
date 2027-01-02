@@ -17,6 +17,7 @@ const CAUSES := {
 	"fire_pipe": "COOKED BY A FIRE PIPE",
 	"arc_coil": "FRIED BY AN ARC COIL",
 	"maw": "CHEWED UP",
+	"boom": "MOWN DOWN",
 	"abandoned": "ABANDONED",
 }
 ## Most item stacks listed in the haul, two to a line (the rest are summed up).

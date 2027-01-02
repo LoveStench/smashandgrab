@@ -13,6 +13,8 @@ const RAIL := 2
 ## The coil stands in the middle of a clear square this wide.
 const COIL_ROOM := 4
 const MAW := 3
+## The boom's post is a tile; nothing solid may stand within its reach of it.
+const BOOM_EDGE := 5
 ## The maw keeps this far from its room's edge, so it never fills a doorway.
 const MAW_EDGE := 3
 
@@ -87,6 +89,8 @@ func _place_in(slot: Vector2i, biome: String) -> bool:
 		site = _arc_coil_in(slot)
 	elif _is_for(MachineDef.MAW, biome):
 		site = _maw_in(slot)
+	elif _is_for(MachineDef.BOOM, biome):
+		site = _boom_in(slot)
 	if site == null:
 		return false
 	_add(site)
@@ -201,6 +205,74 @@ func _maw_in(slot: Vector2i) -> MachineSite:
 	if found.is_empty():
 		return null
 	return MachineSite.make(MachineDef.MAW, found[_rng.randi_range(0, found.size() - 1)])
+
+
+## The tile furthest from where the blades would meet sleepers, with nothing in
+## their way. Those they would still meet are cleared; the ones close in, under
+## the arm, may stay.
+func _boom_in(slot: Vector2i) -> MachineSite:
+	var def: MachineDef = _defs[MachineDef.BOOM]
+	var solid: Array[Vector2i] = []
+	var sleepers: Array[Vector2i] = []
+	_sort_round(slot, ceili(def.radius / RoomGrid.TILE) + 1 - BOOM_EDGE, solid, sleepers)
+	var best: MachineSite = null
+	var met: Array[Vector2i] = []
+	var fewest: float = INF
+	for y: int in range(BOOM_EDGE, ChunkDef.SLOT - BOOM_EDGE):
+		for x: int in range(BOOM_EDGE, ChunkDef.SLOT - BOOM_EDGE):
+			var post: Vector2i = GeneratedLevel.tile_of(slot, Vector2i(x, y))
+			var box := Rect2i(post, Vector2i.ONE)
+			if not _is_clear(box.grow(1)) or _is_taken(box):
+				continue
+			if not _within(solid, post, 0.0, def.radius, true).is_empty():
+				continue
+			var hit: Array[Vector2i] = _within(sleepers, post, def.inner, def.radius)
+			var score: float = hit.size() + _rng.randf()
+			if score < fewest:
+				fewest = score
+				met = hit
+				best = MachineSite.make(MachineDef.BOOM, box)
+	for cell: Vector2i in met:
+		_level.set_char(cell, ".")
+	return best
+
+
+## Fills `solid` with what would stop the boom's arm in `slot` and `margin`
+## tiles round it (walls, containers and the like; it passes over water), and
+## `sleepers` with who sleeps there.
+func _sort_round(
+	slot: Vector2i,
+	margin: int,
+	solid: Array[Vector2i],
+	sleepers: Array[Vector2i],
+) -> void:
+	for y: int in range(-margin, ChunkDef.SLOT + margin):
+		for x: int in range(-margin, ChunkDef.SLOT + margin):
+			var cell: Vector2i = GeneratedLevel.tile_of(slot, Vector2i(x, y))
+			var mark: String = _level.char_at(cell)
+			if mark == "N" or (mark != "~" and PropPlacer.blocks(mark)):
+				solid.append(cell)
+			elif _is_sleeper(mark):
+				sleepers.append(cell)
+
+
+## Those of `cells` whose middles are between `near` and `far` pixels from
+## `post`, and half a tile either way. `only_first` stops at the first.
+static func _within(
+	cells: Array[Vector2i],
+	post: Vector2i,
+	near: float,
+	far: float,
+	only_first: bool = false,
+) -> Array[Vector2i]:
+	var found: Array[Vector2i] = []
+	for cell: Vector2i in cells:
+		var off: float = Vector2(cell - post).length() * RoomGrid.TILE
+		if off >= near - RoomGrid.TILE * 0.5 and off <= far + RoomGrid.TILE * 0.5:
+			found.append(cell)
+			if only_first:
+				break
+	return found
 
 
 ## The longest straight lane in the hulk that ends in a wall both ways and is

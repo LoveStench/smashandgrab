@@ -5,7 +5,7 @@ extends Node2D
 ## from there. After the hit it is torn open and you fly on in through the hole.
 
 const SHEET := "res://assets/art/entry/hull_%s.png"
-const BIOMES: Array[String] = ["industrial", "science", "flesh"]
+const BIOMES: Array[String] = ["industrial", "science", "flesh", "biodome"]
 const SCREEN := Vector2(960, 540)
 ## The torn hull, further down the sheet.
 const TORN_Y := 544.0

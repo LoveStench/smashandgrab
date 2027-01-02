@@ -5,7 +5,7 @@ extends Node2D
 ## a biome; vents do not change.
 
 const SHEET := preload("res://assets/art/raid/vents.png")
-const ROWS: Array[String] = ["industrial", "science", "flesh"]
+const ROWS: Array[String] = ["industrial", "science", "flesh", "biodome"]
 const TILE := RoomGrid.TILE
 
 var _cells: Array[Vector2i] = []

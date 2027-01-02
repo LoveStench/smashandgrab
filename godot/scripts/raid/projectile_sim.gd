@@ -79,6 +79,8 @@ var _candidates := PackedInt32Array()
 var _splintered: int = 0
 ## Raid buff (Stage 6): every player shot deals this much more damage.
 var damage_scale: float = 1.0
+## What grows here and takes shots; null where nothing does.
+var greenery: Greenery
 
 
 func _init(max_projectiles: int) -> void:
@@ -233,6 +235,8 @@ func _advance(i: int, delta: float, grid: RoomGrid, swarm: SwarmSim) -> bool:
 			_stop_at_wall(i, motion)
 			return false
 		_bounce(i, motion, grid)
+	if greenery != null and _meets_green(i, motion, def):
+		return false
 	if _ghost[i] <= 0.0 and not _strike(i, def, swarm):
 		return false
 	if _remaining[i] > 0.0:
@@ -240,6 +244,16 @@ func _advance(i: int, delta: float, grid: RoomGrid, swarm: SwarmSim) -> bool:
 	if _blast[i] > 0.0:
 		_explode(i, positions[i])
 	return false
+
+
+## Cuts the plants on the way. True if a seed stopped the shot.
+func _meets_green(i: int, motion: Vector2, def: WeaponDef) -> bool:
+	var at: Vector2 = positions[i]
+	if not greenery.shot(at - motion, at, _damage[i], def.burn_dps > 0.0):
+		return false
+	if _blast[i] > 0.0:
+		_explode(i, at)
+	return true
 
 
 func _stop_at_wall(i: int, motion: Vector2) -> void:

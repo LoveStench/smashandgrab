@@ -2,12 +2,13 @@ class_name CreatureDirector
 extends RefCounted
 ## Runs every creature behaviour around the shared swarm in a fixed order and
 ## applies their rule effects: howler screams wake nests and
-## call waves, alerted packs wake nests, bloaters burst. Turns their events into cues.
+## call waves, Seeders throw rings of seeds, alerted packs wake nests, bloaters burst. Turns their events into cues.
 ## The raid scene calls before_swarm, think, then on_deaths each tick.
 
 var ranged := RangedBehaviour.new()
 var lasso := LassoBehaviour.new()
 var howler := HowlerBehaviour.new()
+var seeder := SeedBehaviour.new()
 var nests: NestBehaviour
 var packs := PackSet.new()
 var footfalls := Footfalls.new()
@@ -65,6 +66,7 @@ func think(
 ) -> Vector2:
 	ranged.step(_swarm, _grid, delta, player_pos, shots)
 	var pull: Vector2 = lasso.step(_swarm, _grid, delta, player_pos, player_radius, player_dashing)
+	seeder.step(_swarm, _grid, delta, player_pos, _type_of)
 	var first_new: int = howler.screams.size()
 	howler.step(_swarm, delta, view, player_pos)
 	for k: int in range(first_new, howler.screams.size()):
@@ -98,6 +100,10 @@ func emit_cues(delta: float, view: Rect2) -> void:
 	_play(&"lasso_break", lasso.breaks)
 	_play(&"howler_charge", howler.charges)
 	_play(&"howler_scream", howler.screams)
+	_play(&"seeder_swell", seeder.swells)
+	_play(&"seeder_throw", seeder.throws)
+	_play(&"seed_hatch", seeder.hatched)
+	_play(&"seed_pop", seeder.popped)
 	_play(&"nest_wake", nests.activations)
 	_play(&"nest_spawn", nests.spawn_rounds)
 	_play(&"pack_alert", packs.alerts)
@@ -108,6 +114,7 @@ func emit_cues(delta: float, view: Rect2) -> void:
 	ranged.clear_events()
 	lasso.clear_events()
 	howler.clear_events()
+	seeder.clear_events()
 	nests.clear_events()
 	packs.alerts.clear()
 	bursts.clear()

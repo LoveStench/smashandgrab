@@ -8,7 +8,8 @@
 	"ritual_level": 0,
 	"items": {},
 	"quests": {
-		"recover_flight_recorder": "done"
+		"recover_flight_recorder": "done",
+		"recover_filtration_chip": "done"
 	},
 	"gear": [
 		"helmet_epic",

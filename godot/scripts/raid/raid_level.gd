@@ -56,6 +56,7 @@ const CREATURES: Array[String] = [
 	"howler",
 	"nest",
 	"scorpion",
+	"seeder",
 ]
 ## Creatures with an elite version (Draft 41; Good Luck! hulks). Brutes join
 ## them at the Fifth Deepening (Draft 59).
@@ -164,6 +165,8 @@ var prize_override: String = ""
 var prize_cell_override := Vector2i.ZERO
 ## Tests can put machines on the test level.
 var machine_override: Array[MachineSite] = []
+## Tests can grow tall plants on the test level, on these tiles.
+var plants_override: Array[Vector2i] = []
 
 var layout: LevelLayout
 ## The generated level (null on the test level or a rows override).
@@ -219,6 +222,8 @@ var picks: RaidPicks
 var prize: RaidPrize
 ## The hulk's machines (Draft 86).
 var machines: RaidMachines
+## What grows on the hulk and can be cut (Draft 110).
+var greenery: Greenery
 ## Off in the raid perf probes, which hold the player's load fixed (a
 ## dropped buff makes the bot fire faster and kill more mid-probe).
 var drop_buffs: bool = true
@@ -258,6 +263,9 @@ var _bit_door_view: BitDoorView
 var _prop_tops: PropTops
 var _block_hint: BlockHint
 var _gloom: PrizeGloom
+var _plants_view: PlantsView
+var _stubs_view: PlantsView
+var _scraps: PlantScraps
 ## The arrows on the HUD, and the shape of the level for the minimap (Draft 102).
 var pointers: RaidPointers
 var map: LevelMap
@@ -320,6 +328,7 @@ func _building() -> Array[Callable]:
 		_add_tiles.bind(0),
 		_add_tiles.bind(1),
 		_add_tiles.bind(2),
+		_add_tiles.bind(3),
 		_paint_floor,
 		_build_swarm,
 		_build_things,
@@ -585,6 +594,7 @@ func _setup_level_views() -> void:
 	if prize != null:
 		_add_prize_views()
 	_add_machine_views()
+	_add_plant_views()
 	scorpion.add_views()
 
 
@@ -648,6 +658,32 @@ func _add_machine_views() -> void:
 	view.player = player
 	add_child(view)
 	move_child(view, player.get_index() + 1)
+
+
+## Stubble under the creatures; over them the plants, what flies off them, the
+## seeds and the vines.
+func _add_plant_views() -> void:
+	_stubs_view = PlantsView.new()
+	_stubs_view.name = "Stubs"
+	_plants_view = PlantsView.new()
+	_plants_view.name = "Plants"
+	_scraps = PlantScraps.new()
+	_scraps.name = "PlantScraps"
+	var seeds_view := SeedsView.new()
+	seeds_view.name = "Seeds"
+	seeds_view.seeds = greenery.seeds
+	var vines_view := VinesView.new()
+	vines_view.name = "Vines"
+	vines_view.vines = greenery.vines
+	vines_view.player = player
+	add_child(_stubs_view)
+	move_child(_stubs_view, _swarm_view.get_index())
+	var at: int = _howler_view.get_index() + 1
+	for view: Node2D in [vines_view, seeds_view, _scraps, _plants_view]:
+		add_child(view)
+		move_child(view, at)
+	_stubs_view.setup(greenery.plants, player, swarm, true)
+	_plants_view.setup(greenery.plants, player, swarm, false)
 
 
 func _add_gun_view(view_name: String, index: int, below: bool) -> void:
@@ -737,6 +773,7 @@ func _physics_process(delta: float) -> void:
 	_step_kit(delta)
 	_step_picks(delta)
 	_step_machines(delta)
+	_step_greenery(delta)
 	_rocket_blasts()
 	_tick_vending(delta)
 	profiler.lap("sim_projectiles")
@@ -782,6 +819,7 @@ func _process(delta: float) -> void:
 	_lasso_view.sync(swarm, director.lasso, player.position)
 	profiler.lap("view_shots_lasso")
 	_howler_view.sync(swarm, delta)
+	_sync_plants(delta)
 	profiler.lap("view_howler")
 	_bulkhead_view.sync(bulkheads, _bulkhead_in_reach(), delta)
 	_bit_door_view.sync(bit_doors, _bit_door_in_reach(), delta)
@@ -877,6 +915,7 @@ func _build_things() -> void:
 	shots = EnemyShotSim.new(MAX_ENEMY_SHOTS)
 	_enemy_shot_view.setup(MAX_ENEMY_SHOTS)
 	director = CreatureDirector.new(swarm, grid, raid_def, _type_of, rng_seed)
+	_make_greenery()
 	bulkheads = Bulkheads.new(grid, raid_def, layout.bulkheads)
 	containers = Containers.new(grid, layout.container_cells, _container_defs())
 	for problem: String in containers.problems:
@@ -967,6 +1006,18 @@ func _make_machines() -> void:
 	var sites: Array[MachineSite] = level.machines if level != null else machine_override
 	machines = RaidMachines.new(sites, Session.level_content().machines)
 	machines.block(grid)
+
+
+## Once the shots, the machines and the creatures are there to cut it.
+func _make_greenery() -> void:
+	var cells: Array[Vector2i] = level.plants if level != null else plants_override
+	greenery = Greenery.new()
+	greenery.plants = RaidPlants.new(GameData.plants(), cells, rng_seed + 21)
+	greenery.seeds = director.seeder
+	greenery.seeds.plants = greenery.plants
+	greenery.vines = prize.vines if prize != null else null
+	projectiles.greenery = greenery
+	machines.greenery = greenery
 
 
 ## The swarm type for a new `creature`: now and then its elite.
@@ -1065,6 +1116,36 @@ func _step_machines(delta: float) -> void:
 	for k: int in machines.cues.size():
 		CueBus.play(machines.cues[k], machines.cue_at[k])
 	machines.clear_events()
+
+
+## What grows: sleepers that woke burst out of it, and its cues.
+func _step_greenery(delta: float) -> void:
+	greenery.plants.wake(swarm.woke)
+	greenery.plants.step(delta, swarm, player.position)
+	if not swarm.members("seed").is_empty():
+		greenery.seeds.room = run.stream_room(swarm.awake_count())
+	for at: Vector2 in greenery.plants.burst_at:
+		CueBus.play(&"plant_cut", at)
+	for at: Vector2 in greenery.plants.rustle_at:
+		CueBus.play(&"plant_rustle", at)
+	_scraps.burst(greenery.plants.burst_at)
+	greenery.plants.clear_events()
+	if greenery.vines == null:
+		return
+	for at: Vector2 in greenery.vines.cut_at:
+		CueBus.play(&"vine_cut", at)
+	for at: Vector2 in greenery.vines.opened_at:
+		CueBus.play(&"vine_open", at)
+	_scraps.burst(greenery.vines.cut_at + greenery.vines.opened_at)
+	greenery.vines.clear_events()
+
+
+func _sync_plants(delta: float) -> void:
+	var plants: RaidPlants = greenery.plants
+	_plants_view.sync(delta, plants.cut, plants.grew)
+	_stubs_view.sync(delta, plants.cut, plants.grew)
+	plants.cut.clear()
+	plants.grew = false
 
 
 ## The implants that wait for something: the adrenal gland's second after a
@@ -1279,12 +1360,22 @@ func _paint_floor() -> void:
 	gap_view.name = "Gaps"
 	add_child(gap_view)
 	move_child(gap_view, _gap_cover.get_index() + 1)
-	gap_view.setup(grid)
+	gap_view.setup(grid, _is_water)
+	var water := WaterView.new()
+	water.name = "Water"
+	add_child(water)
+	move_child(water, gap_view.get_index())
+	water.setup(grid, _is_water)
 
 
 ## The biome id a cell's tiles come from (props take their sheet from it).
 func _biome_of_cell(cell: Vector2i) -> String:
 	return _floor_plan.biome_id_at(cell)
+
+
+## The Biodome's gaps are pools.
+func _is_water(cell: Vector2i) -> bool:
+	return _biome_of_cell(cell) == "biodome"
 
 
 ## The part family of the biome at a spot (BiomeParts); "" if it has none.
@@ -2017,6 +2108,7 @@ func _step_kit(delta: float) -> void:
 		)
 		_hurt(hurt, "grenade")
 		containers.damage_circle(at, kit.grenade_radius(), def.grenade_container_damage)
+		greenery.blast(at, kit.grenade_radius())
 		CueBus.play(&"grenade_blast", at)
 	kit.grenades.blasts.clear()
 
@@ -2040,6 +2132,7 @@ func _rocket_blasts() -> void:
 		)
 		_hurt(hurt, "rocket")
 		containers.damage_circle(at, radius, projectiles.blast_container_damage[k])
+		greenery.blast(at, radius)
 		var cue := StringName(projectiles.blast_cues[k])
 		if cue == &"rocket_blast":
 			_effects.rocket_radius = radius
@@ -2057,12 +2150,15 @@ func _blast_containers() -> void:
 			director.burst_radii[k],
 			director.burst_damage[k],
 		)
+		greenery.blast(director.bursts[k], director.burst_radii[k])
 
 
 func _on_player_meleed(origin: Vector2, facing: Vector2, hits: int) -> void:
 	var melee: MeleeAttack = player.melee
 	var arc: float = melee.def.arc_degrees
 	if containers.damage_arc(origin, facing, melee.reach(), arc, melee.def.container_damage) > 0:
+		melee.landed()
+	if greenery.slash(origin, facing, melee.reach(), arc) > 0:
 		melee.landed()
 	player.drink(gear_effects.on_slash(rig, origin, hits, melee.kills))
 

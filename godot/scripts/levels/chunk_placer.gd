@@ -164,6 +164,8 @@ func _stitch() -> void:
 			var from: int = (base.y + y) * _level.width + base.x
 			for x: int in row.size():
 				_level.cells[from + x] = row[x]
+		for cell: Vector2i in chunk.plant_cells():
+			_level.plants.append(base + cell)
 		var needed: PackedStringArray = _needed(
 			slot,
 			Vector2i(chunk.width_slots, chunk.height_slots),

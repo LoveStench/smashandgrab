@@ -17,6 +17,7 @@ const ROWS: Array[String] = [
 	"howler",
 	"brute",
 	"nest",
+	"seeder",
 ]
 ## Container chunks are darkened; the pieces are drawn dark enough.
 const SHADE := Color(0.72, 0.72, 0.72)

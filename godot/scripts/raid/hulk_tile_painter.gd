@@ -4,11 +4,12 @@ extends RefCounted
 ## TileSet holds an atlas source per biome in the hulk (source id = biome
 ## index); each tile also has an alternative per neighbouring biome and fade
 ## step whose material mixes in that biome's atlas (tile_blend.gdshader), so
-## a border fades over about a room. The growth biome's flesh is painted on
+## a border fades over about a room. What grows in a biome (flesh, moss) is painted on
 ## a second layer, thinning out across a blend. Gaps are not painted here.
 
+## A source for each growing biome (HulkTilesDef.growing), from this one up.
 const GROWTH_SOURCE := 100
-const GROWTH_PATH := "res://assets/art/tiles/flesh/growth.png"
+const GROWTH_PATH := "res://assets/art/tiles/%s/growth.png"
 ## Growth on the floor comes in patches this many tiles square, side by side
 ## on the sheet; the faces are the row below them.
 const GROWTH_PATCH := 3
@@ -58,8 +59,11 @@ static func is_tile(coords: Vector2i) -> bool:
 func tile_set() -> TileSet:
 	for i: int in biomes.size():
 		add_biome(i)
-	if not _tiles.has_source(GROWTH_SOURCE):
-		_tiles.add_source(_growth_source(), GROWTH_SOURCE)
+	var growing: PackedStringArray = def.growing()
+	for k: int in growing.size():
+		var wanted: bool = k == 0 or biomes.has(growing[k])
+		if wanted and not _tiles.has_source(GROWTH_SOURCE + k):
+			_tiles.add_source(_growth_source(growing[k]), GROWTH_SOURCE + k)
 	return _tiles
 
 
@@ -75,10 +79,10 @@ func add_biome(i: int) -> void:
 		_tiles.add_source(_atlas_source(i, _atlases), i)
 
 
-## Paints every non-gap cell of `grid` on `layer`, and flesh on `growth`.
+## Paints every non-gap cell of `grid` on `layer`, and what grows on `growth`.
 func paint(layer: TileMapLayer, growth: TileMapLayer, grid: RoomGrid) -> void:
 	_grid = grid
-	var growth_index: int = biomes.find(def.growth_biome)
+	var growing: PackedStringArray = def.growing()
 	for y: int in grid.height:
 		for x: int in grid.width:
 			var cell := Vector2i(x, y)
@@ -87,8 +91,10 @@ func paint(layer: TileMapLayer, growth: TileMapLayer, grid: RoomGrid) -> void:
 			var coords: Vector2i = _coords(cell)
 			var alt: int = alternative(blend.other_at(cell), blend.step_at(cell))
 			layer.set_cell(cell, blend.biome_at(cell), coords, alt)
-			if growth_index >= 0:
-				_paint_growth(growth, cell, coords, growth_index)
+			for k: int in growing.size():
+				var index: int = biomes.find(growing[k])
+				if index >= 0:
+					_paint_growth(growth, cell, coords, index, GROWTH_SOURCE + k)
 
 
 func is_wall(cell: Vector2i) -> bool:
@@ -101,7 +107,13 @@ func _coords(cell: Vector2i) -> Vector2i:
 	return HulkTiles.floor_tile(cell, level_seed, def.floor_weights)
 
 
-func _paint_growth(growth: TileMapLayer, cell: Vector2i, coords: Vector2i, index: int) -> void:
+func _paint_growth(
+	growth: TileMapLayer,
+	cell: Vector2i,
+	coords: Vector2i,
+	index: int,
+	source: int,
+) -> void:
 	var share: float = blend.share_of(cell, index)
 	if share <= 0.0:
 		return
@@ -113,10 +125,10 @@ func _paint_growth(growth: TileMapLayer, cell: Vector2i, coords: Vector2i, index
 		)
 		if patch >= 0:
 			var part := Vector2i(cell.x % GROWTH_PATCH, cell.y % GROWTH_PATCH)
-			growth.set_cell(cell, GROWTH_SOURCE, Vector2i(patch * GROWTH_PATCH, 0) + part)
+			growth.set_cell(cell, source, Vector2i(patch * GROWTH_PATCH, 0) + part)
 	elif coords.y == HulkTiles.FACE_ROW and r < def.growth_face * share:
 		var pick: int = int(HulkTiles.noise(cell, level_seed, 5) * GROWTH_FACE_TILES)
-		growth.set_cell(cell, GROWTH_SOURCE, Vector2i(pick, GROWTH_FACE_ROW))
+		growth.set_cell(cell, source, Vector2i(pick, GROWTH_FACE_ROW))
 
 
 ## A patch is there or not as a whole, so its middle decides.
@@ -158,9 +170,9 @@ func _atlas_source(i: int, textures: Array[Texture2D]) -> TileSetAtlasSource:
 	return source
 
 
-func _growth_source() -> TileSetAtlasSource:
+func _growth_source(biome: String) -> TileSetAtlasSource:
 	var source := TileSetAtlasSource.new()
-	source.texture = load(GROWTH_PATH)
+	source.texture = load(GROWTH_PATH % biome)
 	source.texture_region_size = Vector2i(HulkTiles.TILE, HulkTiles.TILE)
 	for y: int in GROWTH_PATCH:
 		for x: int in GROWTH_PATCH * GROWTH_PATCHES:

@@ -13,6 +13,13 @@ const MARGIN := 64.0
 const HEARING := 700.0
 ## A body the hauler did not kill slides off the rail this fast.
 const SLIDE := 600.0
+## The blades leave a body alone for this share of a turn once they hit it.
+const SWEPT_SHARE := 0.4
+## The swish comes this long before the blades pass you, if they come this near.
+const SWISH_SECONDS := 0.35
+const SWISH_REACH := 90.0
+## Plants are cut in steps this long along the blades.
+const MOW_STEP := 20.0
 ## How many of the creatures hit the bolt may go on from.
 const MOST_FROM := 48
 const CUES: Dictionary[String, Array] = {
@@ -20,6 +27,7 @@ const CUES: Dictionary[String, Array] = {
 	MachineDef.FIRE_PIPE: [&"fire_tell", &"fire_vent"],
 	MachineDef.ARC_COIL: [&"coil_charge", &"coil_zap"],
 	MachineDef.MAW: [&"maw_tell", &"maw_bite"],
+	MachineDef.BOOM: [&"boom_pass", &"boom_pass"],
 }
 
 var machines: Array[MachineRun] = []
@@ -35,6 +43,8 @@ var cue_at := PackedVector2Array()
 var sparks := PackedVector2Array()
 var sparked_at: float = -INF
 var kills: int = 0
+## What grows here; the boom mows it. Null where nothing does.
+var greenery: Greenery
 
 var _near := PackedInt32Array()
 
@@ -45,12 +55,16 @@ func _init(sites: Array[MachineSite], defs: Dictionary[String, MachineDef]) -> v
 			machines.append(MachineRun.new(site, defs[site.id]))
 
 
-## The coils are solid. Call before the flow fields are built.
+## The coils and the booms' posts are solid. Call before the flow fields are built.
 func block(grid: RoomGrid) -> void:
 	for run: MachineRun in machines:
-		if run.def.id == MachineDef.ARC_COIL:
+		if is_solid(run.def.id):
 			for cell: Vector2i in cells_of(run.site.box):
 				grid.set_solid(cell, true)
+
+
+static func is_solid(id: String) -> bool:
+	return id == MachineDef.ARC_COIL or id == MachineDef.BOOM
 
 
 func name_sources(shots: ProjectileSim) -> void:
@@ -58,10 +72,10 @@ func name_sources(shots: ProjectileSim) -> void:
 		run.source = shots.number_for(kill_id(run.def.id))
 
 
-## The coil at `cell`, or an empty box.
+## The coil or post at `cell`, or an empty box.
 func solid_at(cell: Vector2i) -> Rect2:
 	for run: MachineRun in machines:
-		if run.def.id == MachineDef.ARC_COIL and run.site.box.has_point(cell):
+		if is_solid(run.def.id) and run.site.box.has_point(cell):
 			return run.area
 	return Rect2()
 
@@ -97,7 +111,11 @@ func step(
 	seconds += delta
 	var seen: Rect2 = screen.grow(MARGIN)
 	for run: MachineRun in machines:
-		if run.clock.at(seconds):
+		var fresh: bool = run.clock.at(seconds)
+		if run.def.turns():
+			_swing(run, delta, swarm, player, seen)
+			continue
+		if fresh:
 			_begin(run, player)
 		if not run.is_on():
 			continue
@@ -110,6 +128,55 @@ func step(
 		if run.def.id == MachineDef.HAULER:
 			shots.stop_in(run.danger())
 			enemy_shots.stop_in(run.danger())
+
+
+## The boom: its blades hurt you and the swarm once each time they pass, and mow
+## what grows. Like the rest, it cuts only near the screen.
+func _swing(run: MachineRun, delta: float, swarm: SwarmSim, player: Vector2, seen: Rect2) -> void:
+	_swish(run, delta, player)
+	run.player_wait = maxf(run.player_wait - delta, 0.0)
+	if run.player_wait <= 0.0 and run.reaches(player, 0.0):
+		run.player_wait = run.def.period * SWEPT_SHARE
+		hurts.append(run.def.player_damage)
+		hurt_by.append(run.def.id)
+		shove = run.arm_way() * run.def.shove
+	if not run.area.grow(run.def.radius).intersects(seen):
+		return
+	swarm.hit_source = run.source
+	swarm.hit_how = GoreSplats.How.SLASH
+	for i: int in _touching(run, swarm, seen):
+		var id: int = swarm.ids[i]
+		if seconds - run.swept.get(id, -INF) < run.def.period * SWEPT_SHARE:
+			continue
+		run.swept[id] = seconds
+		swarm.damage(i, run.def.enemy_damage * swarm.health_scale, run.arm_way())
+		swarm.knock(i, run.arm_way() * run.def.shove)
+	swarm.hit_how = GoreSplats.How.SHOT
+	swarm.hit_source = 0
+	_mow(run, seen)
+
+
+func _mow(run: MachineRun, seen: Rect2) -> void:
+	if greenery == null:
+		return
+	var out: float = run.def.inner
+	while out <= run.def.radius:
+		var at: Vector2 = run.middle + run.arm() * out
+		if seen.has_point(at):
+			greenery.mow(at, run.def.blade * 0.5)
+		out += MOW_STEP
+
+
+## Just before the blades come past you.
+func _swish(run: MachineRun, delta: float, player: Vector2) -> void:
+	var off: float = player.distance_to(run.middle)
+	if off > run.def.radius + SWISH_REACH:
+		return
+	var to_go: float = fposmod((player - run.middle).angle() - run.arm().angle(), TAU)
+	var due: float = SWISH_SECONDS / run.def.period * TAU
+	if to_go <= due and to_go > due - delta / run.def.period * TAU:
+		cues.append(CUES[run.def.id][0])
+		cue_at.append(run.middle + (player - run.middle).limit_length(run.def.radius))
 
 
 ## A new part of the beat: its cue, if you can hear it.

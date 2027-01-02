@@ -1,11 +1,24 @@
 {
 	"id": "biodome",
 	"name": "Biodome",
-	"status": "planned",
+	"status": "implemented",
 	"floor_tint": "c8e0b0",
 	"wall_tint": "98b088",
 	"sleepers": {
-		"swarmer": 1
+		"swarmer": 76,
+		"spitter": 7,
+		"drifter": 6,
+		"bloater": 3,
+		"lasso": 3,
+		"seeder": 5
 	},
-	"nest_weight": 1
+	"nest_weight": 1,
+	"family": "organic",
+	"prop_weights": {
+		"cabinet": 4,
+		"chest": 4,
+		"glass_locker": 2,
+		"terminal": 0.5,
+		"machine": 1
+	}
 }

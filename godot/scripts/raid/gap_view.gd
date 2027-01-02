@@ -3,7 +3,8 @@ extends Node2D
 ## Tears in the deck (art bible art_raid_gap), drawn once over the plain gap
 ## tiles and the blood: black with stars far below, the cut edge of the deck
 ## showing on the far side and a pale lip all round, so a gap reads as a
-## hole you cannot walk over and never as dark floor (Draft 81).
+## hole you cannot walk over and never as dark floor (Draft 81). Where the gap is
+## water (Draft 110) only the lip is drawn, over WaterView.
 
 const VOID := Color("040507")
 const LIP := Color("98a2ae")
@@ -18,10 +19,12 @@ const CUT_DEPTH := 9.0
 const STARS_PER_TILE := 2
 
 var _grid: RoomGrid
+var _is_water: Callable
 
 
-func setup(grid: RoomGrid) -> void:
+func setup(grid: RoomGrid, is_water: Callable = Callable()) -> void:
 	_grid = grid
+	_is_water = is_water
 	queue_redraw()
 
 
@@ -36,10 +39,9 @@ func _draw() -> void:
 
 func _draw_gap(cell: Vector2i) -> void:
 	var at: Vector2 = Vector2(cell) * TILE
-	draw_rect(Rect2(at, Vector2.ONE * TILE), VOID)
-	for k: int in STARS_PER_TILE:
-		var spot := Vector2(HulkTiles.noise(cell, k, 7), HulkTiles.noise(cell, k, 8))
-		draw_rect(Rect2((at + spot * TILE).floor(), Vector2.ONE), STARS[k % STARS.size()])
+	var water: bool = _is_water.is_valid() and _is_water.call(cell)
+	if not water:
+		_draw_void(at, cell)
 	var sides: PackedByteArray = open_sides(_grid, cell)
 	if sides[0] == 1:
 		_draw_far_edge(at)
@@ -51,6 +53,13 @@ func _draw_gap(cell: Vector2i) -> void:
 		draw_rect(Rect2(at + Vector2(TILE - 1, 0), Vector2(1, TILE)), LIP)
 	if sides[3] == 1:
 		draw_rect(Rect2(at + Vector2(0, TILE - LIP_WIDTH), Vector2(TILE, LIP_WIDTH)), LIP)
+
+
+func _draw_void(at: Vector2, cell: Vector2i) -> void:
+	draw_rect(Rect2(at, Vector2.ONE * TILE), VOID)
+	for k: int in STARS_PER_TILE:
+		var spot := Vector2(HulkTiles.noise(cell, k, 7), HulkTiles.noise(cell, k, 8))
+		draw_rect(Rect2((at + spot * TILE).floor(), Vector2.ONE), STARS[k % STARS.size()])
 
 
 ## The deck's cut edge under the lip, with the ends of its ribs.

@@ -13,6 +13,8 @@ extends RefCounted
 ##   floor in front of the wall it is set into)
 ## plus '#' wall, '.' floor and '~' gap. Doors are written edge + slot index
 ## along that edge, left to right or top to bottom ("N0", "E1"); "N" means "N0".
+## "plants" (the Biodome) lists boxes of tall plants, [x, y, w, h] in tiles: they
+## stand on the floor and the sleeper spots inside them.
 
 const SLOT := 16
 const DOOR_FROM := 6
@@ -29,6 +31,8 @@ const WALKABLE := ".encmsQPO"
 ## Cells that stop a ground walker for the width rule: wall, gap and a
 ## vending spot.
 const BLOCKING := "#~m"
+## Marks that plants may stand on.
+const PLANTABLE := ".es"
 const SCHEMA := {
 	"id": { "type": TYPE_STRING },
 	"biomes": { "type": TYPE_ARRAY, "min_items": 1 },
@@ -38,6 +42,7 @@ const SCHEMA := {
 	"weight": { "type": TYPE_INT, "min": 1.0, "max": 100.0 },
 	"rows": { "type": TYPE_ARRAY, "min_items": 1 },
 	"quest": { "type": TYPE_STRING, "optional": true },
+	"plants": { "type": TYPE_ARRAY, "optional": true },
 }
 
 var id: String = ""
@@ -50,6 +55,7 @@ var doors := PackedStringArray()
 var weight: int = 1
 var rows := PackedStringArray()
 var quest: String = ""
+var plants: Array = []
 
 
 static func from_dict(data: Dictionary) -> ChunkDef:
@@ -68,6 +74,7 @@ static func from_dict(data: Dictionary) -> ChunkDef:
 	for row: Variant in data.get("rows", []):
 		def.rows.append(str(row))
 	def.quest = str(data.get("quest", ""))
+	def.plants = data.get("plants", [])
 	return def
 
 
@@ -135,6 +142,18 @@ func cells_of(mark: String) -> Array[Vector2i]:
 	return found
 
 
+## The tiles tall plants stand on.
+func plant_cells() -> Array[Vector2i]:
+	var found: Array[Vector2i] = []
+	for box: Variant in plants:
+		for y: int in int(box[3]):
+			for x: int in int(box[2]):
+				var cell := Vector2i(int(box[0]) + x, int(box[1]) + y)
+				if PLANTABLE.contains(char_at(cell)) and not found.has(cell):
+					found.append(cell)
+	return found
+
+
 func count_of(mark: String) -> int:
 	return cells_of(mark).size()
 
@@ -154,6 +173,7 @@ func check() -> PackedStringArray:
 	problems.append_array(_check_reachable())
 	problems.append_array(_check_narrow())
 	problems.append_array(_check_room())
+	problems.append_array(_check_plants())
 	return problems
 
 
@@ -276,6 +296,21 @@ func _blocks(cell: Vector2i) -> bool:
 	if cell.y <= 0 or cell.y >= rows.size() - 1 or cell.x <= 0 or cell.x >= width() - 1:
 		return true
 	return BLOCKING.contains(rows[cell.y][cell.x])
+
+
+## Each box is four whole numbers and lies inside the walls.
+func _check_plants() -> PackedStringArray:
+	var problems := PackedStringArray()
+	var inside := Rect2i(1, 1, width() - 2, height() - 2)
+	for box: Variant in plants:
+		if typeof(box) != TYPE_ARRAY or (box as Array).size() != 4:
+			problems.append("plants %s must be [x, y, w, h]" % [box])
+		elif (
+			int(box[2]) < 1 or int(box[3]) < 1
+			or not inside.encloses(Rect2i(int(box[0]), int(box[1]), int(box[2]), int(box[3])))
+		):
+			problems.append("plants %s must lie inside the walls" % [box])
+	return problems
 
 
 ## Marks only some rooms may carry, and what each purpose room needs.

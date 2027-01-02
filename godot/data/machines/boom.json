@@ -1,0 +1,12 @@
+{
+	"id": "boom",
+	"name": "Boom",
+	"biome": "biodome",
+	"period": 5,
+	"inner": 90,
+	"radius": 187,
+	"blade": 11,
+	"player_damage": 30,
+	"enemy_damage": 150,
+	"shove": 420
+}

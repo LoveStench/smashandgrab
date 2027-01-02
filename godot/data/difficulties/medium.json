@@ -22,7 +22,8 @@
 		"swarmer",
 		"drifter",
 		"spitter",
-		"bloater"
+		"bloater",
+		"seeder"
 	],
 	"hunted": 0.04,
 	"color": "7fe0ff",

@@ -26,7 +26,10 @@ static func place(content: LevelContent, level: GeneratedLevel) -> void:
 			continue
 		level.prize_cell = spots[rng.randi_range(0, mini(spots.size(), 6) - 1)]
 		_clear(level, level.prize_cell)
-		level.prize_gates = gates(level, slot)
+		if prize.id == PrizeDef.SEED:
+			level.prize_gates = RaidVines.all_gates(level)
+		else:
+			level.prize_gates = gates(level, slot)
 		return
 
 
@@ -97,7 +100,7 @@ static func _clear(level: GeneratedLevel, middle: Vector2i) -> void:
 
 
 ## Every way out of the room on `slot`: the tiles on its chunk's edge that are
-## not wall.
+## neither wall nor vent (which is shut to you as it is).
 static func gates(level: GeneratedLevel, slot: Vector2i) -> Array[Vector2i]:
 	var box: Rect2i = room_box(level, slot)
 	var found: Array[Vector2i] = []
@@ -105,7 +108,7 @@ static func gates(level: GeneratedLevel, slot: Vector2i) -> Array[Vector2i]:
 		for x: int in range(box.position.x, box.end.x):
 			var edge: bool = x == box.position.x or x == box.end.x - 1
 			edge = edge or y == box.position.y or y == box.end.y - 1
-			if edge and level.char_at(Vector2i(x, y)) != "#":
+			if edge and not "#v".contains(level.char_at(Vector2i(x, y))):
 				found.append(Vector2i(x, y))
 	return found
 

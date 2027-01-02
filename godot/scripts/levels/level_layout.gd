@@ -24,6 +24,7 @@ const ENEMY_CHARS := {
 	"u": "bloater",
 	"l": "lasso",
 	"h": "howler",
+	"q": "seeder",
 	"N": "nest",
 }
 ##   'Y' cabinet, 'X' chest, 'Z' glass locker, 'T' terminal, 'M' machine

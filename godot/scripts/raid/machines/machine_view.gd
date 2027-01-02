@@ -9,6 +9,11 @@ const HAULER := preload(ART + "hauler.png")
 const HAULER_DOWN := preload(ART + "hauler_v.png")
 const FIRE := preload(ART + "fire.png")
 const MAW := preload(ART + "maw.png")
+## The boom's arm, its pivot in the middle of the left edge; and its post.
+const BOOM := preload(ART + "boom.png")
+const BOOM_POST := preload(ART + "boom_post.png")
+## Its shadow falls this far below it.
+const BOOM_HEIGHT := Vector2(0, 10)
 const TILE := RoomGrid.TILE
 ## Each picture of the car, and where in it the middle of its base is.
 const CAR_SIZE := Vector2(192, 96)
@@ -59,6 +64,8 @@ func _draw() -> void:
 				_draw_crackle(run)
 			MachineDef.MAW:
 				_draw_teeth(run)
+			MachineDef.BOOM:
+				_draw_boom(run)
 	if machines.seconds - machines.sparked_at < BOLT_SECONDS:
 		for k: int in range(0, machines.sparks.size(), 2):
 			var from: Vector2 = machines.sparks[k]
@@ -170,6 +177,18 @@ func _draw_teeth(run: MachineRun) -> void:
 	if MachineFloorView.maw_frame(run) == 3:
 		var size: float = MachineFloorView.MAW_FRAME
 		draw_texture_rect_region(MAW, run.area, Rect2(3.0 * size, 0, size, size))
+
+
+func _draw_boom(run: MachineRun) -> void:
+	var size: Vector2 = BOOM.get_size()
+	var box := Rect2(Vector2(0, -size.y * 0.5), size)
+	var turn: float = run.arm().angle()
+	draw_set_transform(run.middle + BOOM_HEIGHT, turn)
+	draw_texture_rect(BOOM, box, false, Color(0, 0, 0, 0.35))
+	draw_set_transform(run.middle, turn)
+	draw_texture_rect(BOOM, box, false)
+	draw_set_transform(Vector2.ZERO)
+	draw_texture(BOOM_POST, (run.middle - BOOM_POST.get_size() * 0.5).round())
 
 
 ## The same 0 to 1 for the same numbers: a picture needs no dice.

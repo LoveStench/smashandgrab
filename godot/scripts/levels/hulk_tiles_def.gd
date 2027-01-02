@@ -12,6 +12,7 @@ const SCHEMA := {
 	"floor_weights": { "type": TYPE_ARRAY, "min_items": HulkTiles.FLOOR_VARIANTS },
 	"face_weights": { "type": TYPE_ARRAY, "min_items": HulkTiles.FACE_VARIANTS },
 	"growth_biome": { "type": TYPE_STRING },
+	"more_growth": { "type": TYPE_ARRAY, "optional": true },
 	"growth_floor": { "type": TYPE_FLOAT, "min": 0.0, "max": 1.0 },
 	"growth_face": { "type": TYPE_FLOAT, "min": 0.0, "max": 1.0 },
 }
@@ -21,6 +22,8 @@ var blend_jitter: float = 0.12
 var floor_weights := PackedFloat32Array([72.0, 7.0, 5.0, 12.0, 2.0, 2.0])
 var face_weights := PackedFloat32Array([40.0, 14.0, 12.0, 11.0, 14.0, 9.0])
 var growth_biome: String = "flesh"
+## Other biomes with a growth sheet of their own.
+var more_growth := PackedStringArray()
 var growth_floor: float = 0.4
 var growth_face: float = 0.5
 
@@ -32,9 +35,16 @@ static func from_dict(data: Dictionary) -> HulkTilesDef:
 	def.floor_weights = PackedFloat32Array(data.get("floor_weights", def.floor_weights))
 	def.face_weights = PackedFloat32Array(data.get("face_weights", def.face_weights))
 	def.growth_biome = str(data.get("growth_biome", def.growth_biome))
+	for id: Variant in data.get("more_growth", []):
+		def.more_growth.append(str(id))
 	def.growth_floor = float(data.get("growth_floor", def.growth_floor))
 	def.growth_face = float(data.get("growth_face", def.growth_face))
 	return def
+
+
+## Every biome that grows over its floors and walls, in growth source order.
+func growing() -> PackedStringArray:
+	return PackedStringArray([growth_biome]) + more_growth
 
 
 ## Lint: exactly one weight per atlas variant, none negative, and a known
@@ -52,4 +62,7 @@ static func cross_check(data: Dictionary, biome_ids: PackedStringArray) -> Packe
 				errors.append("%s: '%s' is not a weight of 0 or more" % [field, w])
 	if not biome_ids.has(str(data.get("growth_biome", ""))):
 		errors.append("growth_biome '%s' is not in data/biomes" % data.get("growth_biome", ""))
+	for id: Variant in data.get("more_growth", []):
+		if not biome_ids.has(str(id)):
+			errors.append("more_growth '%s' is not in data/biomes" % id)
 	return errors

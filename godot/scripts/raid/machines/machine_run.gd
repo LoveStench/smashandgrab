@@ -15,6 +15,8 @@ var source: int = 0
 ## Creatures hit on this beat, by SwarmSim id.
 var hit: Dictionary[int, bool] = { }
 var hit_player: bool = false
+## The boom: when its blades last hit each creature, in the raid's seconds.
+var swept: Dictionary[int, float] = { }
 ## How many times it has hurt on this beat (those that hurt again and again).
 var enemy_ticks: int = 0
 var player_wait: float = 0.0
@@ -25,19 +27,23 @@ func _init(at: MachineSite, machine: MachineDef) -> void:
 	def = machine
 	area = site.area()
 	middle = area.get_center()
-	clock = MachineClock.new(
-		def.period,
-		def.tell,
-		def.on_seconds(run_length()),
-		site.offset * def.period,
-	)
+	clock = MachineClock.new(def.period, _tell(), _on(), site.offset * def.period)
 
 
 ## The numbers again, after F3 changed them.
 func refresh() -> void:
 	clock.period = def.period
-	clock.tell = def.tell
-	clock.on = def.on_seconds(run_length())
+	clock.tell = _tell()
+	clock.on = _on()
+
+
+## The boom is on all the way round.
+func _tell() -> float:
+	return 0.0 if def.turns() else def.tell
+
+
+func _on() -> float:
+	return def.period if def.turns() else def.on_seconds(run_length())
 
 
 func run_length() -> float:
@@ -70,6 +76,16 @@ func car() -> Rect2:
 	return Rect2(area.position + Vector2(along, 0.0), Vector2(def.length, area.size.y))
 
 
+## Which way the boom's arm points now.
+func arm() -> Vector2:
+	return Vector2.from_angle(clock.progress * TAU)
+
+
+## The way its blades are moving.
+func arm_way() -> Vector2:
+	return arm().orthogonal() * -1.0
+
+
 ## Where it hurts now: the car, the fire or the grate. Empty when it is not on.
 func danger() -> Rect2:
 	if not is_on():
@@ -81,6 +97,13 @@ func danger() -> Rect2:
 func reaches(at: Vector2, body: float) -> bool:
 	if not is_on():
 		return false
+	if def.turns():
+		var blades: Vector2 = Geometry2D.get_closest_point_to_segment(
+			at,
+			middle + arm() * def.inner,
+			middle + arm() * def.radius,
+		)
+		return at.distance_to(blades) <= def.blade + body
 	if def.radius > 0.0:
 		return at.distance_to(middle) <= def.radius + body
 	var box: Rect2 = danger()

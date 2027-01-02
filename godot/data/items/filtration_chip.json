@@ -1,0 +1,13 @@
+{
+	"id": "filtration_chip",
+	"name": "Water filtration chip",
+	"flavour": "It kept a garden alive for a century. Nobody told it to stop.",
+	"kind": "quest_story",
+	"rarity": "epic",
+	"stack": 1,
+	"recycle_bits": 0,
+	"uses": [
+		"quest"
+	],
+	"icon": "filtration_chip"
+}

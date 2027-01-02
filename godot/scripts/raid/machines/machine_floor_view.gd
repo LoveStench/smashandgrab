@@ -27,6 +27,8 @@ const RING_SIZE := 256.0
 const RING_RADIUS := 122.0
 const MAW_FRAME := 96.0
 const BLINKS := 9.0
+## Scraped into the floor where the boom's blades pass.
+const TRACK := Color(0.02, 0.04, 0.03, 0.38)
 ## Drawn this far past the screen.
 const MARGIN := 40.0
 
@@ -58,6 +60,8 @@ func _draw() -> void:
 				_draw_coil(run)
 			MachineDef.MAW:
 				_draw_maw(run)
+			MachineDef.BOOM:
+				_draw_track(run)
 
 
 ## The part of the raid on screen.
@@ -164,6 +168,12 @@ static func coil_frame(run: MachineRun) -> int:
 func _draw_maw(run: MachineRun) -> void:
 	var from := Rect2(maw_frame(run) * MAW_FRAME, 0, MAW_FRAME, MAW_FRAME)
 	draw_texture_rect_region(MAW, run.area, from)
+
+
+## The ring its blades sweep, so you know where not to stand.
+func _draw_track(run: MachineRun) -> void:
+	for edge: float in [run.def.inner - run.def.blade * 0.5, run.def.radius]:
+		draw_arc(run.middle, edge, 0.0, TAU, 72, TRACK, 2.0)
 
 
 ## Open; its teeth shake and lean in; shut for a moment; then it opens again.

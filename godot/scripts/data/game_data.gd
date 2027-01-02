@@ -78,6 +78,11 @@ static func patterns() -> PatternDef:
 	return PatternDef.from_dict(load_checked("patterns.json", PatternDef.SCHEMA))
 
 
+## The Biodome's tall plants (Draft 110).
+static func plants() -> PlantsDef:
+	return PlantsDef.from_dict(load_checked("plants.json", PlantsDef.SCHEMA))
+
+
 ## The Scorpion, the stalker (Stage 16).
 static func scorpion() -> ScorpionDef:
 	return ScorpionDef.from_dict(load_checked("scorpion.json", ScorpionDef.SCHEMA))

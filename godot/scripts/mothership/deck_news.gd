@@ -6,7 +6,7 @@ extends RefCounted
 ## lost gear to rebuild.
 ## Pure.
 
-## The giver of the story quests, who has no upgrades and no line of quests.
+## The first giver of story quests, who has no upgrades and no line of quests.
 const STORY_GIVER := "bay_boss_gideon"
 ## Whose bench it is.
 const SMITH := "mabel_brasswell"
@@ -70,7 +70,8 @@ static func comes_first(a: String, b: String) -> bool:
 
 
 ## The giver's story quest: the first one open or on offer, else the first one
-## done, else null (sorted ids).
+## done, else null (sorted ids). One that waits for a side quest is not there
+## until that is handed in and the first round (Arrivals) is over.
 func story_of(npc: String) -> QuestDef:
 	var done: QuestDef
 	var ids: Array[String] = _quests.keys()
@@ -80,11 +81,19 @@ func story_of(npc: String) -> QuestDef:
 		if found.giver != npc:
 			continue
 		var state: String = QuestRules.state_of(_profile, found)
+		if state == QuestRules.AVAILABLE and _still_waits(found):
+			continue
 		if state == QuestRules.ACTIVE or state == QuestRules.AVAILABLE:
 			return found
 		if state == QuestRules.DONE and done == null:
 			done = found
 	return done
+
+
+func _still_waits(quest: QuestDef) -> bool:
+	if quest.after.is_empty():
+		return false
+	return _profile.crew_round or _profile.quests.get(quest.after, "") != QuestRules.DONE
 
 
 ## In the first round (Arrivals) nobody has a second bounty, but for one you have

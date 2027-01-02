@@ -21,7 +21,8 @@
 		"star_pearl": 8
 	},
 	"quests": {
-		"recover_flight_recorder": "done"
+		"recover_flight_recorder": "done",
+		"recover_filtration_chip": "done"
 	},
 	"all_upgrades": true,
 	"gear": [

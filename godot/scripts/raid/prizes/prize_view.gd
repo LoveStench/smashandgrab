@@ -9,6 +9,10 @@ const HEART := preload("res://assets/art/raid/heart.png")
 ## The machines: a frame each, FOOT down to the middle of their base.
 const FRAME := Vector2(64, 96)
 const FOOT := 69.0
+## The First seed in its cradle, and the empty cradle. VinesView has its vines.
+const SEED := preload("res://assets/art/raid/first_seed.png")
+const SEED_FRAME := 96.0
+const SEED_FOOT := 62.0
 ## The Heart: as its creature is drawn, so nothing jumps when it wakes.
 const HEART_FRAME := 96.0
 const HEART_BEATS := 4
@@ -18,6 +22,7 @@ const GLOWS := {
 	PrizeDef.CORE: Color("ff8a1f"),
 	PrizeDef.VAULT: Color("7fd4c8"),
 	PrizeDef.HEART: Color("e2505a"),
+	PrizeDef.SEED: Color("b8f060"),
 }
 const CELLS := 4
 const BEATS_PER_SECOND := 1.4
@@ -52,6 +57,9 @@ func _draw() -> void:
 		PrizeDef.HEART:
 			corner = (prize.at - Vector2.ONE * HEART_FRAME * 0.5).round()
 			_draw_heart(corner)
+		PrizeDef.SEED:
+			corner = (prize.at - Vector2(SEED_FRAME * 0.5, SEED_FOOT)).round()
+			_draw_seed(corner)
 		_:
 			_draw_frame(corner, 2 if prize.is_taken() else _beat())
 	if not player.state.is_dead() and prize.in_reach(player.position):
@@ -95,6 +103,14 @@ func _draw_heart(corner: Vector2) -> void:
 		Rect2(corner, size),
 		Rect2(Vector2(0, beat * HEART_FRAME), size),
 	)
+
+
+func _draw_seed(corner: Vector2) -> void:
+	var size := Vector2.ONE * SEED_FRAME
+	var from := Rect2(Vector2(SEED_FRAME if prize.is_taken() else 0.0, 0), size)
+	draw_texture_rect_region(SEED, Rect2(corner, size), from)
+	if tops != null:
+		tops.put(&"prize", SEED, Rect2(corner, size), from, prize.at.y - TILE * 0.5)
 
 
 ## Each cell of the vault is a strip of its own: open once taken.
