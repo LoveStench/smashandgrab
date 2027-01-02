@@ -4,7 +4,7 @@ A hulk is built of sections, one biome each, so its picture says what is inside.
 from kit import *
 import random
 from mathutils import Matrix, Euler
-ALONG=(0,math.pi/2,0); BIOMES=['industrial','science','flesh']; STEP=80
+ALONG=(0,math.pi/2,0); BIOMES=['industrial','science','flesh','biodome']; STEP=63 # four fit in the part number's 255
 class Ship(Kit):
     """The part number says which biome's colours a piece takes."""
     def __init__(s): super().__init__(); s.b=0; s.n=0
@@ -89,6 +89,21 @@ def flesh(k,x0,x1,r,rnd):
         x=x0+.2+i*.4; k.pipe([(x,-r*1.15*math.sin(a/8*2.6-.2),r*1.15*math.cos(a/8*2.6-.2)) for a in range(9)],.035,'bone')
     for i in range(5):
         x=rnd.uniform(x0,x1); t=rnd.uniform(-1,3.4); d=rnd.uniform(.25,.7); p=[(x+q*q*.05,-math.sin(t+q*.12)*(r+d*q/4),math.cos(t+q*.12)*(r+d*q/4)) for q in range(5)]; k.pipe(p[:3],.07,'meat'); k.pipe(p[2:],.04,'meat')
+def biodome(k,x0,x1,r,rnd):
+    """Greenhouses on a hull: ribbed domes with what is inside pushed up against the glass, and out through it."""
+    k.use('biodome'); L=x1-x0; m=(x0+x1)/2
+    k.plate((L,r*1.6,r*1.2),(m,0,-r*.25),'body',bev=.08)
+    for i in range(int(L/.3)+1): k.plate((.06,r*1.95,r*1.35),(x0+.08+i*.3,0,-r*.25),'wall',bev=.03)
+    k.pipe([(x0,-r*1.0,-r*.5),(x1,-r*1.0,-r*.5)],.06,'liquid'); k.plate((L,r*1.9,.08),(m,0,r*.42),'metal',bev=.02)
+    n=max(2,int(L/.62)); w=L/n
+    for i in range(n):
+        x=x0+w*(i+.5); R=w*.56*rnd.uniform(.9,1.1); z=r*.44; k.ball((R,R*1.25,R*1.35),(x,0,z),'glass')
+        for _ in range(15): a=rnd.uniform(0,math.tau); h=rnd.uniform(.0,.95); q=math.sqrt(1-h*h)*1.0; k.ball((.10,.10,.09),(x+R*q*math.cos(a),R*1.25*q*math.sin(a),z+R*1.3*h),rnd.choice(('meat','meat','green','green','red' if h>.5 else 'green')))
+        for a in range(4): a=a*math.pi/4+.2; k.pipe([(x+R*1.06*math.cos(a)*math.cos(t/8*math.pi),R*1.32*math.sin(a)*math.cos(t/8*math.pi),z+R*1.42*math.sin(t/8*math.pi)) for t in range(9)],.028,'wall')
+        k.ball((.07,.07,.07),(x,0,z+R*1.45),'core')
+    for i in range(int(L*5)): # what has got out, hanging down the side
+        x=rnd.uniform(x0+.05,x1-.05); d=rnd.uniform(.3,1.0); k.pipe([(x,-r*.96,r*.42),(x+.03,-r*1.04,r*.42-d*.5),(x-.02,-r*1.02,r*.42-d)],.03,'green'); k.ball((.08,.05,.07),(x,-r*1.06,r*.42-d*.6),'meat')
+    windows(k,rnd,x0+.1,x1-.2,r*.92,int(L*3))
 def stern(k,b,x,r,rnd):
     k.use(b); k.plate((.55,r*2.1,r*1.8),(x-.25,0,0),'metal',bev=.10); k.plate((.16,r*2.3,r*2.0),(x-.02,0,0),'wall',bev=.05)
     for i,(y,z) in enumerate(((-.42*r*1.3,.36*r),(.42*r*1.3,.36*r),(-.42*r*1.3,-.40*r),(.42*r*1.3,-.40*r))): k.cyl(.10*r/.5,.34,(x-.66,y,z),'body',20,.22*r/.5,rot=(0,-math.pi/2,0)); k.cyl(.17*r/.5,.03,(x-.835,y,z),'fire' if i==0 else 'char',20,rot=ALONG)
@@ -130,7 +145,14 @@ HULKS=dict(hulk_fi_1=('iff',23,.64,1.35,1,.30,-.10),hulk_fi_2=('fif',5,.66,1.35,
   hulk_fs_1=('fsf',11,.64,1.35,None,-.38,-.16),hulk_fs_2=('sfs',8,.60,1.42,None,.36,.10),hulk_fs_3=('ssf',17,.64,1.35,2,-.30,.12),
   hulk_is_1=('isi',4,.64,1.40,None,.42,.12),hulk_is_2=('sis',14,.60,1.42,1,-.40,-.12),hulk_is_3=('iis',27,.66,1.35,None,.28,-.16),
   hulk_fis_1=('isf',6,.64,1.38,None,-.34,.16),hulk_fis_2=('fis',19,.62,1.40,2,.40,-.12),hulk_fis_3=('sfi',37,.64,1.38,None,.30,.12),
-  hulk_event_1=('ifisfs',7,.92,1.50,3,.36,.14),hulk_event_2=('sfiifs',12,.92,1.50,3,-.34,-.12))
+  # with a greenhouse section
+  hulk_bi_1=('bib',41,.64,1.38,2,0.32,0.12),hulk_bi_2=('ibi',48,.62,1.4,1,-0.38,-0.14),hulk_bi_3=('iib',55,.60,1.36,None,0.28,0.16),
+  hulk_bs_1=('sbs',62,.64,1.38,2,0.32,0.12),hulk_bs_2=('bsb',69,.62,1.4,1,-0.38,-0.14),hulk_bs_3=('ssb',76,.60,1.36,None,0.28,0.16),
+  hulk_bf_1=('bfb',83,.64,1.38,2,0.32,0.12),hulk_bf_2=('fbf',90,.62,1.4,1,-0.38,-0.14),hulk_bf_3=('bbf',97,.60,1.36,None,0.28,0.16),
+  hulk_bis_1=('ibs',104,.64,1.38,2,0.32,0.12),hulk_bis_2=('bsi',111,.62,1.4,1,-0.38,-0.14),hulk_bis_3=('sib',118,.60,1.36,None,0.28,0.16),
+  hulk_bfi_1=('ibf',125,.64,1.38,2,0.32,0.12),hulk_bfi_2=('fbi',132,.62,1.4,1,-0.38,-0.14),hulk_bfi_3=('bif',139,.60,1.36,None,0.28,0.16),
+  hulk_bfs_1=('sbf',146,.64,1.38,2,0.32,0.12),hulk_bfs_2=('bfs',153,.62,1.4,1,-0.38,-0.14),hulk_bfs_3=('fsb',160,.60,1.36,None,0.28,0.16),
+  hulk_event_1=('ifbsfi',7,.92,1.50,3,.36,.14),hulk_event_2=('sbfisb',12,.92,1.50,3,-.34,-.12))
 def build_hulk(name,out):
     """One sheet: 4x on top, 2x under it, 1x beside that. The game picks the size nearest to what it draws."""
     letters,seed,r,sec,split,yaw,roll=HULKS[name]; b=[next(n for n in BIOMES if n[0]==c) for c in letters]; event='event' in name; w,h=(416,256) if event else (256,160)
@@ -224,6 +246,13 @@ def hullwall(b,hole):
             elif q<.82 and b=='flesh':
                 for _ in range(9): k.ball((rnd.uniform(.25,.7),rnd.uniform(.25,.6),.4),(cx+rnd.uniform(-1,1),y+rnd.uniform(-1,1),.1),rnd.choice(('red','meat','meat')))
                 for _ in range(2): k.ball((.14,.14,.16),(cx+rnd.uniform(-.6,.6),y+rnd.uniform(-.6,.6),.5),'pus')
+    if b=='biodome': # the trenches have grown over, and it is spreading
+        for _ in range(150):
+            x,y=rnd.uniform(-15,15),rnd.choice((-6.4,-6.4,5.05,5.05,1.0))+rnd.gauss(0,.75); g=rnd.uniform(.16,.5)
+            if not inside(x,y,1.5): k.ball((g,g*.8,.3),(x,y,.12),rnd.choice(('meat','meat','green')))
+        for _ in range(12):
+            x,y=rnd.uniform(-14,14),rnd.uniform(-7,7)
+            if not inside(x,y,1.6): k.ball((.16,.16,.16),(x,y,.4),'red'); k.pipe([(x+q*.6,y+math.sin(q+x)*.3,.24) for q in range(5)],.07,'green')
     for y,rr in((-1.95,.10),(-1.65,.10),(8.6,.2)):
         for sx in(-1,1): k.pipe([(sx*x,y,.22) for x in range(int(A*1.7) if hole and abs(y)<4 else 0,18)],rr,'body')
     if b=='flesh':

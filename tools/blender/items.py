@@ -93,6 +93,11 @@ def dark_heart(k): heart(k,-1,True)
 def flywheel(k): k.cyl(.62,.28,(0,0,0),'plate',30,rot=(0,0,.01)); k.cyl(.48,.32,(0,0,0),'gun',30,rot=(0,0,.01)); [k.plate((.13,1.0,.36),(0,0,0),'steel',bev=.02,rz=i*math.pi/3) for i in range(3)]; k.cyl(.19,.56,(0,0,0),'red',18,rot=(0,0,.01))
 def long_barrel(k): k.cyl(.17,1.1,(.1,0,0),'steel',18,rot=ALONG); k.cyl(.26,.34,(-.52,0,0),'gun',18,rot=ALONG); k.cyl(.24,.16,(.62,0,0),'gun',18,rot=ALONG); [k.cyl(.185,.05,(x,0,0),'plate',18,rot=ALONG) for x in(-.15,.1,.35)]
 def wide_bore(k): k.cyl(.24,.6,(-.36,0,0),'plate',20,rot=ALONG); k.cyl(.26,.56,(.22,0,0),'steel',24,r2=.52,rot=ALONG); k.cyl(.44,.04,(.50,0,0),'void',24,rot=ALONG); k.hoop(.50,.05,.50,'trim')
+def chip(k):
+    """The water filtration chip: a board with a green heart and a wet tube through it."""
+    k.plate((1.1,.86,.12),(0,0,0),'green',bev=.05); k.plate((.52,.44,.16),(-.12,.02,.12),'gun',bev=.04); k.box((.28,.22,.08),(-.12,.02,.22),'lampG')
+    for i in range(7): k.box((.07,.16,.10),(-.45+i*.15,-.46,.0),'yellow')
+    k.pipe([(.34,-.34,.14),(.34,.10,.18),(.34,.40,.14)],.09,'liquid'); k.cyl(.11,.08,(.34,-.30,.14),'steel',14,rot=U); k.cyl(.11,.08,(.34,.36,.14),'steel',14,rot=U)
 def scorcher(k): k.cyl(.22,.7,(-.36,0,0),'gun',18,rot=ALONG); k.cyl(.28,.2,(-.02,0,0),'trim',18,rot=ALONG); [k.ball((.26-i*.05,.24-i*.045,.24-i*.045),(.2+i*.19,.02*i,0),'fire') for i in range(4)]
 def splitter(k): k.cyl(.20,.5,(-.44,0,0),'gun',18,rot=ALONG); k.plate((.34,.6,.4),(-.08,0,0),'plate',bev=.08); [(k.pipe([(.02,y*.4,0),(.55,y,0)],.10,'steel'),k.ball((.09,)*3,(.60,y*1.05,0),'core')) for y in(-.42,0,.42)]
 def bloodrush(k): k.plate((.95,.80,.36),(0,-.05,0),'plate',bev=.09); k.plate((.70,.50,.1),(0,-.02,.18),'char',bev=.03); k.pipe([(-.32,-.05,.26),(-.14,-.05,.26),(-.05,.16,.26),(.06,-.20,.26),(.14,-.05,.26),(.32,-.05,.26)],.04,'red'); [k.pipe([(s*.3,.34,0),(s*.4,.62,0),(s*.16,.70,0)],.07,'red') for s in(-1,1)]
@@ -132,7 +137,7 @@ def merc_core(k):
     k.ball((.34,.40,.34),(0,.04,0),'visor'); k.ball((.13,.15,.1),(-.10,.18,.30),'glint'); k.cyl(.40,.13,(0,-.34,0),'steel',22,rot=U); k.cyl(.36,.12,(0,.44,0),'steel',22,rot=U)
     for s in(-1,1): k.pipe([(s*.30,.46,.1),(s*.56,.25,.15),(s*.48,-.15,.2),(s*.66,-.5,.1)],.055,'red'); k.pipe([(s*.15,-.38,.1),(s*.28,-.62,.1),(s*.10,-.80,.05)],.055,'gut')
     k.pipe([(0,.5,0),(.06,.70,0),(.24,.78,0)],.07,'gut')
-SHAPES=dict(bits=bits,stim=stim,grenade=grenade,scrap_plating=scrap,servo_motor=servo,gyro_core=gyro,reagent_vial=reagent,catalyst_ampoule=catalyst,volatile_isotope=isotope,tissue_sample=tissue,glandular_sac=gland,neural_cluster=neural,gold_filament=gold,reliquary_shard=shard,star_pearl=pearl,blueprint=blueprint,flight_recorder=recorder,part_rust=rust,part_glass=glass,part_meat=tongue,black_heart=dark_heart,
+SHAPES=dict(bits=bits,stim=stim,grenade=grenade,scrap_plating=scrap,servo_motor=servo,gyro_core=gyro,reagent_vial=reagent,catalyst_ampoule=catalyst,volatile_isotope=isotope,tissue_sample=tissue,glandular_sac=gland,neural_cluster=neural,gold_filament=gold,reliquary_shard=shard,star_pearl=pearl,blueprint=blueprint,flight_recorder=recorder,filtration_chip=chip,part_rust=rust,part_glass=glass,part_meat=tongue,black_heart=dark_heart,
   flywheel=flywheel,long_barrel=long_barrel,wide_bore=wide_bore,scorcher=scorcher,splitter=splitter,bloodrush=bloodrush,tractor_coil=tractor,daisy_chain=chain,overload=overload,third_bell=third_bell,crown_of_teeth=crown,
   club_plate=club_plate,venom_gland=venom_gland,merc_core=merc_core,scorpion_hood=scorpion_hood,scorpion_carapace=scorpion_carapace,scorpion_grips=scorpion_grips,scorpion_legs=scorpion_legs)
 WORN=dict(helmet=helmet,armour=armour,gauntlets=gauntlets,boots=boots,adrenal=adrenal,clot=clot,heart=heart,lure=lure,stim_gland=stim_gland,nerve=nerve); TIERS=['common','uncommon','rare','epic']

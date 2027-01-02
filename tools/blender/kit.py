@@ -13,17 +13,21 @@ def _flat(low,flat,hi): return [low]*4+[flat]*3+[hi]
 WORLD=dict(
   industrial=dict(floor=_flat('16171a','24262a','2d3035'),seam=['121316'],inset=_flat('121316','1d1f23','292c31'),roof=['08080a']*4+['0f1012']*3+['16171a'],glass=['0c0d10','14161a','20242a','3a4048'],meat=['1e0e14','2a1218','3e1a26','4c2833','5e3440','6c3e48','7e4a52'],screen=['ffae2a']),
   science=dict(floor=_flat('434a53','535b65','5e6771'),seam=['3c434c'],inset=_flat('3c434c','4a525b','59626c'),roof=['0a0c10']*4+['151920']*3+['20262e'],glass=['0a1614','122824','1c4038','4a8a7c'],meat=['1e0e14','2a1218','3e1a26','4c2833','5e3440','6c3e48','7e4a52'],screen=['6ff0c4']),
-  flesh=dict(floor=_flat('121416','1c2023','272c30'),seam=['0f1113'],inset=_flat('0f1113','181b1e','22262a'),roof=['070506']*4+['120b0e']*3+['1c1216'],glass=['0c0608','180c10','28141a','4a2830'],meat=['1e0e14','2a1218','3e1a26','4c2833','5e3440','6c3e48','7e4a52'],screen=['f08070']))
+  flesh=dict(floor=_flat('121416','1c2023','272c30'),seam=['0f1113'],inset=_flat('0f1113','181b1e','22262a'),roof=['070506']*4+['120b0e']*3+['1c1216'],glass=['0c0608','180c10','28141a','4a2830'],meat=['1e0e14','2a1218','3e1a26','4c2833','5e3440','6c3e48','7e4a52'],screen=['f08070']),
+  biodome=dict(floor=_flat('141a14','1f281e','28332a'),seam=['0f140f'],inset=_flat('0f140f','182018','212b22'),roof=['060906']*4+['0c110c']*3+['131a13'],glass=['0e2420','16382e','245240','5c9478'],meat=['0e2412','16381a','225224','34702c','4c9036','72b044','a4d05c'],screen=['c8ff6a']))
+# Roles that mean something else in one biome: in the Biodome what is flesh elsewhere is leaf, and blood is petal.
+OVER=dict(biodome={k:v.split() for k,v in dict(vein='2a1c10 463018',liquid='123a3c 1c5a58 2e8078 62b8a0',green='16381a 2a5e24 46862e 74b040 a8d85c',red='7a2c40 b04a5c dc7c84 f4b4ac',wood='2c1e12 463018 64482a 826440',
+  pus='a07820 d0a838 f0d468 fff4b8',purple='5a2a58 8a4684 b870a8 e0a8cc',skin='1c2a10 34481a 567028 82983c b4c05c',skin2='3c2412 64401e 926432 c0925a',bone='8a7c50 c4b684 f0e6bc',maw='140a08 2c1210 4a1c18',mould='1a2a18 1e3019 24391c 2c4420',mouldvein='3a5626 4c6c2e').items()})
 def hx(c): return tuple(int(c[i:i+2],16)/255 for i in (0,2,4))
 def ramps(biome='industrial'):
     b=BIO[biome]; r={k:b[k] for k in ('body','metal','wall','void','accent')}
-    core={'industrial':['8a3208','ff8a1f','ffc24a','fff0b0'],'science':['1a4a40','3aa890','6ff0c4','d8fff4'],'flesh':['4a1420','8a2a34','f08070','ffd0b0']}[biome]
+    core={'industrial':['8a3208','ff8a1f','ffc24a','fff0b0'],'science':['1a4a40','3aa890','6ff0c4','d8fff4'],'flesh':['4a1420','8a2a34','f08070','ffd0b0'],'biodome':['3a6a10','8ac82a','c8ff6a','f4ffd0']}[biome]
     r.update(core=core,hazA=['8a6a08','c79a0a','ffd60a'],hazB=['14130f','1c1f23'],
       skin=['2a120e','4a2218','6b3626','87492f','a8653f'],plate=['30353d','4a515c','6c7580','949ea8','c0c8d0'],eye=['ffd23f'],armA=['2c4054','44617b','6488a4','8fb2c9','c4dde9'],armB=['5c5346','857a68','b0a48c','d6cbb2','f1e8d2'],suit=['14171c','20252d','303842'],visor=['1f7f9c','7fe0ff','d8f8ff'],gun=['15171b','2a2e35','454b55','6b737f'],skin2=['2a120e','4a2218','6b3626'],bone=['6a5a48','a8957a','e0d0b0'],maw=['0c0405','1a0a0a','3a1016'],mag=['c21fb8','ff3df2'],steel=['30353d','4a515c','6c7580','949ea8','c0c8d0'],trim=['a8641a','ffae2a'],flame=['ff8a1e','ffcc33','fff6c8'],claw=['6a5a48','a8957a','e0d0b0'],
       liquid=['1f4a48','357a74','5aa89e','7fd4c8'],thing=['1a1020','2c1d2e','4a3350','7a5a7c'],glint=['d8fff6'],
       **WORLD[biome],vein=['3e1a26','5a2432'],pus=['8a5a18','c79a2a','e8c040','fff0a0'],wood=['3a2412','5a3a1e','7d5a32','94703f'],lampR=['ff4a3a'],lampG=['8fe388'],bit=['4a2a80','7a4ac8','a66bff','d8c0ff'],
       ship=['3a4a66','5a6f94','7f97bd','a4b8d8','cfdcf0'],ship2=['22304a','34466a','4a608c','6078a4'],char=['0a0a0c','16161a','24242a'],fire=['a83208','ff6a14','ffae2a','ffe27a','fff6c8'],red=['5a1014','8a1a1e','b8282a','d84a40'],green=['2a4a1e','4a7a30','74a848','a8d878'],yellow=['7a5a08','b88c10','ffd60a','ffe860'],mould=['180c10','1e0f15','26141b','2e1821'],mouldvein=['34202a','3c2630'],sign=['f1e8d2'],tier0=['5c5c56','8c8c84','c8c8c0','e8e8e0'],tier1=['1f5a24','349a3a','5be05b','b0f8a8'],tier2=['24307a','3a4ac8','5a6cff','a0b0ff'],tier3=['4a2a80','7a4ac8','a66bff','dcc4ff'],gut=['5a2438','8a3a50','b85a6c','e08a8a','f8c0b4'],purple=['2c1838','4a2a5a','7a4a8c','a878b4'],face=['7a4a34','b07858','d9a77f','f0c8a0'],hair=['1e1410','3a281e','5a4030'],worn=['3a352c','4c4639','615947','756b56'],paint=['5c4c1c'])
-    return {k:[hx(c) for c in v] for k,v in r.items()}
+    r.update(OVER.get(biome,{})); return {k:[hx(c) for c in v] for k,v in r.items()}
 class Kit:
     def __init__(s):
         bpy.ops.wm.read_factory_settings(use_empty=True); s.sc=bpy.context.scene; s.obs=[]; sc=s.sc

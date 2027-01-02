@@ -16,7 +16,7 @@ def turn(k,a):
 def row(l): return np.concatenate(l,1)
 def grid(rows):
     w=max(r.shape[1] for r in rows); return np.concatenate([np.pad(r,((0,0),(0,w-r.shape[1]),(0,0))) for r in rows],0)
-REP=(-1,0,1)
+REP=(-1,0,1); BIOMES=('industrial','science','flesh','biodome')
 # ---------------------------------------------------------------- 1. walls and floors
 def floor(b,v):
     k=Kit(); k.box((4,4,.1),(0,0,-.12),'seam')
@@ -154,7 +154,7 @@ def crate(k,b,broken=0):
         k.plate((.88,.80,.10),(0,0,.05),'metal',bev=.03)
         for x,y,z,a in((-.30,-.2,.16,.5),(.25,.1,.14,-.4),(.1,-.28,.13,1.2)): k.plate((.34,.22,.06),(x,y,z),'wood' if b=='industrial' else 'body',rz=a,bev=.02)
         k.box((.10,.74,.30),(-.40,0,.2),'metal'); k.box((.7,.08,.22),(.02,.36,.16),'metal'); return
-    m={'industrial':'wood','science':'body','flesh':'body'}[b]
+    m='wood' if b=='industrial' else 'body'
     k.plate((.84,.60,.52),(0,.04,.29),m if b!='flesh' else 'wood',bev=.02)
     for z in(.05,.53): # a steel frame along every edge, the panels showing between
         for y in(-.27,.35): k.box((.92,.09,.09),(0,y,z),'metal')
@@ -163,7 +163,7 @@ def crate(k,b,broken=0):
     if b=='industrial':
         k.pipe([(-.36,-.28,.12),(.36,-.28,.47)],.032,'metal')
         for y in(-.06,.14): k.box((.76,.03,.012),(0,y,.552),'void')
-    else: k.box((.76,.03,.10),(0,-.27,.29),'liquid' if b=='science' else 'metal'); k.box((.30,.24,.03),(0,.04,.56),'metal')
+    else: k.box((.76,.03,.10),(0,-.27,.29),'liquid' if b in('science','biodome') else 'metal'); k.box((.30,.24,.03),(0,.04,.56),'metal')
     k.box((.13,.05,.12),(0,-.32,.46),'metal'); k.box((.07,.04,.05),(0,-.35,.46),'accent')
     if b=='flesh':
         for x,y,z,r in((.30,-.26,.50,.16),(.36,-.32,.30,.13),(.18,-.02,.56,.17),(.34,.16,.56,.15),(.30,-.34,.10,.13)): k.ball((r,r*.8,r*.8),(x,y,z),'meat')
@@ -416,7 +416,7 @@ def vent(b,f):
     for i in range(6): k.box((.76,.08,.06),(d,-.42+i*.167,.05),'metal',rz=d*1.5)
     for x in(-.26,.26): k.box((.06,1.0,.05),(x+d,0,.10),'metal')
     for x in(-.44,.44): k.box((.063,.063,.05),(x,.0,.16),'metal')
-    if b=='flesh': k.ball((.16,.2,.06),(-.3,.2,.12),'meat'); k.ball((.12,.1,.06),(-.2,.34,.12),'meat')
+    if b in('flesh','biodome'): k.ball((.16,.2,.06),(-.3,.2,.12),'meat'); k.ball((.12,.1,.06),(-.2,.34,.12),'meat')
     return top(k,b)
 def doors_sheet():
     S=[(1,''),(.6,''),(.25,''),(0,''),(0,'hurt'),(0,'broken')]; a=[]
@@ -446,7 +446,7 @@ def pods_sheet():
     for s in(0,1,3): k=Kit(); pod_side(k,s); c.append(raid(k,'industrial',32,128,foot=52,outline=None))
     e=[]
     for s in(0,1,3): k=Kit(); pod_back(k,s); e.append(top(k,'industrial',96,32))
-    v=grid([row([vent(b,f) for f in range(3)]) for b in('industrial','science','flesh')]); return dict(pods=grid([row(a[:2]),row(a[2:])]),pods_side=row(c),pods_back=row(e),vents=v)
+    v=grid([row([vent(b,f) for f in range(3)]) for b in BIOMES]); return dict(pods=grid([row(a[:2]),row(a[2:])]),pods_side=row(c),pods_back=row(e),vents=v)
 # ---------------------------------------------------------------- 5. the wreck and small things
 def ship(k):
     """The drop ship, nose first into the hull (+x), torn open."""
@@ -569,12 +569,13 @@ def maw_sheet():
             if ro=='gum': k.obs[q]=(ob,'maw' if o>.1 else 'vein',p)
         r.append(top(k,'flesh',96,96,outline='160a0e'))
     return row(r)
-JOBS={**{'tiles_'+b:(lambda b=b:tiles(b)) for b in('industrial','science','flesh')},**{'props_'+b:(lambda b=b:props_sheet(b)) for b in('industrial','science','flesh')},
+JOBS={**{'tiles_'+b:(lambda b=b:tiles(b)) for b in BIOMES},**{'props_'+b:(lambda b=b:props_sheet(b)) for b in BIOMES},
   'growth':growth_sheet,'vending':vend_sheet,'doors':doors_sheet,'pods':pods_sheet,'small':small_sheet,'hauler':hauler_sheet,'fire':fire_sheet,'coil':coil_sheet,'maw':maw_sheet}
 # Where the game keeps each sheet, from its raid folder (godot/assets/art/raid). Built into any other folder they land side by side.
-PLACES={**{f'tiles_{b}':f'../tiles/{b}/hulk' for b in('industrial','science','flesh')},**{f'props_{b}':f'../tiles/{b}/props' for b in('industrial','science','flesh')},
+PLACES={**{f'tiles_{b}':f'../tiles/{b}/hulk' for b in BIOMES},**{f'props_{b}':f'../tiles/{b}/props' for b in BIOMES},
   'growth':'../tiles/flesh/growth','bulkheads':'../doors/bulkheads','bit_doors':'../doors/bit_doors','bit_doors_side':'../doors/bit_doors_side','small':'gadgets','wreck':'../entry/wreck',
   **{n:'machines/'+n for n in('hauler','hauler_v','rail','rail_mouth','fire_grate','fire_grate_v','fire','valve','coil','coil_ring','maw')}}
+import biodome # adds its own jobs and looks
 def build(job,out):
     a=JOBS[job](); out=os.path.abspath(out); game=os.path.isdir(os.path.join(out,'..','tiles'))
     for n,s in (a.items() if isinstance(a,dict) else [(job,a)]): save(s,os.path.normpath(os.path.join(out,(PLACES.get(n,n) if game else n)+'.png'))); print('BUILT',n,s.shape[1],'x',s.shape[0])

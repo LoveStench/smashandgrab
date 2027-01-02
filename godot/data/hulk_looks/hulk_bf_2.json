@@ -1,0 +1,30 @@
+{
+	"id": "hulk_bf_2",
+	"event": false,
+	"biomes": [
+		"biodome",
+		"flesh"
+	],
+	"width": 256,
+	"height": 160,
+	"hits": {
+		"biodome": [
+			-10,
+			8
+		],
+		"flesh": [
+			-65,
+			0
+		]
+	},
+	"lights": {
+		"biodome": [
+			-10,
+			2
+		],
+		"flesh": [
+			31,
+			7
+		]
+	}
+}

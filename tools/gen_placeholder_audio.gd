@@ -629,6 +629,35 @@ func _recipes() -> Dictionary:
 				_mix(_noise(0.06, 0.015, 0.8), _sweep(0.45, 150, 34, 0.12)),
 				_delay(_squelch(0.4, 0.15, 0.4, 10.0), 0.05),
 			),
+		"plant_cut": func() -> PackedFloat32Array:
+			return _mix(_noise(0.16, 0.04, 0.75), _patter(0.2, 9, 0.9)),
+		"plant_rustle": func() -> PackedFloat32Array:
+			return _mix(_whoosh(0.35, 0.35, 0.7), _patter(0.35, 14, 0.5)),
+		"boom_pass": func() -> PackedFloat32Array:
+			return _mix(
+				_whoosh(0.7, 0.15, 0.7),
+				_mix(_patter(0.7, 22, 0.8), _sweep(0.7, 95, 70, 0.5)),
+			),
+		"seeder_swell": func() -> PackedFloat32Array:
+			return _mix(_squelch(0.7, 0.45, 0.35, 9.0), _sweep(0.7, 90, 210, 0.7)),
+		"seeder_throw": func() -> PackedFloat32Array:
+			return _mix(_squelch(0.35, 0.1, 0.6, 24.0), _delay(_patter(0.4, 12, 0.6), 0.06)),
+		"seed_hatch": func() -> PackedFloat32Array:
+			return _mix(_squelch(0.3, 0.09, 0.5, 15.0), _patter(0.3, 8, 0.8)),
+		"seed_pop": func() -> PackedFloat32Array:
+			return _mix(_noise(0.05, 0.012, 0.7), _sweep(0.16, 520, 160, 0.05)),
+		"prize_seed": func() -> PackedFloat32Array:
+			return _mix(
+				_sweep(1.1, 60, 32, 0.6),
+				_mix(_patter(1.3, 46, 0.6), _delay(_whoosh(0.9, 0.2, 0.7), 0.25)),
+			),
+		"vine_cut": func() -> PackedFloat32Array:
+			return _mix(_noise(0.12, 0.03, 0.85), _squelch(0.2, 0.05, 0.4, 20.0)),
+		"vine_open": func() -> PackedFloat32Array:
+			return _mix(
+				_mix(_noise(0.3, 0.08, 0.6), _patter(0.6, 24, 0.7)),
+				_sweep(0.4, 160, 60, 0.12),
+			),
 		"infested": func() -> PackedFloat32Array:
 			return _mix(_patter(1.2, 40, 0.8), _squelch(1.2, 0.6, 0.35, 11.0)),
 		"her_crouch": func() -> PackedFloat32Array:

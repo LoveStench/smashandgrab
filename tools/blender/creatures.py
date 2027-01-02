@@ -129,9 +129,22 @@ def swarmer(k,t):
         k.pipe([h,(h[0]+.06,h[1]-s*.03,.02)],.022,'bone')
         c=.02*S1(t*2); k.pipe([(.33,s*.07,.26),(.41,s*(.11+c),.25),(.47,s*(.03+c),.24)],.03,'bone')
 
+P['seeder']=('1c2a10 34481a 567028 82983c b4c05c','3c2412 64401e 926432 c0925a')
+X['seeder']={k:v for k,v in (('green','16381a 2a5e24 46862e 74b040 a8d85c'),('red','7a2c40 b04a5c dc7c84 f4b4ac'),('bone','8a7c50 c4b684 f0e6bc'),('maw','140a08 2c1210 4a1c18'),('wall','16381a 2a5e24 46862e 74b040'))}
+def seeder(k,t):
+    """It walks on roots: a bulb with a collar of leaves and an open throat with teeth of thorn."""
+    c,n=math.cos,math.sin
+    for a,p in((.7,0),(-.7,.5),(2.4,.5),(-2.4,0),(1.57,.25),(-1.57,.75)):
+        r=.52+.05*S1(t,p); e=a+.06*S1(t,p); k.pipe([(c(a)*.2,n(a)*.2,.34),(c(a+.1)*.4,n(a+.1)*.4,.40),(c(e)*r*1.25,n(e)*r*1.25,.03)],.055,'skin2')
+    k.ball((.38,.36,.28),(-.06,0,.40),'skin')
+    for i in range(7): a=i*6.283/7+.2; k.ball((.24,.11,.05),(-.06+c(a)*.40,n(a)*.40,.52+.02*S1(t)),'green',rz=a)
+    b=.25+.02*S1(t); k.ball((b,b,.24),(-.06,0,.70),'skin2'); k.ball((.24,.24,.1),(-.06,0,.84),'red'); k.ball((.16,.16,.08),(-.06,0,.92),'maw')
+    for i in range(10): a=i*.6283; k.pipe([(-.06+c(a)*.24,n(a)*.24,.88),(-.06+c(a)*.12,n(a)*.12,1.0)],.022,'bone')
+    for s in(-1,1): k.pipe([(.30,s*.16,.40),(.52,s*(.20+.03*S1(t,.25*(1-s))),.46),(.66,s*.08,.36)],.045,'skin')
+
 # frame px, size (1 = as modelled), camera x so the body the game hits sits in the middle
 SHEETS={'swarmer':(32,.85,.11),'spitter':(64,.82,0),'drifter':(64,.80,-.08),'bloater':(64,.88,-.04),'lasso':(64,.88,.08),
-    'howler':(64,.84,-.04),'brute':(64,.92,.08),'nest':(96,1.0,0)}
+    'howler':(64,.84,-.04),'brute':(64,.92,.08),'nest':(96,1.0,0),'seeder':(64,.92,0)}
 LOOPS=4
 def pale(ramp): return [tuple(c*.72+w*.28 for c,w in zip(x,(.85,.80,.74))) for x in ramp]
 STEEL={'bloater':2}  # which third turns to steel: never the sack

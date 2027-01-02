@@ -1,0 +1,39 @@
+{
+	"id": "hulk_bfi_2",
+	"event": false,
+	"biomes": [
+		"biodome",
+		"flesh",
+		"industrial"
+	],
+	"width": 256,
+	"height": 160,
+	"hits": {
+		"biodome": [
+			-10,
+			9
+		],
+		"flesh": [
+			-65,
+			1
+		],
+		"industrial": [
+			31,
+			15
+		]
+	},
+	"lights": {
+		"biodome": [
+			-10,
+			3
+		],
+		"flesh": [
+			-65,
+			-5
+		],
+		"industrial": [
+			31,
+			9
+		]
+	}
+}

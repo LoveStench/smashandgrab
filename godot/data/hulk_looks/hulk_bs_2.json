@@ -1,0 +1,30 @@
+{
+	"id": "hulk_bs_2",
+	"event": false,
+	"biomes": [
+		"biodome",
+		"science"
+	],
+	"width": 256,
+	"height": 160,
+	"hits": {
+		"biodome": [
+			-65,
+			-3
+		],
+		"science": [
+			-10,
+			5
+		]
+	},
+	"lights": {
+		"biodome": [
+			31,
+			5
+		],
+		"science": [
+			-10,
+			-1
+		]
+	}
+}

@@ -2,6 +2,7 @@
 	"id": "hulk_event_2",
 	"event": true,
 	"biomes": [
+		"biodome",
 		"flesh",
 		"industrial",
 		"science"
@@ -9,31 +10,39 @@
 	"width": 416,
 	"height": 256,
 	"hits": {
-		"flesh": [
+		"biodome": [
 			-93,
-			-2
+			2
 		],
-		"industrial": [
-			-48,
-			4
-		],
-		"science": [
-			-138,
-			-7
-		]
-	},
-	"lights": {
 		"flesh": [
-			56,
-			10
+			-48,
+			7
 		],
 		"industrial": [
 			11,
-			5
+			14
 		],
 		"science": [
+			56,
+			20
+		]
+	},
+	"lights": {
+		"biodome": [
 			100,
-			15
+			19
+		],
+		"flesh": [
+			-48,
+			1
+		],
+		"industrial": [
+			11,
+			8
+		],
+		"science": [
+			-138,
+			-10
 		]
 	}
 }

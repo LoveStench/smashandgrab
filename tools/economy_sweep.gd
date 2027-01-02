@@ -28,7 +28,7 @@ const SET_PIECES: Array[String] = [
 	"scorpion_grips",
 	"scorpion_legs",
 ]
-const BIOMES: Array[String] = ["industrial", "science", "flesh"]
+const BIOMES: Array[String] = ["industrial", "science", "flesh", "biodome"]
 
 var _progression: ProgressionContent = GameData.progression()
 var _offers: OfferDef = GameData.offer()
