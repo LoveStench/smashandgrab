@@ -41,6 +41,7 @@ Numbers: `data/plants.json`, `data/machines/boom.json`, `data/enemies/seeder.jso
 
 - **The second monster part.** The unsigned note asks for 2, but only the first is sure (`Arrivals.needs_part`); after that it is half the time. Proposed: keep it sure until both are home.
 - **The biomes**, `docs/plans/biomes.html`: steps 1 (loot) and 2 (Biodome) are built, see above. Step 3 is what opens each biome and the swap of Flesh and Biodome. Read the plan before designing anything for Church, Cryolab or Mycelium.
+- **The last three biomes**, `docs/plans/last-biomes.html`: Cryolab, Mycelium, Church and what opens each biome, as one build. The page has a playable room for each and waits for the owner's answers; build nothing of it before that. Its pictures come from `tools/blender/last_biomes_mockup.py` and are mock-ups, not game art.
 - **The super hulks**, `docs/plans/super-hulks.html`: look at it again after the biomes. Umbra replaces Ma Gullet as the last boss.
 
 ## Still open, not built
