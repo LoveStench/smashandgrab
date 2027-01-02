@@ -75,6 +75,13 @@ func test_raid_on_the_biggest_generated_level_within_frame_budget() -> void:
 	await _probe_raid(_big_hulk(777), "generated_level_300_mixed")
 
 
+## Draft 110: the same crowd in plants, which part round every one of them.
+func test_raid_in_the_biodome_within_frame_budget() -> void:
+	var hulk: HulkDef = _big_hulk(777)
+	hulk.biomes = PackedStringArray(["biodome"])
+	await _probe_raid(hulk, "biodome_300_mixed")
+
+
 func test_raid_on_the_event_hulk_within_frame_budget() -> void:
 	var hulk: HulkDef = HulkOffer.event_hulk(GameData.level_content(), GameData.offer(), 777)
 	hulk.difficulty = DifficultyDef.of_danger(30)

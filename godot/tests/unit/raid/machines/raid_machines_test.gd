@@ -225,3 +225,61 @@ func test_machine_cues_only_play_within_hearing() -> void:
 func test_machine_words_count_each_kind() -> void:
 	_put(MachineDef.MAW, Rect2i(10, 6, 3, 3))
 	assert_str(_machines.words()).is_equal("maw:1")
+
+
+func _boom() -> void:
+	_put(MachineDef.BOOM, Rect2i(14, 7, 1, 1))
+
+
+func test_boom_turns_once_in_five_seconds() -> void:
+	_boom()
+	assert_float(_run.def.period).is_equal(5.0)
+	_step()
+	var was: Vector2 = _run.arm()
+	for k: int in roundi(_run.def.period * 0.5 / TICK):
+		_step()
+	assert_float(absf(was.angle_to(_run.arm()))).is_greater(PI - 0.05)
+
+
+func test_boom_cuts_under_its_blades_and_not_by_the_post() -> void:
+	_boom()
+	_step()
+	var out: Vector2 = _run.arm()
+	assert_bool(_run.reaches(_run.middle + out * (_run.def.radius - 10.0), 0.0)).is_true()
+	assert_bool(_run.reaches(_run.middle + out * (_run.def.inner * 0.5), 0.0)).is_false()
+	assert_bool(_run.reaches(_run.middle - out * (_run.def.radius - 10.0), 0.0)).is_false()
+
+
+func test_boom_hurts_a_creature_once_a_pass() -> void:
+	_boom()
+	_step()
+	var i: int = _add(_run.middle + _run.arm() * 140.0, _brute)
+	_step()
+	var once: float = _swarm.health[i]
+	assert_float(once).is_less(_swarm.full_health(i))
+	_step()
+	assert_float(_swarm.health[i]).is_equal(once)
+
+
+func test_boom_hurts_you_once_a_pass() -> void:
+	_boom()
+	_step()
+	var at: Vector2 = _run.middle + _run.arm() * 140.0
+	_step(at)
+	_step(at)
+	assert_int(_machines.hurts.size()).is_equal(1)
+
+
+func test_boom_mows_plants_under_its_blades() -> void:
+	_boom()
+	_step()
+	var cell: Vector2i = RoomGrid.world_to_cell(_run.middle + _run.arm() * 140.0)
+	_machines.greenery = Greenery.new()
+	_machines.greenery.plants = RaidPlants.new(GameData.plants(), [cell], 1)
+	_step()
+	assert_bool(_machines.greenery.plants.has(cell)).is_false()
+
+
+func test_boom_post_is_solid() -> void:
+	_boom()
+	assert_bool(_grid.is_solid(Vector2i(14, 7))).is_true()

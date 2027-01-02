@@ -18,9 +18,9 @@ func test_level_content_real_data_has_no_set_problems() -> void:
 	assert_array(Array(problems)).override_failure_message("\n".join(problems)).is_empty()
 
 
-func test_level_content_three_biomes_are_implemented() -> void:
+func test_level_content_four_biomes_are_implemented() -> void:
 	assert_array(Array(_content.implemented_biomes())).contains_exactly(
-		["flesh", "industrial", "science"]
+		["biodome", "flesh", "industrial", "science"]
 	)
 
 
@@ -30,9 +30,15 @@ func test_level_content_all_seven_biomes_are_listed() -> void:
 
 func test_level_content_flight_recorder_quest_is_active_in_industrial() -> void:
 	var active: Array[QuestDef] = _content.active_quests()
-	assert_int(active.size()).is_equal(1)
-	assert_str(active[0].item).is_equal("flight_recorder")
-	assert_str(active[0].biome).is_equal("industrial")
+	assert_int(active.size()).is_equal(2)
+	assert_str(active[1].item).is_equal("flight_recorder")
+	assert_str(active[1].biome).is_equal("industrial")
+
+
+func test_level_content_filtration_chip_quest_is_active_in_the_biodome() -> void:
+	var active: Array[QuestDef] = _content.active_quests()
+	assert_str(active[0].item).is_equal("filtration_chip")
+	assert_str(active[0].biome).is_equal("biodome")
 
 
 func test_level_content_candidates_match_biome_and_room() -> void:

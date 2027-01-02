@@ -11,7 +11,7 @@ func _problems(data: Dictionary) -> String:
 		PrizeDef.check_all(
 			data,
 			["nest"],
-			["industrial", "science", "flesh"],
+			["industrial", "science", "flesh", "biodome"],
 			["swarmer", "spitter", "lasso", "brute", "nest"],
 		)
 	)

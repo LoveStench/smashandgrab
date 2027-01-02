@@ -104,3 +104,17 @@ func test_notice_of_umbra_before_she_comes_has_no_name() -> void:
 	profile.umbra_here = true
 	assert_int(_paper_of(profile, RitualDef.KEEPER).state).is_equal(QuestNotice.State.READY)
 	assert_str(_paper_of(profile, RitualDef.KEEPER).signed()).is_equal("Mother Umbra")
+
+
+## Chief Lee's own line comes first, and the two never share the board (Draft 110).
+func test_notice_lee_asks_for_the_chip_only_after_the_second_bounty() -> void:
+	var chip: QuestDef = Session.level_content().quests["recover_filtration_chip"]
+	var profile: Profile = TestProgress.profile()
+	profile.quests[chip.id] = QuestRules.AVAILABLE
+	assert_str(_paper_of(profile, LEE).line).is_not_equal(chip.line_available)
+	profile.quests["lee_spare_parts"] = QuestRules.DONE
+	assert_str(_paper_of(profile, LEE).line).is_not_equal(chip.line_available)
+	profile.quests[chip.after] = QuestRules.DONE
+	assert_str(_paper_of(profile, LEE).line).is_equal(chip.line_available)
+	profile.quests[chip.id] = QuestRules.DONE
+	assert_str(_paper_of(profile, LEE).line).is_not_equal(chip.line_available)

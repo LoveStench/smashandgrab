@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## data/machines (Draft 86): the shipped files, and what the lint catches.
 
-const BIOMES: Array[String] = ["industrial", "science", "flesh"]
+const BIOMES: Array[String] = ["industrial", "science", "flesh", "biodome"]
 
 
 func _data(id: String) -> Dictionary:

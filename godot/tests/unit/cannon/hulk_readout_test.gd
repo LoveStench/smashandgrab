@@ -72,10 +72,13 @@ func test_readout_no_quest_marker_while_the_quest_is_only_available() -> void:
 
 
 func test_readout_no_quest_marker_without_the_biome() -> void:
-	var quest: QuestDef = _content.quests.values()[0]
+	var asked: Array = _content.quests.values().map(
+		func(quest: QuestDef) -> String:
+			return quest.biome,
+	)
 	var others: Array = Array(_content.implemented_biomes()).filter(
 		func(b: String) -> bool:
-			return b != quest.biome,
+			return not asked.has(b),
 	)
 	assert_bool(HulkReadout.has_quest(_hulk(others), _content)).is_false()
 

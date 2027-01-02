@@ -229,3 +229,9 @@ func test_quest_available_ids_lists_only_available_quests() -> void:
 func test_quest_available_story_item_stays_locked() -> void:
 	var profile: Profile = _available(["flight_recorder"])
 	assert_bool(QuestRules.freed_items(profile, _content.quests).has("flight_recorder")).is_false()
+
+
+## A save from before the quest was made is not handed it unasked.
+func test_quest_that_waits_is_only_on_offer_in_an_old_save() -> void:
+	var chip: QuestDef = _content.quests["recover_filtration_chip"]
+	assert_str(QuestRules.state_of(Profile.new(), chip)).is_equal(QuestRules.AVAILABLE)
