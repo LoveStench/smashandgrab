@@ -33,7 +33,7 @@ textarea,.note{width:100%;font:16px system-ui;padding:10px;border:2px solid var(
 <li><b>Biodome has to be built first,</b> before the Cryolab. Without it, a new save would have only two biomes. Flesh stays where it is until Biodome is ready.</li>
 <li><b>One quest would get stuck.</b> The Doctor's second quest, "Kill 300 enemies in Flesh hulks", opens the third tier of their upgrades. It has to ask for Biodome, or that tree stops until the third Major.</li>
 <li><b>Meat parts need a new home.</b> They call Flesh hulks today. They would call Biodome instead.</li>
-<li><b>Flesh guns come too early.</b> Their blueprints open at upgrade tier 3, which a player can reach before ever seeing Flesh. That is question 1.</li>
+<li><b>Flesh guns come too early.</b> Their blueprints open at upgrade tier 3, which a player can reach before ever seeing Flesh. So the upgrade moves to tier 4 and costs Living marrow, and the blueprints only drop in Flesh (decided).</li>
 </ul></div></section>
 
 <section class=dk><div class=in><h2>What you would see in the cannon</h2>
@@ -53,7 +53,7 @@ textarea,.note{width:100%;font:16px system-ui;padding:10px;border:2px solid var(
 <h3>Starting biomes: a leaning</h3>
 <p>Today a crate drops the same in every biome. I'd make most of the parts from containers come from the biome's own family, and give each biome its own mix of containers. Other parts still turn up, so nobody gets stuck on a basic recipe.</p>
 <h3>Later biomes: one material each</h3>
-<p>Names are placeholders. Materials are only found in their own biome. They take a pod slot and are lost if you die, like any part.</p>
+<p>Names are placeholders. Materials are only found in their own biome. They take a pod slot and are lost if you die, like any part. One to three deposits grow in the rooms of that biome: you see them and smash them (decided).</p>
 <div class=fit><table><tr><th>Material</th><th>Upgrades that need it</th><th>Recipes that need it</th></tr>
 <tr><td><span class=b style="background:var(--cryolab)">Black ice</span><br>Cryolab</td><td>Tier 4: pod 24, buff nest readout, oxygen, free kit grenade</td><td>Minigun, Rail lance, Flywheel, Bank shot</td></tr>
 <tr><td><span class=b style="background:var(--mycelium)">Waking spore</span><br>Mycelium</td><td>Tier 4: magnet, health, cheaper Minor rituals, signature mod slot</td><td>RPG, Cluster warhead, Kickback, Splitter</td></tr>
@@ -72,12 +72,12 @@ textarea,.note{width:100%;font:16px system-ui;padding:10px;border:2px solid var(
 <p>These are first ideas for you to change. Each biome gets its own short plan, with pictures, before I build it.</p>
 <div class=fit><table style="min-width:820px"><tr><th>Biome</th><th>The problem</th><th>Machine</th><th>Prize, and what it does to the raid</th><th>New creature</th></tr>
 <tr><td><span class=b style="background:var(--biodome)">Biodome</span></td><td>Water cuts rooms up. Tall plants hide what is asleep in them.</td><td><b>Harvester:</b> crosses the room and cuts the plants down</td><td><b>First seed:</b> vines close doorways, and you cut your way out</td><td><b>Seeder:</b> stands still and plants swarmers until you kill it</td></tr>
-<tr><td><span class=b style="background:var(--cryolab)">Cryolab</span></td><td>You slide on ice. Thin ice breaks and leaves a gap.</td><td><b>Cold vent:</b> freezes creatures, and one hit shatters them</td><td><b>Cold core:</b> every floor turns to ice</td><td><b>Shardback:</b> bursts into splinters, so pick where it dies</td></tr>
+<tr><td><span class=b style="background:var(--cryolab)">Cryolab</span></td><td>Thin ice breaks and leaves a gap. No sliding (decided). The rest is to be settled.</td><td><b>Cold vent:</b> freezes creatures, and one hit shatters them</td><td><b>Cold core:</b> needs a new effect, since it made every floor slippery</td><td><b>Shardback:</b> bursts into splinters, so pick where it dies</td></tr>
 <tr><td><span class=b style="background:var(--mycelium)">Mycelium</span></td><td>What dies on the growth gets up again, once.</td><td><b>Puffball:</b> swells, then bursts in a ring</td><td><b>Mother cap:</b> everything you kill gets up once, everywhere</td><td><b>Carrier:</b> spreads the growth as it walks</td></tr>
 <tr><td><span class=b style="background:var(--flesh)">Flesh</span></td><td>Nests, and tears in the floor. Built already.</td><td><b>Maw.</b> Built</td><td><b>The Heart.</b> Built</td><td>None needed at first</td></tr>
 <tr><td><span class=b style="background:var(--church)">Church</span></td><td>Long halls with pillars: good lines of fire, for them too.</td><td><b>Great bell:</b> swings through the hall</td><td><b>Reliquary:</b> threat jumps to S and stays there</td><td><b>Penitent:</b> cannot be hurt from the front</td></tr></table></div>
 <p style="margin-top:16px"><b>Also in each package:</b> about six rooms, tiles and props, hull and cannon pictures, sounds, and one quest with its own room.</p>
-<p><b>Biggest risks:</b> sliding could feel bad in a game about precise dodging, so I'd test it in one room before drawing any art. Creatures that get up again could go over the 300 limit, so they would count towards it, and pay only once.</p>
+<p><b>Biggest risk:</b> creatures that get up again could go over the 300 limit, so they would count towards it, and pay only once.</p>
 <h3>Quests</h3><p>One story quest for each new biome, offered only once it is open. The design already has one for Biodome: the water filtration chip. Church could be where the player starts to see through Mother Umbra, which the story leaves open. Repeat quests only ask for biomes you have opened.</p>
 </div></section>
 
@@ -93,11 +93,11 @@ textarea,.note{width:100%;font:16px system-ui;padding:10px;border:2px solid var(
 <h3>Technical notes</h3><ul>
 <li>What is open follows from the ritual level, which is already saved. No save change is planned.</li>
 <li>The part list goes from 12 to 16. Parts are on the "hard to change" list, so approving this plan covers that too.</li>
-<li>New creatures, ice and rising bodies each get a performance check.</li>
+<li>New creatures, breaking ice and rising bodies each get a performance check.</li>
 <li>The balance model needs a new run after steps 1 and 3. The six-raid figure above is my aim, not a measurement.</li></ul>
 </div></section>
 
-<section class=pa style="border-top:6px solid var(--ink)"><div class=in><h2>Your calls</h2><form id=f></form><button id=copy type=button>Copy my answers</button><textarea id=out rows=9 readonly aria-label="Your answers as text"></textarea></div></section>
+<section class=pa style="border-top:6px solid var(--ink)"><div class=in><h2>Your calls</h2><p><b>Answered 2027-01-02:</b> the first option on all four, and no sliding in the Cryolab.</p><form id=f></form><button id=copy type=button>Copy my answers</button><textarea id=out rows=9 readonly aria-label="Your answers as text"></textarea></div></section>
 <script>
 const N={industrial:'Industrial',science:'Science',biodome:'Biodome',cryolab:'Cryolab',mycelium:'Mycelium',flesh:'Flesh',church:'Church'},D=['Easy','Medium','Hard','Extreme','Good Luck!'];
 const OPEN={industrial:[0,0],science:[0,0],biodome:[0,0],cryolab:[1,1],mycelium:[2,2],flesh:[3,2],church:[4,3]}; // ritual level, lowest difficulty
