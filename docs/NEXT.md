@@ -30,7 +30,7 @@ To see the first Major quickly: F9, FIRST RUN, START IT keeps the lessons on; th
 ## Waiting for the owner
 
 - **The second monster part.** The unsigned note asks for 2, but only the first is sure (`Arrivals.needs_part`); after that it is half the time. Proposed: keep it sure until both are home.
-- **The biomes**, `docs/plans/biomes.html`: answered (Draft 109). Step 1 is built on `feature/biomes`, see above; step 2 is Biodome, which gets its own short plan with pictures first. Read the plan before designing anything for Church, Biodome, Cryolab or Mycelium.
+- **The biomes**, `docs/plans/biomes.html`: answered (Draft 109). Step 1 is built on `feature/biomes`, see above; step 2 is Biodome: its plan, with a room to play, is `docs/plans/biodome.html` and waits for four answers. Nothing of it is in the game. Read the plan before designing anything for Church, Biodome, Cryolab or Mycelium.
 - **The super hulks**, `docs/plans/super-hulks.html`: look at it again after the biomes. Umbra replaces Ma Gullet as the last boss.
 
 ## Still open, not built
