@@ -62,12 +62,13 @@ func pick(
 
 
 ## Ids of the best parts there are at or under `limit`, sorted. One of these
-## takes a blueprint's place once there are none left to find.
+## takes a blueprint's place once there are none left to find. Never what only
+## the Scorpion gives.
 static func best_parts(catalog: ItemCatalog, limit: int) -> PackedStringArray:
 	var best: int = -1
 	var ids := PackedStringArray()
 	for item: ItemDef in catalog.items.values():
-		if item.kind != COMPONENT or item.tier > limit or item.tier < best:
+		if item.kind != COMPONENT or item.trophy or item.tier > limit or item.tier < best:
 			continue
 		if item.tier > best:
 			best = item.tier

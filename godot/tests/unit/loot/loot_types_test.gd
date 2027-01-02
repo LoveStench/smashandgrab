@@ -108,3 +108,10 @@ func test_raid_loot_blueprint_raises_its_event_and_clears() -> void:
 	loot.clear_events()
 	assert_int(loot.blueprints_at.size()).is_equal(0)
 	assert_int(loot.blueprint_names.size()).is_equal(0)
+
+
+func test_best_parts_never_give_what_only_the_scorpion_does() -> void:
+	var catalog: ItemCatalog = GameData.catalog()
+	for limit: int in Rarity.NAMES.size():
+		for id: String in LootTypes.best_parts(catalog, limit):
+			assert_bool(catalog.item(id).trophy).override_failure_message(id).is_false()
