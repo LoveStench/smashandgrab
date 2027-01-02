@@ -2,6 +2,16 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
+## Biodome (2027-01-02; Draft 110, step 2 of the biomes; `feature/biodome`)
+- The fourth biome: seven rooms, tiles, props, hull, 18 hulk pictures and both big hulks, all from `tools/blender/` (`biodome.py`, `world.py`, `space.py`).
+- `Greenery` holds what grows in a raid: `RaidPlants`, `SeedBehaviour`'s seeds and `RaidVines`. Shots, slashes, blasts and the boom ask it. Plants part by shader: `FoliageMask` draws a spot of light for each awake creature, and the plants under it bend away or go.
+- `MachineDef.BOOM` is the first machine that turns; `seeder` is a new creature behaviour (`seed`); `PrizeDef.SEED` closes doorways as vents, so the flow fields needed no change.
+- `HulkTilesDef.more_growth`: more than one biome can have growth on its floors.
+- `QuestDef.after`: a story quest can wait for its giver's own bounty.
+- Ten new cues. 300 creatures in the plants cost about 0.35 ms more to draw on the dev PC. A Biodome level takes about 51 ms to build (87 before the boom's and the plants' searches were tidied; 37 for the other three).
+- Fixed: the Heart's shut ways out could turn vents into open floor for you when it died.
+- Data lint clean, and every script compiles. The new tests (unit, e2e and one probe) are written but not run.
+
 ## Biome loot (2027-01-02; Draft 109, step 1 of the biomes; `feature/biomes`)
 - `BiomeParts` swaps a container's part for one of its biome's family and the same rarity. `BiomeDef.family` and `prop_weights`, `LootRulesDef.biome_share`.
 - `small_creature` lost its better Organic parts, and its gold filament, which would have taken every rare roll. `elite_creature` is new, for elite swarmers and drifters (`EnemyDef.elite_loot`). Nests and special creatures lean more to Organic.

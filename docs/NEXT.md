@@ -27,10 +27,20 @@ To see the first Major quickly: F9, FIRST RUN, START IT keeps the lessons on; th
 2. **Mechanical parts.** A hulk with all three biomes gives about 40% fewer than before, and Flesh parts fill the gap. Going to Industrial for them: good, or a chore?
 3. **70%** is `biome_share` in `data/loot_rules.json` if it is too strong or too weak.
 
+**Play Biodome** (Draft 110, step 2; branch `feature/biodome`, rollback point `9bbb4fc`, the end of biome loot). Your save still works. Its tests are written but not run. About 60% of the small hulks hold some of it, and every offer has at least one; the cannon says which. To have Lee's quest already taken, F9 and the mid profile.
+
+1. **The plants.** Do you look at a patch and wonder? Is the shake enough of a clue, or too much? Can you still read a fight inside them?
+2. **The boom at 5 s.** 30 to you a pass. Do you lead the swarm into it?
+3. **The Seeder.** Twelve swarmers if you ignore it. Do you run at it, or at the seeds?
+4. **The First seed.** Cutting your way out, three slashes a doorway, with the swarm slipping through: tense, or a chore by the fifth?
+5. **The pump room.** The chip is past the water. Clear that you dash over it?
+
+Numbers: `data/plants.json`, `data/machines/boom.json`, `data/enemies/seeder.json`, and `first_seed` in `data/prizes.json`.
+
 ## Waiting for the owner
 
 - **The second monster part.** The unsigned note asks for 2, but only the first is sure (`Arrivals.needs_part`); after that it is half the time. Proposed: keep it sure until both are home.
-- **The biomes**, `docs/plans/biomes.html`: answered (Draft 109). Step 1 is built on `feature/biomes`, see above; step 2 is Biodome: its plan, with a room to play, is `docs/plans/biodome.html` and waits for four answers. Nothing of it is in the game. Read the plan before designing anything for Church, Biodome, Cryolab or Mycelium.
+- **The biomes**, `docs/plans/biomes.html`: steps 1 (loot) and 2 (Biodome) are built, see above. Step 3 is what opens each biome and the swap of Flesh and Biodome. Read the plan before designing anything for Church, Cryolab or Mycelium.
 - **The super hulks**, `docs/plans/super-hulks.html`: look at it again after the biomes. Umbra replaces Ma Gullet as the last boss.
 
 ## Still open, not built
