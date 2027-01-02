@@ -16,7 +16,8 @@ const ROWS: Array[String] = [
 	"#..................#",
 	"####################",
 ]
-const PLANT := Vector2i(12, 4)
+## Out of your sight, so what sleeps there stays asleep.
+const PLANT := Vector2i(16, 10)
 const GATE := Vector2i(10, 8)
 
 var _cues: Array[StringName] = []

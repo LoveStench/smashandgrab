@@ -141,7 +141,7 @@ func test_hulks_missing_biomes_names_the_gap() -> void:
 		HulkDef.make("A", PackedStringArray(["industrial"]), Vector2i(5, 4), DifficultyDef.new(), 1)
 	]
 	assert_array(Array(HulkSet.missing_biomes(_content, hulks))).contains_exactly(
-		["flesh", "science"]
+		["biodome", "flesh", "science"]
 	)
 
 

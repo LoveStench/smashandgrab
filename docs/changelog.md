@@ -10,13 +10,13 @@ Milestone history. Design changes are in the DESIGN.md changelog.
 - `QuestDef.after`: a story quest can wait for its giver's own bounty.
 - Ten new cues. 300 creatures in the plants cost about 0.35 ms more to draw on the dev PC. A Biodome level takes about 51 ms to build (87 before the boom's and the plants' searches were tidied; 37 for the other three).
 - Fixed: the Heart's shut ways out could turn vents into open floor for you when it died.
-- Data lint clean, and every script compiles. The new tests (unit, e2e and one probe) are written but not run.
+- Tests, 2027-01-02: 2777 unit, 503 e2e, 21 performance probes and the data lint pass. Screenshot tests not run.
 
 ## Biome loot (2027-01-02; Draft 109, step 1 of the biomes; `feature/biomes`)
 - `BiomeParts` swaps a container's part for one of its biome's family and the same rarity. `BiomeDef.family` and `prop_weights`, `LootRulesDef.biome_share`.
 - `small_creature` lost its better Organic parts, and its gold filament, which would have taken every rare roll. `elite_creature` is new, for elite swarmers and drifters (`EnemyDef.elite_loot`). Nests and special creatures lean more to Organic.
 - Fixed: once a hulk had no blueprints left to teach, containers could give the three parts only the Scorpion should.
-- Data lint clean. The new unit tests are written but not run.
+- Data lint clean. Its unit tests passed with Biodome's.
 
 ## The Scorpion's gear and how to call it (2027-01-01; part of Draft 108; `feature/scorpion-gear`, merged to `main`)
 - Tests, 2027-01-01: 2713 unit, 498 e2e, 47 screenshot tests, 20 performance probes and the data lint pass.

@@ -67,7 +67,10 @@ func test_prize_spot_gates_are_the_open_tiles_on_the_rooms_edge() -> void:
 		var box: Rect2i = PrizeSpot.room_box(level, GeneratedLevel.slot_of(level.prize_cell))
 		assert_bool(box.has_point(level.prize_cell)).is_true()
 		assert_array(level.prize_gates).is_not_empty()
-		for cell: Vector2i in level.prize_gates:
+		var room: Array[Vector2i] = PrizeSpot.gates(level, GeneratedLevel.slot_of(level.prize_cell))
+		if level.hulk.prize != PrizeDef.SEED: # Its vines close every doorway (Draft 110).
+			assert_array(level.prize_gates).contains_exactly_in_any_order(room)
+		for cell: Vector2i in room:
 			assert_bool(box.has_point(cell)).is_true()
 			assert_bool(box.grow(-1).has_point(cell)).is_false()
 

@@ -141,5 +141,10 @@ func test_hulk_tiles_def_lint_flags_wrong_counts_negatives_and_biome() -> void:
 func test_hulk_tiles_def_lint_passes_the_shipped_data() -> void:
 	var data: Dictionary = GameData.read_json("res://data/hulk_tiles.json", PackedStringArray())
 	assert_array(
-		Array(HulkTilesDef.cross_check(data, PackedStringArray(["industrial", "science", "flesh"])))
+		Array(
+			HulkTilesDef.cross_check(
+				data,
+				PackedStringArray(["industrial", "science", "flesh", "biodome"]),
+			)
+		)
 	).is_empty()

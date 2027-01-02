@@ -1,6 +1,6 @@
 # This is what you need to do next
 
-**Play the Scorpion** (merged to `main` with its gear; rollback point: `main` at `4d0fdb6`): It is in ordinary raids now: 4% on Medium up to 15% on Good Luck!, once you have got out alive three times; F10 in a raid still calls it at once (DESIGN §4). The owner likes it. Third pass to play: it presses you, so it should matter more than the crowd. Since the first: no marks on the floor, its poses are the warning; longer second and third hunts; a thinner horde. The run log's `hunts` column has the seconds of each hunt. New to try: it staggers when it is open, it roars and says YOU ARE BEING HUNTED about three seconds before it arrives, it has its own music, all its sounds are new, and it drops parts to craft from (below). The follower it replaces is gone. Still to do: run the full tests and the performance probes, then your sign-off. Its unit tests are written but not run. Her and the Shoal are shelved for a super hulk boss event (branches `park/her-alone` and `park/the-shoal`).
+**Play the Scorpion** (merged to `main` with its gear; rollback point: `main` at `4d0fdb6`): It is in ordinary raids now: 4% on Medium up to 15% on Good Luck!, once you have got out alive three times; F10 in a raid still calls it at once (DESIGN §4). The owner likes it. Third pass to play: it presses you, so it should matter more than the crowd. Since the first: no marks on the floor, its poses are the warning; longer second and third hunts; a thinner horde. The run log's `hunts` column has the seconds of each hunt. New to try: it staggers when it is open, it roars and says YOU ARE BEING HUNTED about three seconds before it arrives, it has its own music, all its sounds are new, and it drops parts to craft from (below). The follower it replaces is gone. Still to do: run the full tests and the performance probes, then your sign-off. Its unit tests pass. Her and the Shoal are shelved for a super hulk boss event (branches `park/her-alone` and `park/the-shoal`).
 
 **Play the loop round it** (merged to `main` from `feature/scorpion-gear`; rollback point for the gear alone: `feature/stalker-scorpion`). F9 on the ship: the all upgrades profile, then OF EACH COMPONENT (the parts to craft the set) and OF EACH PART (the black hearts).
 
@@ -27,7 +27,7 @@ To see the first Major quickly: F9, FIRST RUN, START IT keeps the lessons on; th
 2. **Mechanical parts.** A hulk with all three biomes gives about 40% fewer than before, and Flesh parts fill the gap. Going to Industrial for them: good, or a chore?
 3. **70%** is `biome_share` in `data/loot_rules.json` if it is too strong or too weak.
 
-**Play Biodome** (Draft 110, step 2; branch `feature/biodome`, rollback point `9bbb4fc`, the end of biome loot). Your save still works. Its tests are written but not run. About 60% of the small hulks hold some of it, and every offer has at least one; the cannon says which. To have Lee's quest already taken, F9 and the mid profile.
+**Play Biodome** (Draft 110, step 2; branch `feature/biodome`, rollback point `9bbb4fc`, the end of biome loot). Your save still works. Unit, e2e and performance tests pass. About 60% of the small hulks hold some of it, and every offer has at least one; the cannon says which. To have Lee's quest already taken, F9 and the mid profile.
 
 1. **The plants.** Do you look at a patch and wonder? Is the shake enough of a clue, or too much? Can you still read a fight inside them?
 2. **The boom at 5 s.** 30 to you a pass. Do you lead the swarm into it?
@@ -56,7 +56,7 @@ Numbers: `data/plants.json`, `data/machines/boom.json`, `data/enemies/seeder.jso
 
 ## Good to know
 
-- The performance pass is done. The Good Luck! horde is still the closest to its budget (sim 5.94 of 6.0 ms; it can fail a run now and then); more room there means reworking the swarm step.
+- The performance pass is done. The Good Luck! horde is still the closest to its budget (sim 5.99 of 6.0 ms; it can fail a run now and then); more room there means reworking the swarm step.
 - For balance runs, use a save you have never pressed F9 on, and send `run_log.csv` (in the game's user folder).
 - Run e2e with `--ignoreHeadlessMode --headless`. In a window, six or seven older checks fail.
 - Numbers for the frame probes are in `docs/performance.md`.

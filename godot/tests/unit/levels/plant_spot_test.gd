@@ -89,6 +89,12 @@ func test_vines_never_cover_a_bit_door() -> void:
 
 
 func test_chunk_plants_outside_the_room_are_reported() -> void:
-	var chunk := ChunkDef.new()
+	var chunk: ChunkDef = null
+	for each: ChunkDef in _content.chunks:
+		if each.id == "bio_beds":
+			chunk = each
+	assert_array(Array(chunk._check_plants())).is_empty()
+	var were: Array = chunk.plants
 	chunk.plants = [[14, 14, 5, 5]]
-	assert_bool(chunk.plant_cells().is_empty()).is_false()
+	assert_str("\n".join(chunk._check_plants())).contains("must lie inside the walls")
+	chunk.plants = were

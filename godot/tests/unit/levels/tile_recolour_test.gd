@@ -172,7 +172,7 @@ func test_tile_cross_check_flags_a_bad_region_and_missing_source() -> void:
 func test_tile_shipped_data_passes_the_lint() -> void:
 	var errors: PackedStringArray = TileRecolour.cross_check(
 		_shipped(),
-		PackedStringArray(["industrial", "science", "flesh"]),
+		PackedStringArray(["industrial", "science", "flesh", "biodome"]),
 	)
 	assert_array(Array(errors)).is_empty()
 
