@@ -1287,6 +1287,13 @@ func _biome_of_cell(cell: Vector2i) -> String:
 	return _floor_plan.biome_id_at(cell)
 
 
+## The part family of the biome at a spot (BiomeParts); "" if it has none.
+func _family_at(at: Vector2) -> String:
+	var id: String = _biome_of_cell(RoomGrid.world_to_cell(at))
+	var biome: BiomeDef = Session.level_content().biomes.get(id)
+	return biome.family if biome != null else ""
+
+
 func _tile_layer(layer_name: String, tile_set: TileSet, index: int) -> TileMapLayer:
 	var layer := TileMapLayer.new()
 	layer.name = layer_name
@@ -2069,7 +2076,7 @@ func _open_containers() -> void:
 		var i: int = containers.broken[k]
 		var def: ContainerDef = containers.def_of(i)
 		var at: Vector2 = containers.centre(i)
-		loot.drop_from(def.loot, at, run.loot_quality(), run.loot_amount())
+		loot.drop_from(def.loot, at, run.loot_quality(), run.loot_amount(), _family_at(at))
 		run.on_container_broken()
 		if lessons != null:
 			lessons.crate_broken()

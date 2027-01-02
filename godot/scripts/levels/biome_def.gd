@@ -14,6 +14,8 @@ const SCHEMA := {
 	"wall_tint": { "type": TYPE_STRING },
 	"sleepers": { "type": TYPE_DICTIONARY },
 	"nest_weight": { "type": TYPE_FLOAT, "min": 0.0, "max": 10.0 },
+	"family": { "type": TYPE_STRING, "values": ItemDef.FAMILIES, "optional": true },
+	"prop_weights": { "type": TYPE_DICTIONARY, "optional": true },
 }
 
 var id: String = ""
@@ -27,6 +29,10 @@ var sleepers := PackedStringArray()
 var sleeper_weights := PackedInt32Array()
 ## How strongly nests prefer this biome's rooms (higher first).
 var nest_weight: float = 1.0
+## The family most parts in its containers come from ("" = no leaning, Draft 109).
+var family: String = ""
+## Its own mix of prop containers (id -> weight); empty uses the generator's.
+var prop_weights: Dictionary = { }
 
 
 static func from_dict(data: Dictionary) -> BiomeDef:
@@ -42,6 +48,8 @@ static func from_dict(data: Dictionary) -> BiomeDef:
 			def.sleepers.append(str(enemy))
 			def.sleeper_weights.append(maxi(int(mix[enemy]), 0))
 	def.nest_weight = float(data.get("nest_weight", 1.0))
+	def.family = str(data.get("family", ""))
+	def.prop_weights = data.get("prop_weights", { })
 	return def
 
 
@@ -91,4 +99,5 @@ static func cross_check(data: Dictionary) -> PackedStringArray:
 			var number: bool = typeof(w) == TYPE_FLOAT or typeof(w) == TYPE_INT
 			if not number or float(w) < 1.0 or float(w) != floorf(float(w)):
 				problems.append("sleeper '%s' weight must be a whole number, 1 or more" % id)
+	problems.append_array(GenDef.check_props(data.get("prop_weights", { })))
 	return problems

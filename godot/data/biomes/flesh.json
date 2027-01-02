@@ -12,5 +12,13 @@
 		"lasso": 3,
 		"howler": 1
 	},
-	"nest_weight": 3
+	"nest_weight": 3,
+	"family": "organic",
+	"prop_weights": {
+		"cabinet": 4,
+		"chest": 2,
+		"glass_locker": 4,
+		"terminal": 0.5,
+		"machine": 0.5
+	}
 }

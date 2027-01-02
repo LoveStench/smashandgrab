@@ -126,15 +126,22 @@ func _fill_containers() -> void:
 func _try_prop(cell: Vector2i) -> bool:
 	if _prop_ids.is_empty() or _rng.randf() >= _gen.prop_share:
 		return false
+	var mix: Dictionary = _prop_mix(cell)
 	var weights := PackedFloat32Array()
 	for id: String in _prop_ids:
-		weights.append(float(_gen.prop_weights[id]))
+		weights.append(float(mix.get(id, 0.0)))
 	var id: String = _prop_ids[HulkTiles.pick(weights, _rng.randf())]
 	var at: Vector2i = PropPlacer.spot_near(_level, cell, _prop_sizes[id])
 	if at == PropPlacer.NOWHERE:
 		return false
 	PropPlacer.place(_level, at, _prop_sizes[id], LevelLayout.PROP_CHARS.find_key(id))
 	return true
+
+
+## The biome's own mix of props (Draft 109), else the generator's.
+func _prop_mix(cell: Vector2i) -> Dictionary:
+	var biome: BiomeDef = _content.biomes.get(_level.biome_at(cell))
+	return _gen.prop_weights if biome == null or biome.prop_weights.is_empty() else biome.prop_weights
 
 
 ## True if a locker stands on any of the 8 cells round `cell` (lockers side

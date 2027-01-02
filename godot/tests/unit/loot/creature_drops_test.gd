@@ -144,3 +144,15 @@ func test_creature_drops_last_resort_is_found_and_recycles_for_little() -> void:
 	assert_int(found.get("revolver", 0)).is_equal(found.values().max())
 	assert_bool(catalog.item("revolver").is_found_only()).is_true()
 	assert_int(catalog.item("revolver").recycle_bits).is_less(catalog.item("smg").recycle_bits)
+
+
+## Draft 109: the better flesh parts come from special creatures, elites, nests and Flesh.
+func test_creature_drops_better_organics_only_from_special_creatures_elites_and_nests() -> void:
+	var catalog: ItemCatalog = GameData.catalog()
+	for part: String in ["glandular_sac", "neural_cluster"]:
+		for id: String in ["elite_creature", "medium_creature", "brute", "nest"]:
+			assert_bool(catalog.table(id).entry_items.has(part)) \
+					.override_failure_message(id) \
+					.is_true()
+		assert_bool(catalog.table("small_creature").entry_items.has(part)).is_false()
+	assert_bool(catalog.table("small_creature").entry_items.has("tissue_sample")).is_true()

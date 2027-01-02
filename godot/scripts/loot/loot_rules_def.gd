@@ -27,6 +27,7 @@ const SCHEMA := {
 	"grain_speed_scale": { "type": TYPE_FLOAT, "min": 0.1, "max": 4.0 },
 	"grain_fold_pixels": { "type": TYPE_INT, "min": 1.0, "max": 64.0 },
 	"burst_wave_interval": { "type": TYPE_FLOAT, "min": 0.0, "max": 2.0 },
+	"biome_share": { "type": TYPE_FLOAT, "min": 0.0, "max": 1.0 },
 }
 
 ## Pickup radius round the player (px), never below the min, never above the max.
@@ -71,6 +72,8 @@ var grain_speed_scale: float = 1.3
 var grain_fold_pixels: int = 8
 ## Seconds between the waves of a fountain burst (a table's burst_waves).
 var burst_wave_interval: float = 0.2
+## Share of a container's parts that come from its biome's family (BiomeParts).
+var biome_share: float = 0.7
 
 
 static func from_dict(data: Dictionary) -> LootRulesDef:

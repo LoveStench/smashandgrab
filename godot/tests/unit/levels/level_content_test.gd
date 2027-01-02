@@ -212,3 +212,19 @@ func test_gen_def_negative_sleeper_cap_is_reported() -> void:
 	assert_str("\n".join(GenDef.cross_check({ "sleeper_caps": { "brute": -1 } }))).contains(
 		"sleeper_caps 'brute' must be a whole number, 0 or more"
 	)
+
+
+func test_content_every_implemented_biome_has_a_part_family_and_props() -> void:
+	var content: LevelContent = GameData.level_content()
+	for id: String in content.implemented_biomes():
+		assert_str(content.biomes[id].family).override_failure_message(id).is_not_empty()
+		assert_bool(content.biomes[id].prop_weights.is_empty()) \
+				.override_failure_message(id) \
+				.is_false()
+
+
+func test_biome_cross_check_reports_an_unknown_prop() -> void:
+	var problems: PackedStringArray = BiomeDef.cross_check(
+		{ "floor_tint": "ffffff", "wall_tint": "ffffff", "prop_weights": { "piano": 1 } }
+	)
+	assert_str("\n".join(problems)).contains("prop_weights 'piano' is not a prop")

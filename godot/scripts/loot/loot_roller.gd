@@ -21,6 +21,9 @@ var excluded: Dictionary[String, bool] = { }
 var top_tier: int = Rarity.PRISMATIC
 var lucky_chance: float = 0.0
 
+## Leans a container's parts towards its biome (Draft 109).
+var biome_parts: BiomeParts
+
 ## Per table, the entries of each rarity (groups make tables long).
 var _tiers: Dictionary[LootTableDef, Array] = { }
 var _types: Dictionary[LootTableDef, LootTypes] = { }
@@ -31,12 +34,19 @@ var _rng := RandomNumberGenerator.new()
 func _init(catalog: ItemCatalog, rng_seed: int) -> void:
 	_catalog = catalog
 	_rng.seed = rng_seed
+	biome_parts = BiomeParts.new(catalog)
 
 
 ## Rolls `table` at `quality`. `amount` multiplies the bits and each roll's
 ## chance (past 1, a roll can give a second item). A "bits" entry
-## adds to the drop's bits. Returns an empty drop for a null table.
-func roll(table: LootTableDef, quality: float, amount: float = 1.0) -> LootDrop:
+## adds to the drop's bits. `family` is the biome's part family for a
+## container, "" for anything else. Returns an empty drop for a null table.
+func roll(
+	table: LootTableDef,
+	quality: float,
+	amount: float = 1.0,
+	family: String = "",
+) -> LootDrop:
 	var drop := LootDrop.new()
 	if table == null:
 		return drop
@@ -46,7 +56,7 @@ func roll(table: LootTableDef, quality: float, amount: float = 1.0) -> LootDrop:
 	for k: int in table.rolls:
 		var forced: bool = k == 0 and table.guaranteed >= 0
 		for n: int in _times(table.roll_chance * amount, forced):
-			_add_item(drop, table, weights, forced and n == 0)
+			_add_item(drop, table, weights, forced and n == 0, family)
 	return drop
 
 
@@ -64,23 +74,31 @@ func _add_item(
 	table: LootTableDef,
 	weights: PackedFloat32Array,
 	forced: bool,
+	family: String,
 ) -> void:
 	var tier: int = _pick_tier(weights)
 	if forced:
 		tier = maxi(tier, table.guaranteed)
 	var limit: int = _limit_for(tier)
 	if not table.types.is_empty():
-		_add_typed(drop, table, tier, limit, forced)
+		_add_typed(drop, table, tier, limit, forced, family)
 		return
 	var entry: int = _pick_entry(table, mini(tier, limit), forced, limit)
 	if entry < 0:
 		return
 	drop.lucky = drop.lucky or _tier_of(table.entry_items[entry]) > top_tier
-	_give(drop, table, entry)
+	_give(drop, table, entry, family)
 
 
 ## Type first, then an entry of that type near `tier`.
-func _add_typed(drop: LootDrop, table: LootTableDef, tier: int, limit: int, forced: bool) -> void:
+func _add_typed(
+	drop: LootDrop,
+	table: LootTableDef,
+	tier: int,
+	limit: int,
+	forced: bool,
+	family: String,
+) -> void:
 	if not _types.has(table):
 		_types[table] = LootTypes.new(table, _catalog)
 	var sorted: LootTypes = _types[table]
@@ -93,7 +111,7 @@ func _add_typed(drop: LootDrop, table: LootTableDef, tier: int, limit: int, forc
 		var entry: int = _pick_weighted(table, sorted.entries[type][candidate])
 		if entry >= 0:
 			drop.lucky = drop.lucky or candidate > top_tier
-			_give(drop, table, entry)
+			_give(drop, table, entry, family)
 			_drop_blueprint_once(table.entry_items[entry], type)
 			return
 	if type == LootTypes.BLUEPRINT:
@@ -108,8 +126,8 @@ func _drop_blueprint_once(id: String, type: String) -> void:
 		excluded[id] = true
 
 
-func _give(drop: LootDrop, table: LootTableDef, entry: int) -> void:
-	var id: String = table.entry_items[entry]
+func _give(drop: LootDrop, table: LootTableDef, entry: int, family: String) -> void:
+	var id: String = biome_parts.swap(table.entry_items[entry], table, family, _rng)
 	var count: int = _rng.randi_range(table.entry_min[entry], table.entry_max[entry])
 	if id == GroundLoot.BITS:
 		drop.bits += count

@@ -153,14 +153,7 @@ static func cross_check(data: Dictionary) -> PackedStringArray:
 	]:
 		if float(data.get(pair[0], 0)) > float(data.get(pair[1], 0)):
 			problems.append("%s is above %s" % [pair[0], pair[1]])
-	var props: Variant = data.get("prop_weights", { })
-	if typeof(props) == TYPE_DICTIONARY:
-		for id: Variant in props:
-			if not LevelLayout.PROP_CHARS.values().has(id):
-				problems.append("prop_weights '%s' is not a prop (LevelLayout.PROP_CHARS)" % id)
-			var w: Variant = props[id]
-			if typeof(w) not in [TYPE_INT, TYPE_FLOAT] or float(w) < 0.0:
-				problems.append("prop_weights '%s' must be a number, 0 or more" % id)
+	problems.append_array(check_props(data.get("prop_weights", { })))
 	var caps: Variant = data.get("sleeper_caps", { })
 	if typeof(caps) == TYPE_DICTIONARY:
 		for id: Variant in caps:
@@ -168,4 +161,18 @@ static func cross_check(data: Dictionary) -> PackedStringArray:
 			var number: bool = typeof(cap) == TYPE_FLOAT or typeof(cap) == TYPE_INT
 			if not number or float(cap) < 0.0 or float(cap) != floorf(float(cap)):
 				problems.append("sleeper_caps '%s' must be a whole number, 0 or more" % id)
+	return problems
+
+
+## Prop weights name props and are numbers, 0 or more (biomes have them too).
+static func check_props(props: Variant) -> PackedStringArray:
+	var problems := PackedStringArray()
+	if typeof(props) != TYPE_DICTIONARY:
+		return problems
+	for id: Variant in props:
+		if not LevelLayout.PROP_CHARS.values().has(id):
+			problems.append("prop_weights '%s' is not a prop (LevelLayout.PROP_CHARS)" % id)
+		var w: Variant = props[id]
+		if typeof(w) not in [TYPE_INT, TYPE_FLOAT] or float(w) < 0.0:
+			problems.append("prop_weights '%s' must be a number, 0 or more" % id)
 	return problems

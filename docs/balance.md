@@ -80,3 +80,14 @@ The old model was fitted to a log from before the waves. Real Easy runs on the f
 ## What would make it better
 - **More runs, played on real careers**, not debug profiles: about 10 a difficulty before survival means anything. Then run the fit above.
 - **The run log now records** (since Draft 72) damage taken by cause, seconds each gun was in hand, the second S was reached, stims and grenades used, and whether the debug panel ever changed the save (F9 marks it for good, and the fit skips it). Play balance runs on a save you have never used F9 on.
+
+## Biome loot (2027-01-02, Draft 109)
+Every container of 40 generated hulks with all three biomes, each rolled 20 times, before and after. Bits (493 and 495 a hulk), the number of parts and Precious parts stayed the same. Parts a hulk at loot quality 30:
+
+| Family | Before | After |
+|---|---|---|
+| Mechanical | 13.4 | 8.2 |
+| Chemical | 8.7 | 6.0 |
+| Organic | 0 | 7.9 |
+
+In Industrial rooms alone Mechanical went up by about a quarter. Flesh rooms were the largest share of these hulks, so a real offer with less Flesh loses less. The careers model has not been run again yet.

@@ -62,6 +62,7 @@ func _init(item_catalog: ItemCatalog, loot_rules: LootRulesDef, rng_seed: int) -
 	rules = loot_rules
 	ground = GroundLoot.new(item_catalog, loot_rules, rng_seed)
 	roller = LootRoller.new(item_catalog, rng_seed + 1)
+	roller.biome_parts.share = loot_rules.biome_share
 	for item_id: String in item_catalog.items:
 		var kind: String = item_catalog.item(item_id).kind
 		if _kit_ids.has(kind):
@@ -69,10 +70,17 @@ func _init(item_catalog: ItemCatalog, loot_rules: LootRulesDef, rng_seed: int) -
 
 
 ## Rolls `table_id` at loot `quality` (0-100) and `amount` and bursts it out at
-## `at`. What lands never changes after. Returns the drop.
-func drop_from(table_id: String, at: Vector2, quality: float, amount: float = 1.0) -> LootDrop:
+## `at`. What lands never changes after. `family` is the biome's part family
+## for a container (BiomeParts). Returns the drop.
+func drop_from(
+	table_id: String,
+	at: Vector2,
+	quality: float,
+	amount: float = 1.0,
+	family: String = "",
+) -> LootDrop:
 	var table: LootTableDef = catalog.table(table_id)
-	var drop: LootDrop = roller.roll(table, quality, amount)
+	var drop: LootDrop = roller.roll(table, quality, amount, family)
 	if drop.is_empty():
 		return drop
 	_note_blueprints(drop.ids, at)

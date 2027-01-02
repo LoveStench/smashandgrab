@@ -1,0 +1,118 @@
+{
+	"id": "elite_creature",
+	"bits_chance": 0.1,
+	"bits_min": 1,
+	"bits_max": 2,
+	"rolls": 1,
+	"roll_chance": 0.03,
+	"rarity_low": {
+		"common": 80,
+		"uncommon": 17,
+		"rare": 2.7,
+		"epic": 0.3,
+		"prismatic": 0.02
+	},
+	"rarity_high": {
+		"common": 40,
+		"uncommon": 36,
+		"rare": 18,
+		"epic": 5,
+		"prismatic": 0.4
+	},
+	"types": {
+		"bits": 39.52,
+		"component": 23.68,
+		"supply": 34,
+		"weapon": 0.8,
+		"gear": 0.8,
+		"mod": 0.8,
+		"implant": 0.6,
+		"blueprint": 0.4
+	},
+	"entries": [
+		{
+			"item": "bits",
+			"weight": 70,
+			"min": 2,
+			"max": 4
+		},
+		{
+			"item": "stim",
+			"weight": 14,
+			"min": 1,
+			"max": 1
+		},
+		{
+			"item": "grenade",
+			"weight": 14,
+			"min": 1,
+			"max": 1
+		},
+		{
+			"item": "tissue_sample",
+			"weight": 12,
+			"min": 1,
+			"max": 3
+		},
+		{
+			"item": "glandular_sac",
+			"weight": 8,
+			"min": 1,
+			"max": 1
+		},
+		{
+			"item": "neural_cluster",
+			"weight": 6,
+			"min": 1,
+			"max": 1
+		},
+		{
+			"item": "gold_filament",
+			"weight": 2,
+			"min": 1,
+			"max": 1
+		},
+		{
+			"item": "reliquary_shard",
+			"weight": 2,
+			"min": 1,
+			"max": 1
+		},
+		{
+			"item": "star_pearl",
+			"weight": 1,
+			"min": 1,
+			"max": 1
+		},
+		{
+			"item": "revolver",
+			"weight": 1.5,
+			"min": 1,
+			"max": 1
+		},
+		{
+			"group": "guns",
+			"weight": 3
+		},
+		{
+			"group": "gear",
+			"weight": 3
+		},
+		{
+			"group": "gun_blueprints",
+			"weight": 1
+		},
+		{
+			"group": "gear_blueprints",
+			"weight": 1
+		},
+		{
+			"group": "mods",
+			"weight": 3
+		},
+		{
+			"group": "mod_blueprints",
+			"weight": 1
+		}
+	]
+}

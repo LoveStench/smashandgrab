@@ -14,5 +14,6 @@
 	"threat": 0.25,
 	"gibs": 2,
 	"bulkhead_bash": 0.5,
-	"loot": "small_creature"
+	"loot": "small_creature",
+	"elite_loot": "elite_creature"
 }

@@ -555,3 +555,20 @@ func test_level_check_reach_stops_at_walls_and_the_level_edge() -> void:
 	var level := GeneratedLevel.from_rows(PackedStringArray(["..#.", ".##.", "...#"]))
 	var tiles: PackedByteArray = LevelCheck.reach(level, Vector2i(0, 0), "#")
 	assert_array(Array(tiles)).is_equal([1, 1, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0])
+
+
+## Draft 109: each biome has its own mix of containers.
+func test_gen_sweep_glass_lockers_lean_to_science_and_machines_to_industrial() -> void:
+	var counts: Dictionary = { }
+	for k: int in 40:
+		var level: GeneratedLevel = LevelGenerator.generate(_content, _sweep_hulk(k))
+		for cell: Vector2i in LevelLayout.parse(level.rows()).container_cells:
+			var id: String = LevelLayout.CONTAINER_CHARS[level.char_at(cell)]
+			var key: String = "%s:%s" % [level.biome_at(cell), id]
+			counts[key] = int(counts.get(key, 0)) + 1
+	assert_int(int(counts.get("science:glass_locker", 0))).is_greater(
+		int(counts.get("industrial:glass_locker", 0)) * 2
+	)
+	assert_int(int(counts.get("industrial:machine", 0))).is_greater(
+		int(counts.get("science:machine", 0))
+	)

@@ -2,6 +2,12 @@
 
 Milestone history. Design changes are in the DESIGN.md changelog.
 
+## Biome loot (2027-01-02; Draft 109, step 1 of the biomes; `feature/biomes`)
+- `BiomeParts` swaps a container's part for one of its biome's family and the same rarity. `BiomeDef.family` and `prop_weights`, `LootRulesDef.biome_share`.
+- `small_creature` lost its better Organic parts, and its gold filament, which would have taken every rare roll. `elite_creature` is new, for elite swarmers and drifters (`EnemyDef.elite_loot`). Nests and special creatures lean more to Organic.
+- Fixed: once a hulk had no blueprints left to teach, containers could give the three parts only the Scorpion should.
+- Data lint clean. The new unit tests are written but not run.
+
 ## The Scorpion's gear and how to call it (2027-01-01; part of Draft 108; `feature/scorpion-gear`, merged to `main`)
 - Tests, 2027-01-01: 2713 unit, 498 e2e, 47 screenshot tests, 20 performance probes and the data lint pass.
 - Found by that run: the run log had no blank for `hunts`; `gore_pieces.png` had come off the 32px grid (`gore.py` pads it now); the swarm step had grown by 0.1 ms, won back by not calling the attack for creatures with nothing in reach.

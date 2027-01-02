@@ -60,13 +60,13 @@
 		},
 		{
 			"item": "glandular_sac",
-			"weight": 8,
+			"weight": 11,
 			"min": 1,
 			"max": 1
 		},
 		{
 			"item": "neural_cluster",
-			"weight": 6,
+			"weight": 8,
 			"min": 1,
 			"max": 1
 		},
@@ -78,13 +78,13 @@
 		},
 		{
 			"item": "catalyst_ampoule",
-			"weight": 6,
+			"weight": 3,
 			"min": 1,
 			"max": 1
 		},
 		{
 			"item": "volatile_isotope",
-			"weight": 5,
+			"weight": 3,
 			"min": 1,
 			"max": 1
 		},

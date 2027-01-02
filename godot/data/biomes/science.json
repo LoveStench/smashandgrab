@@ -11,5 +11,13 @@
 		"lasso": 3,
 		"howler": 1
 	},
-	"nest_weight": 1
+	"nest_weight": 1,
+	"family": "chemical",
+	"prop_weights": {
+		"cabinet": 2,
+		"chest": 2,
+		"glass_locker": 5,
+		"terminal": 2,
+		"machine": 0.5
+	}
 }

@@ -255,6 +255,10 @@ static func _check_loot_ref(
 		errors.append("%s: enemy needs a 'loot' table (bits drop from every source)" % path)
 	elif not FileAccess.file_exists(root.path_join("loot").path_join("%s.json" % id)):
 		errors.append("%s: loot '%s' has no loot table file" % [path, id])
+	var elite: String = str(data.get("elite_loot", ""))
+	var elite_path: String = root.path_join("loot").path_join("%s.json" % elite)
+	if not elite.is_empty() and not FileAccess.file_exists(elite_path):
+		errors.append("%s: elite_loot '%s' has no loot table file" % [path, elite])
 
 
 ## A loot table's burst_cue (if any) must be a cue in cues.json.

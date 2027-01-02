@@ -44,6 +44,7 @@ var _rng := RandomNumberGenerator.new()
 func _init(seed_value: int) -> void:
 	_rng.seed = seed_value
 	_roller = LootRoller.new(catalog, seed_value)
+	_roller.biome_parts.share = GameData.loot_rules().biome_share
 
 
 ## The levels of a difficulty, made the first time they are asked for.
@@ -67,9 +68,18 @@ func _read(level: GeneratedLevel) -> Dictionary:
 	return {
 		"rooms": level.room_count(),
 		"nests": level.nests.size(),
-		"containers": layout.container_cells.values(),
+		"containers": _containers_of(level, layout),
 		"enemies": layout.enemy_ids,
 	}
+
+
+## "container:family" for each: what it holds leans to its biome (BiomeParts).
+func _containers_of(level: GeneratedLevel, layout: LevelLayout) -> Array:
+	var out: Array = []
+	for cell: Vector2i in layout.container_cells:
+		var family: String = content.biomes[level.biome_at(cell)].family
+		out.append("%s:%s" % [layout.container_cells[cell], family])
+	return out
 
 
 ## Plays one raid: { "bits", "items": id -> count, "kills", "nests", "from":
@@ -233,7 +243,7 @@ func _arrival(difficulty: DifficultyDef) -> String:
 	return DifficultyDef.roll_mix(difficulty.tough_arrivals if tough else difficulty.arrivals, _rng)
 
 
-## "break:container", "wake:creature", "kill:creature" or "prize:id".
+## "break:container:family", "wake:creature", "kill:creature" or "prize:id".
 func _event(event: String, run: Dictionary) -> void:
 	var id: String = event.get_slice(":", 1)
 	var threat: ThreatMeter = run["threat"]
@@ -242,7 +252,7 @@ func _event(event: String, run: Dictionary) -> void:
 			run["awake"].append(id)
 		"break":
 			threat.add(raid.threat_per_container)
-			_drop(run, _container_table(id), "containers")
+			_drop(run, _container_table(id), "containers", 0.0, event.get_slice(":", 2))
 		"prize":
 			_take_prize(run, content.prizes.prizes[id])
 		"kill":
@@ -276,14 +286,20 @@ func _take_prize(run: Dictionary, prize: PrizeDef) -> void:
 		_drop(run, prize.table, "prizes", prize.quality)
 
 
-func _drop(run: Dictionary, table: String, source: String, more_quality: float = 0.0) -> void:
+func _drop(
+	run: Dictionary,
+	table: String,
+	source: String,
+	more_quality: float = 0.0,
+	family: String = "",
+) -> void:
 	if _rng.randf() >= run["picked"]:
 		return
 	var threat: ThreatMeter = run["threat"]
 	var difficulty: DifficultyDef = run["difficulty"]
 	var quality: float = minf(threat.quality() + difficulty.loot_bonus + more_quality, 100.0)
 	var amount: float = threat.amount() * difficulty.loot_amount
-	var drop: LootDrop = run["roller"].roll(catalog.table(table), quality, amount)
+	var drop: LootDrop = run["roller"].roll(catalog.table(table), quality, amount, family)
 	var worth: float = drop.bits * run["bits_scale"]
 	run["bits"] += worth
 	for k: int in drop.ids.size():

@@ -11,5 +11,13 @@
 		"bloater": 3,
 		"brute": 2
 	},
-	"nest_weight": 1
+	"nest_weight": 1,
+	"family": "mechanical",
+	"prop_weights": {
+		"cabinet": 5,
+		"chest": 2,
+		"glass_locker": 0.5,
+		"terminal": 2.5,
+		"machine": 1.5
+	}
 }

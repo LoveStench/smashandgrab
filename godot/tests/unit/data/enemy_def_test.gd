@@ -91,3 +91,11 @@ func test_grown_stops_at_a_door_and_never_shrinks_a_nest() -> void:
 	assert_float(EnemyDef.grown(10.0, 1.5)).is_equal(15.0)
 	assert_float(EnemyDef.grown(20.0, 1.5)).is_equal(EnemyDef.GROWN_MOST)
 	assert_float(EnemyDef.grown(30.0, 1.5)).is_equal(30.0)
+
+
+func test_elite_with_its_own_table_rolls_that_one() -> void:
+	var base: EnemyDef = TestDefs.enemy(
+		{ "loot": "small_creature", "elite_loot": "elite_creature" }
+	)
+	assert_str(EnemyDef.elite_of(base, RaidDef.new()).loot).is_equal("elite_creature")
+	assert_str(base.loot).is_equal("small_creature")

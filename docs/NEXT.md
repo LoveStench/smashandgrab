@@ -21,10 +21,16 @@
 
 To see the first Major quickly: F9, FIRST RUN, START IT keeps the lessons on; the RITUALS row gives parts.
 
+**Play biome loot** (Draft 109, step 1; branch `feature/biomes`, rollback point `main` at `a411c86`). Your save still works. Its unit tests are written but not run.
+
+1. **Can you tell?** Does a Science room feel like the place for Chemical parts, and Industrial for Mechanical?
+2. **Mechanical parts.** A hulk with all three biomes gives about 40% fewer than before, and Flesh parts fill the gap. Going to Industrial for them: good, or a chore?
+3. **70%** is `biome_share` in `data/loot_rules.json` if it is too strong or too weak.
+
 ## Waiting for the owner
 
 - **The second monster part.** The unsigned note asks for 2, but only the first is sure (`Arrivals.needs_part`); after that it is half the time. Proposed: keep it sure until both are home.
-- **The biomes**, `docs/plans/biomes.html`: the four questions are answered (Draft 109, `feature/biomes`). Waiting for the go on step 1, biome loot. Before the Cryolab: its problem and its prize, now that sliding is out. Read the plan before designing anything for Church, Biodome, Cryolab or Mycelium.
+- **The biomes**, `docs/plans/biomes.html`: answered (Draft 109). Step 1 is built on `feature/biomes`, see above; step 2 is Biodome, which gets its own short plan with pictures first. Read the plan before designing anything for Church, Biodome, Cryolab or Mycelium.
 - **The super hulks**, `docs/plans/super-hulks.html`: look at it again after the biomes. Umbra replaces Ma Gullet as the last boss.
 
 ## Still open, not built
